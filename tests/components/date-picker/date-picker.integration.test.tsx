@@ -35,6 +35,7 @@ function dayButton(day: Date): HTMLButtonElement | null {
 
 function openPicker(container: HTMLElement): void {
   fireEvent.click(triggerOf(container));
+  flush();
 }
 
 afterEach(() => {
