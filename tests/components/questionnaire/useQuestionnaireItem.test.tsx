@@ -180,6 +180,7 @@ describe("useQuestionnaireItem - 答案注册", () => {
     const { result, cleanup, registeredItems } = renderItem();
     const answer = makeAnswer("choice");
     result.context.registerAnswerControl(answer);
+    flush();
     result.registerElement(document.createElement("fieldset"));
 
     const handle = registeredItems[0];
@@ -221,7 +222,9 @@ describe("useQuestionnaireItem - 答案注册", () => {
     const answer = makeAnswer("choice", { id: "x" });
     const other = { ...answer, id: "y" };
     result.context.registerAnswerControl(answer);
+    flush();
     result.context.registerAnswerControl(other);
+    flush();
     result.registerElement(document.createElement("fieldset"));
 
     const handle = registeredItems[0];
@@ -237,6 +240,7 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     const { result, cleanup } = renderItem();
     const answer = makeAnswer("choice");
     result.context.registerAnswerControl(answer);
+    flush();
 
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
 
@@ -251,6 +255,7 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     const { result, cleanup } = renderItem();
     const answer = makeAnswer("choice");
     result.context.registerAnswerControl(answer);
+    flush();
 
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.context.setAnswerSelectionFromInteraction(answer.id, false);
@@ -267,7 +272,9 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     const a = makeAnswer("choice");
     const b = makeAnswer("choice");
     result.context.registerAnswerControl(a);
+    flush();
     result.context.registerAnswerControl(b);
+    flush();
 
     result.context.setAnswerSelectionFromInteraction(a.id, true);
     result.context.setAnswerSelectionFromInteraction(b.id, true);
@@ -284,7 +291,9 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     const a = makeAnswer("choice");
     const b = makeAnswer("choice");
     result.context.registerAnswerControl(a);
+    flush();
     result.context.registerAnswerControl(b);
+    flush();
 
     result.context.setAnswerSelectionFromInteraction(a.id, true);
     result.context.setAnswerSelectionFromInteraction(b.id, true);
@@ -300,6 +309,7 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     const { result, cleanup } = renderItem({ multiple: true });
     const a = makeAnswer("choice");
     result.context.registerAnswerControl(a);
+    flush();
 
     result.context.setAnswerSelectionFromInteraction(a.id, true);
     result.context.setAnswerSelectionFromInteraction(a.id, true);
@@ -315,6 +325,7 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     const { result, cleanup } = renderItem();
     const answer = makeAnswer("choice", { disabled: true });
     result.context.registerAnswerControl(answer);
+    flush();
 
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
 
@@ -330,6 +341,7 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     const answer = makeAnswer("choice");
     (answer.element as HTMLInputElement).disabled = true;
     result.context.registerAnswerControl(answer);
+    flush();
 
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
 
@@ -346,6 +358,7 @@ describe("useQuestionnaireItem - skip / reset", () => {
     const { result, cleanup, registeredItems } = renderItem();
     const answer = makeAnswer("choice");
     result.context.registerAnswerControl(answer);
+    flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
 
@@ -364,6 +377,7 @@ describe("useQuestionnaireItem - skip / reset", () => {
     const { result, cleanup, registeredItems } = renderItem({ required: true });
     const answer = makeAnswer("choice");
     result.context.registerAnswerControl(answer);
+    flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
 
@@ -380,6 +394,7 @@ describe("useQuestionnaireItem - skip / reset", () => {
     const { result, cleanup, registeredItems } = renderItem();
     const answer = makeAnswer("choice");
     result.context.registerAnswerControl(answer);
+    flush();
     result.registerElement(document.createElement("fieldset"));
     registeredItems[0].skip();
 
@@ -396,10 +411,13 @@ describe("useQuestionnaireItem - skip / reset", () => {
     const { result, cleanup, registeredItems } = renderItem();
     const answer = makeAnswer("choice");
     result.context.registerAnswerControl(answer);
+    flush();
     result.context.setAnswerDefault(answer.id, true);
+    flush();
     result.registerElement(document.createElement("fieldset"));
 
     const version = result.context.resetVersion();
+    flush();
     registeredItems[0].reset();
 
     flush();
@@ -419,6 +437,8 @@ describe("useQuestionnaireItem - skip / reset", () => {
     result.registerElement(document.createElement("fieldset"));
     registeredItems[0].skip();
 
+    flush();
+
     registeredItems[0].reset();
 
     flush();
@@ -435,10 +455,14 @@ describe("useQuestionnaireItem - skip / reset", () => {
     const a = makeAnswer("choice");
     const b = makeAnswer("choice");
     result.context.registerAnswerControl(a);
+    flush();
     result.context.registerAnswerControl(b);
+    flush();
     result.context.setAnswerDefault(a.id, true);
     result.context.setAnswerDefault(b.id, true);
     result.registerElement(document.createElement("fieldset"));
+
+    flush();
 
     registeredItems[0].reset();
 
@@ -454,10 +478,14 @@ describe("useQuestionnaireItem - skip / reset", () => {
     const a = makeAnswer("choice");
     const b = makeAnswer("choice");
     result.context.registerAnswerControl(a);
+    flush();
     result.context.registerAnswerControl(b);
+    flush();
     result.context.setAnswerDefault(a.id, true);
     result.context.setAnswerDefault(b.id, true);
     result.registerElement(document.createElement("fieldset"));
+
+    flush();
 
     registeredItems[0].reset();
 
@@ -473,7 +501,9 @@ describe("useQuestionnaireItem - skip / reset", () => {
     const a = makeAnswer("choice");
     const b = makeAnswer("choice");
     result.context.registerAnswerControl(a);
+    flush();
     result.context.registerAnswerControl(b);
+    flush();
 
     result.context.registerAnswerSelection(a.id, true);
     result.context.registerAnswerSelection(b.id, true);
@@ -490,7 +520,9 @@ describe("useQuestionnaireItem - skip / reset", () => {
     const a = makeAnswer("choice");
     const b = makeAnswer("choice");
     result.context.registerAnswerControl(a);
+    flush();
     result.context.registerAnswerControl(b);
+    flush();
 
     result.context.registerAnswerSelection(a.id, true);
     result.context.registerAnswerSelection(b.id, true);
@@ -568,6 +600,7 @@ describe("useQuestionnaireItem - invalid 判定", () => {
     const { result, cleanup, registeredItems } = renderItem();
     const answer = makeAnswer("choice");
     result.context.registerAnswerControl(answer);
+    flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
 
@@ -630,6 +663,7 @@ describe("useQuestionnaireItem - validate", () => {
     const { result, cleanup, registeredItems } = renderItem();
     const answer = makeAnswer("choice");
     result.context.registerAnswerControl(answer);
+    flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
 
@@ -671,6 +705,7 @@ describe("useQuestionnaireItem - validate", () => {
     const answer = makeAnswer("input");
     answer.element.value = "abc";
     result.context.registerAnswerControl(answer);
+    flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
     setNativeValidation(false);
@@ -690,6 +725,7 @@ describe("useQuestionnaireItem - validate", () => {
     // jsdom 下 type=email + 非法值 => validity.valid 为 false
     answer.element.value = "not-an-email";
     result.context.registerAnswerControl(answer);
+    flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
 
@@ -712,6 +748,7 @@ describe("useQuestionnaireItem - validate", () => {
     answer.element.setAttribute("name", "q1");
     answer.element.value = "user@example.com";
     result.context.registerAnswerControl(answer);
+    flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
 
@@ -730,6 +767,7 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     const { result, cleanup } = renderItem();
     const a = makeAnswer("choice");
     result.context.registerAnswerControl(a);
+    flush();
 
     flush();
 
@@ -745,9 +783,13 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     const a = makeAnswer("choice");
     const b = makeAnswer("choice");
     result.context.registerAnswerControl(a);
+    flush();
     result.context.registerAnswerControl(b);
+    flush();
 
     setShortcuts("letters");
+
+    flush();
 
     const map = result.context.shortcutByAnswerId();
     flush();
@@ -762,8 +804,11 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     const { result, cleanup, setShortcuts } = renderItem();
     const a = makeAnswer("choice");
     result.context.registerAnswerControl(a);
+    flush();
 
     setShortcuts("numbers");
+
+    flush();
 
     flush();
 
@@ -778,6 +823,8 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     for (const answer of answers) result.context.registerAnswerControl(answer);
 
     setShortcuts("letters");
+
+    flush();
 
     const map = result.context.shortcutByAnswerId();
     flush();
@@ -794,9 +841,13 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     const choice = makeAnswer("choice");
     const input = makeAnswer("input");
     result.context.registerAnswerControl(input);
+    flush();
     result.context.registerAnswerControl(choice);
+    flush();
 
     setShortcuts("letters");
+
+    flush();
 
     const map = result.context.shortcutByAnswerId();
     flush();
@@ -812,9 +863,13 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     const a = makeAnswer("choice", { value: "a" });
     const c = makeAnswer("choice", { value: "c" });
     result.context.registerAnswerControl(a);
+    flush();
     result.context.registerAnswerControl(c);
+    flush();
 
     setShortcuts("letters");
+
+    flush();
     setItemDefinitions(
       new Map([
         [
@@ -845,8 +900,11 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     const { result, cleanup, setShortcuts, setItemDefinitions } = renderItem();
     const a = makeAnswer("choice", { value: "a" });
     result.context.registerAnswerControl(a);
+    flush();
 
     setShortcuts("letters");
+
+    flush();
     setItemDefinitions(
       new Map([["q1", { name: "q1", choices: [{ value: "a" }] }]]) as never,
     );
@@ -870,9 +928,12 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     } = renderItem();
     const a = makeAnswer("choice", { value: "a" });
     result.context.registerAnswerControl(a);
+    flush();
     result.registerElement(document.createElement("fieldset"));
 
     setShortcuts("letters");
+
+    flush();
     setItemDefinitions(
       new Map([["q1", { name: "q1", choices: [{ value: "a" }] }]]) as never,
     );
@@ -888,9 +949,12 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     const { result, cleanup, registeredItems, setShortcuts } = renderItem();
     const a = makeAnswer("choice", { value: "a" });
     result.context.registerAnswerControl(a);
+    flush();
     result.registerElement(document.createElement("fieldset"));
 
     setShortcuts("letters");
+
+    flush();
 
     flush();
 
@@ -902,9 +966,12 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
   it("未分配的快捷键返回 null", () => {
     const { result, cleanup, registeredItems, setShortcuts } = renderItem();
     result.context.registerAnswerControl(makeAnswer("choice"));
+    flush();
     result.registerElement(document.createElement("fieldset"));
 
     setShortcuts("letters");
+
+    flush();
 
     flush();
 
@@ -1060,6 +1127,7 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
   it("有答案时含上下方向键", () => {
     const { result, cleanup } = renderItem();
     result.context.registerAnswerControl(makeAnswer("choice"));
+    flush();
 
     flush();
 
@@ -1108,6 +1176,7 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
     const { result, cleanup, setState } = renderItem();
     const answer = makeAnswer("choice");
     result.context.registerAnswerControl(answer);
+    flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
 
     setState({ first: false, last: false } as never);
@@ -1135,6 +1204,7 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
     const { result, cleanup, setState } = renderItem();
     const answer = makeAnswer("choice");
     result.context.registerAnswerControl(answer);
+    flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
 
     setState({ first: false, last: true } as never);

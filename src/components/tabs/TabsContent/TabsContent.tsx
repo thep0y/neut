@@ -13,7 +13,9 @@ export const TabsContent = (props: TabsContentProps) => {
   const id = createUniqueId();
   const contentId = `tabs-content-${id}`;
 
-  onSettled(() => ctx.setContentId(props.value, contentId));
+  onSettled(() => {
+    ctx.setContentId(props.value, contentId);
+  });
 
   const selected = () => ctx.isSelected(props.value);
   const mounted = () => selected() || !!props.forceMount;

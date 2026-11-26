@@ -17,7 +17,9 @@ import { TooltipTrigger } from "~/components/tooltip/TooltipTrigger/TooltipTrigg
  */
 function Probe(props: { onReady: (ctx: TooltipContextValue) => void }) {
   const ctx = useTooltipContext("Probe");
-  onSettled(() => props.onReady(ctx));
+  onSettled(() => {
+    props.onReady(ctx);
+  });
   return null;
 }
 

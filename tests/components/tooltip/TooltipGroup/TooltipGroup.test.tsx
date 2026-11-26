@@ -33,7 +33,9 @@ function entry(
  */
 function Probe(props: { onReady: (ctx: TooltipGroupContextValue) => void }) {
   const ctx = useTooltipGroupContext();
-  onSettled(() => props.onReady(ctx!));
+  onSettled(() => {
+    props.onReady(ctx!);
+  });
   return null;
 }
 

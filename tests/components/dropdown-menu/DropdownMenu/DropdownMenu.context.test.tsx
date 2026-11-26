@@ -28,7 +28,9 @@ interface ProbeValue {
 function Probe(props: { onReady: (value: ProbeValue) => void }) {
   const menu = useDropdownMenuContext("Probe");
   const root = useContextMenuContext("Probe");
-  onSettled(() => props.onReady({ menu, root }));
+  onSettled(() => {
+    props.onReady({ menu, root });
+  });
   return null;
 }
 
@@ -82,6 +84,7 @@ describe("DropdownMenu context - setOpen / toggle", () => {
     const { menu, onOpenChange } = await renderProbe({});
 
     menu.setOpen(true);
+    flush();
     menu.setOpen(true);
 
     flush();

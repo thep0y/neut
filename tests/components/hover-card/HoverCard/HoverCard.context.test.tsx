@@ -18,7 +18,9 @@ import type { HoverCardContextValue } from "~/components/hover-card/hover-card.t
  */
 function Probe(props: { onReady: (ctx: HoverCardContextValue) => void }) {
   const ctx = useHoverCardContext("Probe");
-  onSettled(() => props.onReady(ctx));
+  onSettled(() => {
+    props.onReady(ctx);
+  });
   return null;
 }
 
@@ -88,6 +90,7 @@ describe("HoverCard context - openImmediate", () => {
     const { ctx, onOpenChange } = await renderConsumer({});
 
     ctx.openImmediate();
+    flush();
     ctx.openImmediate();
 
     flush();

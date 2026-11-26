@@ -48,6 +48,7 @@ function renderSubMenu(
 
 function openSubmenu() {
   fireEvent.click(subTrigger());
+  flush();
 }
 
 beforeEach(() => {
