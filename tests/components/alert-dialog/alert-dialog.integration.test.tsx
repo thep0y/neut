@@ -174,6 +174,7 @@ describe("alert-dialog 集成 - 打开与关闭流程", () => {
         '[data-slot="alert-dialog-action"]',
       ) as HTMLElement,
     );
+    flush();
     fireEvent.animationEnd(mounted);
 
     flush();
