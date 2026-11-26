@@ -21,20 +21,34 @@ export interface ItemRegistry {
  * 不排序、不判可用性、不读答案——那些是消费方的事。
  */
 export function createItemRegistry(): ItemRegistry {
-  const [items, setItems] = createSignal<QuestionnaireItemHandle[]>([]);
+  // Solid 2 的 signal 写入是 staged 的：同一 flush 内多次 register 时，
+  // setter 的 prev 不会包含前一次写入。题目在首次渲染时往往同一 tick 内
+  // 连续注册，必须同步维护一份数组，再用 version signal 通知订阅者。
+  let current: QuestionnaireItemHandle[] = [];
+  const [version, setVersion] = createSignal(0);
+  const items = () => {
+    version();
+    return current;
+  };
+
+  const notify = () => setVersion((value) => value + 1);
 
   return {
     items,
     register(handle) {
-      setItems((prev) => {
-        const exists = prev.some((item) => item.element === handle.element);
-        return exists
-          ? prev.map((item) =>
-              item.element === handle.element ? handle : item,
-            )
-          : [...prev, handle];
-      });
-      return () => setItems((prev) => prev.filter((item) => item !== handle));
+      console.log("REG", handle.name, "before", current.length);
+      const exists = current.some((item) => item.element === handle.element);
+      current = exists
+        ? current.map((item) =>
+            item.element === handle.element ? handle : item,
+          )
+        : [...current, handle];
+      notify();
+      return () => {
+        if (!current.includes(handle)) return;
+        current = current.filter((item) => item !== handle);
+        notify();
+      };
     },
   };
 }

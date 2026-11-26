@@ -139,6 +139,7 @@ function renderRoot(
     makeFakeItem(options, index),
   );
   for (const fake of fakeItems) hook.result.context.registerItem(fake);
+  flush();
 
   return { ...hook, fakeItems, onItemChange, onReset, onSubmit, setFormRef };
 }
@@ -386,8 +387,8 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
       { name: "q3" },
     ]);
 
-    const state = result.context.state();
     flush();
+    const state = result.context.state();
     expect(state).toEqual({ current: 2, first: false, last: false, total: 3 });
 
     cleanup();

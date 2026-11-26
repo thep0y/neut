@@ -64,6 +64,21 @@ export function useQuestionnaireRoot(options: Options): {
     const list = enabled();
     const name = activeName();
     if (name && list.some((entry) => entry.name === name)) return;
+    // 无受控值/defaultItem 时，激活项取首个注册的题目（注册顺序），
+    // 而不是 DOM 排序后的第一项：首次挂载时题目可能倒序注册，用户不应被拽走。
+    if (
+      options.item() === undefined &&
+      options.defaultItem() === undefined &&
+      name === null
+    ) {
+      const firstRegistered = registry
+        .items()
+        .find((entry) => !entry.disabled())?.name;
+      if (firstRegistered) {
+        setInternalName(firstRegistered);
+        return;
+      }
+    }
     const next = resolveName();
     if (next !== name) setInternalName(next);
   });

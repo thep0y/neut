@@ -182,6 +182,7 @@ describe("useQuestionnaireItem - 答案注册", () => {
     result.context.registerAnswerControl(answer);
     flush();
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     const handle = registeredItems[0];
     flush();
@@ -193,6 +194,7 @@ describe("useQuestionnaireItem - 答案注册", () => {
   it("未注册的元素返回 null", () => {
     const { result, cleanup, registeredItems } = renderItem();
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     flush();
 
@@ -208,6 +210,7 @@ describe("useQuestionnaireItem - 答案注册", () => {
     const answer = makeAnswer("choice");
     const unregister = result.context.registerAnswerControl(answer);
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     unregister();
 
@@ -226,6 +229,7 @@ describe("useQuestionnaireItem - 答案注册", () => {
     result.context.registerAnswerControl(other);
     flush();
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     const handle = registeredItems[0];
     flush();
@@ -361,6 +365,7 @@ describe("useQuestionnaireItem - skip / reset", () => {
     flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     registeredItems[0].skip();
 
@@ -380,6 +385,7 @@ describe("useQuestionnaireItem - skip / reset", () => {
     flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     registeredItems[0].skip();
 
@@ -396,6 +402,7 @@ describe("useQuestionnaireItem - skip / reset", () => {
     result.context.registerAnswerControl(answer);
     flush();
     result.registerElement(document.createElement("fieldset"));
+    flush();
     registeredItems[0].skip();
 
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
@@ -415,6 +422,7 @@ describe("useQuestionnaireItem - skip / reset", () => {
     result.context.setAnswerDefault(answer.id, true);
     flush();
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     const version = result.context.resetVersion();
     flush();
@@ -435,6 +443,7 @@ describe("useQuestionnaireItem - skip / reset", () => {
       required: false,
     });
     result.registerElement(document.createElement("fieldset"));
+    flush();
     registeredItems[0].skip();
 
     flush();
@@ -461,6 +470,7 @@ describe("useQuestionnaireItem - skip / reset", () => {
     result.context.setAnswerDefault(a.id, true);
     result.context.setAnswerDefault(b.id, true);
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     flush();
 
@@ -484,6 +494,7 @@ describe("useQuestionnaireItem - skip / reset", () => {
     result.context.setAnswerDefault(a.id, true);
     result.context.setAnswerDefault(b.id, true);
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     flush();
 
@@ -586,6 +597,7 @@ describe("useQuestionnaireItem - invalid 判定", () => {
   it("touched 且未作答时 invalid", () => {
     const { result, cleanup, registeredItems } = renderItem();
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     registeredItems[0].validate();
 
@@ -603,6 +615,7 @@ describe("useQuestionnaireItem - invalid 判定", () => {
     flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     registeredItems[0].validate();
 
@@ -618,6 +631,7 @@ describe("useQuestionnaireItem - invalid 判定", () => {
       required: false,
     });
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     // 先 validate 让它 touched，再 skip
     registeredItems[0].validate();
@@ -635,6 +649,7 @@ describe("useQuestionnaireItem - invalid 判定", () => {
       required: true,
     });
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     registeredItems[0].skip();
     registeredItems[0].validate();
@@ -651,6 +666,7 @@ describe("useQuestionnaireItem - validate", () => {
   it("未作答时 validate 返回 false", () => {
     const { result, cleanup, registeredItems } = renderItem();
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     flush();
 
@@ -666,6 +682,7 @@ describe("useQuestionnaireItem - validate", () => {
     flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     flush();
 
@@ -679,6 +696,7 @@ describe("useQuestionnaireItem - validate", () => {
       disabled: true,
     });
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     flush();
 
@@ -690,6 +708,7 @@ describe("useQuestionnaireItem - validate", () => {
   it("required=false 且 skipped 时通过", () => {
     const { result, cleanup, registeredItems } = renderItem();
     result.registerElement(document.createElement("fieldset"));
+    flush();
     registeredItems[0].skip();
 
     flush();
@@ -708,6 +727,7 @@ describe("useQuestionnaireItem - validate", () => {
     flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
+    flush();
     setNativeValidation(false);
 
     flush();
@@ -728,6 +748,7 @@ describe("useQuestionnaireItem - validate", () => {
     flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     // 前提校验：确认 jsdom 认为该值非法，否则本用例无意义
     flush();
@@ -751,6 +772,7 @@ describe("useQuestionnaireItem - validate", () => {
     flush();
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     flush();
 
@@ -886,6 +908,7 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
       ]) as never,
     );
 
+    flush();
     const byValue = result.context.shortcutByChoiceValue();
     flush();
     expect(byValue?.get("a")).toBe("A");
@@ -930,6 +953,7 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     result.context.registerAnswerControl(a);
     flush();
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     setShortcuts("letters");
 
@@ -951,6 +975,7 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     result.context.registerAnswerControl(a);
     flush();
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     setShortcuts("letters");
 
@@ -968,6 +993,7 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     result.context.registerAnswerControl(makeAnswer("choice"));
     flush();
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     setShortcuts("letters");
 
@@ -1249,6 +1275,7 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
       required: true,
     });
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     const handle = registeredItems[0];
     flush();
@@ -1273,6 +1300,7 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
     scope.append(plain, filled);
     document.body.appendChild(scope);
     result.registerElement(scope);
+    flush();
 
     registeredItems[0].focus();
 
@@ -1290,6 +1318,7 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
     scope.appendChild(first);
     document.body.appendChild(scope);
     result.registerElement(scope);
+    flush();
 
     registeredItems[0].focus();
 
@@ -1308,6 +1337,7 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
     scope.tabIndex = -1;
     document.body.appendChild(scope);
     result.registerElement(scope);
+    flush();
 
     registeredItems[0].focus();
 
@@ -1321,6 +1351,7 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
   it("未注册元素时 focus 不抛错", () => {
     const { result, cleanup, registeredItems } = renderItem();
     result.registerElement(document.createElement("fieldset"));
+    flush();
 
     flush();
 
@@ -1336,6 +1367,7 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
     scope.appendChild(input);
     document.body.appendChild(scope);
     result.registerElement(scope);
+    flush();
 
     registeredItems[0].focusInvalid();
 
@@ -1360,6 +1392,7 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
       hook.result.context.registerAnswerControl(answer);
     }
     hook.result.registerElement(scope);
+    flush();
     return { scope, answers };
   }
 
