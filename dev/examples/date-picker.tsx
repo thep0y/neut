@@ -1,5 +1,5 @@
 import { Show, createSignal } from "solid-js";
-import { Calendar as CalendarIcon, ChevronDown } from "lucide-solid";
+import { Calendar as CalendarIcon, ChevronDown } from "@lucide/solid";
 import {
   Calendar,
   Field,

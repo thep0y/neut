@@ -2,7 +2,7 @@ import { mergeProps, splitProps } from "solid-js";
 import type { PaginationNextProps } from "./PaginationNext.types";
 import { PaginationLink } from "../PaginationLink";
 import { clsx } from "~/utils";
-import { ChevronRight } from "lucide-solid";
+import { ChevronRight } from "@lucide/solid";
 
 export const PaginationNext = (props: PaginationNextProps) => {
   const merged = mergeProps({ text: "Next" }, props);

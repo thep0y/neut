@@ -1,5 +1,5 @@
 import { createEffect, createSignal, type JSX } from "solid-js";
-import { Minus, Plus } from "lucide-solid";
+import { Minus, Plus } from "@lucide/solid";
 import {
   InputGroup,
   InputGroupAddon,

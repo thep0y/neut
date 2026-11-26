@@ -5,7 +5,7 @@ import { useSelectTrigger } from "./useSelectTrigger";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
 import { clsx, mergeRefs } from "~/utils";
 import { Button } from "~/components/button";
-import { ChevronDown } from "lucide-solid";
+import { ChevronDown } from "@lucide/solid";
 
 export const SelectTrigger = <
   T extends ValidComponent = typeof Button<"button">,

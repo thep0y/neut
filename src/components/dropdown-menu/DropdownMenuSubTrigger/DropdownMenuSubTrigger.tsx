@@ -1,5 +1,5 @@
 import { createEffect, onCleanup, onMount, splitProps } from "solid-js";
-import { ChevronRight } from "lucide-solid";
+import { ChevronRight } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useContextMenuSubmenu } from "~/components/context-menu/context-menu.context";
 import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";

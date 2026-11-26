@@ -1,7 +1,7 @@
 import { splitProps } from "solid-js";
 import type { PaginationEllipsisProps } from "./PaginationEllipsis.types";
 import { clsx } from "~/utils";
-import { Ellipsis } from "lucide-solid";
+import { Ellipsis } from "@lucide/solid";
 
 export const PaginationEllipsis = (props: PaginationEllipsisProps) => {
   const [local, others] = splitProps(props, ["class", "classList"]);

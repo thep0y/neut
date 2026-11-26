@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { MoreHorizontal } from "lucide-solid";
+import { MoreHorizontal } from "@lucide/solid";
 import {
   DropdownMenu,
   DropdownMenuContent,

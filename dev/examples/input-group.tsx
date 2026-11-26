@@ -1,4 +1,4 @@
-import { Search } from "lucide-solid";
+import { Search } from "@lucide/solid";
 import {
   InputGroup,
   InputGroupAddon,

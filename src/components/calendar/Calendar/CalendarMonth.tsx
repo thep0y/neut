@@ -1,5 +1,5 @@
 import { For, Show, createMemo } from "solid-js";
-import { ChevronLeft, ChevronRight } from "lucide-solid";
+import { ChevronLeft, ChevronRight } from "@lucide/solid";
 import buttonVariants from "~/components/button/Button.styles";
 import type { ButtonVariant } from "~/components/button/Button.types";
 import { clsx } from "~/utils";

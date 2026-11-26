@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { AlertTriangle } from "lucide-solid";
+import { AlertTriangle } from "@lucide/solid";
 import {
   AlertDialog,
   AlertDialogAction,

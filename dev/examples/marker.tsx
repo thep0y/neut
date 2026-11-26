@@ -5,7 +5,7 @@ import {
   GitBranch,
   RotateCcw,
   Search,
-} from "lucide-solid";
+} from "@lucide/solid";
 import { Marker, MarkerContent, MarkerIcon, Spinner } from "~/index";
 import type { Section } from "./shared";
 

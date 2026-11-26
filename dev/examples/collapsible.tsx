@@ -1,4 +1,4 @@
-import { ChevronsUpDown } from "lucide-solid";
+import { ChevronsUpDown } from "@lucide/solid";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "~/index";
 import type { Section } from "./shared";
 

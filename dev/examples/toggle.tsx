@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js";
-import { Bold, Bookmark, Italic } from "lucide-solid";
+import { Bold, Bookmark, Italic } from "@lucide/solid";
 import { Toggle } from "~/index";
 import {
   LanguageSwitch,

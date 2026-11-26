@@ -1,5 +1,5 @@
 import { Show, type JSX } from "solid-js";
-import { X } from "lucide-solid";
+import { X } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { Button } from "~/components/button";

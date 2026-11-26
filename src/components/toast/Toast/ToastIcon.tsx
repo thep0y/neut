@@ -5,7 +5,7 @@ import {
   Info,
   LoaderCircle,
   TriangleAlert,
-} from "lucide-solid";
+} from "@lucide/solid";
 import { clsx } from "~/utils";
 import { toastIconVariants } from "./Toast.styles";
 import type { ToastIcons, ToastT, ToastTypes } from "./Toast.types";

@@ -1,5 +1,5 @@
 import { For, Show, createSignal } from "solid-js";
-import { ChevronDown, ThumbsDown, ThumbsUp } from "lucide-solid";
+import { ChevronDown, ThumbsDown, ThumbsUp } from "@lucide/solid";
 import {
   Bubble,
   BubbleContent,

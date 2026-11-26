@@ -6,7 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   MoreHorizontal,
-} from "lucide-solid";
+} from "@lucide/solid";
 import {
   Badge,
   Button,

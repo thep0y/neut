@@ -5,7 +5,7 @@ import {
   splitProps,
   type JSX,
 } from "solid-js";
-import { ChevronDown } from "lucide-solid";
+import { ChevronDown } from "@lucide/solid";
 import { Calendar } from "~/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/popover";
 import { clsx } from "~/utils";

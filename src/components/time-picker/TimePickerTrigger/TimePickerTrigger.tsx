@@ -1,5 +1,5 @@
 import type { ValidComponent } from "solid-js";
-import { Clock } from "lucide-solid";
+import { Clock } from "@lucide/solid";
 import type { Button } from "~/components/button";
 import { PopoverTrigger } from "~/components/popover";
 import type { PopoverTriggerProps } from "~/components/popover";

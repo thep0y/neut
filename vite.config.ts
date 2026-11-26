@@ -1,7 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
-import solidPlugin from "vite-plugin-solid";
-import devtools from "solid-devtools/vite";
+import solidPlugin from "@solidjs/vite-plugin";
 import dts from "unplugin-dts/vite";
 import path from "node:path";
 import fs from "node:fs";
@@ -47,7 +46,6 @@ export default defineConfig({
     },
   },
   plugins: [
-    devtools(),
     solidPlugin(),
     tailwindcss(),
     dts({

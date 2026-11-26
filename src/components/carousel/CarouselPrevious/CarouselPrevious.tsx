@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-solid";
+import { ChevronLeft } from "@lucide/solid";
 import { mergeProps, splitProps } from "solid-js";
 import { Button } from "~/components/button";
 import type { MouseEventHandler } from "~/types";

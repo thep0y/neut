@@ -2,7 +2,7 @@ import { splitProps } from "solid-js";
 import type { SidebarTriggerProps } from "./SidebarTrigger.types";
 import { Button } from "~/components/button";
 import { useSidebar } from "../SidebarProvider";
-import { PanelLeft, PanelRight } from "lucide-solid";
+import { PanelLeft, PanelRight } from "@lucide/solid";
 
 export const SidebarTrigger = (props: SidebarTriggerProps) => {
   const { toggleSidebar, open } = useSidebar();

@@ -1,4 +1,4 @@
-import { Bold, Italic, Underline } from "lucide-solid";
+import { Bold, Italic, Underline } from "@lucide/solid";
 import {
   Button,
   ButtonGroup,

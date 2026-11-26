@@ -1,5 +1,5 @@
 import { For, createSignal } from "solid-js";
-import { Save } from "lucide-solid";
+import { Save } from "@lucide/solid";
 import {
   Button,
   Kbd,

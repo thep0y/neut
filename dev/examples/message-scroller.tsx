@@ -8,7 +8,7 @@ import {
   Plus,
   RotateCw,
   Telescope,
-} from "lucide-solid";
+} from "@lucide/solid";
 import {
   Bubble,
   BubbleContent,

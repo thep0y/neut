@@ -2,7 +2,7 @@ import { Show, splitProps, onCleanup } from "solid-js";
 import { useSelectItem } from "./useSelectItem";
 import type { SelectItemProps } from "./SelectItem.types";
 import { clsx } from "~/utils";
-import { Check } from "lucide-solid";
+import { Check } from "@lucide/solid";
 
 export function SelectItem(props: SelectItemProps) {
   const { isSelected, isActive, select, onMouseEnter } = useSelectItem(

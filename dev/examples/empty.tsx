@@ -6,7 +6,7 @@ import {
   Folder,
   RefreshCcw,
   Search,
-} from "lucide-solid";
+} from "@lucide/solid";
 import {
   Avatar,
   AvatarFallback,

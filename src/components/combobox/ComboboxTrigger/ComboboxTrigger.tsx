@@ -1,5 +1,5 @@
 import type { JSX } from "solid-js";
-import { ChevronDown } from "lucide-solid";
+import { ChevronDown } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { InputGroupButton } from "~/components/input-group";

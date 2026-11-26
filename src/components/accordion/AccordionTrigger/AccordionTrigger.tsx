@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-solid";
+import { ChevronDown } from "@lucide/solid";
 import { splitProps } from "solid-js";
 import { clsx } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";

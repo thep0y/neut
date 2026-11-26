@@ -1,5 +1,5 @@
 import { Show, splitProps } from "solid-js";
-import { Check } from "lucide-solid";
+import { Check } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
 import { useQuestionnaireChoice } from "./useQuestionnaireChoice";

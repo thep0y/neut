@@ -1,4 +1,4 @@
-import { X } from "lucide-solid";
+import { X } from "@lucide/solid";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { InputGroupButton } from "~/components/input-group";
 
