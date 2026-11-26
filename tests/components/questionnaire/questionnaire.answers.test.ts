@@ -364,6 +364,8 @@ describe("createAnswerBookkeeping reset / touched", () => {
     result.setAnswerDefault("b", true);
     result.setAnswerSelectionFromInteraction("b", true);
 
+    flush();
+
     result.reset();
 
     flush();
@@ -375,6 +377,8 @@ describe("createAnswerBookkeeping reset / touched", () => {
     const { result } = setup({ multiple: true });
     result.setAnswerDefault("a", true);
     result.setAnswerDefault("b", true);
+
+    flush();
 
     result.reset();
 
@@ -388,6 +392,8 @@ describe("createAnswerBookkeeping reset / touched", () => {
     result.markTouched();
     result.skip();
     const before = result.resetVersion();
+
+    flush();
 
     result.reset();
 

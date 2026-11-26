@@ -53,7 +53,9 @@ export function useQuestionnaireChoice(options: Options) {
 
   const name = () => resolveChoiceName(item.status(), item.name);
 
-  onCleanup(item.registerAnswerSelection(id, !!options.defaultChecked?.()));
+  createTrackedEffect(() =>
+    item.registerAnswerSelection(id, !!options.defaultChecked?.()),
+  );
   createEffect(
     () => !!options.defaultChecked?.(),
     (value) => item.setAnswerDefault(id, value),
