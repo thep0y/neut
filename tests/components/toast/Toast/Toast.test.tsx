@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Toast } from "~/components/toast/Toast/Toast";
 import type { ToastProps, ToastT } from "~/components/toast/Toast/Toast.types";
+import { flush } from "solid-js";
 
 /**
  * `requestAnimationFrame` 在 jsdom 里依赖真实帧时钟，用例无法等到"确定的某一帧"。
@@ -50,13 +51,19 @@ describe("Toast 渲染", () => {
   it("渲染 data-slot / data-type / data-state 契约属性", () => {
     const { element } = renderToast({}, { type: "success" });
 
+    flush();
+
     expect(element()).toHaveAttribute("data-slot", "toast");
+    flush();
     expect(element()).toHaveAttribute("data-type", "success");
+    flush();
     expect(element()).toHaveAttribute("data-state", "open");
   });
 
   it("未指定 type 时回退到 default", () => {
     const { element } = renderToast();
+
+    flush();
 
     expect(element()).toHaveAttribute("data-type", "default");
   });
@@ -69,21 +76,26 @@ describe("Toast 渲染", () => {
     });
 
     const { element } = renderToast();
+    flush();
     expect(element()).toHaveAttribute("data-state", "closed");
 
     for (const callback of callbacks) callback(0);
+    flush();
     expect(element()).toHaveAttribute("data-state", "open");
   });
 
   it("richColors 默认为 false，toast 级设置优先于 Toaster 默认值", () => {
+    flush();
     expect(renderToast().element()).toHaveAttribute(
       "data-rich-colors",
       "false",
     );
+    flush();
     expect(renderToast({ defaultRichColors: true }).element()).toHaveAttribute(
       "data-rich-colors",
       "true",
     );
+    flush();
     expect(
       renderToast({ defaultRichColors: true }, { richColors: false }).element(),
     ).toHaveAttribute("data-rich-colors", "false");
@@ -91,6 +103,8 @@ describe("Toast 渲染", () => {
 
   it("透传 testId 到 data-testid", () => {
     const { element } = renderToast({}, { testId: "save-toast" });
+
+    flush();
 
     expect(element()).toHaveAttribute("data-testid", "save-toast");
   });
@@ -102,24 +116,36 @@ describe("Toast 渲染", () => {
       { class: "toast-custom", classes: { toast: "classes-custom" } },
     );
 
+    flush();
+
     expect(element()).toHaveClass("toaster-custom");
+    flush();
     expect(element()).toHaveClass("toast-custom");
+    flush();
     expect(element()).toHaveClass("classes-custom");
   });
 
   it("表面配方与浮层一致：popover 背景 + ring 描边，不用实色 border", () => {
     const element = renderToast({}, { type: "success" }).element();
 
+    flush();
+
     expect(element).toHaveClass("bg-popover");
+    flush();
     expect(element).toHaveClass("ring-1");
+    flush();
     expect(element).toHaveClass("ring-foreground/10");
+    flush();
     expect(element).not.toHaveClass("border");
   });
 
   it("默认不用 richColors 时状态只体现在图标颜色上", () => {
     const element = renderToast({}, { type: "success" }).element();
 
+    flush();
+
     expect(element).not.toHaveClass("bg-success/10");
+    flush();
     expect(element).not.toHaveClass("text-success");
   });
 
@@ -133,13 +159,20 @@ describe("Toast 渲染", () => {
     // 堆叠的多条 toast 互相透出（见 DESIGN.md 4.1）。
     // 另外必须用 oklab：oklch 是极坐标，消色 --popover 的 hue=0 会把蓝色/绿色
     // 的 hue 一起拉向 0，混出来全是红色。
+    flush();
     expect(element.className).toContain("color-mix");
+    flush();
     expect(element.className).toContain("in_oklab");
+    flush();
     expect(element.className).not.toContain("in_oklch");
+    flush();
     expect(element.className).toContain("var(--destructive)_10%");
+    flush();
     expect(element).toHaveClass("text-destructive");
     // 描边不随状态变色：仍是中性灰，彩色边框由使用方覆盖
+    flush();
     expect(element).toHaveClass("ring-foreground/10");
+    flush();
     expect(element.className).not.toContain("ring-destructive");
   });
 
@@ -147,10 +180,16 @@ describe("Toast 渲染", () => {
     const element = renderToast({}, { type: "success" }).element();
     const icon = element.querySelector('[data-slot="toast-icon"]');
 
+    flush();
+
     expect(element).toHaveAttribute("data-variant", "popover");
+    flush();
     expect(element).toHaveClass("bg-popover");
+    flush();
     expect(element).toHaveClass("text-popover-foreground");
+    flush();
     expect(element.className).not.toContain("color-mix");
+    flush();
     expect(icon).toHaveClass("text-success");
   });
 
@@ -160,7 +199,10 @@ describe("Toast 渲染", () => {
       { type: "success" },
     ).element();
 
+    flush();
+
     expect(element).toHaveAttribute("data-variant", "semantic");
+    flush();
     expect(element.className).toContain("color-mix");
   });
 
@@ -170,7 +212,10 @@ describe("Toast 渲染", () => {
       { type: "warning", variant: "popover" },
     ).element();
 
+    flush();
+
     expect(element).toHaveAttribute("data-variant", "popover");
+    flush();
     expect(element).toHaveClass("bg-popover");
   });
 
@@ -180,9 +225,14 @@ describe("Toast 渲染", () => {
       { type: "error" },
     ).element();
 
+    flush();
+
     expect(element).toHaveAttribute("data-variant", "colored");
+    flush();
     expect(element).toHaveClass("bg-destructive");
+    flush();
     expect(element).toHaveClass("text-destructive-foreground");
+    flush();
     expect(element.className).toContain(
       "[&_[data-slot=toast-icon]]:text-destructive-foreground",
     );
@@ -192,7 +242,10 @@ describe("Toast 渲染", () => {
     for (const type of ["default", "loading"] as const) {
       const element = renderToast({ variant: "colored" }, { type }).element();
 
+      flush();
+
       expect(element).toHaveClass("bg-primary");
+      flush();
       expect(element).toHaveClass("text-primary-foreground");
     }
   });
@@ -203,7 +256,10 @@ describe("Toast 渲染", () => {
       { type: "info", richColors: true },
     ).element();
 
+    flush();
+
     expect(element).toHaveAttribute("data-variant", "semantic");
+    flush();
     expect(element.className).toContain("color-mix");
   });
 
@@ -213,7 +269,10 @@ describe("Toast 渲染", () => {
     for (const type of types) {
       const element = renderToast({}, { type, richColors: true }).element();
 
+      flush();
+
       expect(element).toHaveClass("ring-foreground/10");
+      flush();
       expect(element.className).not.toMatch(
         /ring-(success|info|warning|destructive)/,
       );
@@ -226,9 +285,12 @@ describe("Toast 渲染", () => {
     for (const type of types) {
       const element = renderToast({}, { type, richColors: true }).element();
 
+      flush();
+
       expect(element.className).not.toMatch(
         /bg-(success|info|warning|destructive)\/10/,
       );
+      flush();
       expect(element.className).toContain("var(--popover)");
     }
   });
@@ -236,13 +298,19 @@ describe("Toast 渲染", () => {
   it("richColors 对没有专属配色的 default 保持中性表面", () => {
     const element = renderToast({}, { richColors: true }).element();
 
+    flush();
+
     expect(element).toHaveClass("bg-popover");
+    flush();
     expect(element).not.toHaveClass("text-success");
+    flush();
     expect(element).not.toHaveClass("text-destructive");
   });
 
   it("closeButton 开启时给标题区留出右侧内边距", () => {
+    flush();
     expect(renderToast({ closeButton: true }).element()).toHaveClass("pr-8");
+    flush();
     expect(renderToast({ closeButton: false }).element()).not.toHaveClass(
       "pr-8",
     );
@@ -253,9 +321,12 @@ describe("Toast 内容", () => {
   it("渲染 title 与 description", () => {
     const { container } = renderToast({}, { description: "草稿已同步" });
 
+    flush();
+
     expect(
       container.querySelector('[data-slot="toast-title"]'),
     ).toHaveTextContent("已保存");
+    flush();
     expect(
       container.querySelector('[data-slot="toast-description"]'),
     ).toHaveTextContent("草稿已同步");
@@ -267,9 +338,12 @@ describe("Toast 内容", () => {
       { title: () => "函数标题", description: () => "函数描述" },
     );
 
+    flush();
+
     expect(
       container.querySelector('[data-slot="toast-title"]'),
     ).toHaveTextContent("函数标题");
+    flush();
     expect(
       container.querySelector('[data-slot="toast-description"]'),
     ).toHaveTextContent("函数描述");
@@ -277,6 +351,8 @@ describe("Toast 内容", () => {
 
   it("没有 description 时不渲染描述节点", () => {
     const { container } = renderToast();
+
+    flush();
 
     expect(
       container.querySelector('[data-slot="toast-description"]'),
@@ -286,8 +362,12 @@ describe("Toast 内容", () => {
   it("提供 jsx 时走自定义渲染，不渲染标题/图标结构", () => {
     const { container } = renderToast({}, { jsx: <p>完全自定义</p> });
 
+    flush();
+
     expect(container.querySelector("p")).toHaveTextContent("完全自定义");
+    flush();
     expect(container.querySelector('[data-slot="toast-content"]')).toBeNull();
+    flush();
     expect(container.querySelector('[data-slot="toast-icon"]')).toBeNull();
   });
 });
@@ -299,7 +379,9 @@ describe("Toast 图标", () => {
       const { container } = renderToast({}, { type });
 
       const icon = container.querySelector('[data-slot="toast-icon"]');
+      flush();
       expect(icon).not.toBeNull();
+      flush();
       expect(icon?.querySelector("svg")).not.toBeNull();
     },
   );
@@ -308,11 +390,14 @@ describe("Toast 图标", () => {
     const { container } = renderToast({}, { type: "loading" });
 
     const svg = container.querySelector('[data-slot="toast-icon"] svg');
+    flush();
     expect(svg).toHaveClass("animate-spin");
   });
 
   it("default 类型没有内置图标", () => {
     const { container } = renderToast();
+
+    flush();
 
     expect(container.querySelector('[data-slot="toast-icon"]')).toBeNull();
   });
@@ -323,7 +408,10 @@ describe("Toast 图标", () => {
       { type: "success" },
     );
 
+    flush();
+
     expect(container.querySelector('[data-icon="mapped"]')).not.toBeNull();
+    flush();
     expect(container.querySelector('[data-slot="toast-icon"] svg')).toBeNull();
   });
 
@@ -332,6 +420,8 @@ describe("Toast 图标", () => {
       { icons: { error: <span data-icon="error" /> } },
       { type: "success" },
     );
+
+    flush();
 
     expect(
       container.querySelector('[data-slot="toast-icon"] svg'),
@@ -344,9 +434,12 @@ describe("Toast 图标", () => {
       { type: "success", icon: <span data-icon="explicit" /> },
     );
 
+    flush();
+
     expect(
       container.querySelector('[data-icon="explicit"]'),
     ).toBeInTheDocument();
+    flush();
     expect(container.querySelector('[data-icon="mapped"]')).toBeNull();
   });
 });
@@ -357,6 +450,8 @@ describe("Toast 操作按钮", () => {
       {},
       { action: { label: "撤销", onClick: vi.fn() } },
     );
+
+    flush();
 
     expect(
       container.querySelector('[data-slot="toast-action"]'),
@@ -375,15 +470,21 @@ describe("Toast 操作按钮", () => {
       container.querySelector('[data-slot="toast-action"]') as HTMLElement,
     );
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(element()).toHaveAttribute("data-state", "closed");
+    flush();
     expect(onDismiss).toHaveBeenCalledWith(
       expect.objectContaining({ id: "t1" }),
     );
 
     vi.advanceTimersByTime(199);
+    flush();
     expect(onRemove).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
+    flush();
     expect(onRemove).toHaveBeenCalledWith("t1");
   });
 
@@ -402,13 +503,18 @@ describe("Toast 操作按钮", () => {
       container.querySelector('[data-slot="toast-action"]') as HTMLElement,
     );
 
+    flush();
+
     expect(element()).toHaveAttribute("data-state", "open");
   });
 
   it("非 Action 的 action 作为自定义元素直接渲染", () => {
     const { container } = renderToast({}, { action: <a href="/undo">撤销</a> });
 
+    flush();
+
     expect(container.querySelector("a")).toHaveAttribute("href", "/undo");
+    flush();
     expect(container.querySelector('[data-slot="toast-action"]')).toBeNull();
   });
 
@@ -423,14 +529,20 @@ describe("Toast 操作按钮", () => {
       container.querySelector('[data-slot="toast-cancel"]') as HTMLElement,
     );
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(element()).toHaveAttribute("data-state", "closed");
   });
 
   it("非 Action 的 cancel 作为自定义元素直接渲染", () => {
     const { container } = renderToast({}, { cancel: <em>取消</em> });
 
+    flush();
+
     expect(container.querySelector("em")).toHaveTextContent("取消");
+    flush();
     expect(container.querySelector('[data-slot="toast-cancel"]')).toBeNull();
   });
 });
@@ -438,6 +550,8 @@ describe("Toast 操作按钮", () => {
 describe("Toast 关闭按钮", () => {
   it("closeButton 开启时渲染关闭按钮，默认无障碍名为 Close toast", () => {
     const { container } = renderToast({ closeButton: true });
+
+    flush();
 
     expect(
       container.querySelector('[data-slot="toast-close"]'),
@@ -449,6 +563,8 @@ describe("Toast 关闭按钮", () => {
       closeButton: true,
       closeButtonAriaLabel: "关闭通知",
     });
+
+    flush();
 
     expect(
       container.querySelector('[data-slot="toast-close"]'),
@@ -466,10 +582,14 @@ describe("Toast 关闭按钮", () => {
       container.querySelector('[data-slot="toast-close"]') as HTMLElement,
     );
 
+    flush();
+
     expect(element()).toHaveAttribute("data-state", "closed");
+    flush();
     expect(onDismiss).toHaveBeenCalledTimes(1);
 
     vi.advanceTimersByTime(200);
+    flush();
     expect(onRemove).toHaveBeenCalledWith("t1");
   });
 
@@ -483,6 +603,8 @@ describe("Toast 关闭按钮", () => {
     fireEvent.click(button);
     fireEvent.click(button);
 
+    flush();
+
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
@@ -491,6 +613,8 @@ describe("Toast 关闭按钮", () => {
       { closeButton: true },
       { dismissible: false },
     );
+
+    flush();
 
     expect(container.querySelector('[data-slot="toast-close"]')).toBeNull();
   });
@@ -501,11 +625,15 @@ describe("Toast 关闭按钮", () => {
       { type: "loading" },
     );
 
+    flush();
+
     expect(container.querySelector('[data-slot="toast-close"]')).toBeNull();
   });
 
   it("closeButton 关闭时不渲染关闭按钮", () => {
     const { container } = renderToast({ closeButton: false });
+
+    flush();
 
     expect(container.querySelector('[data-slot="toast-close"]')).toBeNull();
   });
@@ -517,15 +645,19 @@ describe("Toast 自动关闭", () => {
     const { element, onRemove } = renderToast({}, { onAutoClose });
 
     vi.advanceTimersByTime(3999);
+    flush();
     expect(element()).toHaveAttribute("data-state", "open");
 
     vi.advanceTimersByTime(1);
+    flush();
     expect(onAutoClose).toHaveBeenCalledWith(
       expect.objectContaining({ id: "t1" }),
     );
+    flush();
     expect(element()).toHaveAttribute("data-state", "closed");
 
     vi.advanceTimersByTime(200);
+    flush();
     expect(onRemove).toHaveBeenCalledWith("t1");
   });
 
@@ -533,6 +665,7 @@ describe("Toast 自动关闭", () => {
     const { element } = renderToast({ duration: 5000 }, { duration: 1000 });
 
     vi.advanceTimersByTime(1000);
+    flush();
     expect(element()).toHaveAttribute("data-state", "closed");
   });
 
@@ -540,8 +673,10 @@ describe("Toast 自动关闭", () => {
     const { element } = renderToast({ duration: 1000 });
 
     vi.advanceTimersByTime(999);
+    flush();
     expect(element()).toHaveAttribute("data-state", "open");
     vi.advanceTimersByTime(1);
+    flush();
     expect(element()).toHaveAttribute("data-state", "closed");
   });
 
@@ -555,7 +690,10 @@ describe("Toast 自动关闭", () => {
 
     vi.advanceTimersByTime(10_000);
 
+    flush();
+
     expect(onAutoClose).not.toHaveBeenCalled();
+    flush();
     expect(element()).toHaveAttribute("data-state", "open");
   });
 });
@@ -565,10 +703,14 @@ describe("Toast 外部 dismiss", () => {
     const onDismiss = vi.fn();
     const { element, onRemove } = renderToast({}, { delete: true, onDismiss });
 
+    flush();
+
     expect(onDismiss).toHaveBeenCalledTimes(1);
+    flush();
     expect(element()).toHaveAttribute("data-state", "closed");
 
     vi.advanceTimersByTime(200);
+    flush();
     expect(onRemove).toHaveBeenCalledWith("t1");
   });
 });

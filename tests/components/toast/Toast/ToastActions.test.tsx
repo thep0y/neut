@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { ToastActions } from "~/components/toast/Toast/ToastActions";
 import type { ToastT } from "~/components/toast/Toast/Toast.types";
+import { flush } from "solid-js";
 
 function renderActions(toast: Partial<ToastT> = {}, onClose = vi.fn()) {
   const result = render(() => (
@@ -23,11 +24,15 @@ describe("ToastActions", () => {
     const button = container.querySelector(
       '[data-slot="toast-action"]',
     ) as HTMLElement;
+    flush();
     expect(button).toHaveTextContent("撤销");
 
     fireEvent.click(button);
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -40,6 +45,8 @@ describe("ToastActions", () => {
       container.querySelector('[data-slot="toast-action"]') as HTMLElement,
     );
 
+    flush();
+
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -47,6 +54,8 @@ describe("ToastActions", () => {
     const { container } = renderActions({
       cancel: { label: "不再提示", onClick: vi.fn() },
     });
+
+    flush();
 
     expect(
       container.querySelector('[data-slot="toast-cancel"]'),
@@ -59,17 +68,26 @@ describe("ToastActions", () => {
       cancel: <em>取消</em>,
     });
 
+    flush();
+
     expect(container.querySelector("a")).toHaveAttribute("href", "/undo");
+    flush();
     expect(container.querySelector("em")).toHaveTextContent("取消");
+    flush();
     expect(container.querySelector('[data-slot="toast-action"]')).toBeNull();
+    flush();
     expect(container.querySelector('[data-slot="toast-cancel"]')).toBeNull();
   });
 
   it("没有 action / cancel 时什么都不渲染", () => {
     const { container } = renderActions();
 
+    flush();
+
     expect(container.querySelector("button")).toBeNull();
+    flush();
     expect(container.querySelector('[data-slot="toast-action"]')).toBeNull();
+    flush();
     expect(container.querySelector('[data-slot="toast-cancel"]')).toBeNull();
   });
 
@@ -80,9 +98,12 @@ describe("ToastActions", () => {
       classes: { actionButton: "action-extra", cancelButton: "cancel-extra" },
     });
 
+    flush();
+
     expect(container.querySelector('[data-slot="toast-action"]')).toHaveClass(
       "action-extra",
     );
+    flush();
     expect(container.querySelector('[data-slot="toast-cancel"]')).toHaveClass(
       "cancel-extra",
     );

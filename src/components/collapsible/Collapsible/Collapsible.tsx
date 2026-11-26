@@ -14,7 +14,11 @@ export const Collapsible = (props: CollapsibleProps) => {
   );
 
   return (
-    <div data-slot="collapsible" data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())} {...others}>
+    <div
+      data-slot="collapsible"
+      data-open={open() === undefined ? undefined : open() ? "true" : "false"}
+      {...others}
+    >
       <CollapsibleContext
         value={{
           open,

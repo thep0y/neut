@@ -19,7 +19,7 @@ export const Progress = (props: ProgressProps) => {
       aria-valuenow={props.value}
       aria-valuetext={`${props.value}%`}
       role="progressbar"
-      data-progressing={(props.value > 0 && props.value < 100 === undefined ? undefined : typeof props.value > 0 && props.value < 100 === "boolean" ? (props.value > 0 && props.value < 100 ? "true" : "false") : props.value > 0 && props.value < 100)}
+      data-progressing={props.value > 0 && props.value < 100 ? "true" : "false"}
       class={[clsx(classes, props.class)]}
       {...others}
     >

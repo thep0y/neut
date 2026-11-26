@@ -1,7 +1,7 @@
 import { createContext, useContext } from "solid-js";
 import type { PopoverContextValue } from "./Popover.types";
 
-export const PopoverContext = createContext<PopoverContextValue>();
+export const PopoverContext = createContext<PopoverContextValue | null>(null);
 
 export function usePopoverContext(component: string): PopoverContextValue {
   const ctx = useContext(PopoverContext);

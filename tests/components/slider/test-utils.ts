@@ -86,7 +86,7 @@ export function pointerEvent(
 /** 在假 Provider 内渲染一个 hook（用 createComponent 以免把 JSX 带进 .ts 文件） */
 export function contextWrapper(value: SliderCtx) {
   return (props: { children: JSX.Element }) =>
-    createComponent(SliderContext.Provider, {
+    createComponent(SliderContext, {
       value,
       get children() {
         return props.children;

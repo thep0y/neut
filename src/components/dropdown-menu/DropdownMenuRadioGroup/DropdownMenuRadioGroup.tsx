@@ -11,7 +11,15 @@ import { createChangeEventDetails } from "~/components/context-menu/context-menu
 import type { DropdownMenuRadioGroupProps } from "./DropdownMenuRadioGroup.types";
 
 export function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps) {
-  const rest = omit(props, "class", "children", "value", "defaultValue", "onValueChange", "disabled");
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "disabled",
+  );
 
   const [internalValue, setInternalValue] = createSignal(props.defaultValue);
   const value = createMemo(() =>

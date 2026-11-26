@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AttachmentTrigger } from "~/components/attachment/AttachmentTrigger/AttachmentTrigger";
+import { flush } from "solid-js";
 
 function triggerOf(container: HTMLElement): HTMLElement {
   return container.querySelector(
@@ -20,10 +21,16 @@ describe("AttachmentTrigger - 默认 button", () => {
     ));
     const element = triggerOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("BUTTON");
+    flush();
     expect(element.getAttribute("type")).toBe("button");
+    flush();
     expect(element.classList.contains("absolute")).toBe(true);
+    flush();
     expect(element.classList.contains("inset-0")).toBe(true);
+    flush();
     expect(element.classList.contains("z-10")).toBe(true);
   });
 
@@ -37,6 +44,7 @@ describe("AttachmentTrigger - 默认 button", () => {
     ));
 
     await user.click(triggerOf(container));
+    flush();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -50,6 +58,7 @@ describe("AttachmentTrigger - 默认 button", () => {
     ));
 
     await user.click(triggerOf(container));
+    flush();
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });
@@ -67,10 +76,16 @@ describe("AttachmentTrigger - 多态与透传", () => {
     ));
     const element = triggerOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("A");
+    flush();
     expect(element.getAttribute("href")).toBe("https://example.com/a.pdf");
+    flush();
     expect(element.getAttribute("target")).toBe("_blank");
+    flush();
     expect(element.getAttribute("rel")).toBe("noreferrer");
+    flush();
     expect(element.hasAttribute("type")).toBe(false);
   });
 
@@ -84,12 +99,18 @@ describe("AttachmentTrigger - 多态与透传", () => {
     ));
     const element = triggerOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-trigger")).toBe(true);
+    flush();
     expect(element.classList.contains("absolute")).toBe(true);
+    flush();
     expect(element.classList.contains("inset-0")).toBe(true);
+    flush();
     expect(element.textContent).toBe("打开预览");
 
     await user.click(element);
+    flush();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

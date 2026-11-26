@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Message } from "~/components/message/Message/Message";
 import type { MessageAlign } from "~/components/message/Message/Message.types";
@@ -14,8 +14,12 @@ describe("Message - 默认值与 align", () => {
     const { container } = render(() => <Message />);
     const element = messageOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-align")).toBe("start");
+    flush();
     expect(element.classList.contains("group/message")).toBe(true);
   });
 
@@ -23,7 +27,10 @@ describe("Message - 默认值与 align", () => {
     const { container } = render(() => <Message align="end" />);
     const element = messageOf(container);
 
+    flush();
+
     expect(element.getAttribute("data-align")).toBe("end");
+    flush();
     expect(
       element.classList.contains("data-[align=end]:flex-row-reverse"),
     ).toBe(true);
@@ -33,12 +40,16 @@ describe("Message - 默认值与 align", () => {
     const [align, setAlign] = createSignal<MessageAlign>("start");
     const { container } = render(() => <Message align={align()} />);
 
+    flush();
+
     expect(messageOf(container).getAttribute("data-align")).toBe("start");
 
     setAlign("end");
+    flush();
     expect(messageOf(container).getAttribute("data-align")).toBe("end");
 
     setAlign("start");
+    flush();
     expect(messageOf(container).getAttribute("data-align")).toBe("start");
   });
 });
@@ -50,7 +61,10 @@ describe("Message - 类名与属性透传", () => {
     ));
     const element = messageOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-message")).toBe(true);
+    flush();
     expect(element.classList.contains("is-compact")).toBe(true);
   });
 
@@ -63,13 +77,18 @@ describe("Message - 类名与属性透传", () => {
     ));
     const element = messageOf(container);
 
+    flush();
+
     expect(element.id).toBe("m1");
+    flush();
     expect(element.getAttribute("aria-label")).toBe("消息");
+    flush();
     expect(container.querySelector('[data-testid="child"]')?.textContent).toBe(
       "你好",
     );
 
     element.click();
+    flush();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

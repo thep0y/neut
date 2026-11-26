@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { SidebarMenuSub } from "~/components/sidebar/SidebarMenuSub/SidebarMenuSub";
+import { flush } from "solid-js";
 
 function sub(): HTMLElement {
   return document.querySelector(
@@ -12,12 +13,17 @@ describe("SidebarMenuSub", () => {
   it("渲染为 ul 并带 data-sidebar", () => {
     render(() => <SidebarMenuSub />);
 
+    flush();
+
     expect(sub().tagName).toBe("UL");
+    flush();
     expect(sub()).toHaveAttribute("data-sidebar", "menu-sub");
   });
 
   it("class 参与合并并覆盖冲突的横向内边距", () => {
     render(() => <SidebarMenuSub class="px-4" />);
+
+    flush();
 
     expect(sub()).toHaveClass(
       "flex",
@@ -26,6 +32,7 @@ describe("SidebarMenuSub", () => {
       "border-l",
       "px-4",
     );
+    flush();
     expect(sub()).not.toHaveClass("px-2.5");
   });
 
@@ -34,7 +41,10 @@ describe("SidebarMenuSub", () => {
       <SidebarMenuSub class={{ "keep-me": true, "drop-me": false }} />
     ));
 
+    flush();
+
     expect(sub()).toHaveClass("keep-me");
+    flush();
     expect(sub()).not.toHaveClass("drop-me");
   });
 
@@ -45,7 +55,10 @@ describe("SidebarMenuSub", () => {
       </SidebarMenuSub>
     ));
 
+    flush();
+
     expect(sub()).toHaveAttribute("id", "sub-id");
+    flush();
     expect(sub()).toHaveTextContent("子项");
   });
 });

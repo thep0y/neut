@@ -13,10 +13,12 @@ export function QuestionnaireTitle<T extends ValidComponent = "legend">(
       {...rest}
       component={(props.component as ValidComponent) ?? "legend"}
       data-slot="questionnaire-title"
-      class={[clsx(
-        "text-base leading-snug font-medium text-pretty [&:not(:has(~[data-slot=questionnaire-description]))]:mb-4",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "text-base leading-snug font-medium text-pretty [&:not(:has(~[data-slot=questionnaire-description]))]:mb-4",
+          props.class,
+        ),
+      ]}
     />
   );
 }

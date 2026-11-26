@@ -1,12 +1,15 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { FieldContent } from "~/components/field/FieldContent/FieldContent";
+import { flush } from "solid-js";
 
 /** FieldContent：`data-slot="field-content"` 的 div 包装层，样式 + 属性透传。 */
 describe("FieldContent", () => {
   it("渲染 div 并带 data-slot=field-content", () => {
     const { container } = render(() => <FieldContent />);
     const element = container.querySelector('[data-slot="field-content"]');
+
+    flush();
 
     expect(element?.tagName).toBe("DIV");
   });
@@ -17,7 +20,10 @@ describe("FieldContent", () => {
     ));
     const element = container.querySelector('[data-slot="field-content"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("FieldContent", () => {
     ));
     const element = container.querySelector('[data-slot="field-content"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("标签");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

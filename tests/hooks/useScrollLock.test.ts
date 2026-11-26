@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -19,13 +19,13 @@ describe("useScrollLock", () => {
     document.body.style.cssText = "";
   });
 
-  afterEach(() => {
-    document.body.innerHTML = "";
-  });
+  afterEach(() => {});
 
   it("locked 为 false 时不锁滚动", async () => {
     const { useScrollLock: lock } = await freshModule();
     const { cleanup } = renderHook(() => lock(() => false));
+
+    flush();
 
     expect(document.body.style.overflowY).toBe("");
 
@@ -37,7 +37,9 @@ describe("useScrollLock", () => {
     const { cleanup } = renderHook(() => lock(() => true));
 
     // 没有可滚动容器时锁 body
+    flush();
     expect(document.body.style.overflowY).toBe("hidden");
+    flush();
     expect(document.body.style.overflowX).toBe("hidden");
 
     cleanup();
@@ -50,11 +52,16 @@ describe("useScrollLock", () => {
     const { useScrollLock: lock } = await freshModule();
     const { cleanup } = renderHook(() => lock(() => true));
 
+    flush();
+
     expect(document.body.style.overflowY).toBe("hidden");
 
     cleanup();
 
+    flush();
+
     expect(document.body.style.overflowY).toBe("auto");
+    flush();
     expect(document.body.style.overflowX).toBe("clip");
   });
 
@@ -81,10 +88,15 @@ describe("useScrollLock", () => {
       const { useScrollLock: lock } = await freshModule();
       const { cleanup } = renderHook(() => lock(() => true));
 
+      flush();
+
       expect(document.documentElement.style.overflowY).toBe("hidden");
+      flush();
       expect(document.body.style.overflowY).toBe("");
 
       cleanup();
+
+      flush();
 
       expect(document.documentElement.style.overflowY).toBe("");
     } finally {
@@ -97,13 +109,17 @@ describe("useScrollLock", () => {
     const [locked, setLocked] = createSignal(true);
     const { cleanup } = renderHook(() => lock(locked));
 
+    flush();
+
     expect(document.body.style.overflowY).toBe("hidden");
 
     setLocked(false);
+    flush();
     expect(document.body.style.overflowY).toBe("");
 
     // 再切回 false 不应把状态弄坏
     setLocked(false);
+    flush();
     expect(document.body.style.overflowY).toBe("");
 
     cleanup();
@@ -114,14 +130,19 @@ describe("useScrollLock", () => {
     const first = renderHook(() => lock(() => true));
     const second = renderHook(() => lock(() => true));
 
+    flush();
+
     expect(document.body.style.overflowY).toBe("hidden");
 
     first.cleanup();
 
     // 第二个仍持锁 => 依然锁定（引用计数生效）
+    flush();
     expect(document.body.style.overflowY).toBe("hidden");
 
     second.cleanup();
+
+    flush();
 
     expect(document.body.style.overflowY).toBe("");
   });
@@ -138,9 +159,12 @@ describe("useScrollLock", () => {
       lock(() => true, { allowedSelector: '[data-slot="dialog-content"]' }),
     );
 
+    flush();
+
     expect(document.body.style.overflowY).toBe("hidden");
 
     second.cleanup();
+    flush();
     expect(document.body.style.overflowY).toBe("");
   });
 
@@ -153,18 +177,23 @@ describe("useScrollLock", () => {
     const first = renderHook(() => lock(locked));
     const second = renderHook(() => lock(() => true));
 
+    flush();
+
     expect(document.body.style.overflowY).toBe("hidden");
 
     // 先让第一个解锁（引用计数 2 -> 1），再卸载它（不应再减到 0）
     setLocked(false);
+    flush();
     expect(document.body.style.overflowY).toBe("hidden");
 
     first.cleanup();
 
     // 第二个仍持锁 => 依然锁定，证明没有多减
+    flush();
     expect(document.body.style.overflowY).toBe("hidden");
 
     second.cleanup();
+    flush();
     expect(document.body.style.overflowY).toBe("");
   });
 
@@ -185,6 +214,8 @@ describe("useScrollLock", () => {
 
     document.dispatchEvent(wheelEvent);
 
+    flush();
+
     expect(wheelEvent.defaultPrevented).toBe(false);
 
     cleanup();
@@ -204,6 +235,8 @@ describe("useScrollLock", () => {
 
     document.dispatchEvent(wheelEvent);
 
+    flush();
+
     expect(wheelEvent.defaultPrevented).toBe(true);
 
     cleanup();
@@ -220,6 +253,8 @@ describe("useScrollLock", () => {
     const { cleanup } = renderHook(() => lock(() => true));
 
     document.dispatchEvent(wheelEvent);
+
+    flush();
 
     expect(wheelEvent.defaultPrevented).toBe(true);
 
@@ -238,6 +273,8 @@ describe("useScrollLock", () => {
 
     document.dispatchEvent(touchEvent);
 
+    flush();
+
     expect(touchEvent.defaultPrevented).toBe(true);
 
     cleanup();
@@ -254,6 +291,8 @@ describe("useScrollLock", () => {
       lock(() => true, { allowedSelector: '[data-slot="popover-content"]' }),
     );
     document.dispatchEvent(evt);
+
+    flush();
 
     expect(evt.defaultPrevented).toBe(true);
 
@@ -281,7 +320,10 @@ describe("useScrollLock", () => {
 
     cleanup();
 
+    flush();
+
     expect(document.body.scrollTop).toBe(120);
+    flush();
     expect(document.body.scrollLeft).toBe(30);
   });
 
@@ -299,11 +341,16 @@ describe("useScrollLock", () => {
     const { useScrollLock: lock } = await freshModule();
     const { cleanup } = renderHook(() => lock(() => true));
 
+    flush();
+
     expect(document.documentElement.style.scrollbarGutter).toBe("stable");
     // 用 gutter 时不应再补 padding
+    flush();
     expect(document.body.style.paddingRight).toBe("");
 
     cleanup();
+
+    flush();
 
     expect(document.documentElement.style.scrollbarGutter).toBe("");
     supportsSpy.mockRestore();
@@ -325,9 +372,12 @@ describe("useScrollLock", () => {
     const { cleanup } = renderHook(() => lock(() => true));
 
     // 10 + 20 = 30
+    flush();
     expect(document.body.style.paddingRight).toBe("30px");
 
     cleanup();
+
+    flush();
 
     expect(document.body.style.paddingRight).toBe("10px");
     supportsSpy.mockRestore();
@@ -347,7 +397,10 @@ describe("useScrollLock", () => {
     const { useScrollLock: lock } = await freshModule();
     const { cleanup } = renderHook(() => lock(() => true));
 
+    flush();
+
     expect(document.documentElement.style.scrollbarGutter).toBe("");
+    flush();
     expect(document.body.style.paddingRight).toBe("");
 
     cleanup();
@@ -370,6 +423,8 @@ describe("useScrollLock", () => {
     try {
       const { useScrollLock: lock } = await freshModule();
       const { cleanup } = renderHook(() => lock(() => true));
+
+      flush();
 
       expect(document.body.style.paddingRight).toBe("20px");
       cleanup();

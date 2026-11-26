@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Pagination } from "~/components/pagination/Pagination/Pagination";
+import { flush } from "solid-js";
 
 /** Pagination：`nav[aria-label=pagination]` 容器。 */
 describe("Pagination", () => {
@@ -8,7 +9,10 @@ describe("Pagination", () => {
     const { container } = render(() => <Pagination />);
     const nav = container.querySelector('[data-slot="pagination"]');
 
+    flush();
+
     expect(nav?.tagName).toBe("NAV");
+    flush();
     expect(nav?.getAttribute("aria-label")).toBe("pagination");
   });
 
@@ -18,7 +22,10 @@ describe("Pagination", () => {
     ));
     const nav = container.querySelector('[data-slot="pagination"]');
 
+    flush();
+
     expect(nav?.className).toContain("my-pagination");
+    flush();
     expect(nav?.className).toContain("is-centered");
   });
 
@@ -29,7 +36,10 @@ describe("Pagination", () => {
       </Pagination>
     ));
 
+    flush();
+
     expect(container.querySelector('[data-slot="pagination"]')?.id).toBe("pg");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

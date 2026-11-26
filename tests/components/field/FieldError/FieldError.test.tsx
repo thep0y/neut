@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { FieldError } from "~/components/field/FieldError/FieldError";
+import { flush } from "solid-js";
 
 /**
  * FieldError：`role="alert"` 的错误展示。三条规则：
@@ -12,11 +13,15 @@ describe("FieldError - 渲染规则", () => {
   it("没有 children 也没有错误时不渲染", () => {
     const { container } = render(() => <FieldError />);
 
+    flush();
+
     expect(container.querySelector('[data-slot="field-error"]')).toBeNull();
   });
 
   it("errors 为空数组时也不渲染", () => {
     const { container } = render(() => <FieldError errors={[]} />);
+
+    flush();
 
     expect(container.querySelector('[data-slot="field-error"]')).toBeNull();
   });
@@ -27,8 +32,12 @@ describe("FieldError - 渲染规则", () => {
     ));
     const element = container.querySelector('[data-slot="field-error"]')!;
 
+    flush();
+
     expect(element.getAttribute("role")).toBe("alert");
+    flush();
     expect(element.textContent).toBe("必填");
+    flush();
     expect(element.querySelector("ul")).toBeNull();
   });
 
@@ -38,8 +47,12 @@ describe("FieldError - 渲染规则", () => {
     ));
     const items = container.querySelectorAll('[data-slot="field-error"] ul li');
 
+    flush();
+
     expect(items).toHaveLength(2);
+    flush();
     expect(items[0]?.textContent).toBe("必填");
+    flush();
     expect(items[1]?.textContent).toBe("太长");
   });
 
@@ -49,6 +62,8 @@ describe("FieldError - 渲染规则", () => {
         errors={[{ message: "必填" }, { message: "必填" }, { message: "太长" }]}
       />
     ));
+
+    flush();
 
     expect(
       container.querySelectorAll('[data-slot="field-error"] ul li'),
@@ -61,7 +76,10 @@ describe("FieldError - 渲染规则", () => {
     ));
     const element = container.querySelector('[data-slot="field-error"]')!;
 
+    flush();
+
     expect(element.textContent).toBe("必填");
+    flush();
     expect(element.querySelector("ul")).toBeNull();
   });
 
@@ -72,7 +90,10 @@ describe("FieldError - 渲染规则", () => {
       </FieldError>
     ));
 
+    flush();
+
     expect(container.querySelector('[data-testid="custom"]')).not.toBeNull();
+    flush();
     expect(container.textContent).not.toContain("必填");
   });
 
@@ -84,8 +105,11 @@ describe("FieldError - 渲染规则", () => {
 
     // 三个 error 去重后是三条（message 分别为 "必填" / undefined / "太长"），
     // 其中没有 message 的不渲染成 li
+    flush();
     expect(items).toHaveLength(2);
+    flush();
     expect(container.textContent).toContain("必填");
+    flush();
     expect(container.textContent).toContain("太长");
   });
 });
@@ -101,8 +125,12 @@ describe("FieldError - 样式与属性", () => {
     ));
     const element = container.querySelector('[data-slot="field-error"]')!;
 
+    flush();
+
     expect(element.className).toContain("my-error");
+    flush();
     expect(element.className).toContain("is-loud");
+    flush();
     expect(element.id).toBe("err");
   });
 });

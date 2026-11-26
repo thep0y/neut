@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import type { Orientation } from "~/components/carousel/Carousel/Carousel.types";
 import { useKeyboardNavigation } from "~/components/carousel/Carousel/useKeyboardNavigation";
@@ -66,8 +66,12 @@ describe("useKeyboardNavigation - 水平方向", () => {
 
     const event = press(root, "ArrowLeft");
 
+    flush();
+
     expect(scrollPrev).toHaveBeenCalledTimes(1);
+    flush();
     expect(scrollNext).not.toHaveBeenCalled();
+    flush();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -77,8 +81,12 @@ describe("useKeyboardNavigation - 水平方向", () => {
 
     const event = press(root, "ArrowRight");
 
+    flush();
+
     expect(scrollNext).toHaveBeenCalledTimes(1);
+    flush();
     expect(scrollPrev).not.toHaveBeenCalled();
+    flush();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -89,9 +97,14 @@ describe("useKeyboardNavigation - 水平方向", () => {
     const up = press(root, "ArrowUp");
     const down = press(root, "ArrowDown");
 
+    flush();
+
     expect(scrollPrev).not.toHaveBeenCalled();
+    flush();
     expect(scrollNext).not.toHaveBeenCalled();
+    flush();
     expect(up.defaultPrevented).toBe(false);
+    flush();
     expect(down.defaultPrevented).toBe(false);
   });
 });
@@ -104,9 +117,14 @@ describe("useKeyboardNavigation - 垂直方向", () => {
     const up = press(root, "ArrowUp");
     const down = press(root, "ArrowDown");
 
+    flush();
+
     expect(scrollPrev).toHaveBeenCalledTimes(1);
+    flush();
     expect(scrollNext).toHaveBeenCalledTimes(1);
+    flush();
     expect(up.defaultPrevented).toBe(true);
+    flush();
     expect(down.defaultPrevented).toBe(true);
   });
 
@@ -117,9 +135,14 @@ describe("useKeyboardNavigation - 垂直方向", () => {
     const left = press(root, "ArrowLeft");
     const right = press(root, "ArrowRight");
 
+    flush();
+
     expect(scrollPrev).not.toHaveBeenCalled();
+    flush();
     expect(scrollNext).not.toHaveBeenCalled();
+    flush();
     expect(left.defaultPrevented).toBe(false);
+    flush();
     expect(right.defaultPrevented).toBe(false);
   });
 });
@@ -133,6 +156,8 @@ describe("useKeyboardNavigation - Home / End 与其它按键", () => {
     setRef(root);
     press(root, "ArrowRight");
 
+    flush();
+
     expect(scrollNext).toHaveBeenCalledTimes(1);
     root.remove();
   });
@@ -144,9 +169,14 @@ describe("useKeyboardNavigation - Home / End 与其它按键", () => {
     const home = press(root, "Home");
     const end = press(root, "End");
 
+    flush();
+
     expect(home.defaultPrevented).toBe(true);
+    flush();
     expect(end.defaultPrevented).toBe(true);
+    flush();
     expect(scrollPrev).not.toHaveBeenCalled();
+    flush();
     expect(scrollNext).not.toHaveBeenCalled();
   });
 
@@ -156,8 +186,12 @@ describe("useKeyboardNavigation - Home / End 与其它按键", () => {
 
     const event = press(root, "Enter");
 
+    flush();
+
     expect(scrollPrev).not.toHaveBeenCalled();
+    flush();
     expect(scrollNext).not.toHaveBeenCalled();
+    flush();
     expect(event.defaultPrevented).toBe(false);
   });
 });
@@ -170,18 +204,26 @@ describe("useKeyboardNavigation - 生命周期", () => {
     hook.cleanup();
     const event = press(root, "ArrowLeft");
 
+    flush();
+
     expect(scrollPrev).not.toHaveBeenCalled();
+    flush();
     expect(event.defaultPrevented).toBe(false);
   });
 
   it("ref 为 undefined 时既不抛错也不注册监听", () => {
     const { scrollPrev, scrollNext, hook } = setup(undefined);
 
+    flush();
+
     expect(() =>
       press(document.createElement("section"), "ArrowLeft"),
     ).not.toThrow();
+    flush();
     expect(scrollPrev).not.toHaveBeenCalled();
+    flush();
     expect(scrollNext).not.toHaveBeenCalled();
+    flush();
     expect(() => hook.cleanup()).not.toThrow();
   });
 
@@ -192,14 +234,17 @@ describe("useKeyboardNavigation - 生命周期", () => {
     const { scrollPrev } = setup(root, orientation);
 
     press(root, "ArrowLeft");
+    flush();
     expect(scrollPrev).toHaveBeenCalledTimes(1);
 
     setOrientation("vertical");
     press(root, "ArrowLeft");
     // 垂直方向下 ArrowLeft 不再映射到上一张
+    flush();
     expect(scrollPrev).toHaveBeenCalledTimes(1);
 
     press(root, "ArrowUp");
+    flush();
     expect(scrollPrev).toHaveBeenCalledTimes(2);
   });
 });

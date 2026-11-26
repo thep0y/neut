@@ -5,6 +5,7 @@ import type {
 } from "~/components/questionnaire/questionnaire.context";
 import { handleQuestionnaireKeyDown } from "~/components/questionnaire/questionnaire.keys";
 import type { QuestionnaireItemStatus } from "~/components/questionnaire/questionnaire.types";
+import { flush } from "solid-js";
 
 function key(key: string, init: KeyboardEventInit = {}): KeyboardEvent {
   return new KeyboardEvent("keydown", {
@@ -109,6 +110,8 @@ describe("handleQuestionnaireKeyDown 前置放行", () => {
 
     handleQuestionnaireKeyDown(event, ctx);
 
+    flush();
+
     expect(submitOrNext).not.toHaveBeenCalled();
   });
 
@@ -120,6 +123,8 @@ describe("handleQuestionnaireKeyDown 前置放行", () => {
       ctx,
     );
 
+    flush();
+
     expect(submitOrNext).not.toHaveBeenCalled();
   });
 
@@ -130,6 +135,8 @@ describe("handleQuestionnaireKeyDown 前置放行", () => {
 
     handleQuestionnaireKeyDown(event, ctx);
 
+    flush();
+
     expect(submitOrNext).not.toHaveBeenCalled();
   });
 
@@ -139,6 +146,8 @@ describe("handleQuestionnaireKeyDown 前置放行", () => {
     Object.defineProperty(event, "target", { value: null, configurable: true });
 
     handleQuestionnaireKeyDown(event, ctx);
+
+    flush();
 
     expect(submitOrNext).not.toHaveBeenCalled();
   });
@@ -151,7 +160,10 @@ describe("handleQuestionnaireKeyDown 提交与切题", () => {
     const event = keyOnTarget(input(), "Enter", { metaKey: true });
     handleQuestionnaireKeyDown(event, ctx);
 
+    flush();
+
     expect(submitOrNext).toHaveBeenCalledTimes(1);
+    flush();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -162,6 +174,8 @@ describe("handleQuestionnaireKeyDown 提交与切题", () => {
       keyOnTarget(input(), "Enter", { metaKey: true, repeat: true }),
       ctx,
     );
+
+    flush();
 
     expect(submitOrNext).not.toHaveBeenCalled();
   });
@@ -174,6 +188,8 @@ describe("handleQuestionnaireKeyDown 提交与切题", () => {
       ctx,
     );
 
+    flush();
+
     expect(submitOrNext).not.toHaveBeenCalled();
   });
 
@@ -181,9 +197,11 @@ describe("handleQuestionnaireKeyDown 提交与切题", () => {
     const { ctx, goNext, goPrevious } = setup();
 
     handleQuestionnaireKeyDown(keyOnTarget(neutralTarget(), "ArrowLeft"), ctx);
+    flush();
     expect(goPrevious).toHaveBeenCalledTimes(1);
 
     handleQuestionnaireKeyDown(keyOnTarget(neutralTarget(), "ArrowRight"), ctx);
+    flush();
     expect(goNext).toHaveBeenCalledTimes(1);
   });
 
@@ -191,6 +209,8 @@ describe("handleQuestionnaireKeyDown 提交与切题", () => {
     const { ctx, goNext } = setup({ status: "unanswered" });
 
     handleQuestionnaireKeyDown(keyOnTarget(neutralTarget(), "ArrowRight"), ctx);
+
+    flush();
 
     expect(goNext).not.toHaveBeenCalled();
   });
@@ -203,9 +223,13 @@ describe("handleQuestionnaireKeyDown 提交与切题", () => {
     const right = keyOnTarget(neutralTarget(), "ArrowRight", { repeat: true });
     handleQuestionnaireKeyDown(right, ctx);
 
+    flush();
+
     expect(goPrevious).not.toHaveBeenCalled();
+    flush();
     expect(goNext).not.toHaveBeenCalled();
     // 但仍会阻止默认行为，避免光标移动
+    flush();
     expect(left.defaultPrevented).toBe(true);
   });
 
@@ -215,7 +239,10 @@ describe("handleQuestionnaireKeyDown 提交与切题", () => {
     handleQuestionnaireKeyDown(keyOnTarget(textField(), "ArrowLeft"), ctx);
     handleQuestionnaireKeyDown(keyOnTarget(textField(), "ArrowRight"), ctx);
 
+    flush();
+
     expect(goPrevious).not.toHaveBeenCalled();
+    flush();
     expect(goNext).not.toHaveBeenCalled();
   });
 
@@ -226,6 +253,8 @@ describe("handleQuestionnaireKeyDown 提交与切题", () => {
     const { ctx, goNext } = setup();
 
     handleQuestionnaireKeyDown(keyOnTarget(radio, "ArrowRight"), ctx);
+
+    flush();
 
     expect(goNext).not.toHaveBeenCalled();
   });
@@ -239,8 +268,12 @@ describe("handleQuestionnaireKeyDown 答案间移动", () => {
     const event = keyOnTarget(input(), "ArrowDown");
     handleQuestionnaireKeyDown(event, ctx);
 
+    flush();
+
     expect(moveAnswerFocus).toHaveBeenCalledWith(expect.any(Element), "next");
+    flush();
     expect(event.defaultPrevented).toBe(true);
+    flush();
     expect(goNext).not.toHaveBeenCalled();
   });
 
@@ -250,6 +283,8 @@ describe("handleQuestionnaireKeyDown 答案间移动", () => {
 
     const event = keyOnTarget(input(), "ArrowUp");
     handleQuestionnaireKeyDown(event, ctx);
+
+    flush();
 
     expect(event.defaultPrevented).toBe(false);
   });
@@ -266,7 +301,10 @@ describe("handleQuestionnaireKeyDown Enter 与快捷键", () => {
     const event = keyOnTarget(element, "Enter");
     handleQuestionnaireKeyDown(event, ctx);
 
+    flush();
+
     expect(submitOrNext).toHaveBeenCalledTimes(1);
+    flush();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -279,7 +317,10 @@ describe("handleQuestionnaireKeyDown Enter 与快捷键", () => {
     const event = keyOnTarget(element, "Enter");
     handleQuestionnaireKeyDown(event, ctx);
 
+    flush();
+
     expect(submitOrNext).not.toHaveBeenCalled();
+    flush();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -289,7 +330,10 @@ describe("handleQuestionnaireKeyDown Enter 与快捷键", () => {
     const event = keyOnTarget(input(), "Enter");
     handleQuestionnaireKeyDown(event, ctx);
 
+    flush();
+
     expect(submitOrNext).not.toHaveBeenCalled();
+    flush();
     expect(event.defaultPrevented).toBe(false);
   });
 
@@ -305,8 +349,12 @@ describe("handleQuestionnaireKeyDown Enter 与快捷键", () => {
     const event = keyOnTarget(neutralTarget(), "a");
     handleQuestionnaireKeyDown(event, ctx);
 
+    flush();
+
     expect(document.activeElement).toBe(element);
+    flush();
     expect(clickSpy).toHaveBeenCalledTimes(1);
+    flush();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -320,7 +368,10 @@ describe("handleQuestionnaireKeyDown Enter 与快捷键", () => {
 
     handleQuestionnaireKeyDown(keyOnTarget(neutralTarget(), "A"), ctx);
 
+    flush();
+
     expect(document.activeElement).toBe(element);
+    flush();
     expect(clickSpy).not.toHaveBeenCalled();
   });
 
@@ -330,6 +381,8 @@ describe("handleQuestionnaireKeyDown Enter 与快捷键", () => {
     const event = keyOnTarget(neutralTarget(), "a");
     handleQuestionnaireKeyDown(event, ctx);
 
+    flush();
+
     expect(event.defaultPrevented).toBe(false);
   });
 
@@ -338,6 +391,8 @@ describe("handleQuestionnaireKeyDown Enter 与快捷键", () => {
 
     const event = keyOnTarget(textField(), "a");
     handleQuestionnaireKeyDown(event, ctx);
+
+    flush();
 
     expect(event.defaultPrevented).toBe(false);
   });
@@ -351,6 +406,8 @@ describe("handleQuestionnaireKeyDown Enter 与快捷键", () => {
     const event = keyOnTarget(neutralTarget(), "1");
     handleQuestionnaireKeyDown(event, ctx);
 
+    flush();
+
     expect(event.defaultPrevented).toBe(false);
   });
 
@@ -359,6 +416,8 @@ describe("handleQuestionnaireKeyDown Enter 与快捷键", () => {
 
     const event = keyOnTarget(neutralTarget(), "a");
     handleQuestionnaireKeyDown(event, ctx);
+
+    flush();
 
     expect(event.defaultPrevented).toBe(false);
   });
@@ -374,7 +433,10 @@ describe("handleQuestionnaireKeyDown Enter 与快捷键", () => {
     const event = keyOnTarget(neutralTarget(), "a", { repeat: true });
     handleQuestionnaireKeyDown(event, ctx);
 
+    flush();
+
     expect(event.defaultPrevented).toBe(true);
+    flush();
     expect(clickSpy).not.toHaveBeenCalled();
   });
 });

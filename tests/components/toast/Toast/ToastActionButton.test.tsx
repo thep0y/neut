@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { ToastActionButton } from "~/components/toast/Toast/ToastActionButton";
+import { flush } from "solid-js";
 
 function renderButton(
   props: Partial<Parameters<typeof ToastActionButton>[0]> = {},
@@ -26,13 +27,19 @@ describe("ToastActionButton", () => {
   it("action 变体渲染 toast-action 插槽", () => {
     const { button } = renderButton({ variant: "action" });
 
+    flush();
+
     expect(button()).toHaveAttribute("data-slot", "toast-action");
+    flush();
     expect(button()).toHaveAttribute("type", "button");
+    flush();
     expect(button()).toHaveTextContent("撤销");
   });
 
   it("cancel 变体渲染 toast-cancel 插槽", () => {
     const { button } = renderButton({ variant: "cancel" });
+
+    flush();
 
     expect(button()).toHaveAttribute("data-slot", "toast-cancel");
   });
@@ -53,6 +60,8 @@ describe("ToastActionButton", () => {
 
     fireEvent.click(button());
 
+    flush();
+
     expect(calls).toEqual(["onClick", "onClose"]);
   });
 
@@ -64,7 +73,10 @@ describe("ToastActionButton", () => {
 
     fireEvent.click(button());
 
+    flush();
+
     expect(handler).toHaveBeenCalledTimes(1);
+    flush();
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -75,11 +87,15 @@ describe("ToastActionButton", () => {
 
     fireEvent.click(button());
 
+    flush();
+
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("追加的 class 透传到按钮", () => {
     const { button } = renderButton({ class: "extra-class" });
+
+    flush();
 
     expect(button()).toHaveClass("extra-class");
   });

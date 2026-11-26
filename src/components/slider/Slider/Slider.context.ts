@@ -15,7 +15,7 @@ interface SliderContextValue {
   setTrackRef: (el: HTMLDivElement) => void;
 }
 
-export const SliderContext = createContext<SliderContextValue>();
+export const SliderContext = createContext<SliderContextValue | null>(null);
 
 export const useSliderContext = () => {
   const ctx = useContext(SliderContext);

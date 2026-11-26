@@ -108,6 +108,7 @@ export function useFontLoader(options?: UseFontLoaderOptions) {
 
   // --- 将 data-lang 写入目标元素 ---
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!apply || validLangs.length === 0) return;
 
     // targetRef 在解构 options 时已默认成 document.documentElement
@@ -118,7 +119,7 @@ export function useFontLoader(options?: UseFontLoaderOptions) {
 
     el.setAttribute("data-lang", lang);
 
-    onCleanup(() => {
+    cleanupFns.push(() => {
       // 卸载时恢复：原本有值则还原，原本无则移除
       if (prev === null) {
         el.removeAttribute("data-lang");
@@ -126,5 +127,9 @@ export function useFontLoader(options?: UseFontLoaderOptions) {
         el.setAttribute("data-lang", prev);
       }
     });
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 }

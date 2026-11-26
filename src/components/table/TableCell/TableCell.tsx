@@ -8,10 +8,12 @@ export function TableCell(props: TableCellProps) {
     <td
       {...rest}
       data-slot="table-cell"
-      class={[clsx(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+          props.class,
+        ),
+      ]}
     />
   );
 }

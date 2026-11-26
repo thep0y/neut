@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ToastT } from "~/components/toast/Toast/Toast.types";
 import { useToastLifecycle } from "~/components/toast/Toast/useToastLifecycle";
@@ -49,9 +49,11 @@ describe("useToastLifecycle 进出场", () => {
     });
 
     const { result } = setup();
+    flush();
     expect(result.animationState()).toBe("closed");
 
     for (const callback of callbacks) callback(0);
+    flush();
     expect(result.animationState()).toBe("open");
   });
 
@@ -63,6 +65,8 @@ describe("useToastLifecycle 进出场", () => {
     const { cleanup } = setup();
     cleanup();
 
+    flush();
+
     expect(cancel).toHaveBeenCalledWith(7);
   });
 
@@ -73,7 +77,9 @@ describe("useToastLifecycle 进出场", () => {
     result.close();
 
     vi.advanceTimersByTime(1000);
+    flush();
     expect(result.animationState()).toBe("closed");
+    flush();
     expect(onRemove).not.toHaveBeenCalled();
   });
 
@@ -83,14 +89,19 @@ describe("useToastLifecycle 进出场", () => {
 
     result.close();
 
+    flush();
+
     expect(result.animationState()).toBe("closed");
+    flush();
     expect(onDismiss).toHaveBeenCalledWith(
       expect.objectContaining({ id: "t1" }),
     );
 
     vi.advanceTimersByTime(199);
+    flush();
     expect(onRemove).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
+    flush();
     expect(onRemove).toHaveBeenCalledWith("t1");
   });
 
@@ -102,9 +113,12 @@ describe("useToastLifecycle 进出场", () => {
     result.close();
     result.close();
 
+    flush();
+
     expect(onDismiss).toHaveBeenCalledTimes(1);
 
     vi.advanceTimersByTime(200);
+    flush();
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
 });
@@ -114,15 +128,21 @@ describe("useToastLifecycle 外部 dismiss", () => {
     const onDismiss = vi.fn();
     const { result, setToast, onRemove } = setup({ onDismiss });
 
+    flush();
+
     expect(result.animationState()).toBe("open");
 
     // 模拟列表里把该条标记为待删除
     setToast((prev) => ({ ...prev, delete: true }));
 
+    flush();
+
     expect(onDismiss).toHaveBeenCalledTimes(1);
+    flush();
     expect(result.animationState()).toBe("closed");
 
     vi.advanceTimersByTime(200);
+    flush();
     expect(onRemove).toHaveBeenCalledWith("t1");
   });
 
@@ -130,7 +150,10 @@ describe("useToastLifecycle 外部 dismiss", () => {
     const onDismiss = vi.fn();
     const { result } = setup({ delete: true, onDismiss });
 
+    flush();
+
     expect(onDismiss).toHaveBeenCalledTimes(1);
+    flush();
     expect(result.animationState()).toBe("closed");
   });
 });
@@ -141,15 +164,19 @@ describe("useToastLifecycle 自动关闭", () => {
     const { result, onRemove } = setup({ onAutoClose });
 
     vi.advanceTimersByTime(3999);
+    flush();
     expect(onAutoClose).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(1);
+    flush();
     expect(onAutoClose).toHaveBeenCalledWith(
       expect.objectContaining({ id: "t1" }),
     );
+    flush();
     expect(result.animationState()).toBe("closed");
 
     vi.advanceTimersByTime(200);
+    flush();
     expect(onRemove).toHaveBeenCalledWith("t1");
   });
 
@@ -157,6 +184,7 @@ describe("useToastLifecycle 自动关闭", () => {
     const { result } = setup({ duration: 1000 }, 5000);
 
     vi.advanceTimersByTime(1000);
+    flush();
     expect(result.animationState()).toBe("closed");
   });
 
@@ -164,8 +192,10 @@ describe("useToastLifecycle 自动关闭", () => {
     const { result } = setup({}, 1000);
 
     vi.advanceTimersByTime(999);
+    flush();
     expect(result.animationState()).toBe("open");
     vi.advanceTimersByTime(1);
+    flush();
     expect(result.animationState()).toBe("closed");
   });
 
@@ -179,7 +209,10 @@ describe("useToastLifecycle 自动关闭", () => {
 
     vi.advanceTimersByTime(10_000);
 
+    flush();
+
     expect(onAutoClose).not.toHaveBeenCalled();
+    flush();
     expect(result.animationState()).toBe("open");
   });
 
@@ -190,7 +223,10 @@ describe("useToastLifecycle 自动关闭", () => {
     cleanup();
     vi.advanceTimersByTime(10_000);
 
+    flush();
+
     expect(onAutoClose).not.toHaveBeenCalled();
+    flush();
     expect(onRemove).not.toHaveBeenCalled();
   });
 });

@@ -3,6 +3,7 @@ import type { PanelRegistry } from "~/components/resizable/resizable.registry";
 import { createPanelLifecycle } from "~/components/resizable/resizable.lifecycle";
 import { createPanelSizes } from "~/components/resizable/resizable.sizes";
 import type { ResizablePanelMeta } from "~/components/resizable/resizable.types";
+import { flush } from "solid-js";
 
 function meta(id: string, overrides: Partial<ResizablePanelMeta> = {}) {
   return {
@@ -72,7 +73,10 @@ describe("createPanelLifecycle initialize", () => {
 
     lifecycle.initialize();
 
+    flush();
+
     expect(sizes.store.a + sizes.store.b).toBeCloseTo(100);
+    flush();
     expect(lifecycle.isInitialized()).toBe(true);
   });
 
@@ -83,6 +87,8 @@ describe("createPanelLifecycle initialize", () => {
     metas.push(meta("a"), meta("b"));
 
     lifecycle.initialize();
+
+    flush();
 
     expect(sizes.store).toMatchObject({ a: 20, b: 80 });
   });
@@ -95,6 +101,8 @@ describe("createPanelLifecycle initialize", () => {
 
     lifecycle.initialize();
 
+    flush();
+
     expect(sizes.store).toMatchObject({ a: 70, b: 30 });
   });
 
@@ -103,6 +111,8 @@ describe("createPanelLifecycle initialize", () => {
     metas.push(meta("a"));
 
     lifecycle.initialize();
+
+    flush();
 
     expect(commit).toHaveBeenCalledTimes(1);
   });
@@ -114,6 +124,8 @@ describe("createPanelLifecycle initialize", () => {
     lifecycle.initialize();
     lifecycle.initialize();
 
+    flush();
+
     expect(commit).toHaveBeenCalledTimes(1);
   });
 
@@ -122,7 +134,10 @@ describe("createPanelLifecycle initialize", () => {
 
     lifecycle.initialize();
 
+    flush();
+
     expect(lifecycle.isInitialized()).toBe(false);
+    flush();
     expect(commit).not.toHaveBeenCalled();
   });
 
@@ -134,7 +149,10 @@ describe("createPanelLifecycle initialize", () => {
 
       lifecycle.initialize();
 
+      flush();
+
       expect(lifecycle.isInitialized()).toBe(false);
+      flush();
       expect(commit).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
@@ -150,6 +168,8 @@ describe("createPanelLifecycle initialize", () => {
 
     lifecycle.initialize();
 
+    flush();
+
     expect(sizes.store.a).toBeGreaterThanOrEqual(60);
   });
 });
@@ -161,7 +181,10 @@ describe("createPanelLifecycle registerPanel", () => {
 
     lifecycle.registerPanel(a);
 
+    flush();
+
     expect(registry.list).toEqual([a]);
+    flush();
     expect(onRegistryChange).toHaveBeenCalledTimes(1);
   });
 
@@ -171,11 +194,15 @@ describe("createPanelLifecycle registerPanel", () => {
 
     // 只注册第一个：此刻不能立刻初始化
     lifecycle.registerPanel(metas[0]!);
+    flush();
     expect(lifecycle.isInitialized()).toBe(false);
 
     await Promise.resolve();
+    flush();
     expect(lifecycle.isInitialized()).toBe(true);
+    flush();
     expect(commit).toHaveBeenCalled();
+    flush();
     expect(sizes.store.b).toBeDefined();
   });
 
@@ -190,7 +217,9 @@ describe("createPanelLifecycle registerPanel", () => {
     lifecycle.registerPanel(b);
 
     // 权重 (100, 40) 归一到 100：新面板约占 2/7
+    flush();
     expect(sizes.store.a + sizes.store.b).toBeCloseTo(100);
+    flush();
     expect(sizes.store.b).toBeCloseTo((40 / 140) * 100);
   });
 
@@ -205,6 +234,7 @@ describe("createPanelLifecycle registerPanel", () => {
     lifecycle.registerPanel(b);
 
     // 权重 (100, 50) 归一到 100：新面板占 1/3
+    flush();
     expect(sizes.store.b).toBeCloseTo(100 / 3);
   });
 
@@ -217,6 +247,8 @@ describe("createPanelLifecycle registerPanel", () => {
 
     lifecycle.registerPanel(a);
 
+    flush();
+
     expect(sizes.store.a).toBe(100);
   });
 
@@ -227,6 +259,8 @@ describe("createPanelLifecycle registerPanel", () => {
     lifecycle.registerPanel(metas[0]!); // 排了一个微任务
     lifecycle.initialize(); // 抢先初始化
     await Promise.resolve(); // 微任务到点：守卫拦下第二次
+
+    flush();
 
     expect(commit).toHaveBeenCalledTimes(1);
   });
@@ -239,6 +273,8 @@ describe("createPanelLifecycle registerPanel", () => {
 
       lifecycle.registerPanel(metas[0]!);
       await Promise.resolve();
+
+      flush();
 
       expect(lifecycle.isInitialized()).toBe(false);
     } finally {
@@ -255,8 +291,12 @@ describe("createPanelLifecycle registerPanel", () => {
 
     unregister();
 
+    flush();
+
     expect(registry.list).toEqual([]);
+    flush();
     expect(sizes.store.a).toBeUndefined();
+    flush();
     expect(onRegistryChange).toHaveBeenCalledTimes(2); // 注册一次、注销一次
   });
 });

@@ -9,13 +9,12 @@ import {
   stubRect,
 } from "~tests/components/slider/test-utils";
 import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 /** 把组件放进假 Provider 里渲染 */
 function wrapper(value: SliderCtx) {
   return (props: { children: JSX.Element }) => (
-    <SliderContext value={value}>
-      {props.children}
-    </SliderContext>
+    <SliderContext value={value}>{props.children}</SliderContext>
   );
 }
 
@@ -29,6 +28,8 @@ describe("SliderControl", () => {
       wrapper: wrapper(fakeCtx({})),
     });
 
+    flush();
+
     expect(
       container.querySelector('[data-slot="slider-control"]'),
     ).not.toBeNull();
@@ -41,7 +42,10 @@ describe("SliderControl", () => {
       ),
     });
 
+    flush();
+
     expect(control(container)).toHaveAttribute("data-orientation", "vertical");
+    flush();
     expect(control(container)).toHaveAttribute("data-disabled", "true");
   });
 
@@ -49,6 +53,8 @@ describe("SliderControl", () => {
     const { container } = render(() => <SliderControl />, {
       wrapper: wrapper(fakeCtx()),
     });
+
+    flush();
 
     expect(control(container)).toHaveAttribute("data-disabled", "false");
   });
@@ -64,8 +70,12 @@ describe("SliderControl", () => {
       { wrapper: wrapper(fakeCtx()) },
     );
 
+    flush();
+
     expect(control(container)).toHaveClass("my-control");
+    flush();
     expect(control(container)).toHaveClass("is-dragging");
+    flush();
     expect(control(container)).toHaveAttribute("data-testid", "control");
   });
 
@@ -85,6 +95,8 @@ describe("SliderControl", () => {
 
     fireEvent.pointerDown(element, { button: 0, pointerId: 1, clientX: 100 });
 
+    flush();
+
     expect(updateValue).toHaveBeenCalledWith(0, 50);
   });
 
@@ -97,6 +109,8 @@ describe("SliderControl", () => {
     stubPointerCapture(element);
 
     fireEvent.pointerDown(element, { button: 0, pointerId: 1, clientX: 100 });
+
+    flush();
 
     expect(updateValue).not.toHaveBeenCalled();
   });
@@ -114,6 +128,8 @@ describe("SliderControl", () => {
     captured.add(5);
 
     fireEvent.pointerUp(element, { pointerId: 5 });
+
+    flush();
 
     expect(captured.has(5)).toBe(false);
   });

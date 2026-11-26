@@ -4,7 +4,7 @@ interface ProgressContextValue {
   value: () => number;
 }
 
-export const ProgressContext = createContext<ProgressContextValue>();
+export const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 export const useProgressContext = () => {
   const context = useContext(ProgressContext);

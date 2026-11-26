@@ -341,7 +341,7 @@ function DataTable(props: { columns: ColumnDef<Payment>[]; data: Payment[] }) {
               fallback={
                 <TableRow>
                   <TableCell
-                    colSpan={visibleColumnCount()}
+                    colspan={visibleColumnCount()}
                     class="h-24 text-center"
                   >
                     No results.

@@ -10,6 +10,7 @@ import { AttachmentGroup } from "~/components/attachment/AttachmentGroup/Attachm
 import { AttachmentMedia } from "~/components/attachment/AttachmentMedia/AttachmentMedia";
 import { AttachmentTitle } from "~/components/attachment/AttachmentTitle/AttachmentTitle";
 import { AttachmentTrigger } from "~/components/attachment/AttachmentTrigger/AttachmentTrigger";
+import { flush } from "solid-js";
 
 /**
  * Attachment 集成测试：用真实组合验证「行容器 → 卡片 → 部件」的接线，
@@ -41,25 +42,33 @@ describe("Attachment 集成 - 组合结构", () => {
       </AttachmentGroup>
     ));
 
+    flush();
+
     expect(container.querySelectorAll('[data-slot="attachment"]')).toHaveLength(
       2,
     );
+    flush();
     expect(
       container.querySelectorAll('[data-slot="attachment-media"]'),
     ).toHaveLength(2);
+    flush();
     expect(
       container.querySelectorAll('[data-slot="attachment-content"]'),
     ).toHaveLength(2);
+    flush();
     expect(
       container.querySelectorAll('[data-slot="attachment-actions"]'),
     ).toHaveLength(2);
+    flush();
     expect(
       container.querySelector('[data-slot="attachment-title"]')?.textContent,
     ).toBe("briefing-notes.pdf");
+    flush();
     expect(
       container.querySelector('[data-slot="attachment-description"]')
         ?.textContent,
     ).toBe("PDF · 1.4 MB");
+    flush();
     expect(container.querySelectorAll("img")).toHaveLength(1);
   });
 
@@ -78,14 +87,20 @@ describe("Attachment 集成 - 组合结构", () => {
     ));
     const root = container.querySelector('[data-slot="attachment"]')!;
 
+    flush();
+
     expect(root.getAttribute("data-state")).toBe("error");
+    flush();
     expect(root.getAttribute("data-size")).toBe("xs");
+    flush();
     expect(root.getAttribute("data-orientation")).toBe("vertical");
     // 描述里的失败原因必须始终可见，不能只靠 error 颜色表达
+    flush();
     expect(
       container.querySelector('[data-slot="attachment-description"]')
         ?.textContent,
     ).toContain("文件超过 25 MB");
+    flush();
     expect(
       container
         .querySelector('[data-slot="attachment-media"]')!
@@ -124,7 +139,10 @@ describe("Attachment 集成 - 操作按钮与整卡触发器", () => {
 
     await user.click(getByRole("button", { name: "复制链接" }));
 
+    flush();
+
     expect(onAction).toHaveBeenCalledTimes(1);
+    flush();
     expect(onTrigger).not.toHaveBeenCalled();
   });
 
@@ -138,7 +156,10 @@ describe("Attachment 集成 - 操作按钮与整卡触发器", () => {
       getByRole("button", { name: "打开 research-summary.pdf" }),
     );
 
+    flush();
+
     expect(onTrigger).toHaveBeenCalledTimes(1);
+    flush();
     expect(onAction).not.toHaveBeenCalled();
   });
 
@@ -152,9 +173,11 @@ describe("Attachment 集成 - 操作按钮与整卡触发器", () => {
     const trigger = getByRole("button", { name: "打开 research-summary.pdf" });
 
     await user.tab();
+    flush();
     expect(document.activeElement).toBe(action);
 
     await user.tab();
+    flush();
     expect(document.activeElement).toBe(trigger);
   });
 
@@ -169,6 +192,8 @@ describe("Attachment 集成 - 操作按钮与整卡触发器", () => {
 
     trigger.focus();
     await user.keyboard("{Enter}");
+
+    flush();
 
     expect(onTrigger).toHaveBeenCalledTimes(1);
   });
@@ -191,7 +216,9 @@ describe("Attachment 集成 - 操作按钮与整卡触发器", () => {
     ));
 
     const link = getByRole("link", { name: "打开 roadmap.docx" });
+    flush();
     expect(link.getAttribute("href")).toBe("/files/roadmap.docx");
+    flush();
     expect(
       getByRole("button", { name: "移除 roadmap.docx" }),
     ).toBeInTheDocument();

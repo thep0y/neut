@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { useScrollEdges } from "~/hooks/useScrollEdges";
 
@@ -34,7 +34,10 @@ describe("useScrollEdges", () => {
   it("元素为空时两个方向都为 false", () => {
     const { result } = renderHook(() => useScrollEdges(() => undefined));
 
+    flush();
+
     expect(result.canScrollUp()).toBe(false);
+    flush();
     expect(result.canScrollDown()).toBe(false);
   });
 
@@ -48,12 +51,17 @@ describe("useScrollEdges", () => {
     };
     const { result } = renderHook(() => useScrollEdges(() => holder.el));
 
+    flush();
+
     expect(result.canScrollUp()).toBe(true);
 
     holder.el = undefined;
     result.refresh();
 
+    flush();
+
     expect(result.canScrollUp()).toBe(false);
+    flush();
     expect(result.canScrollDown()).toBe(false);
   });
 
@@ -68,7 +76,10 @@ describe("useScrollEdges", () => {
       ),
     );
 
+    flush();
+
     expect(result.canScrollUp()).toBe(false);
+    flush();
     expect(result.canScrollDown()).toBe(false);
   });
 
@@ -83,7 +94,10 @@ describe("useScrollEdges", () => {
       ),
     );
 
+    flush();
+
     expect(result.canScrollUp()).toBe(false);
+    flush();
     expect(result.canScrollDown()).toBe(true);
   });
 
@@ -98,7 +112,10 @@ describe("useScrollEdges", () => {
       ),
     );
 
+    flush();
+
     expect(result.canScrollUp()).toBe(true);
+    flush();
     expect(result.canScrollDown()).toBe(true);
   });
 
@@ -113,7 +130,10 @@ describe("useScrollEdges", () => {
       ),
     );
 
+    flush();
+
     expect(result.canScrollUp()).toBe(true);
+    flush();
     expect(result.canScrollDown()).toBe(false);
   });
 
@@ -129,6 +149,7 @@ describe("useScrollEdges", () => {
     );
 
     // top=4 不满足 top > 4，因此 false（迟滞进入阈值）
+    flush();
     expect(result.canScrollUp()).toBe(false);
   });
 
@@ -144,6 +165,8 @@ describe("useScrollEdges", () => {
       ),
     );
 
+    flush();
+
     expect(result.canScrollDown()).toBe(false);
   });
 
@@ -155,6 +178,8 @@ describe("useScrollEdges", () => {
     });
     const { result } = renderHook(() => useScrollEdges(() => el));
 
+    flush();
+
     expect(result.canScrollUp()).toBe(true);
 
     // 回到 1px 以上仍算可向上滚（EXIT_THRESHOLD=1）
@@ -164,6 +189,8 @@ describe("useScrollEdges", () => {
       value: 2,
     });
     result.refresh();
+
+    flush();
 
     expect(result.canScrollUp()).toBe(true);
   });
@@ -176,6 +203,8 @@ describe("useScrollEdges", () => {
     });
     const { result } = renderHook(() => useScrollEdges(() => el));
 
+    flush();
+
     expect(result.canScrollUp()).toBe(true);
 
     Object.defineProperty(el, "scrollTop", {
@@ -184,6 +213,8 @@ describe("useScrollEdges", () => {
       value: 1,
     });
     result.refresh();
+
+    flush();
 
     expect(result.canScrollUp()).toBe(false);
   });
@@ -196,6 +227,8 @@ describe("useScrollEdges", () => {
     });
     const { result } = renderHook(() => useScrollEdges(() => el));
 
+    flush();
+
     expect(result.canScrollUp()).toBe(false);
 
     Object.defineProperty(el, "scrollTop", {
@@ -204,6 +237,8 @@ describe("useScrollEdges", () => {
       value: 200,
     });
     el.dispatchEvent(new Event("scroll"));
+
+    flush();
 
     expect(result.canScrollUp()).toBe(true);
   });
@@ -218,6 +253,8 @@ describe("useScrollEdges", () => {
     );
     const { result } = renderHook(() => useScrollEdges(target));
 
+    flush();
+
     expect(result.canScrollUp()).toBe(false);
 
     // 切换到"已滚动"的新元素：effect 会重新绑定并立即 refresh
@@ -228,6 +265,8 @@ describe("useScrollEdges", () => {
         clientHeight: 100,
       }),
     );
+
+    flush();
 
     expect(result.canScrollUp()).toBe(true);
   });
@@ -243,6 +282,8 @@ describe("useScrollEdges", () => {
 
     const { result } = renderHook(() => useScrollEdges(() => el));
 
+    flush();
+
     expect(result.canScrollDown()).toBe(true);
   });
 
@@ -252,6 +293,8 @@ describe("useScrollEdges", () => {
       scrollHeight: 500,
       clientHeight: 100,
     });
+
+    flush();
 
     expect(() => renderHook(() => useScrollEdges(() => el))).not.toThrow();
   });
@@ -271,6 +314,7 @@ describe("useScrollEdges", () => {
       writable: true,
       value: 200,
     });
+    flush();
     expect(() => el.dispatchEvent(new Event("scroll"))).not.toThrow();
   });
 });

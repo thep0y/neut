@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { AttachmentTitle } from "~/components/attachment/AttachmentTitle/AttachmentTitle";
+import { flush } from "solid-js";
 
 function titleOf(container: HTMLElement): HTMLElement {
   return container.querySelector(
@@ -14,9 +15,14 @@ describe("AttachmentTitle", () => {
     const { container } = render(() => <AttachmentTitle />);
     const element = titleOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("SPAN");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("attachment-title");
+    flush();
     expect(element.classList.contains("truncate")).toBe(true);
+    flush();
     expect(element.classList.contains("font-medium")).toBe(true);
   });
 
@@ -24,11 +30,14 @@ describe("AttachmentTitle", () => {
     const { container } = render(() => <AttachmentTitle />);
     const element = titleOf(container);
 
+    flush();
+
     expect(
       element.classList.contains(
         "group-data-[state=uploading]/attachment:shimmer",
       ),
     ).toBe(true);
+    flush();
     expect(
       element.classList.contains(
         "group-data-[state=processing]/attachment:shimmer",
@@ -42,7 +51,10 @@ describe("AttachmentTitle", () => {
     ));
     const element = titleOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-title")).toBe(true);
+    flush();
     expect(element.classList.contains("is-long")).toBe(true);
   });
 
@@ -52,7 +64,10 @@ describe("AttachmentTitle", () => {
     ));
     const element = titleOf(container);
 
+    flush();
+
     expect(element.getAttribute("title")).toBe("sales.pdf");
+    flush();
     expect(element.textContent).toBe("sales.pdf");
   });
 });

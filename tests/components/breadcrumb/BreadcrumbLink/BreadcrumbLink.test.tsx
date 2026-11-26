@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { BreadcrumbLink } from "~/components/breadcrumb/BreadcrumbLink/BreadcrumbLink";
+import { flush } from "solid-js";
 
 /** BreadcrumbLink：默认渲染 `a`，多态 component 可换成自定义组件/标签。 */
 function linkOf(container: HTMLElement): HTMLElement {
@@ -16,8 +17,12 @@ describe("BreadcrumbLink", () => {
     ));
     const link = linkOf(container);
 
+    flush();
+
     expect(link.tagName).toBe("A");
+    flush();
     expect(link.getAttribute("href")).toBe("/docs");
+    flush();
     expect(link.textContent).toBe("文档");
   });
 
@@ -25,6 +30,8 @@ describe("BreadcrumbLink", () => {
     const { container } = render(() => (
       <BreadcrumbLink component="span">不可跳转</BreadcrumbLink>
     ));
+
+    flush();
 
     expect(linkOf(container).tagName).toBe("SPAN");
   });
@@ -37,8 +44,12 @@ describe("BreadcrumbLink", () => {
     ));
     const link = linkOf(container);
 
+    flush();
+
     expect(link.className).toContain("my-link");
+    flush();
     expect(link.className).toContain("is-active");
+    flush();
     expect(link.id).toBe("l");
   });
 });

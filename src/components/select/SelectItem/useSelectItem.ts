@@ -26,13 +26,18 @@ export function useSelectItem<T extends SelectOptionValue = SelectOptionValue>(
   // 注册项会进入 store；label/disabled 是响应式的，props 变化后必须
   // 重新登记，否则 SelectValue 与键盘导航会一直读旧快照。
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const p = props();
     const unregister = ctx.registerItem({
       value: p.value,
       label: label(),
       disabled: p.disabled,
     });
-    onCleanup(unregister);
+    cleanupFns.push(unregister);
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   const isSelected = createMemo(() => ctx.value() === props().value);

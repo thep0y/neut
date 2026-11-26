@@ -4,6 +4,7 @@ import { Sidebar } from "~/components/sidebar/Sidebar/Sidebar";
 import type { SidebarProps } from "~/components/sidebar/Sidebar/Sidebar.types";
 import { SidebarProvider } from "~/components/sidebar/SidebarProvider/SidebarProvider";
 import type { SidebarProviderProps } from "~/components/sidebar/SidebarProvider/SidebarProvider.types";
+import { flush } from "solid-js";
 
 /**
  * Sidebar 的桌面外壳契约：
@@ -37,21 +38,31 @@ describe("Sidebar - 桌面外壳", () => {
   it("默认渲染为左侧、sidebar 变体、offcanvas 折叠的展开态", () => {
     renderSidebar();
 
+    flush();
+
     expect(shell()).toHaveAttribute("data-state", "expanded");
+    flush();
     expect(shell()).toHaveAttribute("data-collapsible", "");
+    flush();
     expect(shell()).toHaveAttribute("data-variant", "sidebar");
+    flush();
     expect(shell()).toHaveAttribute("data-side", "left");
   });
 
   it("渲染 gap / container / inner 三层结构，内容挂在 inner 内", () => {
     const { container } = renderSidebar();
 
+    flush();
+
     expect(container.querySelector('[data-slot="sidebar-gap"]')).not.toBeNull();
+    flush();
     expect(
       container.querySelector('[data-slot="sidebar-container"]'),
     ).not.toBeNull();
     const inner = container.querySelector('[data-slot="sidebar-inner"]');
+    flush();
     expect(inner).toHaveAttribute("data-sidebar", "sidebar");
+    flush();
     expect(
       inner?.contains(container.querySelector('[data-testid="child"]')),
     ).toBe(true);
@@ -60,12 +71,17 @@ describe("Sidebar - 桌面外壳", () => {
   it("折叠时 data-state=collapsed，data-collapsible 取折叠模式", () => {
     renderSidebar({ collapsible: "icon" }, { defaultOpen: false });
 
+    flush();
+
     expect(shell()).toHaveAttribute("data-state", "collapsed");
+    flush();
     expect(shell()).toHaveAttribute("data-collapsible", "icon");
   });
 
   it("折叠模式为 offcanvas 时同样写入 data-collapsible", () => {
     renderSidebar({ collapsible: "offcanvas" }, { defaultOpen: false });
+
+    flush();
 
     expect(shell()).toHaveAttribute("data-collapsible", "offcanvas");
   });
@@ -73,7 +89,10 @@ describe("Sidebar - 桌面外壳", () => {
   it("side=right 透传到外层与 container", () => {
     const { container } = renderSidebar({ side: "right" });
 
+    flush();
+
     expect(shell()).toHaveAttribute("data-side", "right");
+    flush();
     expect(
       container.querySelector('[data-slot="sidebar-container"]'),
     ).toHaveAttribute("data-side", "right");
@@ -82,17 +101,23 @@ describe("Sidebar - 桌面外壳", () => {
   it("variant=floating 透传", () => {
     renderSidebar({ variant: "floating" });
 
+    flush();
+
     expect(shell()).toHaveAttribute("data-variant", "floating");
   });
 
   it("variant=inset 透传", () => {
     renderSidebar({ variant: "inset" });
 
+    flush();
+
     expect(shell()).toHaveAttribute("data-variant", "inset");
   });
 
   it("container 在未传 class 时保留自身布局类", () => {
     const { container } = renderSidebar();
+
+    flush();
 
     expect(
       container.querySelector('[data-slot="sidebar-container"]'),
@@ -104,8 +129,12 @@ describe("Sidebar - collapsible=none", () => {
   it("退化为单层容器，不带 data-state", () => {
     renderSidebar({ collapsible: "none" });
 
+    flush();
+
     expect(shell()).not.toHaveAttribute("data-state");
+    flush();
     expect(shell()).not.toHaveAttribute("data-collapsible");
+    flush();
     expect(
       document.querySelector('[data-slot="sidebar-container"]'),
     ).toBeNull();
@@ -117,30 +146,39 @@ describe("Sidebar - collapsible=none", () => {
     renderSidebar({
       side: "right",
       variant: "floating",
-      class: "my-class",
-      classList: { "keep-me": true },
+      class: ["my-class", { "keep-me": true }],
     });
     const container = document.querySelector(
       '[data-slot="sidebar-container"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(container).toHaveClass("fixed", "inset-y-0", "z-10", "my-class");
+    flush();
     expect(container).toHaveClass("keep-me");
+    flush();
     expect(container).toHaveAttribute("data-side", "right");
+    flush();
     expect(container).not.toHaveAttribute("variant");
+    flush();
     expect(container).not.toHaveAttribute("collapsible");
   });
 
   it("class 与 classList 参与合并，且保留子节点", () => {
     renderSidebar({
       collapsible: "none",
-      class: "bg-red-500",
-      classList: { "keep-me": true, "drop-me": false },
+      class: ["bg-red-500", { "keep-me": true, "drop-me": false }],
     });
 
+    flush();
+
     expect(shell()).toHaveClass("flex", "h-full", "flex-col", "bg-red-500");
+    flush();
     expect(shell()).toHaveClass("keep-me");
+    flush();
     expect(shell()).not.toHaveClass("drop-me");
+    flush();
     expect(shell()).toHaveTextContent("内容");
   });
 });

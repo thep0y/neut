@@ -23,7 +23,7 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
     <h3
       class={classes.title}
       data-orientation={orientation}
-      data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
+      data-open={open() === undefined ? undefined : open() ? "true" : "false"}
       data-disabled={disabled() ? "" : null}
       {...others}
     >
@@ -31,20 +31,26 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
         type="button"
         id={triggerId}
         aria-controls={contentId}
-        aria-expanded={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
-        aria-disabled={(disabled() === undefined ? undefined : typeof disabled() === "boolean" ? (disabled() ? "true" : "false") : disabled())}
+        aria-expanded={
+          open() === undefined ? undefined : open() ? "true" : "false"
+        }
+        aria-disabled={
+          disabled() === undefined ? undefined : disabled() ? "true" : "false"
+        }
         data-accordion-trigger=""
         class={[clsx(classes.button, props.class)]}
         onClick={handleClick}
         data-orientation={orientation}
-        data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
+        data-open={open() === undefined ? undefined : open() ? "true" : "false"}
         disabled={disabled()}
       >
         {props.children}
         <ChevronDown
           class={classes.chevron}
           data-slot="accordion-trigger-icon"
-          data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
+          data-open={
+            open() === undefined ? undefined : open() ? "true" : "false"
+          }
         />
       </button>
     </h3>

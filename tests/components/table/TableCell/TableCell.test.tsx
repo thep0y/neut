@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { TableCell } from "~/components/table/TableCell/TableCell";
+import { flush } from "solid-js";
 
 /** TableCell：`data-slot="table-cell"` 的 td。 */
 describe("TableCell", () => {
@@ -12,7 +13,10 @@ describe("TableCell", () => {
     ));
     const element = container.querySelector('[data-slot="table-cell"]');
 
+    flush();
+
     expect(element?.tagName).toBe("TD");
+    flush();
     expect(element?.textContent).toBe("内容");
   });
 
@@ -24,20 +28,27 @@ describe("TableCell", () => {
     ));
     const element = container.querySelector('[data-slot="table-cell"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
   it("透传其余属性", () => {
     const { container } = render(() => (
       <table>
-        <TableCell id="x" colSpan={2} data-custom="1" />
+        <TableCell id="x" colspan={2} data-custom="1" />
       </table>
     ));
     const element = container.querySelector('[data-slot="table-cell"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("data-custom")).toBe("1");
+    flush();
     expect(element?.getAttribute("colspan")).toBe("2");
   });
 });

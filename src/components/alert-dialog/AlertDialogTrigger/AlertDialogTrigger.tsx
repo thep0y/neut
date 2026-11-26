@@ -23,7 +23,9 @@ export const AlertDialogTrigger = <
       disabled={isDisabled()}
       data-slot="alert-dialog-trigger"
       aria-haspopup="dialog"
-      aria-expanded={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
+      aria-expanded={
+        open() === undefined ? undefined : open() ? "true" : "false"
+      }
       data-state={open() ? "open" : "closed"}
     />
   );

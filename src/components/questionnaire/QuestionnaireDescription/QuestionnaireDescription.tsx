@@ -1,7 +1,4 @@
-import {
-  createUniqueId,
-  onCleanup,
-  onSettled, omit } from "solid-js";
+import { createUniqueId, onCleanup, onSettled, omit } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
@@ -14,7 +11,7 @@ export function QuestionnaireDescription<T extends ValidComponent = "p">(
   const item = useQuestionnaireItemContext("QuestionnaireDescription");
   const rest = omit(props, "id", "class", "component");
   const id = props.id ?? createUniqueId();
-  onSettled(() => onCleanup(item.registerDescription(id)));
+  onSettled(() => item.registerDescription(id));
 
   return (
     <Dynamic

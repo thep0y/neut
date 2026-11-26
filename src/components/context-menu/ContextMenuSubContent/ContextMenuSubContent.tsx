@@ -12,7 +12,22 @@ import type { ContextMenuSubContentProps } from "./ContextMenuSubContent.types";
  */
 export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
   const submenu = useContextMenuSubmenu("ContextMenuSubContent");
-  const rest = omit(props, "class", "style", "children", "side", "align", "sideOffset", "alignOffset", "collisionPadding", "dir", "finalFocus", "onKeyDown", "onPointerEnter", "onPointerLeave");
+  const rest = omit(
+    props,
+    "class",
+    "style",
+    "children",
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "collisionPadding",
+    "dir",
+    "finalFocus",
+    "onKeyDown",
+    "onPointerEnter",
+    "onPointerLeave",
+  );
 
   const side = () => props.side ?? "right";
   const align = () => props.align ?? "start";

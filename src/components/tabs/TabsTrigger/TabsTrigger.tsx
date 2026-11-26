@@ -7,7 +7,14 @@ import { tabsTriggerStyles } from "./TabsTrigger.styles";
 import type { TabsTriggerProps } from "./TabsTrigger.types";
 
 export const TabsTrigger = (props: TabsTriggerProps) => {
-  const others = omit(props, "value", "class", "disabled", "onClick", "onFocus");;
+  const others = omit(
+    props,
+    "value",
+    "class",
+    "disabled",
+    "onClick",
+    "onFocus",
+  );
   const ctx = useTabsContext();
   const listCtx = useTabsListContext();
 
@@ -22,7 +29,7 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
   // roving tabindex 跟随焦点高亮:高亮 tab 持 0;
   // 高亮为空或高亮指向的 trigger 不可用(disabled/卸载)时,
   // 首个可用 tab 持 0 作为键盘起点,避免 tablist 键盘不可达
-  const tabIndex = () => {
+  const tabindex = () => {
     if (disabled()) return -1;
     const highlighted = ctx.highlightedValue();
     if (highlighted === props.value && ctx.isUsable(props.value)) return 0;
@@ -57,10 +64,12 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
       data-slot="tabs-trigger"
       data-active={selected() ? "" : null}
       data-highlighted={ctx.highlightedValue() === props.value ? "" : null}
-      aria-selected={(selected() === undefined ? undefined : typeof selected() === "boolean" ? (selected() ? "true" : "false") : selected())}
+      aria-selected={
+        selected() === undefined ? undefined : selected() ? "true" : "false"
+      }
       aria-controls={ctx.getContentId(props.value)}
       aria-disabled={disabled() ? "true" : undefined}
-      tabindex={tabIndex()}
+      tabindex={tabindex()}
       disabled={props.disabled}
       class={[clsx(tabsTriggerStyles, props.class)]}
       {...others}

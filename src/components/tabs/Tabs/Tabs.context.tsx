@@ -46,7 +46,7 @@ export interface TabsContextValue {
   getContentId: (value: TabsValue) => string | undefined;
 }
 
-const TabsContext = createContext<TabsContextValue>();
+const TabsContext = createContext<TabsContextValue | null>(null);
 
 export function TabsProvider(
   props: ParentProps & {
@@ -111,10 +111,14 @@ export function TabsProvider(
     triggerOrder().some((t) => t.value === v && !t.disabled());
 
   const setTriggerId = (v: TabsValue, id: string) =>
-    setIds("trigger", String(v), id);
+    setIds((draft) => {
+      draft.trigger[String(v)] = id;
+    });
   const getTriggerId = (v: TabsValue) => ids.trigger[String(v)];
   const setContentId = (v: TabsValue, id: string) =>
-    setIds("content", String(v), id);
+    setIds((draft) => {
+      draft.content[String(v)] = id;
+    });
   const getContentId = (v: TabsValue) => ids.content[String(v)];
 
   const contextValue: TabsContextValue = {
@@ -136,11 +140,7 @@ export function TabsProvider(
     getContentId,
   };
 
-  return (
-    <TabsContext value={contextValue}>
-      {props.children}
-    </TabsContext>
-  );
+  return <TabsContext value={contextValue}>{props.children}</TabsContext>;
 }
 
 export const useTabsContext = () => {

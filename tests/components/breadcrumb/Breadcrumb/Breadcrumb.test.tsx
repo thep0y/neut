@@ -1,12 +1,15 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Breadcrumb } from "~/components/breadcrumb/Breadcrumb/Breadcrumb";
+import { flush } from "solid-js";
 
 /** Breadcrumb：`data-slot="breadcrumb"` 的 nav 包装层。 */
 describe("Breadcrumb", () => {
   it("渲染并带 data-slot", () => {
     const { container } = render(() => <Breadcrumb />);
     const element = container.querySelector('[data-slot="breadcrumb"]');
+
+    flush();
 
     expect(element?.tagName).toBe("NAV");
   });
@@ -17,7 +20,10 @@ describe("Breadcrumb", () => {
     ));
     const element = container.querySelector('[data-slot="breadcrumb"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("Breadcrumb", () => {
     ));
     const element = container.querySelector('[data-slot="breadcrumb"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("面包屑");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

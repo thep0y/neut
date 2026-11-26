@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { PaginationNext } from "~/components/pagination/PaginationNext/PaginationNext";
+import { flush } from "solid-js";
 
 /** PaginationNext：下一页链接，默认文案 Next，右侧箭头。 */
 describe("PaginationNext", () => {
@@ -8,14 +9,21 @@ describe("PaginationNext", () => {
     const { container } = render(() => <PaginationNext href="/2" />);
     const link = container.querySelector('[data-slot="pagination-link"]')!;
 
+    flush();
+
     expect(link.getAttribute("aria-label")).toBe("Go to next page");
+    flush();
     expect(link.textContent).toContain("Next");
+    flush();
     expect(link.querySelector("svg")).not.toBeNull();
+    flush();
     expect(link.getAttribute("href")).toBe("/2");
   });
 
   it("text 可覆盖", () => {
     const { container } = render(() => <PaginationNext text="下一页" />);
+
+    flush();
 
     expect(
       container.querySelector('[data-slot="pagination-link"]')?.textContent,
@@ -28,8 +36,12 @@ describe("PaginationNext", () => {
     ));
     const link = container.querySelector('[data-slot="pagination-link"]')!;
 
+    flush();
+
     expect(link.className).toContain("my-next");
+    flush();
     expect(link.className).toContain("is-tail");
+    flush();
     expect(link.className).toContain("pr-1.5!");
   });
 });

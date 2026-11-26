@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { ContextMenu } from "~/components/context-menu/ContextMenu/ContextMenu";
 import { ContextMenuTrigger } from "~/components/context-menu/ContextMenuTrigger/ContextMenuTrigger";
@@ -11,7 +11,7 @@ function triggerEl(): HTMLElement {
 }
 
 describe("ContextMenuTrigger - 渲染与多态", () => {
-  it("默认渲染 div，带 data-slot 与可聚焦的 tabIndex", () => {
+  it("默认渲染 div，带 data-slot 与可聚焦的 tabindex", () => {
     render(() => (
       <ContextMenu>
         <ContextMenuTrigger>右键区域</ContextMenuTrigger>
@@ -19,13 +19,17 @@ describe("ContextMenuTrigger - 渲染与多态", () => {
     ));
 
     const trigger = triggerEl();
+    flush();
     expect(trigger.tagName).toBe("DIV");
+    flush();
     expect(trigger).toHaveAttribute("data-slot", "context-menu-trigger");
+    flush();
     expect(trigger).toHaveAttribute("tabindex", "0");
+    flush();
     expect(trigger).toHaveTextContent("右键区域");
   });
 
-  it("tabIndex 与 class 可以被调用方覆盖/合并", () => {
+  it("tabindex 与 class 可以被调用方覆盖/合并", () => {
     render(() => (
       <ContextMenu>
         <ContextMenuTrigger tabindex={-1} class="my-trigger">
@@ -35,8 +39,11 @@ describe("ContextMenuTrigger - 渲染与多态", () => {
     ));
 
     const trigger = triggerEl();
+    flush();
     expect(trigger).toHaveAttribute("tabindex", "-1");
+    flush();
     expect(trigger.className).toContain("select-none");
+    flush();
     expect(trigger.className).toContain("my-trigger");
   });
 
@@ -46,6 +53,8 @@ describe("ContextMenuTrigger - 渲染与多态", () => {
         <ContextMenuTrigger component="button">按钮</ContextMenuTrigger>
       </ContextMenu>
     ));
+
+    flush();
 
     expect(triggerEl().tagName).toBe("BUTTON");
   });
@@ -64,6 +73,8 @@ describe("ContextMenuTrigger - 渲染与多态", () => {
       </ContextMenu>
     ));
 
+    flush();
+
     expect(captured).toBe(triggerEl());
   });
 
@@ -81,7 +92,10 @@ describe("ContextMenuTrigger - 渲染与多态", () => {
     fireEvent.click(triggerEl());
     fireEvent.contextMenu(triggerEl());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onContextMenu).toHaveBeenCalledTimes(1);
   });
 });
@@ -94,7 +108,10 @@ describe("ContextMenuTrigger - 打开状态属性", () => {
       </ContextMenu>
     ));
 
+    flush();
+
     expect(triggerEl()).not.toHaveAttribute("data-popup-open");
+    flush();
     expect(triggerEl()).not.toHaveAttribute("data-pressed");
   });
 
@@ -105,7 +122,10 @@ describe("ContextMenuTrigger - 打开状态属性", () => {
       </ContextMenu>
     ));
 
+    flush();
+
     expect(triggerEl()).toHaveAttribute("data-popup-open", "");
+    flush();
     expect(triggerEl()).toHaveAttribute("data-pressed", "");
   });
 });
@@ -127,6 +147,8 @@ describe("ContextMenuTrigger - 唤起交互", () => {
     });
     triggerEl().dispatchEvent(event);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: "trigger-press" }),
@@ -135,7 +157,9 @@ describe("ContextMenuTrigger - 唤起交互", () => {
       trigger: Element;
       event: Event;
     };
+    flush();
     expect(details.trigger).toBe(triggerEl());
+    flush();
     expect(details.event).toBe(event);
   });
 
@@ -147,6 +171,8 @@ describe("ContextMenuTrigger - 唤起交互", () => {
     ));
 
     fireEvent.contextMenu(triggerEl(), { clientX: 5, clientY: 6 });
+
+    flush();
 
     expect(triggerEl()).toHaveAttribute("data-popup-open", "");
   });
@@ -161,7 +187,10 @@ describe("ContextMenuTrigger - 唤起交互", () => {
 
     fireEvent.contextMenu(triggerEl());
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(triggerEl()).not.toHaveAttribute("data-popup-open");
   });
 
@@ -177,6 +206,8 @@ describe("ContextMenuTrigger - 唤起交互", () => {
 
     fireEvent.keyDown(triggerEl(), { key: "F10", shiftKey: true });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: "trigger-press" }),
@@ -191,9 +222,13 @@ describe("ContextMenuTrigger - 唤起交互", () => {
       </ContextMenu>
     ));
 
+    flush();
+
     expect(triggerEl()).not.toHaveAttribute("data-popup-open");
 
     setOpen(true);
+
+    flush();
 
     expect(triggerEl()).toHaveAttribute("data-popup-open", "");
   });

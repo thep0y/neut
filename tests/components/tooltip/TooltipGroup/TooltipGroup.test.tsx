@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { onSettled } from "solid-js";
+import { onSettled, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubRect } from "~tests/components/message-scroller/test-utils";
 import { Tooltip } from "~/components/tooltip/Tooltip/Tooltip";
@@ -52,6 +52,8 @@ describe("TooltipGroup context - registerActive / claim", () => {
   it("组内没有活跃 tooltip 时 claim 返回 undefined", async () => {
     const { ctx } = await renderGroupProbe();
 
+    flush();
+
     expect(ctx.claim()).toBeUndefined();
   });
 
@@ -60,7 +62,10 @@ describe("TooltipGroup context - registerActive / claim", () => {
     const forceClose = vi.fn();
     ctx.registerActive(entry(undefined, forceClose));
 
+    flush();
+
     expect(ctx.claim()).toBeUndefined();
+    flush();
     expect(forceClose).toHaveBeenCalledTimes(1);
   });
 
@@ -69,7 +74,10 @@ describe("TooltipGroup context - registerActive / claim", () => {
     const forceClose = vi.fn();
     ctx.registerActive(entry(rect(0, 0), forceClose));
 
+    flush();
+
     expect(ctx.claim()).toBeUndefined();
+    flush();
     expect(forceClose).toHaveBeenCalledTimes(1);
   });
 
@@ -79,7 +87,10 @@ describe("TooltipGroup context - registerActive / claim", () => {
     const target = rect(0, 20);
     ctx.registerActive(entry(target, forceClose));
 
+    flush();
+
     expect(ctx.claim()).toBe(target);
+    flush();
     expect(forceClose).toHaveBeenCalledTimes(1);
   });
 
@@ -89,7 +100,10 @@ describe("TooltipGroup context - registerActive / claim", () => {
     const target = rect(20, 0);
     ctx.registerActive(entry(target, forceClose));
 
+    flush();
+
     expect(ctx.claim()).toBe(target);
+    flush();
     expect(forceClose).toHaveBeenCalledTimes(1);
   });
 
@@ -97,7 +111,10 @@ describe("TooltipGroup context - registerActive / claim", () => {
     const { ctx } = await renderGroupProbe();
     ctx.registerActive(entry(rect(20, 20), vi.fn()));
 
+    flush();
+
     expect(ctx.claim()).not.toBeUndefined();
+    flush();
     expect(ctx.claim()).toBeUndefined();
   });
 
@@ -107,6 +124,8 @@ describe("TooltipGroup context - registerActive / claim", () => {
     const unregister = ctx.registerActive(entry(target, vi.fn()));
 
     unregister();
+
+    flush();
 
     expect(ctx.claim()).toBeUndefined();
   });
@@ -119,6 +138,8 @@ describe("TooltipGroup context - registerActive / claim", () => {
 
     // A 还没来得及注销时 B 已经抢注册：A 的 cleanup 不应清掉 B
     stale();
+
+    flush();
 
     expect(ctx.claim()).toBe(fresh);
   });
@@ -196,7 +217,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   Reflect.deleteProperty(document.documentElement, "clientWidth");
   Reflect.deleteProperty(document.documentElement, "clientHeight");
   vi.restoreAllMocks();
@@ -207,15 +227,20 @@ describe("TooltipGroup - 组内抢占", () => {
     renderTwoTooltips();
     fireEvent.pointerEnter(triggers()[0]!);
     await vi.advanceTimersByTimeAsync(0);
+    flush();
     expect(contents()).toHaveLength(1);
     stubRect(floatingElement(), { top: 300, bottom: 320, height: 20 });
 
     fireEvent.pointerEnter(triggers()[1]!);
 
     // 旧浮层被强制关闭且不播退场动画：同一时刻只有一个 tooltip 可见
+    flush();
     expect(contents()).toHaveLength(1);
+    flush();
     expect(contents()[0]).toHaveTextContent("提示二");
+    flush();
     expect(triggers()[0]).toHaveAttribute("data-state", "closed");
+    flush();
     expect(triggers()[1]).toHaveAttribute("data-state", "open");
   });
 
@@ -229,14 +254,19 @@ describe("TooltipGroup - 组内抢占", () => {
     const slideLayer = contents()[0]!.parentElement!;
 
     // 第一帧：叠加的偏移让新 tooltip 一出现就落在旧位置上，且不能有过渡
+    flush();
     expect(slideLayer.style.transform).toMatch(/^translate\(/);
+    flush();
     expect(slideLayer.style.transform).not.toBe("translate(0px, 0px)");
+    flush();
     expect(slideLayer.style.transition).toBe("");
 
     await vi.advanceTimersByTimeAsync(16);
 
     // 第二帧：偏移归零，过渡接管，视觉上滑到自己的位置
+    flush();
     expect(slideLayer.style.transform).toBe("translate(0px, 0px)");
+    flush();
     expect(slideLayer.style.transition).toBe("transform 150ms ease");
   });
 
@@ -244,15 +274,19 @@ describe("TooltipGroup - 组内抢占", () => {
     renderTwoTooltips(300);
     fireEvent.pointerEnter(triggers()[0]!);
     await vi.advanceTimersByTimeAsync(300);
+    flush();
     expect(contents()).toHaveLength(1);
     // jsdom 默认矩形全为 0，claim 会判定为 detached 元素并放弃平移
 
     fireEvent.pointerEnter(triggers()[1]!);
     await vi.advanceTimersByTimeAsync(0);
+    flush();
     expect(contents()).toHaveLength(0);
 
     await vi.advanceTimersByTimeAsync(300);
+    flush();
     expect(contents()).toHaveLength(1);
+    flush();
     expect(contents()[0]).toHaveTextContent("提示二");
   });
 
@@ -265,15 +299,19 @@ describe("TooltipGroup - 组内抢占", () => {
     // 正常关闭（走 closeDelay 默认 150），此时应注销活跃登记
     fireEvent.pointerLeave(triggers()[0]!);
     await vi.advanceTimersByTimeAsync(150);
+    flush();
     expect(triggers()[0]).toHaveAttribute("data-state", "closed");
 
     fireEvent.pointerEnter(triggers()[1]!);
     await vi.advanceTimersByTimeAsync(0);
     // 没有抢占：仍然要等 openDelay（旧浮层这时可能还在退场动画里）
+    flush();
     expect(triggers()[1]).toHaveAttribute("data-state", "closed");
 
     await vi.advanceTimersByTimeAsync(300);
+    flush();
     expect(contents()).toHaveLength(1);
+    flush();
     expect(contents()[0]).toHaveTextContent("提示二");
   });
 
@@ -309,7 +347,10 @@ describe("TooltipGroup - 组内抢占", () => {
     fireEvent.pointerEnter(triggers()[2]!);
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(triggers()[2]).toHaveAttribute("data-state", "open");
+    flush();
     expect(
       Array.from(document.querySelectorAll('[role="tooltip"]')).some(
         (node) => node.textContent === "提示三",

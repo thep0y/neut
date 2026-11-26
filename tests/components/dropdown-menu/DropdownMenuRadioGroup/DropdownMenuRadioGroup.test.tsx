@@ -4,6 +4,7 @@ import { DropdownMenuLabel } from "~/components/dropdown-menu/DropdownMenuLabel/
 import { DropdownMenuRadioGroup } from "~/components/dropdown-menu/DropdownMenuRadioGroup/DropdownMenuRadioGroup";
 import { DropdownMenuRadioItem } from "~/components/dropdown-menu/DropdownMenuRadioItem/DropdownMenuRadioItem";
 import { renderOpenMenu, slot, slots, waitForMount } from "../test-utils";
+import { flush } from "solid-js";
 
 function radioItems(): HTMLElement[] {
   return slots("dropdown-menu-radio-item");
@@ -22,8 +23,11 @@ describe("DropdownMenuRadioGroup - 结构与关联", () => {
     ));
 
     const group = slot("dropdown-menu-radio-group")!;
+    flush();
     expect(group).toHaveAttribute("role", "group");
+    flush();
     expect(group).toHaveAttribute("data-slot", "dropdown-menu-radio-group");
+    flush();
     expect(group.className).toContain("my-group");
   });
 
@@ -34,6 +38,8 @@ describe("DropdownMenuRadioGroup - 结构与关联", () => {
         <DropdownMenuRadioItem value="a">浅色</DropdownMenuRadioItem>
       </DropdownMenuRadioGroup>
     ));
+
+    flush();
 
     expect(slot("dropdown-menu-radio-group")).toHaveAttribute(
       "aria-labelledby",
@@ -51,7 +57,10 @@ describe("DropdownMenuRadioGroup - 非受控与受控", () => {
       </DropdownMenuRadioGroup>
     ));
 
+    flush();
+
     expect(radioItems()[0]).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(radioItems()[1]).toHaveAttribute("aria-checked", "true");
   });
 
@@ -67,8 +76,12 @@ describe("DropdownMenuRadioGroup - 非受控与受控", () => {
 
     fireEvent.click(radioItems()[1]!);
 
+    flush();
+
     expect(radioItems()[0]).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(radioItems()[1]).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(onValueChange).toHaveBeenCalledWith(
       "b",
       expect.objectContaining({ reason: "item-press" }),
@@ -87,8 +100,12 @@ describe("DropdownMenuRadioGroup - 非受控与受控", () => {
 
     fireEvent.click(radioItems()[1]!);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("b", expect.anything());
+    flush();
     expect(radioItems()[0]).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(radioItems()[1]).toHaveAttribute("aria-checked", "false");
   });
 });
@@ -104,10 +121,14 @@ describe("DropdownMenuRadioGroup - disabled", () => {
     await waitForMount();
 
     const item = radioItems()[0]!;
+    flush();
     expect(item).toHaveAttribute("aria-disabled", "true");
+    flush();
     expect(item).toHaveAttribute("data-disabled", "");
 
     fireEvent.click(item);
+
+    flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
   });

@@ -1,4 +1,4 @@
-import { type ParentProps } from "solid-js";
+import type { ParentProps } from "solid-js";
 import { Portal } from "@solidjs/web";
 
 /**
@@ -8,7 +8,7 @@ import { Portal } from "@solidjs/web";
  */
 export interface ContextMenuPortalProps extends ParentProps {
   /** 把浮层挂载到哪个父节点,默认 document.body */
-  container?: Node;
+  container?: Element | ShadowRoot;
 }
 
 /**
@@ -17,6 +17,5 @@ export interface ContextMenuPortalProps extends ParentProps {
  * 该组件保留是为了与 shadcn/Base UI 的导出集合保持一致。
  */
 export function ContextMenuPortal(props: ContextMenuPortalProps) {
-  const local = props;;
-  return <Portal mount={local.container}>{local.children}</Portal>;
+  return <Portal mount={props.container}>{props.children}</Portal>;
 }

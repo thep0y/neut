@@ -30,8 +30,16 @@ export function SelectItem(props: SelectItemProps) {
       role="option"
       tabindex={isSelected() ? 0 : -1}
       data-value={String(props.value)}
-      aria-selected={(isSelected() === undefined ? undefined : typeof isSelected() === "boolean" ? (isSelected() ? "true" : "false") : isSelected())}
-      aria-disabled={(props.disabled === undefined ? undefined : typeof props.disabled === "boolean" ? (props.disabled ? "true" : "false") : props.disabled)}
+      aria-selected={
+        isSelected() === undefined ? undefined : isSelected() ? "true" : "false"
+      }
+      aria-disabled={
+        props.disabled === undefined
+          ? undefined
+          : props.disabled
+            ? "true"
+            : "false"
+      }
       class={clsx(
         "relative flex cursor-pointer select-none items-center rounded-sm py-1.5 pl-2 pr-6 text-sm outline-none",
         isActive() && "bg-neutral-100 dark:bg-neutral-800",

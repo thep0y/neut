@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createTableColumns } from "~/components/data-table/createTableColumns";
 import { createTableState } from "~/components/data-table/createTableState";
 import type { ColumnDef } from "~/components/data-table/data-table.types";
+import { flush } from "solid-js";
 
 interface Person {
   name: string;
@@ -45,6 +46,8 @@ describe("createTableColumns - 列 id 与访问器", () => {
       {},
     ] as ColumnDef<Person>[]);
 
+    flush();
+
     expect(result.api.allColumns.map((column) => column.id)).toEqual([
       "explicit",
       "age",
@@ -56,7 +59,10 @@ describe("createTableColumns - 列 id 与访问器", () => {
     const result = setup(basic);
     const accessor = result.api.getAccessor("name");
 
+    flush();
+
     expect(accessor?.(people[0])).toBe("b");
+    flush();
     expect(accessor?.(people[1])).toBe("a");
   });
 
@@ -69,11 +75,15 @@ describe("createTableColumns - 列 id 与访问器", () => {
       },
     ]);
 
+    flush();
+
     expect(result.api.getAccessor("name")?.(people[0])).toBe("B");
   });
 
   it("既没有 accessorKey 也没有 accessorFn 时返回 undefined", () => {
     const result = setup([{ id: "raw" }] as ColumnDef<Person>[]);
+
+    flush();
 
     expect(result.api.getAccessor("raw")?.(people[0])).toBeUndefined();
   });
@@ -86,7 +96,10 @@ describe("createTableColumns - 排序行为", () => {
       { id: "age", accessorKey: "age", enableSorting: false },
     ]);
 
+    flush();
+
     expect(result.api.getColumn("name")?.getCanSort()).toBe(true);
+    flush();
     expect(result.api.getColumn("age")?.getCanSort()).toBe(false);
   });
 
@@ -94,18 +107,26 @@ describe("createTableColumns - 排序行为", () => {
     const result = setup(basic);
     const column = result.api.getColumn("name")!;
 
+    flush();
+
     expect(column.getIsSorted()).toBe(false);
 
     column.toggleSorting();
+    flush();
     expect(column.getIsSorted()).toBe("asc");
+    flush();
     expect(result.state.sorting()).toEqual([{ id: "name", desc: false }]);
 
     column.toggleSorting();
+    flush();
     expect(column.getIsSorted()).toBe("desc");
+    flush();
     expect(result.state.sorting()).toEqual([{ id: "name", desc: true }]);
 
     column.toggleSorting();
+    flush();
     expect(column.getIsSorted()).toBe(false);
+    flush();
     expect(result.state.sorting()).toEqual([]);
   });
 
@@ -114,10 +135,13 @@ describe("createTableColumns - 排序行为", () => {
     const column = result.api.getColumn("name")!;
 
     column.toggleSorting(true);
+    flush();
     expect(result.state.sorting()).toEqual([{ id: "name", desc: true }]);
+    flush();
     expect(column.getIsSorted()).toBe("desc");
 
     column.toggleSorting(false);
+    flush();
     expect(column.getIsSorted()).toBe("asc");
   });
 
@@ -130,7 +154,10 @@ describe("createTableColumns - 排序行为", () => {
     column.toggleSorting();
     column.toggleSorting(true);
 
+    flush();
+
     expect(result.state.sorting()).toEqual([]);
+    flush();
     expect(column.getIsSorted()).toBe(false);
   });
 
@@ -138,7 +165,10 @@ describe("createTableColumns - 排序行为", () => {
     const result = setup(basic);
     result.state.setSorting([{ id: "age", desc: true }]);
 
+    flush();
+
     expect(result.api.getColumn("name")?.getIsSorted()).toBe(false);
+    flush();
     expect(result.api.getColumn("age")?.getIsSorted()).toBe("desc");
   });
 });
@@ -152,6 +182,8 @@ describe("createTableColumns - 比较器", () => {
 
     result.api.getComparator("age")?.(people[0], people[1]);
 
+    flush();
+
     expect(sortingFn).toHaveBeenCalledWith(30, 20);
   });
 
@@ -160,6 +192,8 @@ describe("createTableColumns - 比较器", () => {
       { id: "name", accessorKey: "name", sortingFn: "text" },
     ]);
 
+    flush();
+
     expect(
       result.api.getComparator("name")?.(people[1], people[0]),
     ).toBeLessThan(0);
@@ -167,6 +201,8 @@ describe("createTableColumns - 比较器", () => {
 
   it("没有 sortingFn 时用默认比较（数字比大小）", () => {
     const result = setup([{ id: "age", accessorKey: "age" }]);
+
+    flush();
 
     expect(
       result.api.getComparator("age")?.(people[0], people[1]),
@@ -179,6 +215,7 @@ describe("createTableColumns - 比较器", () => {
     ]);
 
     const comparator = result.api.getComparator("name")!;
+    flush();
     expect(() => comparator({} as Person, {} as Person)).not.toThrow();
   });
 });
@@ -190,28 +227,37 @@ describe("createTableColumns - 显隐", () => {
       { id: "age", accessorKey: "age", enableHiding: false },
     ]);
 
+    flush();
+
     expect(result.api.getColumn("name")?.getCanHide()).toBe(true);
+    flush();
     expect(result.api.getColumn("age")?.getCanHide()).toBe(false);
   });
 
   it("默认可见，columnVisibility 显式为 false 时不可见", () => {
     const result = setup(basic, { columnVisibility: { age: false } });
 
+    flush();
+
     expect(result.api.getColumn("name")?.getIsVisible()).toBe(true);
+    flush();
     expect(result.api.getColumn("age")?.getIsVisible()).toBe(false);
   });
 
   it("visibleColumns 只含可见列且是响应式的", () => {
     const result = setup(basic);
+    flush();
     expect(result.api.visibleColumns().map((c) => c.id)).toEqual([
       "name",
       "age",
     ]);
 
     result.state.setColumnVisibility({ age: false });
+    flush();
     expect(result.api.visibleColumns().map((c) => c.id)).toEqual(["name"]);
 
     result.api.getColumn("name")?.toggleVisibility(false);
+    flush();
     expect(result.api.visibleColumns()).toEqual([]);
   });
 
@@ -220,12 +266,15 @@ describe("createTableColumns - 显隐", () => {
     const column = result.api.getColumn("age")!;
 
     column.toggleVisibility();
+    flush();
     expect(result.state.columnVisibility()).toEqual({ age: false });
 
     column.toggleVisibility();
+    flush();
     expect(result.state.columnVisibility()).toEqual({ age: true });
 
     column.toggleVisibility(false);
+    flush();
     expect(result.state.columnVisibility()).toEqual({ age: false });
   });
 
@@ -236,6 +285,8 @@ describe("createTableColumns - 显隐", () => {
 
     result.api.getColumn("age")?.toggleVisibility(false);
 
+    flush();
+
     expect(result.state.columnVisibility()).toEqual({});
   });
 });
@@ -245,13 +296,18 @@ describe("createTableColumns - 过滤值", () => {
     const result = setup(basic);
     const column = result.api.getColumn("name")!;
 
+    flush();
+
     expect(column.getFilterValue()).toBe("");
 
     column.setFilterValue("a");
+    flush();
     expect(column.getFilterValue()).toBe("a");
+    flush();
     expect(result.state.columnFilters()).toEqual([{ id: "name", value: "a" }]);
 
     column.setFilterValue("b");
+    flush();
     expect(result.state.columnFilters()).toEqual([{ id: "name", value: "b" }]);
   });
 
@@ -265,9 +321,11 @@ describe("createTableColumns - 过滤值", () => {
     const name = result.api.getColumn("name")!;
 
     name.setFilterValue("");
+    flush();
     expect(result.state.columnFilters()).toEqual([{ id: "age", value: 20 }]);
 
     result.api.getColumn("age")?.setFilterValue(undefined);
+    flush();
     expect(result.state.columnFilters()).toEqual([]);
   });
 
@@ -278,7 +336,10 @@ describe("createTableColumns - 过滤值", () => {
       { id: "age", accessorKey: "age" },
     ]);
 
+    flush();
+
     expect(result.api.getFilterFn("name")).toBe(filterFn);
+    flush();
     expect(result.api.getFilterFn("age")).toBeUndefined();
   });
 });
@@ -287,8 +348,12 @@ describe("createTableColumns - 未知列", () => {
   it("getColumn / getAccessor / getComparator 对未知 id 返回 undefined", () => {
     const result = setup(basic);
 
+    flush();
+
     expect(result.api.getColumn("nope")).toBeUndefined();
+    flush();
     expect(result.api.getAccessor("nope")).toBeUndefined();
+    flush();
     expect(result.api.getComparator("nope")).toBeUndefined();
   });
 
@@ -296,11 +361,15 @@ describe("createTableColumns - 未知列", () => {
     const def: ColumnDef<Person> = { id: "name", header: "姓名" };
     const result = setup([def]);
 
+    flush();
+
     expect(result.api.getColumn("name")?.columnDef).toBe(def);
   });
 
   it("accessorKey 存在但行上缺字段时返回 undefined（不抛错）", () => {
     const result = setup([{ id: "name", accessorKey: "name" }]);
+
+    flush();
 
     expect(
       result.api.getAccessor("name")?.({} as PersonExtras as Person),

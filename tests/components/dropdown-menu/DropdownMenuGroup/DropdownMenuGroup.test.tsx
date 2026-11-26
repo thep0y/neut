@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DropdownMenuGroup } from "~/components/dropdown-menu/DropdownMenuGroup/DropdownMenuGroup";
 import { DropdownMenuLabel } from "~/components/dropdown-menu/DropdownMenuLabel/DropdownMenuLabel";
 import { slot, slots } from "../test-utils";
+import { flush } from "solid-js";
 
 describe("DropdownMenuGroup", () => {
   it("渲染 role=group 的容器并透传 class 与原生属性", () => {
@@ -13,15 +14,22 @@ describe("DropdownMenuGroup", () => {
     ));
 
     const group = slot("dropdown-menu-group")!;
+    flush();
     expect(group).toHaveAttribute("role", "group");
+    flush();
     expect(group).toHaveAttribute("data-slot", "dropdown-menu-group");
+    flush();
     expect(group.className).toContain("my-group");
+    flush();
     expect(group).toHaveAttribute("data-x", "1");
+    flush();
     expect(group).toHaveTextContent("内容");
   });
 
   it("没有 Label 时 aria-labelledby 不出现", () => {
     render(() => <DropdownMenuGroup>内容</DropdownMenuGroup>);
+
+    flush();
 
     expect(slot("dropdown-menu-group")).not.toHaveAttribute("aria-labelledby");
   });
@@ -35,7 +43,9 @@ describe("DropdownMenuGroup", () => {
 
     const group = slot("dropdown-menu-group")!;
     const label = slot("dropdown-menu-label")!;
+    flush();
     expect(group).toHaveAttribute("aria-labelledby", label.id);
+    flush();
     expect(
       document.getElementById(group.getAttribute("aria-labelledby")!),
     ).toBe(label);
@@ -51,7 +61,9 @@ describe("DropdownMenuGroup", () => {
     ));
 
     const groups = slots("dropdown-menu-group");
+    flush();
     expect(groups[0]).not.toHaveAttribute("aria-labelledby");
+    flush();
     expect(groups[1]).toHaveAttribute(
       "aria-labelledby",
       slot("dropdown-menu-label")!.id,

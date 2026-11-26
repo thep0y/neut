@@ -61,7 +61,9 @@ export function CalendarDay(props: CalendarDayProps) {
 
   return (
     <div
-      aria-disabled={(isDisabled() === undefined ? undefined : typeof isDisabled() === "boolean" ? (isDisabled() ? "true" : "false") : isDisabled())}
+      aria-disabled={
+        isDisabled() === undefined ? undefined : isDisabled() ? "true" : "false"
+      }
       data-selected={isSelected() ? "true" : undefined}
       class={clsx(
         props.slotClass("day"),
@@ -77,7 +79,13 @@ export function CalendarDay(props: CalendarDayProps) {
       <button
         type="button"
         disabled={isDisabled()}
-        aria-pressed={(isSelected() === undefined ? undefined : typeof isSelected() === "boolean" ? (isSelected() ? "true" : "false") : isSelected())}
+        aria-pressed={
+          isSelected() === undefined
+            ? undefined
+            : isSelected()
+              ? "true"
+              : "false"
+        }
         data-day={props.day.toLocaleDateString(props.localeCode)}
         data-selected-single={isSingleSelected() ? "true" : undefined}
         data-range-start={isRangeStartDay() ? "true" : undefined}

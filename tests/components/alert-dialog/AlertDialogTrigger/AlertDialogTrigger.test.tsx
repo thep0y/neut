@@ -6,6 +6,7 @@ import {
   fakeDialogContext,
 } from "~tests/components/alert-dialog/test-utils";
 import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -23,8 +24,12 @@ describe("AlertDialogTrigger - 渲染与多态", () => {
     ));
     const trigger = getByRole("button", { name: "删除" });
 
+    flush();
+
     expect(trigger.tagName).toBe("BUTTON");
+    flush();
     expect(trigger).toHaveAttribute("data-slot", "alert-dialog-trigger");
+    flush();
     expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
   });
 
@@ -36,8 +41,12 @@ describe("AlertDialogTrigger - 渲染与多态", () => {
     ));
     const trigger = getByRole("link", { name: "删除" });
 
+    flush();
+
     expect(trigger.tagName).toBe("A");
+    flush();
     expect(trigger).toHaveAttribute("href", "#delete");
+    flush();
     expect(trigger).toHaveAttribute("data-slot", "alert-dialog-trigger");
   });
 
@@ -51,7 +60,10 @@ describe("AlertDialogTrigger - 渲染与多态", () => {
 
     fireEvent.click(getByRole("button", { name: "删除" }));
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(true);
   });
 
@@ -68,6 +80,8 @@ describe("AlertDialogTrigger - 渲染与多态", () => {
     ));
     const trigger = getByRole("button", { name: "删除" });
 
+    flush();
+
     expect(userRef).toHaveBeenCalledWith(trigger);
   });
 });
@@ -80,7 +94,10 @@ describe("AlertDialogTrigger - 开关状态", () => {
     );
     const trigger = getByRole("button", { name: "删除" });
 
+    flush();
+
     expect(trigger).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger).toHaveAttribute("data-state", "closed");
   });
 
@@ -91,7 +108,10 @@ describe("AlertDialogTrigger - 开关状态", () => {
     );
     const trigger = getByRole("button", { name: "删除" });
 
+    flush();
+
     expect(trigger).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(trigger).toHaveAttribute("data-state", "open");
   });
 
@@ -104,7 +124,10 @@ describe("AlertDialogTrigger - 开关状态", () => {
 
     fireEvent.click(getByRole("button", { name: "删除" }));
 
+    flush();
+
     expect(setOpen).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(true);
   });
 
@@ -117,6 +140,8 @@ describe("AlertDialogTrigger - 开关状态", () => {
 
     fireEvent.click(getByRole("button", { name: "删除" }));
 
+    flush();
+
     expect(setOpen).not.toHaveBeenCalled();
   });
 
@@ -124,6 +149,8 @@ describe("AlertDialogTrigger - 开关状态", () => {
     const { getByRole } = renderIn(() => (
       <AlertDialogTrigger disabled>删除</AlertDialogTrigger>
     ));
+
+    flush();
 
     expect(getByRole("button", { name: "删除" })).toBeDisabled();
   });

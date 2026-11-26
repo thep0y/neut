@@ -1,6 +1,6 @@
 import { createTrackedEffect, onCleanup, onSettled, omit } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { useContextMenuSubmenu } from "~/components/context-menu/context-menu.context";
 import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";
 import { dropdownMenuSubTriggerClass } from "../dropdown-menu.styles";
@@ -8,7 +8,18 @@ import type { DropdownMenuSubTriggerProps } from "./DropdownMenuSubTrigger.types
 
 export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
   const submenu = useContextMenuSubmenu("DropdownMenuSubTrigger");
-  const rest = omit(props, "class", "children", "inset", "disabled", "label", "openOnHover", "delay", "closeDelay", "onClick");
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "inset",
+    "disabled",
+    "label",
+    "openOnHover",
+    "delay",
+    "closeDelay",
+    "onClick",
+  );
 
   const disabled = () => !!props.disabled || submenu.disabled();
 
@@ -87,11 +98,14 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
 
   return (
     <div
-      ref={(el) => {
+      ref={createRefEffect((el) => {
         element = el;
         submenu.setTrigger(el);
-        onCleanup(() => submenu.setTrigger(undefined));
-      }}
+
+        return () => {
+          () => submenu.setTrigger(undefined);
+        };
+      })}
       id={entry.id}
       role="menuitem"
       aria-haspopup="menu"

@@ -11,7 +11,9 @@ interface CollapsibleContextValue {
   onOpenChange?: (open: boolean) => void;
 }
 
-export const CollapsibleContext = createContext<CollapsibleContextValue>();
+export const CollapsibleContext = createContext<CollapsibleContextValue | null>(
+  null,
+);
 
 export const useCollapsibleContext = () => {
   const ctx = useContext(CollapsibleContext);

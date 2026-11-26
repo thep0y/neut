@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useScrollAreaMetrics } from "~/components/scroll-area/ScrollArea/useScrollAreaMetrics";
 
@@ -47,9 +47,7 @@ function setMetrics(
   }
 }
 
-afterEach(() => {
-  document.body.innerHTML = "";
-});
+afterEach(() => {});
 
 /** 渲染一个由 hook 直接驱动的视口 */
 function renderHookHost() {
@@ -80,11 +78,14 @@ describe("useScrollAreaMetrics - 初始状态", () => {
   it("初始指标为不可滚动的单位值", () => {
     const { api } = renderHookHost();
 
+    flush();
+
     expect(api.vertical()).toEqual({
       thumbRatio: 1,
       thumbOffset: 0,
       scrollable: false,
     });
+    flush();
     expect(api.horizontal()).toEqual({
       thumbRatio: 1,
       thumbOffset: 0,
@@ -95,6 +96,8 @@ describe("useScrollAreaMetrics - 初始状态", () => {
   it("viewportRef 在 setup 后指向视口元素", () => {
     const { api, viewport } = renderHookHost();
 
+    flush();
+
     expect(api.viewportRef()).toBe(viewport);
   });
 });
@@ -104,6 +107,8 @@ describe("useScrollAreaMetrics - 观察器绑定", () => {
     const { observed } = installResizeObserver();
     const { viewport } = renderHookHost();
 
+    flush();
+
     expect(observed).toContain(viewport);
   });
 
@@ -112,8 +117,10 @@ describe("useScrollAreaMetrics - 观察器绑定", () => {
     const { api } = renderHookHost();
 
     const contentA = document.querySelector('[data-testid="content-a"]');
+    flush();
     expect(observed).toContain(contentA);
     // 占位节点被替换后，内容元素就是当前第一个子元素
+    flush();
     expect(api.viewportRef()?.firstElementChild).toBe(contentA);
   });
 
@@ -128,8 +135,11 @@ describe("useScrollAreaMetrics - 观察器绑定", () => {
     await Promise.resolve();
 
     const contentB = document.querySelector('[data-testid="content-b"]');
+    flush();
     expect(observed).toContain(contentB);
+    flush();
     expect(unobserved).toContain(contentA);
+    flush();
     expect(viewport.firstElementChild).toBe(contentB);
   });
 
@@ -148,6 +158,8 @@ describe("useScrollAreaMetrics - 观察器绑定", () => {
     await Promise.resolve();
     await Promise.resolve();
 
+    flush();
+
     expect(api.vertical()).toEqual({
       thumbRatio: 0.25,
       thumbOffset: 1,
@@ -161,9 +173,13 @@ describe("useScrollAreaMetrics - 观察器绑定", () => {
 
     setChild("none");
 
+    flush();
+
     expect(viewport.firstElementChild).toBeNull();
+    flush();
     expect(observed).not.toContain(null);
     // 只 observe 过视口与最初的内容元素
+    flush();
     expect(observed).toHaveLength(2);
   });
 
@@ -194,11 +210,15 @@ describe("useScrollAreaMetrics - 观察器绑定", () => {
 
     unmount();
 
+    flush();
+
     expect(disconnect).toHaveBeenCalled();
+    flush();
     expect(api?.viewportRef()).toBeUndefined();
     // 监听已解绑：继续滚动不会改写指标
     viewport.scrollTop = 0;
     viewport.dispatchEvent(new Event("scroll"));
+    flush();
     expect(api?.vertical()).toEqual(afterScroll);
   });
 });
@@ -217,12 +237,15 @@ describe("useScrollAreaMetrics - 测量", () => {
     viewport.scrollTop = 300;
     viewport.dispatchEvent(new Event("scroll"));
 
+    flush();
+
     expect(api.vertical()).toEqual({
       thumbRatio: 300 / 900,
       thumbOffset: 0.5,
       scrollable: true,
     });
     // 横向无溢出 → 不可滚动
+    flush();
     expect(api.horizontal()).toEqual({
       thumbRatio: 1,
       thumbOffset: 0,
@@ -242,6 +265,8 @@ describe("useScrollAreaMetrics - 测量", () => {
 
     viewport.scrollLeft = 150;
     for (const cb of callbacks) cb();
+
+    flush();
 
     expect(api.horizontal()).toEqual({
       thumbRatio: 0.25,
@@ -264,7 +289,10 @@ describe("useScrollAreaMetrics - 测量", () => {
     viewport.scrollTop = 200;
     viewport.dispatchEvent(new Event("scroll"));
 
+    flush();
+
     expect(observed).toHaveLength(2);
+    flush();
     expect(api.vertical()).toEqual({
       thumbRatio: 0.25,
       thumbOffset: 2 / 3,
@@ -283,8 +311,12 @@ describe("useScrollAreaMetrics - 测量", () => {
 
     for (const cb of callbacks) cb();
 
+    flush();
+
     expect(observed).toHaveLength(0);
+    flush();
     expect(api?.viewportRef()).toBeUndefined();
+    flush();
     expect(api?.vertical()).toEqual({
       thumbRatio: 1,
       thumbOffset: 0,

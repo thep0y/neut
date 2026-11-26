@@ -1,7 +1,9 @@
 import { createContext, useContext } from "solid-js";
 import type { RadioGroupContextValue } from "./RadioGroup.types";
 
-export const RadioGroupContext = createContext<RadioGroupContextValue>();
+export const RadioGroupContext = createContext<RadioGroupContextValue | null>(
+  null,
+);
 
 export function useRadioGroupContext(
   component: string,

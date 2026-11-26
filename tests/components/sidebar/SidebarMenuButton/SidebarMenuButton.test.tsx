@@ -4,6 +4,7 @@ import { SidebarMenuButton } from "~/components/sidebar/SidebarMenuButton/Sideba
 import { SidebarProvider } from "~/components/sidebar/SidebarProvider/SidebarProvider";
 import type { SidebarProviderProps } from "~/components/sidebar/SidebarProvider/SidebarProvider.types";
 import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 /**
  * SidebarMenuButton 有两条渲染路径：
@@ -31,23 +32,29 @@ function renderButton(
   ));
 }
 
-afterEach(() => {
-  document.body.innerHTML = "";
-});
+afterEach(() => {});
 
 describe("SidebarMenuButton - 无 tooltip", () => {
   it("默认渲染为 button，size=md 且 data-active=false", () => {
     renderButton(() => <SidebarMenuButton>项目</SidebarMenuButton>);
 
+    flush();
+
     expect(menuButton().tagName).toBe("BUTTON");
+    flush();
     expect(menuButton()).toHaveAttribute("data-sidebar", "menu-button");
+    flush();
     expect(menuButton()).toHaveAttribute("data-size", "md");
+    flush();
     expect(menuButton()).toHaveAttribute("data-active", "false");
+    flush();
     expect(menuButton()).toHaveClass("h-8", "text-sm");
   });
 
   it("isActive 为 true 时输出 data-active=true", () => {
     renderButton(() => <SidebarMenuButton isActive>项目</SidebarMenuButton>);
+
+    flush();
 
     expect(menuButton()).toHaveAttribute("data-active", "true");
   });
@@ -57,6 +64,8 @@ describe("SidebarMenuButton - 无 tooltip", () => {
       <SidebarMenuButton variant="outline">项目</SidebarMenuButton>
     ));
 
+    flush();
+
     expect(menuButton()).toHaveClass(
       "shadow-[0_0_0_1px_var(--sidebar-border)]",
     );
@@ -64,13 +73,15 @@ describe("SidebarMenuButton - 无 tooltip", () => {
 
   it("size=sm 与 size=lg 分别切换高度与字号", () => {
     renderButton(() => <SidebarMenuButton size="sm">小</SidebarMenuButton>);
+    flush();
     expect(menuButton()).toHaveAttribute("data-size", "sm");
+    flush();
     expect(menuButton()).toHaveClass("h-7", "text-xs");
 
-    document.body.innerHTML = "";
-
     renderButton(() => <SidebarMenuButton size="lg">大</SidebarMenuButton>);
+    flush();
     expect(menuButton()).toHaveAttribute("data-size", "lg");
+    flush();
     expect(menuButton()).toHaveClass("h-12", "text-sm");
   });
 
@@ -81,7 +92,10 @@ describe("SidebarMenuButton - 无 tooltip", () => {
       </SidebarMenuButton>
     ));
 
+    flush();
+
     expect(menuButton().tagName).toBe("A");
+    flush();
     expect(menuButton()).toHaveAttribute("href", "/home");
   });
 
@@ -94,8 +108,12 @@ describe("SidebarMenuButton - 无 tooltip", () => {
       </SidebarMenuButton>
     ));
 
+    flush();
+
     expect(menuButton()).toHaveClass("flex", "w-full", "items-center", "px-4");
+    flush();
     expect(menuButton()).toHaveClass("keep-me");
+    flush();
     expect(menuButton()).not.toHaveClass("drop-me");
   });
 });
@@ -108,6 +126,8 @@ describe("SidebarMenuButton - tooltip 路径", () => {
       </SidebarMenuButton>
     ));
 
+    flush();
+
     expect(menuButton()).toHaveClass("my-flag");
   });
 
@@ -116,14 +136,18 @@ describe("SidebarMenuButton - tooltip 路径", () => {
       <SidebarMenuButton tooltip="提示文字">项目</SidebarMenuButton>
     ));
 
+    flush();
+
     expect(menuButton()).toHaveAttribute("data-state", "closed");
 
     fireEvent.focus(menuButton());
     await tick();
 
     const content = document.querySelector('[role="tooltip"]') as HTMLElement;
+    flush();
     expect(content).toHaveTextContent("提示文字");
     // 展开时（未折叠）tooltip 不应显示
+    flush();
     expect(content).toHaveAttribute("hidden");
   });
 
@@ -141,7 +165,9 @@ describe("SidebarMenuButton - tooltip 路径", () => {
     await tick();
 
     const content = document.querySelector('[role="tooltip"]') as HTMLElement;
+    flush();
     expect(content).toHaveTextContent("对象提示");
+    flush();
     expect(content).not.toHaveAttribute("hidden");
   });
 
@@ -152,7 +178,10 @@ describe("SidebarMenuButton - tooltip 路径", () => {
       </SidebarMenuButton>
     ));
 
+    flush();
+
     expect(menuButton()).toHaveAttribute("data-track", "nav");
+    flush();
     expect(menuButton()).toHaveAttribute("id", "nav-item");
   });
 });

@@ -22,7 +22,7 @@ interface CarouselContextValue {
   setViewportSize: (size: number) => void;
 }
 
-export const CarouselContext = createContext<CarouselContextValue>();
+export const CarouselContext = createContext<CarouselContextValue | null>(null);
 
 export function useCarouselContext() {
   const context = useContext(CarouselContext);

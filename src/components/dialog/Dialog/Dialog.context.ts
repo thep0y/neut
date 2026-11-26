@@ -18,7 +18,7 @@ interface DialogContextValue {
   ) => void;
 }
 
-export const DialogContext = createContext<DialogContextValue>();
+export const DialogContext = createContext<DialogContextValue | null>(null);
 
 export const useDialogContext = () => {
   const context = useContext(DialogContext);

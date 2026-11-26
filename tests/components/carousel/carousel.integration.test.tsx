@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@solidjs/testing-library";
-import { createSignal, For } from "solid-js";
+import { createSignal, For, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import {
   Carousel,
@@ -103,24 +103,36 @@ describe("carousel 整机 - 水平导航", () => {
       viewportWidth: 200,
     });
 
+    flush();
+
     expect(slideHidden(container, 0)).toBe("false");
+    flush();
     expect(slideHidden(container, 1)).toBe("true");
+    flush();
     expect(queryTrack(container).getAttribute("style")).toBe(
       "transform: translate3d(-0px, 0, 0);",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
 
+    flush();
+
     expect(selected()).toEqual(["false", "true", "false"]);
+    flush();
     expect(slideHidden(container, 0)).toBe("true");
+    flush();
     expect(slideHidden(container, 1)).toBe("false");
+    flush();
     expect(queryTrack(container).getAttribute("style")).toBe(
       "transform: translate3d(-200px, 0, 0);",
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Previous slide" }));
 
+    flush();
+
     expect(selected()).toEqual(["true", "false", "false"]);
+    flush();
     expect(queryTrack(container).getAttribute("style")).toBe(
       "transform: translate3d(-0px, 0, 0);",
     );
@@ -136,8 +148,10 @@ describe("carousel 整机 - 水平导航", () => {
     });
 
     const next = screen.getByRole("button", { name: "Next slide" });
+    flush();
     expect(next).toBeEnabled();
     // 一屏 3 个：当前索引 0 时 0/1/2 都可见，不能被 aria-hidden 摘掉
+    flush();
     expect([0, 1, 2, 3, 4].map((i) => slideHidden(container, i))).toEqual([
       "false",
       "false",
@@ -147,10 +161,13 @@ describe("carousel 整机 - 水平导航", () => {
     ]);
 
     fireEvent.click(next);
+    flush();
     expect(next).toBeEnabled();
 
     fireEvent.click(next);
+    flush();
     expect(selected()).toEqual(["false", "false", "true", "false", "false"]);
+    flush();
     expect([0, 1, 2, 3, 4].map((i) => slideHidden(container, i))).toEqual([
       "true",
       "true",
@@ -158,6 +175,7 @@ describe("carousel 整机 - 水平导航", () => {
       "false",
       "false",
     ]);
+    flush();
     expect(next).toBeDisabled();
   });
 });
@@ -220,7 +238,10 @@ describe("carousel 整机 - 触摸拖拽", () => {
 
     swipe(viewport, { from: 300, to: 100 });
 
+    flush();
+
     expect(selected()).toEqual(["false", "true", "false"]);
+    flush();
     expect(queryTrack(container).getAttribute("style")).toBe(
       "transform: translate3d(-200px, 0, 0);",
     );
@@ -239,6 +260,8 @@ describe("carousel 整机 - 触摸拖拽", () => {
 
     swipe(viewport, { from: 300, to: 290, up: false });
 
+    flush();
+
     expect(queryTrack(container).getAttribute("style")).toBe(
       "transform: translate3d(-10px, 0, 0);",
     );
@@ -250,7 +273,10 @@ describe("carousel 整机 - 触摸拖拽", () => {
       clientY: 10,
     });
 
+    flush();
+
     expect(selected()).toEqual(["true", "false", "false"]);
+    flush();
     expect(queryTrack(container).getAttribute("style")).toBe(
       "transform: translate3d(-0px, 0, 0);",
     );
@@ -268,11 +294,15 @@ describe("carousel 整机 - 触摸拖拽", () => {
     )!;
 
     fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
+    flush();
     expect(selected()).toEqual(["false", "true", "false"]);
 
     swipe(viewport, { from: 100, to: 300 });
 
+    flush();
+
     expect(selected()).toEqual(["true", "false", "false"]);
+    flush();
     expect(queryTrack(container).getAttribute("style")).toBe(
       "transform: translate3d(-0px, 0, 0);",
     );
@@ -293,7 +323,10 @@ describe("carousel 整机 - 触摸拖拽", () => {
 
     swipe(viewport, { from: 300, to: 100, axis: "y" });
 
+    flush();
+
     expect(selected()).toEqual(["false", "true", "false"]);
+    flush();
     expect(queryTrack(container).getAttribute("style")).toBe(
       "transform: translate3d(0, -150px, 0);",
     );
@@ -312,7 +345,10 @@ describe("carousel 整机 - 触摸拖拽", () => {
 
     swipe(viewport, { from: 300, to: 100, pointerType: "mouse" });
 
+    flush();
+
     expect(selected()).toEqual(["true", "false", "false"]);
+    flush();
     expect(queryTrack(container).getAttribute("style")).toBe(
       "transform: translate3d(-0px, 0, 0);",
     );
@@ -342,6 +378,8 @@ describe("carousel 整机 - 触摸拖拽", () => {
       clientY: 10,
     });
 
+    flush();
+
     expect(queryTrack(container).getAttribute("style")).toBe(
       "transform: translate3d(-0px, 0, 0);",
     );
@@ -353,6 +391,7 @@ describe("carousel 整机 - 触摸拖拽", () => {
       clientX: 100,
       clientY: 10,
     });
+    flush();
     expect(selected()).toEqual(["true", "false", "false"]);
 
     fireEvent.pointerUp(viewport, {
@@ -377,9 +416,12 @@ describe("carousel 整机 - 垂直导航", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
 
+    flush();
+
     expect(queryTrack(container).getAttribute("style")).toBe(
       "transform: translate3d(0, -150px, 0);",
     );
+    flush();
     expect(selected()).toEqual(["false", "true", "false"]);
   });
 });
@@ -391,9 +433,11 @@ describe("carousel 整机 - 循环", () => {
 
     fireEvent.click(next);
     fireEvent.click(next);
+    flush();
     expect(selected()).toEqual(["false", "false", "true"]);
 
     fireEvent.click(next);
+    flush();
     expect(selected()).toEqual(["true", "false", "false"]);
   });
 });
@@ -404,14 +448,17 @@ describe("carousel 整机 - 自动播放", () => {
     const { unmount } = render(() => <CarouselFixture autoPlay count={3} />);
 
     vi.advanceTimersByTime(2999);
+    flush();
     expect(selected()).toEqual(["true", "false", "false"]);
 
     vi.advanceTimersByTime(1);
+    flush();
     expect(selected()).toEqual(["false", "true", "false"]);
 
     unmount();
     vi.advanceTimersByTime(10_000);
     // 卸载后不再有 DOM 可断言；用 mock 的定时器剩余数量间接确认已清理
+    flush();
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -420,6 +467,7 @@ describe("carousel 整机 - 自动播放", () => {
     render(() => <CarouselFixture autoPlay autoPlayInterval={500} count={3} />);
 
     vi.advanceTimersByTime(500);
+    flush();
     expect(selected()).toEqual(["false", "true", "false"]);
   });
 });
@@ -443,13 +491,18 @@ describe("carousel 整机 - 动态 item", () => {
       </Carousel>
     ));
 
+    flush();
+
     expect(screen.getAllByRole("tab")).toHaveLength(2);
 
     setCount(3);
+    flush();
     expect(screen.getAllByRole("tab")).toHaveLength(3);
 
     setCount(1);
+    flush();
     expect(screen.getAllByRole("tab")).toHaveLength(1);
+    flush();
     expect(screen.getByRole("button", { name: "Next slide" })).toBeDisabled();
 
     unmount();
@@ -471,10 +524,16 @@ describe("carousel 整机 - 键盘导航", () => {
       '[data-slot="carousel"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(fireEvent.keyDown(root, { key: "ArrowRight" })).toBe(false);
+    flush();
     expect(selected()).toEqual(["false", "true", "false"]);
 
+    flush();
+
     expect(fireEvent.keyDown(root, { key: "ArrowLeft" })).toBe(false);
+    flush();
     expect(selected()).toEqual(["true", "false", "false"]);
   });
 
@@ -485,9 +544,11 @@ describe("carousel 整机 - 键盘导航", () => {
     ) as HTMLElement;
 
     fireEvent.keyDown(root, { key: "End" });
+    flush();
     expect(selected()).toEqual(["false", "false", "true"]);
 
     fireEvent.keyDown(root, { key: "Home" });
+    flush();
     expect(selected()).toEqual(["true", "false", "false"]);
   });
 
@@ -497,7 +558,10 @@ describe("carousel 整机 - 键盘导航", () => {
       '[data-slot="carousel"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(fireEvent.keyDown(root, { key: "a" })).toBe(true);
+    flush();
     expect(selected()).toEqual(["true", "false", "false"]);
   });
 });

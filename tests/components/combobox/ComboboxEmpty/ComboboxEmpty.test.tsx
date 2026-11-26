@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ComboboxEmpty } from "~/components/combobox/ComboboxEmpty/ComboboxEmpty";
 import { ComboboxInput } from "~/components/combobox/ComboboxInput/ComboboxInput";
 import { comboboxInput, renderCombobox } from "../test-utils";
+import { flush } from "solid-js";
 
 describe("ComboboxEmpty", () => {
   it("没有匹配项时渲染 data-slot 容器并展示 children", () => {
@@ -12,6 +13,7 @@ describe("ComboboxEmpty", () => {
     ));
 
     const empty = screen.getByText("没有匹配项");
+    flush();
     expect(empty).toHaveAttribute("data-slot", "combobox-empty");
   });
 
@@ -19,6 +21,8 @@ describe("ComboboxEmpty", () => {
     renderCombobox({ open: true, items: ["apple"] }, () => (
       <ComboboxEmpty>没有匹配项</ComboboxEmpty>
     ));
+
+    flush();
 
     expect(screen.queryByText("没有匹配项")).toBeNull();
   });
@@ -34,6 +38,8 @@ describe("ComboboxEmpty", () => {
 
     await user.type(comboboxInput(), "zzz");
 
+    flush();
+
     expect(screen.getByText("没有匹配项")).toBeInTheDocument();
   });
 
@@ -41,6 +47,8 @@ describe("ComboboxEmpty", () => {
     renderCombobox({ open: true, items: [] }, () => (
       <ComboboxEmpty class="my-empty" />
     ));
+
+    flush();
 
     expect(document.querySelector('[data-slot="combobox-empty"]')).toHaveClass(
       "my-empty",

@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { SidebarGroup } from "~/components/sidebar/SidebarGroup/SidebarGroup";
+import { flush } from "solid-js";
 
 function group(): HTMLElement {
   return document.querySelector('[data-slot="sidebar-group"]') as HTMLElement;
@@ -10,11 +11,15 @@ describe("SidebarGroup", () => {
   it("渲染 data-slot / data-sidebar 标识", () => {
     render(() => <SidebarGroup />);
 
+    flush();
+
     expect(group()).toHaveAttribute("data-sidebar", "group");
   });
 
   it("class 参与合并并覆盖冲突的间距类", () => {
     render(() => <SidebarGroup class="p-8" />);
+
+    flush();
 
     expect(group()).toHaveClass(
       "relative",
@@ -24,6 +29,7 @@ describe("SidebarGroup", () => {
       "flex-col",
       "p-8",
     );
+    flush();
     expect(group()).not.toHaveClass("p-2");
   });
 
@@ -32,7 +38,10 @@ describe("SidebarGroup", () => {
       <SidebarGroup class={{ "keep-me": true, "drop-me": false }} />
     ));
 
+    flush();
+
     expect(group()).toHaveClass("keep-me");
+    flush();
     expect(group()).not.toHaveClass("drop-me");
   });
 
@@ -43,7 +52,10 @@ describe("SidebarGroup", () => {
       </SidebarGroup>
     ));
 
+    flush();
+
     expect(group()).toHaveAttribute("id", "group-id");
+    flush();
     expect(group()).toHaveTextContent("分组");
   });
 });

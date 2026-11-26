@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Select } from "~/components/select/Select/Select";
 import { SelectContent } from "~/components/select/SelectContent/SelectContent";
 import { SelectItem } from "~/components/select/SelectItem/SelectItem";
+import { flush } from "solid-js";
 
 /**
  * `SelectContent` 在打开期间把 keydown / pointerdown 绑到 document
@@ -46,7 +47,6 @@ const highlighted = () =>
   items().find((el) => el.className.includes("bg-neutral-100")) ?? null;
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -55,12 +55,15 @@ describe("SelectContent - 文档级键盘", () => {
     await renderOpen();
 
     fireEvent.keyDown(document, { key: "ArrowDown" });
+    flush();
     expect(highlighted()).toBe(items()[0]);
 
     fireEvent.keyDown(document, { key: "ArrowDown" });
+    flush();
     expect(highlighted()).toBe(items()[1]);
 
     fireEvent.keyDown(document, { key: "ArrowUp" });
+    flush();
     expect(highlighted()).toBe(items()[0]);
   });
 
@@ -70,6 +73,7 @@ describe("SelectContent - 文档级键盘", () => {
     fireEvent.keyDown(document, { key: "ArrowUp" });
 
     // cherry 是 disabled，最后一个可用项是 banana
+    flush();
     expect(highlighted()).toBe(items()[1]);
   });
 
@@ -81,6 +85,7 @@ describe("SelectContent - 文档级键盘", () => {
     fireEvent.keyDown(document, { key: "ArrowDown" });
 
     // 第三项 disabled，应环绕回第一项
+    flush();
     expect(highlighted()).toBe(items()[0]);
   });
 
@@ -90,6 +95,8 @@ describe("SelectContent - 文档级键盘", () => {
 
     fireEvent.keyDown(document, { key: "ArrowDown" });
     fireEvent.keyDown(document, { key: "Enter" });
+
+    flush();
 
     expect(onValueChange).toHaveBeenCalledWith("apple");
   });
@@ -101,6 +108,8 @@ describe("SelectContent - 文档级键盘", () => {
     fireEvent.keyDown(document, { key: "ArrowDown" });
     fireEvent.keyDown(document, { key: " " });
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("apple");
   });
 
@@ -109,6 +118,8 @@ describe("SelectContent - 文档级键盘", () => {
     await renderOpen({ onValueChange });
 
     fireEvent.keyDown(document, { key: "Enter" });
+
+    flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
@@ -119,6 +130,8 @@ describe("SelectContent - 文档级键盘", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -128,7 +141,10 @@ describe("SelectContent - 文档级键盘", () => {
 
     const notCanceled = fireEvent.keyDown(document, { key: "Tab" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
+    flush();
     expect(notCanceled).toBe(true);
   });
 
@@ -137,6 +153,8 @@ describe("SelectContent - 文档级键盘", () => {
     await renderOpen({ onOpenChange });
 
     fireEvent.keyDown(document, { key: "a" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -148,6 +166,8 @@ describe("SelectContent - 文档级键盘", () => {
     onOpenChange.mockClear();
 
     fireEvent.keyDown(document, { key: "ArrowDown" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -163,6 +183,8 @@ describe("SelectContent - 点击外部", () => {
     const event = new Event("pointerdown", { bubbles: true, cancelable: true });
     outside.dispatchEvent(event);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -171,6 +193,8 @@ describe("SelectContent - 点击外部", () => {
     await renderOpen({ onOpenChange });
 
     fireEvent.pointerDown(items()[0]!);
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -191,9 +215,11 @@ describe("SelectContent - 打开时的动画状态", () => {
       ));
       await vi.advanceTimersByTimeAsync(0);
       const content = () => document.querySelector('[data-testid="animated"]');
+      flush();
       expect(content()?.getAttribute("data-state")).toBe("closed");
 
       await vi.advanceTimersByTimeAsync(16);
+      flush();
       expect(content()?.getAttribute("data-state")).toBe("open");
     } finally {
       vi.useRealTimers();

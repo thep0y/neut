@@ -8,7 +8,13 @@ export const CheckboxIndicator = (props: { checked: boolean }) => {
     <Show when={props.checked}>
       <span
         data-slot="checkbox-indicator"
-        data-checked={(props.checked === undefined ? undefined : typeof props.checked === "boolean" ? (props.checked ? "true" : "false") : props.checked)}
+        data-checked={
+          props.checked === undefined
+            ? undefined
+            : props.checked
+              ? "true"
+              : "false"
+        }
         class={clsx(classes)}
       >
         <Check />

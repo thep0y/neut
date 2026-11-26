@@ -1,12 +1,15 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { ItemActions } from "~/components/item/ItemActions/ItemActions";
+import { flush } from "solid-js";
 
 /** ItemActions：`data-slot="item-actions"` 的 p 包装层。 */
 describe("ItemActions", () => {
   it("渲染 p 并带 data-slot=item-actions", () => {
     const { container } = render(() => <ItemActions />);
     const element = container.querySelector('[data-slot="item-actions"]');
+
+    flush();
 
     expect(element?.tagName).toBe("P");
   });
@@ -17,7 +20,10 @@ describe("ItemActions", () => {
     ));
     const element = container.querySelector('[data-slot="item-actions"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("ItemActions", () => {
     ));
     const element = container.querySelector('[data-slot="item-actions"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("标签");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

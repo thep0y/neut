@@ -42,7 +42,7 @@ export interface ResizablePanelGroupContextValue {
 }
 
 export const ResizablePanelGroupContext =
-  createContext<ResizablePanelGroupContextValue>();
+  createContext<ResizablePanelGroupContextValue | null>(null);
 
 export function useResizablePanelGroupContext(
   component: string,

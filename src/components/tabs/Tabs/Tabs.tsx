@@ -1,10 +1,10 @@
-import { merge, omit } from "solid-js";
+import { omit } from "solid-js";
 import type { TabsProps } from "./Tabs.types";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import { TabsProvider } from "./Tabs.context";
 
 export const Tabs = (props: TabsProps) => {
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       orientation: "horizontal",
       loop: true,
@@ -12,7 +12,17 @@ export const Tabs = (props: TabsProps) => {
     } as const,
     props,
   );
-  const others = omit(merged, "defaultValue", "value", "onValueChange", "orientation", "loop", "dir", "class", "children");
+  const others = omit(
+    merged,
+    "defaultValue",
+    "value",
+    "onValueChange",
+    "orientation",
+    "loop",
+    "dir",
+    "class",
+    "children",
+  );
 
   const isVertical = () => merged.orientation === "vertical";
 
@@ -25,10 +35,12 @@ export const Tabs = (props: TabsProps) => {
       data-vertical={isVertical() ? "" : null}
       data-horizontal={isVertical() ? null : ""}
       dir={merged.dir}
-      class={[clsx(
-        "group/tabs flex gap-2 data-[orientation=horizontal]:flex-col",
-        merged.class,
-      )]}
+      class={[
+        clsx(
+          "group/tabs flex gap-2 data-[orientation=horizontal]:flex-col",
+          merged.class,
+        ),
+      ]}
       {...others}
     >
       <TabsProvider

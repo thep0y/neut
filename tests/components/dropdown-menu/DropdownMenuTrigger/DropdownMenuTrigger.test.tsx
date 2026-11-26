@@ -4,6 +4,7 @@ import { DropdownMenu } from "~/components/dropdown-menu/DropdownMenu/DropdownMe
 import { DropdownMenuContent } from "~/components/dropdown-menu/DropdownMenuContent/DropdownMenuContent";
 import { DropdownMenuItem } from "~/components/dropdown-menu/DropdownMenuItem/DropdownMenuItem";
 import { DropdownMenuTrigger } from "~/components/dropdown-menu/DropdownMenuTrigger/DropdownMenuTrigger";
+import { flush } from "solid-js";
 
 function trigger(): HTMLElement {
   return document.querySelector(
@@ -12,7 +13,6 @@ function trigger(): HTMLElement {
 }
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -32,9 +32,14 @@ describe("DropdownMenuTrigger - 禁用守卫", () => {
     // 命中"监听器仍在、但禁用时空操作"这条防御分支。
     fireEvent.click(trigger());
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
+    flush();
     expect(
       document.querySelector('[data-slot="dropdown-menu-content"]'),
     ).toBeNull();
@@ -51,7 +56,10 @@ describe("DropdownMenuTrigger - 禁用守卫", () => {
       </DropdownMenu>
     ));
 
+    flush();
+
     expect(trigger()).toBeDisabled();
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });
@@ -79,7 +87,10 @@ describe("DropdownMenuTrigger - 自身的 disabled（回归）", () => {
 
     fireEvent.click(trigger);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 
@@ -103,6 +114,8 @@ describe("DropdownMenuTrigger - 自身的 disabled（回归）", () => {
       { key: "ArrowDown" },
     );
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -120,6 +133,8 @@ describe("DropdownMenuTrigger - 自身的 disabled（回归）", () => {
         '[data-slot="dropdown-menu-trigger"]',
       ) as HTMLElement,
     );
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
@@ -144,6 +159,8 @@ describe("DropdownMenuTrigger - 禁用守卫的默认与组合", () => {
       { key: "ArrowDown" },
     );
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -165,6 +182,7 @@ describe("DropdownMenuTrigger - 禁用守卫的默认与组合", () => {
     const items = Array.from(
       document.querySelectorAll('[data-slot="dropdown-menu-item"]'),
     );
+    flush();
     expect(
       document.querySelector('[data-slot="dropdown-menu-content"]'),
     ).toHaveAttribute("aria-activedescendant", items[1]!.id);
@@ -188,6 +206,8 @@ describe("DropdownMenuTrigger - 禁用守卫的默认与组合", () => {
         '[data-slot="dropdown-menu-trigger"]',
       ) as HTMLElement,
     );
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });

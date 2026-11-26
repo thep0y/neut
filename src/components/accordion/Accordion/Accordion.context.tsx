@@ -11,7 +11,7 @@ interface AccordionContextValue {
   toggle: (value: string | number) => void;
 }
 
-const AccordionContext = createContext<AccordionContextValue>();
+const AccordionContext = createContext<AccordionContextValue | null>(null);
 
 export function AccordionProvider(
   props: ParentProps & {
@@ -64,22 +64,22 @@ export function AccordionProvider(
 
     if (!props.multiple) {
       // 单选：关闭其他，切换自己
-      setOpenMap(
-        ((draft) => {
-          const isCurrentlyOpen = draft[key] !== undefined;
+      setOpenMap((draft) => {
+        const isCurrentlyOpen = draft[key] !== undefined;
 
-          for (const k in draft) {
-            draft[k] = undefined;
-          }
+        for (const k in draft) {
+          draft[k] = undefined;
+        }
 
-          if (!isCurrentlyOpen) {
-            draft[key] = value;
-          }
-        }),
-      );
+        if (!isCurrentlyOpen) {
+          draft[key] = value;
+        }
+      });
     } else {
       // 多选：切换自己
-      setOpenMap(key, (prev) => (prev !== undefined ? undefined : value));
+      setOpenMap((draft) => {
+        draft[key] = draft[key] !== undefined ? undefined : value;
+      });
     }
 
     // 通知外部
@@ -102,9 +102,7 @@ export function AccordionProvider(
   };
 
   return (
-    <AccordionContext value={contextValue}>
-      {props.children}
-    </AccordionContext>
+    <AccordionContext value={contextValue}>{props.children}</AccordionContext>
   );
 }
 

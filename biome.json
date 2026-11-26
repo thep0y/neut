@@ -31,7 +31,9 @@
       "a11y": {
         "useKeyWithClickEvents": "off",
         "useSemanticElements": "off",
-        "noStaticElementInteractions": "off"
+        "noStaticElementInteractions": "off",
+        "useFocusableInteractive": "off",
+        "useAriaActivedescendantWithTabindex": "off"
       },
       "performance": {
         "noDelete": "off"

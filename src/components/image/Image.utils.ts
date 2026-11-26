@@ -11,7 +11,7 @@
  * 本文件不再自己实现上述任何一项，只负责顺序、默认值与最终 `props` / `meta` 组装。
  */
 
-import { merge, omit } from "solid-js";
+import { omit } from "solid-js";
 import { imageConfigDefault } from "./Image.config";
 import type {
   ImageConfig,
@@ -31,6 +31,7 @@ import {
 } from "./lib/dev-checks";
 import { defaultLoader, generateImgAttrs } from "./lib/loader";
 import { getInt, isStaticRequire, isStaticImport } from "./lib/static-import";
+import { mergeDefaults } from "~/utils";
 
 // 保持既有导入路径可用：`ImageElement` 从本模块拿 `handleLoading`，
 // `Image.types` 从本模块拿 `VALID_LOADING_VALUES` 的类型。
@@ -57,7 +58,7 @@ export function getImgProps(
   // 先解析配置：下面合并 props 默认值时要读 config.unoptimized
   const config = normalizeConfig(imgConf ?? imageConfigDefault);
 
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       fill: false,
       priority: false,
@@ -69,13 +70,40 @@ export function getImgProps(
     props,
   );
 
-  const others = omit(merged, "src", "loader", "quality", "width", "height", "fill", "sizes", "priority", "placeholder", "blurDataURL", "unoptimized", "overrideSrc", "onLoad", "onLoadingComplete", "layout", "style", "preload", "loading", "objectFit", "objectPosition", "lazyBoundary", "lazyRoot", "fetchpriority", "class", "decoding");
+  const others = omit(
+    merged,
+    "src",
+    "loader",
+    "quality",
+    "width",
+    "height",
+    "fill",
+    "sizes",
+    "priority",
+    "placeholder",
+    "blurDataURL",
+    "unoptimized",
+    "overrideSrc",
+    "onLoad",
+    "onLoadingComplete",
+    "layout",
+    "style",
+    "preload",
+    "loading",
+    "objectFit",
+    "objectPosition",
+    "lazyBoundary",
+    "lazyRoot",
+    "fetchpriority",
+    "class",
+    "decoding",
+  );
 
   const loader: ImageLoaderWithConfig = merged.loader || defaultLoader;
-  const { style, sizes, fill } = resolveLayout(local);
+  const { style, sizes, fill } = resolveLayout(merged as any);
 
   // 静态导入（`import img from "./x.png"`）决定 src 与推导出的宽高
-  const stat = resolveStaticImport(local, fill);
+  const stat = resolveStaticImport(merged, fill);
   const widthInt = stat.widthInt;
   const heightInt = stat.heightInt;
   const blurDataURL = merged.blurDataURL || stat.blurDataURL;
@@ -84,8 +112,8 @@ export function getImgProps(
   const qualityInt = getInt(merged.quality);
 
   // unoptimized / lazy 的推导：data:、blob:、config.unoptimized、.svg 都跳过优化
-  let unoptimized = computeUnoptimized(local, config, src);
-  const isLazy = computeIsLazy(local, src);
+  let unoptimized = computeUnoptimized(merged, config, src);
+  const isLazy = computeIsLazy(merged, src);
 
   if (!import.meta.env.PROD) {
     unoptimized = runDevChecks({
@@ -118,7 +146,7 @@ export function getImgProps(
     });
   }
 
-  const imgStyle = computeImgStyle({ fill, showAltText, style, local });
+  const imgStyle = computeImgStyle({ fill, showAltText, style, local: merged });
   const placeholderStyle = computePlaceholderStyle({
     blurComplete,
     placeholder: merged.placeholder,
@@ -153,7 +181,7 @@ export function getImgProps(
     props: buildImgProps({
       others,
       loadingFinal,
-      local,
+      local: merged as any,
       widthInt,
       heightInt,
       imgStyle,

@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { PaginationContent } from "~/components/pagination/PaginationContent/PaginationContent";
+import { flush } from "solid-js";
 
 /** PaginationContent：`ul` 列表容器。 */
 describe("PaginationContent", () => {
@@ -10,8 +11,12 @@ describe("PaginationContent", () => {
     ));
     const list = container.querySelector('[data-slot="pagination-content"]');
 
+    flush();
+
     expect(list?.tagName).toBe("UL");
+    flush();
     expect(list?.className).toContain("my-list");
+    flush();
     expect(list?.className).toContain("is-tight");
   });
 
@@ -22,7 +27,10 @@ describe("PaginationContent", () => {
       </PaginationContent>
     ));
 
+    flush();
+
     expect(container.querySelector('[data-testid="row"]')).not.toBeNull();
+    flush();
     expect(
       container
         .querySelector('[data-slot="pagination-content"]')

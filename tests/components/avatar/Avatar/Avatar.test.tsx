@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Avatar } from "~/components/avatar/Avatar/Avatar";
 import { useAvatarContext } from "~/components/avatar/Avatar/Avatar.context";
+import { flush } from "solid-js";
 
 /** 读回 context 的探针 */
 function Probe() {
@@ -26,17 +27,24 @@ describe("Avatar - 结构与属性", () => {
     const { container } = render(() => <Avatar />);
     const element = avatarOf(container)!;
 
+    flush();
+
     expect(element.tagName).toBe("SPAN");
+    flush();
     expect(element.getAttribute("data-size")).toBe("md");
+    flush();
     expect(element.className).toContain("group/avatar");
   });
 
   it("size 可覆盖（sm / lg 影响尺寸类）", () => {
     const small = render(() => <Avatar size="sm" />);
+    flush();
     expect(avatarOf(small.container)?.getAttribute("data-size")).toBe("sm");
 
     const large = render(() => <Avatar size="lg" />);
+    flush();
     expect(avatarOf(large.container)?.getAttribute("data-size")).toBe("lg");
+    flush();
     expect(avatarOf(large.container)?.className).toContain(
       "data-[size=lg]:size-10",
     );
@@ -48,8 +56,12 @@ describe("Avatar - 结构与属性", () => {
     ));
     const element = avatarOf(container)!;
 
+    flush();
+
     expect(element.className).toContain("my-avatar");
+    flush();
     expect(element.className).toContain("is-round");
+    flush();
     expect(element.id).toBe("a");
   });
 
@@ -60,7 +72,10 @@ describe("Avatar - 结构与属性", () => {
       </Avatar>
     ));
 
+    flush();
+
     expect(getByTestId("fail")).toBeInTheDocument();
+    flush();
     expect(avatarOf(container)).not.toBeNull();
   });
 });
@@ -78,17 +93,24 @@ describe("Avatar - context", () => {
       </Avatar>
     ));
 
+    flush();
+
     expect(ctx.imageLoadFailed()).toBe(false);
+    flush();
     expect(ctx.imagePresent()).toBe(false);
 
     ctx.setImageLoadFailed(true);
     ctx.setImagePresent(true);
+    flush();
     expect(ctx.imageLoadFailed()).toBe(true);
+    flush();
     expect(ctx.imagePresent()).toBe(true);
   });
 
   it("脱离 Avatar 使用时抛中文错误", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => render(() => <Probe />)).toThrow(
       /useAvatarContext 必须用在 <Avatar> 内部/,

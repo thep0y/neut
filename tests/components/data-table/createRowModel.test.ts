@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { createRowModel } from "~/components/data-table/createRowModel";
 import { createTableState } from "~/components/data-table/createTableState";
@@ -97,6 +97,8 @@ describe("createRowModel - 过滤", () => {
   it("没有过滤条件时直接透传 coreRows", () => {
     const result = setup({ rows: people });
 
+    flush();
+
     expect(result.model.filteredRows().map((row) => row.original.name)).toEqual(
       ["b", "a", "c"],
     );
@@ -112,11 +114,14 @@ describe("createRowModel - 过滤", () => {
       ],
     });
 
+    flush();
+
     expect(result.model.filteredRows().map((row) => row.original.name)).toEqual(
       ["b"],
     );
 
     result.state.setColumnFilters([{ id: "name", value: "a" }]);
+    flush();
     expect(result.model.filteredRows().map((row) => row.original.name)).toEqual(
       ["a"],
     );
@@ -128,6 +133,8 @@ describe("createRowModel - 过滤", () => {
       filters: [{ id: "unknown", value: "x" }],
     });
 
+    flush();
+
     expect(result.model.filteredRows()).toHaveLength(3);
   });
 
@@ -137,6 +144,8 @@ describe("createRowModel - 过滤", () => {
       columnDefs: { name: { enableColumnFilter: false } },
       filters: [{ id: "name", value: "zzz" }],
     });
+
+    flush();
 
     expect(result.model.filteredRows()).toHaveLength(3);
   });
@@ -152,9 +161,12 @@ describe("createRowModel - 过滤", () => {
       filters: [{ id: "age", value: 15 }],
     });
 
+    flush();
+
     expect(result.model.filteredRows().map((row) => row.original.age)).toEqual([
       30, 20,
     ]);
+    flush();
     expect(filterFn).toHaveBeenCalledWith(people[0], 15);
   });
 
@@ -165,6 +177,8 @@ describe("createRowModel - 过滤", () => {
       filters: [{ id: "name", value: "A" }],
     });
 
+    flush();
+
     expect(result.model.filteredRows().map((row) => row.original.name)).toEqual(
       ["a"],
     );
@@ -174,6 +188,8 @@ describe("createRowModel - 过滤", () => {
 describe("createRowModel - 排序", () => {
   it("没有排序条件时透传过滤结果", () => {
     const result = setup({ rows: people, columnDefs: { name: {} } });
+
+    flush();
 
     expect(result.model.sortedRows().map((row) => row.original.name)).toEqual([
       "b",
@@ -188,6 +204,7 @@ describe("createRowModel - 排序", () => {
       columnDefs: { age: {} },
       sorting: [{ id: "age", desc: false }],
     });
+    flush();
     expect(asc.model.sortedRows().map((row) => row.original.age)).toEqual([
       10, 20, 30,
     ]);
@@ -197,6 +214,7 @@ describe("createRowModel - 排序", () => {
       columnDefs: { age: {} },
       sorting: [{ id: "age", desc: true }],
     });
+    flush();
     expect(desc.model.sortedRows().map((row) => row.original.age)).toEqual([
       30, 20, 10,
     ]);
@@ -209,9 +227,12 @@ describe("createRowModel - 排序", () => {
       sorting: [{ id: "age", desc: false }],
     });
 
+    flush();
+
     expect(result.model.sortedRows().map((row) => row.original.age)).toEqual([
       10, 20, 30,
     ]);
+    flush();
     expect(result.model.filteredRows().map((row) => row.original.age)).toEqual([
       30, 20, 10,
     ]);
@@ -226,6 +247,8 @@ describe("createRowModel - 排序", () => {
         { id: "age", desc: false },
       ],
     });
+
+    flush();
 
     expect(result.model.sortedRows().map((row) => row.original.age)).toEqual([
       10, 20, 30,
@@ -246,6 +269,8 @@ describe("createRowModel - 排序", () => {
         { id: "age", desc: false },
       ],
     });
+
+    flush();
 
     expect(
       result.model
@@ -269,6 +294,8 @@ describe("createRowModel - 排序", () => {
       sorting: [{ id: "age", desc: false }],
     });
 
+    flush();
+
     expect(result.model.sortedRows().map((row) => row.original.name)).toEqual([
       "x",
       "y",
@@ -278,19 +305,24 @@ describe("createRowModel - 排序", () => {
 
 describe("createRowModel - 分页", () => {
   it("pageCount 至少为 1，且按过滤后的行数计算", () => {
+    flush();
     expect(setup({ rows: [], pageSize: 2 }).model.pageCount()).toBe(1);
+    flush();
     expect(setup({ rows: people, pageSize: 2 }).model.pageCount()).toBe(2);
+    flush();
     expect(setup({ rows: people, pageSize: 10 }).model.pageCount()).toBe(1);
   });
 
   it("pageRows 按页大小切片", () => {
     const first = setup({ rows: people, pageSize: 2, pageIndex: 0 });
+    flush();
     expect(first.model.pageRows().map((row) => row.original.name)).toEqual([
       "b",
       "a",
     ]);
 
     const second = setup({ rows: people, pageSize: 2, pageIndex: 1 });
+    flush();
     expect(second.model.pageRows().map((row) => row.original.name)).toEqual([
       "c",
     ]);
@@ -305,6 +337,8 @@ describe("createRowModel - 分页", () => {
       pageIndex: 0,
     });
 
+    flush();
+
     expect(result.model.pageRows().map((row) => row.original.age)).toEqual([
       10,
     ]);
@@ -317,13 +351,17 @@ describe("createRowModel - 分页", () => {
       pageSize: 1,
       pageIndex: 2,
     });
+    flush();
     expect(result.state.pagination().pageIndex).toBe(2);
 
     // 过滤到只剩 1 行 → pageCount 变 1 → 页码应被收敛到 0
     result.state.setColumnFilters([{ id: "name", value: "a" }]);
     await Promise.resolve();
 
+    flush();
+
     expect(result.model.pageCount()).toBe(1);
+    flush();
     expect(result.state.pagination().pageIndex).toBe(0);
   });
 
@@ -332,6 +370,8 @@ describe("createRowModel - 分页", () => {
     const before = result.state.pagination();
 
     await Promise.resolve();
+
+    flush();
 
     expect(result.state.pagination()).toEqual(before);
   });

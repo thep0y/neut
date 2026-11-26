@@ -5,7 +5,15 @@ import type { DialogChangeEventReason, DialogProps } from "./Dialog.types";
 import { DialogContext } from "./Dialog.context";
 
 export const Dialog = (props: DialogProps) => {
-  const others = omit(props, "open", "defaultOpen", "onOpenChange", "lockScroll", "dismissOnEscape", "children");
+  const others = omit(
+    props,
+    "open",
+    "defaultOpen",
+    "onOpenChange",
+    "lockScroll",
+    "dismissOnEscape",
+    "children",
+  );
 
   const initialOpen = props.open ?? props.defaultOpen ?? false;
 

@@ -5,6 +5,7 @@ import {
   dialogContextWrapper,
   fakeDialogContext,
 } from "~tests/components/alert-dialog/test-utils";
+import { flush } from "solid-js";
 
 /** AlertDialogOverlay 把 props 原样转给 DialogOverlay，后者多一个 dismissOnOverlayClick */
 type OverlayProps = Parameters<typeof AlertDialogOverlay>[0] & {
@@ -30,17 +31,23 @@ describe("AlertDialogOverlay", () => {
   it("渲染带 alert data-slot 的装饰层，并保留 presentation 语义", () => {
     renderOverlay(undefined, { open: true });
 
+    flush();
+
     expect(overlay()).toHaveAttribute("data-slot", "alert-dialog-overlay");
+    flush();
     expect(overlay()).toHaveAttribute("role", "presentation");
+    flush();
     expect(overlay()).toHaveAttribute("aria-hidden", "true");
   });
 
   it("data-open 跟随开关：打开 true、关闭 false", () => {
     const { unmount } = renderOverlay(undefined, { open: true });
+    flush();
     expect(overlay()).toHaveAttribute("data-open", "true");
 
     unmount();
     renderOverlay(undefined, { open: false });
+    flush();
     expect(overlay()).toHaveAttribute("data-open", "false");
   });
 
@@ -50,7 +57,10 @@ describe("AlertDialogOverlay", () => {
 
     fireEvent.click(overlay());
 
+    flush();
+
     expect(setOpen).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 
@@ -64,19 +74,25 @@ describe("AlertDialogOverlay", () => {
 
     fireEvent.click(overlay());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).not.toHaveBeenCalled();
   });
 
   it("合并外部 class 与 classList，并透传其余属性", () => {
     renderOverlay({
-      class: "my-overlay",
-      classList: { "is-dark": true },
+      class: ["my-overlay", { "is-dark": true }],
       "data-testid": "overlay-extra",
     } as OverlayProps);
 
+    flush();
+
     expect(overlay()).toHaveClass("my-overlay");
+    flush();
     expect(overlay()).toHaveClass("is-dark");
+    flush();
     expect(overlay()).toHaveAttribute("data-testid", "overlay-extra");
   });
 });

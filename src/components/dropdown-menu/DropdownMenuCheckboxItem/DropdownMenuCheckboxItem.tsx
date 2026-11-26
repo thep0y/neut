@@ -10,7 +10,19 @@ import {
 import type { DropdownMenuCheckboxItemProps } from "./DropdownMenuCheckboxItem.types";
 
 export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
-  const rest = omit(props, "class", "children", "checked", "defaultChecked", "onCheckedChange", "disabled", "inset", "label", "closeOnClick", "onClick");
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "checked",
+    "defaultChecked",
+    "onCheckedChange",
+    "disabled",
+    "inset",
+    "label",
+    "closeOnClick",
+    "onClick",
+  );
 
   const [internalChecked, setInternalChecked] = createSignal(
     props.defaultChecked ?? false,
@@ -50,7 +62,9 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
       id={entry.id}
       role="menuitemcheckbox"
       tabindex={-1}
-      aria-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
+      aria-checked={
+        checked() === undefined ? undefined : checked() ? "true" : "false"
+      }
       data-slot="dropdown-menu-checkbox-item"
       data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}

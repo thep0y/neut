@@ -18,10 +18,12 @@ export function DrawerTitle(props: DrawerTitleProps) {
       {...rest}
       id={id}
       data-slot="drawer-title"
-      class={[clsx(
-        "cn-font-heading text-base font-medium text-foreground",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "cn-font-heading text-base font-medium text-foreground",
+          props.class,
+        ),
+      ]}
     />
   );
 }

@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { BubbleReactions } from "~/components/bubble/BubbleReactions/BubbleReactions";
+import { flush } from "solid-js";
 
 function reactionsOf(container: HTMLElement): HTMLElement {
   return container.querySelector(
@@ -14,9 +15,14 @@ describe("BubbleReactions - 默认值与定位", () => {
     const { container } = render(() => <BubbleReactions />);
     const element = reactionsOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("bubble-reactions");
+    flush();
     expect(element.getAttribute("data-side")).toBe("bottom");
+    flush();
     expect(element.getAttribute("data-align")).toBe("end");
   });
 
@@ -26,13 +32,22 @@ describe("BubbleReactions - 默认值与定位", () => {
       render(() => <BubbleReactions side="top" align="start" />).container,
     );
 
+    flush();
+
     expect(top.getAttribute("data-side")).toBe("top");
+    flush();
     expect(top.getAttribute("data-align")).toBe("start");
+    flush();
     expect(top.classList.contains("top-0")).toBe(true);
+    flush();
     expect(top.classList.contains("left-3")).toBe(true);
+    flush();
     expect(bottom.classList.contains("bottom-0")).toBe(true);
+    flush();
     expect(bottom.classList.contains("right-3")).toBe(true);
+    flush();
     expect(top.classList.contains("bottom-0")).toBe(false);
+    flush();
     expect(bottom.classList.contains("top-0")).toBe(false);
   });
 });
@@ -44,9 +59,14 @@ describe("BubbleReactions - 透传", () => {
     ));
     const element = reactionsOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-reactions")).toBe(true);
+    flush();
     expect(element.classList.contains("is-open")).toBe(true);
+    flush();
     expect(element.classList.contains("absolute")).toBe(true);
+    flush();
     expect(element.classList.contains("rounded-full")).toBe(true);
   });
 
@@ -59,7 +79,10 @@ describe("BubbleReactions - 透传", () => {
     ));
     const element = getByRole("img", { name: "2 个回应：👍 和 ❤️" });
 
+    flush();
+
     expect(element).toBe(reactionsOf(container));
+    flush();
     expect(element.children).toHaveLength(2);
   });
 });

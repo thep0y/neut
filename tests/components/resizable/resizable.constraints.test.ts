@@ -6,6 +6,7 @@ import {
   pairConstraintsOf,
 } from "~/components/resizable/resizable.constraints";
 import type { ResizablePanelMeta } from "~/components/resizable/resizable.types";
+import { flush } from "solid-js";
 
 function makeMeta(
   options: {
@@ -37,6 +38,8 @@ describe("effectiveMin", () => {
   it("可折叠时取 collapsedSize（继续拖会吸附到折叠）", () => {
     const meta = makeMeta({ minSize: 20, collapsible: true, collapsedSize: 0 });
 
+    flush();
+
     expect(effectiveMin(meta)).toBe(0);
   });
 
@@ -46,6 +49,8 @@ describe("effectiveMin", () => {
       collapsible: false,
       collapsedSize: 5,
     });
+
+    flush();
 
     expect(effectiveMin(meta)).toBe(20);
   });
@@ -57,6 +62,8 @@ describe("effectiveMin", () => {
       collapsedSize: 15,
     });
 
+    flush();
+
     expect(effectiveMin(meta)).toBe(15);
   });
 });
@@ -65,25 +72,35 @@ describe("isCollapsedSize", () => {
   it("不可折叠时永远不是折叠态", () => {
     const meta = makeMeta({ collapsible: false, collapsedSize: 10 });
 
+    flush();
+
     expect(isCollapsedSize(meta, 0)).toBe(false);
+    flush();
     expect(isCollapsedSize(meta, 10)).toBe(false);
   });
 
   it("可折叠时小于等于 collapsedSize 视为折叠", () => {
     const meta = makeMeta({ collapsible: true, collapsedSize: 10 });
 
+    flush();
+
     expect(isCollapsedSize(meta, 0)).toBe(true);
+    flush();
     expect(isCollapsedSize(meta, 10)).toBe(true);
   });
 
   it("超出折叠尺寸即视为展开", () => {
     const meta = makeMeta({ collapsible: true, collapsedSize: 10 });
 
+    flush();
+
     expect(isCollapsedSize(meta, 10.002)).toBe(false);
   });
 
   it("容差内的浮点误差仍算折叠（EPSILON = 0.001）", () => {
     const meta = makeMeta({ collapsible: true, collapsedSize: 10 });
+
+    flush();
 
     expect(isCollapsedSize(meta, 10.001)).toBe(true);
   });
@@ -102,6 +119,8 @@ describe("constraintBounds", () => {
       }),
     ]);
 
+    flush();
+
     expect(bounds).toEqual([
       { min: 5, max: 60 },
       { min: 2, max: 80 },
@@ -109,6 +128,7 @@ describe("constraintBounds", () => {
   });
 
   it("空列表返回空边界", () => {
+    flush();
     expect(constraintBounds([])).toEqual([]);
   });
 });
@@ -123,6 +143,8 @@ describe("pairConstraintsOf", () => {
       collapsible: true,
       collapsedSize: 3,
     });
+
+    flush();
 
     expect(pairConstraintsOf(prev, next)).toEqual({
       prevMin: 5,
@@ -146,9 +168,12 @@ describe("pairConstraintsOf", () => {
       minSize: () => min,
     };
 
+    flush();
+
     expect(pairConstraintsOf(reactive, reactive).prevMin).toBe(5);
 
     min = 25;
+    flush();
     expect(pairConstraintsOf(reactive, reactive).prevMin).toBe(25);
   });
 
@@ -166,8 +191,12 @@ describe("pairConstraintsOf", () => {
 
     pairConstraintsOf(meta, meta);
 
+    flush();
+
     expect(onResize).not.toHaveBeenCalled();
+    flush();
     expect(onCollapse).not.toHaveBeenCalled();
+    flush();
     expect(onExpand).not.toHaveBeenCalled();
   });
 });

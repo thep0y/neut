@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Progress } from "~/components/progress/Progress/Progress";
 import { ProgressTrack } from "~/components/progress/ProgressTrack/ProgressTrack";
+import { flush } from "solid-js";
 
 /** ProgressTrack：进度条的底槽，state 由 context 的 value 推出。 */
 function trackOf(container: HTMLElement): HTMLElement {
@@ -17,7 +18,10 @@ describe("ProgressTrack", () => {
     ));
     const track = trackOf(container);
 
+    flush();
+
     expect(track).not.toBeNull();
+    flush();
     expect(track.getAttribute("data-progressing")).toBe("true");
   });
 
@@ -28,6 +32,7 @@ describe("ProgressTrack", () => {
           <ProgressTrack />
         </Progress>
       ));
+      flush();
       expect(
         trackOf(container).getAttribute("data-progressing"),
         String(value),
@@ -38,16 +43,17 @@ describe("ProgressTrack", () => {
   it("合并类名与 classList 并透传其余属性", () => {
     const { container } = render(() => (
       <Progress value={10}>
-        <ProgressTrack
-          class={["my-track", { "is-dashed": true }]}
-          id="t"
-        />
+        <ProgressTrack class={["my-track", { "is-dashed": true }]} id="t" />
       </Progress>
     ));
     const track = trackOf(container);
 
+    flush();
+
     expect(track.className).toContain("my-track");
+    flush();
     expect(track.className).toContain("is-dashed");
+    flush();
     expect(track.id).toBe("t");
   });
 });

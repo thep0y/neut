@@ -1,10 +1,10 @@
-import { merge, omit } from "solid-js";
+import { omit } from "solid-js";
 import classes from "~/components/card/Card/Card.styles";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import type { CardProps } from "./Card.types";
 
 export const Card = (props: CardProps) => {
-  const merged = merge({ size: "md" } as const, props);
+  const merged = mergeDefaults({ size: "md" } as const, props);
   const others = omit(merged, "size", "class");
 
   return (

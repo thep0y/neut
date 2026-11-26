@@ -1,9 +1,5 @@
-import {
-  Show,
-  createSignal,
-  merge,
-  onCleanup, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { Show, createSignal, onCleanup, omit } from "solid-js";
+import { clsx, createRefEffect, mergeDefaults } from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { gripClasses, handleClasses } from "./ResizableHandle.styles";
 import { useResizableHandle } from "./useResizableHandle";
@@ -15,8 +11,16 @@ import type { ResizableHandleProps } from "../resizable.types";
  */
 export function ResizableHandle(props: ResizableHandleProps) {
   const ctx = useResizablePanelGroupContext("ResizableHandle");
-  const merged = merge({ disabled: false, withHandle: false }, props);
-  const rest = omit(merged, "class", "id", "disabled", "withHandle", "onDragging", "children");
+  const merged = mergeDefaults({ disabled: false, withHandle: false }, props);
+  const rest = omit(
+    merged,
+    "class",
+    "id",
+    "disabled",
+    "withHandle",
+    "onDragging",
+    "children",
+  );
 
   const [element, setElement] = createSignal<HTMLElement>();
   const adjacent = () => {
@@ -36,10 +40,13 @@ export function ResizableHandle(props: ResizableHandleProps) {
   return (
     <div
       {...rest}
-      ref={(el) => {
+      ref={createRefEffect((el) => {
         setElement(el);
-        onCleanup(() => setElement(undefined));
-      }}
+
+        return () => {
+          () => setElement(undefined);
+        };
+      })}
       id={merged.id}
       role="separator"
       aria-orientation={separatorOrientation()}

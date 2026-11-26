@@ -18,9 +18,11 @@ export const BubbleContent = <T extends ValidComponent = "div">(
   return (
     <Dynamic
       {...others}
-      component={((props as BubbleContentProps).component as ValidComponent) ?? "div"}
+      component={
+        ((props as BubbleContentProps).component as ValidComponent) ?? "div"
+      }
       data-slot="bubble-content"
-      class={[clsx(bubbleContentClasses, (props as BubbleContentProps).class), (props as BubbleContentProps).classList]}
+      class={[clsx(bubbleContentClasses, (props as BubbleContentProps).class)]}
     />
   );
 };

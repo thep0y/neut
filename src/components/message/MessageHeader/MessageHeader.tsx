@@ -9,10 +9,12 @@ export function MessageHeader(props: MessageHeaderProps) {
     <div
       {...rest}
       data-slot="message-header"
-      class={[clsx(
-        "flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0",
+          props.class,
+        ),
+      ]}
     />
   );
 }

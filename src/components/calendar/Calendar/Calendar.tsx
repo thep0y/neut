@@ -1,9 +1,5 @@
-import {
-  For,
-  createMemo,
-  createSignal,
-  merge, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { For, createMemo, createSignal, omit } from "solid-js";
+import { clsx, mergeDefaults } from "~/utils";
 import { CalendarMonth } from "./CalendarMonth";
 import { calendarClassNames } from "./Calendar.styles";
 import type {
@@ -33,7 +29,7 @@ import type { JSX } from "@solidjs/web";
  * 支持 single、multiple、range 三种模式，以及 label/dropdown 两种标题布局。
  */
 export function Calendar(props: CalendarProps): JSX.Element {
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       mode: "single" as CalendarMode,
       showOutsideDays: true,
@@ -45,7 +41,30 @@ export function Calendar(props: CalendarProps): JSX.Element {
     props,
   );
 
-  const rest = omit(merged, "mode", "selected", "defaultSelected", "onSelect", "month", "defaultMonth", "onMonthChange", "numberOfMonths", "showOutsideDays", "showWeekNumber", "weekStartsOn", "captionLayout", "locale", "buttonVariant", "classNames", "disabled", "min", "max", "class", "style", "dir");
+  const rest = omit(
+    merged,
+    "mode",
+    "selected",
+    "defaultSelected",
+    "onSelect",
+    "month",
+    "defaultMonth",
+    "onMonthChange",
+    "numberOfMonths",
+    "showOutsideDays",
+    "showWeekNumber",
+    "weekStartsOn",
+    "captionLayout",
+    "locale",
+    "buttonVariant",
+    "classNames",
+    "disabled",
+    "min",
+    "max",
+    "class",
+    "style",
+    "dir",
+  );
 
   const [internalSelected, setInternalSelected] =
     createSignal<CalendarSelected>(merged.defaultSelected);

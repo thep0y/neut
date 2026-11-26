@@ -17,7 +17,13 @@ export const SliderControl = (props: SliderControlProps) => {
     <div
       data-slot="slider-control"
       data-orientation={ctx.orientation()}
-      data-disabled={(ctx.disabled() === undefined ? undefined : typeof ctx.disabled() === "boolean" ? (ctx.disabled() ? "true" : "false") : ctx.disabled())}
+      data-disabled={
+        ctx.disabled() === undefined
+          ? undefined
+          : ctx.disabled()
+            ? "true"
+            : "false"
+      }
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

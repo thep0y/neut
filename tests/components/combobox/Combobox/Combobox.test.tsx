@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Combobox } from "~/components/combobox/Combobox/Combobox";
 import { ComboboxContent } from "~/components/combobox/ComboboxContent/ComboboxContent";
@@ -35,14 +35,20 @@ describe("Combobox - 开关", () => {
   it("open=false 时面板不挂载", () => {
     panel({ open: false, items: ["apple", "banana"] });
 
+    flush();
+
     expect(bySlot("combobox-content")).toBeNull();
+    flush();
     expect(comboboxOptions()).toHaveLength(0);
   });
 
   it("defaultOpen 非受控初始打开并渲染全部选项", () => {
     panel({ defaultOpen: true, items: ["apple", "banana"] });
 
+    flush();
+
     expect(bySlot("combobox-content")).not.toBeNull();
+    flush();
     expect(comboboxOptions().map((o) => o.textContent)).toEqual([
       "apple",
       "banana",
@@ -56,11 +62,15 @@ describe("Combobox - items 形态", () => {
       <ComboboxInput />
     ));
 
+    flush();
+
     expect(comboboxInput().value).toBe("2");
   });
 
   it("只有带 items 数组的对象才算分组；数字/字符串/普通对象都不算", () => {
     panel({ open: true, items: [0, "a", { label: "x" }] });
+
+    flush();
 
     expect(comboboxOptions()).toHaveLength(3);
   });
@@ -68,7 +78,10 @@ describe("Combobox - items 形态", () => {
   it("条目为 null 时不误判为分组", () => {
     panel({ open: true, items: [null, "a"] });
 
+    flush();
+
     expect(comboboxOptions()).toHaveLength(2);
+    flush();
     expect(comboboxOptions()[0]).toHaveTextContent("null");
   });
 });
@@ -77,6 +90,8 @@ describe("Combobox - 滚动锁", () => {
   it("打开时默认锁住页面滚动（body overflowY hidden）", () => {
     renderCombobox({ open: true, items: ["apple"] }, () => <ComboboxInput />);
 
+    flush();
+
     expect(document.body.style.overflowY).toBe("hidden");
   });
 
@@ -84,6 +99,8 @@ describe("Combobox - 滚动锁", () => {
     renderCombobox({ open: true, lockScroll: false, items: ["apple"] }, () => (
       <ComboboxInput />
     ));
+
+    flush();
 
     expect(document.body.style.overflowY).toBe("");
   });
@@ -95,10 +112,13 @@ describe("Combobox - 滚动锁", () => {
         <ComboboxInput />
       </Combobox>
     ));
+    flush();
     expect(document.body.style.overflowY).toBe("hidden");
 
     setOpen(false);
     await Promise.resolve();
+
+    flush();
 
     expect(document.body.style.overflowY).toBe("");
   });
@@ -122,7 +142,10 @@ describe("Combobox - 受控 value", () => {
       ),
     );
 
+    flush();
+
     expect(comboboxInput().value).toBe("");
+    flush();
     expect(
       comboboxOptions().map((o) => o.getAttribute("aria-selected")),
     ).toEqual(["false", "false"]);
@@ -140,7 +163,10 @@ describe("Combobox - 受控 value", () => {
       </>
     ));
 
+    flush();
+
     expect(comboboxInput().value).toBe("");
+    flush();
     expect(comboboxOptions()[0]).toHaveAttribute("aria-selected", "false");
   });
 });

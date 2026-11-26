@@ -1,7 +1,7 @@
 import { createContext, useContext } from "solid-js";
 import type { ComboboxContextValue } from "./Combobox.types";
 
-export const ComboboxContext = createContext<ComboboxContextValue>();
+export const ComboboxContext = createContext<ComboboxContextValue | null>(null);
 
 export function useComboboxContext(component: string): ComboboxContextValue {
   const ctx = useContext(ComboboxContext);

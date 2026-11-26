@@ -1,4 +1,4 @@
-import { type Accessor, createTrackedEffect, createSignal, onCleanup } from "solid-js";
+import { type Accessor, createTrackedEffect, createSignal } from "solid-js";
 
 /** 没有触发任何 CSS animation 时的兜底卸载延迟（ms） */
 export const EXIT_FALLBACK_MS = 300;
@@ -31,13 +31,16 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
   const fallbackMs = options.fallbackMs ?? EXIT_FALLBACK_MS;
   const [mounted, setMounted] = createSignal(options.visible());
 
-  createTrackedEffect<boolean>((wasVisible) => {
+  let wasVisible: boolean | undefined;
+  createTrackedEffect(() => {
     const visible = options.visible();
     const element = options.element();
+    const previous = wasVisible;
+    wasVisible = visible;
 
     if (visible) {
       setMounted(true);
-    } else if (wasVisible && element) {
+    } else if (previous && element) {
       if (options.consumeSuppressExitAnimation()) {
         setMounted(false);
       } else {
@@ -47,20 +50,17 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
           setMounted(false);
         };
         element.addEventListener("animationend", handleAnimationEnd);
-        onCleanup(() =>
-          element.removeEventListener("animationend", handleAnimationEnd),
-        );
-
         const fallback = window.setTimeout(() => setMounted(false), fallbackMs);
-        onCleanup(() => window.clearTimeout(fallback));
+        return () => {
+          element.removeEventListener("animationend", handleAnimationEnd);
+          window.clearTimeout(fallback);
+        };
       }
     } else {
       // 走到这里必然 !visible（上面的 if 已排除 visible 分支），无需再判一次
       setMounted(false);
     }
-
-    return visible;
-  }, options.visible());
+  });
 
   return mounted;
 }

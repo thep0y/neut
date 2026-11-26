@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Popover } from "~/components/popover/Popover/Popover";
 import { PopoverContent } from "~/components/popover/PopoverContent/PopoverContent";
@@ -60,7 +60,6 @@ function content(): HTMLElement | null {
 }
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -68,14 +67,20 @@ describe("Popover - 基础状态", () => {
   it("默认关闭：不渲染 content", () => {
     renderPopover();
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
   it("defaultOpen 时初始打开", () => {
     renderPopover({ defaultOpen: true });
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -86,7 +91,10 @@ describe("Popover - 基础状态", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
@@ -97,7 +105,10 @@ describe("Popover - 基础状态", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -108,12 +119,17 @@ describe("Popover - 基础状态", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("disabled 时 trigger 带原生 disabled 属性", () => {
     renderPopover({ disabled: true });
+
+    flush();
 
     expect(trigger()).toBeDisabled();
   });
@@ -123,25 +139,35 @@ describe("Popover - ARIA", () => {
   it("trigger 有 aria-haspopup=dialog", () => {
     renderPopover();
 
+    flush();
+
     expect(trigger()).toHaveAttribute("aria-haspopup", "dialog");
   });
 
   it("关闭时 aria-expanded=false 且无 aria-controls", () => {
     renderPopover();
 
+    flush();
+
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger()).not.toHaveAttribute("aria-controls");
   });
 
   it("打开时 aria-expanded=true 且 aria-controls 指向 content", () => {
     renderPopover({ defaultOpen: true });
 
+    flush();
+
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(trigger()).toHaveAttribute("aria-controls", content()!.id);
   });
 
   it("content 是 role=dialog", () => {
     renderPopover({ defaultOpen: true });
+
+    flush();
 
     expect(content()).toHaveAttribute("role", "dialog");
   });
@@ -152,9 +178,11 @@ describe("Popover - ARIA", () => {
     // jsdom 视口尺寸为 0，flip middleware 会把 bottom 翻成 top；
     // 因此这里断言的是"data-side 始终是合法的物理方向"这一契约，
     // 而不是"等于请求的 side"（后者需要真实布局，见 TESTING.md §8）。
+    flush();
     expect(["top", "right", "bottom", "left"]).toContain(
       content()!.getAttribute("data-side"),
     );
+    flush();
     expect(content()).toHaveAttribute("data-align", "center");
   });
 
@@ -166,6 +194,8 @@ describe("Popover - ARIA", () => {
       </Popover>
     ));
 
+    flush();
+
     expect(content()).toHaveAttribute("data-align", "start");
   });
 
@@ -173,6 +203,7 @@ describe("Popover - ARIA", () => {
     renderPopover({ defaultOpen: true });
 
     const outer = content()!.parentElement!;
+    flush();
     expect(["top", "right", "bottom", "left"]).toContain(
       outer.getAttribute("data-placement"),
     );
@@ -181,11 +212,15 @@ describe("Popover - ARIA", () => {
   it("trigger 带 data-slot", () => {
     renderPopover();
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-slot", "popover-trigger");
   });
 
   it("content 带 data-slot", () => {
     renderPopover({ defaultOpen: true });
+
+    flush();
 
     expect(content()).toHaveAttribute("data-slot", "popover-content");
   });
@@ -198,6 +233,8 @@ describe("Popover - 关闭行为", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -208,6 +245,8 @@ describe("Popover - 关闭行为", () => {
     const outside = document.createElement("div");
     document.body.appendChild(outside);
     fireEvent.pointerDown(outside);
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
@@ -222,6 +261,8 @@ describe("Popover - 关闭行为", () => {
 
     fireEvent.pointerDown(outside);
 
+    flush();
+
     expect(handler).toHaveBeenCalledTimes(1);
   });
 
@@ -235,6 +276,8 @@ describe("Popover - 关闭行为", () => {
 
     fireEvent.pointerDown(nested);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -243,6 +286,8 @@ describe("Popover - 关闭行为", () => {
     renderPopover({ defaultOpen: true, onOpenChange });
 
     fireEvent.pointerDown(trigger());
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -253,6 +298,8 @@ describe("Popover - 关闭行为", () => {
 
     fireEvent.pointerDown(content()!);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -261,6 +308,8 @@ describe("Popover - 关闭行为", () => {
     renderPopover({ onOpenChange });
 
     fireEvent.keyDown(document, { key: "Escape" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -272,6 +321,8 @@ describe("Popover - 关闭行为", () => {
     const outside = document.createElement("div");
     document.body.appendChild(outside);
     fireEvent.pointerDown(outside);
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -285,7 +336,10 @@ describe("Popover - 受控模式", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true);
+    flush();
     expect(content()).toBeNull();
   });
 
@@ -295,7 +349,10 @@ describe("Popover - 受控模式", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -308,15 +365,21 @@ describe("Popover - 受控模式", () => {
       </Popover>
     ));
 
+    flush();
+
     expect(content()).toBeNull();
 
     setOpen(true);
     await Promise.resolve();
 
+    flush();
+
     expect(content()).toBeInTheDocument();
 
     setOpen(false);
     await Promise.resolve();
+
+    flush();
 
     expect(content()).toBeNull();
   });
@@ -329,6 +392,8 @@ describe("Popover - Trigger 键盘", () => {
 
     fireEvent.keyDown(trigger(), { key });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
@@ -337,6 +402,8 @@ describe("Popover - Trigger 键盘", () => {
     renderPopover({ onOpenChange });
 
     fireEvent.keyDown(trigger(), { key: "a" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -347,6 +414,8 @@ describe("Popover - Trigger 键盘", () => {
 
     fireEvent.keyDown(trigger(), { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -355,6 +424,8 @@ describe("Popover - Trigger 键盘", () => {
     renderPopover({ disabled: true, onOpenChange });
 
     fireEvent.keyDown(trigger(), { key: "Enter" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -367,8 +438,11 @@ describe("Popover - Trigger 键盘", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
     // 内部 toggle 仍然生效（addEventListener 不占用 onClick prop）
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 });
@@ -377,12 +451,16 @@ describe("Popover - 内容子组件", () => {
   it("Title / Description / Header 渲染并可查询", () => {
     renderPopover({ defaultOpen: true });
 
+    flush();
+
     expect(
       document.querySelector('[data-slot="popover-title"]'),
     ).toBeInTheDocument();
+    flush();
     expect(
       document.querySelector('[data-slot="popover-description"]'),
     ).toBeInTheDocument();
+    flush();
     expect(
       document.querySelector('[data-slot="popover-header"]'),
     ).toBeInTheDocument();
@@ -396,6 +474,8 @@ describe("Popover - 内容子组件", () => {
       </Popover>
     ));
 
+    flush();
+
     expect(content()).toHaveTextContent("自定义内容");
   });
 
@@ -406,6 +486,8 @@ describe("Popover - 内容子组件", () => {
         <PopoverContent class="my-popover">内容</PopoverContent>
       </Popover>
     ));
+
+    flush();
 
     expect(content()).toHaveClass("my-popover");
   });
@@ -419,19 +501,23 @@ describe("Popover - 内容子组件", () => {
     ));
 
     const el = content() as HTMLElement;
+    flush();
     expect(el.style.color).toBe("red");
+    flush();
     expect(el.style.transformOrigin).not.toBe("");
   });
 });
 
 describe("Popover - 上下文约束", () => {
   it("PopoverTrigger 脱离 Popover 时抛出中文错误", () => {
+    flush();
     expect(() => render(() => <PopoverTrigger>打开</PopoverTrigger>)).toThrow(
       "<PopoverTrigger> 必须渲染在 <Popover> 内部",
     );
   });
 
   it("PopoverContent 脱离 Popover 时抛出中文错误", () => {
+    flush();
     expect(() => render(() => <PopoverContent>内容</PopoverContent>)).toThrow(
       "<PopoverContent> 必须渲染在 <Popover> 内部",
     );
@@ -448,6 +534,8 @@ describe("popover - 事件目标不是元素时按外部处理（回归）", () 
 
     fireEvent.pointerDown(document);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -458,6 +546,8 @@ describe("popover - 事件目标不是元素时按外部处理（回归）", () 
     document.body.appendChild(outside);
 
     fireEvent.pointerDown(outside);
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
@@ -472,7 +562,10 @@ describe("popover - disabled 守卫（回归）", () => {
 
     fireEvent.click(trigger());
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
   });
 
@@ -481,6 +574,8 @@ describe("popover - disabled 守卫（回归）", () => {
     renderPopover({ disabled: true, defaultOpen: true, onOpenChange });
 
     fireEvent.click(trigger());
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -504,7 +599,10 @@ describe("popover - 触发器上的 Escape（回归）", () => {
     const stopSpy = vi.spyOn(event, "stopPropagation");
     el.dispatchEvent(event);
 
+    flush();
+
     expect(stopSpy).toHaveBeenCalled();
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });
@@ -521,7 +619,10 @@ describe("popover - 打开状态下按其它按键（回归）", () => {
     fireEvent.keyDown(el, { key: "a" });
     fireEvent.keyDown(el, { key: "ArrowDown" });
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(content()).toBeInTheDocument();
   });
 });

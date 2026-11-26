@@ -7,6 +7,7 @@ import {
   stubIntersectionObserver,
   stubRect,
 } from "~tests/components/message-scroller/test-utils";
+import { flush } from "solid-js";
 
 /**
  * 引擎的「可见性与阅读锚点」行为。
@@ -19,13 +20,11 @@ import {
  */
 
 beforeEach(() => {
-  document.body.innerHTML = "";
   vi.useFakeTimers();
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -82,6 +81,7 @@ describe("useMessageScrollerEngine - 可见性（无 IntersectionObserver）", (
     const fixture = await mountVisibility({});
 
     // 阅读线 = 64；m3 的 top 600 已越过视口底部 400
+    flush();
     expect(fixture.result.visibleMessageIds()).toEqual(["m1", "m2"]);
     fixture.cleanup();
   });
@@ -92,6 +92,7 @@ describe("useMessageScrollerEngine - 可见性（无 IntersectionObserver）", (
 
     // m2(top 300)、m3(top 600) 都是锚点，但只有 m2 在阅读线(64)之上？
     // 300 > 64+0.5 → 不算；m1 不是锚点 → 没有锚点被越过
+    flush();
     expect(fixture.result.currentAnchorId()).toBeNull();
     fixture.cleanup();
   });
@@ -121,6 +122,7 @@ describe("useMessageScrollerEngine - 可见性（无 IntersectionObserver）", (
     await flushFrames();
 
     // m2 的视口 top = -100 ≤ 64.5，m3 的 top = 200 > 64.5 → 阅读行是 m2
+    flush();
     expect(fixture.result.currentAnchorId()).toBe("m2");
     fixture.cleanup();
   });
@@ -142,7 +144,10 @@ describe("useMessageScrollerEngine - 可见性（无 IntersectionObserver）", (
     hook.result.subscribeVisibility();
     await flushFrames();
 
+    flush();
+
     expect(hook.result.visibleMessageIds()).toEqual([]);
+    flush();
     expect(hook.result.currentAnchorId()).toBeNull();
     hook.cleanup();
   });
@@ -152,7 +157,10 @@ describe("useMessageScrollerEngine - 可见性（无 IntersectionObserver）", (
     const release = result.subscribeVisibility();
     await flushFrames();
 
+    flush();
+
     expect(result.visibleMessageIds()).toEqual([]);
+    flush();
     expect(result.currentAnchorId()).toBeNull();
 
     release();
@@ -166,10 +174,14 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
     const fixture = await mountVisibility({});
 
     const instance = observer.last();
+    flush();
     expect(instance).toBeDefined();
+    flush();
     expect(instance?.options?.root).toBe(fixture.viewport);
+    flush();
     expect(String(instance?.options?.rootMargin)).toBe("-64px 0px 0px 0px");
     // 已注册的三行都被 observe
+    flush();
     expect(instance?.observed.size).toBe(3);
     fixture.cleanup();
   });
@@ -181,6 +193,8 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
     observer.last()?.trigger([{ target: fixture.m3, isIntersecting: true }]);
     await flushFrames();
 
+    flush();
+
     expect(fixture.result.visibleMessageIds()).toEqual(["m3"]);
     fixture.cleanup();
   });
@@ -190,10 +204,13 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
     const fixture = await mountVisibility({});
     observer.last()?.trigger([{ target: fixture.m1, isIntersecting: true }]);
     await flushFrames();
+    flush();
     expect(fixture.result.visibleMessageIds()).toEqual(["m1"]);
 
     observer.last()?.trigger([{ target: fixture.m1, isIntersecting: false }]);
     await flushFrames();
+
+    flush();
 
     expect(fixture.result.visibleMessageIds()).toEqual([]);
     fixture.cleanup();
@@ -208,6 +225,8 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
     observer.last()?.trigger([{ target: stray, isIntersecting: true }]);
     await flushFrames();
 
+    flush();
+
     expect(fixture.result.visibleMessageIds()).toEqual([]);
     fixture.cleanup();
   });
@@ -216,12 +235,15 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
     const observer = stubIntersectionObserver();
     const fixture = await mountVisibility({});
     // m2 在阅读线之内：在视口中的 top = 300 - 0 = 300 > 64.5 → 还不算
+    flush();
     expect(fixture.result.currentAnchorId()).toBeNull();
 
     // 把它挪到阅读线之上
     stubRect(fixture.m2, { top: -100, bottom: 200, height: 300 });
     observer.last()?.trigger([{ target: fixture.m2, isIntersecting: true }]);
     await flushFrames();
+
+    flush();
 
     expect(fixture.result.currentAnchorId()).toBe("m2");
     fixture.cleanup();
@@ -234,11 +256,14 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
 
     const second = fixture.result.subscribeVisibility();
     await flushFrames();
+    flush();
     expect(observer.instances.length).toBe(instancesAfterFirst);
 
     fixture.release?.();
     second();
     await flushFrames();
+
+    flush();
 
     expect(observer.last()?.observed.size).toBe(0);
     fixture.cleanup();
@@ -253,12 +278,16 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
     const release = hook.result.subscribeVisibility();
     await flushFrames();
     // 还没有视口，观察器建不起来
+    flush();
     expect(observer.instances.length).toBe(0);
 
     hook.result.setViewport(rows.viewport);
     await flushFrames();
 
+    flush();
+
     expect(observer.instances.length).toBe(1);
+    flush();
     expect(observer.last()?.options?.root).toBe(rows.viewport);
     release();
     hook.cleanup();
@@ -275,6 +304,8 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
     fixture.result.setViewport(next);
     await flushFrames();
 
+    flush();
+
     expect(observer.instances.length).toBe(built);
     fixture.cleanup();
   });
@@ -288,6 +319,8 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
     await flushFrames();
     const releaseAgain = fixture.result.subscribeVisibility();
     await flushFrames();
+
+    flush();
 
     expect(observer.instances.length).toBe(first + 1);
     releaseAgain();
@@ -307,6 +340,8 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
     const release = hook.result.subscribeVisibility();
     release();
 
+    flush();
+
     expect(observer.last()?.observed.size).toBe(0);
     await flushFrames();
     hook.cleanup();
@@ -316,10 +351,14 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
     const observer = stubIntersectionObserver();
     const fixture = await mountVisibility({});
 
+    flush();
+
     expect(() => {
       fixture.release?.();
       fixture.release?.();
     }).not.toThrow();
+
+    flush();
 
     expect(observer.instances.length).toBeGreaterThan(0);
     fixture.cleanup();
@@ -339,6 +378,8 @@ describe("useMessageScrollerEngine - 行的注册与注销", () => {
     });
     fixture.result.registerItem({ id: "m4", element: extra });
     await flushFrames();
+
+    flush();
 
     expect(observer.last()?.observed.size).toBe(before + 1);
     fixture.cleanup();
@@ -360,12 +401,16 @@ describe("useMessageScrollerEngine - 行的注册与注销", () => {
     await flushFrames();
     observer.last()?.trigger([{ target: rows.m1, isIntersecting: true }]);
     await flushFrames();
+    flush();
     expect(hook.result.visibleMessageIds()).toEqual(["m1"]);
 
     unregister();
     await flushFrames();
 
+    flush();
+
     expect(observer.last()?.observed.has(rows.m1)).toBe(false);
+    flush();
     expect(hook.result.visibleMessageIds()).toEqual([]);
     hook.cleanup();
   });
@@ -385,6 +430,8 @@ describe("useMessageScrollerEngine - 行的注册与注销", () => {
     hook.result.registerItem({ id: "m1", element: rows.m1 });
     await flushFrames();
 
+    flush();
+
     expect(observer.last()?.observed.has(rows.m1)).toBe(true);
     hook.cleanup();
   });
@@ -394,13 +441,16 @@ describe("useMessageScrollerEngine - 行的注册与注销", () => {
     const fixture = await mountVisibility({});
     observer.last()?.trigger([{ target: fixture.m1, isIntersecting: true }]);
     await flushFrames();
+    flush();
     expect(observer.last()?.observed.size).toBe(3);
 
     fixture.cleanup();
 
     // 卸载清理走的是"直接 disconnect"这条路径（不清 visibleIds / 信号：
     // 订阅计数与可见性状态归组件生命周期，卸载后没有消费方）
+    flush();
     expect(observer.last()?.observed.size).toBe(0);
+    flush();
     expect(fixture.result.currentAnchorId()).toBeNull();
   });
 });

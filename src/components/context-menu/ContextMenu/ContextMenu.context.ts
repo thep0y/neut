@@ -1,7 +1,9 @@
 import { createContext, useContext } from "solid-js";
 import type { ContextMenuContextValue } from "../context-menu.types";
 
-export const ContextMenuContext = createContext<ContextMenuContextValue>();
+export const ContextMenuContext = createContext<ContextMenuContextValue | null>(
+  null,
+);
 
 export function useContextMenuContext(
   component: string,

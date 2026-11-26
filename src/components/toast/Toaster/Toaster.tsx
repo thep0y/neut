@@ -1,17 +1,18 @@
-import { For, Show, merge, type Component } from "solid-js";
+import { For, Show, type Component } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { removeToast, useSonner } from "../state/toast";
 import type { ToasterProps } from "./Toaster.types";
 import { getDocumentDirection } from "./Toaster.utils";
 import { ToastViewport } from "./ToastViewport";
 import { useToaster } from "./useToaster";
+import { mergeDefaults } from "~/utils";
 
 /**
  * toast 容器：负责"有哪些视口、每个视口放哪些 toast"，具体渲染交给
  * `ToastViewport`，选择/展开算法交给 `useToaster`。
  */
 export const Toaster: Component<ToasterProps> = (props) => {
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       position: "bottom-right",
       gap: 14,

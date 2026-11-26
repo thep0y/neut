@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Checkbox } from "~/components/checkbox/Checkbox/Checkbox";
 
@@ -47,7 +47,6 @@ function hiddenInput(): HTMLInputElement {
 }
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -55,11 +54,15 @@ describe("Checkbox - 渲染与 ARIA", () => {
   it("可见元素是 role=checkbox", () => {
     renderCheckbox();
 
+    flush();
+
     expect(box()).toHaveAttribute("role", "checkbox");
   });
 
   it("带 data-slot", () => {
     renderCheckbox();
+
+    flush();
 
     expect(box()).toHaveAttribute("data-slot", "checkbox");
   });
@@ -67,13 +70,19 @@ describe("Checkbox - 渲染与 ARIA", () => {
   it("渲染 sr-only 的原生 checkbox 用于表单提交", () => {
     renderCheckbox({ name: "terms" });
 
+    flush();
+
     expect(hiddenInput()).toHaveAttribute("type", "checkbox");
+    flush();
     expect(hiddenInput()).toHaveAttribute("name", "terms");
+    flush();
     expect(hiddenInput()).toHaveAttribute("aria-hidden", "true");
   });
 
   it("可见元素可聚焦（tabindex=0）", () => {
     renderCheckbox();
+
+    flush();
 
     expect(box()).toHaveAttribute("tabindex", "0");
   });
@@ -81,23 +90,33 @@ describe("Checkbox - 渲染与 ARIA", () => {
   it("默认未选中", () => {
     renderCheckbox();
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-checked", "false");
     // 注意：data-checked 是 "false"/"true" 字符串，未选中时**仍然存在**
+    flush();
     expect(box()).toHaveAttribute("data-checked", "false");
   });
 
   it("defaultChecked 时初始选中", () => {
     renderCheckbox({ defaultChecked: true });
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(box()).toHaveAttribute("data-checked", "true");
   });
 
   it("indeterminate 映射为 aria-checked=mixed 与 input.indeterminate", () => {
     renderCheckbox({ indeterminate: true });
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-checked", "mixed");
+    flush();
     expect(box()).toHaveAttribute("data-indeterminate");
+    flush();
     expect(hiddenInput().indeterminate).toBe(true);
   });
 
@@ -105,14 +124,20 @@ describe("Checkbox - 渲染与 ARIA", () => {
     const [indeterminate, setIndeterminate] = createSignal(true);
     render(() => <Checkbox indeterminate={indeterminate()} />);
 
+    flush();
+
     expect(hiddenInput().indeterminate).toBe(true);
     setIndeterminate(false);
+    flush();
     expect(hiddenInput().indeterminate).toBe(false);
+    flush();
     expect(box()).not.toHaveAttribute("data-indeterminate");
   });
 
   it("原生 input 的 checked 与可见状态保持一致", () => {
     renderCheckbox({ defaultChecked: true });
+
+    flush();
 
     expect(hiddenInput().checked).toBe(true);
   });
@@ -120,7 +145,10 @@ describe("Checkbox - 渲染与 ARIA", () => {
   it("aria-labelledby 关联到原生 input 的 id", () => {
     renderCheckbox({ id: "my-checkbox" });
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-labelledby", "my-checkbox");
+    flush();
     expect(hiddenInput()).toHaveAttribute("id", "my-checkbox");
   });
 
@@ -128,14 +156,19 @@ describe("Checkbox - 渲染与 ARIA", () => {
     renderCheckbox();
 
     const id = hiddenInput().getAttribute("id");
+    flush();
     expect(id).toBeTruthy();
+    flush();
     expect(box()).toHaveAttribute("aria-labelledby", id!);
   });
 
   it("传 aria-label 时不再输出自引用 aria-labelledby（否则名字会被清空）", () => {
     render(() => <Checkbox aria-label="Select all" />);
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-label", "Select all");
+    flush();
     expect(box()).not.toHaveAttribute("aria-labelledby");
   });
 
@@ -147,11 +180,15 @@ describe("Checkbox - 渲染与 ARIA", () => {
       </div>
     ));
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-labelledby", "external-label");
   });
 
   it("name 默认回退到 id", () => {
     renderCheckbox();
+
+    flush();
 
     expect(hiddenInput().getAttribute("name")).toBe(
       hiddenInput().getAttribute("id"),
@@ -166,7 +203,10 @@ describe("Checkbox - 点击交互", () => {
 
     fireEvent.click(box());
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(onChange).toHaveBeenCalledWith(true);
   });
 
@@ -176,7 +216,10 @@ describe("Checkbox - 点击交互", () => {
 
     fireEvent.click(box());
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(onChange).toHaveBeenCalledWith(false);
   });
 
@@ -184,6 +227,8 @@ describe("Checkbox - 点击交互", () => {
     renderCheckbox();
 
     fireEvent.click(box());
+
+    flush();
 
     expect(hiddenInput().checked).toBe(true);
   });
@@ -199,7 +244,10 @@ describe("Checkbox - 点击交互", () => {
 
     fireEvent.click(box());
 
+    flush();
+
     expect(onChange).toHaveBeenCalledWith(true);
+    flush();
     expect(box()).toHaveAttribute("aria-checked", "true");
   });
 
@@ -214,8 +262,12 @@ describe("Checkbox - 点击交互", () => {
 
     fireEvent.click(box());
 
+    flush();
+
     expect(onChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onChange).toHaveBeenCalledWith(true);
+    flush();
     expect(box()).toHaveAttribute("aria-checked", "true");
   });
 
@@ -230,8 +282,12 @@ describe("Checkbox - 点击交互", () => {
 
     fireEvent.click(document.querySelector("label")!);
 
+    flush();
+
     expect(onChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onChange).toHaveBeenCalledWith(true);
+    flush();
     expect(box()).toHaveAttribute("aria-checked", "true");
   });
 
@@ -241,17 +297,23 @@ describe("Checkbox - 点击交互", () => {
 
     fireEvent.click(box());
 
+    flush();
+
     expect(onChange).toHaveBeenCalledWith(true);
+    flush();
     expect(box()).toHaveAttribute("aria-checked", "false");
   });
 
   it("受控：外部回写后 UI 跟随", async () => {
     const [checked, setChecked] = createSignal(false);
     render(() => <Checkbox checked={checked()} />);
+    flush();
     expect(box()).toHaveAttribute("aria-checked", "false");
 
     setChecked(true);
     await Promise.resolve();
+
+    flush();
 
     expect(box()).toHaveAttribute("aria-checked", "true");
   });
@@ -272,7 +334,10 @@ describe("Checkbox - 点击交互", () => {
     fireEvent.click(box());
     await Promise.resolve();
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(hiddenInput().checked).toBe(true);
   });
 
@@ -283,6 +348,8 @@ describe("Checkbox - 点击交互", () => {
     setChecked(true);
     await Promise.resolve();
 
+    flush();
+
     expect(hiddenInput().checked).toBe(true);
   });
 
@@ -292,7 +359,10 @@ describe("Checkbox - 点击交互", () => {
 
     fireEvent.click(box());
 
+    flush();
+
     expect(onChange).not.toHaveBeenCalled();
+    flush();
     expect(box()).toHaveAttribute("aria-checked", "false");
   });
 });
@@ -304,7 +374,10 @@ describe("Checkbox - 键盘", () => {
 
     fireEvent.keyDown(box(), { key: " " });
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(onChange).toHaveBeenCalledWith(true);
   });
 
@@ -314,7 +387,10 @@ describe("Checkbox - 键盘", () => {
 
     fireEvent.keyDown(box(), { key: "Enter" });
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(onChange).toHaveBeenCalledWith(true);
   });
 
@@ -324,7 +400,10 @@ describe("Checkbox - 键盘", () => {
 
     fireEvent.keyDown(box(), { key: "a" });
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -335,7 +414,10 @@ describe("Checkbox - 键盘", () => {
     fireEvent.keyDown(box(), { key: " " });
     fireEvent.keyDown(box(), { key: "Enter" });
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -348,8 +430,12 @@ describe("Checkbox - 键盘", () => {
 
     fireEvent.keyDown(box(), { key: " " });
 
+    flush();
+
     expect(onKeyDown).toHaveBeenCalledTimes(1);
+    flush();
     expect(box()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(onChange).not.toHaveBeenCalled();
   });
 
@@ -359,7 +445,10 @@ describe("Checkbox - 键盘", () => {
 
     fireEvent.keyDown(box(), { key: " ", repeat: true });
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(onChange).not.toHaveBeenCalled();
   });
 });
@@ -368,19 +457,27 @@ describe("Checkbox - disabled 状态", () => {
   it("未 disabled 时不输出 aria-disabled 与 data-disabled", () => {
     renderCheckbox();
 
+    flush();
+
     expect(box()).not.toHaveAttribute("aria-disabled");
+    flush();
     expect(box()).not.toHaveAttribute("data-disabled");
   });
 
   it("disabled 时输出 aria-disabled=true 与 data-disabled", () => {
     renderCheckbox({ disabled: true });
 
+    flush();
+
     expect(box()).toHaveAttribute("aria-disabled", "true");
+    flush();
     expect(box()).toHaveAttribute("data-disabled", "true");
   });
 
   it("disabled 时原生 input 也禁用", () => {
     renderCheckbox({ disabled: true });
+
+    flush();
 
     expect(hiddenInput()).toBeDisabled();
   });
@@ -390,20 +487,28 @@ describe("Checkbox - 透传与样式", () => {
   it("自定义 class 被合并", () => {
     render(() => <Checkbox class="my-checkbox" />);
 
+    flush();
+
     expect(box()).toHaveClass("my-checkbox");
   });
 
   it("classList 生效", () => {
     render(() => <Checkbox class={{ extra: true, missing: false }} />);
 
+    flush();
+
     expect(box()).toHaveClass("extra");
+    flush();
     expect(box()).not.toHaveClass("missing");
   });
 
   it("其余属性透传到可见元素", () => {
     render(() => <Checkbox data-testid="probe" aria-label="接受" />);
 
+    flush();
+
     expect(box()).toHaveAttribute("data-testid", "probe");
+    flush();
     expect(box()).toHaveAttribute("aria-label", "接受");
   });
 
@@ -411,6 +516,8 @@ describe("Checkbox - 透传与样式", () => {
     // CheckboxProps 是 `Omit<..., "children" | "onClick">`：标签文字由外部
     // `<label>` 承载，组件自身只渲染可视方块 + sr-only input。
     render(() => <Checkbox />);
+
+    flush();
 
     expect(box()).toHaveTextContent("");
   });
@@ -429,7 +536,10 @@ describe("Checkbox - 隐藏 input 的 change（回归）", () => {
     input.checked = true;
     fireEvent.change(input);
 
+    flush();
+
     expect(onChange).toHaveBeenCalledWith(true);
+    flush();
     expect(
       document
         .querySelector('[data-slot="checkbox"]')
@@ -444,6 +554,8 @@ describe("Checkbox - 隐藏 input 的 change（回归）", () => {
     ) as HTMLInputElement;
 
     fireEvent.change(input);
+
+    flush();
 
     expect(
       document
@@ -463,7 +575,10 @@ describe("Checkbox - 隐藏 input 自身收到点击（回归）", () => {
 
     fireEvent.click(document.querySelector("input[type='checkbox']")!);
 
+    flush();
+
     expect(onChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(
       (document.querySelector("input[type='checkbox']") as HTMLInputElement)
         .checked,
@@ -483,7 +598,10 @@ describe("Checkbox - 隐藏 input 在 disabled 下仍会收到 change（回归�
     input.checked = true;
     fireEvent.change(input);
 
+    flush();
+
     expect(onChange).not.toHaveBeenCalled();
+    flush();
     expect(box()).toHaveAttribute("aria-checked", "false");
   });
 
@@ -495,7 +613,10 @@ describe("Checkbox - 隐藏 input 在 disabled 下仍会收到 change（回归�
     input.checked = true;
     fireEvent.change(input);
 
+    flush();
+
     expect(onChange).toHaveBeenCalledWith(true);
+    flush();
     expect(box()).toHaveAttribute("aria-checked", "true");
   });
 });

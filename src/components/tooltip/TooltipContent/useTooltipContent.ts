@@ -1,4 +1,9 @@
-import { createSignal, createMemo, createTrackedEffect, onCleanup } from "solid-js";
+import {
+  createSignal,
+  createMemo,
+  createTrackedEffect,
+  onCleanup,
+} from "solid-js";
 import { createPositioner, type Positioner } from "~/lib";
 import { useTooltipContext } from "../Tooltip/Tooltip.context";
 import { createTooltipMiddleware, toPlacement } from "./TooltipContent.utils";
@@ -84,14 +89,19 @@ export function useTooltipContent(
   );
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (isVisible()) {
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      onCleanup(() => cancelAnimationFrame(raf));
+      cleanupFns.push(() => cancelAnimationFrame(raf));
     } else {
       // 关闭不需要等——退场动画本来就是从"当前已经落定的位置"往外淡出/缩小，
       // 不存在箭头位置还没算好这个问题，没理由延迟。
       setAnimationState("closed");
     }
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   // --- TooltipGroup 抢占时的"滑入"过渡（FLIP 技术） ---

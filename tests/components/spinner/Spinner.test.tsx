@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Spinner } from "~/components/spinner/Spinner";
+import { flush } from "solid-js";
 
 /** Spinner：加载指示器，带 role=status 与可访问名。 */
 function spinnerOf(container: HTMLElement): SVGElement {
@@ -12,12 +13,17 @@ describe("Spinner", () => {
     const { container } = render(() => <Spinner />);
     const spinner = spinnerOf(container);
 
+    flush();
+
     expect(spinner.getAttribute("role")).toBe("status");
+    flush();
     expect(spinner.getAttribute("aria-label")).toBe("Loading");
   });
 
   it("允许用 aria-label 覆盖默认文案", () => {
     const { container } = render(() => <Spinner aria-label="加载中" />);
+
+    flush();
 
     expect(spinnerOf(container).getAttribute("aria-label")).toBe("加载中");
   });
@@ -28,8 +34,12 @@ describe("Spinner", () => {
     ));
     const spinner = spinnerOf(container);
 
+    flush();
+
     expect(spinner.getAttribute("class")).toContain("my-spinner");
+    flush();
     expect(spinner.getAttribute("class")).toContain("is-spinning");
+    flush();
     expect(spinner.id).toBe("s");
   });
 });

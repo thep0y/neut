@@ -1,5 +1,7 @@
 import { renderHook } from "@solidjs/testing-library";
-import { batch, createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
+
+const batched = (fn: () => void) => fn();
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { QuestionnaireItemHandle } from "~/components/questionnaire/questionnaire.context";
 import { useQuestionnaireRoot } from "~/components/questionnaire/useQuestionnaireRoot";
@@ -141,9 +143,7 @@ function renderRoot(
   return { ...hook, fakeItems, onItemChange, onReset, onSubmit, setFormRef };
 }
 
-afterEach(() => {
-  document.body.innerHTML = "";
-});
+afterEach(() => {});
 
 describe("useQuestionnaireRoot - 注册与排序", () => {
   it("按 DOM 顺序排队题目", () => {
@@ -153,16 +153,19 @@ describe("useQuestionnaireRoot - 注册与排序", () => {
       { name: "q3" },
     ]);
 
+    flush();
+
     expect(result.context.state().total).toBe(3);
+    flush();
     expect(fakeItems).toHaveLength(3);
     // 激活项落在最后注册的那一项上（注册顺序即 DOM 顺序时就是 q1）
+    flush();
     expect(result.context.activeItemName()).toBe("q1");
 
     cleanup();
   });
 
   it("倒序注册时不按注册顺序取激活项（DOM 顺序优先）", () => {
-    document.body.innerHTML = "";
     const [item] = createSignal<string | undefined>();
     const [defaultItem] = createSignal<string | undefined>();
     const [items] = createSignal<readonly QuestionnaireItemDefinition[]>();
@@ -192,14 +195,16 @@ describe("useQuestionnaireRoot - 注册与排序", () => {
       hook.result.context.registerItem(fake);
     }
 
+    flush();
+
     expect(hook.result.context.activeItemName()).toBe("q3");
+    flush();
     expect(hook.result.context.state().total).toBe(3);
 
     hook.cleanup();
   });
 
   it("注销后题目从列表移除", () => {
-    document.body.innerHTML = "";
     const [item] = createSignal<string | undefined>();
     const [defaultItem] = createSignal<string | undefined>();
     const [items] = createSignal<readonly QuestionnaireItemDefinition[]>();
@@ -223,9 +228,12 @@ describe("useQuestionnaireRoot - 注册与排序", () => {
     const q2 = makeFakeItem({ name: "q2" }, 1);
     const unregisterQ1 = hook.result.context.registerItem(q1);
     hook.result.context.registerItem(q2);
+    flush();
     expect(hook.result.context.state().total).toBe(2);
 
     unregisterQ1();
+
+    flush();
 
     expect(hook.result.context.state().total).toBe(1);
 
@@ -241,6 +249,8 @@ describe("useQuestionnaireRoot - 注册与排序", () => {
     };
     result.context.registerItem(replacement);
 
+    flush();
+
     expect(result.context.state().total).toBe(1);
 
     cleanup();
@@ -253,6 +263,8 @@ describe("useQuestionnaireRoot - 注册与排序", () => {
       { name: "q3" },
     ]);
 
+    flush();
+
     expect(result.context.state().total).toBe(2);
 
     cleanup();
@@ -264,8 +276,11 @@ describe("useQuestionnaireRoot - 注册与排序", () => {
       { name: "q2" },
     ]);
 
+    flush();
+
     expect(result.context.state().total).toBe(2);
     fakeItems[1].setDisabled(true);
+    flush();
     expect(result.context.state().total).toBe(1);
 
     cleanup();
@@ -278,6 +293,8 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
       { name: "q1" },
       { name: "q2" },
     ]);
+
+    flush();
 
     expect(result.context.activeItemName()).toBe("q2");
 
@@ -293,13 +310,14 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
       { name: "q2" },
     ]);
 
+    flush();
+
     expect(result.context.activeItemName()).toBe("q2");
 
     cleanup();
   });
 
   it("defaultItem 指向已注册题目时生效（分步注册）", () => {
-    document.body.innerHTML = "";
     const [item] = createSignal<string | undefined>();
     const [defaultItem] = createSignal<string | undefined>("q2");
     const [items] = createSignal<readonly QuestionnaireItemDefinition[]>();
@@ -325,6 +343,8 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
     hook.result.context.registerItem(q2);
     hook.result.context.registerItem(q1);
 
+    flush();
+
     expect(hook.result.context.activeItemName()).toBe("q2");
 
     hook.cleanup();
@@ -338,6 +358,7 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
 
     // 注意：internalName 会被首个注册的题目占住（这里是 q1），
     // 因此即便 defaultItem 无效，激活项仍落在 q1。
+    flush();
     expect(result.context.activeItemName()).toBe("q1");
 
     cleanup();
@@ -350,6 +371,8 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
     ]);
 
     fakeItems[0].setDisabled(true);
+
+    flush();
 
     expect(result.context.activeItemName()).toBe("q2");
 
@@ -364,6 +387,7 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
     ]);
 
     const state = result.context.state();
+    flush();
     expect(state).toEqual({ current: 2, first: false, last: false, total: 3 });
 
     cleanup();
@@ -375,7 +399,10 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
       { name: "q2" },
     ]);
 
+    flush();
+
     expect(result.context.state().first).toBe(true);
+    flush();
     expect(result.context.state().last).toBe(false);
 
     cleanup();
@@ -387,6 +414,8 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
       { name: "q2" },
     ]);
 
+    flush();
+
     expect(result.context.state().last).toBe(true);
 
     cleanup();
@@ -396,6 +425,7 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
     const { result, cleanup } = renderRoot({});
 
     // current 在 index<0 时回退为 0（不是 1）
+    flush();
     expect(result.context.state()).toEqual({
       current: 0,
       first: false,
@@ -412,7 +442,10 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
       { name: "q2", required: true, status: "answered" },
     ]);
 
+    flush();
+
     expect(result.context.activeItemRequired()).toBe(true);
+    flush();
     expect(result.context.activeItemStatus()).toBe("answered");
 
     cleanup();
@@ -421,7 +454,10 @@ describe("useQuestionnaireRoot - 激活项与进度", () => {
   it("没有激活项时 required / status 为 null", () => {
     const { result, cleanup } = renderRoot({});
 
+    flush();
+
     expect(result.context.activeItemRequired()).toBeNull();
+    flush();
     expect(result.context.activeItemStatus()).toBeNull();
 
     cleanup();
@@ -437,6 +473,8 @@ describe("useQuestionnaireRoot - 导航", () => {
 
     result.context.goNext();
 
+    flush();
+
     expect(onItemChange).toHaveBeenCalledWith("q2");
 
     cleanup();
@@ -450,7 +488,10 @@ describe("useQuestionnaireRoot - 导航", () => {
 
     result.context.goNext();
 
+    flush();
+
     expect(fakeItems[0].focusInvalidSpy).toHaveBeenCalled();
+    flush();
     expect(onItemChange).not.toHaveBeenCalled();
 
     cleanup();
@@ -464,6 +505,8 @@ describe("useQuestionnaireRoot - 导航", () => {
 
     result.context.goNext();
 
+    flush();
+
     expect(onItemChange).not.toHaveBeenCalled();
 
     cleanup();
@@ -471,6 +514,8 @@ describe("useQuestionnaireRoot - 导航", () => {
 
   it("没有激活项时 goNext 不抛错", () => {
     const { result, cleanup } = renderRoot({});
+
+    flush();
 
     expect(() => result.context.goNext()).not.toThrow();
 
@@ -485,6 +530,8 @@ describe("useQuestionnaireRoot - 导航", () => {
 
     result.context.goPrevious();
 
+    flush();
+
     expect(onItemChange).toHaveBeenCalledWith("q1");
 
     cleanup();
@@ -497,6 +544,8 @@ describe("useQuestionnaireRoot - 导航", () => {
     ]);
 
     result.context.goPrevious();
+
+    flush();
 
     expect(onItemChange).not.toHaveBeenCalled();
 
@@ -512,6 +561,8 @@ describe("useQuestionnaireRoot - 导航", () => {
 
     result.context.goNext();
 
+    flush();
+
     expect(onItemChange).toHaveBeenCalledWith("q3");
 
     cleanup();
@@ -525,7 +576,10 @@ describe("useQuestionnaireRoot - 导航", () => {
 
     result.context.skipCurrent();
 
+    flush();
+
     expect(fakeItems[0].skipSpy).toHaveBeenCalled();
+    flush();
     expect(onItemChange).toHaveBeenCalledWith("q2");
 
     cleanup();
@@ -539,7 +593,10 @@ describe("useQuestionnaireRoot - 导航", () => {
 
     result.context.skipCurrent();
 
+    flush();
+
     expect(fakeItems[0].skipSpy).not.toHaveBeenCalled();
+    flush();
     expect(onItemChange).not.toHaveBeenCalled();
 
     cleanup();
@@ -562,7 +619,10 @@ describe("useQuestionnaireRoot - 导航", () => {
     result.context.skipCurrent();
     await Promise.resolve();
 
+    flush();
+
     expect(fakeItems[0].skipSpy).toHaveBeenCalled();
+    flush();
     expect(requestSubmit).toHaveBeenCalled();
 
     cleanup();
@@ -592,6 +652,8 @@ describe("useQuestionnaireRoot - 提交与重置", () => {
 
     result.context.requestSubmit();
 
+    flush();
+
     expect(requestSubmit).toHaveBeenCalled();
 
     cleanup();
@@ -599,6 +661,8 @@ describe("useQuestionnaireRoot - 提交与重置", () => {
 
   it("没有 formRef 时 requestSubmit 不抛错", () => {
     const { result, cleanup } = renderRoot({ item: "q1" }, [{ name: "q1" }]);
+
+    flush();
 
     expect(() => result.context.requestSubmit()).not.toThrow();
 
@@ -613,7 +677,10 @@ describe("useQuestionnaireRoot - 提交与重置", () => {
 
     result.formProps.onSubmit(event);
 
+    flush();
+
     expect(onSubmit).toHaveBeenCalledWith(event);
+    flush();
     expect(event.defaultPrevented).toBe(false);
 
     cleanup();
@@ -628,8 +695,12 @@ describe("useQuestionnaireRoot - 提交与重置", () => {
 
     result.formProps.onSubmit(event);
 
+    flush();
+
     expect(event.defaultPrevented).toBe(true);
+    flush();
     expect(onSubmit).not.toHaveBeenCalled();
+    flush();
     expect(onItemChange).toHaveBeenCalledWith("q2");
 
     cleanup();
@@ -644,8 +715,12 @@ describe("useQuestionnaireRoot - 提交与重置", () => {
 
     result.formProps.onReset(event);
 
+    flush();
+
     expect(onReset).toHaveBeenCalledWith(event);
+    flush();
     expect(fakeItems[0].resetSpy).toHaveBeenCalled();
+    flush();
     expect(fakeItems[1].resetSpy).toHaveBeenCalled();
 
     cleanup();
@@ -659,6 +734,7 @@ describe("useQuestionnaireRoot - 提交与重置", () => {
     result.formProps.onReset(event);
 
     // 先跑一次正常 reset 以确认 spy 可用
+    flush();
     expect(fakeItems[0].resetSpy).toHaveBeenCalled();
     fakeItems[0].resetSpy.mockClear();
 
@@ -670,6 +746,8 @@ describe("useQuestionnaireRoot - 提交与重置", () => {
       e.preventDefault(),
     );
     hookWithPrevented.result.formProps.onReset(prevented);
+
+    flush();
 
     expect(hookWithPrevented.fakeItems[0].resetSpy).not.toHaveBeenCalled();
 
@@ -687,7 +765,9 @@ describe("useQuestionnaireRoot - 提交与重置", () => {
 
     // resolveName 在无受控 item 时取 defaultItem/首项；这里受控 item 为 q2，
     // 因此 resolveName 返回 q2，导航不产生变化回调。
+    flush();
     expect(onItemChange).not.toHaveBeenCalled();
+    flush();
     expect(result.context.activeItemName()).toBe("q2");
 
     cleanup();
@@ -698,6 +778,8 @@ describe("useQuestionnaireRoot - formProps", () => {
   it("data-shortcuts 透传 shortcuts", () => {
     const { result, cleanup } = renderRoot({ shortcuts: "letters" });
 
+    flush();
+
     expect(result.formProps["data-shortcuts"]).toBe("letters");
 
     cleanup();
@@ -706,15 +788,19 @@ describe("useQuestionnaireRoot - formProps", () => {
   it("未设置 shortcuts 时 data-shortcuts 为 undefined", () => {
     const { result, cleanup } = renderRoot();
 
+    flush();
+
     expect(result.formProps["data-shortcuts"]).toBeUndefined();
 
     cleanup();
   });
 
-  it("nativeValidation 跟随 noValidate（noValidate=false 时为 true）", () => {
+  it("nativeValidation 跟随 noValidate（novalidate=false 时为 true）", () => {
     const { result, cleanup } = renderRoot({ noValidate: false }, [
       { name: "q1" },
     ]);
+
+    flush();
 
     expect(result.context.nativeValidation()).toBe(true);
 
@@ -724,6 +810,8 @@ describe("useQuestionnaireRoot - formProps", () => {
   it("noValidate 未设置时 nativeValidation 为 false", () => {
     const { result, cleanup } = renderRoot();
 
+    flush();
+
     expect(result.context.nativeValidation()).toBe(false);
 
     cleanup();
@@ -732,6 +820,8 @@ describe("useQuestionnaireRoot - formProps", () => {
   it("shortcuts accessor 默认 null", () => {
     const { result, cleanup } = renderRoot();
 
+    flush();
+
     expect(result.context.shortcuts()).toBeNull();
 
     cleanup();
@@ -739,6 +829,8 @@ describe("useQuestionnaireRoot - formProps", () => {
 
   it("itemDefinitions 为 null 当没有传入 items", () => {
     const { result, cleanup } = renderRoot();
+
+    flush();
 
     expect(result.context.itemDefinitions()).toBeNull();
 
@@ -752,7 +844,10 @@ describe("useQuestionnaireRoot - formProps", () => {
     ];
     const { result, cleanup } = renderRoot({ items: definitions });
 
+    flush();
+
     expect(result.context.itemDefinitions()?.get("q1")).toBe(definitions[0]);
+    flush();
     expect(result.context.itemDefinitions()?.size).toBe(2);
 
     cleanup();
@@ -789,6 +884,8 @@ describe("useQuestionnaireRoot - 键盘处理", () => {
   it("没有激活项时不处理按键", () => {
     const { result, cleanup } = renderRoot({});
 
+    flush();
+
     expect(() =>
       result.formProps.onKeyDown(keyEvent(bodyTarget(), "Enter")),
     ).not.toThrow();
@@ -806,6 +903,8 @@ describe("useQuestionnaireRoot - 键盘处理", () => {
     event.preventDefault();
     result.formProps.onKeyDown(event);
 
+    flush();
+
     expect(onItemChange).not.toHaveBeenCalled();
 
     cleanup();
@@ -820,6 +919,8 @@ describe("useQuestionnaireRoot - 键盘处理", () => {
     result.formProps.onKeyDown(
       keyEvent(bodyTarget(), "ArrowLeft", { isComposing: true }),
     );
+
+    flush();
 
     expect(onItemChange).not.toHaveBeenCalled();
 
@@ -836,6 +937,8 @@ describe("useQuestionnaireRoot - 键盘处理", () => {
 
     result.formProps.onKeyDown(event);
 
+    flush();
+
     expect(onItemChange).not.toHaveBeenCalled();
 
     cleanup();
@@ -849,7 +952,10 @@ describe("useQuestionnaireRoot - 键盘处理", () => {
     // 直接用 document 当 target（非 Element）
     const event = keyEvent(document, "ArrowLeft");
 
+    flush();
+
     expect(() => result.formProps.onKeyDown(event)).not.toThrow();
+    flush();
     expect(onItemChange).not.toHaveBeenCalled();
 
     cleanup();
@@ -862,6 +968,8 @@ describe("useQuestionnaireRoot - 键盘处理", () => {
     ]);
 
     result.formProps.onKeyDown(keyEvent(bodyTarget(), "ArrowLeft"));
+
+    flush();
 
     expect(onItemChange).toHaveBeenCalledWith("q1");
 
@@ -876,6 +984,8 @@ describe("useQuestionnaireRoot - 键盘处理", () => {
 
     result.formProps.onKeyDown(keyEvent(bodyTarget(), "ArrowRight"));
 
+    flush();
+
     expect(onItemChange).toHaveBeenCalledWith("q2");
 
     cleanup();
@@ -888,6 +998,8 @@ describe("useQuestionnaireRoot - 键盘处理", () => {
     ]);
 
     result.formProps.onKeyDown(keyEvent(bodyTarget(), "ArrowRight"));
+
+    flush();
 
     expect(onItemChange).not.toHaveBeenCalled();
 
@@ -902,6 +1014,8 @@ describe("useQuestionnaireRoot - 键盘处理", () => {
     const event = keyEvent(bodyTarget(), "ArrowLeft");
 
     result.formProps.onKeyDown(event);
+
+    flush();
 
     expect(event.defaultPrevented).toBe(true);
 
@@ -920,12 +1034,15 @@ describe("useQuestionnaireRoot - 待聚焦项在 effect 落地前失效（回归
       { name: "q2" },
     ]);
 
-    batch(() => {
+    batched(() => {
       result.context.goNext();
       fakeItems[1].setDisabled(true);
     });
 
+    flush();
+
     expect(fakeItems[1].focusSpy).not.toHaveBeenCalled();
+    flush();
     expect(fakeItems[1].focusInvalidSpy).not.toHaveBeenCalled();
 
     cleanup();

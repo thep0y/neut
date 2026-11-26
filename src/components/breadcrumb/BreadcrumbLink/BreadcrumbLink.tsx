@@ -1,16 +1,16 @@
-import { merge, omit } from "solid-js";
+import { omit } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import type {
   BreadcrumbLinkProps,
   ResolvedBreadcrumbLinkProps,
 } from "./BreadcrumbLink.types";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import { classes } from "./BreadcrumbLink.styles";
 
 export const BreadcrumbLink = <T extends ValidComponent = "a">(
   props: BreadcrumbLinkProps<T>,
 ) => {
-  const merged = merge(
+  const merged = mergeDefaults(
     { component: "a" as ValidComponent } as const,
     props as ResolvedBreadcrumbLinkProps,
   );

@@ -5,7 +5,8 @@ interface DialogContentContextValue {
   setDescriptionID: Setter<string | undefined>;
 }
 
-export const DialogContentContext = createContext<DialogContentContextValue>();
+export const DialogContentContext =
+  createContext<DialogContentContextValue | null>(null);
 
 export const useDialogContentContext = () => {
   const ctx = useContext(DialogContentContext);

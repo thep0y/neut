@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createLongPress } from "~/components/context-menu/ContextMenuTrigger/context-menu.long-press";
+import { flush } from "solid-js";
 
 function setup(delayMs = 500, tolerancePx = 10) {
   const onTrigger = vi.fn();
@@ -22,9 +23,11 @@ describe("createLongPress 计时", () => {
 
     gesture.start(10, 20);
     vi.advanceTimersByTime(499);
+    flush();
     expect(onTrigger).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(1);
+    flush();
     expect(onTrigger).toHaveBeenCalledTimes(1);
   });
 
@@ -33,6 +36,8 @@ describe("createLongPress 计时", () => {
 
     gesture.start(0, 0);
     vi.advanceTimersByTime(100);
+
+    flush();
 
     expect(onTrigger).toHaveBeenCalledTimes(1);
   });
@@ -45,6 +50,8 @@ describe("createLongPress 计时", () => {
     gesture.cancel();
     vi.advanceTimersByTime(1000);
 
+    flush();
+
     expect(onTrigger).not.toHaveBeenCalled();
   });
 
@@ -55,9 +62,11 @@ describe("createLongPress 计时", () => {
     vi.advanceTimersByTime(400);
     gesture.start(10, 20);
     vi.advanceTimersByTime(400);
+    flush();
     expect(onTrigger).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(100);
+    flush();
     expect(onTrigger).toHaveBeenCalledTimes(1);
   });
 });
@@ -70,6 +79,8 @@ describe("createLongPress 抖动", () => {
     gesture.move(105, 107);
     vi.advanceTimersByTime(500);
 
+    flush();
+
     expect(onTrigger).toHaveBeenCalledTimes(1);
   });
 
@@ -80,6 +91,8 @@ describe("createLongPress 抖动", () => {
     gesture.move(120, 100);
     vi.advanceTimersByTime(500);
 
+    flush();
+
     expect(onTrigger).not.toHaveBeenCalled();
   });
 
@@ -89,6 +102,8 @@ describe("createLongPress 抖动", () => {
     gesture.start(100, 100);
     gesture.move(110, 100);
     vi.advanceTimersByTime(500);
+
+    flush();
 
     expect(onTrigger).toHaveBeenCalledTimes(1);
   });
@@ -101,6 +116,8 @@ describe("createLongPress 抖动", () => {
     gesture.move(100, 100);
     vi.advanceTimersByTime(1000);
 
+    flush();
+
     expect(onTrigger).not.toHaveBeenCalled();
   });
 });
@@ -109,13 +126,18 @@ describe("createLongPress 空操作", () => {
   it("没有 start 就 move 不报错", () => {
     const { gesture, onTrigger } = setup();
 
+    flush();
+
     expect(() => gesture.move(10, 10)).not.toThrow();
     vi.advanceTimersByTime(1000);
+    flush();
     expect(onTrigger).not.toHaveBeenCalled();
   });
 
   it("没有 start 就 cancel 不报错", () => {
     const { gesture } = setup();
+
+    flush();
 
     expect(() => gesture.cancel()).not.toThrow();
   });
@@ -127,6 +149,8 @@ describe("createLongPress 空操作", () => {
     vi.advanceTimersByTime(500);
     gesture.cancel();
     vi.advanceTimersByTime(500);
+
+    flush();
 
     expect(onTrigger).toHaveBeenCalledTimes(1);
   });

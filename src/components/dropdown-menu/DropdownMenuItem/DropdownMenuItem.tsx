@@ -5,7 +5,17 @@ import { dropdownMenuItemClass } from "../dropdown-menu.styles";
 import type { DropdownMenuItemProps } from "./DropdownMenuItem.types";
 
 export function DropdownMenuItem(props: DropdownMenuItemProps) {
-  const rest = omit(props, "class", "children", "inset", "variant", "disabled", "label", "closeOnClick", "onClick");
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "inset",
+    "variant",
+    "disabled",
+    "label",
+    "closeOnClick",
+    "onClick",
+  );
 
   let element: HTMLDivElement | undefined;
 

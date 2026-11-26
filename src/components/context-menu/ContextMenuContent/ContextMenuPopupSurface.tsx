@@ -3,11 +3,11 @@ import {
   createSignal,
   onCleanup,
   Show,
-  type Accessor
+  type Accessor,
 } from "solid-js";
 import { Portal, type JSX } from "@solidjs/web";
 import { getAlignment } from "~/lib";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import type { ContextMenuSide } from "../context-menu.types";
 import { ContextMenuPopupContext } from "../context-menu.context";
@@ -40,7 +40,7 @@ export interface ContextMenuPopupSurfaceProps {
   side: Accessor<ContextMenuSide>;
   dir: Accessor<"ltr" | "rtl" | "auto" | undefined>;
   registerMenuElement: (el: HTMLElement) => () => void;
-  class?: string;
+  class?: JSX.ClassValue;
   style?: JSX.CSSProperties;
   onKeyDown?: (e: KeyboardEvent) => void;
   onPointerEnter?: () => void;
@@ -67,12 +67,17 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
   );
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (props.open()) {
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      onCleanup(() => cancelAnimationFrame(raf));
+      cleanupFns.push(() => cancelAnimationFrame(raf));
     } else {
       setAnimationState("closed");
     }
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   // popup 挂载后聚焦它并高亮第一项(键盘事件依赖 popup 持有焦点)。
@@ -90,14 +95,17 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
     <Show when={props.open()}>
       <Portal>
         <div
-          ref={(el) => {
+          ref={createRefEffect((el) => {
             runtime.setPositionerEl(el);
             const unregister = props.registerMenuElement(el);
-            onCleanup(() => {
-              unregister();
-              runtime.setPositionerEl(undefined);
-            });
-          }}
+
+            return () => {
+              () => {
+                unregister();
+                runtime.setPositionerEl(undefined);
+              };
+            };
+          })}
           data-slot={props.positionerSlot ?? "context-menu-positioner"}
           data-side={dataSide()}
           data-align={dataAlign()}
@@ -109,10 +117,13 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
           }}
         >
           <div
-            ref={(el) => {
+            ref={createRefEffect((el) => {
               runtime.setPopupEl(el);
-              onCleanup(() => runtime.setPopupEl(undefined));
-            }}
+
+              return () => {
+                () => runtime.setPopupEl(undefined);
+              };
+            })}
             id={props.contentId}
             role="menu"
             tabindex={-1}

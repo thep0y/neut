@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { SidebarMenuSubButton } from "~/components/sidebar/SidebarMenuSubButton/SidebarMenuSubButton";
 import { SidebarMenuSubItem } from "~/components/sidebar/SidebarMenuSubItem/SidebarMenuSubItem";
+import { flush } from "solid-js";
 
 function button(): HTMLElement {
   return document.querySelector(
@@ -13,21 +14,31 @@ describe("SidebarMenuSubButton", () => {
   it("默认渲染为 a，且默认 size=md、data-active=false", () => {
     render(() => <SidebarMenuSubButton href="/x">子按钮</SidebarMenuSubButton>);
 
+    flush();
+
     expect(button().tagName).toBe("A");
+    flush();
     expect(button()).toHaveAttribute("data-sidebar", "menu-sub-button");
+    flush();
     expect(button()).toHaveAttribute("data-size", "md");
+    flush();
     expect(button()).toHaveAttribute("data-active", "false");
+    flush();
     expect(button()).toHaveAttribute("href", "/x");
   });
 
   it("isActive 为 true 时输出 data-active=true", () => {
     render(() => <SidebarMenuSubButton isActive>当前</SidebarMenuSubButton>);
 
+    flush();
+
     expect(button()).toHaveAttribute("data-active", "true");
   });
 
   it("size=sm 时输出 data-size=sm", () => {
     render(() => <SidebarMenuSubButton size="sm">小号</SidebarMenuSubButton>);
+
+    flush();
 
     expect(button()).toHaveAttribute("data-size", "sm");
   });
@@ -39,6 +50,8 @@ describe("SidebarMenuSubButton", () => {
       />
     ));
 
+    flush();
+
     expect(button()).toHaveClass(
       "flex",
       "h-7",
@@ -46,7 +59,9 @@ describe("SidebarMenuSubButton", () => {
       "items-center",
       "px-4",
     );
+    flush();
     expect(button()).toHaveClass("keep-me");
+    flush();
     expect(button()).not.toHaveClass("drop-me");
   });
 
@@ -58,6 +73,7 @@ describe("SidebarMenuSubButton", () => {
     ));
 
     const item = document.querySelector('[data-slot="sidebar-menu-sub-item"]');
+    flush();
     expect(item?.contains(button())).toBe(true);
   });
 });

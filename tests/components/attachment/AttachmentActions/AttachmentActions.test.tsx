@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { AttachmentActions } from "~/components/attachment/AttachmentActions/AttachmentActions";
+import { flush } from "solid-js";
 
 function actionsOf(container: HTMLElement): HTMLElement {
   return container.querySelector(
@@ -14,7 +15,10 @@ describe("AttachmentActions", () => {
     const { container } = render(() => <AttachmentActions />);
     const element = actionsOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("attachment-actions");
   });
 
@@ -22,7 +26,10 @@ describe("AttachmentActions", () => {
     const { container } = render(() => <AttachmentActions />);
     const element = actionsOf(container);
 
+    flush();
+
     expect(element.classList.contains("z-20")).toBe(true);
+    flush();
     expect(
       element.classList.contains(
         "group-data-[orientation=vertical]/attachment:absolute",
@@ -36,7 +43,10 @@ describe("AttachmentActions", () => {
     ));
     const element = actionsOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-actions")).toBe(true);
+    flush();
     expect(element.classList.contains("is-inline")).toBe(true);
   });
 
@@ -49,7 +59,10 @@ describe("AttachmentActions", () => {
       </AttachmentActions>
     ));
 
+    flush();
+
     expect(actionsOf(container).getAttribute("aria-label")).toBe("附件操作");
+    flush();
     expect(container.querySelector('[data-testid="action"]')).not.toBeNull();
   });
 });

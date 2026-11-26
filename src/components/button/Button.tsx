@@ -1,11 +1,7 @@
-import {
-  children,
-  createMemo,
-  createUniqueId,
-  merge, omit } from "solid-js";
+import { children, createMemo, createUniqueId, omit } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx, logger } from "~/utils";
+import { clsx, logger, mergeDefaults } from "~/utils";
 import s from "./Button.styles";
 import type { ButtonProps, ButtonValidElement } from "./Button.types";
 
@@ -14,7 +10,7 @@ const log = logger.child("Button");
 export const Button = <T extends ButtonValidElement = "button">(
   props: ButtonProps<T>,
 ) => {
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       variant: "primary",
       size: "md",
@@ -24,7 +20,17 @@ export const Button = <T extends ButtonValidElement = "button">(
     props,
   );
 
-  const others = omit(merged, "component", "variant", "size", "icon", "iconPosition", "class", "children", "onClick");
+  const others = omit(
+    merged,
+    "component",
+    "variant",
+    "size",
+    "icon",
+    "iconPosition",
+    "class",
+    "children",
+    "onClick",
+  );
 
   const iconOnly = createMemo(() => !!merged.icon && !merged.children);
 
@@ -67,14 +73,16 @@ export const Button = <T extends ButtonValidElement = "button">(
         merged.component === "button" ? (others.type ?? "button") : undefined
       }
       onClick={merged.onClick}
-      class={[clsx(
-        s({
-          variant: merged.variant,
-          size: iconOnly() ? undefined : merged.size,
-          iconSize: iconOnly() ? merged.size : undefined,
-        }),
-        merged.class,
-      )]}
+      class={[
+        clsx(
+          s({
+            variant: merged.variant,
+            size: iconOnly() ? undefined : merged.size,
+            iconSize: iconOnly() ? merged.size : undefined,
+          }),
+          merged.class,
+        ),
+      ]}
       {...others}
     >
       {resolved()}

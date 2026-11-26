@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { MessageGroup } from "~/components/message/MessageGroup/MessageGroup";
+import { flush } from "solid-js";
 
 function groupOf(container: HTMLElement): HTMLElement {
   return container.querySelector('[data-slot="message-group"]') as HTMLElement;
@@ -12,9 +13,14 @@ describe("MessageGroup", () => {
     const { container } = render(() => <MessageGroup />);
     const element = groupOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("message-group");
+    flush();
     expect(element.classList.contains("flex-col")).toBe(true);
+    flush();
     expect(element.classList.contains("gap-2")).toBe(true);
   });
 
@@ -24,7 +30,10 @@ describe("MessageGroup", () => {
     ));
     const element = groupOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-thread")).toBe(true);
+    flush();
     expect(element.classList.contains("is-dense")).toBe(true);
   });
 
@@ -37,9 +46,14 @@ describe("MessageGroup", () => {
     ));
     const element = groupOf(container);
 
+    flush();
+
     expect(element.getAttribute("role")).toBe("log");
+    flush();
     expect(element.getAttribute("aria-live")).toBe("polite");
+    flush();
     expect(element.getAttribute("aria-label")).toBe("对话");
+    flush();
     expect(getAllByTestId("message")).toHaveLength(2);
   });
 });

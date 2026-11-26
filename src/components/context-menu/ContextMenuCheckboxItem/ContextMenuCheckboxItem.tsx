@@ -14,7 +14,19 @@ import type { ContextMenuCheckboxItemProps } from "./ContextMenuCheckboxItem.typ
  * 与 Base UI 一致:点击后默认**不**关闭菜单,便于连续切换多个选项。
  */
 export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
-  const rest = omit(props, "class", "children", "checked", "defaultChecked", "onCheckedChange", "disabled", "inset", "label", "closeOnClick", "onClick");
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "checked",
+    "defaultChecked",
+    "onCheckedChange",
+    "disabled",
+    "inset",
+    "label",
+    "closeOnClick",
+    "onClick",
+  );
 
   const [internalChecked, setInternalChecked] = createSignal(
     props.defaultChecked ?? false,
@@ -54,7 +66,9 @@ export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
       id={entry.id}
       role="menuitemcheckbox"
       tabindex={-1}
-      aria-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
+      aria-checked={
+        checked() === undefined ? undefined : checked() ? "true" : "false"
+      }
       data-slot="context-menu-checkbox-item"
       data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}

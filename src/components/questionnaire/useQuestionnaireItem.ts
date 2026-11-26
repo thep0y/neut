@@ -40,7 +40,7 @@ export interface QuestionnaireItemDomProps {
   disabled: boolean;
   hidden: boolean;
   inert: boolean;
-  tabIndex: number;
+  tabindex: number;
 }
 
 export interface UseQuestionnaireItemResult {
@@ -213,7 +213,7 @@ export function useQuestionnaireItem(
       disabled: options.disabled(),
       hidden: !active(),
       inert: !active(),
-      tabIndex: -1,
+      tabindex: -1,
     }),
     registerElement,
     describedBy,

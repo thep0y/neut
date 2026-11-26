@@ -2,7 +2,9 @@ import {
   createTrackedEffect,
   createSignal,
   Show,
-  untrack, omit } from "solid-js";
+  untrack,
+  omit,
+} from "solid-js";
 import { clsx } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { useAccordionItemContext } from "../AccordionItem/AccordionItem.context";
@@ -17,7 +19,14 @@ export const AccordionContent = (props: AccordionContentProps) => {
     hiddenUntilFound: rootHiddenUntilFound,
   } = useAccordionContext();
 
-  const others = omit(props, "hiddenUntilFound", "keepMounted", "class", "children", "style");
+  const others = omit(
+    props,
+    "hiddenUntilFound",
+    "keepMounted",
+    "class",
+    "children",
+    "style",
+  );
 
   const keepMounted = () => props.keepMounted ?? rootKeepMounted();
   const hiddenUntilFound = () =>
@@ -94,10 +103,7 @@ export const AccordionContent = (props: AccordionContentProps) => {
         onAnimationEnd={handleAnimationEnd}
         {...others}
       >
-        <div
-          ref={contentRef}
-          class={[clsx(s.wrapper, props.class)]}
-        >
+        <div ref={contentRef} class={[clsx(s.wrapper, props.class)]}>
           {props.children}
         </div>
       </div>

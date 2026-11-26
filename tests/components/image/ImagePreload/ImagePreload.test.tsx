@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createRoot } from "solid-js";
+import { createRoot, flush } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import ImagePreload, {
   getImagePreloadHead,
@@ -25,22 +25,30 @@ describe("ImagePreload", () => {
           src: "https://example.com/a.png",
           srcSet: "https://example.com/a-100.png 100w",
           sizes: "100vw",
-          crossOrigin: "anonymous",
-          referrerPolicy: "no-referrer",
+          crossorigin: "anonymous",
+          referrerpolicy: "no-referrer",
           fetchpriority: "high",
         }}
       />
     ));
     const link = links()[links().length - 1]!;
 
+    flush();
+
     expect(link.getAttribute("as")).toBe("image");
+    flush();
     expect(link.hasAttribute("href")).toBe(false);
+    flush();
     expect(link.getAttribute("imagesrcset")).toBe(
       "https://example.com/a-100.png 100w",
     );
+    flush();
     expect(link.getAttribute("imagesizes")).toBe("100vw");
+    flush();
     expect(link.getAttribute("crossorigin")).toBe("anonymous");
+    flush();
     expect(link.getAttribute("referrerpolicy")).toBe("no-referrer");
+    flush();
     expect(link.getAttribute("fetchpriority")).toBe("high");
   });
 
@@ -51,15 +59,18 @@ describe("ImagePreload", () => {
           src: "https://example.com/b.png",
           srcSet: undefined,
           sizes: undefined,
-          crossOrigin: undefined,
-          referrerPolicy: undefined,
+          crossorigin: undefined,
+          referrerpolicy: undefined,
           fetchpriority: undefined,
         }}
       />
     ));
     const link = links()[links().length - 1]!;
 
+    flush();
+
     expect(link.getAttribute("href")).toBe("https://example.com/b.png");
+    flush();
     expect(link.hasAttribute("imagesrcset")).toBe(false);
   });
 
@@ -72,16 +83,18 @@ describe("ImagePreload", () => {
     try {
       // SSR 没有 head 可挂载；旧实现在 <Portal mount={document.head}>
       // 的属性求值处直接抛 ReferenceError。
+      flush();
       expect(getImagePreloadHead()).toBeUndefined();
       createRoot((dispose) => {
+        flush();
         expect(() =>
           ImagePreload({
             imgAttributes: {
               src: "https://example.com/ssr.png",
               srcSet: undefined,
               sizes: undefined,
-              crossOrigin: undefined,
-              referrerPolicy: undefined,
+              crossorigin: undefined,
+              referrerpolicy: undefined,
               fetchpriority: undefined,
             },
           }),
@@ -101,14 +114,16 @@ describe("ImagePreload", () => {
       src: "https://example.com/dup.png",
       srcSet: undefined,
       sizes: undefined,
-      crossOrigin: undefined,
-      referrerPolicy: undefined,
+      crossorigin: undefined,
+      referrerpolicy: undefined,
       fetchpriority: undefined,
     };
     render(() => <ImagePreload imgAttributes={attributes} />);
     const count = links().length;
 
     render(() => <ImagePreload imgAttributes={attributes} />);
+
+    flush();
 
     expect(links().length).toBe(count);
   });

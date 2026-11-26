@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHandleDrag } from "~/components/resizable/ResizableHandle/resizable.handle-drag";
 import type { ResizableOrientation } from "~/components/resizable/resizable.types";
+import { flush } from "solid-js";
 
 /** jsdom 没有 Pointer Events 的 capture API，按元素补一份最小实现 */
 function stubPointerCapture(element: HTMLElement) {
@@ -117,10 +118,16 @@ describe("createHandleDrag 进入拖拽", () => {
 
     const event = dispatch("pointerdown", { pointerId: 7, clientX: 100 });
 
+    flush();
+
     expect(event.defaultPrevented).toBe(true);
+    flush();
     expect(captured.has(7)).toBe(true);
+    flush();
     expect(ctx.beginDrag).toHaveBeenCalledTimes(1);
+    flush();
     expect(onDragging).toHaveBeenCalledWith(true);
+    flush();
     expect(ctx.resolveAdjacent).toHaveBeenCalledWith(handle);
   });
 
@@ -129,7 +136,10 @@ describe("createHandleDrag 进入拖拽", () => {
 
     dispatch("pointerdown");
 
+    flush();
+
     expect(ctx.beginDrag).not.toHaveBeenCalled();
+    flush();
     expect(onDragging).not.toHaveBeenCalled();
   });
 
@@ -137,6 +147,8 @@ describe("createHandleDrag 进入拖拽", () => {
     const { dispatch, ctx } = setup();
 
     dispatch("pointerdown", { button: 2 });
+
+    flush();
 
     expect(ctx.beginDrag).not.toHaveBeenCalled();
   });
@@ -146,13 +158,18 @@ describe("createHandleDrag 进入拖拽", () => {
 
     dispatch("pointerdown");
 
+    flush();
+
     expect(ctx.beginDrag).not.toHaveBeenCalled();
   });
 
   it("没有 onDragging 回调时也不报错", () => {
     const { dispatch, ctx } = setup({ withCallback: false });
 
+    flush();
+
     expect(() => dispatch("pointerdown")).not.toThrow();
+    flush();
     expect(ctx.beginDrag).toHaveBeenCalledTimes(1);
   });
 });
@@ -163,6 +180,8 @@ describe("createHandleDrag 拖拽中", () => {
 
     dispatch("pointermove", { clientX: 200 });
 
+    flush();
+
     expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
   });
 
@@ -172,6 +191,8 @@ describe("createHandleDrag 拖拽中", () => {
 
     dispatch("pointermove", { pointerId: 2, clientX: 300 });
     flushFrames();
+
+    flush();
 
     expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
   });
@@ -184,6 +205,8 @@ describe("createHandleDrag 拖拽中", () => {
     dispatch("pointermove", { pointerId: 1, clientX: 300 });
     flushFrames();
 
+    flush();
+
     expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
   });
 
@@ -193,9 +216,11 @@ describe("createHandleDrag 拖拽中", () => {
 
     dispatch("pointermove", { clientX: 140 });
     // 还没到帧回调
+    flush();
     expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
 
     flushFrames();
+    flush();
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(handle, 60);
   });
 
@@ -207,7 +232,10 @@ describe("createHandleDrag 拖拽中", () => {
     dispatch("pointermove", { clientX: 160 });
     flushFrames();
 
+    flush();
+
     expect(ctx.setAdjacentSize).toHaveBeenCalledTimes(1);
+    flush();
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(handle, 65);
   });
 
@@ -217,6 +245,8 @@ describe("createHandleDrag 拖拽中", () => {
 
     dispatch("pointermove", { clientX: 140 });
     flushFrames();
+
+    flush();
 
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(handle, 40);
   });
@@ -228,6 +258,8 @@ describe("createHandleDrag 拖拽中", () => {
     dispatch("pointermove", { clientY: 140 });
     flushFrames();
 
+    flush();
+
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(handle, 60);
   });
 
@@ -237,6 +269,8 @@ describe("createHandleDrag 拖拽中", () => {
 
     dispatch("pointermove", { clientX: 101 });
     flushFrames();
+
+    flush();
 
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(
       expect.any(HTMLElement),
@@ -253,10 +287,16 @@ describe("createHandleDrag 结束与清理", () => {
 
     dispatch("pointerup", { pointerId: 5 });
 
+    flush();
+
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(handle, 60);
+    flush();
     expect(captured.has(5)).toBe(false);
+    flush();
     expect(ctx.endDrag).toHaveBeenCalledTimes(1);
+    flush();
     expect(onDragging).toHaveBeenLastCalledWith(false);
+    flush();
     expect(ctx.commitLayout).toHaveBeenCalledTimes(1);
   });
 
@@ -266,7 +306,10 @@ describe("createHandleDrag 结束与清理", () => {
 
     dispatch("pointerup", { pointerId: 2 });
 
+    flush();
+
     expect(ctx.endDrag).not.toHaveBeenCalled();
+    flush();
     expect(ctx.commitLayout).not.toHaveBeenCalled();
   });
 
@@ -277,6 +320,8 @@ describe("createHandleDrag 结束与清理", () => {
     flushFrames();
 
     dispatch("pointerup");
+
+    flush();
 
     expect(ctx.setAdjacentSize).toHaveBeenCalledTimes(1);
   });
@@ -290,7 +335,9 @@ describe("createHandleDrag 结束与清理", () => {
     dispatch("pointerup");
 
     const callsAfterUp = ctx.setAdjacentSize.mock.calls.length;
+    flush();
     expect(() => flushFrames()).not.toThrow();
+    flush();
     expect(ctx.setAdjacentSize.mock.calls.length).toBe(callsAfterUp);
   });
 
@@ -302,8 +349,12 @@ describe("createHandleDrag 结束与清理", () => {
 
     dispatch("pointerup", { pointerId: 3 });
 
+    flush();
+
     expect(release).not.toHaveBeenCalled();
+    flush();
     expect(ctx.endDrag).toHaveBeenCalledTimes(1);
+    flush();
     expect(ctx.commitLayout).toHaveBeenCalledTimes(1);
   });
 
@@ -315,11 +366,15 @@ describe("createHandleDrag 结束与清理", () => {
     drag.dispose();
     flushFrames();
 
+    flush();
+
     expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
   });
 
   it("未进入拖拽时 dispose 是空操作", () => {
     const { drag } = setup();
+
+    flush();
 
     expect(() => drag.dispose()).not.toThrow();
   });

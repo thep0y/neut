@@ -8,10 +8,12 @@ export const FieldGroup = (props: FieldGroupProps) => {
   return (
     <div
       data-slot="field-group"
-      class={[clsx(
-        "group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 *:data-[slot=field-group]:gap-4",
+          props.class,
+        ),
+      ]}
       {...others}
     />
   );

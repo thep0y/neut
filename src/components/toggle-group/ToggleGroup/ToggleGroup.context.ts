@@ -12,7 +12,7 @@ import type {
   ToggleGroupVariant,
 } from "./ToggleGroup.types";
 
-const ToggleGroupContext = createContext<ToggleGroupContextValue>();
+const ToggleGroupContext = createContext<ToggleGroupContextValue | null>(null);
 
 /** 单选/多选的 onValueChange 签名(从 props 类型派生,保持单一事实来源) */
 type SingleChangeHandler<TValue extends ToggleGroupValue> = NonNullable<

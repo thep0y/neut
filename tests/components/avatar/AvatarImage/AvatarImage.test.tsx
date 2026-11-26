@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Avatar } from "~/components/avatar/Avatar/Avatar";
 import { AvatarFallback } from "~/components/avatar/AvatarFallback/AvatarFallback";
 import { AvatarImage } from "~/components/avatar/AvatarImage/AvatarImage";
+import { flush } from "solid-js";
 
 /**
  * AvatarImage：图片加载失败时把自己从 DOM 移除（由 AvatarFallback 接管），
@@ -21,8 +22,12 @@ describe("AvatarImage", () => {
     ));
     const image = imageOf(container)!;
 
+    flush();
+
     expect(image.tagName).toBe("IMG");
+    flush();
     expect(image.getAttribute("alt")).toBe("Avatar Image");
+    flush();
     expect(image.getAttribute("src")).toBe("/a.png");
   });
 
@@ -38,8 +43,12 @@ describe("AvatarImage", () => {
     ));
     const image = imageOf(container)!;
 
+    flush();
+
     expect(image.getAttribute("alt")).toBe("头像");
+    flush();
     expect(image.className).toContain("my-img");
+    flush();
     expect(image.className).toContain("is-square");
   });
 
@@ -51,11 +60,16 @@ describe("AvatarImage", () => {
       </Avatar>
     ));
 
+    flush();
+
     expect(imageOf(container)).not.toBeNull();
 
     fireEvent.error(imageOf(container)!);
 
+    flush();
+
     expect(imageOf(container)).toBeNull();
+    flush();
     expect(
       container.querySelector('[data-slot="avatar-fallback"]')?.textContent,
     ).toBe("AB");
@@ -69,6 +83,8 @@ describe("AvatarImage", () => {
       </Avatar>
     ));
 
+    flush();
+
     expect(container.querySelector('[data-slot="avatar-fallback"]')).toBeNull();
   });
 
@@ -80,7 +96,10 @@ describe("AvatarImage", () => {
     ));
     const image = imageOf(container)!;
 
+    flush();
+
     expect(image.getAttribute("loading")).toBe("lazy");
+    flush();
     expect(image.getAttribute("data-custom")).toBe("1");
   });
 });

@@ -3,7 +3,7 @@ import {
   createMemo,
   createUniqueId,
   createTrackedEffect,
-  onCleanup
+  onCleanup,
 } from "solid-js";
 import { TooltipContext } from "./Tooltip.context";
 import { useTooltipProviderContext } from "../TooltipProvider/TooltipProvider.context";
@@ -138,12 +138,17 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   // 打开期间把自己登记成"组内当前活跃的 tooltip"，供其他 trigger 打开时
   // claim 走（触发平移过渡）。关闭或卸载时自动取消登记。
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!group || !open()) return;
     const unregister = group.registerActive({
       rect: () => floating()?.getBoundingClientRect(),
       forceClose: forceCloseForGroup,
     });
-    onCleanup(unregister);
+    cleanupFns.push(unregister);
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   const contentId = `tooltip-${createUniqueId()}`;
@@ -171,9 +176,5 @@ export function Tooltip(props: TooltipProps): JSX.Element {
     },
   };
 
-  return (
-    <TooltipContext value={ctx}>
-      {props.children}
-    </TooltipContext>
-  );
+  return <TooltipContext value={ctx}>{props.children}</TooltipContext>;
 }

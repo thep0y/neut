@@ -3,6 +3,7 @@ import {
   createPromiseToast,
   type PromiseToastPorts,
 } from "~/components/toast/state/promise-toast";
+import { flush } from "solid-js";
 
 function createPorts(): PromiseToastPorts {
   let counter = 0;
@@ -24,9 +25,12 @@ describe("createPromiseToast", () => {
   it("没有配置时直接返回 undefined，不产生任何 toast", () => {
     const ports = createPorts();
 
+    flush();
+
     expect(
       createPromiseToast(Promise.resolve(1), undefined, ports),
     ).toBeUndefined();
+    flush();
     expect(ports.show).not.toHaveBeenCalled();
   });
 
@@ -46,13 +50,17 @@ describe("createPromiseToast", () => {
     );
 
     // loading 那条会把 PromiseData 里的字段一并带进 toast 对象（既有语义）
+    flush();
     expect(ports.show).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({ type: "loading", message: "加载中" }),
     );
+    flush();
     expect(id).toBe("generated-1");
 
     await finished;
+
+    flush();
 
     expect(ports.show).toHaveBeenNthCalledWith(2, {
       id: "generated-1",
@@ -60,6 +68,7 @@ describe("createPromiseToast", () => {
       message: "成功",
       description: undefined,
     });
+    flush();
     expect(ports.dismiss).not.toHaveBeenCalled();
   });
 
@@ -77,9 +86,13 @@ describe("createPromiseToast", () => {
       ports,
     );
 
+    flush();
+
     expect(id).toBeUndefined();
 
     await finished;
+
+    flush();
 
     expect(ports.show).toHaveBeenCalledExactlyOnceWith({
       id: undefined,
@@ -98,7 +111,10 @@ describe("createPromiseToast", () => {
     createPromiseToast(Promise.resolve(7), { success, finally: done }, ports);
     await finished;
 
+    flush();
+
     expect(success).toHaveBeenCalledWith(7);
+    flush();
     expect(ports.show).toHaveBeenCalledWith(
       expect.objectContaining({ type: "success", message: "拿到 7" }),
     );
@@ -120,7 +136,10 @@ describe("createPromiseToast", () => {
     );
     await finished;
 
+    flush();
+
     expect(ports.show).toHaveBeenCalledTimes(1);
+    flush();
     expect(ports.dismiss).toHaveBeenCalledWith("generated-1");
   });
 
@@ -132,7 +151,10 @@ describe("createPromiseToast", () => {
     createPromiseToast(Promise.resolve(1), { finally: done }, ports);
     await finished;
 
+    flush();
+
     expect(ports.show).not.toHaveBeenCalled();
+    flush();
     expect(ports.dismiss).not.toHaveBeenCalled();
   });
 
@@ -154,7 +176,10 @@ describe("createPromiseToast", () => {
     );
     await finished;
 
+    flush();
+
     expect(error).toHaveBeenCalledWith(expect.any(Error));
+    flush();
     expect(ports.show).toHaveBeenLastCalledWith(
       expect.objectContaining({
         id: "generated-1",
@@ -180,6 +205,8 @@ describe("createPromiseToast", () => {
     );
     await finished;
 
+    flush();
+
     expect(ports.dismiss).toHaveBeenCalledWith("generated-1");
   });
 
@@ -200,7 +227,10 @@ describe("createPromiseToast", () => {
     );
     await finished;
 
+    flush();
+
     expect(description).toHaveBeenCalledWith(3);
+    flush();
     expect(ports.show).toHaveBeenCalledWith(
       expect.objectContaining({ description: "结果 3" }),
     );
@@ -222,6 +252,8 @@ describe("createPromiseToast", () => {
     );
     await finished;
 
+    flush();
+
     expect(ports.show).toHaveBeenCalledWith(
       expect.objectContaining({ description: "静态描述" }),
     );
@@ -236,7 +268,10 @@ describe("createPromiseToast", () => {
     createPromiseToast(factory, { success: "成功", finally: done }, ports);
     await finished;
 
+    flush();
+
     expect(factory).toHaveBeenCalledTimes(1);
+    flush();
     expect(ports.show).toHaveBeenCalledWith(
       expect.objectContaining({ message: "成功" }),
     );
@@ -262,7 +297,10 @@ describe("createPromiseToast", () => {
     );
     await finished;
 
+    flush();
+
     expect(error).toHaveBeenCalledWith(expect.any(Error));
+    flush();
     expect(ports.show).toHaveBeenLastCalledWith(
       expect.objectContaining({ type: "error", message: "兜底错误" }),
     );

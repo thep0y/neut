@@ -22,7 +22,7 @@ import { useToastLifecycle } from "./useToastLifecycle";
  * 进出场与自动关闭由 `useToastLifecycle` 承担。
  */
 export function Toast(props: ToastProps) {
-  const local = props;;
+  const local = props;
 
   const toast = () => local.toast;
   const toastType = createMemo(() => toast().type ?? "default");
@@ -70,7 +70,9 @@ export function Toast(props: ToastProps) {
       data-type={toastType()}
       data-state={animationState()}
       data-variant={variant()}
-      data-rich-colors={(richColors() === undefined ? undefined : typeof richColors() === "boolean" ? (richColors() ? "true" : "false") : richColors())}
+      data-rich-colors={
+        richColors() === undefined ? undefined : richColors() ? "true" : "false"
+      }
       data-testid={toast().testId}
       class={clsx(
         toastVariants({

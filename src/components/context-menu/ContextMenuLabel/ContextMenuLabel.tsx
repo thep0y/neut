@@ -2,7 +2,9 @@ import {
   createUniqueId,
   onCleanup,
   onSettled,
-  useContext, omit } from "solid-js";
+  useContext,
+  omit,
+} from "solid-js";
 import { clsx } from "~/utils";
 import { ContextMenuGroupContext } from "../context-menu.context";
 import { contextMenuLabelClass } from "../context-menu.styles";

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { flush } from "solid-js";
 
 /**
  * `logger.ts` 的 `isDev` 在**模块加载时**读取 `import.meta.env.DEV`,
@@ -48,12 +49,19 @@ describe("logger", () => {
       logger.warn("w");
       logger.error("e");
 
+      flush();
+
       expect(spies.debug).toHaveBeenCalledTimes(1);
+      flush();
       expect(spies.info).toHaveBeenCalledTimes(1);
+      flush();
       expect(spies.warn).toHaveBeenCalledTimes(1);
+      flush();
       expect(spies.error).toHaveBeenCalledTimes(1);
       // 首参是 %c 样式串，末参是调用方自己的参数
+      flush();
       expect(spies.debug.mock.calls[0].at(-1)).toBe("d");
+      flush();
       expect(spies.error.mock.calls[0].at(-1)).toBe("e");
     });
 
@@ -63,7 +71,10 @@ describe("logger", () => {
 
       new Logger({ prefix: "auth" }).info("hello");
 
+      flush();
+
       expect(String(spies.info.mock.calls[0][0])).toContain("INFO");
+      flush();
       expect(String(spies.info.mock.calls[0][0])).toContain("[auth]");
     });
 
@@ -72,6 +83,8 @@ describe("logger", () => {
       const { Logger } = await importLogger(true);
 
       new Logger().info("hello");
+
+      flush();
 
       expect(String(spies.info.mock.calls[0][0])).not.toContain("[");
     });
@@ -85,8 +98,12 @@ describe("logger", () => {
       log.info("i");
       log.warn("w");
 
+      flush();
+
       expect(spies.debug).not.toHaveBeenCalled();
+      flush();
       expect(spies.info).not.toHaveBeenCalled();
+      flush();
       expect(spies.warn).toHaveBeenCalledTimes(1);
     });
 
@@ -98,7 +115,10 @@ describe("logger", () => {
       log.warn("w");
       log.error("e");
 
+      flush();
+
       expect(spies.warn).not.toHaveBeenCalled();
+      flush();
       expect(spies.error).toHaveBeenCalledTimes(1);
     });
 
@@ -111,8 +131,11 @@ describe("logger", () => {
       child.info("oops");
       child.debug("ignored");
 
+      flush();
+
       expect(String(spies.info.mock.calls[0][0])).toContain("[app:db]");
       // level 被继承，debug 被过滤
+      flush();
       expect(spies.debug).not.toHaveBeenCalled();
     });
 
@@ -121,6 +144,8 @@ describe("logger", () => {
       const { Logger } = await importLogger(true);
 
       new Logger().child("db").info("x");
+
+      flush();
 
       expect(String(spies.info.mock.calls[0][0])).toContain("[db]");
     });
@@ -134,7 +159,10 @@ describe("logger", () => {
       logger.debug("d");
       logger.info("i");
 
+      flush();
+
       expect(spies.debug).not.toHaveBeenCalled();
+      flush();
       expect(spies.info).not.toHaveBeenCalled();
     });
 
@@ -144,7 +172,10 @@ describe("logger", () => {
 
       logger.warn("线上告警");
 
+      flush();
+
       expect(spies.warn).toHaveBeenCalledTimes(1);
+      flush();
       expect(spies.warn.mock.calls[0].at(-1)).toBe("线上告警");
     });
 
@@ -154,7 +185,10 @@ describe("logger", () => {
 
       logger.error("线上异常");
 
+      flush();
+
       expect(spies.error).toHaveBeenCalledTimes(1);
+      flush();
       expect(spies.error.mock.calls[0].at(-1)).toBe("线上异常");
     });
 
@@ -163,6 +197,8 @@ describe("logger", () => {
       const { logger } = await importLogger(false);
 
       logger.hot("render")("x");
+
+      flush();
 
       expect(spies.log).not.toHaveBeenCalled();
     });
@@ -175,6 +211,8 @@ describe("logger", () => {
       const hot = logger.hot("t", "debug", { maxPerWindow: 3 });
 
       for (let i = 0; i < 10; i++) hot(`m${i}`);
+
+      flush();
 
       expect(spies.log).toHaveBeenCalledTimes(3);
     });
@@ -189,6 +227,8 @@ describe("logger", () => {
       hot(expensive); // 第 2 条：被丢弃，不求值
       hot(expensive); // 第 3 条：被丢弃，不求值
 
+      flush();
+
       expect(expensive).toHaveBeenCalledTimes(1);
     });
 
@@ -201,6 +241,8 @@ describe("logger", () => {
       a("1");
       a("2");
       b("1");
+
+      flush();
 
       expect(spies.log).toHaveBeenCalledTimes(2);
     });
@@ -225,7 +267,9 @@ describe("logger", () => {
 
       const texts = spies.log.mock.calls.map((c) => String(c[0]));
       const summary = texts.find((t) => t.includes("跳过"));
+      flush();
       expect(summary).toContain("2");
+      flush();
       expect(summary).toContain("100ms");
     });
 
@@ -243,7 +287,9 @@ describe("logger", () => {
       hot("second");
 
       const texts = spies.log.mock.calls.map((c) => String(c[0]));
+      flush();
       expect(texts.some((t) => t.includes("跳过"))).toBe(false);
+      flush();
       expect(spies.log).toHaveBeenCalledTimes(2);
     });
 
@@ -253,6 +299,8 @@ describe("logger", () => {
       const log = new Logger({ level: "error" });
 
       log.hot("t", "debug")("x");
+
+      flush();
 
       expect(spies.log).not.toHaveBeenCalled();
     });
@@ -264,7 +312,10 @@ describe("logger", () => {
       logger.hot("dbg", "debug")("a");
       logger.hot("wn", "warn")("b");
 
+      flush();
+
       expect(spies.log).toHaveBeenCalledTimes(1);
+      flush();
       expect(spies.warn).toHaveBeenCalledTimes(1);
     });
 
@@ -274,6 +325,8 @@ describe("logger", () => {
       const withPrefix = new Logger({ prefix: "app" });
 
       withPrefix.hot("net")("x");
+
+      flush();
 
       expect(String(spies.log.mock.calls[0][0])).toContain("[app:net]");
     });
@@ -286,7 +339,9 @@ describe("logger", () => {
       hot("plain", () => 42);
 
       const args = spies.log.mock.calls[0];
+      flush();
       expect(args.at(-2)).toBe("plain");
+      flush();
       expect(args.at(-1)).toBe(42);
     });
   });

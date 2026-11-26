@@ -5,6 +5,7 @@ import {
   toast,
   useSonner,
 } from "~/components/toast/state/toast";
+import { flush } from "solid-js";
 
 function latest() {
   return getToasts()[0];
@@ -18,11 +19,15 @@ describe("toast 基础入口", () => {
   it("toast(message) 把消息落成 title 并默认可关闭", () => {
     const id = toast("已保存");
 
+    flush();
+
     expect(latest()).toMatchObject({ id, title: "已保存", dismissible: true });
   });
 
   it("透传外部配置", () => {
     toast("已保存", { description: "草稿已同步", duration: 2500 });
+
+    flush();
 
     expect(latest()).toMatchObject({
       description: "草稿已同步",
@@ -39,13 +44,18 @@ describe("toast 基础入口", () => {
   ] as const)("toast.%s 生成对应 type", (method, type) => {
     toast[method]("消息");
 
+    flush();
+
     expect(latest()).toMatchObject({ type, title: "消息" });
   });
 
   it("toast.message 与 toast() 等价", () => {
     toast.message("消息");
 
+    flush();
+
     expect(latest().type).toBeUndefined();
+    flush();
     expect(latest().title).toBe("消息");
   });
 });
@@ -56,7 +66,10 @@ describe("toast.custom", () => {
 
     const id = toast.custom(jsx);
 
+    flush();
+
     expect(jsx).toHaveBeenCalledWith(id);
+    flush();
     expect(latest().jsx).toBe(`自定义 ${id}`);
   });
 
@@ -65,7 +78,10 @@ describe("toast.custom", () => {
 
     const id = toast.custom(jsx, { id: "fixed" });
 
+    flush();
+
     expect(id).toBe("fixed");
+    flush();
     expect(jsx).toHaveBeenCalledWith("fixed");
   });
 });
@@ -77,6 +93,8 @@ describe("toast 移除入口", () => {
 
     toast.dismiss(a);
 
+    flush();
+
     expect(getToasts().find((item) => item.id === a)?.delete).toBe(true);
   });
 
@@ -85,6 +103,8 @@ describe("toast 移除入口", () => {
     toast("二");
 
     toast.dismiss();
+
+    flush();
 
     expect(getToasts().every((item) => item.delete)).toBe(true);
   });
@@ -95,15 +115,22 @@ describe("toast 移除入口", () => {
 
     toast.remove(a);
 
+    flush();
+
     expect(getToasts()).toHaveLength(1);
+    flush();
     expect(getToasts()[0].title).toBe("二");
   });
 
   it("toast.getToasts / getHistory 暴露同一个列表", () => {
     toast("一");
 
+    flush();
+
     expect(toast.getToasts()).toBe(getToasts());
+    flush();
     expect(toast.getHistory()).toBe(getToasts());
+    flush();
     expect(useSonner().toasts).toBe(getToasts());
   });
 });
@@ -115,7 +142,10 @@ describe("toast.promise", () => {
       success: "成功",
     });
 
+    flush();
+
     expect(getToasts()).toHaveLength(1);
+    flush();
     expect(getToasts()[0]).toMatchObject({
       id: promise,
       type: "loading",
@@ -124,7 +154,9 @@ describe("toast.promise", () => {
   });
 
   it("完全没有配置时返回 undefined（运行时行为，返回类型按历史约定是 string）", () => {
+    flush();
     expect(toast.promise(Promise.resolve("ok"))).toBeUndefined();
+    flush();
     expect(getToasts()).toHaveLength(0);
   });
 });

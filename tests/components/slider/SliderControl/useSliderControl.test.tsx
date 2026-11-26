@@ -8,6 +8,7 @@ import {
   stubPointerCapture,
   stubRect,
 } from "~tests/components/slider/test-utils";
+import { flush } from "solid-js";
 
 /** 造一个以 `el` 为 currentTarget 的 pointer 事件（jsdom 不设这个只读属性） */
 function pointerOn(
@@ -51,7 +52,10 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientX: 50 }),
     );
 
+    flush();
+
     expect(updateValue).toHaveBeenCalledWith(0, 25);
+    flush();
     expect(setActiveThumbIndex).toHaveBeenCalledWith(0);
   });
 
@@ -73,6 +77,8 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientX: 50 }),
     );
 
+    flush();
+
     expect(updateValue).toHaveBeenCalledWith(0, 75);
   });
 
@@ -91,6 +97,8 @@ describe("useSliderControl", () => {
     result.handlePointerDown(
       pointerOn("pointerdown", element, { clientX: 400 }),
     );
+
+    flush();
 
     expect(updateValue).toHaveBeenCalledWith(0, 150);
   });
@@ -117,6 +125,8 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientY: 50 }),
     );
 
+    flush();
+
     expect(updateValue).toHaveBeenCalledWith(0, 75);
   });
 
@@ -131,6 +141,8 @@ describe("useSliderControl", () => {
     result.handlePointerDown(
       pointerOn("pointerdown", element, { clientX: 50 }),
     );
+
+    flush();
 
     expect(updateValue).toHaveBeenCalledWith(0, 10);
   });
@@ -160,7 +172,10 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientX: 85 }),
     );
 
+    flush();
+
     expect(setActiveThumbIndex).toHaveBeenCalledWith(1);
+    flush();
     expect(updateValue).toHaveBeenCalledWith(1, 85);
   });
 
@@ -182,8 +197,12 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientX: 50 }),
     );
 
+    flush();
+
     expect(updateValue).not.toHaveBeenCalled();
+    flush();
     expect(setActiveThumbIndex).not.toHaveBeenCalled();
+    flush();
     expect(captured.size).toBe(0);
   });
 
@@ -197,6 +216,8 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { button: 2, clientX: 50 }),
     );
 
+    flush();
+
     expect(updateValue).not.toHaveBeenCalled();
   });
 
@@ -209,9 +230,11 @@ describe("useSliderControl", () => {
     result.handlePointerDown(
       pointerOn("pointerdown", element, { pointerId: 7, clientX: 50 }),
     );
+    flush();
     expect(captured.has(7)).toBe(true);
 
     result.handlePointerUp(pointerOn("pointerup", element, { pointerId: 7 }));
+    flush();
     expect(captured.has(7)).toBe(false);
   });
 
@@ -222,6 +245,8 @@ describe("useSliderControl", () => {
     });
 
     result.handlePointerUp(pointerOn("pointerup", element, { pointerId: 3 }));
+
+    flush();
 
     expect(captured.size).toBe(0);
   });
@@ -250,12 +275,15 @@ describe("useSliderControl", () => {
     result.handlePointerMove(
       pointerOn("pointermove", element, { clientX: 40 }),
     );
+    flush();
     expect(updateValue).not.toHaveBeenCalled();
 
     captured.add(1);
     result.handlePointerMove(
       pointerOn("pointermove", element, { pointerId: 1, clientX: 40 }),
     );
+
+    flush();
 
     expect(updateValue).toHaveBeenCalledWith(1, 20);
   });
@@ -271,6 +299,8 @@ describe("useSliderControl", () => {
     result.handlePointerMove(
       pointerOn("pointermove", element, { pointerId: 1, clientX: 40 }),
     );
+
+    flush();
 
     expect(updateValue).not.toHaveBeenCalled();
   });

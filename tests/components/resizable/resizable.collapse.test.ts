@@ -4,6 +4,7 @@ import {
   nextCollapseAction,
 } from "~/components/resizable/resizable.collapse";
 import type { ResizablePanelMeta } from "~/components/resizable/resizable.types";
+import { flush } from "solid-js";
 
 function makeMeta(
   id: string,
@@ -28,6 +29,8 @@ describe("nextCollapseAction", () => {
       () => 40,
     );
 
+    flush();
+
     expect(decision).toEqual({ id: "prev", action: "collapse" });
   });
 
@@ -36,6 +39,8 @@ describe("nextCollapseAction", () => {
       { prev: makeMeta("prev", false), next: makeMeta("next", true) },
       () => 40,
     );
+
+    flush();
 
     expect(decision).toEqual({ id: "next", action: "collapse" });
   });
@@ -46,6 +51,8 @@ describe("nextCollapseAction", () => {
       () => 10,
     );
 
+    flush();
+
     expect(decision).toEqual({ id: "prev", action: "expand" });
   });
 
@@ -55,10 +62,13 @@ describe("nextCollapseAction", () => {
       () => 10.001,
     );
 
+    flush();
+
     expect(decision?.action).toBe("expand");
   });
 
   it("两侧都不可折叠时不动作", () => {
+    flush();
     expect(
       nextCollapseAction(
         { prev: makeMeta("prev", false), next: makeMeta("next", false) },
@@ -73,6 +83,8 @@ describe("nextCollapseAction", () => {
       () => 40,
     );
 
+    flush();
+
     expect(decision).toEqual({ id: "prev", action: "collapse" });
   });
 
@@ -82,6 +94,8 @@ describe("nextCollapseAction", () => {
       { prev: makeMeta("prev", true), next: makeMeta("next", false) },
       (id) => sizes[id] ?? 0,
     );
+
+    flush();
 
     expect(decision?.action).toBe("collapse");
   });
@@ -93,11 +107,15 @@ describe("createCollapseMemory", () => {
 
     memory.remember("a", 42);
 
+    flush();
+
     expect(memory.recall("a", 0)).toBe(42);
   });
 
   it("没有记忆时用兜底值", () => {
     const memory = createCollapseMemory();
+
+    flush();
 
     expect(memory.recall("missing", 7)).toBe(7);
   });
@@ -108,6 +126,8 @@ describe("createCollapseMemory", () => {
     memory.remember("a", 10);
     memory.remember("a", 25);
 
+    flush();
+
     expect(memory.recall("a", 0)).toBe(25);
   });
 
@@ -117,7 +137,10 @@ describe("createCollapseMemory", () => {
     memory.remember("a", 10);
     memory.remember("b", 20);
 
+    flush();
+
     expect(memory.recall("a", 0)).toBe(10);
+    flush();
     expect(memory.recall("b", 0)).toBe(20);
   });
 
@@ -125,6 +148,8 @@ describe("createCollapseMemory", () => {
     const memory = createCollapseMemory();
 
     memory.remember("a", 0);
+
+    flush();
 
     expect(memory.recall("a", 99)).toBe(0);
   });

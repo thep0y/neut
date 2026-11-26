@@ -40,11 +40,16 @@ export function useDialogFocus(open: Accessor<boolean>) {
   };
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!open()) return;
     // 打开前的焦点可能落在 body（例如通过受控 open 直接打开）；
     // 关闭时不要主动把焦点抢回 body。
     previousFocus = (document.activeElement ?? document.body) as HTMLElement;
-    onCleanup(restoreFocus);
+    cleanupFns.push(restoreFocus);
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   const handleKeyDown = (event: KeyboardEvent) => {

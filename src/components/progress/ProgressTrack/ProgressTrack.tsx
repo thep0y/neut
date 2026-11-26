@@ -12,7 +12,7 @@ export const ProgressTrack = (props: ProgressTrackProps) => {
   return (
     <div
       data-slot="progress-track"
-      data-progressing={(value() > 0 && value() < 100 === undefined ? undefined : typeof value() > 0 && value() < 100 === "boolean" ? (value() > 0 && value() < 100 ? "true" : "false") : value() > 0 && value() < 100)}
+      data-progressing={value() > 0 && value() < 100 ? "true" : "false"}
       class={[clsx(classes, props.class)]}
       {...others}
     />

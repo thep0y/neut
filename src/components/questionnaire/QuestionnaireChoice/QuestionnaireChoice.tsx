@@ -15,7 +15,16 @@ const shortcutClasses =
 /** 固定选项:原生 radio/checkbox(视觉隐藏) + 自绘指示器 + 文字 + 快捷键徽标 */
 export function QuestionnaireChoice(props: QuestionnaireChoiceProps) {
   const item = useQuestionnaireItemContext("QuestionnaireChoice");
-  const rest = omit(props, "value", "checked", "defaultChecked", "disabled", "onChange", "class", "children");
+  const rest = omit(
+    props,
+    "value",
+    "checked",
+    "defaultChecked",
+    "disabled",
+    "onChange",
+    "class",
+    "children",
+  );
 
   const choice = useQuestionnaireChoice({
     value: props.value,
@@ -48,7 +57,7 @@ export function QuestionnaireChoice(props: QuestionnaireChoiceProps) {
         checked={checked()}
         disabled={choice.isDisabled()}
         required={choice.required()}
-        aria-invalid={(item.invalid() || undefined === undefined ? undefined : typeof item.invalid() || undefined === "boolean" ? (item.invalid() || undefined ? "true" : "false") : item.invalid() || undefined)}
+        aria-invalid={item.invalid() ? "true" : undefined}
         aria-keyshortcuts={choice.ariaKeyShortcuts()}
         onChange={choice.handleChange}
         data-slot="questionnaire-choice-input"

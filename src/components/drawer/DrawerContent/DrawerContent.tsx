@@ -2,7 +2,9 @@ import {
   Show,
   createTrackedEffect,
   createSignal,
-  onCleanup, omit } from "solid-js";
+  onCleanup,
+  omit,
+} from "solid-js";
 import { Portal } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
@@ -34,13 +36,18 @@ export function DrawerContent(props: DrawerContentProps) {
 
   // 每次打开：先以"关闭"位置挂载，rAF 后切到打开位置，触发出场过渡
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (ctx.show()) {
       setEntered(false);
       const raf = requestAnimationFrame(() => setEntered(true));
-      onCleanup(() => cancelAnimationFrame(raf));
+      cleanupFns.push(() => cancelAnimationFrame(raf));
     } else {
       setEntered(false);
     }
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   // 打开后聚焦面板（键盘事件依赖它）
@@ -89,11 +96,13 @@ export function DrawerContent(props: DrawerContentProps) {
                 ? "none"
                 : "transform 450ms cubic-bezier(0.32, 0.72, 0, 1)",
             }}
-            class={[clsx(
-              drawerPopupBase,
-              drawerPopupDirectionClass(direction()),
-              props.class,
-            )]}
+            class={[
+              clsx(
+                drawerPopupBase,
+                drawerPopupDirectionClass(direction()),
+                props.class,
+              ),
+            ]}
             onTransitionEnd={(event) => {
               if (event.target !== event.currentTarget) return;
               if (!ctx.open()) {

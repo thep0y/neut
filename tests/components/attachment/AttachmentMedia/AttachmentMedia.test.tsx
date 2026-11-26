@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { AttachmentMedia } from "~/components/attachment/AttachmentMedia/AttachmentMedia";
+import { flush } from "solid-js";
 
 function mediaOf(container: HTMLElement): HTMLElement {
   return container.querySelector(
@@ -14,8 +15,12 @@ describe("AttachmentMedia - variant", () => {
     const { container } = render(() => <AttachmentMedia />);
     const element = mediaOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-variant")).toBe("icon");
+    flush();
     expect(element.classList.contains("aspect-square")).toBe(true);
   });
 
@@ -27,8 +32,12 @@ describe("AttachmentMedia - variant", () => {
     ));
     const element = mediaOf(container);
 
+    flush();
+
     expect(element.getAttribute("data-variant")).toBe("image");
+    flush();
     expect(element.classList.contains("opacity-60")).toBe(true);
+    flush();
     expect(element.classList.contains("[&_img]:object-cover")).toBe(true);
   });
 });
@@ -40,7 +49,10 @@ describe("AttachmentMedia - 类名与属性透传", () => {
     ));
     const element = mediaOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-media")).toBe(true);
+    flush();
     expect(element.classList.contains("is-round")).toBe(true);
   });
 
@@ -52,7 +64,10 @@ describe("AttachmentMedia - 类名与属性透传", () => {
     ));
     const element = mediaOf(container);
 
+    flush();
+
     expect(element.getAttribute("aria-hidden")).toBe("true");
+    flush();
     expect(container.querySelector('[data-testid="icon"]')).not.toBeNull();
   });
 });

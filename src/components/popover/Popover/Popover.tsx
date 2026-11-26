@@ -74,9 +74,5 @@ export function Popover(props: PopoverProps): JSX.Element {
     togglePopover,
   };
 
-  return (
-    <PopoverContext value={ctx}>
-      {props.children}
-    </PopoverContext>
-  );
+  return <PopoverContext value={ctx}>{props.children}</PopoverContext>;
 }

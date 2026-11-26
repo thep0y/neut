@@ -17,7 +17,7 @@ interface AvatarContextValue {
   setImagePresent: Setter<boolean>;
 }
 
-export const AvatarContext = createContext<AvatarContextValue>();
+export const AvatarContext = createContext<AvatarContextValue | null>(null);
 
 export const useAvatarContext = () => {
   const ctx = useContext(AvatarContext);

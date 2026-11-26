@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { AspectRatio } from "~/components/aspect-ratio/AspectRatio";
+import { flush } from "solid-js";
 
 /** AspectRatio：用 `--ratio` 自定义属性驱动宽高比。 */
 function ratioOf(container: HTMLElement): HTMLElement {
@@ -11,6 +12,8 @@ describe("AspectRatio", () => {
   it("把 ratio 写成 --ratio 自定义属性", () => {
     const { container } = render(() => <AspectRatio ratio={16 / 9} />);
 
+    flush();
+
     expect(ratioOf(container).style.getPropertyValue("--ratio")).toBe(
       String(16 / 9),
     );
@@ -19,6 +22,8 @@ describe("AspectRatio", () => {
   it("ratio 是必填 prop，不同取值都如实写入", () => {
     // 类型上 `ratio` 必填（BaseAspectRatioProps.ratio），没有默认值
     const { container } = render(() => <AspectRatio ratio={1} />);
+
+    flush();
 
     expect(ratioOf(container).style.getPropertyValue("--ratio")).toBe("1");
   });
@@ -29,6 +34,8 @@ describe("AspectRatio", () => {
         <img src="/a.png" alt="图" />
       </AspectRatio>
     ));
+
+    flush();
 
     expect(ratioOf(container).querySelector("img")).not.toBeNull();
   });
@@ -43,8 +50,12 @@ describe("AspectRatio", () => {
     ));
     const el = ratioOf(container);
 
+    flush();
+
     expect(el.className).toContain("my-ratio");
+    flush();
     expect(el.className).toContain("is-wide");
+    flush();
     expect(el.id).toBe("r");
   });
 });

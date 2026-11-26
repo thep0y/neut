@@ -11,7 +11,17 @@ import type { DropdownMenuRadioItemProps } from "./DropdownMenuRadioItem.types";
 
 export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
   const group = useContextMenuRadioGroup("DropdownMenuRadioItem");
-  const rest = omit(props, "class", "children", "value", "disabled", "inset", "label", "closeOnClick", "onClick");
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "value",
+    "disabled",
+    "inset",
+    "label",
+    "closeOnClick",
+    "onClick",
+  );
 
   const disabled = () => !!props.disabled || group.disabled();
   const checked = () => group.value() === props.value;
@@ -43,7 +53,9 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
       id={entry.id}
       role="menuitemradio"
       tabindex={-1}
-      aria-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
+      aria-checked={
+        checked() === undefined ? undefined : checked() ? "true" : "false"
+      }
       data-slot="dropdown-menu-radio-item"
       data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}

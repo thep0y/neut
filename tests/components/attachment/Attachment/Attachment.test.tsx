@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Attachment } from "~/components/attachment/Attachment/Attachment";
 import type { AttachmentState } from "~/components/attachment/Attachment/Attachment.types";
@@ -18,14 +18,21 @@ describe("Attachment - 默认值", () => {
     const { container } = render(() => <Attachment />);
     const element = attachmentOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-state")).toBe("done");
+    flush();
     expect(element.getAttribute("data-size")).toBe("default");
+    flush();
     expect(element.getAttribute("data-orientation")).toBe("horizontal");
   });
 
   it("根上带 group/attachment，子部件的 group-data-* 样式才有作用域", () => {
     const { container } = render(() => <Attachment />);
+
+    flush();
 
     expect(attachmentOf(container).classList.contains("group/attachment")).toBe(
       true,
@@ -34,11 +41,13 @@ describe("Attachment - 默认值", () => {
 
   it("默认是横向行布局（items-center），纵向时不生效", () => {
     const horizontal = render(() => <Attachment />);
+    flush();
     expect(
       attachmentOf(horizontal.container).classList.contains("items-center"),
     ).toBe(true);
 
     const vertical = render(() => <Attachment orientation="vertical" />);
+    flush();
     expect(
       attachmentOf(vertical.container).classList.contains("items-center"),
     ).toBe(false);
@@ -57,6 +66,8 @@ describe("Attachment - state", () => {
   it.each(states)("state=%s 原样写到 data-state", (state) => {
     const { container } = render(() => <Attachment state={state} />);
 
+    flush();
+
     expect(attachmentOf(container).getAttribute("data-state")).toBe(state);
   });
 
@@ -64,12 +75,16 @@ describe("Attachment - state", () => {
     const [state, setState] = createSignal<AttachmentState>("error");
     const { container } = render(() => <Attachment state={state()} />);
 
+    flush();
+
     expect(attachmentOf(container).getAttribute("data-state")).toBe("error");
 
     setState("done");
+    flush();
     expect(attachmentOf(container).getAttribute("data-state")).toBe("done");
 
     setState("uploading");
+    flush();
     expect(attachmentOf(container).getAttribute("data-state")).toBe(
       "uploading",
     );
@@ -79,13 +94,17 @@ describe("Attachment - state", () => {
 describe("Attachment - size 与 orientation", () => {
   it("size 写到 data-size，并切换尺寸相关类", () => {
     const xs = render(() => <Attachment size="xs" />);
+    flush();
     expect(attachmentOf(xs.container).getAttribute("data-size")).toBe("xs");
+    flush();
     expect(attachmentOf(xs.container).classList.contains("rounded-lg")).toBe(
       true,
     );
 
     const sm = render(() => <Attachment size="sm" />);
+    flush();
     expect(attachmentOf(sm.container).getAttribute("data-size")).toBe("sm");
+    flush();
     expect(attachmentOf(sm.container).classList.contains("rounded-xl")).toBe(
       true,
     );
@@ -95,7 +114,10 @@ describe("Attachment - size 与 orientation", () => {
     const { container } = render(() => <Attachment orientation="vertical" />);
     const element = attachmentOf(container);
 
+    flush();
+
     expect(element.getAttribute("data-orientation")).toBe("vertical");
+    flush();
     expect(element.classList.contains("flex-col")).toBe(true);
   });
 });
@@ -107,7 +129,10 @@ describe("Attachment - 类名与属性透传", () => {
     ));
     const element = attachmentOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-attachment")).toBe(true);
+    flush();
     expect(element.classList.contains("is-error")).toBe(true);
   });
 
@@ -120,11 +145,16 @@ describe("Attachment - 类名与属性透传", () => {
     ));
     const element = attachmentOf(container);
 
+    flush();
+
     expect(element.id).toBe("a1");
+    flush();
     expect(element.getAttribute("aria-label")).toBe("附件");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
 
     element.click();
+    flush();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

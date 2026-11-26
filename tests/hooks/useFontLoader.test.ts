@@ -1,5 +1,6 @@
 import { renderHook } from "@solidjs/testing-library";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { flush } from "solid-js";
 
 /**
  * `useFontLoader` 有**模块级** `loaded` 集合（避免重复插入 <link>），
@@ -37,8 +38,12 @@ describe("useFontLoader", () => {
     const { useFontLoader: load } = await freshModule();
     const { cleanup } = renderHook(() => load());
 
+    flush();
+
     expect(document.documentElement.getAttribute("data-lang")).toBe("en");
+    flush();
     expect(fontLinks()).toHaveLength(1);
+    flush();
     expect(fontLinks()[0].href).toContain("family=Inter:wght@400;500;700");
 
     cleanup();
@@ -49,7 +54,9 @@ describe("useFontLoader", () => {
     const { cleanup } = renderHook(() => load({ langs: "ja" }));
 
     const link = fontLinks()[0];
+    flush();
     expect(link.href).toContain("https://fonts.googleapis.com/css2?");
+    flush();
     expect(link.href).toContain("display=swap");
 
     cleanup();
@@ -59,6 +66,8 @@ describe("useFontLoader", () => {
     const { useFontLoader: load } = await freshModule();
     const { cleanup } = renderHook(() => load({ langs: "zh-hans" }));
 
+    flush();
+
     expect(document.documentElement.getAttribute("data-lang")).toBe("zh-hans");
 
     cleanup();
@@ -67,6 +76,8 @@ describe("useFontLoader", () => {
   it("多语言时 data-lang 取第一个（用于字体族选择）", async () => {
     const { useFontLoader: load } = await freshModule();
     const { cleanup } = renderHook(() => load({ langs: ["ja", "ko"] }));
+
+    flush();
 
     expect(document.documentElement.getAttribute("data-lang")).toBe("ja");
 
@@ -78,7 +89,9 @@ describe("useFontLoader", () => {
     const { cleanup } = renderHook(() => load({ langs: ["ja", "ko"] }));
 
     const href = fontLinks()[0].href;
+    flush();
     expect(href).toContain("Noto+Sans+JP");
+    flush();
     expect(href).toContain("Noto+Sans+KR");
 
     cleanup();
@@ -90,6 +103,7 @@ describe("useFontLoader", () => {
     const { cleanup } = renderHook(() => load({ langs: ["en", "fr", "de"] }));
 
     const href = fontLinks()[0].href;
+    flush();
     expect(href.split("family=Inter").length - 1).toBe(1);
 
     cleanup();
@@ -99,7 +113,10 @@ describe("useFontLoader", () => {
     const { useFontLoader: load } = await freshModule();
     const { cleanup } = renderHook(() => load({ langs: "ko", apply: false }));
 
+    flush();
+
     expect(document.documentElement.hasAttribute("data-lang")).toBe(false);
+    flush();
     expect(fontLinks()).toHaveLength(1);
 
     cleanup();
@@ -114,7 +131,10 @@ describe("useFontLoader", () => {
       load({ langs: "ar", targetRef: target }),
     );
 
+    flush();
+
     expect(target.getAttribute("data-lang")).toBe("ar");
+    flush();
     expect(document.documentElement.hasAttribute("data-lang")).toBe(false);
 
     cleanup();
@@ -125,9 +145,13 @@ describe("useFontLoader", () => {
     const { useFontLoader: load } = await freshModule();
     const { cleanup } = renderHook(() => load({ langs: "ko" }));
 
+    flush();
+
     expect(document.documentElement.hasAttribute("data-lang")).toBe(true);
 
     cleanup();
+
+    flush();
 
     expect(document.documentElement.hasAttribute("data-lang")).toBe(false);
   });
@@ -142,9 +166,13 @@ describe("useFontLoader", () => {
       load({ langs: "ja", targetRef: target }),
     );
 
+    flush();
+
     expect(target.getAttribute("data-lang")).toBe("ja");
 
     cleanup();
+
+    flush();
 
     expect(target.getAttribute("data-lang")).toBe("en");
     target.remove();
@@ -156,11 +184,17 @@ describe("useFontLoader", () => {
     // @ts-expect-error 故意传未支持的语言
     const { cleanup } = renderHook(() => load({ langs: ["xx"] }));
 
+    flush();
+
     expect(warn).toHaveBeenCalledTimes(1);
+    flush();
     expect(String(warn.mock.calls[0][0])).toContain("unsupported lang");
+    flush();
     expect(String(warn.mock.calls[0][0])).toContain("xx");
     // 没有有效语言 => 不加载、不写 data-lang
+    flush();
     expect(fontLinks()).toHaveLength(0);
+    flush();
     expect(document.documentElement.hasAttribute("data-lang")).toBe(false);
 
     cleanup();
@@ -171,6 +205,8 @@ describe("useFontLoader", () => {
     const { useFontLoader: load } = await freshModule(false);
     // @ts-expect-error 故意传未支持的语言
     const { cleanup } = renderHook(() => load({ langs: "xx" }));
+
+    flush();
 
     expect(warn).not.toHaveBeenCalled();
 
@@ -183,6 +219,8 @@ describe("useFontLoader", () => {
     // @ts-expect-error 故意混入未支持的语言
     const { cleanup } = renderHook(() => load({ langs: ["xx", "ko"] }));
 
+    flush();
+
     expect(document.documentElement.getAttribute("data-lang")).toBe("ko");
 
     cleanup();
@@ -192,6 +230,8 @@ describe("useFontLoader", () => {
     const { useFontLoader: load } = await freshModule();
     const first = renderHook(() => load({ langs: "ko" }));
     const second = renderHook(() => load({ langs: "ko" }));
+
+    flush();
 
     expect(fontLinks()).toHaveLength(1);
 
@@ -204,6 +244,8 @@ describe("useFontLoader", () => {
     const first = renderHook(() => load({ langs: "ko" }));
     const second = renderHook(() => load({ langs: "ja" }));
 
+    flush();
+
     expect(fontLinks()).toHaveLength(2);
 
     first.cleanup();
@@ -214,7 +256,10 @@ describe("useFontLoader", () => {
     const { useFontLoader: load } = await freshModule();
     const { cleanup } = renderHook(() => load({ langs: [] }));
 
+    flush();
+
     expect(fontLinks()).toHaveLength(0);
+    flush();
     expect(document.documentElement.hasAttribute("data-lang")).toBe(false);
 
     cleanup();
@@ -226,6 +271,8 @@ describe("useFontLoader", () => {
       load({ langs: "ko", targetRef: undefined }),
     );
 
+    flush();
+
     expect(document.documentElement.getAttribute("data-lang")).toBe("ko");
 
     cleanup();
@@ -234,10 +281,12 @@ describe("useFontLoader", () => {
   it("已加载过的字体再次调用不重复插入 link", async () => {
     const { useFontLoader: load } = await freshModule();
     const first = renderHook(() => load({ langs: "ko" }));
+    flush();
     expect(fontLinks()).toHaveLength(1);
 
     // 新实例请求同一字体：模块级缓存命中，不再插入
     const second = renderHook(() => load({ langs: "ko" }));
+    flush();
     expect(fontLinks()).toHaveLength(1);
 
     first.cleanup();

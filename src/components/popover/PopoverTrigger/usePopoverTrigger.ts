@@ -1,4 +1,3 @@
-import { onCleanup } from "solid-js";
 import { usePopoverContext } from "../Popover/Popover.context";
 import type { PopoverTriggerProps } from "./PopoverTrigger.types";
 import type { ValidComponent } from "@solidjs/web";
@@ -11,7 +10,7 @@ export interface UsePopoverTriggerResult {
    * 使用 addEventListener 而不是 JSX 的 onXxx prop，是为了不占用这些 prop 名——
    * 调用方自己传的 onClick 不会被覆盖。
    */
-  attachListeners: (el: Element) => void;
+  attachListeners: (el: Element) => () => void;
 }
 
 export function usePopoverTrigger<T extends ValidComponent>(
@@ -50,10 +49,10 @@ export function usePopoverTrigger<T extends ValidComponent>(
     el.addEventListener("click", onClick);
     el.addEventListener("keydown", onKeyDown);
 
-    onCleanup(() => {
+    return () => {
       el.removeEventListener("click", onClick);
       el.removeEventListener("keydown", onKeyDown);
-    });
+    };
   };
 
   return { ctx, isDisabled, attachListeners };

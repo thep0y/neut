@@ -63,7 +63,7 @@ export const Image: Component<ImageProps> = (props) => {
         onLoadingComplete={props.onLoadingComplete}
         setBlurComplete={setBlurComplete}
         setShowAltText={setShowAltText}
-        sizesInput={props.sizes}
+        sizesInput={props.sizes as string | undefined}
       />
 
       <Show when={imgMeta().preload}>

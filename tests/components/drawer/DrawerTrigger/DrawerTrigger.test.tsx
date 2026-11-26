@@ -6,6 +6,7 @@ import {
   fakeDrawerContext,
 } from "~tests/components/drawer/test-utils";
 import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -23,8 +24,12 @@ describe("DrawerTrigger - 渲染与多态", () => {
     ));
     const trigger = getByRole("button", { name: "打开抽屉" });
 
+    flush();
+
     expect(trigger.tagName).toBe("BUTTON");
+    flush();
     expect(trigger).toHaveAttribute("data-slot", "drawer-trigger");
+    flush();
     expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
   });
 
@@ -36,7 +41,10 @@ describe("DrawerTrigger - 渲染与多态", () => {
     ));
     const trigger = getByRole("link", { name: "打开抽屉" });
 
+    flush();
+
     expect(trigger.tagName).toBe("A");
+    flush();
     expect(trigger).toHaveAttribute("data-slot", "drawer-trigger");
   });
 
@@ -54,7 +62,10 @@ describe("DrawerTrigger - 渲染与多态", () => {
 
     fireEvent.click(getByText("打开抽屉"));
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(true, "trigger-press");
   });
 
@@ -75,7 +86,10 @@ describe("DrawerTrigger - 渲染与多态", () => {
     );
     const trigger = getByRole("button", { name: "打开抽屉" });
 
+    flush();
+
     expect(userRef).toHaveBeenCalledWith(trigger);
+    flush();
     expect(setTrigger).toHaveBeenCalledWith(trigger);
   });
 });
@@ -88,8 +102,12 @@ describe("DrawerTrigger - 开关状态", () => {
     );
     const trigger = getByRole("button", { name: "打开抽屉" });
 
+    flush();
+
     expect(trigger).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger).toHaveAttribute("data-state", "closed");
+    flush();
     expect(trigger).not.toHaveAttribute("aria-controls");
   });
 
@@ -100,8 +118,12 @@ describe("DrawerTrigger - 开关状态", () => {
     );
     const trigger = getByRole("button", { name: "打开抽屉" });
 
+    flush();
+
     expect(trigger).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(trigger).toHaveAttribute("data-state", "open");
+    flush();
     expect(trigger).toHaveAttribute("aria-controls", "drawer-content-42");
   });
 
@@ -114,7 +136,10 @@ describe("DrawerTrigger - 开关状态", () => {
 
     fireEvent.click(getByRole("button", { name: "打开抽屉" }));
 
+    flush();
+
     expect(setOpen).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(true, "trigger-press");
   });
 
@@ -126,6 +151,8 @@ describe("DrawerTrigger - 开关状态", () => {
     );
 
     fireEvent.click(getByRole("button", { name: "打开抽屉" }));
+
+    flush();
 
     expect(setOpen).not.toHaveBeenCalled();
   });

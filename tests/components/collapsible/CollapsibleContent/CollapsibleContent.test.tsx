@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Collapsible } from "~/components/collapsible/Collapsible/Collapsible";
 import { CollapsibleContent } from "~/components/collapsible/CollapsibleContent/CollapsibleContent";
@@ -27,14 +27,20 @@ describe("CollapsibleContent - 挂载与卸载", () => {
   it("默认关闭时不渲染内容", () => {
     const { content } = renderContent();
 
+    flush();
+
     expect(content()).toBeNull();
   });
 
   it("defaultOpen 打开时渲染 div[data-slot=collapsible-content] 与 children", () => {
     const { content } = renderContent({ defaultOpen: true });
 
+    flush();
+
     expect(content()).not.toBeNull();
+    flush();
     expect(content()?.tagName).toBe("DIV");
+    flush();
     expect(content()?.textContent).toBe("正文");
   });
 
@@ -50,12 +56,16 @@ describe("CollapsibleContent - 挂载与卸载", () => {
         '[data-slot="collapsible-content"]',
       );
 
+    flush();
+
     expect(content()).toBeNull();
 
     setOpen(true);
+    flush();
     expect(content()).not.toBeNull();
 
     setOpen(false);
+    flush();
     expect(content()).toBeNull();
   });
 });
@@ -64,10 +74,13 @@ describe("CollapsibleContent - 属性透传", () => {
   it("合并 class / classList", () => {
     const { content } = renderContent(
       { defaultOpen: true },
-      { class: "my-content", classList: { "is-open": true } },
+      { class: ["my-content", { "is-open": true }] },
     );
 
+    flush();
+
     expect(content()?.className).toContain("my-content");
+    flush();
     expect(content()?.className).toContain("is-open");
   });
 
@@ -77,8 +90,12 @@ describe("CollapsibleContent - 属性透传", () => {
       { id: "body", "data-custom": "yes" },
     );
 
+    flush();
+
     expect(content()?.id).toBe("body");
+    flush();
     expect(content()?.getAttribute("data-custom")).toBe("yes");
+    flush();
     expect(container.textContent).toContain("正文");
   });
 });

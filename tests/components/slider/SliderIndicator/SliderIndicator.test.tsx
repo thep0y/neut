@@ -4,12 +4,11 @@ import { SliderContext } from "~/components/slider/Slider/Slider.context";
 import { SliderIndicator } from "~/components/slider/SliderIndicator";
 import { type SliderCtx, fakeCtx } from "~tests/components/slider/test-utils";
 import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function wrapper(value: SliderCtx) {
   return (props: { children: JSX.Element }) => (
-    <SliderContext value={value}>
-      {props.children}
-    </SliderContext>
+    <SliderContext value={value}>{props.children}</SliderContext>
   );
 }
 
@@ -23,7 +22,10 @@ describe("SliderIndicator", () => {
       wrapper: wrapper(fakeCtx()),
     });
 
+    flush();
+
     expect(indicator(container)).toHaveAttribute("data-slot", "slider-range");
+    flush();
     expect(indicator(container)).toHaveAttribute(
       "data-orientation",
       "horizontal",
@@ -35,9 +37,12 @@ describe("SliderIndicator", () => {
       wrapper: wrapper(fakeCtx({ values: () => [20, 60] })),
     });
 
+    flush();
+
     expect(
       indicator(container).style.getPropertyValue("--start-position"),
     ).toBe("20%");
+    flush();
     expect(indicator(container).style.getPropertyValue("--relative-size")).toBe(
       "40%",
     );
@@ -50,9 +55,12 @@ describe("SliderIndicator", () => {
       ),
     });
 
+    flush();
+
     expect(indicator(container).style.getPropertyValue("--relative-size")).toBe(
       "20%",
     );
+    flush();
     expect(
       indicator(container).style.getPropertyValue("--start-position"),
     ).toBe("40%");
@@ -69,8 +77,12 @@ describe("SliderIndicator", () => {
       { wrapper: wrapper(fakeCtx()) },
     );
 
+    flush();
+
     expect(indicator(container)).toHaveClass("my-range");
+    flush();
     expect(indicator(container)).toHaveClass("is-wide");
+    flush();
     expect(indicator(container)).toHaveAttribute("data-testid", "range");
   });
 });

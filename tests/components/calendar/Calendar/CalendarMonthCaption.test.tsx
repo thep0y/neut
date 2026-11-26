@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { CalendarMonthCaption } from "~/components/calendar/Calendar/CalendarMonthCaption";
 import type { CalendarClassNames } from "~/components/calendar/Calendar/Calendar.types";
+import { flush } from "solid-js";
 
 function slotClass(key: keyof CalendarClassNames) {
   return `slot-${key}`;
@@ -55,17 +56,24 @@ describe("CalendarMonthCaption", () => {
   it("label 布局渲染格式化后的月份标题，不渲染下拉", () => {
     const { container } = renderCaption();
 
+    flush();
+
     expect(container.querySelector(".slot-caption_label")).toHaveTextContent(
       "June 2024",
     );
+    flush();
     expect(container.querySelectorAll('[role="combobox"]')).toHaveLength(0);
   });
 
   it("dropdown 布局渲染月、年两个下拉且值跟着 monthDate", () => {
     const { triggers } = renderCaption({ captionLayout: "dropdown" });
 
+    flush();
+
     expect(triggers()).toHaveLength(2);
+    flush();
     expect(triggers()[0]).toHaveTextContent("June");
+    flush();
     expect(triggers()[1]).toHaveTextContent("2024");
   });
 
@@ -78,7 +86,10 @@ describe("CalendarMonthCaption", () => {
     fireEvent.click(triggers()[0]);
     fireEvent.click(optionsOf(0)[0]);
 
+    flush();
+
     expect(onSelectMonth).toHaveBeenCalledTimes(1);
+    flush();
     expect(onSelectMonth).toHaveBeenCalledWith(new Date(2024, 0, 1));
   });
 
@@ -91,7 +102,10 @@ describe("CalendarMonthCaption", () => {
     fireEvent.click(triggers()[1]);
     fireEvent.click(optionsOf(1)[0]);
 
+    flush();
+
     expect(onSelectMonth).toHaveBeenCalledTimes(1);
+    flush();
     expect(onSelectMonth).toHaveBeenCalledWith(new Date(2020, 5, 1));
   });
 });

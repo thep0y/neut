@@ -8,10 +8,12 @@ export const ItemContent = (props: ItemContentProps) => {
   return (
     <div
       data-slot="item-content"
-      class={[clsx(
-        "flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0 [&+[data-slot=item-content]]:flex-none",
+          props.class,
+        ),
+      ]}
       {...others}
     />
   );

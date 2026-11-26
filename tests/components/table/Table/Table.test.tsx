@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Table } from "~/components/table/Table/Table";
+import { flush } from "solid-js";
 
 /** Table：滚动容器 + table 两层结构（容器负责横向滚动）。 */
 describe("Table", () => {
@@ -9,9 +10,14 @@ describe("Table", () => {
     const wrapper = container.querySelector('[data-slot="table-container"]');
     const table = container.querySelector('[data-slot="table"]');
 
+    flush();
+
     expect(wrapper?.tagName).toBe("DIV");
+    flush();
     expect(table?.tagName).toBe("TABLE");
+    flush();
     expect(wrapper?.contains(table!)).toBe(true);
+    flush();
     expect(wrapper?.className).toContain("overflow-x-auto");
   });
 
@@ -21,7 +27,10 @@ describe("Table", () => {
     ));
     const table = container.querySelector('[data-slot="table"]')!;
 
+    flush();
+
     expect(table.className).toContain("my-table");
+    flush();
     expect(table.className).toContain("is-bordered");
   });
 
@@ -34,7 +43,10 @@ describe("Table", () => {
       </Table>
     ));
 
+    flush();
+
     expect(container.querySelector('[data-slot="table"]')?.id).toBe("t");
+    flush();
     expect(container.querySelector('[data-testid="row"]')).not.toBeNull();
   });
 });

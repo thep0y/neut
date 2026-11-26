@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { AlertAction } from "~/components/alert/AlertAction/AlertAction";
+import { flush } from "solid-js";
 
 /** AlertAction：`data-slot="alert-action"` 的 div 部件（Alert 右上角操作区）。 */
 function actionOf(container: HTMLElement): HTMLElement {
@@ -12,7 +13,10 @@ describe("AlertAction", () => {
     const { container } = render(() => <AlertAction />);
     const element = actionOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("alert-action");
   });
 
@@ -22,7 +26,10 @@ describe("AlertAction", () => {
     ));
     const element = actionOf(container);
 
+    flush();
+
     expect(element.className).toContain("my-action");
+    flush();
     expect(element.className).toContain("is-sticky");
   });
 
@@ -36,8 +43,12 @@ describe("AlertAction", () => {
     ));
     const element = actionOf(container);
 
+    flush();
+
     expect(element.id).toBe("act");
+    flush();
     expect(element.getAttribute("data-custom")).toBe("yes");
+    flush();
     expect(container.querySelector('[data-testid="retry"]')).not.toBeNull();
   });
 });

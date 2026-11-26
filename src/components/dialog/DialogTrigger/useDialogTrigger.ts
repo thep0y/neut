@@ -1,4 +1,4 @@
-import { onCleanup } from "solid-js";
+import type {} from "solid-js";
 import { useDialogContext } from "../Dialog";
 import type { DialogTriggerProps } from "./DialogTrigger.types";
 import type { ValidComponent } from "@solidjs/web";
@@ -11,7 +11,7 @@ export interface UseDialogTriggerResult {
    * 使用 addEventListener 而不是 JSX 的 onClick prop，是为了不占用 onClick——
    * 调用方自己传的 onClick 不会被覆盖，两者都会触发。
    */
-  attachListeners: (el: Element) => void;
+  attachListeners: (el: Element) => () => void;
 }
 
 export function useDialogTrigger<T extends ValidComponent>(
@@ -30,9 +30,9 @@ export function useDialogTrigger<T extends ValidComponent>(
 
     el.addEventListener("click", onClick);
 
-    onCleanup(() => {
+    return () => {
       el.removeEventListener("click", onClick);
-    });
+    };
   };
 
   return { open, isDisabled, attachListeners };

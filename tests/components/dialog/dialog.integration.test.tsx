@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { Show, createSignal } from "solid-js";
+import { Show, createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useDialogContext } from "~/components/dialog/Dialog/Dialog.context";
 import { Dialog } from "~/components/dialog/Dialog/Dialog";
@@ -71,7 +71,6 @@ function content(): HTMLElement | null {
 }
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -90,17 +89,25 @@ describe("Dialog - Escape 层栈", () => {
       </Dialog>
     ));
 
+    flush();
+
     expect(
       document.querySelector('[data-slot="popover-content"]'),
     ).not.toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
 
     fireEvent.keyDown(document, { key: "Escape" });
+
+    flush();
 
     expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
 
     fireEvent.keyDown(document, { key: "Escape" });
+
+    flush();
 
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
@@ -110,14 +117,20 @@ describe("Dialog - 基础状态", () => {
   it("默认关闭：不渲染 content", () => {
     renderDialog();
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
   it("defaultOpen 时初始打开", () => {
     renderDialog({ defaultOpen: true });
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -128,7 +141,10 @@ describe("Dialog - 基础状态", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -140,7 +156,9 @@ describe("Dialog - 基础状态", () => {
     await user.click(trigger());
 
     // 与 Popover 不同：DialogTrigger 只打开，不做 toggle
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -152,9 +170,13 @@ describe("Dialog - 基础状态", () => {
     // 关闭方式：Escape / DialogClose / 点击 overlay
     fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
     // 仍在挂载中，等待退场动画
+    flush();
     expect(content()).toBe(surface);
   });
 
@@ -164,7 +186,10 @@ describe("Dialog - 基础状态", () => {
 
     // 先关闭让 open=false，此时 animationend 才会触发卸载
     fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
+    flush();
     fireEvent.animationEnd(surface);
+
+    flush();
 
     expect(content()).toBeNull();
   });
@@ -175,8 +200,11 @@ describe("Dialog - 基础状态", () => {
       renderDialog({ defaultOpen: true });
       fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
 
+      flush();
+
       expect(content()).not.toBeNull();
       vi.advanceTimersByTime(300);
+      flush();
       expect(content()).toBeNull();
     } finally {
       vi.useRealTimers();
@@ -193,6 +221,8 @@ describe("Dialog - 基础状态", () => {
       fireEvent.click(trigger());
       vi.advanceTimersByTime(300);
 
+      flush();
+
       expect(content()).not.toBeNull();
     } finally {
       vi.useRealTimers();
@@ -208,8 +238,11 @@ describe("Dialog - 基础状态", () => {
     surface.appendChild(child);
     child.dispatchEvent(new Event("animationend", { bubbles: true }));
 
+    flush();
+
     expect(content()).toBe(surface);
     fireEvent.animationEnd(surface);
+    flush();
     expect(content()).toBeNull();
   });
 
@@ -218,18 +251,25 @@ describe("Dialog - 基础状态", () => {
 
     fireEvent.animationEnd(content()!);
 
+    flush();
+
     expect(content()).toBeInTheDocument();
   });
 
   it("trigger 带 data-slot 与 aria-haspopup", () => {
     renderDialog();
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-slot", "dialog-trigger");
+    flush();
     expect(trigger()).toHaveAttribute("aria-haspopup", "dialog");
   });
 
   it("content 是 role=dialog", () => {
     renderDialog({ defaultOpen: true });
+
+    flush();
 
     expect(content()).toHaveAttribute("role", "dialog");
   });
@@ -250,11 +290,15 @@ describe("Dialog - 关闭途径", () => {
 
     await user.click(document.querySelector('[data-slot="dialog-close"]')!);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
   it("默认展示内置关闭按钮", () => {
     renderDialog({ defaultOpen: true });
+
+    flush();
 
     expect(
       document.querySelector('[data-slot="dialog-close"]'),
@@ -269,6 +313,8 @@ describe("Dialog - 关闭途径", () => {
       </Dialog>
     ));
 
+    flush();
+
     expect(document.querySelector('[data-slot="dialog-close"]')).toBeNull();
   });
 
@@ -277,6 +323,8 @@ describe("Dialog - 关闭途径", () => {
     renderDialog({ defaultOpen: true, onOpenChange });
 
     fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
@@ -291,6 +339,8 @@ describe("Dialog - 关闭途径", () => {
 
     fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -299,6 +349,8 @@ describe("Dialog - 关闭途径", () => {
       defaultOpen: true,
       contentProps: { overlayClass: "my-overlay" },
     });
+
+    flush();
 
     expect(document.querySelector('[data-slot="dialog-overlay"]')).toHaveClass(
       "my-overlay",
@@ -312,12 +364,14 @@ describe("Dialog - ChangeEventDetails", () => {
     renderDialog({ onOpenChange });
 
     fireEvent.click(trigger());
+    flush();
     expect(onOpenChange).toHaveBeenLastCalledWith(
       true,
       expect.objectContaining({ reason: "trigger-press" }),
     );
 
     fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
+    flush();
     expect(onOpenChange).toHaveBeenLastCalledWith(
       false,
       expect.objectContaining({
@@ -337,10 +391,13 @@ describe("Dialog - ChangeEventDetails", () => {
 
     fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "overlay-press" }),
     );
+    flush();
     expect(content()).toHaveAttribute("data-open", "true");
   });
 });
@@ -353,7 +410,10 @@ describe("Dialog - 受控模式", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+    flush();
     expect(content()).toBeNull();
   });
 
@@ -363,7 +423,10 @@ describe("Dialog - 受控模式", () => {
 
     fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -376,10 +439,14 @@ describe("Dialog - 受控模式", () => {
       </Dialog>
     ));
 
+    flush();
+
     expect(content()).toBeNull();
 
     setOpen(true);
     await Promise.resolve();
+
+    flush();
 
     expect(content()).toBeInTheDocument();
   });
@@ -389,21 +456,26 @@ describe("Dialog - 结构子组件", () => {
   it("Header / Title / Description / Footer 都渲染", () => {
     renderDialog({ defaultOpen: true });
 
+    flush();
+
     expect(
       document.querySelector('[data-slot="dialog-header"]'),
     ).toBeInTheDocument();
+    flush();
     expect(
       document.querySelector('[data-slot="dialog-footer"]'),
     ).toBeInTheDocument();
+    flush();
     expect(
       document.querySelector('[data-slot="dialog-title"]'),
     ).toBeInTheDocument();
+    flush();
     expect(
       document.querySelector('[data-slot="dialog-description"]'),
     ).toBeInTheDocument();
   });
 
-  it("条件卸载 Title/Description 后清空对应 aria 关联", () => {
+  it("条件卸载 Title/Description 后清空对应 aria 关联", async () => {
     const [showTitle, setShowTitle] = createSignal(true);
     const [showDescription, setShowDescription] = createSignal(true);
     render(() => (
@@ -421,26 +493,41 @@ describe("Dialog - 结构子组件", () => {
     ));
     const surface = content()!;
 
+    flush();
+    await Promise.resolve();
+    flush();
+
     expect(surface).toHaveAttribute("aria-labelledby");
+    flush();
     expect(surface).toHaveAttribute("aria-describedby");
 
     setShowTitle(false);
     setShowDescription(false);
 
+    flush();
+    await Promise.resolve();
+    flush();
+
     expect(surface).not.toHaveAttribute("aria-labelledby");
+    flush();
     expect(surface).not.toHaveAttribute("aria-describedby");
   });
 
-  it("aria-labelledby / aria-describedby 关联到 Title / Description", () => {
+  it("aria-labelledby / aria-describedby 关联到 Title / Description", async () => {
     renderDialog({ defaultOpen: true });
 
     const surface = content()!;
+    flush();
+    await Promise.resolve();
     const title = document.querySelector('[data-slot="dialog-title"]')!;
     const description = document.querySelector(
       '[data-slot="dialog-description"]',
     )!;
 
+    flush();
+
     expect(surface.getAttribute("aria-labelledby")).toBe(title.id);
+    flush();
     expect(surface.getAttribute("aria-describedby")).toBe(description.id);
   });
 
@@ -450,11 +537,15 @@ describe("Dialog - 结构子组件", () => {
       contentProps: { class: "my-dialog" },
     });
 
+    flush();
+
     expect(content()).toHaveClass("my-dialog");
   });
 
   it("root 渲染 data-slot=dialog 的容器", () => {
     renderDialog();
+
+    flush();
 
     expect(document.querySelector('[data-slot="dialog"]')).toBeInTheDocument();
   });
@@ -463,7 +554,9 @@ describe("Dialog - 结构子组件", () => {
     renderDialog({ defaultOpen: true });
 
     const overlay = document.querySelector('[data-slot="dialog-overlay"]')!;
+    flush();
     expect(overlay).toHaveAttribute("role", "presentation");
+    flush();
     expect(overlay).toHaveAttribute("aria-hidden", "true");
   });
 });
@@ -479,7 +572,10 @@ describe("dialog 集成 - 无障碍", () => {
   it("浮层标记 aria-modal=true 且可编程聚焦", () => {
     renderDialog({ defaultOpen: true });
 
+    flush();
+
     expect(content()).toHaveAttribute("aria-modal", "true");
+    flush();
     expect(content()).toHaveAttribute("tabindex", "-1");
   });
 
@@ -487,6 +583,8 @@ describe("dialog 集成 - 无障碍", () => {
     renderDialog({ defaultOpen: true });
     // 聚焦走 requestAnimationFrame（等 Portal 挂载完成）
     await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+
+    flush();
 
     expect(document.activeElement).toBe(
       document.querySelector("[data-dialog-surface]"),
@@ -499,6 +597,8 @@ describe("dialog 集成 - 无障碍", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -508,6 +608,8 @@ describe("dialog 集成 - 无障碍", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -516,6 +618,8 @@ describe("dialog 集成 - 无障碍", () => {
     renderDialog({ defaultOpen: true, onOpenChange });
 
     fireEvent.keyDown(document, { key: "a" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -553,9 +657,12 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
 
     fireEvent.click(triggerEl);
     await nextFrame();
+    flush();
     expect(document.activeElement).toBe(content());
 
     fireEvent.click(document.querySelector('[data-slot="dialog-close"]')!);
+
+    flush();
 
     expect(document.activeElement).toBe(triggerEl);
   });
@@ -570,6 +677,8 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
     triggerEl.remove();
     fireEvent.click(document.querySelector('[data-slot="dialog-close"]')!);
 
+    flush();
+
     expect(document.activeElement).not.toBe(triggerEl);
   });
 
@@ -581,6 +690,8 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
     last.focus();
     fireEvent.keyDown(last, { key: "Tab" });
 
+    flush();
+
     expect(document.activeElement).toBe(first);
   });
 
@@ -591,6 +702,8 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
 
     first.focus();
     fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+
+    flush();
 
     expect(document.activeElement).toBe(last);
   });
@@ -605,10 +718,12 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
 
     surface.focus();
     fireEvent.keyDown(surface, { key: "Tab" });
+    flush();
     expect(document.activeElement).toBe(first);
 
     surface.focus();
     fireEvent.keyDown(surface, { key: "Tab", shiftKey: true });
+    flush();
     expect(document.activeElement).toBe(last);
   });
 
@@ -628,9 +743,11 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
 
     middle.focus();
     fireEvent.keyDown(middle, { key: "Tab" });
+    flush();
     expect(document.activeElement).toBe(middle);
 
     fireEvent.keyDown(middle, { key: "Tab", shiftKey: true });
+    flush();
     expect(document.activeElement).toBe(middle);
   });
 
@@ -654,6 +771,8 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
     const surface = document.querySelector("[data-dialog-surface]")!;
 
     fireEvent.keyDown(surface, { key: "Tab" });
+
+    flush();
 
     expect(document.activeElement).toBe(surface);
   });
@@ -682,10 +801,12 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
 
     outside.focus();
     fireEvent.keyDown(surface, { key: "Tab" });
+    flush();
     expect(document.activeElement).toBe(first);
 
     outside.focus();
     fireEvent.keyDown(surface, { key: "Tab", shiftKey: true });
+    flush();
     expect(document.activeElement).toBe(buttons()[1]);
   });
 
@@ -697,6 +818,8 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
 
     first.focus();
     fireEvent.keyDown(surface, { key: "a" });
+
+    flush();
 
     expect(document.activeElement).toBe(first);
   });
@@ -741,6 +864,8 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
     last.focus();
     fireEvent.keyDown(last, { key: "Tab" });
 
+    flush();
+
     expect(document.activeElement).toBe(last);
   });
 });
@@ -752,6 +877,8 @@ describe("dialog 集成 - 上下文错误与动画守卫", () => {
       useDialogContext();
       return null;
     };
+
+    flush();
 
     expect(() => render(() => <Probe />)).toThrow(
       "useDialogContext 必须用在 <Dialog> 内部",
@@ -766,6 +893,8 @@ describe("dialog 集成 - 上下文错误与动画守卫", () => {
       useDialogContentContext();
       return null;
     };
+
+    flush();
 
     expect(() => render(() => <Probe />)).toThrow(
       "useDialogContentContext 必须用在 <DialogContent> 内部",
@@ -784,7 +913,10 @@ describe("dialog 集成 - 上下文错误与动画守卫", () => {
     // open() 为 true 时 onAnimationEnd 应直接返回，不 setShow(false)
     fireEvent.animationEnd(overlay);
 
+    flush();
+
     expect(content()).toBe(surface);
+    flush();
     expect(surface).toHaveAttribute("data-open", "true");
   });
 });
@@ -795,6 +927,8 @@ describe("dialog 集成 - Trigger 守卫", () => {
     renderDialog({ defaultOpen: true, onOpenChange });
 
     fireEvent.click(trigger());
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -809,6 +943,8 @@ describe("dialog 集成 - Trigger 守卫", () => {
     ));
 
     fireEvent.click(trigger());
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -826,8 +962,10 @@ describe("dialog 集成 - Overlay 不负责退场卸载", () => {
     fireEvent.animationEnd(overlay);
 
     // overlay 动画更短；它不能替 surface 决定卸载时机
+    flush();
     expect(content()).toBe(surface);
     fireEvent.animationEnd(surface);
+    flush();
     expect(content()).toBeNull();
   });
 });
@@ -839,6 +977,8 @@ describe("dialog 集成 - DialogSurface 的 role", () => {
         <DialogSurface>正文</DialogSurface>
       </Dialog>
     ));
+
+    flush();
 
     expect(document.querySelector("[data-dialog-surface]")).toHaveAttribute(
       "role",
@@ -853,6 +993,8 @@ describe("dialog 集成 - DialogSurface 的 role", () => {
       </Dialog>
     ));
 
+    flush();
+
     expect(document.querySelector("[data-dialog-surface]")).toHaveAttribute(
       "role",
       "alertdialog",
@@ -865,9 +1007,13 @@ describe("dialog 集成 - Trigger 多态与 ARIA", () => {
     renderDialog();
     const user = userEvent.setup();
 
+    flush();
+
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
 
     await user.click(trigger());
+
+    flush();
 
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
   });
@@ -884,11 +1030,16 @@ describe("dialog 集成 - Trigger 多态与 ARIA", () => {
     ));
     const user = userEvent.setup();
 
+    flush();
+
     expect(trigger().tagName).toBe("A");
 
     await user.click(trigger());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(content()).toBeInTheDocument();
   });
 });

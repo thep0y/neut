@@ -1,7 +1,7 @@
-import { merge, Show, omit } from "solid-js";
+import { Show, omit } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import type { SidebarMenuButtonProps } from "./SidebarMenuButton.types";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import { useSidebar } from "../SidebarProvider";
 import { sidebarMenuButtonVariants } from "./SidebarMenuButton.styles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
@@ -11,7 +11,7 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
 ) => {
   const { isMobile, state } = useSidebar();
 
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       isActive: false,
       variant: "ghost",
@@ -21,7 +21,15 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
     props,
   );
 
-  const others = omit(merged, "component", "isActive", "variant", "size", "tooltip", "class");
+  const others = omit(
+    merged,
+    "component",
+    "isActive",
+    "variant",
+    "size",
+    "tooltip",
+    "class",
+  );
 
   return (
     <Show
@@ -32,14 +40,22 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
           data-slot="sidebar-menu-button"
           data-sidebar="menu-button"
           data-size={merged.size}
-          data-active={(merged.isActive === undefined ? undefined : typeof merged.isActive === "boolean" ? (merged.isActive ? "true" : "false") : merged.isActive)}
-          class={[clsx(
-            sidebarMenuButtonVariants({
-              variant: merged.variant,
-              size: merged.size,
-            }),
-            merged.class,
-          )]}
+          data-active={
+            merged.isActive === undefined
+              ? undefined
+              : merged.isActive
+                ? "true"
+                : "false"
+          }
+          class={[
+            clsx(
+              sidebarMenuButtonVariants({
+                variant: merged.variant,
+                size: merged.size,
+              }),
+              merged.class,
+            ),
+          ]}
           {...others}
         />
       }
@@ -50,14 +66,22 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
           data-slot="sidebar-menu-button"
           data-sidebar="menu-button"
           data-size={merged.size}
-          data-active={(merged.isActive === undefined ? undefined : typeof merged.isActive === "boolean" ? (merged.isActive ? "true" : "false") : merged.isActive)}
-          class={[clsx(
-            sidebarMenuButtonVariants({
-              variant: merged.variant,
-              size: merged.size,
-            }),
-            merged.class,
-          )]}
+          data-active={
+            merged.isActive === undefined
+              ? undefined
+              : merged.isActive
+                ? "true"
+                : "false"
+          }
+          class={[
+            clsx(
+              sidebarMenuButtonVariants({
+                variant: merged.variant,
+                size: merged.size,
+              }),
+              merged.class,
+            ),
+          ]}
           {...others}
         />
         <TooltipContent

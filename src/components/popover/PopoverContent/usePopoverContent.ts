@@ -1,4 +1,9 @@
-import { createSignal, createMemo, createTrackedEffect, onCleanup } from "solid-js";
+import {
+  createSignal,
+  createMemo,
+  createTrackedEffect,
+  onCleanup,
+} from "solid-js";
 import { useEscapeLayer } from "~/hooks";
 import { createPositioner, type Positioner } from "~/lib";
 import { usePopoverContext } from "../Popover/Popover.context";
@@ -48,12 +53,17 @@ export function usePopoverContent(
   );
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (isVisible()) {
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      onCleanup(() => cancelAnimationFrame(raf));
+      cleanupFns.push(() => cancelAnimationFrame(raf));
     } else {
       setAnimationState("closed");
     }
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   /**
@@ -74,6 +84,7 @@ export function usePopoverContent(
 
   // 打开期间绑定 document 级监听：点击外部关闭 + Escape 关闭。
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!ctx.open()) return;
 
     const onPointerDown = (e: PointerEvent) => {
@@ -95,11 +106,15 @@ export function usePopoverContent(
     };
 
     document.addEventListener("pointerdown", onPointerDown, { capture: true });
-    onCleanup(() => {
+    cleanupFns.push(() => {
       document.removeEventListener("pointerdown", onPointerDown, {
         capture: true,
       });
     });
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   return { ctx, pos, isVisible, animationState };

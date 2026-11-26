@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Accordion } from "~/components/accordion/Accordion/Accordion";
 import { AccordionItem } from "~/components/accordion/AccordionItem/AccordionItem";
 import { useAccordionItemContext } from "~/components/accordion/AccordionItem/AccordionItem.context";
+import { flush } from "solid-js";
 
 /** 读回 item context 的探针 */
 function ItemProbe() {
@@ -32,9 +33,13 @@ describe("AccordionItem - 结构与状态", () => {
     ));
 
     const items = container.querySelectorAll('[data-slot="accordion-item"]');
+    flush();
     expect(items).toHaveLength(2);
+    flush();
     expect(items[0]?.getAttribute("data-orientation")).toBe("vertical");
+    flush();
     expect(items[0]?.getAttribute("data-open")).toBe("true");
+    flush();
     expect(items[1]?.getAttribute("data-open")).toBe("false");
   });
 
@@ -47,7 +52,9 @@ describe("AccordionItem - 结构与状态", () => {
     ));
 
     const items = container.querySelectorAll('[data-slot="accordion-item"]');
+    flush();
     expect(items[0]?.hasAttribute("data-disabled")).toBe(true);
+    flush();
     expect(items[1]?.hasAttribute("data-disabled")).toBe(false);
   });
 
@@ -63,8 +70,12 @@ describe("AccordionItem - 结构与状态", () => {
     ));
     const item = itemOf(container)!;
 
+    flush();
+
     expect(item.className).toContain("my-item");
+    flush();
     expect(item.className).toContain("is-open");
+    flush();
     expect(item.id).toBe("item-a");
   });
 });
@@ -83,8 +94,11 @@ describe("AccordionItem - context", () => {
     ));
 
     const values = getAllByTestId("value").map((el) => el.textContent);
+    flush();
     expect(values[0]).not.toBe("");
+    flush();
     expect(values[1]).not.toBe("");
+    flush();
     expect(values[0]).not.toBe(values[1]);
   });
 
@@ -100,8 +114,12 @@ describe("AccordionItem - context", () => {
     const triggerId = getByTestId("trigger-id").textContent!;
     const contentId = getByTestId("content-id").textContent!;
 
+    flush();
+
     expect(triggerId).toMatch(/^accordion-trigger-/);
+    flush();
     expect(contentId).toMatch(/^accordion-content-/);
+    flush();
     expect(triggerId.replace("trigger", "")).toBe(
       contentId.replace("content", ""),
     );
@@ -116,7 +134,10 @@ describe("AccordionItem - context", () => {
       </Accordion>
     ));
 
+    flush();
+
     expect(getByTestId("open").textContent).toBe("true");
+    flush();
     expect(getByTestId("disabled").textContent).toBe("true");
   });
 
@@ -129,6 +150,8 @@ describe("AccordionItem - context", () => {
       </Accordion>
     ));
 
+    flush();
+
     expect(getByTestId("value").textContent).toBe("explicit");
   });
 });
@@ -137,9 +160,12 @@ describe("AccordionItem - 缺少 Provider", () => {
   it("脱离 Accordion / AccordionItem 使用时抛中文错误", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
+    flush();
+
     expect(() => render(() => <ItemProbe />)).toThrow(
       /useAccordionItemContext must be used in AccordionProvider/,
     );
+    flush();
     expect(() =>
       render(() => (
         <Accordion>
@@ -153,6 +179,8 @@ describe("AccordionItem - 缺少 Provider", () => {
 
   it("AccordionItem 脱离 Accordion 时抛错", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => render(() => <AccordionItem value="a" />)).toThrow(
       /useAccordionContext must be used in AccordionProvider/,

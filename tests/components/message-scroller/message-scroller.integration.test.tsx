@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { For, createSignal } from "solid-js";
+import { For, createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MessageScroller } from "~/components/message-scroller/MessageScroller/MessageScroller";
 import { MessageScrollerButton } from "~/components/message-scroller/MessageScrollerButton/MessageScrollerButton";
@@ -21,13 +21,11 @@ import {
  */
 
 beforeEach(() => {
-  document.body.innerHTML = "";
   vi.useFakeTimers();
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -149,6 +147,8 @@ describe("message-scroller 集成 - 初始定位", () => {
     session.setRows([{ id: "m1", height: 900 }]);
     await flushFrames();
 
+    flush();
+
     expect(session.viewportOf().scrollTop).toBe(0);
     session.unmount();
   });
@@ -160,12 +160,16 @@ describe("message-scroller 集成 - 初始定位", () => {
       '[data-slot="message-scroller"]',
     );
     // 空会话不隐藏视口（data-pending-scroll 跳过）
+    flush();
     expect(frame?.hasAttribute("data-pending-scroll")).toBe(false);
 
     session.setRows([{ id: "m1", height: 900 }]);
     await flushFrames();
 
+    flush();
+
     expect(session.viewportOf().scrollTop).toBe(1600);
+    flush();
     expect(frame?.hasAttribute("data-pending-scroll")).toBe(false);
     session.unmount();
   });
@@ -192,6 +196,8 @@ describe("message-scroller 集成 - 跟随与让位", () => {
     session.layoutRows({ m1: 0, m2: 900 });
     await flushFrames();
 
+    flush();
+
     expect(session.viewportOf().scrollTop).toBe(1600);
     session.unmount();
   });
@@ -216,6 +222,8 @@ describe("message-scroller 集成 - 跟随与让位", () => {
     session.layoutRows({ m1: 0, m2: 900 });
     await flushFrames();
 
+    flush();
+
     expect(session.viewportOf().scrollTop).toBe(1600 - 0);
     session.unmount();
   });
@@ -239,6 +247,7 @@ describe("message-scroller 集成 - 新回合锚定", () => {
     await flushFrames();
 
     // target = 300 - peek 64
+    flush();
     expect(session.viewportOf().scrollTop).toBe(236);
     session.unmount();
   });
@@ -255,17 +264,22 @@ describe("message-scroller 集成 - 滚动按钮", () => {
 
     const button = session.buttonOf()!;
     // 内容 900 > 400 → 还能向下滚
+    flush();
     expect(button.inert).toBe(false);
+    flush();
     expect(button.getAttribute("data-active")).toBe("true");
 
     button.focus();
     button.click();
     await flushFrames();
 
+    flush();
+
     expect(session.scrollToCalls.at(-1)).toMatchObject({
       top: 1600,
       behavior: "smooth",
     });
+    flush();
     expect(document.activeElement).not.toBe(button);
     session.unmount();
   });
@@ -278,10 +292,13 @@ describe("message-scroller 集成 - 滚动按钮", () => {
     await flushFrames();
 
     const button = session.buttonOf()!;
+    flush();
     expect(button.inert).toBe(true);
+    flush();
     expect(button.getAttribute("tabindex")).toBe("-1");
 
     button.click();
+    flush();
     expect(session.scrollToCalls).toHaveLength(0);
     session.unmount();
   });
@@ -297,12 +314,15 @@ describe("message-scroller 集成 - 行注册与跳转", () => {
     ]);
     session.layoutRows({ m1: 0, m2: 300 });
     await flushFrames();
+    flush();
     expect(session.itemOf("m2")).not.toBeNull();
 
     // 点按钮滚到底（等价于 scrollToEnd）
     session.viewportOf().dispatchEvent(new Event("scroll"));
     await flushFrames();
     session.buttonOf()!.click();
+
+    flush();
 
     expect(session.scrollToCalls.at(-1)?.top).toBe(1600);
     session.unmount();

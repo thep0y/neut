@@ -1,11 +1,11 @@
-import { merge, omit } from "solid-js";
+import { omit } from "solid-js";
 import type { AlertDialogContentProps } from "./AlertDialogContent.types";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import { DialogSurface } from "~/components/dialog";
 import classes from "./AlertDialogContent.styles";
 
 export const AlertDialogContent = (props: AlertDialogContentProps) => {
-  const merged = merge({ size: "default" } as const, props);
+  const merged = mergeDefaults({ size: "default" } as const, props);
 
   const others = omit(merged, "size", "class");
 

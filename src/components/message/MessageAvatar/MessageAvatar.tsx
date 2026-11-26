@@ -11,10 +11,12 @@ export function MessageAvatar(props: MessageAvatarProps) {
     <div
       {...rest}
       data-slot="message-avatar"
-      class={[clsx(
-        "flex w-fit min-w-8 shrink-0 items-center justify-center self-end overflow-hidden rounded-full bg-muted group-has-data-[slot=message-footer]/message:-translate-y-8",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "flex w-fit min-w-8 shrink-0 items-center justify-center self-end overflow-hidden rounded-full bg-muted group-has-data-[slot=message-footer]/message:-translate-y-8",
+          props.class,
+        ),
+      ]}
     />
   );
 }

@@ -9,8 +9,13 @@ export const AvatarImage = (props: AvatarImageProps) => {
 
   // 图片存在期间登记给 Avatar：这样"没有图片"时 AvatarFallback 才知道该顶上
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     setImagePresent(true);
-    onCleanup(() => setImagePresent(false));
+    cleanupFns.push(() => setImagePresent(false));
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   const others = omit(props, "alt", "class");
@@ -25,10 +30,12 @@ export const AvatarImage = (props: AvatarImageProps) => {
         data-slot="avatar-image"
         alt={props.alt ?? "Avatar Image"}
         onError={handleError}
-        class={[clsx(
-          "aspect-square size-full rounded-full object-cover",
-          props.class,
-        )]}
+        class={[
+          clsx(
+            "aspect-square size-full rounded-full object-cover",
+            props.class,
+          ),
+        ]}
         {...others}
       />
     </Show>

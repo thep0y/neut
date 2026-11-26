@@ -5,6 +5,7 @@ import {
   dialogContentWrapper,
   fakeDialogContentContext,
 } from "~tests/components/sheet/test-utils";
+import { flush } from "solid-js";
 
 function description(): HTMLElement {
   return document.querySelector(
@@ -18,9 +19,14 @@ describe("SheetDescription", () => {
       wrapper: dialogContentWrapper(fakeDialogContentContext()),
     });
 
+    flush();
+
     expect(description().tagName).toBe("P");
+    flush();
     expect(description()).toHaveAttribute("data-slot", "sheet-description");
+    flush();
     expect(description()).toHaveTextContent("描述");
+    flush();
     expect(description().id).not.toBe("");
   });
 
@@ -29,6 +35,8 @@ describe("SheetDescription", () => {
     render(() => <SheetDescription>描述</SheetDescription>, {
       wrapper: dialogContentWrapper(ctx),
     });
+
+    flush();
 
     expect(ctx.descriptionID()).toBe(description().id);
   });
@@ -46,12 +54,17 @@ describe("SheetDescription", () => {
       { wrapper: dialogContentWrapper(fakeDialogContentContext()) },
     );
 
+    flush();
+
     expect(description()).toHaveClass("my-description");
+    flush();
     expect(description()).toHaveClass("is-muted");
+    flush();
     expect(description()).toHaveAttribute("data-testid", "description-extra");
   });
 
   it("脱离 DialogContent 渲染时抛出上下文缺失错误", () => {
+    flush();
     expect(() =>
       render(() => <SheetDescription>描述</SheetDescription>),
     ).toThrow("useDialogContentContext 必须用在 <DialogContent> 内部");

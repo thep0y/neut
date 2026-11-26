@@ -8,7 +8,20 @@ import type { DropdownMenuSubContentProps } from "./DropdownMenuSubContent.types
 
 export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
   const submenu = useContextMenuSubmenu("DropdownMenuSubContent");
-  const rest = omit(props, "class", "style", "children", "side", "align", "sideOffset", "alignOffset", "collisionPadding", "onKeyDown", "onPointerEnter", "onPointerLeave");
+  const rest = omit(
+    props,
+    "class",
+    "style",
+    "children",
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "collisionPadding",
+    "onKeyDown",
+    "onPointerEnter",
+    "onPointerLeave",
+  );
 
   const side = () => props.side ?? "right";
   const align = () => props.align ?? "start";

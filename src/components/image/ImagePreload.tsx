@@ -16,8 +16,8 @@ export interface ImagePreloadProps {
     | "src"
     | "srcSet"
     | "sizes"
-    | "crossOrigin"
-    | "referrerPolicy"
+    | "crossorigin"
+    | "referrerpolicy"
     | "fetchpriority"
   >;
 }
@@ -61,8 +61,8 @@ const ImagePreload: Component<ImagePreloadProps> = (props) => {
         href={a.srcSet ? undefined : a.src}
         imagesrcset={a.srcSet}
         imagesizes={a.sizes}
-        crossorigin={a.crossOrigin}
-        referrerpolicy={a.referrerPolicy}
+        crossorigin={a.crossorigin}
+        referrerpolicy={a.referrerpolicy}
         fetchpriority={a.fetchpriority}
       />
     </Portal>

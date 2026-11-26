@@ -70,7 +70,7 @@ export interface QuestionnaireItemContextValue {
 }
 
 export const QuestionnaireRootContext =
-  createContext<QuestionnaireRootContextValue>();
+  createContext<QuestionnaireRootContextValue | null>(null);
 
 export function useQuestionnaireRootContext(
   component: string,
@@ -83,7 +83,7 @@ export function useQuestionnaireRootContext(
 }
 
 export const QuestionnaireItemContext =
-  createContext<QuestionnaireItemContextValue>();
+  createContext<QuestionnaireItemContextValue | null>(null);
 
 export function useQuestionnaireItemContext(
   component: string,

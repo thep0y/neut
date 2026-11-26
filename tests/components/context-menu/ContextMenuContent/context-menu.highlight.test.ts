@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import {
   createHighlight,
@@ -58,26 +58,35 @@ function setup(
 
 describe("resolveNextActiveIndex", () => {
   it("空列表返回 -1", () => {
+    flush();
     expect(resolveNextActiveIndex(-1, 1, 0, true)).toBe(-1);
   });
 
   it("没有高亮时：向后从第一项、向前从最后一项开始", () => {
+    flush();
     expect(resolveNextActiveIndex(-1, 1, 4, true)).toBe(0);
+    flush();
     expect(resolveNextActiveIndex(-1, -1, 4, true)).toBe(3);
   });
 
   it("中间位置按方向推进", () => {
+    flush();
     expect(resolveNextActiveIndex(1, 1, 4, true)).toBe(2);
+    flush();
     expect(resolveNextActiveIndex(1, -1, 4, true)).toBe(0);
   });
 
   it("loopFocus 时首尾环形回绕", () => {
+    flush();
     expect(resolveNextActiveIndex(3, 1, 4, true)).toBe(0);
+    flush();
     expect(resolveNextActiveIndex(0, -1, 4, true)).toBe(3);
   });
 
   it("loopFocus 关闭时停在两端", () => {
+    flush();
     expect(resolveNextActiveIndex(3, 1, 4, false)).toBe(3);
+    flush();
     expect(resolveNextActiveIndex(0, -1, 4, false)).toBe(0);
   });
 });
@@ -86,7 +95,10 @@ describe("createHighlight 高亮与滚动", () => {
   it("初始没有高亮项", () => {
     const { result } = setup({ entries: [entry("a")] });
 
+    flush();
+
     expect(result.activeId()).toBeUndefined();
+    flush();
     expect(result.activeEntry()).toBeUndefined();
   });
 
@@ -97,7 +109,10 @@ describe("createHighlight 高亮与滚动", () => {
 
     result.setActiveId("b");
 
+    flush();
+
     expect(result.activeId()).toBe("b");
+    flush();
     expect(result.activeEntry()).toBe(b);
   });
 
@@ -108,14 +123,20 @@ describe("createHighlight 高亮与滚动", () => {
 
     result.setActiveId("b");
 
+    flush();
+
     expect(b.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+    flush();
     expect(a.scrollIntoView).not.toHaveBeenCalled();
   });
 
   it("高亮到不存在的 id 时不滚动也不报错", () => {
     const { result } = setup({ entries: [entry("a")] });
 
+    flush();
+
     expect(() => result.setActiveId("missing")).not.toThrow();
+    flush();
     expect(result.activeEntry()).toBeUndefined();
   });
 });
@@ -126,6 +147,8 @@ describe("createHighlight 移动", () => {
 
     result.moveActive(1);
 
+    flush();
+
     expect(result.activeId()).toBeUndefined();
   });
 
@@ -134,6 +157,8 @@ describe("createHighlight 移动", () => {
 
     result.moveActive(1);
 
+    flush();
+
     expect(result.activeId()).toBe("a");
   });
 
@@ -141,6 +166,8 @@ describe("createHighlight 移动", () => {
     const { result } = setup({ entries: [entry("a"), entry("b")] });
 
     result.moveActive(-1);
+
+    flush();
 
     expect(result.activeId()).toBe("b");
   });
@@ -152,6 +179,8 @@ describe("createHighlight 移动", () => {
     result.setActiveId("a");
 
     result.moveActive(1);
+
+    flush();
 
     expect(result.activeId()).toBe("c");
   });
@@ -165,6 +194,8 @@ describe("createHighlight 移动", () => {
 
     result.moveActive(1);
 
+    flush();
+
     expect(result.activeId()).toBe("b");
   });
 
@@ -172,9 +203,11 @@ describe("createHighlight 移动", () => {
     const { result } = setup({ entries: [entry("a"), entry("b"), entry("c")] });
 
     result.focusFirst();
+    flush();
     expect(result.activeId()).toBe("a");
 
     result.focusLast();
+    flush();
     expect(result.activeId()).toBe("c");
   });
 
@@ -182,10 +215,12 @@ describe("createHighlight 移动", () => {
     const { result } = setup({ entries: [entry("a", { disabled: true })] });
 
     result.focusFirst();
+    flush();
     expect(result.activeId()).toBeUndefined();
 
     result.setActiveId("a");
     result.focusLast();
+    flush();
     expect(result.activeId()).toBeUndefined();
   });
 });
@@ -199,6 +234,8 @@ describe("createHighlight 与子菜单联动", () => {
 
     result.setActiveId("b");
 
+    flush();
+
     expect(closeOpenPopup).toHaveBeenCalledTimes(1);
   });
 
@@ -210,6 +247,8 @@ describe("createHighlight 与子菜单联动", () => {
 
     result.setActiveId("a");
 
+    flush();
+
     expect(closeOpenPopup).not.toHaveBeenCalled();
   });
 
@@ -217,6 +256,8 @@ describe("createHighlight 与子菜单联动", () => {
     const { result, closeOpenPopup } = setup({ entries: [entry("a")] });
 
     result.setActiveId("a");
+
+    flush();
 
     expect(closeOpenPopup).not.toHaveBeenCalled();
   });
@@ -231,7 +272,10 @@ describe("createHighlight 与子菜单联动", () => {
 
     setOpen(false);
 
+    flush();
+
     expect(result.activeId()).toBeUndefined();
+    flush();
     expect(closeOpenPopup).toHaveBeenCalledTimes(1);
   });
 });

@@ -13,7 +13,20 @@ import { createContextMenuPopupRuntime } from "./useContextMenuContent";
  */
 export function ContextMenuContent(props: ContextMenuContentProps) {
   const root = useContextMenuContext("ContextMenuContent");
-  const rest = omit(props, "class", "style", "children", "side", "align", "sideOffset", "alignOffset", "collisionPadding", "dir", "finalFocus", "onKeyDown");
+  const rest = omit(
+    props,
+    "class",
+    "style",
+    "children",
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "collisionPadding",
+    "dir",
+    "finalFocus",
+    "onKeyDown",
+  );
 
   const side = () => props.side ?? "right";
   const align = () => props.align ?? "start";

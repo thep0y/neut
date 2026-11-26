@@ -5,6 +5,7 @@ import {
   setupScrollElement,
   withTallViewport,
 } from "~tests/components/select/SelectContent/align-selected-item.helpers";
+import { flush } from "solid-js";
 
 /**
  * `alignSelectedItem` 是 Select 的核心算法:让选中项精确覆盖在 trigger 上方,
@@ -13,9 +14,7 @@ import {
  * 那些"走了弯路才发现"的性质。
  */
 describe("alignSelectedItem", () => {
-  afterEach(() => {
-    document.body.innerHTML = "";
-  });
+  afterEach(() => {});
 
   function standardScrollEl(
     options: Partial<Parameters<typeof setupScrollElement>[0]> = {},
@@ -35,6 +34,8 @@ describe("alignSelectedItem", () => {
       referenceRect: rect(100, 100, 200, 40),
     });
 
+    flush();
+
     expect(result).toEqual({});
   });
 
@@ -44,6 +45,8 @@ describe("alignSelectedItem", () => {
       scrollEl: undefined,
       referenceRect: rect(100, 100, 200, 40),
     });
+
+    flush();
 
     expect(result).toEqual({});
   });
@@ -58,6 +61,8 @@ describe("alignSelectedItem", () => {
           scrollEl,
           referenceRect: rect(100, 100, 200, 40),
         });
+
+        flush();
 
         expect(result).toEqual({});
       });
@@ -77,6 +82,8 @@ describe("alignSelectedItem", () => {
           referenceRect: rect(150, 100, 200, 40),
         });
 
+        flush();
+
         expect(result.x).toBe(150);
       });
     } finally {
@@ -95,7 +102,10 @@ describe("alignSelectedItem", () => {
           referenceRect: rect(0, 300, 200, 40),
         });
 
+        flush();
+
         expect(result.data).toMatchObject({ aligned: true });
+        flush();
         expect(
           typeof (result.data as { panelHeight: number }).panelHeight,
         ).toBe("number");
@@ -116,6 +126,8 @@ describe("alignSelectedItem", () => {
           referenceRect: rect(0, 300, 200, 40),
         });
 
+        flush();
+
         expect(scrollEl.scrollTop).toBeGreaterThanOrEqual(0);
       });
     } finally {
@@ -134,7 +146,10 @@ describe("alignSelectedItem", () => {
           referenceRect: rect(0, 300, 200, 40),
         });
 
+        flush();
+
         expect(scrollEl.scrollTop).toBe(0);
+        flush();
         expect(result.y).toBeDefined();
       });
     } finally {
@@ -157,8 +172,10 @@ describe("alignSelectedItem", () => {
         // 上方空间足够 => expandAbove 吃满 288，于是 scrollTop = 288 - 288 = 0，
         // 面板整体上移让"最后一项"不需要滚动就贴在 trigger 上
         // —— 这正是注释里说的"两端自动退化成正确行为"。
+        flush();
         expect(scrollEl.scrollTop).toBe(0);
         // idealItemTop = 300 + 20 - 16 = 304；panelTop = 304 - 288 = 16
+        flush();
         expect(result.y).toBe(16);
       });
     } finally {

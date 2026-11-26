@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Drawer } from "~/components/drawer/Drawer/Drawer";
 import type { DrawerProps } from "~/components/drawer/Drawer/Drawer.types";
@@ -64,10 +64,16 @@ describe("drawer 集成 - 打开与关闭流程", () => {
   it("初始关闭：只渲染 trigger，状态属性为 closed", () => {
     render(() => <Composed />);
 
+    flush();
+
     expect(popup()).toBeNull();
+    flush();
     expect(overlay()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
+    flush();
     expect(trigger()).not.toHaveAttribute("aria-controls");
   });
 
@@ -77,11 +83,18 @@ describe("drawer 集成 - 打开与关闭流程", () => {
 
     fireEvent.click(trigger());
 
+    flush();
+
     expect(popup()).not.toBeNull();
+    flush();
     expect(overlay()).not.toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "open");
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: "trigger-press" }),
@@ -92,6 +105,8 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     render(() => <Composed />);
 
     fireEvent.click(trigger());
+
+    flush();
 
     expect(trigger()).toHaveAttribute("aria-controls", popupEl().id);
   });
@@ -105,10 +120,15 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     const description = document.querySelector(
       '[data-slot="drawer-description"]',
     );
+    flush();
     expect(popupEl()).toHaveAttribute("role", "dialog");
+    flush();
     expect(popupEl()).toHaveAttribute("aria-modal", "true");
+    flush();
     expect(popupEl()).toHaveAttribute("aria-labelledby", title?.id);
+    flush();
     expect(popupEl()).toHaveAttribute("aria-describedby", description?.id);
+    flush();
     expect(popupEl()).toHaveAttribute("tabindex", "-1");
   });
 
@@ -116,6 +136,8 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     render(() => <Composed />);
 
     await openWithClick();
+
+    flush();
 
     expect(document.activeElement).toBe(popupEl());
   });
@@ -128,13 +150,18 @@ describe("drawer 集成 - 打开与关闭流程", () => {
       document.querySelector('[data-slot="drawer-close"]') as HTMLElement,
     );
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "close-press" }),
     );
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "closed");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
     // 仍保留挂载，等待退场动画
+    flush();
     expect(popup()).not.toBeNull();
   });
 
@@ -148,8 +175,12 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     const focus = vi.spyOn(trigger(), "focus");
     fireEvent.transitionEnd(opened);
 
+    flush();
+
     expect(popup()).toBeNull();
+    flush();
     expect(overlay()).toBeNull();
+    flush();
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
@@ -159,10 +190,13 @@ describe("drawer 集成 - 打开与关闭流程", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "escape-key" }),
     );
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "closed");
   });
 
@@ -174,18 +208,25 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     fireEvent.pointerDown(overlay()!);
     fireEvent.click(overlay()!);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "outside-press" }),
     );
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "closed");
   });
 
   it("modal=false 时不渲染遮罩、不输出 aria-modal", () => {
     render(() => <Composed drawer={{ defaultOpen: true, modal: false }} />);
 
+    flush();
+
     expect(overlay()).toBeNull();
+    flush();
     expect(popupEl()).not.toHaveAttribute("aria-modal");
   });
 
@@ -203,10 +244,14 @@ describe("drawer 集成 - 打开与关闭流程", () => {
 
     fireEvent.pointerDown(document.body);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "open");
 
     fireEvent.keyDown(document, { key: "Escape" });
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "escape-key" }),
@@ -221,17 +266,22 @@ describe("drawer 集成 - 受控模式", () => {
     render(() => <Composed drawer={{ open: open(), onOpenChange }} />);
 
     fireEvent.click(trigger());
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: "trigger-press" }),
     );
+    flush();
     expect(popup()).toBeNull();
 
     setOpen(true);
     await Promise.resolve();
     await nextFrame();
 
+    flush();
+
     expect(popup()).not.toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -241,10 +291,13 @@ describe("drawer 集成 - 受控模式", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "escape-key" }),
     );
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "open");
   });
 });
@@ -257,14 +310,18 @@ describe("drawer 集成 - 拖拽关闭", () => {
 
     fireEvent.pointerDown(panel, { button: 0, clientX: 0, clientY: 0 });
     fireEvent.pointerMove(window, { clientY: 120 });
+    flush();
     expect(panel).toHaveAttribute("data-swiping", "");
 
     fireEvent.pointerUp(window, { clientY: 120 });
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "swipe" }),
     );
+    flush();
     expect(panel).not.toHaveAttribute("data-swiping");
   });
 
@@ -277,8 +334,12 @@ describe("drawer 集成 - 拖拽关闭", () => {
     fireEvent.pointerMove(window, { clientY: 40 });
     fireEvent.pointerUp(window, { clientY: 40 });
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(panel).toHaveAttribute("data-state", "open");
+    flush();
     expect(panel).not.toHaveAttribute("data-swiping");
   });
 
@@ -290,6 +351,8 @@ describe("drawer 集成 - 拖拽关闭", () => {
     fireEvent.pointerDown(panel, { button: 0, clientY: 0 });
     fireEvent.pointerMove(window, { clientY: -200 });
     fireEvent.pointerUp(window, { clientY: -200 });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -303,7 +366,10 @@ describe("drawer 集成 - 拖拽关闭", () => {
     fireEvent.pointerMove(window, { clientY: 30 });
     fireEvent.pointerCancel(window, { clientY: 30 });
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(panel).toHaveAttribute("data-state", "open");
   });
 
@@ -320,10 +386,13 @@ describe("drawer 集成 - 拖拽关闭", () => {
     fireEvent.pointerMove(window, { clientY: -120 });
     fireEvent.pointerUp(window, { clientY: -120 });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "swipe" }),
     );
+    flush();
     expect(panel).toHaveAttribute("data-swipe-direction", "up");
   });
 
@@ -342,6 +411,8 @@ describe("drawer 集成 - 拖拽关闭", () => {
     fireEvent.pointerMove(window, { clientY: 200 });
     fireEvent.pointerUp(window, { clientY: 200 });
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -359,6 +430,8 @@ describe("drawer 集成 - 拖拽关闭", () => {
     fireEvent.pointerDown(handle, { button: 0, clientY: 0 });
     fireEvent.pointerMove(window, { clientY: 120 });
     fireEvent.pointerUp(window, { clientY: 120 });
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(
       false,

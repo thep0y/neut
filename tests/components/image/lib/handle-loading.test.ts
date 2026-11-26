@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type * as HandleLoading from "~/components/image/lib/handle-loading";
+import { flush } from "solid-js";
 
 /**
  * `handleLoading` 的副作用集中在 decode 之后的微任务里，因此每个用例都要
@@ -41,7 +42,6 @@ describe("handleLoading", () => {
   }
 
   afterEach(() => {
-    document.body.innerHTML = "";
     vi.restoreAllMocks();
   });
 
@@ -52,9 +52,13 @@ describe("handleLoading", () => {
     handleLoading(img, "empty", onLoad, undefined, () => {}, true, undefined);
     await flushPromises();
 
+    flush();
+
     expect(onLoad).toHaveBeenCalledTimes(1);
     const event = onLoad.mock.calls[0][0] as Event;
+    flush();
     expect(event.type).toBe("load");
+    flush();
     expect(event.target).toBe(img);
   });
 
@@ -72,6 +76,8 @@ describe("handleLoading", () => {
       undefined,
     );
     await flushPromises();
+
+    flush();
 
     expect(onLoadingComplete).toHaveBeenCalledWith(img);
   });
@@ -91,6 +97,8 @@ describe("handleLoading", () => {
     );
     await flushPromises();
 
+    flush();
+
     expect(setBlurComplete).toHaveBeenCalledWith(true);
   });
 
@@ -109,6 +117,8 @@ describe("handleLoading", () => {
     );
     await flushPromises();
 
+    flush();
+
     expect(setBlurComplete).not.toHaveBeenCalled();
   });
 
@@ -119,6 +129,8 @@ describe("handleLoading", () => {
     handleLoading(img, "empty", onLoad, undefined, () => {}, true, undefined);
     handleLoading(img, "empty", onLoad, undefined, () => {}, true, undefined);
     await flushPromises();
+
+    flush();
 
     expect(onLoad).toHaveBeenCalledTimes(1);
   });
@@ -137,6 +149,8 @@ describe("handleLoading", () => {
     handleLoading(img, "empty", onLoad, undefined, () => {}, true, undefined);
     await flushPromises();
 
+    flush();
+
     expect(onLoad).toHaveBeenCalledTimes(2);
   });
 
@@ -148,10 +162,13 @@ describe("handleLoading", () => {
     img.remove();
     await flushPromises();
 
+    flush();
+
     expect(onLoad).not.toHaveBeenCalled();
   });
 
   it("img 缺失时不报错", () => {
+    flush();
     expect(() =>
       handleLoading(
         undefined as never,
@@ -176,6 +193,8 @@ describe("handleLoading", () => {
     handleLoading(img, "empty", onLoad, undefined, () => {}, true, undefined);
     await flushPromises();
 
+    flush();
+
     expect(onLoad).toHaveBeenCalledTimes(1);
   });
 
@@ -188,11 +207,15 @@ describe("handleLoading", () => {
     handleLoading(img, "empty", onLoad, undefined, () => {}, true, undefined);
     await flushPromises();
 
+    flush();
+
     expect(onLoad).toHaveBeenCalledTimes(1);
   });
 
   it("onLoad / onLoadingComplete 都为空时不报错", async () => {
     const img = mountedImg();
+
+    flush();
 
     expect(() =>
       handleLoading(
@@ -273,7 +296,6 @@ describe("handleLoading - 开发期 fill 警告", () => {
   }
 
   afterEach(() => {
-    document.body.innerHTML = "";
     vi.restoreAllMocks();
   });
 
@@ -283,6 +305,8 @@ describe("handleLoading - 开发期 fill 警告", () => {
 
     handleLoading(img, "empty", undefined, undefined, () => {}, false, "100vw");
     await flushPromises();
+
+    flush();
 
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('设置了 fill 和 sizes="100vw"'),
@@ -304,6 +328,8 @@ describe("handleLoading - 开发期 fill 警告", () => {
     );
     await flushPromises();
 
+    flush();
+
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("设置了 fill 但缺少 sizes 属性"),
     );
@@ -323,6 +349,8 @@ describe("handleLoading - 开发期 fill 警告", () => {
       undefined,
     );
     await flushPromises();
+
+    flush();
 
     expect(warn).not.toHaveBeenCalledWith(
       expect.stringContaining("缺少 sizes 属性"),
@@ -344,6 +372,8 @@ describe("handleLoading - 开发期 fill 警告", () => {
     );
     await flushPromises();
 
+    flush();
+
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -361,6 +391,8 @@ describe("handleLoading - 开发期 fill 警告", () => {
       undefined,
     );
     await flushPromises();
+
+    flush();
 
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('父元素 position="static"'),
@@ -382,6 +414,8 @@ describe("handleLoading - 开发期 fill 警告", () => {
     );
     await flushPromises();
 
+    flush();
+
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("设置了 fill 且高度为 0"),
     );
@@ -393,6 +427,8 @@ describe("handleLoading - 开发期 fill 警告", () => {
 
     handleLoading(img, "empty", undefined, undefined, () => {}, false, "50vw");
     await flushPromises();
+
+    flush();
 
     expect(warn).not.toHaveBeenCalled();
   });
@@ -413,6 +449,8 @@ describe("handleLoading - 开发期 fill 警告", () => {
       undefined,
     );
     await flushPromises();
+
+    flush();
 
     expect(warn).not.toHaveBeenCalled();
   });
@@ -440,6 +478,8 @@ describe("handleLoading - 开发期 fill 警告", () => {
       undefined,
     );
     await flushPromises();
+
+    flush();
 
     expect(warn).not.toHaveBeenCalled();
   });
@@ -474,7 +514,6 @@ describe("handleLoading - 开发期宽高比警告", () => {
   }
 
   afterEach(() => {
-    document.body.innerHTML = "";
     vi.restoreAllMocks();
   });
 
@@ -495,6 +534,8 @@ describe("handleLoading - 开发期宽高比警告", () => {
       undefined,
     );
     await flushPromises();
+
+    flush();
 
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("仅修改了 width 或 height 其中之一"),
@@ -519,6 +560,8 @@ describe("handleLoading - 开发期宽高比警告", () => {
     );
     await flushPromises();
 
+    flush();
+
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("仅修改了 width 或 height 其中之一"),
     );
@@ -542,6 +585,8 @@ describe("handleLoading - 开发期宽高比警告", () => {
     );
     await flushPromises();
 
+    flush();
+
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -562,6 +607,8 @@ describe("handleLoading - 开发期宽高比警告", () => {
       undefined,
     );
     await flushPromises();
+
+    flush();
 
     expect(warn).not.toHaveBeenCalled();
   });

@@ -7,6 +7,7 @@ import {
   removeToast,
   useSonner,
 } from "~/components/toast/state/store";
+import { flush } from "solid-js";
 
 function ids() {
   return getToasts().map((item) => item.id);
@@ -18,7 +19,9 @@ afterEach(() => {
 
 describe("store 读取入口", () => {
   it("useSonner / getToasts / getHistory 暴露同一个 store", () => {
+    flush();
     expect(useSonner().toasts).toBe(getToasts());
+    flush();
     expect(getHistory()).toBe(getToasts());
   });
 });
@@ -27,8 +30,12 @@ describe("createToast", () => {
   it("未指定 id 时自动生成，并把 message 落成 title", () => {
     const id = createToast({ message: "已保存" });
 
+    flush();
+
     expect(id).not.toBe("");
+    flush();
     expect(getToasts()).toHaveLength(1);
+    flush();
     expect(getToasts()[0]).toMatchObject({
       id,
       title: "已保存",
@@ -39,12 +46,16 @@ describe("createToast", () => {
   it("指定 id 时沿用该 id", () => {
     createToast({ id: "fixed", message: "已保存" });
 
+    flush();
+
     expect(ids()).toEqual(["fixed"]);
   });
 
   it("新 toast 插到队首（新的在前）", () => {
     createToast({ id: "a", message: "一" });
     createToast({ id: "b", message: "二" });
+
+    flush();
 
     expect(ids()).toEqual(["b", "a"]);
   });
@@ -58,6 +69,8 @@ describe("createToast", () => {
       duration: 1500,
     });
 
+    flush();
+
     expect(getToasts()[0]).toMatchObject({
       type: "success",
       description: "草稿已同步",
@@ -68,6 +81,8 @@ describe("createToast", () => {
   it("dismissible 显式传 false 时保留 false", () => {
     createToast({ id: "a", message: "一", dismissible: false });
 
+    flush();
+
     expect(getToasts()[0].dismissible).toBe(false);
   });
 
@@ -75,8 +90,12 @@ describe("createToast", () => {
     createToast({ id: "a", message: "一" });
     createToast({ id: "a", message: "二" });
 
+    flush();
+
     expect(ids()).toEqual(["a"]);
+    flush();
     expect(getToasts()[0].title).toBe("二");
+    flush();
     expect(getToasts().length).toBe(1);
   });
 
@@ -84,7 +103,10 @@ describe("createToast", () => {
     createToast({ id: "a", message: "一", type: "info" });
     createToast({ id: "a", description: "补充说明" });
 
+    flush();
+
     expect(getToasts()[0].title).toBe("一");
+    flush();
     expect(getToasts()[0].description).toBe("补充说明");
   });
 });
@@ -96,8 +118,12 @@ describe("dismissToast", () => {
 
     const returned = dismissToast("a");
 
+    flush();
+
     expect(returned).toBe("a");
+    flush();
     expect(getToasts()[1]).toMatchObject({ id: "a", delete: true });
+    flush();
     expect(getToasts()[0].delete).toBeUndefined();
   });
 
@@ -107,6 +133,8 @@ describe("dismissToast", () => {
 
     dismissToast();
 
+    flush();
+
     expect(getToasts().every((item) => item.delete)).toBe(true);
   });
 
@@ -115,7 +143,10 @@ describe("dismissToast", () => {
 
     dismissToast("missing");
 
+    flush();
+
     expect(getToasts()).toHaveLength(1);
+    flush();
     expect(getToasts()[0].delete).toBeUndefined();
   });
 });
@@ -127,6 +158,8 @@ describe("removeToast", () => {
 
     removeToast("a");
 
+    flush();
+
     expect(ids()).toEqual(["b"]);
   });
 
@@ -134,6 +167,8 @@ describe("removeToast", () => {
     createToast({ id: "a", message: "一" });
 
     removeToast("missing");
+
+    flush();
 
     expect(ids()).toEqual(["a"]);
   });

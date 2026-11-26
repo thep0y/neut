@@ -2,6 +2,7 @@ import { fireEvent } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContextMenuItem } from "~/components/context-menu/ContextMenuItem/ContextMenuItem";
 import { renderOpenMenu, slot, slots, waitForMount } from "../test-utils";
+import { flush } from "solid-js";
 
 function item(): HTMLElement {
   return slot("context-menu-item")!;
@@ -15,9 +16,14 @@ describe("ContextMenuItem - 渲染与 ARIA", () => {
   it("渲染 role=menuitem，可聚焦但 tabindex=-1（焦点留在浮层上）", () => {
     renderOpenMenu(() => <ContextMenuItem>复制</ContextMenuItem>);
 
+    flush();
+
     expect(item()).toHaveAttribute("role", "menuitem");
+    flush();
     expect(item()).toHaveAttribute("tabindex", "-1");
+    flush();
     expect(item()).toHaveAttribute("data-slot", "context-menu-item");
+    flush();
     expect(item()).toHaveTextContent("复制");
   });
 
@@ -32,16 +38,23 @@ describe("ContextMenuItem - 渲染与 ARIA", () => {
     ));
 
     const items = slots("context-menu-item");
+    flush();
     expect(items[0]).toHaveAttribute("data-variant", "default");
+    flush();
     expect(items[0]).not.toHaveAttribute("data-inset");
+    flush();
     expect(items[1]).toHaveAttribute("data-variant", "destructive");
+    flush();
     expect(items[1]).toHaveAttribute("data-inset", "");
   });
 
   it("disabled 时暴露 aria-disabled 与 data-disabled", () => {
     renderOpenMenu(() => <ContextMenuItem disabled>删除</ContextMenuItem>);
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-disabled", "true");
+    flush();
     expect(item()).toHaveAttribute("data-disabled", "");
   });
 });
@@ -58,11 +71,15 @@ describe("ContextMenuItem - 点击与关闭", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "item-press" }),
     );
+    flush();
     expect(slot("context-menu-content")).toBeNull();
   });
 
@@ -84,7 +101,10 @@ describe("ContextMenuItem - 点击与关闭", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(slot("context-menu-content")).toBeInTheDocument();
   });
 
@@ -98,7 +118,10 @@ describe("ContextMenuItem - 点击与关闭", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(slot("context-menu-content")).toBeInTheDocument();
   });
 
@@ -117,8 +140,12 @@ describe("ContextMenuItem - 点击与关闭", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onClick).not.toHaveBeenCalled();
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(slot("context-menu-content")).toBeInTheDocument();
   });
 });
@@ -134,7 +161,9 @@ describe("ContextMenuItem - 高亮", () => {
     await waitForMount();
 
     const items = slots("context-menu-item");
+    flush();
     expect(items[0]).toHaveAttribute("data-highlighted", "");
+    flush();
     expect(slot("context-menu-content")).toHaveAttribute(
       "aria-activedescendant",
       items[0]!.id,
@@ -153,8 +182,12 @@ describe("ContextMenuItem - 高亮", () => {
     const items = slots("context-menu-item");
     fireEvent.pointerEnter(items[1]!);
 
+    flush();
+
     expect(items[0]).not.toHaveAttribute("data-highlighted");
+    flush();
     expect(items[1]).toHaveAttribute("data-highlighted", "");
+    flush();
     expect(slot("context-menu-content")).toHaveAttribute(
       "aria-activedescendant",
       items[1]!.id,
@@ -176,7 +209,10 @@ describe("ContextMenuItem - 高亮", () => {
     const items = slots("context-menu-item");
     fireEvent.pointerEnter(items[1]!);
 
+    flush();
+
     expect(items[0]).toHaveAttribute("data-highlighted", "");
+    flush();
     expect(items[1]).not.toHaveAttribute("data-highlighted");
   });
 });
@@ -192,6 +228,8 @@ describe("ContextMenuItem - 字符导航与指针移动", () => {
     await waitForMount();
 
     fireEvent.keyDown(slot("context-menu-content")!, { key: "粘" });
+
+    flush();
 
     expect(slots("context-menu-item")[1]).toHaveAttribute(
       "data-highlighted",
@@ -210,6 +248,8 @@ describe("ContextMenuItem - 字符导航与指针移动", () => {
 
     fireEvent.keyDown(slot("context-menu-content")!, { key: "p" });
 
+    flush();
+
     expect(slots("context-menu-item")[1]).toHaveAttribute(
       "data-highlighted",
       "",
@@ -226,6 +266,8 @@ describe("ContextMenuItem - 字符导航与指针移动", () => {
     await waitForMount();
 
     fireEvent.pointerMove(slots("context-menu-item")[1]!);
+
+    flush();
 
     expect(slots("context-menu-item")[1]).toHaveAttribute(
       "data-highlighted",

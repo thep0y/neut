@@ -2,8 +2,9 @@ import {
   createTrackedEffect,
   createMemo,
   createSignal,
-  merge,
-  onCleanup, omit } from "solid-js";
+  onCleanup,
+  omit,
+} from "solid-js";
 import type { SidebarProviderProps } from "./SidebarProvider.types";
 import {
   SIDEBAR_COOKIE_MAX_AGE,
@@ -13,12 +14,21 @@ import {
   SIDEBAR_WIDTH_ICON,
 } from "./SidebarProvider.consts";
 import { SidebarContext } from "./SidebarProvider.context";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import { useIsMobile } from "./useIsMobile";
 
 export const SidebarProvider = (props: SidebarProviderProps) => {
-  const merged = merge({ defaultOpen: true } as const, props);
-  const others = omit(merged, "open", "onOpenChange", "defaultOpen", "onOpenChange", "class", "style", "children");
+  const merged = mergeDefaults({ defaultOpen: true } as const, props);
+  const others = omit(
+    merged,
+    "open",
+    "onOpenChange",
+    "defaultOpen",
+    "onOpenChange",
+    "class",
+    "style",
+    "children",
+  );
 
   const isMobile = useIsMobile();
 
@@ -45,6 +55,7 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
     isMobile() ? setOpenMobile((open) => !open) : setOpen((open) => !open);
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
         event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
@@ -57,7 +68,11 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
 
     window.addEventListener("keydown", handleKeyDown);
 
-    onCleanup(() => window.removeEventListener("keydown", handleKeyDown));
+    cleanupFns.push(() => window.removeEventListener("keydown", handleKeyDown));
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   // We add a state so that we can do data-state="expanded" or "collapsed".

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ComboboxValue } from "~/components/combobox/ComboboxValue/ComboboxValue";
 import { renderCombobox } from "../test-utils";
+import { flush } from "solid-js";
 
 /**
  * `ComboboxValue`：选中值的展示层。
@@ -12,6 +13,8 @@ describe("ComboboxValue", () => {
   it("无选中项且未传 placeholder 时渲染为空", () => {
     const { container } = renderCombobox({}, () => <ComboboxValue />);
 
+    flush();
+
     expect(container).toBeEmptyDOMElement();
   });
 
@@ -19,6 +22,8 @@ describe("ComboboxValue", () => {
     const { container } = renderCombobox({}, () => (
       <ComboboxValue placeholder="请选择" />
     ));
+
+    flush();
 
     expect(container).toHaveTextContent("请选择");
   });
@@ -28,6 +33,8 @@ describe("ComboboxValue", () => {
       <ComboboxValue placeholder="请选择" />
     ));
 
+    flush();
+
     expect(container).toHaveTextContent("请选择");
   });
 
@@ -35,6 +42,8 @@ describe("ComboboxValue", () => {
     const { container } = renderCombobox({ defaultValue: "apple" }, () => (
       <ComboboxValue />
     ));
+
+    flush();
 
     expect(container).toHaveTextContent("apple");
   });
@@ -44,6 +53,8 @@ describe("ComboboxValue", () => {
       { multiple: true, defaultValue: ["apple", "banana"] },
       () => <ComboboxValue />,
     );
+
+    flush();
 
     expect(container).toHaveTextContent("apple, banana");
   });
@@ -57,6 +68,8 @@ describe("ComboboxValue", () => {
       () => <ComboboxValue />,
     );
 
+    flush();
+
     expect(container).toHaveTextContent("水果:apple");
   });
 
@@ -66,6 +79,8 @@ describe("ComboboxValue", () => {
         {(values: any[]) => <span>已选 {values.length} 项</span>}
       </ComboboxValue>
     ));
+
+    flush();
 
     expect(container).toHaveTextContent("已选 1 项");
   });
@@ -80,6 +95,8 @@ describe("ComboboxValue", () => {
       ),
     );
 
+    flush();
+
     expect(container).toHaveTextContent("apple+banana");
   });
 
@@ -89,6 +106,8 @@ describe("ComboboxValue", () => {
         {(values: any[]) => <span>已选 {values.length} 项</span>}
       </ComboboxValue>
     ));
+
+    flush();
 
     expect(container).toHaveTextContent("已选 0 项");
   });

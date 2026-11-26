@@ -8,6 +8,7 @@ import {
   fakeDialogContext,
 } from "~tests/components/sheet/test-utils";
 import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -31,11 +32,17 @@ describe("SheetClose - 默认关闭按钮", () => {
     const { getByRole } = renderIn(() => <SheetClose />);
     const close = getByRole("button", { name: "Close" });
 
+    flush();
+
     expect(close.tagName).toBe("BUTTON");
+    flush();
     expect(close).toHaveAttribute("data-slot", "sheet-close");
+    flush();
     expect(close).toHaveAttribute("aria-label", "Close");
+    flush();
     expect(close.querySelector("svg")).not.toBeNull();
     // 图标按钮走 iconSize 分支：size-7 而非 h-7
+    flush();
     expect(close).toHaveClass(
       ...expectedClass({ variant: "ghost", iconSize: "sm" }),
     );
@@ -50,7 +57,10 @@ describe("SheetClose - 默认关闭按钮", () => {
 
     fireEvent.click(getByRole("button", { name: "Close" }));
 
+    flush();
+
     expect(setOpen).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 });
@@ -60,8 +70,12 @@ describe("SheetClose - 自定义内容", () => {
     const { getByRole } = renderIn(() => <SheetClose>取消</SheetClose>);
     const close = getByRole("button", { name: "取消" });
 
+    flush();
+
     expect(close).toHaveAttribute("data-slot", "sheet-close");
+    flush();
     expect(close).not.toHaveAttribute("aria-label", "Close");
+    flush();
     expect(close.querySelector("svg")).toBeNull();
   });
 
@@ -72,7 +86,9 @@ describe("SheetClose - 自定义内容", () => {
     const close = getByRole("button");
 
     // 有 icon 时不再叠加内置 X，且保留调用方传入的 aria-label
+    flush();
     expect(close.querySelector('[data-testid="my-icon"]')).not.toBeNull();
+    flush();
     expect(close.querySelector("svg")).toBeNull();
   });
 
@@ -86,8 +102,12 @@ describe("SheetClose - 自定义内容", () => {
 
     fireEvent.click(getByRole("button", { name: "取消" }));
 
+    flush();
+
     expect(setOpen).toHaveBeenCalledWith(false);
+    flush();
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen.mock.invocationCallOrder[0]).toBeLessThan(
       onClick.mock.invocationCallOrder[0],
     );
@@ -99,9 +119,12 @@ describe("SheetClose - 自定义内容", () => {
       setOpen,
     });
 
+    flush();
+
     expect(() =>
       fireEvent.click(getByRole("button", { name: "取消" })),
     ).not.toThrow();
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 
@@ -113,9 +136,12 @@ describe("SheetClose - 自定义内容", () => {
     ));
     const close = getByRole("button", { name: "取消" });
 
+    flush();
+
     expect(close).toHaveClass(
       ...expectedClass({ variant: "link", size: "lg" }),
     );
+    flush();
     expect(close).not.toHaveClass(
       ...expectedClass({ variant: "ghost", size: "sm" }),
     );
@@ -129,7 +155,10 @@ describe("SheetClose - 自定义内容", () => {
     ));
     const close = getByRole("button", { name: "关闭面板" });
 
+    flush();
+
     expect(close).toHaveAttribute("title", "关闭面板");
+    flush();
     expect(close).toHaveAttribute("data-testid", "close-extra");
   });
 });

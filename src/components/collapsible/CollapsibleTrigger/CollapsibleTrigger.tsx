@@ -19,8 +19,12 @@ export const CollapsibleTrigger = (props: CollapsibleTriggerProps) => {
     <Button
       {...props}
       data-slot="collapsible-trigger"
-      data-panel-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
-      aria-expanded={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
+      data-panel-open={
+        open() === undefined ? undefined : open() ? "true" : "false"
+      }
+      aria-expanded={
+        open() === undefined ? undefined : open() ? "true" : "false"
+      }
       onClick={handleClick}
     />
   );

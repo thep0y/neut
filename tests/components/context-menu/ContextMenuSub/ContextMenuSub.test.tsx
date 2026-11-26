@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import {
@@ -104,13 +104,19 @@ describe("ContextMenuSub - 状态与默认值", () => {
   it("默认关闭，disabled / closeParentOnEsc 默认为假", () => {
     const harness = setup();
 
+    flush();
+
     expect(harness.ctx().open()).toBe(false);
+    flush();
     expect(harness.ctx().disabled()).toBe(false);
+    flush();
     expect(harness.ctx().closeParentOnEsc()).toBe(false);
   });
 
   it("defaultOpen 时初始打开", () => {
     const harness = setup({ defaultOpen: true });
+
+    flush();
 
     expect(harness.ctx().open()).toBe(true);
   });
@@ -125,8 +131,12 @@ describe("ContextMenuSub - 状态与默认值", () => {
       },
     );
 
+    flush();
+
     expect(harness.ctx().loopFocus()).toBe(false);
+    flush();
     expect(harness.ctx().orientation()).toBe("horizontal");
+    flush();
     expect(harness.ctx().highlightItemOnHover()).toBe(false);
   });
 
@@ -139,10 +149,16 @@ describe("ContextMenuSub - 状态与默认值", () => {
       disabled: true,
     });
 
+    flush();
+
     expect(harness.ctx().loopFocus()).toBe(true);
+    flush();
     expect(harness.ctx().orientation()).toBe("vertical");
+    flush();
     expect(harness.ctx().highlightItemOnHover()).toBe(true);
+    flush();
     expect(harness.ctx().closeParentOnEsc()).toBe(true);
+    flush();
     expect(harness.ctx().disabled()).toBe(true);
   });
 });
@@ -154,7 +170,10 @@ describe("ContextMenuSub - setOpen", () => {
 
     harness.ctx().setOpen(true, "trigger-hover");
 
+    flush();
+
     expect(harness.ctx().open()).toBe(true);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: "trigger-hover" }),
@@ -167,7 +186,10 @@ describe("ContextMenuSub - setOpen", () => {
 
     harness.ctx().setOpen(true, "trigger-press");
 
+    flush();
+
     expect(harness.ctx().open()).toBe(false);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 });
@@ -180,12 +202,16 @@ describe("ContextMenuSub - openSubmenu", () => {
 
     harness.ctx().openSubmenu("trigger-press");
 
+    flush();
+
     expect(harness.openPopup).toHaveBeenCalledWith(
       "item-1",
       "trigger-press",
       undefined,
     );
+    flush();
     expect(harness.ctx().open()).toBe(true);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: "trigger-press" }),
@@ -198,7 +224,10 @@ describe("ContextMenuSub - openSubmenu", () => {
 
     harness.ctx().openSubmenu("trigger-press");
 
+    flush();
+
     expect(harness.openPopup).not.toHaveBeenCalled();
+    flush();
     expect(harness.ctx().open()).toBe(false);
   });
 
@@ -206,6 +235,8 @@ describe("ContextMenuSub - openSubmenu", () => {
     const harness = setup();
 
     harness.ctx().openSubmenu("trigger-press");
+
+    flush();
 
     expect(harness.openPopup).not.toHaveBeenCalled();
   });
@@ -217,7 +248,10 @@ describe("ContextMenuSub - openSubmenu", () => {
 
     harness.ctx().openSubmenu("trigger-hover");
 
+    flush();
+
     expect(harness.openPopup).not.toHaveBeenCalled();
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });
@@ -237,9 +271,14 @@ describe("ContextMenuSub - cancel 语义", () => {
 
     harness.ctx().closeSubmenu("escape-key", undefined, true);
 
+    flush();
+
     expect(harness.ctx().open()).toBe(true);
+    flush();
     expect(harness.closeOpenPopup).not.toHaveBeenCalled();
+    flush();
     expect(harness.setActiveId).not.toHaveBeenCalled();
+    flush();
     expect(harness.popupFocus).not.toHaveBeenCalled();
   });
 });
@@ -257,8 +296,12 @@ describe("ContextMenuSub - closeSubmenu", () => {
 
     harness.ctx().closeSubmenu("list-navigation");
 
+    flush();
+
     expect(harness.ctx().open()).toBe(false);
+    flush();
     expect(harness.closeOpenPopup).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "list-navigation" }),
@@ -276,6 +319,8 @@ describe("ContextMenuSub - closeSubmenu", () => {
 
     harness.ctx().closeSubmenu("sibling-open");
 
+    flush();
+
     expect(harness.closeOpenPopup).not.toHaveBeenCalled();
   });
 
@@ -284,6 +329,8 @@ describe("ContextMenuSub - closeSubmenu", () => {
     const harness = setup({ onOpenChange });
 
     harness.ctx().closeSubmenu("escape-key");
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -294,7 +341,10 @@ describe("ContextMenuSub - closeSubmenu", () => {
 
     harness.ctx().closeSubmenu("escape-key", undefined, true);
 
+    flush();
+
     expect(harness.setActiveId).toHaveBeenCalledWith("item-1");
+    flush();
     expect(harness.popupFocus).toHaveBeenCalledWith({ preventScroll: true });
   });
 });
@@ -307,11 +357,15 @@ describe("ContextMenuSub - 悬停延迟关闭", () => {
     harness.ctx().scheduleClose();
 
     vi.advanceTimersByTime(99);
+    flush();
     expect(harness.ctx().open()).toBe(true);
 
     vi.advanceTimersByTime(1);
 
+    flush();
+
     expect(harness.ctx().open()).toBe(false);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "trigger-hover" }),
@@ -324,9 +378,13 @@ describe("ContextMenuSub - 悬停延迟关闭", () => {
     harness.ctx().scheduleClose(10);
     vi.advanceTimersByTime(99);
 
+    flush();
+
     expect(harness.ctx().open()).toBe(true);
 
     vi.advanceTimersByTime(1);
+
+    flush();
 
     expect(harness.ctx().open()).toBe(false);
   });
@@ -336,9 +394,11 @@ describe("ContextMenuSub - 悬停延迟关闭", () => {
 
     harness.ctx().scheduleClose(300);
     vi.advanceTimersByTime(299);
+    flush();
     expect(harness.ctx().open()).toBe(true);
 
     vi.advanceTimersByTime(1);
+    flush();
     expect(harness.ctx().open()).toBe(false);
   });
 
@@ -348,6 +408,8 @@ describe("ContextMenuSub - 悬停延迟关闭", () => {
     harness.ctx().scheduleClose();
     harness.ctx().cancelClose();
     vi.advanceTimersByTime(1000);
+
+    flush();
 
     expect(harness.ctx().open()).toBe(true);
   });
@@ -359,6 +421,8 @@ describe("ContextMenuSub - 悬停延迟关闭", () => {
     harness.ctx().scheduleClose(100);
     vi.advanceTimersByTime(100);
 
+    flush();
+
     expect(harness.ctx().open()).toBe(false);
   });
 
@@ -368,6 +432,8 @@ describe("ContextMenuSub - 悬停延迟关闭", () => {
     harness.ctx().scheduleClose(500);
     harness.rendered.unmount();
     vi.advanceTimersByTime(1000);
+
+    flush();
 
     expect(harness.ctx().open()).toBe(true);
   });
@@ -381,7 +447,10 @@ describe("ContextMenuSub - 触发器登记", () => {
     harness.ctx().setTrigger(el);
     harness.ctx().setItemId("item-1");
 
+    flush();
+
     expect(harness.ctx().trigger()).toBe(el);
+    flush();
     expect(harness.ctx().itemId()).toBe("item-1");
   });
 });

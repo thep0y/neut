@@ -1,10 +1,10 @@
-import { Show, createTrackedEffect, merge, onCleanup } from "solid-js";
+import { Show, createTrackedEffect, onCleanup } from "solid-js";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "~/components/input-group";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect, mergeDefaults } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { ComboboxClear } from "../ComboboxClear";
 import { createComboboxKeyboard } from "../combobox.keyboard";
@@ -19,7 +19,7 @@ export function ComboboxInput(props: {
   children?: JSX.Element;
 }) {
   const ctx = useComboboxContext("ComboboxInput");
-  const local = merge({ showClear: false }, props);
+  const local = mergeDefaults({ showClear: false }, props);
   const disabled = () => ctx.disabled() || !!local.disabled;
   // 当 ComboboxInput 作为 ComboboxContent 子组件时（Popup 模式），
   // 此时 reference 已经由 ComboboxTrigger 设置。打开弹层后自动聚焦输入框。
@@ -43,12 +43,15 @@ export function ComboboxInput(props: {
 
   return (
     <InputGroup
-      ref={(el) => {
+      ref={createRefEffect((el) => {
         if (!ctx.reference()) ctx.setReference(el);
-        onCleanup(() => {
-          if (ctx.reference() === el) ctx.setReference(undefined);
-        });
-      }}
+
+        return () => {
+          () => {
+            if (ctx.reference() === el) ctx.setReference(undefined);
+          };
+        };
+      })}
       class={clsx("w-auto", local.class)}
     >
       <InputGroupInput
@@ -57,7 +60,9 @@ export function ComboboxInput(props: {
         }}
         // combobox 语义：输入框是 combobox 本体，浮层里的列表是它的 listbox
         role="combobox"
-        aria-expanded={(ctx.open() === undefined ? undefined : typeof ctx.open() === "boolean" ? (ctx.open() ? "true" : "false") : ctx.open())}
+        aria-expanded={
+          ctx.open() === undefined ? undefined : ctx.open() ? "true" : "false"
+        }
         aria-controls={ctx.open() ? ctx.listId : undefined}
         aria-autocomplete="list"
         // 高亮项通过 aria-activedescendant 表达（焦点始终留在输入框上）

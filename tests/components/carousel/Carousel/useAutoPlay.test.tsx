@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { useAutoPlay } from "~/components/carousel/Carousel/useAutoPlay";
+import { flush } from "solid-js";
 
 /**
  * `useAutoPlay` 的定时器编排。假定时器用于让 interval 确定性触发
@@ -24,6 +25,8 @@ describe("useAutoPlay", () => {
     render(() => <Host enabled={false} onNext={onNext} />);
     vi.advanceTimersByTime(10_000);
 
+    flush();
+
     expect(onNext).not.toHaveBeenCalled();
   });
 
@@ -34,12 +37,15 @@ describe("useAutoPlay", () => {
     render(() => <Host enabled interval={1000} onNext={onNext} />);
 
     vi.advanceTimersByTime(999);
+    flush();
     expect(onNext).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(1);
+    flush();
     expect(onNext).toHaveBeenCalledTimes(1);
 
     vi.advanceTimersByTime(1000);
+    flush();
     expect(onNext).toHaveBeenCalledTimes(2);
   });
 
@@ -50,9 +56,11 @@ describe("useAutoPlay", () => {
     render(() => <Host enabled interval={400} onNext={onNext} />);
 
     vi.advanceTimersByTime(399);
+    flush();
     expect(onNext).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(1);
+    flush();
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
@@ -64,10 +72,13 @@ describe("useAutoPlay", () => {
       <Host enabled interval={1000} onNext={onNext} />
     ));
     vi.advanceTimersByTime(1000);
+    flush();
     expect(onNext).toHaveBeenCalledTimes(1);
 
     unmount();
     vi.advanceTimersByTime(5000);
+
+    flush();
 
     expect(onNext).toHaveBeenCalledTimes(1);
   });

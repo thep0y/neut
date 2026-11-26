@@ -1,4 +1,4 @@
-import { createTrackedEffect, onCleanup, type Accessor } from "solid-js";
+import { createTrackedEffect, type Accessor } from "solid-js";
 
 interface EscapeLayer {
   id: symbol;
@@ -52,11 +52,11 @@ export function useEscapeLayer(options: UseEscapeLayerOptions): void {
     layers.push(layer);
     syncListener();
 
-    onCleanup(() => {
+    return () => {
       const index = layers.findIndex((item) => item.id === id);
       // 每个层只 cleanup 一次，id 必然还在栈里。
       layers.splice(index, 1);
       syncListener();
-    });
+    };
   });
 }

@@ -1,6 +1,6 @@
-import { Show, onCleanup, omit } from "solid-js";
+import { Show, omit } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { getAlignment, getSide } from "~/lib";
 import { usePopoverContent } from "./usePopoverContent";
 import { getPopoverTransformOrigin } from "./PopoverContent.utils";
@@ -13,7 +13,17 @@ import type { PopoverContentProps } from "./PopoverContent.types";
 export function PopoverContent(props: PopoverContentProps) {
   const { ctx, pos, animationState } = usePopoverContent(() => props);
 
-  const rest = omit(props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "class", "style", "children");
+  const rest = omit(
+    props,
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "collisionPadding",
+    "class",
+    "style",
+    "children",
+  );
 
   return (
     <Show when={ctx.open()}>
@@ -24,10 +34,10 @@ export function PopoverContent(props: PopoverContentProps) {
           同一个元素不能同时用 transform 做定位和做动画。
         */}
         <div
-          ref={(el) => {
+          ref={createRefEffect((el) => {
             ctx.setFloating(el);
-            onCleanup(() => ctx.setFloating(undefined));
-          }}
+            return () => ctx.setFloating(undefined);
+          })}
           data-placement={pos.placement()}
           style={{
             ...pos.floatingStyles(),
@@ -47,13 +57,15 @@ export function PopoverContent(props: PopoverContentProps) {
               "transform-origin": getPopoverTransformOrigin(pos.placement()),
               ...(typeof props.style === "object" ? props.style : undefined),
             }}
-            class={[clsx(
-              "z-50 flex max-h-[calc(100dvh-1rem)] w-72 max-w-[calc(100vw-1rem)] flex-col gap-2.5 overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100",
-              "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-              "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
-              "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-              props.class,
-            )]}
+            class={[
+              clsx(
+                "z-50 flex max-h-[calc(100dvh-1rem)] w-72 max-w-[calc(100vw-1rem)] flex-col gap-2.5 overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100",
+                "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+                "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
+                "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+                props.class,
+              ),
+            ]}
             {...rest}
           >
             {props.children}

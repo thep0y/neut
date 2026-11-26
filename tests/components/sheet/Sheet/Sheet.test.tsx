@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Sheet } from "~/components/sheet/Sheet/Sheet";
 import { SheetContent } from "~/components/sheet/SheetContent/SheetContent";
 import { SheetTrigger } from "~/components/sheet/SheetTrigger/SheetTrigger";
+import { flush } from "solid-js";
 
 /**
  * Sheet 根组件：复用 Dialog 的状态机（受控/非受控、动画挂载、滚动锁定），
@@ -17,8 +18,11 @@ describe("Sheet", () => {
     render(() => <Sheet>内容</Sheet>);
 
     const root = document.querySelector('[data-slot="sheet"]');
+    flush();
     expect(root).toBeInTheDocument();
+    flush();
     expect(root).toHaveTextContent("内容");
+    flush();
     expect(document.querySelector('[data-slot="dialog"]')).toBeNull();
   });
 
@@ -33,8 +37,11 @@ describe("Sheet", () => {
     ));
 
     const root = document.querySelector('[data-slot="sheet"]') as HTMLElement;
+    flush();
     expect(root).toHaveClass("my-sheet");
+    flush();
     expect(root).toHaveClass("is-locked");
+    flush();
     expect(root).toHaveAttribute("data-testid", "sheet-root");
   });
 
@@ -46,7 +53,10 @@ describe("Sheet", () => {
       </Sheet>
     ));
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(
       document.querySelector('[data-slot="sheet-trigger"]'),
     ).toHaveAttribute("data-state", "closed");
@@ -59,6 +69,8 @@ describe("Sheet", () => {
         <SheetContent>正文</SheetContent>
       </Sheet>
     ));
+
+    flush();
 
     expect(content()).toBeInTheDocument();
   });
@@ -76,7 +88,10 @@ describe("Sheet", () => {
       document.querySelector('[data-slot="sheet-trigger"]') as HTMLElement,
     );
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 });

@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Select } from "~/components/select/Select/Select";
 import { SelectContent } from "~/components/select/SelectContent/SelectContent";
@@ -106,7 +106,6 @@ async function waitForMount(): Promise<void> {
 }
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -116,9 +115,14 @@ describe("Select - listbox 关联", () => {
     const t = trigger();
     const listbox = document.querySelector('[role="listbox"]') as HTMLElement;
 
+    flush();
+
     expect(t.id).toMatch(/^select-trigger-/);
+    flush();
     expect(listbox.id).toMatch(/^select-content-/);
+    flush();
     expect(t).toHaveAttribute("aria-controls", listbox.id);
+    flush();
     expect(listbox).toHaveAttribute("aria-labelledby", t.id);
   });
 });
@@ -127,25 +131,35 @@ describe("Select - 基础状态", () => {
   it("默认关闭：不渲染 content", () => {
     renderSelect();
 
+    flush();
+
     expect(isOpen()).toBe(false);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
   it("defaultOpen 时初始打开", () => {
     renderSelect({ defaultOpen: true });
 
+    flush();
+
     expect(isOpen()).toBe(true);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
   it("未选中时展示 placeholder", () => {
     renderSelect({ placeholder: "选择水果" });
 
+    flush();
+
     expect(trigger()).toHaveTextContent("选择水果");
   });
 
   it("已选中时展示选中项的 label", () => {
     renderSelect({ defaultValue: "apple" });
+
+    flush();
 
     expect(trigger()).toHaveTextContent("苹果");
   });
@@ -157,7 +171,10 @@ describe("Select - 基础状态", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(isOpen()).toBe(true);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
@@ -168,7 +185,10 @@ describe("Select - 基础状态", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(isOpen()).toBe(false);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -179,7 +199,10 @@ describe("Select - 基础状态", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(isOpen()).toBe(false);
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });
@@ -194,8 +217,12 @@ describe("Select - 选项交互", () => {
     // userEvent 会因 element 不可见而拒绝点击。
     fireEvent.click(items()[1]);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("banana");
+    flush();
     expect(isOpen()).toBe(false);
+    flush();
     expect(document.activeElement).toBe(trigger());
   });
 
@@ -204,6 +231,8 @@ describe("Select - 选项交互", () => {
     await waitForMount();
 
     fireEvent.click(items()[1]);
+
+    flush();
 
     expect(trigger()).toHaveTextContent("香蕉");
   });
@@ -222,7 +251,10 @@ describe("Select - 选项交互", () => {
 
     fireEvent.click(items()[1]);
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
+    flush();
     expect(isOpen()).toBe(true);
   });
 
@@ -234,18 +266,25 @@ describe("Select - 选项交互", () => {
     // 不会触发它（Solid 事件系统与原生监听是两套），用 dispatchEvent 派发原生 mouseenter。
     items()[1].dispatchEvent(new MouseEvent("mouseenter"));
 
+    flush();
+
     expect(highlightedItem()).toBe(items()[1]);
   });
 
   it("选中项带 aria-selected=true", () => {
     renderSelect({ defaultOpen: true, defaultValue: "apple" });
 
+    flush();
+
     expect(items()[0]).toHaveAttribute("aria-selected", "true");
+    flush();
     expect(items()[1]).toHaveAttribute("aria-selected", "false");
   });
 
   it("选项是 role=option", () => {
     renderSelect({ defaultOpen: true });
+
+    flush();
 
     expect(items()[0]).toHaveAttribute("role", "option");
   });
@@ -259,7 +298,10 @@ describe("Select - Trigger 键盘", () => {
 
     fireEvent.keyDown(trigger(), { key });
 
+    flush();
+
     expect(isOpen()).toBe(true);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
@@ -284,6 +326,8 @@ describe("Select - Trigger 键盘", () => {
       }),
     );
 
+    flush();
+
     expect(isOpen()).toBe(true);
   });
 
@@ -299,6 +343,8 @@ describe("Select - Trigger 键盘", () => {
       }),
     );
 
+    flush();
+
     expect(isOpen()).toBe(true);
   });
 
@@ -308,6 +354,8 @@ describe("Select - Trigger 键盘", () => {
     await waitForMount();
 
     fireEvent.keyDown(trigger(), { key: "a" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -319,7 +367,10 @@ describe("Select - Trigger 键盘", () => {
 
     fireEvent.keyDown(trigger(), { key: "Escape" });
 
+    flush();
+
     expect(isOpen()).toBe(false);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
@@ -330,6 +381,8 @@ describe("Select - Trigger 键盘", () => {
 
     fireEvent.keyDown(trigger(), { key: "ArrowDown" });
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -339,6 +392,8 @@ describe("Select - Trigger 键盘", () => {
     await waitForMount();
 
     fireEvent.keyDown(trigger(), { key: "Enter" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -354,6 +409,8 @@ describe("Select - Trigger 键盘", () => {
     fireEvent.click(trigger()); // 再打开 → 走 openAndHighlightSelected
     await Promise.resolve();
 
+    flush();
+
     expect(highlightedItem()).toBe(items()[1]);
   });
 
@@ -364,11 +421,13 @@ describe("Select - Trigger 键盘", () => {
     fireEvent.click(trigger());
     fireEvent.click(trigger());
     await Promise.resolve();
+    flush();
     expect(highlightedItem()).toBe(items()[1]);
 
     fireEvent.keyDown(trigger(), { key: "ArrowDown" });
 
     // loop 生效：从第 2 项环绕到第 1 项
+    flush();
     expect(highlightedItem()).toBe(items()[0]);
   });
 
@@ -378,6 +437,8 @@ describe("Select - Trigger 键盘", () => {
 
     fireEvent.click(trigger());
     await Promise.resolve();
+
+    flush();
 
     expect(highlightedItem()).toBe(items()[0]);
   });
@@ -393,6 +454,8 @@ describe("Select - Trigger 键盘", () => {
 
     fireEvent.click(trigger());
     await Promise.resolve();
+
+    flush();
 
     expect(highlightedItem()).toBe(items()[1]);
   });
@@ -413,7 +476,10 @@ describe("Select - Trigger 键盘", () => {
 
     fireEvent.keyDown(trigger(), { key: "ArrowDown" });
 
+    flush();
+
     expect(onKeyDown).toHaveBeenCalledTimes(1);
+    flush();
     expect(isOpen()).toBe(true);
   });
 });
@@ -421,6 +487,8 @@ describe("Select - Trigger 键盘", () => {
 describe("Select - 受控模式", () => {
   it("受控 value 决定 trigger 展示的 label", () => {
     renderSelect({ value: "banana" });
+
+    flush();
 
     expect(trigger()).toHaveTextContent("香蕉");
   });
@@ -432,8 +500,11 @@ describe("Select - 受控模式", () => {
 
     fireEvent.click(items()[1]);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("banana");
     // 受控：UI 仍显示外部传入的 apple
+    flush();
     expect(trigger()).toHaveTextContent("苹果");
   });
 
@@ -452,10 +523,14 @@ describe("Select - 受控模式", () => {
     ));
     await waitForMount();
 
+    flush();
+
     expect(trigger()).toHaveTextContent("苹果");
 
     setValue("banana");
     await Promise.resolve();
+
+    flush();
 
     expect(trigger()).toHaveTextContent("香蕉");
   });
@@ -468,7 +543,10 @@ describe("Select - 受控模式", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true);
+    flush();
     expect(isOpen()).toBe(false);
   });
 
@@ -479,7 +557,10 @@ describe("Select - 受控模式", () => {
 
     fireEvent.keyDown(trigger(), { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
+    flush();
     expect(isOpen()).toBe(true);
   });
 });
@@ -498,12 +579,16 @@ describe("select - disabled 守卫（回归）", () => {
     ) as HTMLElement;
     fireEvent.click(trigger);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
     // 浮层元素始终挂载，可见性由 style 控制——未打开时应是隐藏的
     const outer = document.querySelector(
       '[data-slot="select-content"]',
     ) as HTMLElement;
+    flush();
     expect(outer.style.visibility).toBe("hidden");
   });
 
@@ -516,6 +601,8 @@ describe("select - disabled 守卫（回归）", () => {
     ) as HTMLElement;
     trigger.focus();
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });

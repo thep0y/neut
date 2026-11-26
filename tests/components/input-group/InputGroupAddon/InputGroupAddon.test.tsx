@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { InputGroupAddon } from "~/components/input-group/InputGroupAddon/InputGroupAddon";
+import { flush } from "solid-js";
 
 /**
  * InputGroupAddon：输入框前后缀容器。点击它会把焦点交给同组输入框
@@ -24,6 +25,7 @@ function renderAddon(
 describe("InputGroupAddon", () => {
   it("默认 inline-start，可用 align 覆盖并映射成 data-align", () => {
     const start = render(() => <InputGroupAddon />);
+    flush();
     expect(
       start.container
         .querySelector('[data-slot="input-group-addon"]')
@@ -32,6 +34,7 @@ describe("InputGroupAddon", () => {
 
     for (const align of ["inline-end", "block-start", "block-end"] as const) {
       const view = renderAddon(align);
+      flush();
       expect(
         view.container
           .querySelector('[data-slot="input-group-addon"]')
@@ -47,8 +50,12 @@ describe("InputGroupAddon", () => {
     ));
     const addon = container.querySelector('[data-slot="input-group-addon"]');
 
+    flush();
+
     expect(addon?.getAttribute("role")).toBe("group");
+    flush();
     expect(addon?.className).toContain("my-addon");
+    flush();
     expect(addon?.className).toContain("is-block");
   });
 
@@ -60,6 +67,8 @@ describe("InputGroupAddon", () => {
 
     fireEvent.click(addon);
 
+    flush();
+
     expect(document.activeElement?.id).toBe("target");
   });
 
@@ -69,6 +78,8 @@ describe("InputGroupAddon", () => {
 
     inner.focus();
     fireEvent.click(inner);
+
+    flush();
 
     expect(document.activeElement?.id).toBe("inner");
   });
@@ -82,6 +93,8 @@ describe("InputGroupAddon", () => {
     const addon = container.querySelector<HTMLElement>(
       '[data-slot="input-group-addon"]',
     )!;
+
+    flush();
 
     expect(() => fireEvent.click(addon)).not.toThrow();
   });

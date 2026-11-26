@@ -1,9 +1,4 @@
-import {
-  createMemo,
-  createSignal,
-  createUniqueId,
-  onCleanup
-} from "solid-js";
+import { createMemo, createSignal, createUniqueId, onCleanup } from "solid-js";
 import { HoverCardContext } from "../hover-card.context";
 import type {
   HoverCardContextValue,
@@ -103,9 +98,5 @@ export function HoverCard(props: HoverCardProps): JSX.Element {
     keepOpen,
   };
 
-  return (
-    <HoverCardContext value={ctx}>
-      {props.children}
-    </HoverCardContext>
-  );
+  return <HoverCardContext value={ctx}>{props.children}</HoverCardContext>;
 }

@@ -5,6 +5,7 @@ import {
   type ToastViewportProps,
 } from "~/components/toast/Toaster/ToastViewport";
 import type { ToastT } from "~/components/toast/Toast/Toast.types";
+import { flush } from "solid-js";
 
 function toast(id: string, extra: Partial<ToastT> = {}): ToastT {
   return { id, title: id, ...extra };
@@ -56,32 +57,49 @@ describe("ToastViewport 语义与排布", () => {
   it("渲染 live region 语义与位置标记", () => {
     const { viewport } = renderViewport();
 
+    flush();
+
     expect(viewport().tagName).toBe("OL");
+    flush();
     expect(viewport()).toHaveAttribute("data-slot", "toaster-viewport");
+    flush();
     expect(viewport()).toHaveAttribute("data-position", "bottom-right");
+    flush();
     expect(viewport()).toHaveAttribute("aria-live", "polite");
+    flush();
     expect(viewport()).toHaveAttribute("aria-relevant", "additions text");
+    flush();
     expect(viewport()).toHaveAttribute("aria-atomic", "false");
+    flush();
     expect(viewport()).toHaveAttribute("aria-label", "Notifications");
+    flush();
     expect(viewport()).toHaveAttribute("tabindex", "-1");
   });
 
   it("底部视口使用 pb-safe", () => {
     const { viewport } = renderViewport();
 
+    flush();
+
     expect(viewport()).toHaveClass("pb-safe");
+    flush();
     expect(viewport()).not.toHaveClass("pt-safe");
   });
 
   it("顶部视口使用 pt-safe", () => {
     const { viewport } = renderViewport({ position: "top-center" });
 
+    flush();
+
     expect(viewport()).toHaveClass("pt-safe");
+    flush();
     expect(viewport()).not.toHaveClass("pb-safe");
   });
 
   it("收起时用 grid 叠放", () => {
     const { viewport } = renderViewport();
+
+    flush();
 
     expect(viewport()).toHaveClass("grid");
   });
@@ -89,7 +107,10 @@ describe("ToastViewport 语义与排布", () => {
   it("展开时底部位置反向排列", () => {
     const { viewport } = renderViewport({ expanded: true });
 
+    flush();
+
     expect(viewport()).toHaveClass("flex-col-reverse");
+    flush();
     expect(viewport()).not.toHaveClass("grid");
   });
 
@@ -99,7 +120,10 @@ describe("ToastViewport 语义与排布", () => {
       expanded: true,
     });
 
+    flush();
+
     expect(viewport()).toHaveClass("flex-col");
+    flush();
     expect(viewport()).not.toHaveClass("flex-col-reverse");
   });
 
@@ -111,11 +135,16 @@ describe("ToastViewport 语义与排布", () => {
       style: { "max-width": "420px" },
     });
 
+    flush();
+
     expect(viewport().style.gap).toBe("20px");
+    flush();
     expect(viewport().style.bottom).toBe("32px");
+    flush();
     expect(viewport().style.getPropertyValue("--mobile-offset-bottom")).toBe(
       "8px",
     );
+    flush();
     expect(viewport().style.maxWidth).toBe("420px");
   });
 
@@ -123,9 +152,11 @@ describe("ToastViewport 语义与排布", () => {
     const { viewport, onExpandChange } = renderViewport();
 
     fireEvent.mouseEnter(viewport());
+    flush();
     expect(onExpandChange).toHaveBeenLastCalledWith(true);
 
     fireEvent.mouseLeave(viewport());
+    flush();
     expect(onExpandChange).toHaveBeenLastCalledWith(false);
   });
 });
@@ -136,11 +167,15 @@ describe("ToastViewport 逐条渲染", () => {
       toasts: [toast("a"), toast("b")],
     });
 
+    flush();
+
     expect(toasts().map((node) => node.dataset.type)).toEqual([
       "default",
       "default",
     ]);
+    flush();
     expect(toasts()[0]).toHaveTextContent("a");
+    flush();
     expect(toasts()[1]).toHaveTextContent("b");
   });
 
@@ -151,7 +186,10 @@ describe("ToastViewport 逐条渲染", () => {
       toasts: [toast("a", { closeButton: false }), toast("b")],
     });
 
+    flush();
+
     expect(toasts()[0].querySelector('[data-slot="toast-close"]')).toBeNull();
+    flush();
     expect(
       toasts()[1].querySelector('[data-slot="toast-close"]'),
     ).not.toBeNull();
@@ -165,7 +203,9 @@ describe("ToastViewport 逐条渲染", () => {
     });
 
     vi.advanceTimersByTime(200);
+    flush();
     expect(toasts()[0]).toHaveAttribute("data-state", "closed");
+    flush();
     expect(toasts()[1]).toHaveAttribute("data-state", "open");
   });
 
@@ -174,6 +214,8 @@ describe("ToastViewport 逐条渲染", () => {
       toastOptions: { class: "option-class" },
       toasts: [toast("a")],
     });
+
+    flush();
 
     expect(toasts()[0]).toHaveClass("option-class");
   });
@@ -184,6 +226,8 @@ describe("ToastViewport 逐条渲染", () => {
       toasts: [toast("a", { type: "success" })],
     });
 
+    flush();
+
     expect(container.querySelector('[data-icon="ok"]')).not.toBeNull();
   });
 
@@ -193,6 +237,8 @@ describe("ToastViewport 逐条渲染", () => {
       toasts: [toast("a")],
     });
 
+    flush();
+
     expect(toasts()[0]).toHaveAttribute("data-rich-colors", "true");
   });
 
@@ -201,6 +247,8 @@ describe("ToastViewport 逐条渲染", () => {
       variant: "semantic",
       toasts: [toast("a", { type: "success" })],
     });
+
+    flush();
 
     expect(toasts()[0]).toHaveAttribute("data-variant", "semantic");
   });
@@ -212,6 +260,8 @@ describe("ToastViewport 逐条渲染", () => {
       toasts: [toast("a", { type: "error" })],
     });
 
+    flush();
+
     expect(toasts()[0]).toHaveAttribute("data-variant", "colored");
   });
 
@@ -219,6 +269,8 @@ describe("ToastViewport 逐条渲染", () => {
     const { toasts } = renderViewport({
       toasts: [toast("a")],
     });
+
+    flush();
 
     expect(toasts()[0]).toHaveAttribute("data-variant", "popover");
   });
@@ -229,6 +281,8 @@ describe("ToastViewport 逐条渲染", () => {
       toastOptions: { closeButtonAriaLabel: "关闭这条通知" },
       toasts: [toast("a")],
     });
+
+    flush();
 
     expect(
       toasts()[0].querySelector('[data-slot="toast-close"]'),
@@ -245,6 +299,8 @@ describe("ToastViewport 逐条渲染", () => {
       toasts()[0].querySelector('[data-slot="toast-close"]') as HTMLElement,
     );
     vi.advanceTimersByTime(200);
+
+    flush();
 
     expect(onRemove).toHaveBeenCalledWith("a");
   });

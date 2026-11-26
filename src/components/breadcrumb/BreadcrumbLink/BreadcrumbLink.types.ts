@@ -1,5 +1,5 @@
 import type { BaseProps, PolymorphicProps, ResolvedProps } from "~/types";
-import type { JSX, type ValidComponent, type ComponentProps } from "@solidjs/web";
+import type { JSX, ValidComponent, ComponentProps } from "@solidjs/web";
 
 type IsACompatible<T extends ValidComponent> = T extends "a"
   ? true

@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { BreadcrumbPage } from "~/components/breadcrumb/BreadcrumbPage/BreadcrumbPage";
+import { flush } from "solid-js";
 
 /** BreadcrumbPage：当前页，用 `aria-current` 表达而不是链接。 */
 describe("BreadcrumbPage", () => {
@@ -8,10 +9,16 @@ describe("BreadcrumbPage", () => {
     const { container } = render(() => <BreadcrumbPage>当前页</BreadcrumbPage>);
     const page = container.querySelector('[data-slot="breadcrumb-page"]')!;
 
+    flush();
+
     expect(page.tagName).toBe("SPAN");
+    flush();
     expect(page.getAttribute("aria-current")).toBe("page");
+    flush();
     expect(page.getAttribute("aria-disabled")).toBe("true");
+    flush();
     expect(page.getAttribute("tabindex")).toBe("0");
+    flush();
     expect(page.textContent).toBe("当前页");
   });
 
@@ -21,8 +28,12 @@ describe("BreadcrumbPage", () => {
     ));
     const page = container.querySelector('[data-slot="breadcrumb-page"]')!;
 
+    flush();
+
     expect(page.className).toContain("my-page");
+    flush();
     expect(page.className).toContain("bold");
+    flush();
     expect(page.id).toBe("p");
   });
 });

@@ -26,7 +26,9 @@ export const DropdownMenuTrigger = <
       disabled={ctx.disabled() || ownDisabled()}
       data-slot="dropdown-menu-trigger"
       aria-haspopup="menu"
-      aria-expanded={(ctx.open() === undefined ? undefined : typeof ctx.open() === "boolean" ? (ctx.open() ? "true" : "false") : ctx.open())}
+      aria-expanded={
+        ctx.open() === undefined ? undefined : ctx.open() ? "true" : "false"
+      }
       aria-controls={ctx.open() ? ctx.contentId : undefined}
       data-state={ctx.open() ? "open" : "closed"}
       data-popup-open={ctx.open() ? "" : undefined}

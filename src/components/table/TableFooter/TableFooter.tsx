@@ -8,10 +8,12 @@ export function TableFooter(props: TableFooterProps) {
     <tfoot
       {...rest}
       data-slot="table-footer"
-      class={[clsx(
-        "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
+          props.class,
+        ),
+      ]}
     />
   );
 }

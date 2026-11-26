@@ -1,26 +1,29 @@
-import { Show, merge, onCleanup, omit } from "solid-js";
+import { Show, onCleanup, omit } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect, mergeDefaults } from "~/utils";
 import type { ComboboxContentProps } from "./ComboboxContent.types";
 import { useComboboxContent } from "./useComboboxContent";
 
 export function ComboboxContent(props: ComboboxContentProps) {
-  const merged = merge(
+  const merged = mergeDefaults(
     { side: "bottom", align: "start", sideOffset: 6, alignOffset: 0 } as const,
     props,
   );
   const others = omit(merged, "side", "align", "alignOffset", "sideOffset");
 
-  const { ctx, style } = useComboboxContent(() => local);
+  const { ctx, style } = useComboboxContent(() => merged);
 
   return (
     <Show when={ctx.open()}>
       <Portal>
         <div
-          ref={(el) => {
+          ref={createRefEffect((el) => {
             ctx.setFloating(el);
-            onCleanup(() => ctx.setFloating(undefined));
-          }}
+
+            return () => {
+              () => ctx.setFloating(undefined);
+            };
+          })}
           style={style()}
         >
           <div

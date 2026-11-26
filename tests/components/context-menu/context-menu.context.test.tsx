@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createComponent, createSignal } from "solid-js";
+import { createComponent, createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import type {
   ContextMenuGroupContextValue,
@@ -20,9 +20,9 @@ import {
 import type { JSX } from "@solidjs/web";
 
 /** 用 createComponent 包装 Provider，避免把 JSX 语法带进这个文件的辅助函数 */
-function provider<T>(context: { Provider: unknown }, value: T) {
+function provider<T>(context: any, value: T) {
   return (props: { children: JSX.Element }) =>
-    createComponent(context.Provider as never, {
+    createComponent(context, {
       value,
       get children() {
         return props.children;
@@ -60,6 +60,8 @@ describe("useContextMenuPopup", () => {
   it("脱离 Provider 使用时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
 
+    flush();
+
     expect(() =>
       renderHook(() => useContextMenuPopup("ContextMenuItem")),
     ).toThrow("<ContextMenuItem> 必须渲染在 <ContextMenuContent> 内部");
@@ -76,6 +78,8 @@ describe("useContextMenuPopup", () => {
       },
     );
 
+    flush();
+
     expect(result).toBe(value);
   });
 });
@@ -83,6 +87,8 @@ describe("useContextMenuPopup", () => {
 describe("useContextMenuSubmenu", () => {
   it("脱离 Provider 使用时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() =>
       renderHook(() => useContextMenuSubmenu("ContextMenuSubTrigger")),
@@ -98,6 +104,8 @@ describe("useContextMenuSubmenu", () => {
       { wrapper: provider(ContextMenuSubmenuContext, value) },
     );
 
+    flush();
+
     expect(result).toBe(value);
   });
 });
@@ -105,6 +113,8 @@ describe("useContextMenuSubmenu", () => {
 describe("useContextMenuRadioGroup", () => {
   it("脱离 Provider 使用时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() =>
       renderHook(() => useContextMenuRadioGroup("ContextMenuRadioItem")),
@@ -120,6 +130,8 @@ describe("useContextMenuRadioGroup", () => {
       { wrapper: provider(ContextMenuRadioGroupContext, value) },
     );
 
+    flush();
+
     expect(result).toBe(value);
   });
 });
@@ -127,6 +139,8 @@ describe("useContextMenuRadioGroup", () => {
 describe("useContextMenuGroup", () => {
   it("脱离 Provider 使用时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() =>
       renderHook(() => useContextMenuGroup("ContextMenuLabel")),
@@ -143,6 +157,8 @@ describe("useContextMenuGroup", () => {
         wrapper: provider(ContextMenuGroupContext, value),
       },
     );
+
+    flush();
 
     expect(result).toBe(value);
   });

@@ -41,7 +41,9 @@ export const CarouselItem = (props: CarouselItemProps) => {
       aria-label={
         props.index !== undefined ? `Slide ${props.index + 1}` : "Slide"
       }
-      aria-hidden={(!isVisible() === undefined ? undefined : typeof !isVisible() === "boolean" ? (!isVisible() ? "true" : "false") : !isVisible())}
+      aria-hidden={
+        !isVisible() === undefined ? undefined : !isVisible() ? "true" : "false"
+      }
       class={clsx(
         "min-w-0 shrink-0 grow-0 basis-full",
         orientation() === "horizontal" ? "pl-4" : "pt-4",

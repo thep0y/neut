@@ -1,7 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { MessageScroller } from "~/components/message-scroller/MessageScroller/MessageScroller";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import {
   contextWrapper,
   fakeContext,
@@ -22,6 +22,7 @@ describe("MessageScroller - 结构", () => {
     const { container } = renderFrame();
 
     const element = container.querySelector('[data-slot="message-scroller"]');
+    flush();
     expect(element?.tagName).toBe("DIV");
   });
 
@@ -31,7 +32,9 @@ describe("MessageScroller - 结构", () => {
     });
 
     const element = container.querySelector('[data-slot="message-scroller"]');
+    flush();
     expect(element?.className).toContain("group/message-scroller");
+    flush();
     expect(element?.className).toContain("custom-x");
   });
 
@@ -40,6 +43,8 @@ describe("MessageScroller - 结构", () => {
       () => <MessageScroller class={{ "is-active": true }} />,
       { wrapper: contextWrapper(fakeContext()) },
     );
+
+    flush();
 
     expect(
       container.querySelector('[data-slot="message-scroller"]')?.className,
@@ -53,7 +58,9 @@ describe("MessageScroller - 结构", () => {
     );
 
     const element = container.querySelector('[data-slot="message-scroller"]');
+    flush();
     expect(element?.id).toBe("frame");
+    flush();
     expect(element?.getAttribute("data-custom")).toBe("yes");
   });
 
@@ -67,6 +74,8 @@ describe("MessageScroller - 结构", () => {
       { wrapper: contextWrapper(fakeContext()) },
     );
 
+    flush();
+
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });
@@ -74,6 +83,8 @@ describe("MessageScroller - 结构", () => {
 describe("MessageScroller - data-scrollable", () => {
   it("两向都不可滚时属性缺失（方便用 ~= 选择器匹配）", () => {
     const { container } = renderFrame();
+
+    flush();
 
     expect(
       container
@@ -84,6 +95,8 @@ describe("MessageScroller - data-scrollable", () => {
 
   it("只能向上滚时是 start", () => {
     const { container } = renderFrame({ scrollableStart: () => true });
+
+    flush();
 
     expect(
       container
@@ -98,6 +111,8 @@ describe("MessageScroller - data-scrollable", () => {
       scrollableEnd: () => true,
     });
 
+    flush();
+
     expect(
       container
         .querySelector('[data-slot="message-scroller"]')
@@ -110,12 +125,16 @@ describe("MessageScroller - data-scrollable", () => {
     const { container } = renderFrame({ scrollableEnd: end });
     const element = container.querySelector('[data-slot="message-scroller"]');
 
+    flush();
+
     expect(element?.hasAttribute("data-scrollable")).toBe(false);
 
     setEnd(true);
+    flush();
     expect(element?.getAttribute("data-scrollable")).toBe("end");
 
     setEnd(false);
+    flush();
     expect(element?.hasAttribute("data-scrollable")).toBe(false);
   });
 });
@@ -128,7 +147,10 @@ describe("MessageScroller - 状态属性", () => {
     });
     const element = container.querySelector('[data-slot="message-scroller"]');
 
+    flush();
+
     expect(element?.getAttribute("data-autoscrolling")).toBe("");
+    flush();
     expect(element?.getAttribute("data-pending-scroll")).toBe("");
   });
 
@@ -139,7 +161,10 @@ describe("MessageScroller - 状态属性", () => {
     });
     const element = container.querySelector('[data-slot="message-scroller"]');
 
+    flush();
+
     expect(element?.hasAttribute("data-autoscrolling")).toBe(false);
+    flush();
     expect(element?.hasAttribute("data-pending-scroll")).toBe(false);
   });
 
@@ -148,9 +173,12 @@ describe("MessageScroller - 状态属性", () => {
     const { container } = renderFrame({ pendingScroll: pending });
     const element = container.querySelector('[data-slot="message-scroller"]');
 
+    flush();
+
     expect(element?.hasAttribute("data-pending-scroll")).toBe(true);
 
     setPending(false);
+    flush();
     expect(element?.hasAttribute("data-pending-scroll")).toBe(false);
   });
 });
@@ -158,6 +186,8 @@ describe("MessageScroller - 状态属性", () => {
 describe("MessageScroller - 脱离 Provider", () => {
   it("抛中文错误", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => render(() => <MessageScroller />)).toThrow(
       /<MessageScroller> 必须渲染在 <MessageScrollerProvider> 内部/,

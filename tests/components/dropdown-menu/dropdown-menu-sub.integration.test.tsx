@@ -7,6 +7,7 @@ import { DropdownMenuSub } from "~/components/dropdown-menu/DropdownMenuSub/Drop
 import { DropdownMenuSubContent } from "~/components/dropdown-menu/DropdownMenuSubContent/DropdownMenuSubContent";
 import { DropdownMenuSubTrigger } from "~/components/dropdown-menu/DropdownMenuSubTrigger/DropdownMenuSubTrigger";
 import { DropdownMenuTrigger } from "~/components/dropdown-menu/DropdownMenuTrigger/DropdownMenuTrigger";
+import { flush } from "solid-js";
 
 /**
  * DropdownMenu 子菜单集成测试。
@@ -80,7 +81,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -89,7 +89,10 @@ describe("DropdownMenuSub - 渲染与 ARIA", () => {
     renderSubMenu();
     await waitForMount();
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("role", "menuitem");
+    flush();
     expect(subTrigger()).toHaveAttribute("aria-haspopup", "menu");
   });
 
@@ -97,13 +100,18 @@ describe("DropdownMenuSub - 渲染与 ARIA", () => {
     renderSubMenu();
     await waitForMount();
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(subTrigger()).not.toHaveAttribute("data-open");
   });
 
   it("初始不渲染 sub content", async () => {
     renderSubMenu();
     await waitForMount();
+
+    flush();
 
     expect(subContent()).toBeNull();
   });
@@ -112,6 +120,8 @@ describe("DropdownMenuSub - 渲染与 ARIA", () => {
     renderSubMenu({ subProps: { inset: true } });
     await waitForMount();
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("data-inset", "");
   });
 
@@ -119,13 +129,18 @@ describe("DropdownMenuSub - 渲染与 ARIA", () => {
     renderSubMenu({ subProps: { disabled: true } });
     await waitForMount();
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("aria-disabled", "true");
+    flush();
     expect(subTrigger()).toHaveAttribute("data-disabled", "");
   });
 
   it("渲染 ChevronRight 指示图标", async () => {
     renderSubMenu();
     await waitForMount();
+
+    flush();
 
     expect(subTrigger().querySelector("svg")).toBeInTheDocument();
   });
@@ -138,12 +153,17 @@ describe("DropdownMenuSub - hover 延时开关", () => {
 
     fireEvent.pointerEnter(subTrigger());
     // 未到延时：仍未打开
+    flush();
     expect(subContent()).toBeNull();
 
     await vi.advanceTimersByTimeAsync(100);
 
+    flush();
+
     expect(subContent()).toBeInTheDocument();
+    flush();
     expect(subTrigger()).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(subTrigger()).toHaveAttribute("data-open", "");
   });
 
@@ -153,9 +173,11 @@ describe("DropdownMenuSub - hover 延时开关", () => {
 
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(100);
+    flush();
     expect(subContent()).toBeNull();
 
     await vi.advanceTimersByTimeAsync(400);
+    flush();
     expect(subContent()).toBeInTheDocument();
   });
 
@@ -168,6 +190,8 @@ describe("DropdownMenuSub - hover 延时开关", () => {
     fireEvent.pointerLeave(subTrigger());
     await vi.advanceTimersByTimeAsync(200);
 
+    flush();
+
     expect(subContent()).toBeNull();
   });
 
@@ -177,6 +201,8 @@ describe("DropdownMenuSub - hover 延时开关", () => {
 
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(500);
+
+    flush();
 
     expect(subContent()).toBeNull();
   });
@@ -188,6 +214,8 @@ describe("DropdownMenuSub - hover 延时开关", () => {
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(500);
 
+    flush();
+
     expect(subContent()).toBeNull();
   });
 
@@ -197,10 +225,12 @@ describe("DropdownMenuSub - hover 延时开关", () => {
 
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(100);
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(200);
+    flush();
     expect(subContent()).toBeInTheDocument();
   });
 });
@@ -213,6 +243,8 @@ describe("DropdownMenuSub - 点击与键盘", () => {
     fireEvent.click(subTrigger());
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(subContent()).toBeInTheDocument();
   });
 
@@ -222,10 +254,12 @@ describe("DropdownMenuSub - 点击与键盘", () => {
 
     fireEvent.click(subTrigger());
     await vi.advanceTimersByTimeAsync(0);
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     fireEvent.click(subTrigger());
     await vi.advanceTimersByTimeAsync(0);
+    flush();
     expect(subContent()).toBeNull();
   });
 
@@ -237,7 +271,10 @@ describe("DropdownMenuSub - 点击与键盘", () => {
     fireEvent.click(subTrigger());
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(subContent()).toBeInTheDocument();
   });
 
@@ -249,7 +286,10 @@ describe("DropdownMenuSub - 点击与键盘", () => {
     fireEvent.click(subTrigger());
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(onClick).toHaveBeenCalled();
+    flush();
     expect(subContent()).toBeNull();
   });
 
@@ -259,6 +299,8 @@ describe("DropdownMenuSub - 点击与键盘", () => {
 
     fireEvent.click(subTrigger());
     await vi.advanceTimersByTimeAsync(0);
+
+    flush();
 
     expect(subContent()).toBeNull();
   });
@@ -272,6 +314,8 @@ describe("DropdownMenuSub - 点击与键盘", () => {
     fireEvent.keyDown(subTrigger(), { key: "ArrowRight" });
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(subContent()).toBeInTheDocument();
   });
 
@@ -281,12 +325,15 @@ describe("DropdownMenuSub - 点击与键盘", () => {
 
     fireEvent.click(subTrigger());
     await vi.advanceTimersByTimeAsync(0);
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     // ArrowLeft 由**子浮层**的运行时处理（它有 submenu 上下文）：
     // 关闭自己并把焦点还给父浮层。
     fireEvent.keyDown(subContent()!, { key: "ArrowLeft" });
     await vi.advanceTimersByTimeAsync(0);
+
+    flush();
 
     expect(subContent()).toBeNull();
   });
@@ -299,14 +346,17 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
 
     fireEvent.click(subTrigger());
     await vi.advanceTimersByTimeAsync(0);
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     fireEvent.pointerLeave(subTrigger());
     // 未到 closeDelay
     await vi.advanceTimersByTimeAsync(100);
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     await vi.advanceTimersByTimeAsync(200);
+    flush();
     expect(subContent()).toBeNull();
   });
 
@@ -322,9 +372,11 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
     // 因此即便 closeDelay=0，指针扫过时子菜单也不会立刻消失
     //（这是刻意的：给用户从触发器移到子菜单留出时间）。
     await vi.advanceTimersByTimeAsync(50);
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     await vi.advanceTimersByTimeAsync(100);
+    flush();
     expect(subContent()).toBeNull();
   });
 
@@ -357,15 +409,20 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
 
     fireEvent.click(triggers[0] as HTMLElement);
     await vi.advanceTimersByTimeAsync(0);
+    flush();
     expect(contents()).toHaveLength(1);
+    flush();
     expect(triggers[0]).toHaveAttribute("aria-expanded", "true");
 
     fireEvent.click(triggers[1] as HTMLElement);
     await vi.advanceTimersByTimeAsync(0);
 
     // 仍然只有一个子菜单内容（互斥）
+    flush();
     expect(contents()).toHaveLength(1);
+    flush();
     expect(triggers[1]).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(triggers[0]).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -393,6 +450,8 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
     fireEvent.click(subItem);
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(
       document.querySelector('[data-slot="dropdown-menu-content"]'),
     ).toBeNull();
@@ -403,6 +462,8 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
     await waitForMount();
 
     fireEvent.pointerMove(subTrigger());
+
+    flush();
 
     expect(subTrigger()).toHaveAttribute("data-highlighted", "");
   });

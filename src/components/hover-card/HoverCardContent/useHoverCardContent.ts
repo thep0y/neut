@@ -1,4 +1,9 @@
-import { createTrackedEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import {
+  createTrackedEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from "solid-js";
 import {
   containingBlockOffset,
   createPositioner,
@@ -52,41 +57,48 @@ export function useHoverCardContent(props: () => HoverCardContentProps) {
     "closed",
   );
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (isVisible()) {
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      onCleanup(() => cancelAnimationFrame(raf));
+      cleanupFns.push(() => cancelAnimationFrame(raf));
     } else {
       setAnimationState("closed");
     }
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   const [contentElement, setContentElement] = createSignal<HTMLElement>();
   const [mounted, setMounted] = createSignal(isVisible());
 
-  createTrackedEffect((wasVisible: boolean) => {
+  let wasVisible: boolean | undefined;
+  createTrackedEffect(() => {
     const visible = isVisible();
     const el = contentElement();
+    const previous = wasVisible;
+    wasVisible = visible;
     if (visible) {
       setMounted(true);
-    } else if (wasVisible && el) {
+    } else if (previous && el) {
       const handleAnimationEnd = (event: AnimationEvent) => {
         if (event.target !== el) return;
         setMounted(false);
       };
       el.addEventListener("animationend", handleAnimationEnd);
-      onCleanup(() =>
-        el.removeEventListener("animationend", handleAnimationEnd),
-      );
       const fallback = window.setTimeout(
         () => setMounted(false),
         EXIT_FALLBACK_MS,
       );
-      onCleanup(() => window.clearTimeout(fallback));
+      return () => {
+        el.removeEventListener("animationend", handleAnimationEnd);
+        window.clearTimeout(fallback);
+      };
     } else if (!visible) {
       setMounted(false);
     }
-    return visible;
-  }, isVisible());
+  });
 
   return {
     ctx,

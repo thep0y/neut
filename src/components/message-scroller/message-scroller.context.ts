@@ -2,7 +2,7 @@ import { createContext, useContext } from "solid-js";
 import type { MessageScrollerContextValue } from "./message-scroller.types";
 
 export const MessageScrollerContext =
-  createContext<MessageScrollerContextValue>();
+  createContext<MessageScrollerContextValue | null>(null);
 
 export function useMessageScrollerContext(
   component: string,

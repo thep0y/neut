@@ -1,10 +1,7 @@
-import {
-  Show,
-  createTrackedEffect,
-  merge, omit } from "solid-js";
+import { Show, createTrackedEffect, omit } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { ArrowDown } from "@lucide/solid";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerButtonProps } from "../message-scroller.types";
 
@@ -14,7 +11,7 @@ import type { MessageScrollerButtonProps } from "../message-scroller.types";
  */
 export function MessageScrollerButton(props: MessageScrollerButtonProps) {
   const ctx = useMessageScrollerContext("MessageScrollerButton");
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       direction: "end" as const,
       behavior: "smooth" as ScrollBehavior,
@@ -25,7 +22,19 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
     },
     props,
   );
-  const rest = omit(merged, "class", "direction", "behavior", "variant", "size", "children", "component", "onClick", "type", "tabIndex");
+  const rest = omit(
+    merged,
+    "class",
+    "direction",
+    "behavior",
+    "variant",
+    "size",
+    "children",
+    "component",
+    "onClick",
+    "type",
+    "tabindex",
+  );
 
   const active = () =>
     merged.direction === "end" ? ctx.scrollableEnd() : ctx.scrollableStart();
@@ -63,20 +72,22 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
       data-variant={merged.variant}
       data-size={merged.size}
       data-active={active() ? "true" : "false"}
-      tabindex={active() ? (merged.tabIndex ?? 0) : -1}
+      tabindex={active() ? (merged.tabindex ?? 0) : -1}
       aria-label={
         merged.direction === "end" ? "Scroll to end" : "Scroll to start"
       }
       onClick={handleClick}
-      class={[clsx(
-        "absolute left-1/2 z-10 inline-flex size-8 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-md transition-[translate,scale,opacity] duration-200 hover:bg-muted hover:text-foreground",
-        "data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-400 data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)]",
-        "data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)]",
-        "data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full",
-        "data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full",
-        "rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
-        merged.class,
-      )]}
+      class={[
+        clsx(
+          "absolute left-1/2 z-10 inline-flex size-8 -translate-x-1/2 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-md transition-[translate,scale,opacity] duration-200 hover:bg-muted hover:text-foreground",
+          "data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-400 data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)]",
+          "data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)]",
+          "data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full",
+          "data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full",
+          "rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
+          merged.class,
+        ),
+      ]}
     >
       <Show
         when={merged.children}

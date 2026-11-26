@@ -4,6 +4,7 @@ import { Alert } from "~/components/alert/Alert/Alert";
 import { AlertAction } from "~/components/alert/AlertAction/AlertAction";
 import { AlertDescription } from "~/components/alert/AlertDescription/AlertDescription";
 import { AlertTitle } from "~/components/alert/AlertTitle/AlertTitle";
+import { flush } from "solid-js";
 
 /**
  * Alert 组合测试：Title / Description / Action 是同级部件，
@@ -31,14 +32,19 @@ describe("Alert - 组合", () => {
   it("三个部件按声明顺序渲染在 alert 容器内，文本与按钮可见", () => {
     const { container } = renderAlert();
 
+    flush();
+
     expect(slotsIn(container)).toEqual([
       "alert",
       "alert-title",
       "alert-description",
       "alert-action",
     ]);
+    flush();
     expect(container.textContent).toContain("无法同步");
+    flush();
     expect(container.textContent).toContain("请检查网络后重试。");
+    flush();
     expect(
       container.querySelector('[data-slot="alert-action"] button'),
     ).not.toBeNull();
@@ -48,8 +54,12 @@ describe("Alert - 组合", () => {
     const { container } = renderAlert("destructive");
     const root = container.querySelector('[data-slot="alert"]') as HTMLElement;
 
+    flush();
+
     expect(root.getAttribute("role")).toBe("alert");
+    flush();
     expect(root.className).toContain("text-destructive");
+    flush();
     expect(slotsIn(container)).toEqual([
       "alert",
       "alert-title",
@@ -73,9 +83,14 @@ describe("Alert - 组合", () => {
       '[data-slot="alert-description"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(root.className).toContain("root-on");
+    flush();
     expect(root.className).not.toContain("title-on");
+    flush();
     expect(title.className).toContain("title-on");
+    flush();
     expect(description.className).not.toContain("title-on");
   });
 });

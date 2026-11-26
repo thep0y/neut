@@ -138,6 +138,7 @@ export function useMessageScrollerEngine(
 
   // 内容观察：初次定位 / prepend 保位 / 新回合锚定 / 跟随 / 尺寸
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const root = content();
     if (!root) return;
     handleContentChange();
@@ -169,16 +170,21 @@ export function useMessageScrollerEngine(
         : null;
     resize?.observe(root);
 
-    onCleanup(() => {
+    cleanupFns.push(() => {
       mutation?.disconnect();
       anchorMutation?.disconnect();
       resize?.disconnect();
       window.cancelAnimationFrame(frame);
     });
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   // 视口：scroll / 用户滚动意图 / 尺寸
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const vp = viewport();
     if (!vp) return;
     visibility.ensureObserver();
@@ -203,7 +209,7 @@ export function useMessageScrollerEngine(
         : null;
     resize?.observe(vp);
 
-    onCleanup(() => {
+    cleanupFns.push(() => {
       vp.removeEventListener("scroll", onScroll);
       vp.removeEventListener("wheel", onIntent);
       vp.removeEventListener("touchmove", onIntent);
@@ -211,6 +217,10 @@ export function useMessageScrollerEngine(
       resize?.disconnect();
       window.cancelAnimationFrame(frame);
     });
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   onCleanup(() => {

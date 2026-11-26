@@ -1,16 +1,24 @@
-import {
-  createMemo,
-  createSignal,
-  merge, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { createMemo, createSignal, omit } from "solid-js";
+import { clsx, mergeDefaults } from "~/utils";
 import { toggleVariants } from "./Toggle.styles";
 import type { ToggleProps } from "./Toggle.types";
 import type { JSX } from "@solidjs/web";
 
 export function Toggle(props: ToggleProps): JSX.Element {
-  const merged = merge({ type: "button" as const }, props);
+  const merged = mergeDefaults({ type: "button" as const }, props);
 
-  const rest = omit(merged, "pressed", "defaultPressed", "onPressedChange", "variant", "size", "class", "value", "type", "onClick");
+  const rest = omit(
+    merged,
+    "pressed",
+    "defaultPressed",
+    "onPressedChange",
+    "variant",
+    "size",
+    "class",
+    "value",
+    "type",
+    "onClick",
+  );
 
   const [internalPressed, setInternalPressed] = createSignal(
     merged.defaultPressed ?? false,
@@ -29,7 +37,9 @@ export function Toggle(props: ToggleProps): JSX.Element {
       type={merged.type as "button"}
       data-slot="toggle"
       data-state={pressed() ? "on" : "off"}
-      aria-pressed={(pressed() === undefined ? undefined : typeof pressed() === "boolean" ? (pressed() ? "true" : "false") : pressed())}
+      aria-pressed={
+        pressed() === undefined ? undefined : pressed() ? "true" : "false"
+      }
       class={clsx(
         toggleVariants({
           variant: merged.variant,

@@ -8,12 +8,14 @@ export const PaginationEllipsis = (props: PaginationEllipsisProps) => {
 
   return (
     <span
-      aria-hidden
+      aria-hidden="true"
       data-slot="pagination-ellipsis"
-      class={[clsx(
-        "flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
+          props.class,
+        ),
+      ]}
       {...others}
     >
       <Ellipsis />

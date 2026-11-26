@@ -8,7 +8,14 @@ import s from "./AccordionItem.styles";
 export const AccordionItem = (props: AccordionItemProps) => {
   const { orientation, isOpen, disabled } = useAccordionContext();
 
-  const others = omit(props, "value", "onOpenChange", "disabled", "class", "children");
+  const others = omit(
+    props,
+    "value",
+    "onOpenChange",
+    "disabled",
+    "class",
+    "children",
+  );
 
   const id = createUniqueId();
   const triggerId = `accordion-trigger-${id}`;
@@ -24,7 +31,7 @@ export const AccordionItem = (props: AccordionItemProps) => {
       class={[clsx(s, props.class)]}
       data-slot="accordion-item"
       data-orientation={orientation}
-      data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
+      data-open={open() === undefined ? undefined : open() ? "true" : "false"}
       data-disabled={isDisabled() ? "" : null}
       {...others}
     >

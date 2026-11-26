@@ -4,6 +4,7 @@ import { TimePicker } from "~/components/time-picker/TimePicker/TimePicker";
 import type { TimePickerProps } from "~/components/time-picker/TimePicker/TimePicker.types";
 import { TimePickerTrigger } from "~/components/time-picker/TimePickerTrigger/TimePickerTrigger";
 import type { TimePickerTriggerProps } from "~/components/time-picker/TimePickerTrigger/TimePickerTrigger.types";
+import { flush } from "solid-js";
 
 /**
  * `TimePickerTrigger` 复用 `PopoverTrigger` 的按钮语义与 ARIA，自己只负责
@@ -29,21 +30,30 @@ describe("TimePickerTrigger - 展示文本", () => {
   it("无值时显示默认占位并标记 data-empty=true", () => {
     renderTrigger();
 
+    flush();
+
     expect(screen.getByRole("button")).toHaveTextContent("Pick a time");
+    flush();
     expect(trigger()).toHaveAttribute("data-empty", "true");
   });
 
   it("placeholder 覆盖默认占位文案", () => {
     renderTrigger({ placeholder: "选择时间" });
 
+    flush();
+
     expect(screen.getByRole("button")).toHaveTextContent("选择时间");
+    flush();
     expect(screen.queryByText("Pick a time")).toBeNull();
   });
 
   it("有值时按 24 小时制格式化并标记 data-empty=false", () => {
     renderTrigger({ value: new Date(2024, 0, 1, 9, 5) });
 
+    flush();
+
     expect(screen.getByRole("button")).toHaveTextContent("09:05");
+    flush();
     expect(trigger()).toHaveAttribute("data-empty", "false");
   });
 
@@ -52,6 +62,8 @@ describe("TimePickerTrigger - 展示文本", () => {
       value: new Date(2024, 0, 1, 9, 5),
       formatTime: (date) => `自定义 ${date.getHours()}`,
     });
+
+    flush();
 
     expect(screen.getByRole("button")).toHaveTextContent("自定义 9");
   });
@@ -63,6 +75,8 @@ describe("TimePickerTrigger - 展示文本", () => {
       locale: "en-US",
     });
 
+    flush();
+
     expect(screen.getByRole("button")).toHaveTextContent("3:05 PM");
   });
 });
@@ -71,19 +85,27 @@ describe("TimePickerTrigger - ARIA 与状态", () => {
   it("复用 PopoverTrigger：aria-haspopup=dialog、关闭时 aria-expanded=false", () => {
     renderTrigger({ defaultValue: new Date(2024, 0, 1, 9, 0) });
 
+    flush();
+
     expect(trigger()).toHaveAttribute("aria-haspopup", "dialog");
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
   it("TimePicker disabled 时触发器禁用", () => {
     renderTrigger({ disabled: true });
 
+    flush();
+
     expect(trigger()).toBeDisabled();
   });
 
   it("TimePickerTrigger 自身 disabled 时触发器禁用", () => {
     renderTrigger({}, { disabled: true });
+
+    flush();
 
     expect(trigger()).toBeDisabled();
   });
@@ -94,20 +116,27 @@ describe("TimePickerTrigger - 变体与透传", () => {
     renderTrigger();
 
     // outline 是 trigger 的默认契约（见 DESIGN.md §6 与 shadcn 用法）
+    flush();
     expect(trigger()).toHaveClass("bg-background");
   });
 
   it("显式 variant 覆盖默认值", () => {
     renderTrigger({}, { variant: "link" });
 
+    flush();
+
     expect(trigger()).toHaveClass("text-primary");
+    flush();
     expect(trigger()).not.toHaveClass("bg-background");
   });
 
   it("class 与自定义 class 合并", () => {
     renderTrigger({}, { class: "my-trigger" });
 
+    flush();
+
     expect(trigger()).toHaveClass("w-40");
+    flush();
     expect(trigger()).toHaveClass("my-trigger");
   });
 
@@ -124,7 +153,10 @@ describe("TimePickerTrigger - 变体与透传", () => {
       </TimePicker>
     ));
 
+    flush();
+
     expect(trigger().tagName).toBe("A");
+    flush();
     expect(node).toBe(trigger());
   });
 
@@ -134,7 +166,10 @@ describe("TimePickerTrigger - 变体与透传", () => {
 
     fireEvent.click(trigger());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 });

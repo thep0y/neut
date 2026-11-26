@@ -5,6 +5,7 @@ import {
   type ResizablePanelGroupContextValue,
   useResizablePanelGroupContext,
 } from "~/components/resizable/resizable.context";
+import { flush } from "solid-js";
 
 /** 构造一个假的 Context 值 */
 function fakeContext(): ResizablePanelGroupContextValue {
@@ -48,11 +49,15 @@ describe("useResizablePanelGroupContext", () => {
       </ResizablePanelGroupContext>
     ));
 
+    flush();
+
     expect(seen).toBe(value);
   });
 
   it("脱离 Provider 使用时抛错并带上组件名", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() =>
       render(() => {

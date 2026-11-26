@@ -27,7 +27,9 @@ export function ComboboxChipsInput(props: {
     <input
       data-slot="combobox-chip-input"
       role="combobox"
-      aria-expanded={(ctx.open() === undefined ? undefined : typeof ctx.open() === "boolean" ? (ctx.open() ? "true" : "false") : ctx.open())}
+      aria-expanded={
+        ctx.open() === undefined ? undefined : ctx.open() ? "true" : "false"
+      }
       aria-controls={ctx.open() ? ctx.listId : undefined}
       aria-autocomplete="list"
       aria-activedescendant={activeOptionId()}

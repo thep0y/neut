@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ComboboxCollection } from "~/components/combobox/ComboboxCollection/ComboboxCollection";
 import { ComboboxInput } from "~/components/combobox/ComboboxInput/ComboboxInput";
 import { comboboxInput, renderCombobox } from "../test-utils";
+import { flush } from "solid-js";
 
 /**
  * `ComboboxCollection`：无样式渲染列表数据（不产生列表容器/ARIA）。
@@ -18,8 +19,12 @@ describe("ComboboxCollection", () => {
       </ComboboxCollection>
     ));
 
+    flush();
+
     expect(container).toHaveTextContent("x");
+    flush();
     expect(container).toHaveTextContent("y");
+    flush();
     expect(container).not.toHaveTextContent("apple");
   });
 
@@ -30,7 +35,10 @@ describe("ComboboxCollection", () => {
       </ComboboxCollection>
     ));
 
+    flush();
+
     expect(container).toHaveTextContent("apple");
+    flush();
     expect(container).toHaveTextContent("banana");
   });
 
@@ -40,6 +48,8 @@ describe("ComboboxCollection", () => {
         {(item: string, index: number) => <span>{`${index}:${item};`}</span>}
       </ComboboxCollection>
     ));
+
+    flush();
 
     expect(container).toHaveTextContent("0:a;1:b;");
   });
@@ -57,7 +67,10 @@ describe("ComboboxCollection", () => {
 
     await user.type(comboboxInput(), "  BAN ");
 
+    flush();
+
     expect(container).toHaveTextContent("banana");
+    flush();
     expect(container).not.toHaveTextContent("apple");
   });
 
@@ -74,6 +87,8 @@ describe("ComboboxCollection", () => {
 
     await user.type(comboboxInput(), "zzz");
 
+    flush();
+
     expect(container.querySelectorAll("[data-collection-item]")).toHaveLength(
       0,
     );
@@ -84,6 +99,8 @@ describe("ComboboxCollection", () => {
     const { container } = renderCombobox({ items: ["apple"] }, () => (
       <ComboboxCollection items={["apple"]}>{node}</ComboboxCollection>
     ));
+
+    flush();
 
     expect(container).toHaveTextContent("固定内容");
   });

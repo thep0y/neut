@@ -1,10 +1,10 @@
-import { createSignal, merge, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { createSignal, omit } from "solid-js";
+import { clsx, mergeDefaults } from "~/utils";
 import type { AvatarProps } from "./Avatar.types";
 import { AvatarContext } from "./Avatar.context";
 
 export const Avatar = (props: AvatarProps) => {
-  const merged = merge({ size: "md" } as const, props);
+  const merged = mergeDefaults({ size: "md" } as const, props);
 
   const others = omit(merged, "size", "class", "children");
 
@@ -15,10 +15,12 @@ export const Avatar = (props: AvatarProps) => {
     <span
       data-slot="avatar"
       data-size={merged.size}
-      class={[clsx(
-        "group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-neutral-200 dark:after:border-white/10 after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten",
-        merged.class,
-      )]}
+      class={[
+        clsx(
+          "group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-neutral-200 dark:after:border-white/10 after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten",
+          merged.class,
+        ),
+      ]}
       {...others}
     >
       <AvatarContext

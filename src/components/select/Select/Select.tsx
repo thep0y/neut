@@ -1,5 +1,11 @@
-import { createSignal, createMemo, createUniqueId } from "solid-js";
-import { createStore } from "solid-js";
+import {
+  type Accessor,
+  createMemo,
+  createSignal,
+  createStore,
+  createUniqueId,
+  type Setter,
+} from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { SelectContext } from "./Select.context";
 import type {
@@ -32,9 +38,9 @@ import type { JSX } from "@solidjs/web";
 export function Select<T extends SelectOptionValue = string>(
   props: SelectProps<T>,
 ): JSX.Element {
-  const [internalValue, setInternalValue] = createSignal<T | undefined>(
-    props.defaultValue,
-  );
+  const [internalValue, setInternalValue] = createSignal(
+    props.defaultValue as any,
+  ) as unknown as [Accessor<T | undefined>, Setter<T | undefined>];
   const value = createMemo(() =>
     props.value !== undefined ? props.value : internalValue(),
   );
@@ -74,14 +80,14 @@ export function Select<T extends SelectOptionValue = string>(
   const triggerId = `select-trigger-${createUniqueId()}`;
 
   const registerItem = (item: SelectItemMeta<SelectOptionValue>) => {
-    setItems(((list) => list.push(item)));
+    setItems((list) => {
+      list.push(item);
+    });
     return () =>
-      setItems(
-        ((list) => {
-          const idx = list.findIndex((it) => it.value === item.value);
-          if (idx !== -1) list.splice(idx, 1);
-        }),
-      );
+      setItems((list) => {
+        const idx = list.findIndex((it) => it.value === item.value);
+        if (idx !== -1) list.splice(idx, 1);
+      });
   };
 
   const close = () => setOpen(false);
@@ -118,9 +124,5 @@ export function Select<T extends SelectOptionValue = string>(
     close,
   };
 
-  return (
-    <SelectContext value={ctx}>
-      {props.children}
-    </SelectContext>
-  );
+  return <SelectContext value={ctx}>{props.children}</SelectContext>;
 }

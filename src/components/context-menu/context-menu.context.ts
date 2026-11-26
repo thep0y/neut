@@ -13,7 +13,7 @@ import type {
  */
 
 export const ContextMenuPopupContext =
-  createContext<ContextMenuPopupContextValue>();
+  createContext<ContextMenuPopupContextValue | null>(null);
 
 export function useContextMenuPopup(
   component: string,
@@ -26,7 +26,7 @@ export function useContextMenuPopup(
 }
 
 export const ContextMenuSubmenuContext =
-  createContext<ContextMenuSubmenuContextValue>();
+  createContext<ContextMenuSubmenuContextValue | null>(null);
 
 export function useContextMenuSubmenu(
   component: string,
@@ -39,7 +39,7 @@ export function useContextMenuSubmenu(
 }
 
 export const ContextMenuRadioGroupContext =
-  createContext<ContextMenuRadioGroupContextValue>();
+  createContext<ContextMenuRadioGroupContextValue | null>(null);
 
 export function useContextMenuRadioGroup(
   component: string,
@@ -52,7 +52,7 @@ export function useContextMenuRadioGroup(
 }
 
 export const ContextMenuGroupContext =
-  createContext<ContextMenuGroupContextValue>();
+  createContext<ContextMenuGroupContextValue | null>(null);
 
 export function useContextMenuGroup(
   component: string,

@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Progress } from "~/components/progress/Progress/Progress";
 import { ProgressValue } from "~/components/progress/ProgressValue/ProgressValue";
+import { flush } from "solid-js";
 
 /** ProgressValue：把 context 的 value 渲染成 "N%"。 */
 function progressValue(container: HTMLElement): HTMLElement {
@@ -16,10 +17,13 @@ describe("ProgressValue", () => {
       </Progress>
     ));
 
+    flush();
+
     expect(progressValue(container).textContent).toBe("42%");
   });
 
   it("边界值渲染 0% / 100%", () => {
+    flush();
     expect(
       progressValue(
         render(() => (
@@ -29,6 +33,7 @@ describe("ProgressValue", () => {
         )).container,
       ).textContent,
     ).toBe("0%");
+    flush();
     expect(
       progressValue(
         render(() => (
@@ -48,8 +53,12 @@ describe("ProgressValue", () => {
     ));
     const element = progressValue(container);
 
+    flush();
+
     expect(element.className).toContain("my-value");
+    flush();
     expect(element.className).toContain("bold");
+    flush();
     expect(element.id).toBe("v");
   });
 });

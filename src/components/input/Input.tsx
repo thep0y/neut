@@ -1,18 +1,24 @@
-import {
-  createTrackedEffect,
-  createUniqueId,
-  merge, omit } from "solid-js";
+import { createTrackedEffect, createUniqueId, omit } from "solid-js";
 import type { InputProps } from "./Input.types";
-import { clsx, mergeRefs } from "~/utils";
+import { clsx, mergeRefs, mergeDefaults } from "~/utils";
 import type { JSX } from "@solidjs/web";
 
 export const Input = (props: InputProps) => {
-  const merged = merge(
+  const merged = mergeDefaults(
     { id: createUniqueId(), type: "text" } as const,
     props,
   );
 
-  const others = omit(merged, "value", "defaultValue", "type", "onInput", "onChange", "class", "ref");
+  const others = omit(
+    merged,
+    "value",
+    "defaultValue",
+    "type",
+    "onInput",
+    "onChange",
+    "class",
+    "ref",
+  );
 
   /**
    * number 输入框在编辑过程中会经历 ""、"-"、"-."、"1e" 这类中间态；

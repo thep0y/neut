@@ -3,7 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup
+  onCleanup,
 } from "solid-js";
 import { useEscapeLayer, useScrollLock } from "~/hooks";
 import { ContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
@@ -134,6 +134,7 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
 
   // 打开期间：点击菜单与触发器之外关闭。
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!open()) return;
 
     const onPointerDown = (e: PointerEvent) => {
@@ -143,9 +144,13 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
     };
 
     document.addEventListener("pointerdown", onPointerDown, true);
-    onCleanup(() => {
+    cleanupFns.push(() => {
       document.removeEventListener("pointerdown", onPointerDown, true);
     });
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   // 复用 context-menu 运行时的 root 契约；dropdown 不使用坐标锚点。

@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { AttachmentContent } from "~/components/attachment/AttachmentContent/AttachmentContent";
+import { flush } from "solid-js";
 
 function contentOf(container: HTMLElement): HTMLElement {
   return container.querySelector(
@@ -14,8 +15,12 @@ describe("AttachmentContent", () => {
     const { container } = render(() => <AttachmentContent />);
     const element = contentOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("attachment-content");
+    flush();
     expect(element.classList.contains("leading-tight")).toBe(true);
   });
 
@@ -25,7 +30,10 @@ describe("AttachmentContent", () => {
     ));
     const element = contentOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-content")).toBe(true);
+    flush();
     expect(element.classList.contains("is-muted")).toBe(true);
   });
 
@@ -37,8 +45,12 @@ describe("AttachmentContent", () => {
     ));
     const element = contentOf(container);
 
+    flush();
+
     expect(element.id).toBe("c1");
+    flush();
     expect(element.getAttribute("dir")).toBe("rtl");
+    flush();
     expect(container.querySelector('[data-testid="child"]')?.textContent).toBe(
       "标题",
     );

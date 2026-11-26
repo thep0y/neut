@@ -10,7 +10,15 @@ import type { MessageScrollerViewportProps } from "../message-scroller.types";
  */
 export function MessageScrollerViewport(props: MessageScrollerViewportProps) {
   const ctx = useMessageScrollerContext("MessageScrollerViewport");
-  const rest = omit(props, "class", "aria-label", "preserveScrollOnPrepend", "ref", "role", "tabIndex");
+  const rest = omit(
+    props,
+    "class",
+    "aria-label",
+    "preserveScrollOnPrepend",
+    "ref",
+    "role",
+    "tabindex",
+  );
 
   createTrackedEffect(() =>
     ctx.setPreserveScrollOnPrepend(props.preserveScrollOnPrepend ?? true),
@@ -30,16 +38,18 @@ export function MessageScrollerViewport(props: MessageScrollerViewportProps) {
       data-slot="message-scroller-viewport"
       role={props.role ?? "region"}
       aria-label={props["aria-label"] ?? "Messages"}
-      tabindex={props.tabIndex ?? 0}
+      tabindex={props.tabindex ?? 0}
       data-scrollable={scrollableData(ctx.scrollableStart, ctx.scrollableEnd)}
       data-pending-scroll={ctx.pendingScroll() ? "" : undefined}
       data-autoscrolling={ctx.autoscrolling() ? "" : undefined}
-      class={[clsx(
-        "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-        "data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent",
-        "data-pending-scroll:invisible",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+          "data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent",
+          "data-pending-scroll:invisible",
+          props.class,
+        ),
+      ]}
     />
   );
 }

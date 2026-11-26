@@ -9,10 +9,12 @@ export function MessageFooter(props: MessageFooterProps) {
     <div
       {...rest}
       data-slot="message-footer"
-      class={[clsx(
-        "flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "flex max-w-full min-w-0 items-center px-3 text-xs font-medium text-muted-foreground group-has-data-[variant=ghost]/message:px-0 group-data-[align=end]/message:justify-end",
+          props.class,
+        ),
+      ]}
     />
   );
 }

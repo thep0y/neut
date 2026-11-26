@@ -13,6 +13,7 @@ import {
   comboboxOptions,
   renderCombobox,
 } from "../test-utils";
+import { flush } from "solid-js";
 
 /**
  * `ComboboxList`：`role=listbox` 的滚动列表。
@@ -29,7 +30,9 @@ describe("ComboboxList", () => {
     ));
 
     const list = bySlot("combobox-list");
+    flush();
     expect(list).not.toBeNull();
+    flush();
     expect(list).toHaveAttribute("role", "listbox");
   });
 
@@ -39,6 +42,8 @@ describe("ComboboxList", () => {
         {(item: string) => <ComboboxItem value={item}>{item}</ComboboxItem>}
       </ComboboxList>
     ));
+
+    flush();
 
     expect(bySlot("combobox-list")).toHaveClass("my-list");
   });
@@ -55,6 +60,8 @@ describe("ComboboxList", () => {
     const user = userEvent.setup();
 
     await user.type(comboboxInput(), "ban");
+
+    flush();
 
     expect(comboboxOptions().map((o) => o.textContent)).toEqual(["banana"]);
   });
@@ -78,7 +85,10 @@ describe("ComboboxList", () => {
     // "zzz" 会让 filteredItems 变空；分组形态下列表读的是 items()，分组仍在
     await user.type(comboboxInput(), "zzz");
 
+    flush();
+
     expect(bySlot("combobox-group")).not.toBeNull();
+    flush();
     expect(bySlot("combobox-list")).toHaveTextContent("水果");
   });
 
@@ -87,6 +97,8 @@ describe("ComboboxList", () => {
     renderCombobox({ open: true, items: ["apple"] }, () => (
       <ComboboxList>{node}</ComboboxList>
     ));
+
+    flush();
 
     expect(bySlot("combobox-list")).toHaveTextContent("固定内容");
   });
@@ -107,6 +119,8 @@ describe("ComboboxList", () => {
 
       fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
 
+      flush();
+
       expect(scroll).toHaveBeenCalledWith({ block: "nearest" });
     } finally {
       Element.prototype.scrollIntoView = original;
@@ -121,6 +135,8 @@ describe("ComboboxList", () => {
         </ComboboxList>
       </ComboboxContent>
     ));
+
+    flush();
 
     expect(
       bySlot("combobox-list")?.closest('[data-slot="combobox-content"]'),

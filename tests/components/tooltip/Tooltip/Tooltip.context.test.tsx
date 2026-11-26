@@ -1,5 +1,5 @@
 import { render, renderHook } from "@solidjs/testing-library";
-import { onSettled } from "solid-js";
+import { onSettled, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Tooltip } from "~/components/tooltip/Tooltip/Tooltip";
 import { useTooltipContext } from "~/components/tooltip/Tooltip/Tooltip.context";
@@ -47,13 +47,14 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
 describe("useTooltipContext", () => {
   it("脱离 <Tooltip> 使用时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => renderHook(() => useTooltipContext("TooltipContent"))).toThrow(
       "<TooltipContent> 必须渲染在 <Tooltip> 内部",
@@ -69,7 +70,10 @@ describe("Tooltip context - openImmediate", () => {
 
     ctx.openImmediate();
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(document.querySelector('[role="tooltip"]')).toBeNull();
   });
 
@@ -78,7 +82,10 @@ describe("Tooltip context - openImmediate", () => {
 
     ctx.openImmediate();
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true);
+    flush();
     expect(document.querySelector('[role="tooltip"]')).toBeInTheDocument();
   });
 
@@ -87,6 +94,8 @@ describe("Tooltip context - openImmediate", () => {
 
     ctx.openImmediate();
     ctx.openImmediate();
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledTimes(1);
   });
@@ -98,6 +107,8 @@ describe("Tooltip context - requestClose", () => {
 
     ctx.requestClose();
     await vi.advanceTimersByTimeAsync(200);
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });

@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDomVersionWatcher } from "~/components/questionnaire/questionnaire.dom-watch";
 
@@ -22,6 +22,8 @@ describe("createDomVersionWatcher", () => {
   it("初始版本号为 0", () => {
     const { result } = setup();
 
+    flush();
+
     expect(result()).toBe(0);
   });
 
@@ -37,7 +39,10 @@ describe("createDomVersionWatcher", () => {
 
     const { result } = setup(undefined);
 
+    flush();
+
     expect(result()).toBe(0);
+    flush();
     expect(observe).not.toHaveBeenCalled();
   });
 
@@ -46,6 +51,8 @@ describe("createDomVersionWatcher", () => {
     const element = document.createElement("form");
 
     const { result } = setup(element);
+
+    flush();
 
     expect(result()).toBe(0);
   });
@@ -57,14 +64,17 @@ describe("createDomVersionWatcher", () => {
 
     // 挂载时先自增一次：题目的 ref 早于节点插入文档，排序 memo 需要这次
     // 失效才能在节点连上文档后按真实 DOM 顺序重排（否则顺序会颠倒）
+    flush();
     expect(result()).toBe(1);
     const options = observe.mock.calls.at(-1)?.[1] as MutationObserverInit;
+    flush();
     expect(options).toMatchObject({ childList: true, subtree: true });
 
     // 真的插入一个子节点：观察生效则版本号继续自增
     form.appendChild(document.createElement("fieldset"));
 
     return flushObserver().then(() => {
+      flush();
       expect(result()).toBe(2);
     });
   });
@@ -78,6 +88,8 @@ describe("createDomVersionWatcher", () => {
     await flushObserver();
     form.appendChild(document.createElement("fieldset"));
     await flushObserver();
+
+    flush();
 
     expect(result()).toBe(initial + 2);
   });
@@ -93,16 +105,19 @@ describe("createDomVersionWatcher", () => {
     setRoot(second);
 
     await flushObserver();
+    flush();
     expect(disconnect.mock.calls.length).toBeGreaterThan(callsBefore);
 
     // 旧元素的变化不再计数，新元素的会
     const before = result();
     first.appendChild(document.createElement("fieldset"));
     await flushObserver();
+    flush();
     expect(result()).toBe(before);
 
     second.appendChild(document.createElement("fieldset"));
     await flushObserver();
+    flush();
     expect(result()).toBe(before + 1);
 
     disconnect.mockRestore();
@@ -114,6 +129,8 @@ describe("createDomVersionWatcher", () => {
     const { cleanup } = setup(form);
 
     cleanup();
+
+    flush();
 
     expect(disconnect).toHaveBeenCalled();
     disconnect.mockRestore();

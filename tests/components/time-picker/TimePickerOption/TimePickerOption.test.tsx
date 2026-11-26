@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { TimePickerOption } from "~/components/time-picker/TimePickerOption/TimePickerOption";
 import type { TimePickerOptionProps } from "~/components/time-picker/TimePickerOption/TimePickerOption.types";
+import { flush } from "solid-js";
 
 /**
  * `TimePickerOption` 是 `role="option"` 的纯展示项：状态全部走 ARIA 与 data-*，
@@ -18,8 +19,12 @@ describe("TimePickerOption - 渲染与 ARIA", () => {
 
     const option = screen.getByRole("option");
 
+    flush();
+
     expect(option).toHaveAttribute("data-value", "5");
+    flush();
     expect(option).toHaveAttribute("tabindex", "-1");
+    flush();
     expect(option).toHaveTextContent("5");
   });
 
@@ -29,8 +34,11 @@ describe("TimePickerOption - 渲染与 ARIA", () => {
     const option = screen.getByRole("option");
 
     // Solid 对 `false` 会移除属性，因此未选中 = 没有 aria-selected（ARIA 默认即 false）
+    flush();
     expect(option).not.toHaveAttribute("aria-selected");
+    flush();
     expect(option).not.toHaveAttribute("data-selected");
+    flush();
     expect(option).not.toHaveAttribute("data-highlighted");
   });
 
@@ -39,8 +47,12 @@ describe("TimePickerOption - 渲染与 ARIA", () => {
 
     const option = screen.getByRole("option");
 
+    flush();
+
     expect(option).toHaveAttribute("aria-selected", "true");
+    flush();
     expect(option).toHaveAttribute("data-selected", "true");
+    flush();
     expect(option).toHaveAttribute("data-highlighted", "true");
   });
 
@@ -49,7 +61,10 @@ describe("TimePickerOption - 渲染与 ARIA", () => {
 
     const option = screen.getByRole("option");
 
+    flush();
+
     expect(option).toHaveAttribute("aria-disabled", "true");
+    flush();
     expect(option).toHaveAttribute("data-disabled", "");
   });
 
@@ -58,7 +73,10 @@ describe("TimePickerOption - 渲染与 ARIA", () => {
 
     const option = screen.getByRole("option");
 
+    flush();
+
     expect(option).not.toHaveAttribute("aria-disabled");
+    flush();
     expect(option).not.toHaveAttribute("data-disabled");
   });
 });
@@ -67,13 +85,18 @@ describe("TimePickerOption - 内容与透传", () => {
   it("没有 children 时回退显示 value 的字符串形式", () => {
     renderOption({ value: "PM" });
 
+    flush();
+
     expect(screen.getByRole("option")).toHaveTextContent("PM");
   });
 
   it("提供 children 时优先渲染 children", () => {
     renderOption({ value: 5, children: <span>05 分</span> });
 
+    flush();
+
     expect(screen.getByRole("option")).toHaveTextContent("05 分");
+    flush();
     expect(screen.queryByText("5")).toBeNull();
   });
 
@@ -82,12 +105,17 @@ describe("TimePickerOption - 内容与透传", () => {
 
     const option = screen.getByRole("option");
 
+    flush();
+
     expect(option).toHaveAttribute("id", "hour-1");
+    flush();
     expect(option).toHaveClass("custom-option");
   });
 
   it("BaseProps 上的 dir 透传到元素", () => {
     renderOption({ value: 1, dir: "rtl" });
+
+    flush();
 
     expect(screen.getByRole("option")).toHaveAttribute("dir", "rtl");
   });
@@ -100,7 +128,10 @@ describe("TimePickerOption - 点击", () => {
 
     fireEvent.click(screen.getByRole("option"));
 
+    flush();
+
     expect(onSelect).toHaveBeenCalledTimes(1);
+    flush();
     expect((onSelect.mock.calls[0]![0] as MouseEvent).type).toBe("click");
   });
 
@@ -113,6 +144,8 @@ describe("TimePickerOption - 点击", () => {
     ));
 
     fireEvent.click(screen.getByRole("option"));
+
+    flush();
 
     expect(onParentClick).toHaveBeenCalledTimes(1);
   });

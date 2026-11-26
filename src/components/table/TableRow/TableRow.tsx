@@ -8,10 +8,12 @@ export function TableRow(props: TableRowProps) {
     <tr
       {...rest}
       data-slot="table-row"
-      class={[clsx(
-        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+          props.class,
+        ),
+      ]}
     />
   );
 }

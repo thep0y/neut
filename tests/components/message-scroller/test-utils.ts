@@ -382,7 +382,7 @@ export function fakeContext(
 /** Provider 的 wrapper（用 createComponent 以免把 JSX 带进 .ts 文件） */
 export function contextWrapper(value: MessageScrollerContextValue) {
   return (props: { children: JSX.Element }) =>
-    createComponent(MessageScrollerContext.Provider, {
+    createComponent(MessageScrollerContext, {
       value,
       get children() {
         return props.children;

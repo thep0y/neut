@@ -38,6 +38,7 @@ export function useQuestionnaireInput(options: Options) {
   createTrackedEffect(() => item.setAnswerDefault(id, initialFilled));
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const element = input();
     if (!element) return;
     const unregister = item.registerAnswerControl({
@@ -46,7 +47,11 @@ export function useQuestionnaireInput(options: Options) {
       type: "input",
       disabled: isDisabled(),
     });
-    onCleanup(unregister);
+    cleanupFns.push(unregister);
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   createTrackedEffect(() => {

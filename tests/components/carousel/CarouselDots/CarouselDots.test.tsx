@@ -6,10 +6,11 @@ import {
   CarouselDots,
   CarouselItem,
 } from "~/components/carousel";
+import { flush } from "solid-js";
 
 /** `CarouselDots`：按 itemCount 生成 tab，点击跳转，当前项用 aria-selected 表达 */
 
-function setup(options: { count?: number; class?: string } = {}) {
+function setup(options: { count?: number; class?: any } = {}) {
   const count = options.count ?? 3;
   return render(() => (
     <Carousel>
@@ -30,13 +31,18 @@ describe("CarouselDots - 渲染", () => {
   it("渲染 tablist，每个 item 一个 tab 并带编号 aria-label", () => {
     setup({ count: 3 });
 
+    flush();
+
     expect(
       screen.getByRole("tablist", { name: "Slide navigation" }),
     ).toBeInTheDocument();
+    flush();
     expect(screen.getAllByRole("tab")).toHaveLength(3);
+    flush();
     expect(
       screen.getByRole("tab", { name: "Go to slide 2" }),
     ).toBeInTheDocument();
+    flush();
     expect(
       screen.getByRole("tab", { name: "Go to slide 3" }),
     ).toBeInTheDocument();
@@ -45,6 +51,8 @@ describe("CarouselDots - 渲染", () => {
   it("没有 item 时不渲染任何 tab", () => {
     setup({ count: 0 });
 
+    flush();
+
     expect(screen.queryAllByRole("tab")).toHaveLength(0);
   });
 
@@ -52,6 +60,7 @@ describe("CarouselDots - 渲染", () => {
     setup({ count: 1, class: "gap-4" });
 
     const tablist = screen.getByRole("tablist");
+    flush();
     expect(tablist).toHaveClass(
       "flex",
       "items-center",
@@ -65,6 +74,8 @@ describe("CarouselDots - 当前态与跳转", () => {
   it("初始只有第一个 tab 是选中态", () => {
     setup({ count: 3 });
 
+    flush();
+
     expect(selected()).toEqual(["true", "false", "false"]);
   });
 
@@ -72,6 +83,8 @@ describe("CarouselDots - 当前态与跳转", () => {
     setup({ count: 3 });
 
     fireEvent.click(screen.getByRole("tab", { name: "Go to slide 3" }));
+
+    flush();
 
     expect(selected()).toEqual(["false", "false", "true"]);
   });

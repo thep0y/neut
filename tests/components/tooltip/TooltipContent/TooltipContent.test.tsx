@@ -4,6 +4,7 @@ import { Tooltip } from "~/components/tooltip/Tooltip/Tooltip";
 import { TooltipContent } from "~/components/tooltip/TooltipContent/TooltipContent";
 import type { TooltipContentProps } from "~/components/tooltip/TooltipContent/TooltipContent.types";
 import { TooltipTrigger } from "~/components/tooltip/TooltipTrigger/TooltipTrigger";
+import { flush } from "solid-js";
 
 /**
  * TooltipContent 的展示契约：Portal 挂到 body、角色/可访问性、data-* 动画状态、
@@ -64,7 +65,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   Reflect.deleteProperty(document.documentElement, "clientWidth");
   Reflect.deleteProperty(document.documentElement, "clientHeight");
   vi.restoreAllMocks();
@@ -74,8 +74,12 @@ describe("TooltipContent - 渲染与 ARIA", () => {
   it("Portal 到 body，带 role=tooltip 与 id", () => {
     const { container } = renderContent();
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(container.contains(content())).toBe(false);
+    flush();
     expect(content()!.id).toMatch(/^tooltip-/);
   });
 
@@ -88,18 +92,26 @@ describe("TooltipContent - 渲染与 ARIA", () => {
       "data-x": "1",
     } as unknown as Partial<TooltipContentProps>);
 
+    flush();
+
     expect(content()!.className).toContain("my-tooltip");
+    flush();
     expect(content()!.style.color).toBe("red");
     // 未显式指定 transform-origin 时也总有一个（缩放动画的锚点）
+    flush();
     expect(content()!.style.transformOrigin).not.toBe("");
+    flush();
     expect(content()).toHaveAttribute("data-x", "1");
   });
 
   it("side / align 决定 data-side / data-align", () => {
     renderContent({ side: "bottom", align: "end" });
 
+    flush();
+
     expect(content()).toHaveAttribute("data-align", "end");
     // flip 中间件可能按视口空间调整 side，这里只要求是合法方向之一
+    flush();
     expect(["top", "bottom", "left", "right"]).toContain(
       content()!.getAttribute("data-side"),
     );
@@ -109,7 +121,9 @@ describe("TooltipContent - 渲染与 ARIA", () => {
     renderContent();
 
     const positioner = content()!.parentElement!.parentElement!;
+    flush();
     expect(positioner).toHaveAttribute("data-placement");
+    flush();
     expect(positioner.style.opacity).toBe("1");
   });
 });
@@ -121,10 +135,14 @@ describe("TooltipContent - 进出场状态机", () => {
 
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(700);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
+    flush();
     expect(content()).toHaveAttribute("data-state", "closed");
 
     await vi.advanceTimersByTimeAsync(16);
+
+    flush();
 
     expect(content()).toHaveAttribute("data-state", "open");
   });
@@ -136,9 +154,12 @@ describe("TooltipContent - 进出场状态机", () => {
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(700);
     await vi.advanceTimersByTimeAsync(16);
+    flush();
     expect(content()).toHaveAttribute("data-state", "open");
 
     fireEvent.blur(trigger());
+
+    flush();
 
     expect(content()).toHaveAttribute("data-state", "closed");
   });
@@ -152,6 +173,8 @@ describe("TooltipContent - 内容上的鼠标行为", () => {
     fireEvent.mouseEnter(content()!);
     await vi.advanceTimersByTimeAsync(500);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -160,18 +183,25 @@ describe("TooltipContent - 内容上的鼠标行为", () => {
     const onMouseLeave = vi.fn();
     renderContent({ onMouseEnter, onMouseLeave });
 
+    flush();
+
     expect(content()).toHaveAttribute("data-slot", "tooltip-content");
 
     fireEvent.pointerLeave(trigger());
     fireEvent.mouseEnter(content()!);
     await vi.advanceTimersByTimeAsync(500);
 
+    flush();
+
     expect(onMouseEnter).toHaveBeenCalledTimes(1);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
 
     fireEvent.mouseLeave(content()!);
+    flush();
     expect(onMouseLeave).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(160);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -181,6 +211,8 @@ describe("TooltipContent - 内容上的鼠标行为", () => {
     fireEvent.mouseEnter(content()!);
     await vi.advanceTimersByTimeAsync(500);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -189,9 +221,11 @@ describe("TooltipContent - 内容上的鼠标行为", () => {
 
     fireEvent.mouseLeave(content()!);
     await vi.advanceTimersByTimeAsync(100);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
 
     await vi.advanceTimersByTimeAsync(60);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 });

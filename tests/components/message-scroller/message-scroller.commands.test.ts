@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createScrollCommands } from "~/components/message-scroller/message-scroller.commands";
 import { createDomMeasure } from "~/components/message-scroller/message-scroller.dom-measure";
@@ -19,13 +19,11 @@ import {
  */
 
 beforeEach(() => {
-  document.body.innerHTML = "";
   vi.useFakeTimers();
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -139,6 +137,8 @@ describe("createScrollCommands setScrollTop", () => {
   it("没有 viewport 时静默返回", () => {
     const { result } = setup({ withViewport: false });
 
+    flush();
+
     expect(() => result.commands.setScrollTop(100)).not.toThrow();
   });
 
@@ -148,7 +148,10 @@ describe("createScrollCommands setScrollTop", () => {
 
     result.commands.setScrollTop(0.4);
 
+    flush();
+
     expect(viewport.scrollTop).toBe(0.4);
+    flush();
     expect(scrollToCalls).toHaveLength(0);
   });
 
@@ -157,7 +160,10 @@ describe("createScrollCommands setScrollTop", () => {
 
     result.commands.setScrollTop(300, { behavior: "smooth" });
 
+    flush();
+
     expect(scrollToCalls).toEqual([{ top: 300, behavior: "smooth" }]);
+    flush();
     expect(viewport.scrollTop).toBe(300);
     await flushFrames(1);
   });
@@ -167,6 +173,8 @@ describe("createScrollCommands setScrollTop", () => {
 
     result.commands.setScrollTop(-100);
 
+    flush();
+
     expect(scrollToCalls[0]?.top).toBe(0);
   });
 
@@ -174,6 +182,8 @@ describe("createScrollCommands setScrollTop", () => {
     const { result } = setup({ scrollTop: 0 });
 
     result.commands.setScrollTop(600, { auto: true });
+
+    flush();
 
     expect(result.state.autoscrolling()).toBe(true);
   });
@@ -203,9 +213,13 @@ describe("createScrollCommands spacer", () => {
     result.commands.scrollToElement(last, { align: "start" });
 
     // target = 900 - 0 = 900；spacer = 900 + 400 - 1100 = 200
+    flush();
     expect(result.commands.spacerHeight()).toBe(200);
+    flush();
     expect(spacer.hidden).toBe(false);
+    flush();
     expect(spacer.style.height).toBe("200px");
+    flush();
     expect(spacer.style.marginTop).toBe("-16px");
     setContentBottom(1100);
   });
@@ -223,7 +237,10 @@ describe("createScrollCommands spacer", () => {
     spacer.style.height = "7px";
     result.commands.scrollToElement(last, { align: "start" });
 
+    flush();
+
     expect(spacer.style.height).toBe("7px");
+    flush();
     expect(height).toBe("200px");
   });
 
@@ -236,8 +253,11 @@ describe("createScrollCommands spacer", () => {
 
     result.commands.scrollToElement(last, { align: "start" });
 
+    flush();
+
     expect(result.commands.spacerHeight()).toBe(200);
     // 代码写的是 `-0px`，jsdom 会把序列化结果规范成 `0px`
+    flush();
     expect(spacer.style.marginTop).toBe("0px");
   });
 
@@ -245,9 +265,12 @@ describe("createScrollCommands spacer", () => {
     const { result, content } = setup();
     const last = row(content, { top: 900, bottom: 1100 });
 
+    flush();
+
     expect(result.commands.scrollToElement(last, { align: "start" })).toBe(
       true,
     );
+    flush();
     expect(result.commands.spacerHeight()).toBe(0);
   });
 });
@@ -256,7 +279,10 @@ describe("createScrollCommands scrollToStart / scrollToEnd", () => {
   it("没有 viewport 时都返回 false", () => {
     const { result } = setup({ withViewport: false });
 
+    flush();
+
     expect(result.commands.scrollToStart()).toBe(false);
+    flush();
     expect(result.commands.scrollToEnd()).toBe(false);
   });
 
@@ -264,9 +290,14 @@ describe("createScrollCommands scrollToStart / scrollToEnd", () => {
     const { result, viewport } = setup({ autoScroll: true, scrollTop: 600 });
     result.state.setFollowing();
 
+    flush();
+
     expect(result.commands.scrollToStart()).toBe(true);
 
+    flush();
+
     expect(viewport.scrollTop).toBe(0);
+    flush();
     expect(result.state.isFollowing()).toBe(false);
   });
 
@@ -277,9 +308,14 @@ describe("createScrollCommands scrollToStart / scrollToEnd", () => {
       scrollHeight: 1400,
     });
 
+    flush();
+
     expect(result.commands.scrollToEnd({ behavior: "smooth" })).toBe(true);
 
+    flush();
+
     expect(viewport.scrollTop).toBe(1000);
+    flush();
     expect(result.state.isFollowing()).toBe(true);
   });
 
@@ -290,12 +326,17 @@ describe("createScrollCommands scrollToStart / scrollToEnd", () => {
     content.appendChild(spacer);
     setSpacer(spacer);
     result.commands.scrollToElement(last, { align: "start" });
+    flush();
     expect(spacer.hidden).toBe(false);
 
     result.commands.scrollToEnd();
 
+    flush();
+
     expect(spacer.hidden).toBe(true);
+    flush();
     expect(spacer.style.height).toBe("0px");
+    flush();
     expect(result.scheduleVisibility).toHaveBeenCalled();
   });
 });
@@ -305,12 +346,16 @@ describe("createScrollCommands scrollToElement", () => {
     const { result } = setup();
     const outsider = document.createElement("div");
 
+    flush();
+
     expect(result.commands.scrollToElement(outsider)).toBe(false);
   });
 
   it("目标在内容里但元素缺失时依然按矩形计算", () => {
     const { result, content } = setup({ contentBottom: 2000 });
     const target = row(content, { top: 1000, bottom: 1200 });
+
+    flush();
 
     expect(result.commands.scrollToElement(target, { align: "start" })).toBe(
       true,
@@ -330,7 +375,10 @@ describe("createScrollCommands scrollToElement", () => {
       { keepPreviousPeek: true },
     );
 
+    flush();
+
     expect(viewport.scrollTop).toBe(936);
+    flush();
     expect(result.state.isAnchored()).toBe(true);
   });
 
@@ -340,7 +388,10 @@ describe("createScrollCommands scrollToElement", () => {
 
     result.commands.scrollToElement(target, { align: "start" });
 
+    flush();
+
     expect(viewport.scrollTop).toBe(1000);
+    flush();
     expect(result.state.isAnchored()).toBe(false);
   });
 
@@ -356,6 +407,8 @@ describe("createScrollCommands scrollToElement", () => {
       scrollMargin: 24,
     });
 
+    flush();
+
     expect(viewport.scrollTop).toBe(976);
   });
 });
@@ -365,6 +418,8 @@ describe("createScrollCommands targetTopFor", () => {
     const { result, content } = setup({ withViewport: false });
     const target = row(content, { top: 100, bottom: 200 });
 
+    flush();
+
     expect(result.commands.targetTopFor(target, undefined, 0)).toBe(0);
   });
 
@@ -372,11 +427,15 @@ describe("createScrollCommands targetTopFor", () => {
     const { result, content } = setup();
     const target = row(content, { top: 500, bottom: 700 });
 
+    flush();
+
     expect(result.commands.targetTopFor(target, { align: "start" }, 0)).toBe(
       500,
     );
+    flush();
     expect(result.commands.targetTopFor(target, { align: "end" }, 0)).toBe(300);
     // 居中：itemTop - (可视高度 - 行高)/2 = 500 - 100
+    flush();
     expect(result.commands.targetTopFor(target, { align: "center" }, 0)).toBe(
       400,
     );

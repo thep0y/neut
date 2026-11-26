@@ -1,7 +1,7 @@
 import { createContext, useContext } from "solid-js";
 import type { SelectContextValue, SelectOptionValue } from "./Select.types";
 
-export const SelectContext = createContext<SelectContextValue>();
+export const SelectContext = createContext<SelectContextValue | null>(null);
 
 export function useSelectContext(
   component: string,

@@ -12,6 +12,7 @@ import { ComboboxList } from "~/components/combobox/ComboboxList/ComboboxList";
 import { ComboboxTrigger } from "~/components/combobox/ComboboxTrigger/ComboboxTrigger";
 import { ComboboxValue } from "~/components/combobox/ComboboxValue/ComboboxValue";
 import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 /**
  * `useComboboxContext` 的上下文约束：所有消费 Context 的子组件脱离
@@ -37,6 +38,7 @@ const CONSUMERS: Array<[string, () => JSX.Element]> = [
 describe("useComboboxContext - 上下文约束", () => {
   for (const [name, component] of CONSUMERS) {
     it(`${name} 脱离 <Combobox> 渲染时抛出中文错误`, () => {
+      flush();
       expect(() => render(() => <>{component()}</>)).toThrow(
         `必须渲染在 <Combobox> 内部`,
       );

@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import ImageElement from "~/components/image/ImageElement";
 import type { ImageElementProps } from "~/components/image/ImageElement";
+import { flush } from "solid-js";
 
 /**
  * ImageElement 只做一件事：渲染原生 `<img>` 并把 ref / onLoad / onError
@@ -37,20 +38,28 @@ describe("ImageElement - 渲染", () => {
   it("渲染 img 并带上 src / alt / data-nimg", () => {
     const { img } = renderElement();
 
+    flush();
+
     expect(img().tagName).toBe("IMG");
+    flush();
     expect(img().getAttribute("src")).toBe("https://example.com/a.png");
+    flush();
     expect(img().getAttribute("alt")).toBe("示例");
+    flush();
     expect(img().getAttribute("data-nimg")).toBe("1");
   });
 
   it("默认 decoding=async，且可覆盖", () => {
+    flush();
     expect(renderElement().img().getAttribute("decoding")).toBe("async");
+    flush();
     expect(
       renderElement({ decoding: "sync" }).img().getAttribute("decoding"),
     ).toBe("sync");
   });
 
   it("fill 模式把 data-nimg 标成 fill", () => {
+    flush();
     expect(renderElement({ fill: true }).img().getAttribute("data-nimg")).toBe(
       "fill",
     );
@@ -65,22 +74,31 @@ describe("ImageElement - 渲染", () => {
       srcSet: "/a-100.png 100w",
     });
 
+    flush();
+
     expect(img().getAttribute("width")).toBe("100");
+    flush();
     expect(img().getAttribute("height")).toBe("50");
+    flush();
     expect(img().getAttribute("loading")).toBe("lazy");
+    flush();
     expect(img().getAttribute("sizes")).toBe("100vw");
+    flush();
     expect(img().getAttribute("srcset")).toBe("/a-100.png 100w");
   });
 
   it("合并外部 class / classList / style", () => {
     const { img } = renderElement({
-      class: "my-img",
-      classList: { "is-round": true },
+      class: ["my-img", { "is-round": true }],
       style: { "border-radius": "4px" },
     });
 
+    flush();
+
     expect(img().className).toContain("my-img");
+    flush();
     expect(img().className).toContain("is-round");
+    flush();
     expect(img().style.borderRadius).toBe("4px");
   });
 
@@ -90,7 +108,10 @@ describe("ImageElement - 渲染", () => {
       referrerPolicy: "no-referrer",
     } as Partial<ImageElementProps>);
 
+    flush();
+
     expect(img().getAttribute("crossorigin")).toBe("anonymous");
+    flush();
     expect(img().getAttribute("referrerpolicy")).toBe("no-referrer");
   });
 });
@@ -99,6 +120,8 @@ describe("ImageElement - ref 桥接", () => {
   it("挂载时把 img 节点透传给调用方的 ref", () => {
     const ref = vi.fn();
     const { img } = renderElement({ ref });
+
+    flush();
 
     expect(ref).toHaveBeenCalledWith(img());
   });
@@ -111,7 +134,10 @@ describe("ImageElement - ref 桥接", () => {
 
     await flushDecode();
 
+    flush();
+
     expect(onLoad).toHaveBeenCalledTimes(1);
+    flush();
     expect(setBlurComplete).toHaveBeenCalledWith(true);
   });
 
@@ -119,12 +145,16 @@ describe("ImageElement - ref 桥接", () => {
     const { img } = renderElement();
     const before = img().getAttribute("src");
 
+    flush();
+
     expect(img().getAttribute("src")).toBe(before);
   });
 
   it("有 onError 时在挂载阶段重新赋 src 以补触发错误事件", () => {
     const onError = vi.fn();
     const { img } = renderElement({ onError });
+
+    flush();
 
     expect(img().getAttribute("src")).toBe("https://example.com/a.png");
   });
@@ -135,6 +165,8 @@ describe("ImageElement - 开发环境警告", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
     renderElement({ src: undefined as unknown as string });
+
+    flush();
 
     expect(error).toHaveBeenCalledWith(
       expect.stringContaining('缺少必填属性 "src"'),
@@ -148,6 +180,8 @@ describe("ImageElement - 开发环境警告", () => {
 
     renderElement({ alt: undefined });
 
+    flush();
+
     expect(error).toHaveBeenCalledWith(
       expect.stringContaining('缺少必填属性 "alt"'),
     );
@@ -158,6 +192,8 @@ describe("ImageElement - 开发环境警告", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
     renderElement();
+
+    flush();
 
     expect(error).not.toHaveBeenCalled();
     error.mockRestore();
@@ -182,7 +218,10 @@ describe("ImageElement - onLoad / onError 事件", () => {
     fireEvent.load(img());
     await flushDecode();
 
+    flush();
+
     expect(onLoad).toHaveBeenCalledTimes(1);
+    flush();
     expect(setBlurComplete).toHaveBeenCalledWith(true);
   });
 
@@ -197,7 +236,10 @@ describe("ImageElement - onLoad / onError 事件", () => {
 
     fireEvent.error(img());
 
+    flush();
+
     expect(setShowAltText).toHaveBeenCalledWith(true);
+    flush();
     expect(setBlurComplete).toHaveBeenCalledWith(true);
   });
 
@@ -206,6 +248,8 @@ describe("ImageElement - onLoad / onError 事件", () => {
     const { img } = renderElement({ placeholder: "empty", setBlurComplete });
 
     fireEvent.error(img());
+
+    flush();
 
     expect(setBlurComplete).not.toHaveBeenCalled();
   });
@@ -216,12 +260,17 @@ describe("ImageElement - onLoad / onError 事件", () => {
 
     fireEvent.error(img());
 
+    flush();
+
     expect(onError).toHaveBeenCalledTimes(1);
+    flush();
     expect(onError.mock.calls[0]?.[0]).toBeInstanceOf(Event);
   });
 
   it("没有 onError 时 error 事件不报错", () => {
     const { img } = renderElement();
+
+    flush();
 
     expect(() => fireEvent.error(img())).not.toThrow();
   });
@@ -246,12 +295,14 @@ describe("ImageElement - 未缓存图片（complete=false）", () => {
       await flushDecode();
 
       // 挂载阶段没有补触发
+      flush();
       expect(onLoad).not.toHaveBeenCalled();
 
       // 真实 load 事件到达后才回调
       img().removeAttribute("data-loaded-src");
       fireEvent.load(img());
       await flushDecode();
+      flush();
       expect(onLoad).toHaveBeenCalledTimes(1);
     } finally {
       if (descriptor) {
@@ -274,8 +325,12 @@ describe("ImageElement - 绑定式 onError（回归）", () => {
 
     fireEvent.error(img());
 
+    flush();
+
     expect(handler).toHaveBeenCalledTimes(1);
+    flush();
     expect(handler.mock.calls[0][0]).toEqual({ id: 7 });
+    flush();
     expect(handler.mock.calls[0][1]).toBeInstanceOf(Event);
   });
 
@@ -285,7 +340,10 @@ describe("ImageElement - 绑定式 onError（回归）", () => {
 
     fireEvent.error(img());
 
+    flush();
+
     expect(handler).toHaveBeenCalledTimes(1);
+    flush();
     expect(handler.mock.calls[0][0]).toBeInstanceOf(Event);
   });
 });

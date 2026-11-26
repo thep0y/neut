@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DropdownMenu } from "~/components/dropdown-menu/DropdownMenu/DropdownMenu";
 import { DropdownMenuCheckboxItem } from "~/components/dropdown-menu/DropdownMenuCheckboxItem/DropdownMenuCheckboxItem";
@@ -78,7 +78,6 @@ function items(): HTMLElement[] {
 }
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -86,14 +85,20 @@ describe("DropdownMenu - 开与关", () => {
   it("默认关闭：不渲染 content", () => {
     renderMenu();
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
   it("defaultOpen 时初始打开", () => {
     renderMenu({ defaultOpen: true });
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -104,7 +109,10 @@ describe("DropdownMenu - 开与关", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -115,7 +123,10 @@ describe("DropdownMenu - 开与关", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -128,8 +139,12 @@ describe("DropdownMenu - 开与关", () => {
 
     await user.click(items()[0]!);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(content()).toBeInTheDocument();
+    flush();
     expect(document.activeElement).not.toBe(trigger());
   });
 
@@ -140,7 +155,10 @@ describe("DropdownMenu - 开与关", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -152,6 +170,7 @@ describe("DropdownMenu - 开与关", () => {
     await user.click(trigger());
 
     const details = onOpenChange.mock.calls[0][1] as { reason: string };
+    flush();
     expect(details.reason).toBe("trigger-press");
   });
 });
@@ -163,6 +182,8 @@ describe("DropdownMenu - Trigger 键盘", () => {
 
     fireEvent.keyDown(trigger(), { key });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -171,6 +192,8 @@ describe("DropdownMenu - Trigger 键盘", () => {
     renderMenu({ onOpenChange });
 
     fireEvent.keyDown(trigger(), { key: "a" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -181,6 +204,8 @@ describe("DropdownMenu - Trigger 键盘", () => {
 
     fireEvent.keyDown(trigger(), { key: "ArrowDown" });
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -189,6 +214,8 @@ describe("DropdownMenu - Trigger 键盘", () => {
     renderMenu({ disabled: true, onOpenChange });
 
     fireEvent.keyDown(trigger(), { key: "Enter" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -206,7 +233,10 @@ describe("DropdownMenu - Trigger 键盘", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 });
@@ -215,25 +245,35 @@ describe("DropdownMenu - ARIA", () => {
   it("trigger 有 aria-haspopup=menu", () => {
     renderMenu();
 
+    flush();
+
     expect(trigger()).toHaveAttribute("aria-haspopup", "menu");
   });
 
   it("关闭时 aria-expanded=false 且无 aria-controls", () => {
     renderMenu();
 
+    flush();
+
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger()).not.toHaveAttribute("aria-controls");
   });
 
   it("打开时 aria-expanded=true 且 aria-controls 指向 content", () => {
     renderMenu({ defaultOpen: true });
 
+    flush();
+
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(trigger()).toHaveAttribute("aria-controls", content()!.id);
   });
 
   it("打开时 trigger 带 data-popup-open", () => {
     renderMenu({ defaultOpen: true });
+
+    flush();
 
     expect(trigger()).toHaveAttribute("data-popup-open", "");
   });
@@ -241,18 +281,25 @@ describe("DropdownMenu - ARIA", () => {
   it("content 是 role=menu", () => {
     renderMenu({ defaultOpen: true });
 
+    flush();
+
     expect(content()).toHaveAttribute("role", "menu");
   });
 
   it("菜单项是 role=menuitem 且 tabindex=-1", () => {
     renderMenu({ defaultOpen: true });
 
+    flush();
+
     expect(items()[0]).toHaveAttribute("role", "menuitem");
+    flush();
     expect(items()[0]).toHaveAttribute("tabindex", "-1");
   });
 
   it("content 带 data-slot", () => {
     renderMenu({ defaultOpen: true });
+
+    flush();
 
     expect(content()).toHaveAttribute("data-slot", "dropdown-menu-content");
   });
@@ -263,7 +310,10 @@ describe("DropdownMenu - ARIA", () => {
       items: [{ label: "禁用项", disabled: true }],
     });
 
+    flush();
+
     expect(items()[0]).toHaveAttribute("aria-disabled", "true");
+    flush();
     expect(items()[0]).toHaveAttribute("data-disabled", "");
   });
 
@@ -277,6 +327,8 @@ describe("DropdownMenu - ARIA", () => {
       </DropdownMenu>
     ));
 
+    flush();
+
     expect(items()[0]).toHaveAttribute("data-inset", "");
   });
 
@@ -289,6 +341,8 @@ describe("DropdownMenu - ARIA", () => {
         </DropdownMenuContent>
       </DropdownMenu>
     ));
+
+    flush();
 
     expect(items()[0]).toHaveAttribute("data-variant", "destructive");
   });
@@ -307,7 +361,10 @@ describe("DropdownMenu - 菜单项交互", () => {
 
     await user.click(items()[0]);
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -323,8 +380,12 @@ describe("DropdownMenu - 菜单项交互", () => {
 
     await user.click(items()[0]);
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -340,7 +401,10 @@ describe("DropdownMenu - 菜单项交互", () => {
 
     await user.click(items()[0]);
 
+    flush();
+
     expect(onClick).toHaveBeenCalled();
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -356,8 +420,12 @@ describe("DropdownMenu - 菜单项交互", () => {
 
     await user.click(items()[0]);
 
+    flush();
+
     expect(onClick).not.toHaveBeenCalled();
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -369,6 +437,7 @@ describe("DropdownMenu - 菜单项交互", () => {
     await user.click(items()[0]);
 
     const details = onOpenChange.mock.calls.at(-1)?.[1] as { reason: string };
+    flush();
     expect(details.reason).toBe("item-press");
   });
 
@@ -377,6 +446,8 @@ describe("DropdownMenu - 菜单项交互", () => {
     const user = userEvent.setup();
 
     await user.hover(items()[0]);
+
+    flush();
 
     expect(items()[0]).toHaveAttribute("data-highlighted", "");
   });
@@ -389,8 +460,11 @@ describe("DropdownMenu - 关闭行为", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
     const details = onOpenChange.mock.calls[0][1] as { reason: string };
+    flush();
     expect(details.reason).toBe("escape-key");
   });
 
@@ -402,8 +476,11 @@ describe("DropdownMenu - 关闭行为", () => {
     document.body.appendChild(outside);
     fireEvent.pointerDown(outside);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
     const details = onOpenChange.mock.calls[0][1] as { reason: string };
+    flush();
     expect(details.reason).toBe("outside-press");
   });
 
@@ -412,6 +489,8 @@ describe("DropdownMenu - 关闭行为", () => {
     renderMenu({ defaultOpen: true, onOpenChange });
 
     fireEvent.pointerDown(content()!);
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -422,6 +501,8 @@ describe("DropdownMenu - 关闭行为", () => {
 
     fireEvent.pointerDown(trigger());
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -430,6 +511,8 @@ describe("DropdownMenu - 关闭行为", () => {
     renderMenu({ onOpenChange });
 
     fireEvent.keyDown(document, { key: "Escape" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -446,6 +529,8 @@ describe("DropdownMenu - 关闭行为", () => {
 
     document.dispatchEvent(event);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });
@@ -458,7 +543,10 @@ describe("DropdownMenu - 受控模式", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+    flush();
     expect(content()).toBeNull();
   });
 
@@ -468,7 +556,10 @@ describe("DropdownMenu - 受控模式", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -483,10 +574,14 @@ describe("DropdownMenu - 受控模式", () => {
       </DropdownMenu>
     ));
 
+    flush();
+
     expect(content()).toBeNull();
 
     setOpen(true);
     await Promise.resolve();
+
+    flush();
 
     expect(content()).toBeInTheDocument();
   });
@@ -507,12 +602,16 @@ describe("DropdownMenu - 结构子组件", () => {
       </DropdownMenu>
     ));
 
+    flush();
+
     expect(
       document.querySelector('[data-slot="dropdown-menu-label"]'),
     ).toBeInTheDocument();
+    flush();
     expect(
       document.querySelector('[data-slot="dropdown-menu-separator"]'),
     ).toBeInTheDocument();
+    flush();
     expect(
       document.querySelector('[data-slot="dropdown-menu-shortcut"]'),
     ).toBeInTheDocument();
@@ -527,6 +626,8 @@ describe("DropdownMenu - 结构子组件", () => {
         </DropdownMenuContent>
       </DropdownMenu>
     ));
+
+    flush();
 
     expect(
       document.querySelector('[data-slot="dropdown-menu-separator"]'),
@@ -550,7 +651,9 @@ describe("DropdownMenu - 复选框与单选组", () => {
     const item = document.querySelector(
       '[data-slot="dropdown-menu-checkbox-item"]',
     )!;
+    flush();
     expect(item).toHaveAttribute("role", "menuitemcheckbox");
+    flush();
     expect(item).toHaveAttribute("aria-checked", "true");
   });
 
@@ -575,6 +678,8 @@ describe("DropdownMenu - 复选框与单选组", () => {
       document.querySelector('[data-slot="dropdown-menu-checkbox-item"]')!,
     );
 
+    flush();
+
     expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -591,6 +696,8 @@ describe("DropdownMenu - 复选框与单选组", () => {
       </DropdownMenu>
     ));
 
+    flush();
+
     expect(
       document.querySelector('[data-slot="dropdown-menu-radio-group"]'),
     ).toHaveAttribute("role", "group");
@@ -598,7 +705,9 @@ describe("DropdownMenu - 复选框与单选组", () => {
     const radioItems = document.querySelectorAll(
       '[data-slot="dropdown-menu-radio-item"]',
     );
+    flush();
     expect(radioItems).toHaveLength(2);
+    flush();
     expect(radioItems[0]).toHaveAttribute("role", "menuitemradio");
   });
 
@@ -618,7 +727,9 @@ describe("DropdownMenu - 复选框与单选组", () => {
     const radioItems = document.querySelectorAll(
       '[data-slot="dropdown-menu-radio-item"]',
     );
+    flush();
     expect(radioItems[0]).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(radioItems[1]).toHaveAttribute("aria-checked", "false");
   });
 
@@ -641,18 +752,22 @@ describe("DropdownMenu - 复选框与单选组", () => {
       document.querySelectorAll('[data-slot="dropdown-menu-radio-item"]')[1],
     );
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("b", expect.anything());
   });
 });
 
 describe("DropdownMenu - 上下文约束", () => {
   it("DropdownMenuTrigger 脱离 DropdownMenu 时抛错", () => {
+    flush();
     expect(() =>
       render(() => <DropdownMenuTrigger>打开</DropdownMenuTrigger>),
     ).toThrow("必须渲染在");
   });
 
   it("DropdownMenuContent 脱离 DropdownMenu 时抛错", () => {
+    flush();
     expect(() =>
       render(() => (
         <DropdownMenuContent>

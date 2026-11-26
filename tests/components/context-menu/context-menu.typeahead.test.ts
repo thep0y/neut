@@ -3,6 +3,7 @@ import {
   TYPEAHEAD_TIMEOUT,
   createTypeahead,
 } from "~/components/context-menu/context-menu.typeahead";
+import { flush } from "solid-js";
 
 const CANDIDATES = [
   { id: "copy", label: "复制" },
@@ -36,6 +37,7 @@ afterEach(() => {
 
 describe("createTypeahead", () => {
   it("默认窗口是 500ms", () => {
+    flush();
     expect(TYPEAHEAD_TIMEOUT).toBe(500);
   });
 
@@ -43,6 +45,8 @@ describe("createTypeahead", () => {
     const { typeahead, onMatch } = setup();
 
     typeahead.handle("B");
+
+    flush();
 
     expect(onMatch).toHaveBeenCalledWith("banana");
   });
@@ -54,6 +58,8 @@ describe("createTypeahead", () => {
     typeahead.handle("a");
     typeahead.handle("n");
 
+    flush();
+
     expect(onMatch).toHaveBeenLastCalledWith("banana");
   });
 
@@ -61,6 +67,8 @@ describe("createTypeahead", () => {
     const { typeahead, onMatch } = setup();
 
     typeahead.handle("粘");
+
+    flush();
 
     expect(onMatch).toHaveBeenCalledWith("paste");
   });
@@ -70,13 +78,18 @@ describe("createTypeahead", () => {
 
     typeahead.handle("z");
 
+    flush();
+
     expect(onMatch).not.toHaveBeenCalled();
   });
 
   it("候选列表为空时不回调也不报错", () => {
     const { typeahead, onMatch } = setup({ candidates: [] });
 
+    flush();
+
     expect(() => typeahead.handle("a")).not.toThrow();
+    flush();
     expect(onMatch).not.toHaveBeenCalled();
   });
 
@@ -97,12 +110,15 @@ describe("createTypeahead", () => {
     });
 
     typeahead.handle("a");
+    flush();
     expect(onMatch).toHaveBeenLastCalledWith("apple");
 
     typeahead.handle("a");
+    flush();
     expect(onMatch).toHaveBeenLastCalledWith("apricot");
 
     typeahead.handle("a");
+    flush();
     expect(onMatch).toHaveBeenLastCalledWith("apple");
   });
 
@@ -111,11 +127,14 @@ describe("createTypeahead", () => {
 
     typeahead.handle("b");
     typeahead.handle("a");
+    flush();
     expect(onMatch).toHaveBeenLastCalledWith("banana");
 
     typeahead.reset();
     onMatch.mockClear();
     typeahead.handle("a");
+
+    flush();
 
     expect(onMatch).not.toHaveBeenCalled();
   });
@@ -125,6 +144,7 @@ describe("createTypeahead", () => {
 
     typeahead.handle("b");
     typeahead.handle("a");
+    flush();
     expect(onMatch).toHaveBeenLastCalledWith("banana");
 
     vi.advanceTimersByTime(500);
@@ -132,6 +152,7 @@ describe("createTypeahead", () => {
     // 缓冲已重置：单字符 "a" 不再匹配 banana，而候选里没有以 a 开头的项
     onMatch.mockClear();
     typeahead.handle("a");
+    flush();
     expect(onMatch).not.toHaveBeenCalled();
   });
 
@@ -145,6 +166,7 @@ describe("createTypeahead", () => {
 
     // 续期后仍在窗口内：再输 "n" 会匹配到 banana
     typeahead.handle("n");
+    flush();
     expect(onMatch).toHaveBeenLastCalledWith("banana");
   });
 
@@ -156,6 +178,7 @@ describe("createTypeahead", () => {
 
     onMatch.mockClear();
     typeahead.handle("a");
+    flush();
     expect(onMatch).not.toHaveBeenCalled();
   });
 
@@ -167,11 +190,14 @@ describe("createTypeahead", () => {
     const callsBefore = clearTimeoutSpy.mock.calls.length;
     typeahead.dispose();
 
+    flush();
+
     expect(clearTimeoutSpy.mock.calls.length).toBeGreaterThan(callsBefore);
 
     // 定时器已被清掉：缓冲不会因过期而重置
     onMatch.mockClear();
     typeahead.handle("a");
+    flush();
     expect(onMatch).toHaveBeenLastCalledWith("banana");
   });
 
@@ -179,7 +205,10 @@ describe("createTypeahead", () => {
     const clearTimeoutSpy = vi.spyOn(window, "clearTimeout");
     const { typeahead } = setup();
 
+    flush();
+
     expect(() => typeahead.dispose()).not.toThrow();
+    flush();
     expect(clearTimeoutSpy).not.toHaveBeenCalled();
   });
 });

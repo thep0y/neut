@@ -72,7 +72,7 @@ Questionnaire (form)              # Root:激活项、进度、导航、校验、
   非受控走 `setAnswerSelectionFromInteraction`;`defaultChecked`/`defaultValue` 注册为默认值,
   reset 时恢复。
 - **校验**:`required` + `invalid` + `touched`;`noValidate` 默认 true(组件校验),
-  传 `noValidate={false}` 时才额外走原生 `validity`/`reportValidity`。
+  传 `novalidate={false}` 时才额外走原生 `validity`/`reportValidity`。
 - **状态**:`unanswered` / `answered` / `skipped`,`onStatusChange` 在变化时回调;
   `invalid` 时 `aria-invalid`、错误 `role="alert"` 并接入 `aria-describedby`。
 - **快捷键**:`shortcuts="letters" | "numbers"`;优先用 `items` 定义里的 choice 顺序,

@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Accordion } from "~/components/accordion/Accordion/Accordion";
 import { AccordionContent } from "~/components/accordion/AccordionContent/AccordionContent";
@@ -42,6 +42,8 @@ describe("AccordionContent - 挂载与卸载", () => {
   it("初始关闭时不渲染内容", () => {
     const { panel } = renderContent();
 
+    flush();
+
     expect(panel()).toBeNull();
   });
 
@@ -49,26 +51,39 @@ describe("AccordionContent - 挂载与卸载", () => {
     const { panel } = renderContent({ value: "a" }, { defaultValue: ["a"] });
     const element = panel()!;
 
+    flush();
+
     expect(element).not.toBeNull();
+    flush();
     expect(element.getAttribute("role")).toBe("region");
+    flush();
     expect(element.getAttribute("aria-labelledby")).toMatch(
       /^accordion-trigger-/,
     );
+    flush();
     expect(element.id).toMatch(/^accordion-content-/);
+    flush();
     expect(element.getAttribute("data-open")).toBe("true");
+    flush();
     expect(element.getAttribute("data-orientation")).toBe("vertical");
   });
 
   it("keepMounted 时初始就挂在 DOM 里并带 hidden", () => {
     const { panel } = renderContent({ value: "a" }, { keepMounted: true });
 
+    flush();
+
     expect(panel()).not.toBeNull();
+    flush();
     expect(panel()).toHaveAttribute("hidden");
+    flush();
     expect(panel()).toHaveAttribute("data-open", "false");
   });
 
   it("hiddenUntilFound 时关闭态用 hidden=until-found", () => {
     const { panel } = renderContent({ value: "a" }, { hiddenUntilFound: true });
+
+    flush();
 
     expect(panel()).toHaveAttribute("hidden", "until-found");
   });
@@ -83,9 +98,11 @@ describe("AccordionContent - 挂载与卸载", () => {
     )!;
 
     fireEvent.click(trigger);
+    flush();
     expect(panel()).toHaveAttribute("data-open", "false");
 
     endCollapseAnimation(panel()!);
+    flush();
     expect(panel()).not.toBeNull();
   });
 
@@ -96,14 +113,18 @@ describe("AccordionContent - 挂载与卸载", () => {
     )!;
 
     fireEvent.click(trigger);
+    flush();
     expect(panel()).not.toBeNull();
+    flush();
     expect(panel()?.getAttribute("data-open")).toBe("true");
 
     fireEvent.click(trigger);
     // 收起时 data-open 已是 false，但仍挂在 DOM 上等待动画
+    flush();
     expect(panel()?.getAttribute("data-open")).toBe("false");
 
     endCollapseAnimation(panel()!);
+    flush();
     expect(panel()).toBeNull();
   });
 
@@ -118,6 +139,8 @@ describe("AccordionContent - 挂载与卸载", () => {
     const event = new Event("animationend", { bubbles: true });
     Object.defineProperty(event, "animationName", { value: "fade-out" });
     fireEvent(panel()!, event);
+
+    flush();
 
     expect(panel()).not.toBeNull();
   });
@@ -134,9 +157,12 @@ describe("AccordionContent - 挂载与卸载", () => {
     endCollapseAnimation(panel()!);
     fireEvent.click(trigger);
 
+    flush();
+
     expect(
       panel()!.style.getPropertyValue("--accordion-panel-height"),
     ).not.toBe("");
+    flush();
     expect(first).toBe(
       panel()!.style.getPropertyValue("--accordion-panel-height"),
     );
@@ -147,6 +173,8 @@ describe("AccordionContent - 高度与样式", () => {
   it("挂载后写入测量到的高度变量（jsdom 为 0px）", () => {
     const { panel } = renderContent({ value: "a" }, { defaultValue: ["a"] });
 
+    flush();
+
     expect(panel()!.style.getPropertyValue("--accordion-panel-height")).toBe(
       "0px",
     );
@@ -156,8 +184,12 @@ describe("AccordionContent - 高度与样式", () => {
     const { panel } = renderContent({ value: "a" }, { defaultValue: ["a"] });
     const wrapper = panel()!.firstElementChild as HTMLElement;
 
+    flush();
+
     expect(wrapper.className).toContain("my-content");
+    flush();
     expect(wrapper.className).toContain("is-open");
+    flush();
     expect(panel()!.className).not.toContain("my-content");
   });
 
@@ -176,8 +208,12 @@ describe("AccordionContent - 高度与样式", () => {
       '[data-slot="accordion-content"]',
     )!;
 
+    flush();
+
     expect(panel.id).toBe("panel-a");
+    flush();
     expect(panel.getAttribute("data-custom")).toBe("yes");
+    flush();
     expect(view.getByTestId("inner")).toBeInTheDocument();
   });
 
@@ -198,12 +234,16 @@ describe("AccordionContent - 高度与样式", () => {
         '[data-slot="accordion-content"]',
       );
 
+    flush();
+
     expect(panel()).not.toBeNull();
 
     setValue([]);
+    flush();
     expect(panel()?.getAttribute("data-open")).toBe("false");
 
     endCollapseAnimation(panel()!);
+    flush();
     expect(panel()).toBeNull();
   });
 });

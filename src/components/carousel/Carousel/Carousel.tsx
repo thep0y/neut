@@ -8,7 +8,15 @@ import { useKeyboardNavigation } from "./useKeyboardNavigation";
 import classes from "./Carousel.styles";
 
 export const Carousel = (props: CarouselProps) => {
-  const rest = omit(props, "class", "aria-label", "loop", "orientation", "autoPlay", "autoPlayInterval");;
+  const rest = omit(
+    props,
+    "class",
+    "aria-label",
+    "loop",
+    "orientation",
+    "autoPlay",
+    "autoPlayInterval",
+  );
 
   const state = useCarousel(props);
   // 必须是 signal：ref 回调在挂载时才赋值，若按值传出去，
@@ -35,7 +43,7 @@ export const Carousel = (props: CarouselProps) => {
       <section
         ref={(el) => setRootRef(el)}
         data-slot="carousel"
-        aria-label={(props["aria-label"] ?? "Carousel" === undefined ? undefined : typeof props["aria-label"] ?? "Carousel" === "boolean" ? (props["aria-label"] ?? "Carousel" ? "true" : "false") : props["aria-label"] ?? "Carousel")}
+        aria-label={props["aria-label"] ?? "Carousel"}
         aria-roledescription="carousel"
         class={clsx(classes, props.class)}
         {...rest}

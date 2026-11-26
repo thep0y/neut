@@ -9,10 +9,12 @@ export const ButtonGroup = (props: ButtonGroupProps) => {
     <fieldset
       data-slot="button-group"
       data-orientation={props.orientation}
-      class={[clsx(
-        buttonGroupVariants({ orientation: props.orientation }),
-        props.class,
-      )]}
+      class={[
+        clsx(
+          buttonGroupVariants({ orientation: props.orientation }),
+          props.class,
+        ),
+      ]}
       {...others}
     />
   );

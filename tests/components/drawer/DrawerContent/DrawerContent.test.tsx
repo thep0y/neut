@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { DrawerContent } from "~/components/drawer/DrawerContent/DrawerContent";
 import {
@@ -82,8 +82,7 @@ describe("DrawerContent - 挂载与结构", () => {
 
   it("合并外部 class 与 classList，并透传其余属性", () => {
     renderContent({
-      class: "my-popup",
-      classList: { "is-wide": true },
+      class: ["my-popup", { "is-wide": true }],
       "data-testid": "popup-extra",
     } as never);
 

@@ -1,4 +1,9 @@
-import { createTrackedEffect, createSignal, onCleanup, type Accessor } from "solid-js";
+import {
+  createTrackedEffect,
+  createSignal,
+  onCleanup,
+  type Accessor,
+} from "solid-js";
 
 export interface ScrollEdges {
   /** 上方是否还有未显示的内容 */
@@ -46,6 +51,7 @@ export function useScrollEdges(
   };
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const el = target();
     if (!el) return;
 
@@ -59,11 +65,15 @@ export function useScrollEdges(
     mutationObserver.observe(el, { childList: true, subtree: true });
 
     el.addEventListener("scroll", refresh, { passive: true });
-    onCleanup(() => {
+    cleanupFns.push(() => {
       resizeObserver.disconnect();
       mutationObserver.disconnect();
       el.removeEventListener("scroll", refresh);
     });
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   return { canScrollUp, canScrollDown, refresh };

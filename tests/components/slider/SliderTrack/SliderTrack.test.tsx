@@ -4,12 +4,11 @@ import { SliderContext } from "~/components/slider/Slider/Slider.context";
 import { SliderTrack } from "~/components/slider/SliderTrack";
 import { type SliderCtx, fakeCtx } from "~tests/components/slider/test-utils";
 import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function wrapper(value: SliderCtx) {
   return (props: { children: JSX.Element }) => (
-    <SliderContext value={value}>
-      {props.children}
-    </SliderContext>
+    <SliderContext value={value}>{props.children}</SliderContext>
   );
 }
 
@@ -23,7 +22,10 @@ describe("SliderTrack", () => {
       wrapper: wrapper(fakeCtx({ orientation: () => "vertical" })),
     });
 
+    flush();
+
     expect(track(container)).toHaveAttribute("data-slot", "slider-track");
+    flush();
     expect(track(container)).toHaveAttribute("data-orientation", "vertical");
   });
 
@@ -33,7 +35,10 @@ describe("SliderTrack", () => {
       wrapper: wrapper(fakeCtx({ setTrackRef })),
     });
 
+    flush();
+
     expect(setTrackRef).toHaveBeenCalledTimes(1);
+    flush();
     expect(setTrackRef.mock.calls[0]?.[0]).toBe(track(container));
   });
 
@@ -48,9 +53,14 @@ describe("SliderTrack", () => {
       { wrapper: wrapper(fakeCtx()) },
     );
 
+    flush();
+
     expect(track(container)).toHaveClass("my-track");
+    flush();
     expect(track(container)).toHaveClass("is-full");
+    flush();
     expect(track(container)).not.toHaveClass("is-empty");
+    flush();
     expect(track(container)).toHaveAttribute("data-testid", "track");
   });
 });

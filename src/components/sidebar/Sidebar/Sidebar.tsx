@@ -1,6 +1,6 @@
-import { merge, Show, omit } from "solid-js";
+import { Show, omit } from "solid-js";
 import type { SidebarProps } from "./Sidebar.types";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import {
   Sheet,
   SheetContent,
@@ -13,12 +13,19 @@ import { useSidebar } from "../SidebarProvider";
 export const Sidebar = (props: SidebarProps) => {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 
-  const merged = merge(
+  const merged = mergeDefaults(
     { side: "left", variant: "sidebar", collapsible: "offcanvas" } as const,
     props,
   );
 
-  const others = omit(merged, "side", "variant", "collapsible", "class", "children");
+  const others = omit(
+    merged,
+    "side",
+    "variant",
+    "collapsible",
+    "class",
+    "children",
+  );
 
   return (
     <Show
@@ -26,11 +33,13 @@ export const Sidebar = (props: SidebarProps) => {
       fallback={
         <div
           data-slot="sidebar"
-          class={[clsx(
-            "flex h-full w-(--sidebar-width) flex-col",
-            "bg-sidebar text-sidebar-foreground",
-            merged.class,
-          )]}
+          class={[
+            clsx(
+              "flex h-full w-(--sidebar-width) flex-col",
+              "bg-sidebar text-sidebar-foreground",
+              merged.class,
+            ),
+          ]}
           {...others}
         >
           {merged.children}
@@ -82,14 +91,16 @@ export const Sidebar = (props: SidebarProps) => {
           <div
             data-slot="sidebar-container"
             data-side={merged.side}
-            class={[clsx(
-              "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:-left-(--sidebar-width) data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:-right-(--sidebar-width) md:flex",
-              // Adjust the padding for floating and inset variants.
-              merged.variant === "floating" || merged.variant === "inset"
-                ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
-                : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
-              merged.class,
-            )]}
+            class={[
+              clsx(
+                "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:-left-(--sidebar-width) data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:-right-(--sidebar-width) md:flex",
+                // Adjust the padding for floating and inset variants.
+                merged.variant === "floating" || merged.variant === "inset"
+                  ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
+                  : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
+                merged.class,
+              ),
+            ]}
             {...others}
           >
             <div

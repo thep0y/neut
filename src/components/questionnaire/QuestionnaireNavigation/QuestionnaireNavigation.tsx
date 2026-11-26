@@ -1,6 +1,6 @@
-import { merge, omit } from "solid-js";
+import { omit } from "solid-js";
 import { Button } from "~/components/button";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import type { MouseEventHandler } from "~/types";
 import { useQuestionnaireRootContext } from "../questionnaire.context";
 import type { QuestionnaireNavigationProps } from "../questionnaire.types";
@@ -26,7 +26,7 @@ function defaultLabel(kind: NavigationKind) {
 
 function NavButton(props: NavButtonProps) {
   const root = useQuestionnaireRootContext("QuestionnaireNavigation");
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       variant: undefined,
       size: "md" as const,
@@ -34,7 +34,17 @@ function NavButton(props: NavButtonProps) {
     },
     props,
   );
-  const rest = omit(merged, "kind", "class", "variant", "size", "disabled", "onClick", "children", "type");
+  const rest = omit(
+    merged,
+    "kind",
+    "class",
+    "variant",
+    "size",
+    "disabled",
+    "onClick",
+    "children",
+    "type",
+  );
 
   const visible = () => {
     const state = root.state();
@@ -72,7 +82,7 @@ function NavButton(props: NavButtonProps) {
 
   return (
     <Button
-      {...rest}
+      {...(rest as any)}
       type={merged.type ?? (merged.kind === "submit" ? "submit" : "button")}
       variant={
         merged.variant ??
@@ -89,16 +99,18 @@ function NavButton(props: NavButtonProps) {
       data-status={root.activeItemStatus() ?? undefined}
       data-shortcut={shortcut() ?? undefined}
       data-disabled={merged.disabled ? "" : undefined}
-      aria-hidden={(!visible() ? true : undefined === undefined ? undefined : typeof !visible() ? true : undefined === "boolean" ? (!visible() ? true : undefined ? "true" : "false") : !visible() ? true : undefined)}
+      aria-hidden={!visible() ? "true" : undefined}
       aria-keyshortcuts={shortcut() ?? undefined}
       hidden={!visible()}
       inert={!visible()}
       tabindex={visible() ? 0 : -1}
-      class={[clsx(
-        merged.kind === "previous" && "justify-self-start",
-        merged.kind !== "previous" && "justify-self-end",
-        merged.class,
-      )]}
+      class={[
+        clsx(
+          merged.kind === "previous" && "justify-self-start",
+          merged.kind !== "previous" && "justify-self-end",
+          merged.class,
+        ),
+      ]}
     >
       {merged.children ?? defaultLabel(merged.kind)}
     </Button>

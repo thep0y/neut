@@ -1,5 +1,5 @@
-import { merge, onCleanup, onSettled, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { onCleanup, onSettled, omit } from "solid-js";
+import { clsx, mergeDefaults } from "~/utils";
 import { toggleVariants } from "~/components/toggle/Toggle/Toggle.styles";
 import { callEventHandler } from "~/utils";
 import { useToggleGroupContext } from "../ToggleGroup/ToggleGroup.context";
@@ -21,9 +21,20 @@ export function ToggleGroupItem<
   // context 用宽值类型读取:item 无法从父级推导 group 的值类型,
   // 自己的 TValue 始终可以传给宽类型参数
   const ctx = useToggleGroupContext("ToggleGroupItem");
-  const merged = merge({ type: "button" as const }, props);
+  const merged = mergeDefaults({ type: "button" as const }, props);
 
-  const rest = omit(merged, "value", "variant", "size", "class", "disabled", "type", "onClick", "onFocus", "children");
+  const rest = omit(
+    merged,
+    "value",
+    "variant",
+    "size",
+    "class",
+    "disabled",
+    "type",
+    "onClick",
+    "onFocus",
+    "children",
+  );
 
   let elementRef: HTMLButtonElement | undefined;
 
@@ -35,7 +46,7 @@ export function ToggleGroupItem<
 
   // roving tabindex:高亮 item 持 0;高亮缺失或指向不可用 item(disabled/卸载)时,
   // 首个可用 item 持 0 作为键盘起点,避免整组键盘不可达
-  const tabIndex = () => {
+  const tabindex = () => {
     if (disabled()) return -1;
     const highlighted = ctx.highlightedValue();
     if (highlighted === merged.value && ctx.isUsable(merged.value)) return 0;
@@ -65,7 +76,7 @@ export function ToggleGroupItem<
       }}
       type={merged.type}
       disabled={disabled()}
-      tabindex={tabIndex()}
+      tabindex={tabindex()}
       data-slot="toggle-group-item"
       data-variant={variant()}
       data-size={size()}
@@ -73,12 +84,16 @@ export function ToggleGroupItem<
       data-pressed={pressed() ? "" : null}
       data-disabled={disabled() ? "" : null}
       data-state={pressed() ? "on" : "off"}
-      aria-pressed={(pressed() === undefined ? undefined : typeof pressed() === "boolean" ? (pressed() ? "true" : "false") : pressed())}
-      class={[clsx(
-        toggleVariants({ variant: variant(), size: size() }),
-        toggleGroupItemVariants(),
-        merged.class,
-      )]}
+      aria-pressed={
+        pressed() === undefined ? undefined : pressed() ? "true" : "false"
+      }
+      class={[
+        clsx(
+          toggleVariants({ variant: variant(), size: size() }),
+          toggleGroupItemVariants(),
+          merged.class,
+        ),
+      ]}
       onClick={(e) => {
         // 用户回调优先,可用 preventDefault() 阻止本次选中
         callEventHandler(merged.onClick, e);

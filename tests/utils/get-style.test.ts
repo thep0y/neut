@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getStyleValue } from "~/utils/get-style";
+import { flush } from "solid-js";
 
 describe("getStyleValue", () => {
   afterEach(() => {
@@ -11,6 +12,8 @@ describe("getStyleValue", () => {
     el.style.color = "rgb(255, 0, 0)";
     document.body.appendChild(el);
 
+    flush();
+
     expect(getStyleValue(el, "color")).toBe("rgb(255, 0, 0)");
   });
 
@@ -19,6 +22,8 @@ describe("getStyleValue", () => {
     el.style.backgroundColor = "rgb(0, 0, 255)";
     document.body.appendChild(el);
 
+    flush();
+
     expect(getStyleValue(el, "background-color")).toBe("rgb(0, 0, 255)");
   });
 
@@ -26,6 +31,8 @@ describe("getStyleValue", () => {
     const el = document.createElement("div");
     el.style.borderRadius = "4px";
     document.body.appendChild(el);
+
+    flush();
 
     expect(getStyleValue(el, "borderRadius")).toBe(
       getStyleValue(el, "border-radius"),
@@ -37,13 +44,18 @@ describe("getStyleValue", () => {
     el.style.color = "rgb(1, 2, 3)";
     document.body.appendChild(el);
 
+    flush();
+
     expect(getStyleValue(el, "  color  ")).toBe("rgb(1, 2, 3)");
   });
 
   it("元素为 null 时返回 null 并给出警告", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
+    flush();
+
     expect(getStyleValue(null, "color")).toBeNull();
+    flush();
     expect(warn).toHaveBeenCalledWith(
       "getStyleValue: 提供的元素无效(null 或 undefined)",
     );
@@ -53,7 +65,10 @@ describe("getStyleValue", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const el = document.createElement("div");
 
+    flush();
+
     expect(getStyleValue(el, "")).toBeNull();
+    flush();
     expect(warn).toHaveBeenCalledWith("getStyleValue: 属性名必须是非空字符串");
   });
 
@@ -61,13 +76,18 @@ describe("getStyleValue", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const el = document.createElement("div");
 
+    flush();
+
     expect(getStyleValue(el, "   ")).toBeNull();
+    flush();
     expect(warn).toHaveBeenCalledWith("getStyleValue: 属性名必须是非空字符串");
   });
 
   it("未设置的属性返回 null（空字符串归一为 null）", () => {
     const el = document.createElement("div");
     document.body.appendChild(el);
+
+    flush();
 
     expect(getStyleValue(el, "unknown-property")).toBeNull();
   });
@@ -79,7 +99,9 @@ describe("getStyleValue", () => {
     Reflect.deleteProperty(window, "getComputedStyle");
 
     try {
+      flush();
       expect(getStyleValue(document.createElement("div"), "color")).toBeNull();
+      flush();
       expect(warn).toHaveBeenCalledWith(
         "getStyleValue: 当前环境不支持 getComputedStyle API",
       );
@@ -98,10 +120,13 @@ describe("getStyleValue", () => {
     };
 
     try {
+      flush();
       expect(getStyleValue(document.createElement("div"), "color")).toBeNull();
+      flush();
       expect(error).toHaveBeenCalledWith(
         `getStyleValue: 获取样式值时发生错误 - ${boom}`,
       );
+      flush();
       expect(warn).not.toHaveBeenCalled();
     } finally {
       window.getComputedStyle = original;
@@ -115,8 +140,10 @@ describe("getStyleValue", () => {
     window.getComputedStyle = (() => ({ getPropertyValue })) as never;
 
     try {
+      flush();
       expect(getStyleValue(el, "WebkitTransform")).toBe("rotate(45deg)");
       // -webkit-transform 而不是此前错误实现产出的 webkit-transform
+      flush();
       expect(getPropertyValue).toHaveBeenCalledWith("-webkit-transform");
     } finally {
       window.getComputedStyle = original;
@@ -131,6 +158,7 @@ describe("getStyleValue", () => {
 
     try {
       getStyleValue(el, "msTransform");
+      flush();
       expect(getPropertyValue).toHaveBeenCalledWith("-ms-transform");
     } finally {
       window.getComputedStyle = original;

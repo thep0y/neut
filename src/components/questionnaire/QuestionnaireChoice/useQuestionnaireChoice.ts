@@ -52,9 +52,12 @@ export function useQuestionnaireChoice(options: Options) {
   const name = () => resolveChoiceName(item.status(), item.name);
 
   onCleanup(item.registerAnswerSelection(id, !!options.defaultChecked?.()));
-  createTrackedEffect(() => item.setAnswerDefault(id, !!options.defaultChecked?.()));
+  createTrackedEffect(() =>
+    item.setAnswerDefault(id, !!options.defaultChecked?.()),
+  );
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const element = input();
     if (!element) return;
     const unregister = item.registerAnswerControl({
@@ -65,7 +68,11 @@ export function useQuestionnaireChoice(options: Options) {
       disabled: isDisabled(),
       ownDisabled: !!options.disabled?.(),
     });
-    onCleanup(unregister);
+    cleanupFns.push(unregister);
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   const checkedResolved = () =>

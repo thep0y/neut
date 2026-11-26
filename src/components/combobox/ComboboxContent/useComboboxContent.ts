@@ -33,6 +33,7 @@ export const useComboboxContent = (
   });
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!ctx.open()) return;
 
     const onPointerDown = (e: PointerEvent) => {
@@ -46,11 +47,15 @@ export const useComboboxContent = (
     };
 
     document.addEventListener("pointerdown", onPointerDown, { capture: true });
-    onCleanup(() =>
+    cleanupFns.push(() =>
       document.removeEventListener("pointerdown", onPointerDown, {
         capture: true,
       }),
     );
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   const style = () => ({

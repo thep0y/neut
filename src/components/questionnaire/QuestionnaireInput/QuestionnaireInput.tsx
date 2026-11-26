@@ -8,7 +8,15 @@ const inputClasses =
 
 /** 自由作答输入(需有可见 label、aria-label 或 aria-labelledby 提供可访问名称) */
 export function QuestionnaireInput(props: QuestionnaireInputProps) {
-  const rest = omit(props, "type", "defaultValue", "value", "disabled", "onChange", "class");
+  const rest = omit(
+    props,
+    "type",
+    "defaultValue",
+    "value",
+    "disabled",
+    "onChange",
+    "class",
+  );
 
   const engine = useQuestionnaireInput({
     type: () => props.type ?? "text",
@@ -38,7 +46,7 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
         form={engine.formValue()}
         value={engine.controlled() ? props.value : undefined}
         disabled={engine.isDisabled()}
-        aria-invalid={(engine.invalid() || undefined === undefined ? undefined : typeof engine.invalid() || undefined === "boolean" ? (engine.invalid() || undefined ? "true" : "false") : engine.invalid() || undefined)}
+        aria-invalid={engine.invalid() ? "true" : undefined}
         aria-keyshortcuts={engine.ariaKeyShortcuts()}
         onChange={(event) => engine.inputProps().onChange(event)}
         data-slot="questionnaire-input"

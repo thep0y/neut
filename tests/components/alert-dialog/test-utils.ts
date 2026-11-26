@@ -41,7 +41,7 @@ export function dialogContextWrapper(
   value: ReturnType<typeof fakeDialogContext>,
 ) {
   return (props: ParentProps) =>
-    createComponent(DialogContext.Provider, {
+    createComponent(DialogContext, {
       value,
       get children() {
         return props.children;
@@ -64,7 +64,7 @@ export function dialogContentWrapper(
   value: ReturnType<typeof fakeDialogContentContext>,
 ) {
   return (props: ParentProps) =>
-    createComponent(DialogContentContext.Provider, {
+    createComponent(DialogContentContext, {
       value,
       get children() {
         return props.children;

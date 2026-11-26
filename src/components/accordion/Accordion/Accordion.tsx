@@ -1,12 +1,12 @@
-import { merge, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { omit } from "solid-js";
+import { clsx, mergeDefaults } from "~/utils";
 import { AccordionProvider } from "./Accordion.context";
 import type { AccordionProps } from "./Accordion.types";
 import { useAccordion } from "./useAccordion";
 import s from "./Accordion.styles";
 
 export const Accordion = (props: AccordionProps) => {
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       hiddenUntilFound: false,
       loopFocus: true,
@@ -19,7 +19,21 @@ export const Accordion = (props: AccordionProps) => {
     props,
   );
 
-  const others = omit(merged, "defaultValue", "value", "onValueChange", "hiddenUntilFound", "loopFocus", "multiple", "disabled", "orientation", "class", "keepMounted", "dir", "children");
+  const others = omit(
+    merged,
+    "defaultValue",
+    "value",
+    "onValueChange",
+    "hiddenUntilFound",
+    "loopFocus",
+    "multiple",
+    "disabled",
+    "orientation",
+    "class",
+    "keepMounted",
+    "dir",
+    "children",
+  );
 
   const { handleKeyDown } = useAccordion({
     loopFocus: () => merged.loopFocus,

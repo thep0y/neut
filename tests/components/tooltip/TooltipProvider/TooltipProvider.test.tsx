@@ -4,6 +4,7 @@ import { Tooltip } from "~/components/tooltip/Tooltip/Tooltip";
 import { TooltipContent } from "~/components/tooltip/TooltipContent/TooltipContent";
 import { TooltipProvider } from "~/components/tooltip/TooltipProvider/TooltipProvider";
 import { TooltipTrigger } from "~/components/tooltip/TooltipTrigger/TooltipTrigger";
+import { flush } from "solid-js";
 
 /**
  * TooltipProvider 的契约：为组内所有 tooltip 提供默认的 `delay` / `closeDelay`，
@@ -46,7 +47,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -56,9 +56,11 @@ describe("TooltipProvider - 打开延时", () => {
 
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(699);
+    flush();
     expect(content()).toBeNull();
 
     await vi.advanceTimersByTimeAsync(1);
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -67,9 +69,11 @@ describe("TooltipProvider - 打开延时", () => {
 
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(100);
+    flush();
     expect(content()).toBeNull();
 
     await vi.advanceTimersByTimeAsync(150);
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -82,6 +86,8 @@ describe("TooltipProvider - 打开延时", () => {
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(content()).toBeInTheDocument();
   });
 });
@@ -92,9 +98,11 @@ describe("TooltipProvider - 关闭延时", () => {
 
     fireEvent.pointerLeave(trigger());
     await vi.advanceTimersByTimeAsync(100);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
 
     await vi.advanceTimersByTimeAsync(60);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -106,9 +114,11 @@ describe("TooltipProvider - 关闭延时", () => {
 
     fireEvent.pointerLeave(trigger());
     await vi.advanceTimersByTimeAsync(200);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
 
     await vi.advanceTimersByTimeAsync(400);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -120,6 +130,8 @@ describe("TooltipProvider - 关闭延时", () => {
 
     fireEvent.pointerLeave(trigger());
     await vi.advanceTimersByTimeAsync(0);
+
+    flush();
 
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });

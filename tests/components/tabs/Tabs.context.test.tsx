@@ -6,6 +6,7 @@ import { TabsList } from "~/components/tabs/TabsList/TabsList";
 import { TabsTrigger } from "~/components/tabs/TabsTrigger/TabsTrigger";
 import { useTabsContext } from "~/components/tabs/Tabs/Tabs.context";
 import { useTabsListContext } from "~/components/tabs/TabsList/TabsList.context";
+import { flush } from "solid-js";
 
 /**
  * 上下文约束:子组件脱离父组件渲染时必须抛出中文错误,
@@ -13,18 +14,21 @@ import { useTabsListContext } from "~/components/tabs/TabsList/TabsList.context"
  */
 describe("Tabs 上下文约束", () => {
   it("TabsTrigger 脱离 Tabs 渲染时抛出中文错误", () => {
+    flush();
     expect(() => render(() => <TabsTrigger value="a">a</TabsTrigger>)).toThrow(
       "useTabsContext 必须用在 <Tabs> 内部",
     );
   });
 
   it("TabsContent 脱离 Tabs 渲染时抛出中文错误", () => {
+    flush();
     expect(() => render(() => <TabsContent value="a">a</TabsContent>)).toThrow(
       "useTabsContext 必须用在 <Tabs> 内部",
     );
   });
 
   it("TabsList 脱离 Tabs 渲染时抛出中文错误", () => {
+    flush();
     expect(() =>
       render(() => (
         <TabsList>
@@ -35,6 +39,7 @@ describe("Tabs 上下文约束", () => {
   });
 
   it("TabsTrigger 脱离 TabsList 渲染时抛出中文错误", () => {
+    flush();
     expect(() =>
       render(() => (
         <Tabs>
@@ -45,12 +50,14 @@ describe("Tabs 上下文约束", () => {
   });
 
   it("useTabsContext 在 Provider 之外返回时抛错", () => {
+    flush();
     expect(() => render(() => <Probe />)).toThrow(
       "useTabsContext 必须用在 <Tabs> 内部",
     );
   });
 
   it("useTabsListContext 在 Provider 之外返回时抛错", () => {
+    flush();
     expect(() => render(() => <ListProbe />)).toThrow(
       "useTabsListContext 必须用在 <TabsList> 内部",
     );
@@ -80,7 +87,10 @@ describe("TabsContent 渲染语义", () => {
       </Tabs>
     ));
 
+    flush();
+
     expect(queryByText("panel-a")).toBeInTheDocument();
+    flush();
     expect(queryByText("panel-b")).not.toBeInTheDocument();
   });
 
@@ -99,9 +109,12 @@ describe("TabsContent 渲染语义", () => {
     ));
 
     const panelB = queryByText("panel-b");
+    flush();
     expect(panelB).toBeInTheDocument();
+    flush();
     expect(panelB).toHaveAttribute("hidden");
     // flex-1 的 display:flex 会覆盖 UA 的 [hidden]，必须显式 display:none
+    flush();
     expect((panelB as HTMLElement).style.display).toBe("none");
   });
 
@@ -118,7 +131,9 @@ describe("TabsContent 渲染语义", () => {
     ));
 
     const panel = getByText("panel-a");
+    flush();
     expect(panel).not.toHaveAttribute("hidden");
+    flush();
     expect((panel as HTMLElement).style.display).not.toBe("none");
   });
 
@@ -137,7 +152,9 @@ describe("TabsContent 渲染语义", () => {
     ));
 
     const panel = getByText("panel-b") as HTMLElement;
+    flush();
     expect(panel.style.display).toBe("none");
+    flush();
     expect(panel.style.color).toBe("red");
   });
 
@@ -154,7 +171,9 @@ describe("TabsContent 渲染语义", () => {
     ));
 
     const panel = getByText("panel-a") as HTMLElement;
+    flush();
     expect(panel.style.color).toBe("blue");
+    flush();
     expect(panel.style.display).not.toBe("none");
   });
 
@@ -169,7 +188,9 @@ describe("TabsContent 渲染语义", () => {
     ));
 
     const panel = getByRole("tabpanel");
+    flush();
     expect(panel).toHaveAttribute("tabindex", "0");
+    flush();
     expect(panel.getAttribute("aria-labelledby")).toBeTruthy();
   });
 });

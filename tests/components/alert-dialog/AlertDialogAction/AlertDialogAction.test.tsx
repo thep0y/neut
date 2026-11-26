@@ -8,6 +8,7 @@ import {
   fakeDialogContext,
 } from "~tests/components/alert-dialog/test-utils";
 import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -25,9 +26,13 @@ describe("AlertDialogAction", () => {
     ));
     const action = getByRole("button", { name: "确认" });
 
+    flush();
+
     expect(action.tagName).toBe("BUTTON");
+    flush();
     expect(action).toHaveAttribute("data-slot", "alert-dialog-action");
     // AlertDialogAction 不覆盖 Button 的默认变体
+    flush();
     expect(action).toHaveClass(
       ...clsx(buttonStyles({ variant: "primary", size: "md" })).split(" "),
     );
@@ -42,7 +47,10 @@ describe("AlertDialogAction", () => {
 
     fireEvent.click(getByRole("button", { name: "确认" }));
 
+    flush();
+
     expect(setOpen).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 
@@ -56,8 +64,12 @@ describe("AlertDialogAction", () => {
 
     fireEvent.click(getByRole("button", { name: "确认" }));
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onClick.mock.calls[0][0]).toBeInstanceOf(MouseEvent);
+    flush();
     expect(onClick.mock.invocationCallOrder[0]).toBeLessThan(
       setOpen.mock.invocationCallOrder[0],
     );
@@ -70,9 +82,12 @@ describe("AlertDialogAction", () => {
       { open: true, setOpen },
     );
 
+    flush();
+
     expect(() =>
       fireEvent.click(getByRole("button", { name: "确认" })),
     ).not.toThrow();
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 
@@ -84,9 +99,12 @@ describe("AlertDialogAction", () => {
     ));
     const action = getByRole("button", { name: "删除" });
 
+    flush();
+
     expect(action).toHaveClass(
       ...clsx(buttonStyles({ variant: "destructive", size: "lg" })).split(" "),
     );
+    flush();
     expect(action).not.toHaveClass(
       ...clsx(buttonStyles({ variant: "primary" })).split(" "),
     );

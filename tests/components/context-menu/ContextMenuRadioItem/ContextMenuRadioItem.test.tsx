@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContextMenuRadioGroup } from "~/components/context-menu/ContextMenuRadioGroup/ContextMenuRadioGroup";
 import { ContextMenuRadioItem } from "~/components/context-menu/ContextMenuRadioItem/ContextMenuRadioItem";
 import { renderOpenMenu, slot, waitForMount } from "../test-utils";
+import { flush } from "solid-js";
 
 function item(): HTMLElement {
   return slot("context-menu-radio-item")!;
@@ -24,9 +25,14 @@ describe("ContextMenuRadioItem - 渲染与 ARIA", () => {
       </ContextMenuRadioGroup>
     ));
 
+    flush();
+
     expect(item()).toHaveAttribute("role", "menuitemradio");
+    flush();
     expect(item()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(item()).toHaveAttribute("data-unchecked", "");
+    flush();
     expect(indicatorHasCheck()).toBe(false);
   });
 
@@ -37,9 +43,14 @@ describe("ContextMenuRadioItem - 渲染与 ARIA", () => {
       </ContextMenuRadioGroup>
     ));
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(item()).toHaveAttribute("data-checked", "");
+    flush();
     expect(item()).not.toHaveAttribute("data-unchecked");
+    flush();
     expect(indicatorHasCheck()).toBe(true);
   });
 
@@ -51,6 +62,8 @@ describe("ContextMenuRadioItem - 渲染与 ARIA", () => {
         </ContextMenuRadioItem>
       </ContextMenuRadioGroup>
     ));
+
+    flush();
 
     expect(item()).toHaveAttribute("data-inset", "");
   });
@@ -70,6 +83,8 @@ describe("ContextMenuRadioItem - 点击行为", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "false");
   });
 
@@ -84,10 +99,13 @@ describe("ContextMenuRadioItem - 点击行为", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith(
       "a",
       expect.objectContaining({ reason: "item-press" }),
     );
+    flush();
     expect(slot("context-menu-content")).toBeInTheDocument();
   });
 
@@ -107,6 +125,8 @@ describe("ContextMenuRadioItem - 点击行为", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "item-press" }),
@@ -124,9 +144,13 @@ describe("ContextMenuRadioItem - 点击行为", () => {
     ));
     await waitForMount();
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-disabled", "true");
 
     fireEvent.click(item());
+
+    flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
@@ -147,6 +171,8 @@ describe("ContextMenuRadioItem - 点击行为", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });
@@ -162,6 +188,8 @@ describe("ContextMenuRadioItem - 字符导航与指针移动", () => {
     await waitForMount();
 
     fireEvent.keyDown(slot("context-menu-content")!, { key: "深" });
+
+    flush();
 
     expect(
       document.querySelectorAll('[data-slot="context-menu-radio-item"]')[1],
@@ -181,9 +209,11 @@ describe("ContextMenuRadioItem - 字符导航与指针移动", () => {
       '[data-slot="context-menu-radio-item"]',
     );
     fireEvent.pointerEnter(items[1]!);
+    flush();
     expect(items[1]).toHaveAttribute("data-highlighted", "");
 
     fireEvent.pointerMove(items[0]!);
+    flush();
     expect(items[0]).toHaveAttribute("data-highlighted", "");
   });
 });

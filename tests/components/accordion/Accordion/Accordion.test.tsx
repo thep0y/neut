@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Accordion } from "~/components/accordion/Accordion/Accordion";
 import { useAccordionContext } from "~/components/accordion/Accordion/Accordion.context";
+import { flush } from "solid-js";
 
 /** 读回 context 的探针 */
 function Probe() {
@@ -27,9 +28,14 @@ describe("Accordion - 结构与属性", () => {
     ));
     const root = rootOf(container)!;
 
+    flush();
+
     expect(root.tagName).toBe("SECTION");
+    flush();
     expect(root.getAttribute("data-orientation")).toBe("vertical");
+    flush();
     expect(root.getAttribute("dir")).toBe("ltr");
+    flush();
     expect(
       container.querySelector('[data-testid="orientation"]')?.textContent,
     ).toBe("vertical");
@@ -49,12 +55,20 @@ describe("Accordion - 结构与属性", () => {
     ));
     const root = rootOf(container)!;
 
+    flush();
+
     expect(root.getAttribute("data-orientation")).toBe("horizontal");
+    flush();
     expect(root.getAttribute("dir")).toBe("rtl");
+    flush();
     expect(root.className).toContain("my-acc");
+    flush();
     expect(root.className).toContain("is-compact");
+    flush();
     expect(root.id).toBe("acc");
+    flush();
     expect(root.getAttribute("aria-label")).toBe("常见问题");
+    flush();
     expect(
       container.querySelector('[data-testid="orientation"]')?.textContent,
     ).toBe("horizontal");
@@ -66,6 +80,8 @@ describe("Accordion - 结构与属性", () => {
         <Probe />
       </Accordion>
     ));
+
+    flush();
 
     expect(getByTestId("open-a").textContent).toBe("true");
   });
@@ -104,13 +120,21 @@ describe("Accordion - 键盘导航", () => {
     const t3 = getByTestId("t3");
 
     t1.focus();
+    flush();
     expect(fireEvent.keyDown(root, { key: "ArrowDown" })).toBe(false);
+    flush();
     expect(document.activeElement).toBe(t3); // 中间的 t2 被禁用 → 直接到 t3
 
+    flush();
+
     expect(fireEvent.keyDown(root, { key: "ArrowDown" })).toBe(false);
+    flush();
     expect(document.activeElement).toBe(t1); // 循环回第一个
 
+    flush();
+
     expect(fireEvent.keyDown(root, { key: "ArrowUp" })).toBe(false);
+    flush();
     expect(document.activeElement).toBe(t3);
   });
 
@@ -129,10 +153,12 @@ describe("Accordion - 键盘导航", () => {
 
     getByTestId("t2").focus();
     fireEvent.keyDown(root, { key: "ArrowDown" });
+    flush();
     expect(document.activeElement).toBe(getByTestId("t2"));
 
     getByTestId("t1").focus();
     fireEvent.keyDown(root, { key: "ArrowUp" });
+    flush();
     expect(document.activeElement).toBe(getByTestId("t1"));
   });
 
@@ -142,9 +168,11 @@ describe("Accordion - 键盘导航", () => {
 
     getByTestId("t3").focus();
     fireEvent.keyDown(root, { key: "Home" });
+    flush();
     expect(document.activeElement).toBe(getByTestId("t1"));
 
     fireEvent.keyDown(root, { key: "End" });
+    flush();
     expect(document.activeElement).toBe(getByTestId("t3"));
   });
 
@@ -153,6 +181,7 @@ describe("Accordion - 键盘导航", () => {
     const root = rootOf(container)!;
 
     document.body.focus();
+    flush();
     expect(fireEvent.keyDown(root, { key: "ArrowDown" })).toBe(true);
   });
 
@@ -169,6 +198,8 @@ describe("Accordion - 键盘导航", () => {
     ) as HTMLElement;
     plain.focus();
 
+    flush();
+
     expect(fireEvent.keyDown(rootOf(container)!, { key: "ArrowDown" })).toBe(
       true,
     );
@@ -178,13 +209,18 @@ describe("Accordion - 键盘导航", () => {
     const { getByTestId, container } = renderTriggers();
     getByTestId("t1").focus();
 
+    flush();
+
     expect(fireEvent.keyDown(rootOf(container)!, { key: "a" })).toBe(true);
+    flush();
     expect(fireEvent.keyDown(rootOf(container)!, { key: "Enter" })).toBe(true);
   });
 
   it("容器里没有可用 trigger 时安全退出", () => {
     const { container } = render(() => <Accordion />);
     const root = rootOf(container)!;
+
+    flush();
 
     expect(() => fireEvent.keyDown(root, { key: "ArrowDown" })).not.toThrow();
   });
@@ -203,9 +239,11 @@ describe("Accordion - 键盘导航", () => {
     outside.focus();
 
     // preventDefault 在索引校验之前调用，因此这里返回 false（事件已被阻止）
+    flush();
     expect(fireEvent.keyDown(rootOf(container)!, { key: "ArrowDown" })).toBe(
       false,
     );
+    flush();
     expect(document.activeElement).toBe(outside);
     outside.remove();
   });

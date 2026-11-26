@@ -1,5 +1,5 @@
 import { onCleanup, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerContentProps } from "../message-scroller.types";
 
@@ -9,27 +9,47 @@ import type { MessageScrollerContentProps } from "../message-scroller.types";
  */
 export function MessageScrollerContent(props: MessageScrollerContentProps) {
   const ctx = useMessageScrollerContext("MessageScrollerContent");
-  const rest = omit(props, "class", "aria-busy", "spacerClassName", "role", "aria-relevant", "children");
+  const rest = omit(
+    props,
+    "class",
+    "aria-busy",
+    "spacerClassName",
+    "role",
+    "aria-relevant",
+    "children",
+  );
 
   return (
     <div
       {...rest}
-      ref={(el) => {
+      ref={createRefEffect((el) => {
         ctx.setContent(el);
-        onCleanup(() => ctx.setContent(undefined));
-      }}
+
+        return () => {
+          () => ctx.setContent(undefined);
+        };
+      })}
       data-slot="message-scroller-content"
       role={props.role ?? "log"}
-      aria-relevant={(props["aria-relevant"] ?? "additions" === undefined ? undefined : typeof props["aria-relevant"] ?? "additions" === "boolean" ? (props["aria-relevant"] ?? "additions" ? "true" : "false") : props["aria-relevant"] ?? "additions")}
-      aria-busy={(props["aria-busy"] === undefined ? undefined : typeof props["aria-busy"] === "boolean" ? (props["aria-busy"] ? "true" : "false") : props["aria-busy"])}
+      aria-relevant={props["aria-relevant"] ?? "additions"}
+      aria-busy={
+        props["aria-busy"] === undefined
+          ? undefined
+          : props["aria-busy"]
+            ? "true"
+            : "false"
+      }
       class={[clsx("flex h-max min-h-full flex-col gap-6", props.class)]}
     >
       {props.children}
       <div
-        ref={(el) => {
+        ref={createRefEffect((el) => {
           ctx.setSpacer(el);
-          onCleanup(() => ctx.setSpacer(undefined));
-        }}
+
+          return () => {
+            () => ctx.setSpacer(undefined);
+          };
+        })}
         aria-hidden="true"
         data-message-scroller-spacer=""
         hidden

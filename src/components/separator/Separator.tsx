@@ -1,10 +1,10 @@
-import { merge, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { omit } from "solid-js";
+import { clsx, mergeDefaults } from "~/utils";
 import { classes } from "./Separator.styles";
 import type { SeparatorProps } from "./Separator.types";
 
 export const Separator = (props: SeparatorProps) => {
-  const merged = merge({ orientation: "horizontal" } as const, props);
+  const merged = mergeDefaults({ orientation: "horizontal" } as const, props);
   const others = omit(merged, "orientation", "decorative", "class");
 
   return (

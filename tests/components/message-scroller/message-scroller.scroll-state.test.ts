@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createScrollState } from "~/components/message-scroller/message-scroller.scroll-state";
 import {
@@ -16,13 +16,11 @@ import {
  */
 
 beforeEach(() => {
-  document.body.innerHTML = "";
   vi.useFakeTimers();
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -90,12 +88,17 @@ describe("createScrollState 初始模式", () => {
   it("autoScroll 关闭时不在跟随", () => {
     const { result } = setup({ autoScroll: false });
 
+    flush();
+
     expect(result.isFollowing()).toBe(false);
+    flush();
     expect(result.isAnchored()).toBe(false);
   });
 
   it("autoScroll 开启时初始即跟随", () => {
     const { result } = setup({ autoScroll: true });
+
+    flush();
 
     expect(result.isFollowing()).toBe(true);
   });
@@ -106,18 +109,25 @@ describe("createScrollState 语义化迁移", () => {
     const { result } = setup();
 
     result.setFollowing();
+    flush();
     expect(result.isFollowing()).toBe(true);
 
     result.anchorTo();
+    flush();
     expect(result.isAnchored()).toBe(true);
+    flush();
     expect(result.isFollowing()).toBe(false);
 
     result.settleJump();
+    flush();
     expect(result.isAnchored()).toBe(false);
+    flush();
     expect(result.isFollowing()).toBe(false);
 
     result.setFree();
+    flush();
     expect(result.isFollowing()).toBe(false);
+    flush();
     expect(result.isAnchored()).toBe(false);
   });
 });
@@ -129,7 +139,10 @@ describe("createScrollState commit 与模式迁移", () => {
 
     result.commit();
 
+    flush();
+
     expect(result.scrollableStart()).toBe(false);
+    flush();
     expect(result.scrollableEnd()).toBe(false);
   });
 
@@ -140,10 +153,12 @@ describe("createScrollState commit 与模式迁移", () => {
     scrollViewportTo({ viewport }, 400);
     result.commit();
     // 808 - 400 - 400 = 8，恰好等于阈值 8 → 不算
+    flush();
     expect(result.scrollableEnd()).toBe(false);
 
     setContentBottom(809);
     result.commit();
+    flush();
     expect(result.scrollableEnd()).toBe(true);
   });
 
@@ -151,10 +166,12 @@ describe("createScrollState commit 与模式迁移", () => {
     const { result, viewport } = setup({ contentBottom: 900 });
     scrollViewportTo({ viewport }, 0);
     result.commit();
+    flush();
     expect(result.scrollableStart()).toBe(false);
 
     scrollViewportTo({ viewport }, 20);
     result.commit();
+    flush();
     expect(result.scrollableStart()).toBe(true);
   });
 
@@ -169,6 +186,8 @@ describe("createScrollState commit 与模式迁移", () => {
 
     result.commit();
 
+    flush();
+
     expect(result.isFollowing()).toBe(true);
   });
 
@@ -181,11 +200,14 @@ describe("createScrollState commit 与模式迁移", () => {
 
     result.settleJump();
     result.commit();
+    flush();
     expect(result.isFollowing()).toBe(false);
 
     result.anchorTo();
     result.commit();
+    flush();
     expect(result.isFollowing()).toBe(false);
+    flush();
     expect(result.isAnchored()).toBe(true);
   });
 
@@ -200,6 +222,8 @@ describe("createScrollState commit 与模式迁移", () => {
 
     scrollViewportTo({ viewport }, 600);
     result.commit();
+
+    flush();
 
     expect(result.isFollowing()).toBe(false);
   });
@@ -216,6 +240,8 @@ describe("createScrollState commit 与模式迁移", () => {
     scrollViewportTo({ viewport }, 600);
     result.commit();
 
+    flush();
+
     expect(result.isFollowing()).toBe(true);
   });
 
@@ -230,6 +256,7 @@ describe("createScrollState commit 与模式迁移", () => {
     result.commit();
 
     // 内容底部 1600 - 0 - 400 = 1200 > 8，但跟随态对外隐藏
+    flush();
     expect(result.scrollableEnd()).toBe(false);
   });
 });
@@ -239,9 +266,11 @@ describe("createScrollState 自动滚动计时器", () => {
     const { result } = setup();
 
     result.beginAutoScroll();
+    flush();
     expect(result.autoscrolling()).toBe(true);
 
     await vi.advanceTimersByTimeAsync(180);
+    flush();
     expect(result.autoscrolling()).toBe(false);
   });
 
@@ -254,9 +283,11 @@ describe("createScrollState 自动滚动计时器", () => {
     await vi.advanceTimersByTimeAsync(100);
 
     // 距第二次开启只过了 100ms
+    flush();
     expect(result.autoscrolling()).toBe(true);
 
     await vi.advanceTimersByTimeAsync(100);
+    flush();
     expect(result.autoscrolling()).toBe(false);
   });
 
@@ -266,8 +297,11 @@ describe("createScrollState 自动滚动计时器", () => {
 
     result.endAutoScroll();
 
+    flush();
+
     expect(result.autoscrolling()).toBe(false);
     await vi.advanceTimersByTimeAsync(300);
+    flush();
     expect(result.autoscrolling()).toBe(false);
   });
 
@@ -276,6 +310,8 @@ describe("createScrollState 自动滚动计时器", () => {
     result.commit();
 
     result.endAutoScroll();
+
+    flush();
 
     expect(result.autoscrolling()).toBe(false);
   });
@@ -293,8 +329,12 @@ describe("createScrollState releaseFollow", () => {
 
       result.releaseFollow();
 
+      flush();
+
       expect(result.isFollowing()).toBe(false);
+      flush();
       expect(result.isAnchored()).toBe(false);
+      flush();
       expect(result.autoscrolling()).toBe(false);
     },
   );
@@ -304,6 +344,8 @@ describe("createScrollState releaseFollow", () => {
     result.setFree();
 
     result.releaseFollow();
+
+    flush();
 
     expect(result.isFollowing()).toBe(false);
   });
@@ -318,12 +360,15 @@ describe("createScrollState schedule 与 dispose", () => {
     result.schedule();
     result.schedule();
 
+    flush();
+
     expect(raf.mock.calls.length).toBe(1);
 
     scrollViewportTo({ viewport }, 0);
     await flushFrames(1);
 
     // 帧回调里提交：内容底部 1600 > 视口 → 还能向下滚
+    flush();
     expect(result.scrollableEnd()).toBe(true);
   });
 
@@ -337,11 +382,14 @@ describe("createScrollState schedule 与 dispose", () => {
     await vi.advanceTimersByTimeAsync(300);
 
     // 到期回调已被取消：状态保持 dispose 前的值（仍为 true）
+    flush();
     expect(result.autoscrolling()).toBe(true);
   });
 
   it("没有待处理帧与计时器时 dispose 是空操作", () => {
     const { result } = setup();
+
+    flush();
 
     expect(() => result.dispose()).not.toThrow();
   });

@@ -8,10 +8,9 @@ export const ItemHeader = (props: ItemHeaderProps) => {
   return (
     <div
       data-slot="item-header"
-      class={[clsx(
-        "flex basis-full items-center justify-between gap-2",
-        props.class,
-      )]}
+      class={[
+        clsx("flex basis-full items-center justify-between gap-2", props.class),
+      ]}
       {...others}
     />
   );

@@ -1,4 +1,5 @@
 import type { Accessor, ParentProps } from "solid-js";
+import type { ValidComponent } from "@solidjs/web";
 import type { BaseProps, PolymorphicProps } from "~/types";
 
 export type DrawerSwipeDirection = "up" | "down" | "left" | "right";
@@ -61,9 +62,7 @@ export interface DrawerContextValue {
   restoreFocus: () => void;
 }
 
-export type DrawerTriggerProps<
-  T extends import("solid-js").ValidComponent = "button",
-> = PolymorphicProps<T, BaseProps>;
-export type DrawerCloseProps<
-  T extends import("solid-js").ValidComponent = "button",
-> = PolymorphicProps<T, BaseProps>;
+export type DrawerTriggerProps<T extends ValidComponent = "button"> =
+  PolymorphicProps<T, BaseProps>;
+export type DrawerCloseProps<T extends ValidComponent = "button"> =
+  PolymorphicProps<T, BaseProps>;

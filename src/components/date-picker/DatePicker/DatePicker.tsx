@@ -1,11 +1,8 @@
-import {
-  createMemo,
-  createSignal,
-  merge, omit } from "solid-js";
+import { createMemo, createSignal, omit } from "solid-js";
 import { ChevronDown } from "@lucide/solid";
 import { Calendar } from "~/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/popover";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import type { DatePickerProps } from "./DatePicker.types";
 import type { JSX } from "@solidjs/web";
 
@@ -26,7 +23,7 @@ function defaultFormatDate(date: Date, locale?: string): string {
  * 绕过这个封装，自己写 Popover + Calendar。
  */
 export function DatePicker(props: DatePickerProps): JSX.Element {
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       placeholder: "Pick a date",
       align: "start" as const,
@@ -35,7 +32,30 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
     props,
   );
 
-  const rest = omit(merged, "value", "defaultValue", "onValueChange", "placeholder", "disabled", "min", "max", "locale", "formatDate", "showOutsideDays", "weekStartsOn", "captionLayout", "buttonVariant", "classNames", "side", "align", "sideOffset", "contentClass", "calendarClass", "class", "style");
+  const rest = omit(
+    merged,
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "placeholder",
+    "disabled",
+    "min",
+    "max",
+    "locale",
+    "formatDate",
+    "showOutsideDays",
+    "weekStartsOn",
+    "captionLayout",
+    "buttonVariant",
+    "classNames",
+    "side",
+    "align",
+    "sideOffset",
+    "contentClass",
+    "calendarClass",
+    "class",
+    "style",
+  );
 
   const [internalValue, setInternalValue] = createSignal<Date | undefined>(
     merged.defaultValue,
@@ -66,11 +86,13 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
         variant="outline"
         disabled={merged.disabled}
         data-empty={value() === undefined ? "true" : undefined}
-        class={[clsx(
-          "w-53 justify-between text-left font-normal",
-          "data-[empty=true]:text-muted-foreground",
-          merged.class,
-        )]}
+        class={[
+          clsx(
+            "w-53 justify-between text-left font-normal",
+            "data-[empty=true]:text-muted-foreground",
+            merged.class,
+          ),
+        ]}
         // style 是 BaseProps 的公开 prop：class / classList 都落在 trigger 上，
         // style 也必须一起应用，否则会被静默丢弃
         style={merged.style}

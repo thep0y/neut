@@ -22,7 +22,7 @@ export interface TooltipContentContextValue {
 }
 
 export const TooltipContentContext =
-  createContext<TooltipContentContextValue>();
+  createContext<TooltipContentContextValue | null>(null);
 
 export function useTooltipContentContext(
   component: string,

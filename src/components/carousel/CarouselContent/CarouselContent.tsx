@@ -60,12 +60,14 @@ export const CarouselContent = (props: CarouselContentProps) => {
     >
       <div
         ref={trackRef}
-        class={[clsx(
-          "flex transition-transform duration-500 ease-out",
-          drag.dragging() && "transition-none",
-          orientation() === "horizontal" ? "-ml-4" : "-mt-4 flex-col",
-          props.class,
-        )]}
+        class={[
+          clsx(
+            "flex transition-transform duration-500 ease-out",
+            drag.dragging() && "transition-none",
+            orientation() === "horizontal" ? "-ml-4" : "-mt-4 flex-col",
+            props.class,
+          ),
+        ]}
         {...rest}
         // transform 由内部提供：用户的 style 必须**合并**而不是覆盖，
         // 否则轮播会因为没有 transform 而完全不再位移。

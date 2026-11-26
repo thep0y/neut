@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   HOVER_BAND_PX,
@@ -93,13 +93,11 @@ async function flushFrames(times = 1) {
 }
 
 beforeEach(() => {
-  document.body.innerHTML = "";
   vi.useFakeTimers();
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -111,6 +109,8 @@ describe("useHoverScroll - 边缘带判定", () => {
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     // 400 / 24 ≈ 16.67 → 每帧 16.67px
     await flushFrames(1);
+
+    flush();
 
     expect(element.scrollTop).toBeCloseTo(400 / 24);
   });
@@ -124,6 +124,8 @@ describe("useHoverScroll - 边缘带判定", () => {
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(1);
 
+    flush();
+
     expect(element.scrollTop).toBeCloseTo(100 - 400 / 24);
   });
 
@@ -133,10 +135,13 @@ describe("useHoverScroll - 边缘带判定", () => {
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(2);
     const scrolled = element.scrollTop;
+    flush();
     expect(scrolled).toBeGreaterThan(0);
 
     move(200);
     await flushFrames(3);
+
+    flush();
 
     expect(element.scrollTop).toBeCloseTo(scrolled);
   });
@@ -147,13 +152,17 @@ describe("useHoverScroll - 边缘带判定", () => {
     inside.move(400 - HOVER_BAND_PX);
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(1);
+    flush();
     expect(inside.element.scrollTop).toBeGreaterThan(0);
 
     const outside = setup({ canScrollUp: false });
     outside.move(400 - HOVER_BAND_PX - 1);
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(2);
+    flush();
     expect(outside.element.scrollTop).toBe(0);
+
+    flush();
 
     expect(HOVER_BAND_PX).toBe(24);
   });
@@ -163,12 +172,14 @@ describe("useHoverScroll - 边缘带判定", () => {
     bottom.move(390);
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(2);
+    flush();
     expect(bottom.element.scrollTop).toBe(0);
 
     const top = setup({ canScrollUp: false });
     top.move(10);
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(2);
+    flush();
     expect(top.element.scrollTop).toBe(0);
   });
 
@@ -180,10 +191,12 @@ describe("useHoverScroll - 边缘带判定", () => {
     await vi.advanceTimersByTimeAsync(100);
 
     // 距第二次移动只过了 100ms，还没到 150ms
+    flush();
     expect(element.scrollTop).toBe(0);
 
     await vi.advanceTimersByTimeAsync(60);
     await flushFrames(1);
+    flush();
     expect(element.scrollTop).toBeGreaterThan(0);
   });
 });
@@ -198,6 +211,8 @@ describe("useHoverScroll - 停止条件", () => {
     await vi.advanceTimersByTimeAsync(200);
     await flushFrames(2);
 
+    flush();
+
     expect(element.scrollTop).toBe(0);
   });
 
@@ -210,6 +225,8 @@ describe("useHoverScroll - 停止条件", () => {
     await vi.advanceTimersByTimeAsync(200);
     await flushFrames(2);
 
+    flush();
+
     expect(element.scrollTop).toBe(0);
   });
 
@@ -220,9 +237,12 @@ describe("useHoverScroll - 停止条件", () => {
 
     await flushFrames(40);
 
+    flush();
+
     expect(element.scrollTop).toBe(600); // 1000 - 400
     const settled = element.scrollTop;
     await flushFrames(5);
+    flush();
     expect(element.scrollTop).toBe(settled);
   });
 
@@ -237,6 +257,8 @@ describe("useHoverScroll - 停止条件", () => {
     move(392);
     await flushFrames(1);
 
+    flush();
+
     expect(element.scrollTop).toBeGreaterThan(scrolled);
   });
 
@@ -249,6 +271,8 @@ describe("useHoverScroll - 停止条件", () => {
 
     down();
     await flushFrames(3);
+
+    flush();
 
     expect(element.scrollTop).toBeCloseTo(scrolled);
   });
@@ -269,6 +293,8 @@ describe("useHoverScroll - 停止条件", () => {
       element.dispatchEvent(new Event(eventName, { bubbles: true }));
       await flushFrames(3);
 
+      flush();
+
       expect(element.scrollTop, `${eventName} 应停止滚动`).toBeCloseTo(
         scrolled,
       );
@@ -287,10 +313,13 @@ describe("useHoverScroll - 停止条件", () => {
 
     move(390);
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
+    flush();
     expect(queued.length).toBe(1);
 
     move(200); // 离开带内 → 停止（此时取消无效）
     for (const callback of [...queued]) callback(0);
+
+    flush();
 
     expect(element.scrollTop).toBe(0);
   });
@@ -300,6 +329,8 @@ describe("useHoverScroll - 停止条件", () => {
     move(390);
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(3);
+
+    flush();
 
     expect(element.scrollTop).toBe(0);
   });
@@ -313,6 +344,8 @@ describe("useHoverScroll - 停止条件", () => {
 
     setEnabled(false);
     await flushFrames(3);
+
+    flush();
 
     expect(element.scrollTop).toBeCloseTo(scrolled);
   });
@@ -332,11 +365,14 @@ describe("useHoverScroll - 生命周期", () => {
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(1);
     const scrolled = element.scrollTop;
+    flush();
     expect(scrolled).toBeGreaterThan(0);
 
     cleanup();
     move(390);
     await flushFrames(3);
+
+    flush();
 
     expect(element.scrollTop).toBeCloseTo(scrolled);
   });
@@ -351,7 +387,10 @@ describe("useHoverScroll - 生命周期", () => {
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(2);
 
+    flush();
+
     expect(first.scrollTop).toBe(0);
+    flush();
     expect(second.scrollTop).toBe(0);
 
     second.dispatchEvent(
@@ -359,6 +398,8 @@ describe("useHoverScroll - 生命周期", () => {
     );
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(1);
+
+    flush();
 
     expect(second.scrollTop).toBeGreaterThan(0);
   });
@@ -369,6 +410,8 @@ describe("useHoverScroll - 生命周期", () => {
     move(0);
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(3);
+
+    flush();
 
     expect(element.scrollTop).toBe(0);
   });

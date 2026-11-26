@@ -11,6 +11,7 @@ import {
   resolveDismissThreshold,
 } from "~/components/drawer/DrawerContent/drawer-swipe.utils";
 import type { DrawerSwipeDirection } from "~/components/drawer/Drawer/Drawer.types";
+import { flush } from "solid-js";
 
 /** 直接给 jsdom 的只读几何属性赋值（jsdom 不做布局，全是 0） */
 function geometry(
@@ -57,10 +58,13 @@ describe("isInteractive", () => {
     wrapper.innerHTML = html;
     const target = wrapper.firstElementChild!;
 
+    flush();
+
     expect(isInteractive(target)).toBe(true);
   });
 
   it("普通元素不算可交互", () => {
+    flush();
     expect(isInteractive(document.createElement("div"))).toBe(false);
   });
 });
@@ -75,6 +79,8 @@ describe("findScroller", () => {
     outer.appendChild(inner);
     inner.appendChild(target);
 
+    flush();
+
     expect(findScroller(target, popup, false)).toBe(outer);
   });
 
@@ -87,6 +93,8 @@ describe("findScroller", () => {
     popup.appendChild(element);
     element.appendChild(target);
 
+    flush();
+
     expect(findScroller(target, popup, false)).toBeNull();
   });
 
@@ -97,8 +105,11 @@ describe("findScroller", () => {
     popup.appendChild(element);
     element.appendChild(target);
 
+    flush();
+
     expect(findScroller(target, popup, true)).toBe(element);
     // 纵向看同一个元素：没有纵向溢出
+    flush();
     expect(findScroller(target, popup, false)).toBeNull();
   });
 
@@ -107,11 +118,15 @@ describe("findScroller", () => {
     const target = document.createElement("span");
     popup.appendChild(target);
 
+    flush();
+
     expect(findScroller(target, popup, false)).toBeNull();
   });
 
   it("target 就是 popup 时返回 null", () => {
     const popup = document.createElement("div");
+
+    flush();
 
     expect(findScroller(popup, popup, false)).toBeNull();
   });
@@ -130,7 +145,10 @@ describe("canDragFromScroller", () => {
       scrollWidth: 300,
     });
 
+    flush();
+
     expect(canDragFromScroller(atEnd, true, "left")).toBe(true);
+    flush();
     expect(canDragFromScroller(middle, true, "left")).toBe(false);
   });
 
@@ -138,7 +156,10 @@ describe("canDragFromScroller", () => {
     const atStart = geometry(document.createElement("div"), { scrollLeft: 0 });
     const middle = geometry(document.createElement("div"), { scrollLeft: 40 });
 
+    flush();
+
     expect(canDragFromScroller(atStart, true, "right")).toBe(true);
+    flush();
     expect(canDragFromScroller(middle, true, "right")).toBe(false);
   });
 
@@ -146,7 +167,10 @@ describe("canDragFromScroller", () => {
     const atTop = geometry(document.createElement("div"), { scrollTop: 0 });
     const middle = geometry(document.createElement("div"), { scrollTop: 30 });
 
+    flush();
+
     expect(canDragFromScroller(atTop, false, "down")).toBe(true);
+    flush();
     expect(canDragFromScroller(middle, false, "down")).toBe(false);
   });
 
@@ -162,7 +186,10 @@ describe("canDragFromScroller", () => {
       scrollHeight: 300,
     });
 
+    flush();
+
     expect(canDragFromScroller(atBottom, false, "up")).toBe(true);
+    flush();
     expect(canDragFromScroller(middle, false, "up")).toBe(false);
   });
 });
@@ -174,6 +201,8 @@ describe("canSwipeFrom", () => {
     const button = document.createElement("button");
     popup.appendChild(button);
 
+    flush();
+
     expect(canSwipeFrom(button, popup, false, "down")).toBe(false);
   });
 
@@ -184,12 +213,16 @@ describe("canSwipeFrom", () => {
     wrapper.appendChild(handle);
     popup.appendChild(wrapper);
 
+    flush();
+
     expect(canSwipeFrom(handle, popup, false, "down")).toBe(true);
   });
 
   it("没有滚动容器时可以直接起手", () => {
     const target = document.createElement("div");
     popup.appendChild(target);
+
+    flush();
 
     expect(canSwipeFrom(target, popup, false, "down")).toBe(true);
   });
@@ -201,6 +234,8 @@ describe("canSwipeFrom", () => {
     popup.appendChild(scroller);
     scroller.appendChild(target);
 
+    flush();
+
     expect(canSwipeFrom(target, popup, false, "down")).toBe(true);
   });
 
@@ -211,20 +246,25 @@ describe("canSwipeFrom", () => {
     popup.appendChild(scroller);
     scroller.appendChild(target);
 
+    flush();
+
     expect(canSwipeFrom(target, popup, false, "down")).toBe(false);
   });
 });
 
 describe("resolveDismissThreshold", () => {
   it("面板很小时用最小像素阈值", () => {
+    flush();
     expect(resolveDismissThreshold(100)).toBe(DISMISS_MIN_PX);
   });
 
   it("面板较大时用比例阈值", () => {
+    flush();
     expect(resolveDismissThreshold(1000)).toBe(1000 * DISMISS_RATIO);
   });
 
   it("刚好相等时取比例值（不小于最小值）", () => {
+    flush();
     expect(resolveDismissThreshold(DISMISS_MIN_PX / DISMISS_RATIO)).toBe(
       DISMISS_MIN_PX,
     );
@@ -242,6 +282,7 @@ describe("clampSwipeOffset", () => {
     ["down", 30, 30],
     ["down", -30, 0],
   ] as const)("%s 方向位移 %d 夹取为 %d", (dir, delta, expected) => {
+    flush();
     expect(clampSwipeOffset(dir as DrawerSwipeDirection, delta)).toBe(expected);
   });
 });
@@ -253,6 +294,7 @@ describe("isClosingSwipe", () => {
     ["left", -100],
     ["right", 100],
   ] as const)("%s 方向超过阈值算关闭", (dir, delta) => {
+    flush();
     expect(isClosingSwipe(dir, delta, 80)).toBe(true);
   });
 
@@ -262,14 +304,17 @@ describe("isClosingSwipe", () => {
     ["left", 100],
     ["right", -100],
   ] as const)("%s 方向反向位移不算关闭", (dir, delta) => {
+    flush();
     expect(isClosingSwipe(dir, delta, 80)).toBe(false);
   });
 
   it("位移不足阈值不算关闭", () => {
+    flush();
     expect(isClosingSwipe("down", 79, 80)).toBe(false);
   });
 
   it("刚好等于阈值不算关闭（严格大于）", () => {
+    flush();
     expect(isClosingSwipe("down", 80, 80)).toBe(false);
   });
 });

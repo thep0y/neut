@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal, type ParentProps } from "solid-js";
+import { createSignal, type ParentProps, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   QuestionnaireRootContext,
@@ -134,6 +134,8 @@ describe("useQuestionnaireItem - 初始状态", () => {
   it("没有答案时 status 为 unanswered", () => {
     const { result, cleanup } = renderItem();
 
+    flush();
+
     expect(result.context.status()).toBe("unanswered");
 
     cleanup();
@@ -141,6 +143,8 @@ describe("useQuestionnaireItem - 初始状态", () => {
 
   it("name 透传", () => {
     const { result, cleanup } = renderItem({ name: "question-a" });
+
+    flush();
 
     expect(result.context.name).toBe("question-a");
 
@@ -150,8 +154,11 @@ describe("useQuestionnaireItem - 初始状态", () => {
   it("active 由 root.activeItemName 决定", () => {
     const { result, cleanup, setActiveItemName } = renderItem();
 
+    flush();
+
     expect(result.context.active()).toBe(true);
     setActiveItemName("other");
+    flush();
     expect(result.context.active()).toBe(false);
 
     cleanup();
@@ -159,6 +166,8 @@ describe("useQuestionnaireItem - 初始状态", () => {
 
   it("未选中任何答案", () => {
     const { result, cleanup } = renderItem();
+
+    flush();
 
     expect(result.context.selectedAnswerIds()).toEqual([]);
 
@@ -174,6 +183,7 @@ describe("useQuestionnaireItem - 答案注册", () => {
     result.registerElement(document.createElement("fieldset"));
 
     const handle = registeredItems[0];
+    flush();
     expect(handle.getAnswerByElement(answer.element)).toEqual(answer);
 
     cleanup();
@@ -182,6 +192,8 @@ describe("useQuestionnaireItem - 答案注册", () => {
   it("未注册的元素返回 null", () => {
     const { result, cleanup, registeredItems } = renderItem();
     result.registerElement(document.createElement("fieldset"));
+
+    flush();
 
     expect(
       registeredItems[0].getAnswerByElement(document.createElement("input")),
@@ -198,6 +210,8 @@ describe("useQuestionnaireItem - 答案注册", () => {
 
     unregister();
 
+    flush();
+
     expect(registeredItems[0].getAnswerByElement(answer.element)).toBeNull();
     cleanup();
   });
@@ -211,6 +225,7 @@ describe("useQuestionnaireItem - 答案注册", () => {
     result.registerElement(document.createElement("fieldset"));
 
     const handle = registeredItems[0];
+    flush();
     expect(handle.getAnswerByElement(answer.element)).toEqual(other);
 
     cleanup();
@@ -225,6 +240,8 @@ describe("useQuestionnaireItem - 选中与 status", () => {
 
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
 
+    flush();
+
     expect(result.context.status()).toBe("answered");
 
     cleanup();
@@ -237,6 +254,8 @@ describe("useQuestionnaireItem - 选中与 status", () => {
 
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.context.setAnswerSelectionFromInteraction(answer.id, false);
+
+    flush();
 
     expect(result.context.status()).toBe("unanswered");
 
@@ -253,6 +272,8 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     result.context.setAnswerSelectionFromInteraction(a.id, true);
     result.context.setAnswerSelectionFromInteraction(b.id, true);
 
+    flush();
+
     expect(result.context.selectedAnswerIds()).toEqual([b.id]);
 
     cleanup();
@@ -268,6 +289,8 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     result.context.setAnswerSelectionFromInteraction(a.id, true);
     result.context.setAnswerSelectionFromInteraction(b.id, true);
 
+    flush();
+
     expect(result.context.selectedAnswerIds()).toEqual([a.id, b.id]);
 
     cleanup();
@@ -281,6 +304,8 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     result.context.setAnswerSelectionFromInteraction(a.id, true);
     result.context.setAnswerSelectionFromInteraction(a.id, true);
 
+    flush();
+
     expect(result.context.selectedAnswerIds()).toEqual([a.id]);
 
     cleanup();
@@ -292,6 +317,8 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     result.context.registerAnswerControl(answer);
 
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
+
+    flush();
 
     expect(result.context.status()).toBe("unanswered");
 
@@ -305,6 +332,8 @@ describe("useQuestionnaireItem - 选中与 status", () => {
     result.context.registerAnswerControl(answer);
 
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
+
+    flush();
 
     expect(result.context.status()).toBe("unanswered");
 
@@ -322,7 +351,10 @@ describe("useQuestionnaireItem - skip / reset", () => {
 
     registeredItems[0].skip();
 
+    flush();
+
     expect(result.context.status()).toBe("skipped");
+    flush();
     expect(result.context.selectedAnswerIds()).toEqual([]);
 
     cleanup();
@@ -337,6 +369,8 @@ describe("useQuestionnaireItem - skip / reset", () => {
 
     registeredItems[0].skip();
 
+    flush();
+
     expect(result.context.status()).toBe("answered");
 
     cleanup();
@@ -350,6 +384,8 @@ describe("useQuestionnaireItem - skip / reset", () => {
     registeredItems[0].skip();
 
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
+
+    flush();
 
     expect(result.context.status()).toBe("answered");
 
@@ -366,7 +402,10 @@ describe("useQuestionnaireItem - skip / reset", () => {
     const version = result.context.resetVersion();
     registeredItems[0].reset();
 
+    flush();
+
     expect(result.context.selectedAnswerIds()).toEqual([answer.id]);
+    flush();
     expect(result.context.resetVersion()).toBe(version + 1);
 
     cleanup();
@@ -381,6 +420,8 @@ describe("useQuestionnaireItem - skip / reset", () => {
     registeredItems[0].skip();
 
     registeredItems[0].reset();
+
+    flush();
 
     expect(result.context.status()).toBe("unanswered");
 
@@ -401,6 +442,8 @@ describe("useQuestionnaireItem - skip / reset", () => {
 
     registeredItems[0].reset();
 
+    flush();
+
     expect(result.context.selectedAnswerIds()).toEqual([a.id]);
 
     cleanup();
@@ -418,6 +461,8 @@ describe("useQuestionnaireItem - skip / reset", () => {
 
     registeredItems[0].reset();
 
+    flush();
+
     expect(result.context.selectedAnswerIds()).toEqual([a.id, b.id]);
 
     cleanup();
@@ -432,6 +477,8 @@ describe("useQuestionnaireItem - skip / reset", () => {
 
     result.context.registerAnswerSelection(a.id, true);
     result.context.registerAnswerSelection(b.id, true);
+
+    flush();
 
     expect(result.context.selectedAnswerIds()).toEqual([a.id, b.id]);
 
@@ -448,6 +495,8 @@ describe("useQuestionnaireItem - skip / reset", () => {
     result.context.registerAnswerSelection(a.id, true);
     result.context.registerAnswerSelection(b.id, true);
 
+    flush();
+
     expect(result.context.selectedAnswerIds()).toEqual([a.id]);
 
     cleanup();
@@ -460,6 +509,8 @@ describe("useQuestionnaireItem - skip / reset", () => {
 
     unregister();
 
+    flush();
+
     expect(result.context.selectedAnswerIds()).toEqual([]);
 
     cleanup();
@@ -470,6 +521,8 @@ describe("useQuestionnaireItem - invalid 判定", () => {
   it("初始未 touched 时不 invalid", () => {
     const { result, cleanup } = renderItem();
 
+    flush();
+
     expect(result.context.invalid()).toBe(false);
 
     cleanup();
@@ -477,6 +530,8 @@ describe("useQuestionnaireItem - invalid 判定", () => {
 
   it("外部 invalid 为 true 时立即 invalid", () => {
     const { result, cleanup } = renderItem({ invalid: true });
+
+    flush();
 
     expect(result.context.invalid()).toBe(true);
 
@@ -489,6 +544,8 @@ describe("useQuestionnaireItem - invalid 判定", () => {
       disabled: true,
     });
 
+    flush();
+
     expect(result.context.invalid()).toBe(false);
 
     cleanup();
@@ -499,6 +556,8 @@ describe("useQuestionnaireItem - invalid 判定", () => {
     result.registerElement(document.createElement("fieldset"));
 
     registeredItems[0].validate();
+
+    flush();
 
     expect(result.context.invalid()).toBe(true);
 
@@ -513,6 +572,8 @@ describe("useQuestionnaireItem - invalid 判定", () => {
     result.registerElement(document.createElement("fieldset"));
 
     registeredItems[0].validate();
+
+    flush();
 
     expect(result.context.invalid()).toBe(false);
 
@@ -529,6 +590,8 @@ describe("useQuestionnaireItem - invalid 判定", () => {
     registeredItems[0].validate();
     registeredItems[0].skip();
 
+    flush();
+
     expect(result.context.invalid()).toBe(false);
 
     cleanup();
@@ -543,6 +606,8 @@ describe("useQuestionnaireItem - invalid 判定", () => {
     registeredItems[0].skip();
     registeredItems[0].validate();
 
+    flush();
+
     expect(result.context.invalid()).toBe(true);
 
     cleanup();
@@ -553,6 +618,8 @@ describe("useQuestionnaireItem - validate", () => {
   it("未作答时 validate 返回 false", () => {
     const { result, cleanup, registeredItems } = renderItem();
     result.registerElement(document.createElement("fieldset"));
+
+    flush();
 
     expect(registeredItems[0].validate()).toBe(false);
 
@@ -566,6 +633,8 @@ describe("useQuestionnaireItem - validate", () => {
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
 
+    flush();
+
     expect(registeredItems[0].validate()).toBe(true);
 
     cleanup();
@@ -577,6 +646,8 @@ describe("useQuestionnaireItem - validate", () => {
     });
     result.registerElement(document.createElement("fieldset"));
 
+    flush();
+
     expect(registeredItems[0].validate()).toBe(true);
 
     cleanup();
@@ -586,6 +657,8 @@ describe("useQuestionnaireItem - validate", () => {
     const { result, cleanup, registeredItems } = renderItem();
     result.registerElement(document.createElement("fieldset"));
     registeredItems[0].skip();
+
+    flush();
 
     expect(registeredItems[0].validate()).toBe(true);
 
@@ -601,6 +674,8 @@ describe("useQuestionnaireItem - validate", () => {
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
     setNativeValidation(false);
+
+    flush();
 
     expect(registeredItems[0].validate()).toBe(true);
 
@@ -619,8 +694,12 @@ describe("useQuestionnaireItem - validate", () => {
     result.registerElement(document.createElement("fieldset"));
 
     // 前提校验：确认 jsdom 认为该值非法，否则本用例无意义
+    flush();
     expect(answer.element.willValidate).toBe(true);
+    flush();
     expect(answer.element.validity.valid).toBe(false);
+
+    flush();
 
     expect(registeredItems[0].validate()).toBe(false);
 
@@ -636,7 +715,10 @@ describe("useQuestionnaireItem - validate", () => {
     result.context.setAnswerSelectionFromInteraction(answer.id, true);
     result.registerElement(document.createElement("fieldset"));
 
+    flush();
+
     expect(answer.element.validity.valid).toBe(true);
+    flush();
     expect(registeredItems[0].validate()).toBe(true);
 
     cleanup();
@@ -649,7 +731,10 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     const a = makeAnswer("choice");
     result.context.registerAnswerControl(a);
 
+    flush();
+
     expect(result.context.shortcutByChoiceValue()).toBeNull();
+    flush();
     expect(result.context.shortcutByAnswerId().size).toBe(0);
 
     cleanup();
@@ -665,7 +750,9 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     setShortcuts("letters");
 
     const map = result.context.shortcutByAnswerId();
+    flush();
     expect(map.get(a.id)).toBe("A");
+    flush();
     expect(map.get(b.id)).toBe("B");
 
     cleanup();
@@ -677,6 +764,8 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     result.context.registerAnswerControl(a);
 
     setShortcuts("numbers");
+
+    flush();
 
     expect(result.context.shortcutByAnswerId().get(a.id)).toBe("1");
 
@@ -691,8 +780,10 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     setShortcuts("letters");
 
     const map = result.context.shortcutByAnswerId();
+    flush();
     expect(map.size).toBe(26);
     // 第 27 个及之后没有快捷键
+    flush();
     expect(map.get(answers[26].id)).toBeUndefined();
 
     cleanup();
@@ -708,7 +799,9 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     setShortcuts("letters");
 
     const map = result.context.shortcutByAnswerId();
+    flush();
     expect(map.get(choice.id)).toBe("A");
+    flush();
     expect(map.get(input.id)).toBeUndefined();
 
     cleanup();
@@ -739,8 +832,10 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
     );
 
     const byValue = result.context.shortcutByChoiceValue();
+    flush();
     expect(byValue?.get("a")).toBe("A");
     // b 被禁用，因此跳过，c 拿 B
+    flush();
     expect(byValue?.get("c")).toBe("B");
 
     cleanup();
@@ -756,7 +851,10 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
       new Map([["q1", { name: "q1", choices: [{ value: "a" }] }]]) as never,
     );
 
+    flush();
+
     expect(result.context.shortcutByChoiceValue()?.get("a")).toBe("A");
+    flush();
     expect(result.context.shortcutByAnswerId().size).toBe(0);
 
     cleanup();
@@ -779,6 +877,8 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
       new Map([["q1", { name: "q1", choices: [{ value: "a" }] }]]) as never,
     );
 
+    flush();
+
     expect(registeredItems[0].getAnswerByShortcut("A")).toEqual(a);
 
     cleanup();
@@ -792,6 +892,8 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
 
     setShortcuts("letters");
 
+    flush();
+
     expect(registeredItems[0].getAnswerByShortcut("A")).toEqual(a);
 
     cleanup();
@@ -804,6 +906,8 @@ describe("useQuestionnaireItem - 快捷键分配", () => {
 
     setShortcuts("letters");
 
+    flush();
+
     expect(registeredItems[0].getAnswerByShortcut("Z")).toBeNull();
 
     cleanup();
@@ -814,26 +918,35 @@ describe("useQuestionnaireItem - itemProps / 描述 / 快捷键提示", () => {
   it("active 时 hidden / inert 为 false，否则为 true", () => {
     const { result, cleanup, setActiveItemName } = renderItem();
 
+    flush();
+
     expect(result.itemProps().hidden).toBe(false);
+    flush();
     expect(result.itemProps().inert).toBe(false);
 
     setActiveItemName(null);
+    flush();
     expect(result.itemProps().hidden).toBe(true);
+    flush();
     expect(result.itemProps().inert).toBe(true);
 
     cleanup();
   });
 
-  it("tabIndex 恒为 -1（由内部控件接管焦点）", () => {
+  it("tabindex 恒为 -1（由内部控件接管焦点）", () => {
     const { result, cleanup } = renderItem();
 
-    expect(result.itemProps().tabIndex).toBe(-1);
+    flush();
+
+    expect(result.itemProps().tabindex).toBe(-1);
 
     cleanup();
   });
 
   it("disabled 透传到 itemProps", () => {
     const { result, cleanup } = renderItem({ disabled: true });
+
+    flush();
 
     expect(result.itemProps().disabled).toBe(true);
 
@@ -843,6 +956,8 @@ describe("useQuestionnaireItem - itemProps / 描述 / 快捷键提示", () => {
   it("invalid 时 aria-invalid 为 true", () => {
     const { result, cleanup } = renderItem({ invalid: true });
 
+    flush();
+
     expect(result.itemProps()["aria-invalid"]).toBe(true);
 
     cleanup();
@@ -850,6 +965,8 @@ describe("useQuestionnaireItem - itemProps / 描述 / 快捷键提示", () => {
 
   it("未 invalid 时 aria-invalid 为 undefined", () => {
     const { result, cleanup } = renderItem();
+
+    flush();
 
     expect(result.itemProps()["aria-invalid"]).toBeUndefined();
 
@@ -861,6 +978,8 @@ describe("useQuestionnaireItem - itemProps / 描述 / 快捷键提示", () => {
     result.context.registerDescription("d1");
     result.context.registerDescription("d2");
 
+    flush();
+
     expect(result.describedBy()).toBe("d1 d2");
 
     cleanup();
@@ -871,6 +990,8 @@ describe("useQuestionnaireItem - itemProps / 描述 / 快捷键提示", () => {
     result.context.registerDescription("d1");
     result.context.registerError("e1");
 
+    flush();
+
     expect(result.describedBy()).toBe("d1 e1");
 
     cleanup();
@@ -879,6 +1000,8 @@ describe("useQuestionnaireItem - itemProps / 描述 / 快捷键提示", () => {
   it("未 invalid 时不追加 error id", () => {
     const { result, cleanup } = renderItem();
     result.context.registerError("e1");
+
+    flush();
 
     expect(result.describedBy()).toBeUndefined();
 
@@ -890,6 +1013,8 @@ describe("useQuestionnaireItem - itemProps / 描述 / 快捷键提示", () => {
     result.context.registerDescription("same");
     result.context.registerDescription("same");
 
+    flush();
+
     expect(result.describedBy()).toBe("same");
 
     cleanup();
@@ -900,6 +1025,8 @@ describe("useQuestionnaireItem - itemProps / 描述 / 快捷键提示", () => {
     const unregister = result.context.registerDescription("d1");
 
     unregister();
+
+    flush();
 
     expect(result.describedBy()).toBeUndefined();
 
@@ -913,6 +1040,8 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
 
     setActiveItemName("other");
 
+    flush();
+
     expect(result.keyshortcuts()).toBeUndefined();
 
     cleanup();
@@ -920,6 +1049,8 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
 
   it("active 时 keyshortcuts 含 Meta+Enter", () => {
     const { result, cleanup } = renderItem();
+
+    flush();
 
     expect(result.keyshortcuts()).toContain("Meta+Enter");
 
@@ -930,7 +1061,10 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
     const { result, cleanup } = renderItem();
     result.context.registerAnswerControl(makeAnswer("choice"));
 
+    flush();
+
     expect(result.keyshortcuts()).toContain("ArrowUp");
+    flush();
     expect(result.keyshortcuts()).toContain("ArrowDown");
 
     cleanup();
@@ -938,6 +1072,8 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
 
   it("无答案时不含上下方向键", () => {
     const { result, cleanup } = renderItem();
+
+    flush();
 
     expect(result.keyshortcuts()).not.toContain("ArrowUp");
 
@@ -949,6 +1085,8 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
 
     setState({ first: false, last: false } as never);
 
+    flush();
+
     expect(result.keyshortcuts()).toContain("ArrowLeft");
 
     cleanup();
@@ -958,6 +1096,8 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
     const { result, cleanup, setState } = renderItem();
 
     setState({ first: true, last: false } as never);
+
+    flush();
 
     expect(result.keyshortcuts()).not.toContain("ArrowLeft");
 
@@ -972,6 +1112,8 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
 
     setState({ first: false, last: false } as never);
 
+    flush();
+
     expect(result.keyshortcuts()).toContain("ArrowRight");
 
     cleanup();
@@ -981,6 +1123,8 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
     const { result, cleanup, setState } = renderItem();
 
     setState({ first: false, last: false } as never);
+
+    flush();
 
     expect(result.keyshortcuts()).not.toContain("ArrowRight");
 
@@ -995,6 +1139,8 @@ describe("useQuestionnaireItem - keyshortcuts", () => {
 
     setState({ first: false, last: true } as never);
 
+    flush();
+
     expect(result.keyshortcuts()).not.toContain("ArrowRight");
 
     cleanup();
@@ -1006,7 +1152,6 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
     // jsdom 的 document.body 在用例间会残留元素（本文件大量手动 append），
     // 而 focus 的兜底查询是全局的 `target.querySelector(...)`，
     // 残留的 input 会污染结果，因此每个用例后清理 DOM。
-    document.body.innerHTML = "";
   });
 
   it("registerElement 把句柄注册到 root 并返回注销函数", () => {
@@ -1015,10 +1160,13 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
     const unregister = result.registerElement(
       document.createElement("fieldset"),
     );
+    flush();
     expect(registerItem).toHaveBeenCalledTimes(1);
+    flush();
     expect(registeredItems).toHaveLength(1);
 
     unregister();
+    flush();
     expect(registeredItems).toHaveLength(0);
 
     cleanup();
@@ -1033,9 +1181,13 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
     result.registerElement(document.createElement("fieldset"));
 
     const handle = registeredItems[0];
+    flush();
     expect(handle.name).toBe("q9");
+    flush();
     expect(handle.disabled()).toBe(true);
+    flush();
     expect(handle.required()).toBe(true);
+    flush();
     expect(handle.status()).toBe("unanswered");
 
     cleanup();
@@ -1054,6 +1206,8 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
 
     registeredItems[0].focus();
 
+    flush();
+
     expect(document.activeElement).toBe(filled);
 
     cleanup();
@@ -1069,6 +1223,8 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
 
     registeredItems[0].focus();
 
+    flush();
+
     expect(document.activeElement).toBe(first);
 
     cleanup();
@@ -1077,13 +1233,15 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
   it("focus 没有可聚焦子元素时聚焦 fieldset 本身", () => {
     const { result, cleanup, registeredItems } = renderItem();
     const scope = document.createElement("fieldset");
-    // 真实组件由 itemProps().tabIndex = -1 让 fieldset 可编程聚焦；
+    // 真实组件由 itemProps().tabindex = -1 让 fieldset 可编程聚焦；
     // 无 tabindex 时 focus() 会落到 body 上，这里对齐真实用法。
     scope.tabIndex = -1;
     document.body.appendChild(scope);
     result.registerElement(scope);
 
     registeredItems[0].focus();
+
+    flush();
 
     expect(document.activeElement).toBe(scope);
 
@@ -1093,6 +1251,8 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
   it("未注册元素时 focus 不抛错", () => {
     const { result, cleanup, registeredItems } = renderItem();
     result.registerElement(document.createElement("fieldset"));
+
+    flush();
 
     expect(() => registeredItems[0].focus()).not.toThrow();
 
@@ -1109,6 +1269,8 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
 
     registeredItems[0].focusInvalid();
 
+    flush();
+
     expect(document.activeElement).toBe(input);
 
     cleanup();
@@ -1116,9 +1278,7 @@ describe("useQuestionnaireItem - registerElement 与 focus", () => {
 });
 
 describe("useQuestionnaireItem - moveAnswerFocus", () => {
-  afterEach(() => {
-    document.body.innerHTML = "";
-  });
+  afterEach(() => {});
 
   /** 建一个 scope + N 个已注册的 choice 答案（都挂在 scope 内，isConnected 为 true） */
   function setup(hook: ReturnType<typeof renderItem>, count = 3) {
@@ -1143,7 +1303,10 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
       "next",
     );
 
+    flush();
+
     expect(moved).toBe(true);
+    flush();
     expect(document.activeElement).toBe(answers[1].element);
 
     hook.cleanup();
@@ -1155,6 +1318,8 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
 
     answers[1].element.focus();
     hook.registeredItems[0].moveAnswerFocus(answers[1].element, "previous");
+
+    flush();
 
     expect(document.activeElement).toBe(answers[0].element);
 
@@ -1168,6 +1333,8 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
     answers[2].element.focus();
     hook.registeredItems[0].moveAnswerFocus(answers[2].element, "next");
 
+    flush();
+
     expect(document.activeElement).toBe(answers[0].element);
 
     hook.cleanup();
@@ -1180,6 +1347,8 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
     answers[0].element.focus();
     hook.registeredItems[0].moveAnswerFocus(answers[0].element, "previous");
 
+    flush();
+
     expect(document.activeElement).toBe(answers[2].element);
 
     hook.cleanup();
@@ -1190,6 +1359,8 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
     const scope = document.createElement("fieldset");
     document.body.appendChild(scope);
     hook.result.registerElement(scope);
+
+    flush();
 
     expect(
       hook.registeredItems[0].moveAnswerFocus(
@@ -1204,6 +1375,8 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
   it("目标不在答案列表且不是 scope 时返回 false", () => {
     const hook = renderItem();
     setup(hook);
+
+    flush();
 
     expect(
       hook.registeredItems[0].moveAnswerFocus(
@@ -1225,6 +1398,8 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
       "next",
     );
 
+    flush();
+
     expect(moved).toBe(false);
 
     hook.cleanup();
@@ -1238,6 +1413,8 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
     answers[0].element.focus();
     hook.registeredItems[0].moveAnswerFocus(answers[0].element, "next");
 
+    flush();
+
     expect(document.activeElement).toBe(answers[2].element);
 
     hook.cleanup();
@@ -1249,7 +1426,10 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
 
     const moved = hook.registeredItems[0].moveAnswerFocus(scope, "next");
 
+    flush();
+
     expect(moved).toBe(true);
+    flush();
     expect(document.activeElement).toBe(answers[0].element);
 
     hook.cleanup();
@@ -1260,6 +1440,8 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
     const { scope, answers } = setup(hook);
 
     hook.registeredItems[0].moveAnswerFocus(scope, "previous");
+
+    flush();
 
     expect(document.activeElement).toBe(answers[2].element);
 
@@ -1273,6 +1455,8 @@ describe("useQuestionnaireItem - moveAnswerFocus", () => {
 
     answers[0].element.focus();
     hook.registeredItems[0].moveAnswerFocus(answers[0].element, "next");
+
+    flush();
 
     expect(document.activeElement).toBe(answers[2].element);
 

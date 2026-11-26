@@ -1,7 +1,8 @@
 import { createContext, useContext } from "solid-js";
 import type { DropdownMenuContextValue } from "./DropdownMenu.types";
 
-export const DropdownMenuContext = createContext<DropdownMenuContextValue>();
+export const DropdownMenuContext =
+  createContext<DropdownMenuContextValue | null>(null);
 
 export function useDropdownMenuContext(
   component: string,

@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Kbd, KbdGroup } from "~/components/kbd/Kbd";
+import { flush } from "solid-js";
 
 /** Kbd / KbdGroup：键位提示，`<kbd>` 语义 + data-slot。 */
 describe("Kbd", () => {
@@ -8,7 +9,10 @@ describe("Kbd", () => {
     const { container } = render(() => <Kbd>Ctrl</Kbd>);
     const kbd = container.querySelector('[data-slot="kbd"]') as HTMLElement;
 
+    flush();
+
     expect(kbd.tagName).toBe("KBD");
+    flush();
     expect(kbd.textContent).toBe("Ctrl");
   });
 
@@ -20,8 +24,12 @@ describe("Kbd", () => {
     ));
     const kbd = container.querySelector('[data-slot="kbd"]') as HTMLElement;
 
+    flush();
+
     expect(kbd.className).toContain("my-kbd");
+    flush();
     expect(kbd.className).toContain("is-kbd");
+    flush();
     expect(kbd.id).toBe("k");
   });
 });
@@ -38,7 +46,10 @@ describe("KbdGroup", () => {
       '[data-slot="kbd-group"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(group.tagName).toBe("KBD");
+    flush();
     expect(group.querySelectorAll('[data-slot="kbd"]')).toHaveLength(2);
   });
 
@@ -50,12 +61,17 @@ describe("KbdGroup", () => {
       '[data-slot="kbd-group"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(group.className).toContain("my-group");
+    flush();
     expect(group.className).toContain("is-group");
   });
 
   it("透传其余属性", () => {
     const { container } = render(() => <KbdGroup aria-label="快捷键" />);
+
+    flush();
 
     expect(
       container

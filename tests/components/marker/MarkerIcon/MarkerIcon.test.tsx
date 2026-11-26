@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { MarkerIcon } from "~/components/marker/MarkerIcon/MarkerIcon";
+import { flush } from "solid-js";
 
 function iconOf(container: HTMLElement): HTMLElement {
   return container.querySelector('[data-slot="marker-icon"]') as HTMLElement;
@@ -16,15 +17,23 @@ describe("MarkerIcon", () => {
     ));
     const element = iconOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("SPAN");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("marker-icon");
+    flush();
     expect(element.classList.contains("size-4")).toBe(true);
+    flush();
     expect(element.classList.contains("shrink-0")).toBe(true);
+    flush();
     expect(element.children).toHaveLength(1);
   });
 
   it("始终 aria-hidden=true：调用方显式传 false 也不会暴露给辅助技术", () => {
-    const { container } = render(() => <MarkerIcon aria-hidden={(false === undefined ? undefined : typeof false === "boolean" ? (false ? "true" : "false") : false)} />);
+    const { container } = render(() => <MarkerIcon aria-hidden="false" />);
+
+    flush();
 
     expect(iconOf(container).getAttribute("aria-hidden")).toBe("true");
   });
@@ -35,8 +44,12 @@ describe("MarkerIcon", () => {
     ));
     const element = iconOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-icon")).toBe(true);
+    flush();
     expect(element.classList.contains("is-spinning")).toBe(true);
+    flush();
     expect(element.classList.contains("size-4")).toBe(true);
   });
 
@@ -50,7 +63,10 @@ describe("MarkerIcon", () => {
       '[data-testid="icon"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(element.getAttribute("title")).toBe("加载中");
+    flush();
     expect(container.querySelector('[data-testid="inner"]')).not.toBeNull();
   });
 });

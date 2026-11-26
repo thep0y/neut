@@ -1,5 +1,5 @@
 import { onCleanup, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerItemProps } from "../message-scroller.types";
 
@@ -14,20 +14,25 @@ export function MessageScrollerItem(props: MessageScrollerItemProps) {
   return (
     <div
       {...rest}
-      ref={(el) => {
+      ref={createRefEffect((el) => {
         const unregister = ctx.registerItem({
           id: props.messageId,
           element: el,
         });
-        onCleanup(unregister);
-      }}
+
+        return () => {
+          unregister;
+        };
+      })}
       data-slot="message-scroller-item"
       data-message-id={props.messageId}
       data-scroll-anchor={props.scrollAnchor === true ? "true" : "false"}
-      class={[clsx(
-        "min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]",
+          props.class,
+        ),
+      ]}
     />
   );
 }

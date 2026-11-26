@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { NumberInput } from "~/components/number-input/NumberInput/NumberInput";
 import type { NumberInputChangeEventDetails } from "~/components/number-input/NumberInput/NumberInput.types";
@@ -48,9 +48,14 @@ describe("NumberInput - 渲染与属性透传", () => {
   it("渲染一个 spinbutton 与一减一加两个按钮", () => {
     const { input, button } = setup();
 
+    flush();
+
     expect(input().getAttribute("inputmode")).toBe("decimal");
+    flush();
     expect(input().getAttribute("autocomplete")).toBe("off");
+    flush();
     expect(button("Decrease")).not.toBeNull();
+    flush();
     expect(button("Increase")).not.toBeNull();
   });
 
@@ -64,29 +69,45 @@ describe("NumberInput - 渲染与属性透传", () => {
       class: "my-number-input",
     });
 
+    flush();
+
     expect(input().id).toBe("qty");
+    flush();
     expect(input().name).toBe("quantity");
+    flush();
     expect(input().placeholder).toBe("数量");
+    flush();
     expect(input().required).toBe(true);
+    flush();
     expect(input().getAttribute("aria-label")).toBe("商品数量");
+    flush();
     expect(container.querySelector(".my-number-input")).not.toBeNull();
   });
 
   it("受控值渲染成文本，null 渲染成空串", () => {
+    flush();
     expect(setup({ value: 42 }).input().value).toBe("42");
+    flush();
     expect(setup({ value: null }).input().value).toBe("");
   });
 
   it("非受控时用 defaultValue 作为初始值", () => {
+    flush();
     expect(setup({ defaultValue: 7 }).input().value).toBe("7");
+    flush();
     expect(setup({ defaultValue: null }).input().value).toBe("");
   });
 
   it("min / max 映射成 aria-valuemin / aria-valuemax，值为空时没有 aria-valuenow", () => {
     const empty = setup({ min: 1, max: 9 });
+    flush();
     expect(empty.input().getAttribute("aria-valuemin")).toBe("1");
+    flush();
     expect(empty.input().getAttribute("aria-valuemax")).toBe("9");
+    flush();
     expect(empty.input().hasAttribute("aria-valuenow")).toBe(false);
+
+    flush();
 
     expect(setup({ value: 5 }).input().getAttribute("aria-valuenow")).toBe("5");
   });
@@ -94,16 +115,24 @@ describe("NumberInput - 渲染与属性透传", () => {
   it("disabled 会同时禁用输入框与两个按钮", () => {
     const { input, button } = setup({ disabled: true, value: 5 });
 
+    flush();
+
     expect(input().disabled).toBe(true);
+    flush();
     expect(button("Increase").disabled).toBe(true);
+    flush();
     expect(button("Decrease").disabled).toBe(true);
   });
 
   it("readOnly 不禁用输入框，但禁用两个按钮", () => {
     const { input, button } = setup({ readOnly: true, value: 5 });
 
+    flush();
+
     expect(input().readOnly).toBe(true);
+    flush();
     expect(button("Increase").disabled).toBe(true);
+    flush();
     expect(button("Decrease").disabled).toBe(true);
   });
 });
@@ -114,9 +143,14 @@ describe("NumberInput - 按钮步进（非受控）", () => {
 
     fireEvent.click(button("Increase"));
 
+    flush();
+
     expect(input().value).toBe("1");
+    flush();
     expect(input().getAttribute("aria-valuenow")).toBe("1");
+    flush();
     expect(lastChange(onValueChange)).toMatchObject({ value: 1 });
+    flush();
     expect(lastChange(onValueChange).details.reason).toBe("button-press");
   });
 
@@ -124,6 +158,8 @@ describe("NumberInput - 按钮步进（非受控）", () => {
     const { button, input } = setup({ min: 5 });
 
     fireEvent.click(button("Increase"));
+
+    flush();
 
     expect(input().value).toBe("6");
   });
@@ -133,33 +169,44 @@ describe("NumberInput - 按钮步进（非受控）", () => {
 
     fireEvent.click(button("Decrease"));
 
+    flush();
+
     expect(input().value).toBe("-1");
   });
 
   it("step 可覆盖，减按钮用负步长", () => {
     const plus = setup({ step: 5 });
     fireEvent.click(plus.button("Increase"));
+    flush();
     expect(plus.input().value).toBe("5");
 
     const minus = setup({ step: 5, defaultValue: 20 });
     fireEvent.click(minus.button("Decrease"));
+    flush();
     expect(minus.input().value).toBe("15");
   });
 
   it("到达 min 时减按钮禁用，到达 max 时加按钮禁用", () => {
     const atMin = setup({ value: 1, min: 1, max: 9 });
+    flush();
     expect(atMin.button("Decrease").disabled).toBe(true);
+    flush();
     expect(atMin.button("Increase").disabled).toBe(false);
 
     const atMax = setup({ value: 9, min: 1, max: 9 });
+    flush();
     expect(atMax.button("Increase").disabled).toBe(true);
+    flush();
     expect(atMax.button("Decrease").disabled).toBe(false);
   });
 
   it("值在边界内时两个按钮都可用（不只比较等于边界）", () => {
     const { button } = setup({ value: 5, min: 1, max: 9 });
 
+    flush();
+
     expect(button("Increase").disabled).toBe(false);
+    flush();
     expect(button("Decrease").disabled).toBe(false);
   });
 });
@@ -170,9 +217,14 @@ describe("NumberInput - 输入解析", () => {
 
     type("12");
 
+    flush();
+
     expect(input().value).toBe("12");
+    flush();
     expect(input().getAttribute("aria-valuenow")).toBe("12");
+    flush();
     expect(lastChange(onValueChange)).toMatchObject({ value: 12 });
+    flush();
     expect(lastChange(onValueChange).details.reason).toBe("input");
   });
 
@@ -181,7 +233,10 @@ describe("NumberInput - 输入解析", () => {
 
     type("99");
 
+    flush();
+
     expect(lastChange(onValueChange).value).toBe(99);
+    flush();
     expect(input().value).toBe("99");
   });
 
@@ -190,7 +245,10 @@ describe("NumberInput - 输入解析", () => {
 
     type("-");
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
+    flush();
     expect(input().getAttribute("aria-valuenow")).toBe("3");
   });
 
@@ -198,6 +256,8 @@ describe("NumberInput - 输入解析", () => {
     const { type, onValueChange } = setup();
 
     type("1,5");
+
+    flush();
 
     expect(lastChange(onValueChange).value).toBe(1.5);
   });
@@ -208,7 +268,10 @@ describe("NumberInput - 输入解析", () => {
 
     type("whatever");
 
+    flush();
+
     expect(parse).toHaveBeenCalledWith("whatever");
+    flush();
     expect(lastChange(onValueChange).value).toBe(100);
   });
 
@@ -219,9 +282,12 @@ describe("NumberInput - 输入解析", () => {
     const input = () =>
       view.container.querySelector<HTMLInputElement>('[role="spinbutton"]')!;
 
+    flush();
+
     expect(input().value).toBe("5%");
 
     setValue(12);
+    flush();
     expect(input().value).toBe("12%");
   });
 
@@ -230,6 +296,8 @@ describe("NumberInput - 输入解析", () => {
     const { button, input } = setup({ format, defaultValue: 12 });
 
     fireEvent.click(button("Increase"));
+
+    flush();
 
     expect(input().value).toBe("13%");
   });
@@ -240,11 +308,13 @@ describe("NumberInput - 失焦收敛", () => {
     const above = setup({ max: 10 });
     above.type("99");
     fireEvent.blur(above.input());
+    flush();
     expect(above.input().value).toBe("10");
 
     const below = setup({ min: 1 });
     below.type("-5");
     fireEvent.blur(below.input());
+    flush();
     expect(below.input().value).toBe("1");
   });
 
@@ -253,6 +323,8 @@ describe("NumberInput - 失焦收敛", () => {
 
     type("0.30000000000000004");
     fireEvent.blur(input());
+
+    flush();
 
     expect(input().value).toBe("0.3");
   });
@@ -263,8 +335,12 @@ describe("NumberInput - 失焦收敛", () => {
     type("abc");
     fireEvent.blur(input());
 
+    flush();
+
     expect(lastChange(onValueChange)).toMatchObject({ value: null });
+    flush();
     expect(lastChange(onValueChange).details.reason).toBe("blur");
+    flush();
     expect(input().value).toBe("");
   });
 
@@ -274,8 +350,12 @@ describe("NumberInput - 失焦收敛", () => {
     type("abc");
     fireEvent.blur(input());
 
+    flush();
+
     expect(lastChange(onValueChange)).toMatchObject({ value: null });
+    flush();
     expect(input().hasAttribute("aria-valuenow")).toBe(false);
+    flush();
     expect(input().value).toBe("");
   });
 
@@ -285,7 +365,10 @@ describe("NumberInput - 失焦收敛", () => {
     type("abc");
     fireEvent.blur(input());
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
+    flush();
     expect(input().value).toBe("");
   });
 
@@ -297,8 +380,12 @@ describe("NumberInput - 失焦收敛", () => {
     type("7");
     fireEvent.blur(input());
 
+    flush();
+
     expect(lastChange(onValueChange)).toMatchObject({ value: 7 });
+    flush();
     expect(lastChange(onValueChange).details.reason).toBe("blur");
+    flush();
     expect(input().value).toBe("7");
   });
 });
@@ -307,11 +394,18 @@ describe("NumberInput - 键盘", () => {
   it("ArrowUp / ArrowDown 走 step，且阻止默认行为", () => {
     const { input, onValueChange } = setup({ value: 5 });
 
+    flush();
+
     expect(fireEvent.keyDown(input(), { key: "ArrowUp" })).toBe(false);
+    flush();
     expect(lastChange(onValueChange)).toMatchObject({ value: 6 });
+    flush();
     expect(lastChange(onValueChange).details.reason).toBe("keyboard");
 
+    flush();
+
     expect(fireEvent.keyDown(input(), { key: "ArrowDown" })).toBe(false);
+    flush();
     expect(lastChange(onValueChange)).toMatchObject({ value: 4 });
   });
 
@@ -319,9 +413,11 @@ describe("NumberInput - 键盘", () => {
     const { input, onValueChange } = setup({ value: 0, step: 2 });
 
     fireEvent.keyDown(input(), { key: "PageUp" });
+    flush();
     expect(lastChange(onValueChange).value).toBe(20);
 
     fireEvent.keyDown(input(), { key: "PageDown" });
+    flush();
     expect(lastChange(onValueChange).value).toBe(-20);
   });
 
@@ -330,34 +426,48 @@ describe("NumberInput - 键盘", () => {
 
     fireEvent.keyDown(input(), { key: "PageUp" });
 
+    flush();
+
     expect(lastChange(onValueChange).value).toBe(3);
   });
 
   it("Home 有 min 时跳到 min 并阻止默认行为", () => {
     const { input, onValueChange } = setup({ value: 5, min: 2 });
 
+    flush();
+
     expect(fireEvent.keyDown(input(), { key: "Home" })).toBe(false);
+    flush();
     expect(lastChange(onValueChange).value).toBe(2);
   });
 
   it("Home 无 min 时不处理（不阻止默认行为，浏览器仍可移动光标）", () => {
     const { input, onValueChange } = setup({ value: 5 });
 
+    flush();
+
     expect(fireEvent.keyDown(input(), { key: "Home" })).toBe(true);
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("End 有 max 时跳到 max 并阻止默认行为", () => {
     const { input, onValueChange } = setup({ value: 5, max: 9 });
 
+    flush();
+
     expect(fireEvent.keyDown(input(), { key: "End" })).toBe(false);
+    flush();
     expect(lastChange(onValueChange).value).toBe(9);
   });
 
   it("End 无 max 时不处理", () => {
     const { input, onValueChange } = setup({ value: 5 });
 
+    flush();
+
     expect(fireEvent.keyDown(input(), { key: "End" })).toBe(true);
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -365,9 +475,13 @@ describe("NumberInput - 键盘", () => {
     const { input, type, onValueChange } = setup({ max: 10 });
 
     type("99");
+    flush();
     expect(fireEvent.keyDown(input(), { key: "Enter" })).toBe(false);
 
+    flush();
+
     expect(lastChange(onValueChange)).toMatchObject({ value: 10 });
+    flush();
     expect(input().value).toBe("10");
   });
 
@@ -375,7 +489,10 @@ describe("NumberInput - 键盘", () => {
     const { input, type, onValueChange } = setup({ value: 3 });
 
     type("abc");
+    flush();
     expect(fireEvent.keyDown(input(), { key: "Enter" })).toBe(false);
+
+    flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
@@ -384,16 +501,23 @@ describe("NumberInput - 键盘", () => {
     const { input, type } = setup({ value: 5 });
 
     type("123");
+    flush();
     expect(input().value).toBe("123");
 
+    flush();
+
     expect(fireEvent.keyDown(input(), { key: "Escape" })).toBe(false);
+    flush();
     expect(input().value).toBe("5");
   });
 
   it("其它按键不处理", () => {
     const { input, onValueChange } = setup({ value: 5 });
 
+    flush();
+
     expect(fireEvent.keyDown(input(), { key: "a" })).toBe(true);
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -401,8 +525,10 @@ describe("NumberInput - 键盘", () => {
     const { input, onValueChange } = setup({ value: 5, disabled: true });
 
     for (const key of ["ArrowUp", "ArrowDown", "PageUp", "Home", "Enter"]) {
+      flush();
       expect(fireEvent.keyDown(input(), { key }), key).toBe(true);
     }
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -410,8 +536,10 @@ describe("NumberInput - 键盘", () => {
     const { input, onValueChange } = setup({ value: 5, readOnly: true });
 
     for (const key of ["ArrowUp", "PageDown", "End", "Escape"]) {
+      flush();
       expect(fireEvent.keyDown(input(), { key }), key).toBe(true);
     }
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });
@@ -428,9 +556,13 @@ describe("NumberInput - 受控模式", () => {
 
     fireEvent.click(view.getByRole("button", { name: "Increase" }));
 
+    flush();
+
     expect(onValueChange.mock.calls[0]?.[0]).toBe(2);
     // 受控：调用方不回写就不改文本（避免"显示的 2 其实没被接受"）
+    flush();
     expect(input.value).toBe("1");
+    flush();
     expect(input.getAttribute("aria-valuenow")).toBe("1");
   });
 
@@ -444,7 +576,10 @@ describe("NumberInput - 受控模式", () => {
 
     fireEvent.click(view.getByRole("button", { name: "Increase" }));
 
+    flush();
+
     expect(input().value).toBe("2");
+    flush();
     expect(input().getAttribute("aria-valuenow")).toBe("2");
   });
 
@@ -454,12 +589,16 @@ describe("NumberInput - 受控模式", () => {
     const input = () =>
       view.container.querySelector<HTMLInputElement>('[role="spinbutton"]')!;
 
+    flush();
+
     expect(input().value).toBe("1");
 
     setValue(8);
+    flush();
     expect(input().value).toBe("8");
 
     setValue(null);
+    flush();
     expect(input().value).toBe("");
   });
 
@@ -475,6 +614,7 @@ describe("NumberInput - 受控模式", () => {
     fireEvent.input(input);
 
     setValue(99);
+    flush();
     expect(input.value).toBe("12");
   });
 
@@ -485,7 +625,10 @@ describe("NumberInput - 受控模式", () => {
     input().value = "3.";
     fireEvent.input(input());
 
+    flush();
+
     expect(lastChange(onValueChange).value).toBe(3);
+    flush();
     expect(input().value).toBe("3");
   });
 });
@@ -497,11 +640,15 @@ describe("NumberInput - 事件详情", () => {
     fireEvent.click(button("Increase"));
 
     const { details } = lastChange(onValueChange);
+    flush();
     expect(typeof details.cancel).toBe("function");
+    flush();
     expect(typeof details.allowPropagation).toBe("function");
+    flush();
     expect(details.isCanceled).toBe(false);
 
     details.allowPropagation();
+    flush();
     expect(details.isPropagationAllowed).toBe(true);
   });
 
@@ -515,8 +662,11 @@ describe("NumberInput - 事件详情", () => {
 
     fireEvent.click(button("Increase"));
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledTimes(1);
     // 受控 + 取消 → 面板值不变
+    flush();
     expect(input().getAttribute("aria-valuenow")).toBe("1");
   });
 
@@ -530,6 +680,8 @@ describe("NumberInput - 事件详情", () => {
 
     fireEvent.click(button("Increase"));
 
+    flush();
+
     expect(input().hasAttribute("aria-valuenow")).toBe(false);
   });
 
@@ -537,6 +689,8 @@ describe("NumberInput - 事件详情", () => {
     const { button, input } = setup({ defaultValue: 1 });
 
     fireEvent.click(button("Increase"));
+
+    flush();
 
     expect(input().value).toBe("2");
   });

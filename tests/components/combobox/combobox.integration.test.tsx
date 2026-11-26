@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Combobox } from "~/components/combobox/Combobox/Combobox";
 import { ComboboxCollection } from "~/components/combobox/ComboboxCollection/ComboboxCollection";
@@ -72,7 +72,6 @@ function options(): HTMLElement[] {
  */
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -111,8 +110,12 @@ describe("Combobox - 分组模式的键盘选择", () => {
 
     fireEvent.keyDown(el, { key: "ArrowDown" });
 
+    flush();
+
     expect(el.getAttribute("aria-activedescendant")).toBe(options()[0].id);
     fireEvent.keyDown(el, { key: "Enter" });
+
+    flush();
 
     expect(onValueChange).toHaveBeenCalledWith("apple", expect.anything());
   });
@@ -146,6 +149,8 @@ describe("Combobox - 分组模式的键盘选择", () => {
     fireEvent.keyDown(el, { key: "ArrowDown" });
     fireEvent.keyDown(el, { key: "Enter" });
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("apple", expect.anything());
   });
 
@@ -154,10 +159,13 @@ describe("Combobox - 分组模式的键盘选择", () => {
     const el = renderGrouped(onValueChange);
 
     fireEvent.input(el, { target: { value: "ban" } });
+    flush();
     expect(options().map((option) => option.textContent)).toEqual(["banana"]);
 
     fireEvent.keyDown(el, { key: "ArrowDown" });
     fireEvent.keyDown(el, { key: "Enter" });
+
+    flush();
 
     expect(onValueChange).toHaveBeenCalledWith("banana", expect.anything());
   });
@@ -183,9 +191,11 @@ describe("Combobox - 选项身份与键盘守卫", () => {
     ));
 
     const ids = options().map((option) => option.id);
+    flush();
     expect(ids.every((id) => /^combobox-list-.*-option-[0-9]+$/.test(id))).toBe(
       true,
     );
+    flush();
     expect(ids.join(" ")).not.toContain("[object Object]");
   });
 
@@ -214,10 +224,15 @@ describe("Combobox - 选项身份与键盘守卫", () => {
     fireEvent.keyDown(el, { key: "ArrowDown" });
     fireEvent.keyDown(el, { key: "ArrowDown" });
 
+    flush();
+
     expect(el.getAttribute("aria-activedescendant")).toBe(options()[2].id);
     fireEvent.keyDown(el, { key: "Enter" });
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("cherry", expect.anything());
+    flush();
     expect(onValueChange).not.toHaveBeenCalledWith("banana", expect.anything());
   });
 
@@ -236,12 +251,16 @@ describe("Combobox - 选项身份与键盘守卫", () => {
     const el = input();
 
     fireEvent.keyDown(el, { key: "ArrowDown" });
+    flush();
     expect(el).toHaveAttribute("aria-activedescendant");
 
     fireEvent.input(el, { target: { value: "ban" } });
 
+    flush();
+
     expect(el).not.toHaveAttribute("aria-activedescendant");
     fireEvent.keyDown(el, { key: "Enter" });
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });
@@ -250,24 +269,33 @@ describe("Combobox - 渲染与 ARIA", () => {
   it("渲染输入框", () => {
     renderCombobox();
 
+    flush();
+
     expect(input()).toBeInTheDocument();
   });
 
   it("输入框是可输入的文本控件", () => {
     renderCombobox();
 
+    flush();
+
     expect(input().tagName).toBe("INPUT");
+    flush();
     expect(input()).toHaveAttribute("placeholder", "搜索");
   });
 
   it("有默认值时输入框展示该项文本", () => {
     renderCombobox({ defaultValue: "banana" });
 
+    flush();
+
     expect(input().value).toBe("banana");
   });
 
   it("多选默认值时输入框为空（多选不把数组塞进输入框）", () => {
     renderCombobox({ defaultValue: ["apple", "banana"], multiple: true });
+
+    flush();
 
     expect(input().value).toBe("");
   });
@@ -278,11 +306,15 @@ describe("Combobox - 渲染与 ARIA", () => {
       itemToStringValue: (item) => `水果:${item}`,
     });
 
+    flush();
+
     expect(input().value).toBe("水果:apple");
   });
 
   it("选项是 role=option", () => {
     renderCombobox();
+
+    flush();
 
     expect(options()[0]).toHaveAttribute("role", "option");
   });
@@ -290,11 +322,15 @@ describe("Combobox - 渲染与 ARIA", () => {
   it("选项带 data-slot", () => {
     renderCombobox();
 
+    flush();
+
     expect(options()[0]).toHaveAttribute("data-slot", "combobox-item");
   });
 
   it("选项渲染 items 的内容", () => {
     renderCombobox({ items: ["x", "y"] });
+
+    flush();
 
     expect(options().map((o) => o.textContent)).toEqual(["x", "y"]);
   });
@@ -302,7 +338,10 @@ describe("Combobox - 渲染与 ARIA", () => {
   it("选中项带 aria-selected=true", () => {
     renderCombobox({ defaultValue: "banana" });
 
+    flush();
+
     expect(options()[1]).toHaveAttribute("aria-selected", "true");
+    flush();
     expect(options()[0]).toHaveAttribute("aria-selected", "false");
   });
 });
@@ -314,6 +353,8 @@ describe("Combobox - 过滤", () => {
 
     await user.type(input(), "AN");
 
+    flush();
+
     expect(options().map((o) => o.textContent)).toEqual(["banana"]);
   });
 
@@ -323,6 +364,8 @@ describe("Combobox - 过滤", () => {
 
     await user.type(input(), "zzz");
 
+    flush();
+
     expect(options()).toHaveLength(0);
   });
 
@@ -331,9 +374,12 @@ describe("Combobox - 过滤", () => {
     const user = userEvent.setup();
 
     await user.type(input(), "ban");
+    flush();
     expect(options()).toHaveLength(1);
 
     await user.clear(input());
+
+    flush();
 
     expect(options()).toHaveLength(3);
   });
@@ -343,6 +389,8 @@ describe("Combobox - 过滤", () => {
     const user = userEvent.setup();
 
     await user.type(input(), "  ban  ");
+
+    flush();
 
     expect(options().map((o) => o.textContent)).toEqual(["banana"]);
   });
@@ -355,6 +403,8 @@ describe("Combobox - 过滤", () => {
     const user = userEvent.setup();
 
     await user.type(input(), "苹果");
+
+    flush();
 
     expect(options()).toHaveLength(1);
   });
@@ -369,7 +419,10 @@ describe("Combobox - 单选选中", () => {
 
     await user.click(options()[1]);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("banana", expect.anything());
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -378,6 +431,8 @@ describe("Combobox - 单选选中", () => {
     const user = userEvent.setup();
 
     await user.click(options()[1]);
+
+    flush();
 
     expect(input().value).toBe("banana");
   });
@@ -388,6 +443,8 @@ describe("Combobox - 单选选中", () => {
 
     await user.click(options()[1]);
 
+    flush();
+
     expect(options()[1]).toHaveAttribute("aria-selected", "true");
   });
 
@@ -397,6 +454,8 @@ describe("Combobox - 单选选中", () => {
     const user = userEvent.setup();
 
     await user.click(options()[0]);
+
+    flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
@@ -410,6 +469,8 @@ describe("Combobox - 多选", () => {
 
     await user.click(options()[0]);
     await user.click(options()[2]);
+
+    flush();
 
     expect(onValueChange).toHaveBeenLastCalledWith(
       ["apple", "cherry"],
@@ -429,6 +490,8 @@ describe("Combobox - 多选", () => {
 
     await user.click(options()[0]);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith(["banana"], expect.anything());
   });
 
@@ -439,6 +502,8 @@ describe("Combobox - 多选", () => {
 
     await user.click(options()[0]);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -447,6 +512,8 @@ describe("Combobox - 多选", () => {
     const user = userEvent.setup();
 
     await user.click(options()[0]);
+
+    flush();
 
     expect(input().value).toBe("");
   });
@@ -457,8 +524,12 @@ describe("Combobox - 多选", () => {
       defaultValue: ["apple", "cherry"],
     });
 
+    flush();
+
     expect(options()[0]).toHaveAttribute("aria-selected", "true");
+    flush();
     expect(options()[1]).toHaveAttribute("aria-selected", "false");
+    flush();
     expect(options()[2]).toHaveAttribute("aria-selected", "true");
   });
 });
@@ -473,6 +544,7 @@ describe("Combobox - 键盘", () => {
     await user.keyboard("{ArrowDown}");
 
     // Combobox 的输入框没有 aria-expanded，用 onOpenChange 验证开关
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -489,12 +561,15 @@ describe("Combobox - 键盘", () => {
       </Combobox>
     ));
     await Promise.resolve();
+    flush();
     expect(options()).toHaveLength(0);
 
     const user = userEvent.setup();
     input().focus();
     await user.keyboard("{ArrowDown}");
     await Promise.resolve();
+
+    flush();
 
     expect(options().length).toBeGreaterThan(0);
   });
@@ -509,6 +584,8 @@ describe("Combobox - 键盘", () => {
     await user.keyboard("{ArrowDown}");
     await user.keyboard("{Enter}");
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("apple", expect.anything());
   });
 
@@ -521,6 +598,8 @@ describe("Combobox - 键盘", () => {
     await user.keyboard("{ArrowDown}");
     await user.keyboard("{ArrowDown}");
     await user.keyboard("{Enter}");
+
+    flush();
 
     expect(onValueChange).toHaveBeenCalledWith("banana", expect.anything());
   });
@@ -535,6 +614,8 @@ describe("Combobox - 键盘", () => {
     await user.keyboard("{ArrowUp}");
     await user.keyboard("{Enter}");
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("cherry", expect.anything());
   });
 
@@ -545,6 +626,8 @@ describe("Combobox - 键盘", () => {
 
     input().focus();
     await user.keyboard("{Escape}");
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
@@ -557,6 +640,8 @@ describe("Combobox - 键盘", () => {
     input().focus();
     await user.keyboard("{Enter}");
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -568,6 +653,8 @@ describe("Combobox - 键盘", () => {
     input().focus();
     await user.keyboard("{ArrowDown}");
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });
@@ -575,6 +662,8 @@ describe("Combobox - 键盘", () => {
 describe("Combobox - 受控模式", () => {
   it("受控 value 决定输入框展示", () => {
     renderCombobox({ value: "cherry" });
+
+    flush();
 
     expect(input().value).toBe("cherry");
   });
@@ -586,11 +675,14 @@ describe("Combobox - 受控模式", () => {
 
     await user.click(options()[1]);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("banana", expect.anything());
     // 注意：`inputValue` 是根组件里的**独立本地信号**，不会随 props.value 同步
     // （对比 Select：display 直接由 value 推导）。因此在受控模式下输入框展示
     // 会暂时与外部 value 脱节。这里锁定现状；若要修，需要让 inputValue
     // 在受控时由 props.value 推导，或加 createEffect 同步。
+    flush();
     expect(input().value).toBe("banana");
   });
 
@@ -608,6 +700,8 @@ describe("Combobox - 受控模式", () => {
     ));
     await Promise.resolve();
 
+    flush();
+
     expect(input().value).toBe("apple");
 
     setValue("banana");
@@ -615,6 +709,7 @@ describe("Combobox - 受控模式", () => {
 
     // 同上：inputValue 是独立本地信号，外部改 value 不会带动输入框
     //（aria-selected 会正确跟随，见上面的断言）
+    flush();
     expect(options()[1]).toHaveAttribute("aria-selected", "true");
   });
 
@@ -632,12 +727,17 @@ describe("Combobox - 受控模式", () => {
     ));
     await Promise.resolve();
 
+    flush();
+
     expect(options()[0]).toHaveAttribute("aria-selected", "true");
 
     setValue("banana");
     await Promise.resolve();
 
+    flush();
+
     expect(options()[0]).toHaveAttribute("aria-selected", "false");
+    flush();
     expect(options()[1]).toHaveAttribute("aria-selected", "true");
   });
 
@@ -645,7 +745,10 @@ describe("Combobox - 受控模式", () => {
     const onOpenChange = vi.fn();
     renderCombobox({ open: false, onOpenChange, items: ["apple"] });
 
+    flush();
+
     expect(options()).toHaveLength(0);
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

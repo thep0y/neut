@@ -1,4 +1,9 @@
-import { createTrackedEffect, createSignal, onCleanup, type Accessor } from "solid-js";
+import {
+  createTrackedEffect,
+  createSignal,
+  onCleanup,
+  type Accessor,
+} from "solid-js";
 
 /**
  * 监视表单子树里的 DOM 增删，返回一个"每次变化都会自增"的版本号。
@@ -13,6 +18,7 @@ export function createDomVersionWatcher(
   const [version, setVersion] = createSignal(0);
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const element = root();
     if (!element || typeof MutationObserver === "undefined") return;
 
@@ -22,7 +28,11 @@ export function createDomVersionWatcher(
     // ref 是在"插入文档之前"执行的：这里再自增一次版本号，让排序 memo 在
     // 节点真正连上文档之后重算一次（否则顺序会停在"按注册顺序"的初值上）。
     setVersion((v) => v + 1);
-    onCleanup(() => observer.disconnect());
+    cleanupFns.push(() => observer.disconnect());
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   return version;

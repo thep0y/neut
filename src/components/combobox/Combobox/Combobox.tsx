@@ -1,8 +1,10 @@
 import {
+  type Accessor,
   createTrackedEffect,
   createMemo,
   createSignal,
-  createUniqueId
+  createUniqueId,
+  type Setter,
 } from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { createChangeEventDetails } from "~/utils";
@@ -31,9 +33,12 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
       : itemToStringValue()(initialValue as T),
   );
   const [filterValue, setFilterValue] = createSignal("");
-  const [internalValue, setInternalValue] = createSignal<
-    T | T[] | null | undefined
-  >(props.defaultValue);
+  const [internalValue, setInternalValue] = createSignal(
+    props.defaultValue as any,
+  ) as unknown as [
+    Accessor<T | T[] | null | undefined>,
+    Setter<T | T[] | null | undefined>,
+  ];
   const value = createMemo(() =>
     props.value !== undefined ? props.value : internalValue(),
   );
@@ -216,9 +221,5 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     close,
   };
 
-  return (
-    <ComboboxContext value={ctx}>
-      {props.children}
-    </ComboboxContext>
-  );
+  return <ComboboxContext value={ctx}>{props.children}</ComboboxContext>;
 }

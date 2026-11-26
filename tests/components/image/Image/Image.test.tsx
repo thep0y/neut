@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Image } from "~/components/image/Image";
+import { flush } from "solid-js";
 
 /**
  * Image 是组合层：解析 props（getImgProps）→ 渲染 ImageElement，
@@ -26,9 +27,14 @@ describe("Image - 基础渲染", () => {
     ));
     const img = imgOf(container);
 
+    flush();
+
     expect(img.getAttribute("src")).toBe("https://example.com/a.png");
+    flush();
     expect(img.getAttribute("alt")).toBe("图片");
+    flush();
     expect(img.getAttribute("data-nimg")).toBe("1");
+    flush();
     expect(img.getAttribute("decoding")).toBe("async");
   });
 
@@ -44,8 +50,12 @@ describe("Image - 基础渲染", () => {
     ));
     const img = imgOf(container);
 
+    flush();
+
     expect(img.getAttribute("width")).toBe("200");
+    flush();
     expect(img.getAttribute("height")).toBe("100");
+    flush();
     expect(img.getAttribute("sizes")).toBe("50vw");
   });
 
@@ -53,6 +63,8 @@ describe("Image - 基础渲染", () => {
     const { container } = render(() => (
       <Image src="https://example.com/a.png" alt="图" fill />
     ));
+
+    flush();
 
     expect(imgOf(container).getAttribute("data-nimg")).toBe("fill");
   });
@@ -67,6 +79,8 @@ describe("Image - 基础渲染", () => {
         class="my-image"
       />
     ));
+
+    flush();
 
     expect(imgOf(container).className).toContain("my-image");
   });
@@ -86,6 +100,7 @@ describe("Image - 真实图片与占位", () => {
     fireEvent.load(imgOf(container));
 
     // 加载完成后即便有 placeholder 也不应再显示模糊图
+    flush();
     expect(imgOf(container)).not.toBeNull();
   });
 
@@ -103,11 +118,14 @@ describe("Image - 真实图片与占位", () => {
 
     // jsdom 里 img.complete 恒为 true（等价于"挂载前已 cached"），因此首帧就
     // 已经把 src 换成真实图片；blur → 真实图的切换在真实浏览器里由 load 驱动
+    flush();
     expect(imgOf(container).getAttribute("src")).toBe(
       "https://example.com/a.png",
     );
 
     fireEvent.load(imgOf(container));
+
+    flush();
 
     expect(imgOf(container).getAttribute("src")).toBe(
       "https://example.com/a.png",
@@ -126,6 +144,8 @@ describe("Image - 真实图片与占位", () => {
 
     fireEvent.error(imgOf(container));
 
+    flush();
+
     expect(imgOf(container).getAttribute("alt")).toBe("替代文本");
   });
 });
@@ -140,6 +160,8 @@ describe("Image - preload", () => {
         height={100}
       />
     ));
+
+    flush();
 
     expect(preloadLinks()).toHaveLength(0);
   });
@@ -157,11 +179,17 @@ describe("Image - preload", () => {
     ));
     const links = preloadLinks();
 
+    flush();
+
     expect(links.length).toBeGreaterThan(0);
     const link = links[links.length - 1]!;
+    flush();
     expect(link.getAttribute("rel")).toBe("preload");
+    flush();
     expect(link.getAttribute("as")).toBe("image");
+    flush();
     expect(link.getAttribute("imagesrcset")).toContain("hero.png");
+    flush();
     expect(link.getAttribute("imagesizes")).toBe("100vw");
   });
 
@@ -186,6 +214,8 @@ describe("Image - preload", () => {
         priority
       />
     ));
+
+    flush();
 
     expect(preloadLinks().length).toBe(afterFirst);
   });

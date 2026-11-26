@@ -2,6 +2,7 @@ import { renderHook } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { useSliderThumb } from "~/components/slider/SliderThumb/useSliderThumb";
 import { contextWrapper, fakeCtx } from "~tests/components/slider/test-utils";
+import { flush } from "solid-js";
 
 /** 造一个键盘事件；只关心 key/shiftKey/preventDefault */
 function keyEvent(
@@ -22,6 +23,8 @@ describe("useSliderThumb", () => {
       wrapper: contextWrapper(fakeCtx({ values: () => [10, 70] })),
     });
 
+    flush();
+
     expect(result.positionStyle()).toEqual({ "--position": "70%" });
   });
 
@@ -29,6 +32,8 @@ describe("useSliderThumb", () => {
     const { result } = renderHook(() => useSliderThumb(5), {
       wrapper: contextWrapper(fakeCtx({ min: () => 25, values: () => [10] })),
     });
+
+    flush();
 
     expect(result.positionStyle()).toEqual({ "--position": "0%" });
   });
@@ -40,6 +45,8 @@ describe("useSliderThumb", () => {
       ),
     });
 
+    flush();
+
     expect(result.positionStyle()).toEqual({ "--position": "50%" });
   });
 
@@ -50,15 +57,19 @@ describe("useSliderThumb", () => {
     });
 
     result.handleKeyDown(keyEvent("ArrowRight"));
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 41);
 
     result.handleKeyDown(keyEvent("ArrowUp"));
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 41);
 
     result.handleKeyDown(keyEvent("ArrowLeft"));
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 39);
 
     result.handleKeyDown(keyEvent("ArrowDown"));
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 39);
   });
 
@@ -71,9 +82,11 @@ describe("useSliderThumb", () => {
     });
 
     result.handleKeyDown(keyEvent("ArrowLeft"));
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 41);
 
     result.handleKeyDown(keyEvent("ArrowRight"));
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 39);
   });
 
@@ -86,6 +99,8 @@ describe("useSliderThumb", () => {
     });
 
     result.handleKeyDown(keyEvent("ArrowRight", { shiftKey: true }));
+
+    flush();
 
     expect(updateValue).toHaveBeenCalledWith(0, 60);
   });
@@ -103,14 +118,17 @@ describe("useSliderThumb", () => {
     });
 
     result.handleKeyDown(keyEvent("ArrowUp"));
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 41);
 
     result.handleKeyDown(keyEvent("ArrowDown"));
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 39);
 
     updateValue.mockClear();
     result.handleKeyDown(keyEvent("ArrowLeft"));
     result.handleKeyDown(keyEvent("ArrowRight"));
+    flush();
     expect(updateValue).not.toHaveBeenCalled();
   });
 
@@ -128,9 +146,11 @@ describe("useSliderThumb", () => {
     });
 
     result.handleKeyDown(keyEvent("Home"));
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 10);
 
     result.handleKeyDown(keyEvent("End"));
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 90);
   });
 
@@ -142,6 +162,7 @@ describe("useSliderThumb", () => {
     for (const key of ["ArrowRight", "Home", "End"]) {
       const event = keyEvent(key);
       result.handleKeyDown(event);
+      flush();
       expect(event.defaultPrevented, `${key} 应 preventDefault`).toBe(true);
     }
   });
@@ -156,12 +177,16 @@ describe("useSliderThumb", () => {
 
     const up = keyEvent("PageUp");
     result.handleKeyDown(up);
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 60);
+    flush();
     expect(up.defaultPrevented).toBe(true);
 
     const down = keyEvent("PageDown");
     result.handleKeyDown(down);
+    flush();
     expect(updateValue).toHaveBeenLastCalledWith(0, 20);
+    flush();
     expect(down.defaultPrevented).toBe(true);
   });
 
@@ -174,7 +199,10 @@ describe("useSliderThumb", () => {
 
     result.handleKeyDown(event);
 
+    flush();
+
     expect(updateValue).not.toHaveBeenCalled();
+    flush();
     expect(event.defaultPrevented).toBe(false);
   });
 
@@ -189,7 +217,10 @@ describe("useSliderThumb", () => {
 
     result.handleKeyDown(event);
 
+    flush();
+
     expect(updateValue).not.toHaveBeenCalled();
+    flush();
     expect(event.defaultPrevented).toBe(false);
   });
 });

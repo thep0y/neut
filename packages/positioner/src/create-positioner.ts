@@ -128,6 +128,7 @@ export function createPositioner(
   };
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const refEl = reference();
     const floatEl = floating();
     // 主动读取，建立依赖：placement/strategy/middleware 若是响应式访问器，
@@ -151,8 +152,12 @@ export function createPositioner(
         update,
         typeof options.autoUpdate === "object" ? options.autoUpdate : {},
       );
-      onCleanup(cleanup);
+      cleanupFns.push(cleanup);
     }
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   const floatingStyles = createMemo(() => ({

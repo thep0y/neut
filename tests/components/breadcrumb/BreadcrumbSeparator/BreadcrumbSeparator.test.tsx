@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { BreadcrumbSeparator } from "~/components/breadcrumb/BreadcrumbSeparator/BreadcrumbSeparator";
+import { flush } from "solid-js";
 
 /** BreadcrumbSeparator：对辅助技术隐藏的分隔符，默认是右箭头图标。 */
 describe("BreadcrumbSeparator", () => {
@@ -10,9 +11,14 @@ describe("BreadcrumbSeparator", () => {
       '[data-slot="breadcrumb-separator"]',
     )!;
 
+    flush();
+
     expect(separator.tagName).toBe("LI");
+    flush();
     expect(separator.getAttribute("role")).toBe("presentation");
+    flush();
     expect(separator.getAttribute("aria-hidden")).toBe("true");
+    flush();
     expect(separator.querySelector("svg")).not.toBeNull();
   });
 
@@ -23,7 +29,10 @@ describe("BreadcrumbSeparator", () => {
       </BreadcrumbSeparator>
     ));
 
+    flush();
+
     expect(container.querySelector('[data-testid="slash"]')).not.toBeNull();
+    flush();
     expect(
       container.querySelector('[data-slot="breadcrumb-separator"] svg'),
     ).toBeNull();
@@ -37,7 +46,10 @@ describe("BreadcrumbSeparator", () => {
       '[data-slot="breadcrumb-separator"]',
     )!;
 
+    flush();
+
     expect(separator.className).toContain("my-sep");
+    flush();
     expect(separator.className).toContain("rotated");
   });
 });

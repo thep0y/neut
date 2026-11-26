@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Toggle } from "~/components/toggle/Toggle/Toggle";
 
@@ -23,22 +23,32 @@ describe("Toggle - 结构与初始状态", () => {
   it("渲染 button[data-slot=toggle]，默认关闭、type=button", () => {
     const { toggle } = renderToggle();
 
+    flush();
+
     expect(toggle.tagName).toBe("BUTTON");
+    flush();
     expect(toggle.getAttribute("data-slot")).toBe("toggle");
+    flush();
     expect(toggle.getAttribute("type")).toBe("button");
+    flush();
     expect(toggle.getAttribute("data-state")).toBe("off");
+    flush();
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
   });
 
   it("defaultPressed 决定初始状态，未传时为 off", () => {
+    flush();
     expect(
       renderToggle({ defaultPressed: true }).toggle.getAttribute("data-state"),
     ).toBe("on");
+    flush();
     expect(
       renderToggle({ defaultPressed: true }).toggle.getAttribute(
         "aria-pressed",
       ),
     ).toBe("true");
+
+    flush();
 
     expect(
       renderToggle({ defaultPressed: false }).toggle.getAttribute("data-state"),
@@ -47,6 +57,8 @@ describe("Toggle - 结构与初始状态", () => {
 
   it("type 可被覆盖", () => {
     const { toggle } = renderToggle({ type: "submit" });
+
+    flush();
 
     expect(toggle.getAttribute("type")).toBe("submit");
   });
@@ -58,13 +70,19 @@ describe("Toggle - 非受控交互", () => {
     const { toggle } = renderToggle({ onPressedChange });
 
     fireEvent.click(toggle);
+    flush();
     expect(toggle.getAttribute("data-state")).toBe("on");
+    flush();
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    flush();
     expect(onPressedChange).toHaveBeenLastCalledWith(true);
 
     fireEvent.click(toggle);
+    flush();
     expect(toggle.getAttribute("data-state")).toBe("off");
+    flush();
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    flush();
     expect(onPressedChange).toHaveBeenLastCalledWith(false);
   });
 
@@ -72,6 +90,7 @@ describe("Toggle - 非受控交互", () => {
     const { toggle } = renderToggle({ defaultPressed: true });
 
     fireEvent.click(toggle);
+    flush();
     expect(toggle.getAttribute("data-state")).toBe("off");
   });
 });
@@ -86,7 +105,10 @@ describe("Toggle - 受控模式", () => {
 
     fireEvent.click(toggle);
 
+    flush();
+
     expect(onPressedChange).toHaveBeenLastCalledWith(true);
+    flush();
     expect(toggle.getAttribute("data-state")).toBe("off");
   });
 
@@ -96,7 +118,10 @@ describe("Toggle - 受控模式", () => {
 
     fireEvent.click(toggle);
 
+    flush();
+
     expect(onPressedChange).toHaveBeenLastCalledWith(false);
+    flush();
     expect(toggle.getAttribute("data-state")).toBe("on");
   });
 
@@ -105,13 +130,18 @@ describe("Toggle - 受控模式", () => {
     const view = render(() => <Toggle pressed={pressed()} />);
     const toggle = toggleOf(view.container);
 
+    flush();
+
     expect(toggle.getAttribute("data-state")).toBe("off");
 
     setPressed(true);
+    flush();
     expect(toggle.getAttribute("data-state")).toBe("on");
+    flush();
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
 
     setPressed(false);
+    flush();
     expect(toggle.getAttribute("data-state")).toBe("off");
   });
 });
@@ -129,7 +159,10 @@ describe("Toggle - 用户 onClick 与取消", () => {
 
     fireEvent.click(toggle);
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(calls).toEqual(["user", "change"]);
   });
 
@@ -142,7 +175,10 @@ describe("Toggle - 用户 onClick 与取消", () => {
 
     fireEvent.click(toggle);
 
+    flush();
+
     expect(toggle.getAttribute("data-state")).toBe("off");
+    flush();
     expect(onPressedChange).not.toHaveBeenCalled();
   });
 
@@ -151,6 +187,8 @@ describe("Toggle - 用户 onClick 与取消", () => {
     const { toggle } = renderToggle({ onClick });
 
     fireEvent.click(toggle);
+
+    flush();
 
     expect(onClick.mock.calls[0][0]).toBeInstanceOf(MouseEvent);
   });
@@ -163,19 +201,26 @@ describe("Toggle - 样式与属性透传", () => {
     const small = renderToggle({ size: "sm" }).toggle;
     const large = renderToggle({ size: "lg" }).toggle;
 
+    flush();
+
     expect(outline.className).toContain("border-input");
+    flush();
     expect(byDefault.className).not.toContain("border-input");
+    flush();
     expect(small.className).toContain("h-7");
+    flush();
     expect(large.className).toContain("h-9");
   });
 
   it("合并外部 class 与 classList", () => {
     const { toggle } = renderToggle({
-      class: "my-toggle",
-      classList: { "is-active": true },
+      class: ["my-toggle", { "is-active": true }],
     });
 
+    flush();
+
     expect(toggle.className).toContain("my-toggle");
+    flush();
     expect(toggle.className).toContain("is-active");
   });
 
@@ -189,11 +234,18 @@ describe("Toggle - 样式与属性透传", () => {
       style: { color: "red" },
     });
 
+    flush();
+
     expect(toggle.id).toBe("bold");
+    flush();
     expect(toggle.getAttribute("aria-label")).toBe("加粗");
+    flush();
     expect(toggle.getAttribute("data-custom")).toBe("yes");
+    flush();
     expect(toggle.disabled).toBe(true);
+    flush();
     expect(toggle.hasAttribute("value")).toBe(false);
+    flush();
     expect(toggle.style.color).toBe("red");
   });
 
@@ -203,6 +255,8 @@ describe("Toggle - 样式与属性透传", () => {
         <span data-testid="label">加粗</span>
       </Toggle>
     ));
+
+    flush();
 
     expect(getByTestId("label").textContent).toBe("加粗");
   });
@@ -222,8 +276,12 @@ describe("Toggle - onClick 的 [handler, data] 形式（回归）", () => {
 
     fireEvent.click(toggle);
 
+    flush();
+
     expect(handler).toHaveBeenCalledTimes(1);
+    flush();
     expect(handler.mock.calls[0]?.[0]).toEqual({ reason: "test" });
+    flush();
     expect(toggle.getAttribute("data-state")).toBe("on");
   });
 
@@ -234,6 +292,8 @@ describe("Toggle - onClick 的 [handler, data] 形式（回归）", () => {
     fireEvent.click(
       container.querySelector('[data-slot="toggle"]') as HTMLElement,
     );
+
+    flush();
 
     expect(handler).toHaveBeenCalledTimes(1);
   });

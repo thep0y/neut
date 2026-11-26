@@ -5,6 +5,7 @@ import { ComboboxInput } from "~/components/combobox/ComboboxInput/ComboboxInput
 import { ComboboxItem } from "~/components/combobox/ComboboxItem/ComboboxItem";
 import { ComboboxList } from "~/components/combobox/ComboboxList/ComboboxList";
 import { ComboboxTrigger } from "~/components/combobox/ComboboxTrigger/ComboboxTrigger";
+import { flush } from "solid-js";
 
 /**
  * combobox 的 ARIA 契约（回归）。
@@ -37,25 +38,37 @@ describe("Combobox - ARIA 语义（回归）", () => {
   it("输入框是 role=combobox，并带 aria-expanded / aria-controls / aria-autocomplete", () => {
     renderCombo();
 
+    flush();
+
     expect(input().getAttribute("role")).toBe("combobox");
+    flush();
     expect(input().getAttribute("aria-expanded")).toBe("true");
+    flush();
     expect(input().getAttribute("aria-autocomplete")).toBe("list");
+    flush();
     expect(input().getAttribute("aria-controls")).toBe(listbox()?.id);
+    flush();
     expect(listbox()?.id).toBeTruthy();
   });
 
   it("关闭时 aria-controls 不再指向列表", () => {
     renderCombo({ defaultOpen: false });
 
+    flush();
+
     expect(input().getAttribute("aria-expanded")).toBe("false");
+    flush();
     expect(input().getAttribute("aria-controls")).toBeNull();
   });
 
   it("listbox 有 id，每个 option 也有 id", () => {
     renderCombo();
 
+    flush();
+
     expect(listbox()?.id).toMatch(/combobox-list-/);
     for (const option of options()) {
+      flush();
       expect(option.id).toMatch(/combobox-list-.*-option-/);
     }
   });
@@ -64,15 +77,20 @@ describe("Combobox - ARIA 语义（回归）", () => {
     renderCombo();
 
     // 尚未高亮时没有 activedescendant
+    flush();
     expect(input().getAttribute("aria-activedescendant")).toBeNull();
 
     fireEvent.keyDown(input(), { key: "ArrowDown" });
 
     const activeId = input().getAttribute("aria-activedescendant");
+    flush();
     expect(activeId).toBeTruthy();
     const active = document.getElementById(activeId as string);
+    flush();
     expect(active).not.toBeNull();
+    flush();
     expect(active?.getAttribute("role")).toBe("option");
+    flush();
     expect(active?.textContent).toBe("apple");
   });
 
@@ -83,7 +101,10 @@ describe("Combobox - ARIA 语义（回归）", () => {
     const first = input().getAttribute("aria-activedescendant");
     fireEvent.keyDown(input(), { key: "ArrowDown" });
 
+    flush();
+
     expect(input().getAttribute("aria-activedescendant")).not.toBe(first);
+    flush();
     expect(document.activeElement).not.toBe(input());
   });
 
@@ -95,7 +116,9 @@ describe("Combobox - ARIA 语义（回归）", () => {
 
     const activeId = input().getAttribute("aria-activedescendant");
     const ids = options().map((option) => option.id);
+    flush();
     expect(ids).toContain(activeId);
+    flush();
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
@@ -118,8 +141,12 @@ describe("ComboboxTrigger - ARIA（回归）", () => {
       '[data-slot="combobox-trigger"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(trigger.getAttribute("aria-haspopup")).toBe("listbox");
+    flush();
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    flush();
     expect(trigger.getAttribute("aria-controls")).toBe(listbox()?.id);
   });
 
@@ -129,7 +156,10 @@ describe("ComboboxTrigger - ARIA（回归）", () => {
       '[data-slot="combobox-trigger"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    flush();
     expect(trigger.getAttribute("aria-controls")).toBeNull();
   });
 });
@@ -140,6 +170,8 @@ describe("Combobox - 事件详情（回归）", () => {
     renderCombo({ onOpenChange });
 
     fireEvent.keyDown(input(), { key: "Escape" });
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
@@ -153,11 +185,14 @@ describe("Combobox - 事件详情（回归）", () => {
 
     fireEvent.click(options()[0]!);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith(
       "apple",
       expect.objectContaining({ reason: "item-press" }),
     );
     const details = onValueChange.mock.calls[0]?.[1] as { event?: Event };
+    flush();
     expect(details.event).toBeInstanceOf(Event);
   });
 
@@ -169,8 +204,11 @@ describe("Combobox - 事件详情（回归）", () => {
 
     fireEvent.click(options()[0]!);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledTimes(1);
     // 值没变，输入框也不该被回填（否则会出现"值没改但展示变了"的不一致）
+    flush();
     expect(input().value).toBe("");
   });
 
@@ -188,7 +226,10 @@ describe("Combobox - 事件详情（回归）", () => {
       container.querySelector('[data-slot="combobox-trigger"]') as HTMLElement,
     );
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(
       container
         .querySelector('[data-slot="combobox-trigger"]')

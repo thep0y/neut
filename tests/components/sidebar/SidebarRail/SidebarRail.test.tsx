@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { SidebarRail } from "~/components/sidebar/SidebarRail/SidebarRail";
 import { SidebarProvider } from "~/components/sidebar/SidebarProvider/SidebarProvider";
+import { flush } from "solid-js";
 
 function clearCookies() {
   for (const part of document.cookie.split(";")) {
@@ -27,10 +28,16 @@ describe("SidebarRail", () => {
       </SidebarProvider>
     ));
 
+    flush();
+
     expect(rail().tagName).toBe("BUTTON");
+    flush();
     expect(rail()).toHaveAttribute("data-sidebar", "rail");
+    flush();
     expect(rail()).toHaveAttribute("aria-label", "Toggle Sidebar");
+    flush();
     expect(rail()).toHaveAttribute("title", "Toggle Sidebar");
+    flush();
     expect(rail()).toHaveAttribute("tabindex", "-1");
   });
 
@@ -43,6 +50,8 @@ describe("SidebarRail", () => {
 
     fireEvent.click(rail());
 
+    flush();
+
     expect(document.cookie).toContain("sidebar_state=false");
 
     clearCookies();
@@ -51,14 +60,16 @@ describe("SidebarRail", () => {
   it("class 与 classList 参与合并", () => {
     render(() => (
       <SidebarProvider>
-        <SidebarRail
-          class={["w-6", { "keep-me": true, "drop-me": false }]}
-        />
+        <SidebarRail class={["w-6", { "keep-me": true, "drop-me": false }]} />
       </SidebarProvider>
     ));
 
+    flush();
+
     expect(rail()).toHaveClass("absolute", "inset-y-0", "hidden", "w-6");
+    flush();
     expect(rail()).toHaveClass("keep-me");
+    flush();
     expect(rail()).not.toHaveClass("drop-me");
   });
 });

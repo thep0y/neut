@@ -36,9 +36,16 @@ export function useKeyboardNavigation(options: KeyboardNavigationOptions) {
   };
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const element = options.ref();
     if (!element) return;
     element.addEventListener("keydown", handleKeyDown);
-    onCleanup(() => element.removeEventListener("keydown", handleKeyDown));
+    cleanupFns.push(() =>
+      element.removeEventListener("keydown", handleKeyDown),
+    );
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 }

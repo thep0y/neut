@@ -3,7 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup
+  onCleanup,
 } from "solid-js";
 import { useEscapeLayer, useScrollLock } from "~/hooks";
 import { DrawerContext } from "./Drawer.context";
@@ -95,6 +95,7 @@ export function Drawer(props: DrawerProps): JSX.Element {
 
   // （非 disablePointerDismissal）点击外部关闭
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!open()) return;
 
     const onPointerDown = (e: PointerEvent) => {
@@ -109,9 +110,13 @@ export function Drawer(props: DrawerProps): JSX.Element {
     };
 
     document.addEventListener("pointerdown", onPointerDown, true);
-    onCleanup(() => {
+    cleanupFns.push(() => {
       document.removeEventListener("pointerdown", onPointerDown, true);
     });
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   const ctx = {
@@ -135,9 +140,5 @@ export function Drawer(props: DrawerProps): JSX.Element {
     restoreFocus,
   };
 
-  return (
-    <DrawerContext value={ctx}>
-      {props.children}
-    </DrawerContext>
-  );
+  return <DrawerContext value={ctx}>{props.children}</DrawerContext>;
 }

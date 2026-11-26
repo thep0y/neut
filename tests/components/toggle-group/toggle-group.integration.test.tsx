@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { ToggleGroup } from "~/components/toggle-group/ToggleGroup/ToggleGroup";
 import { ToggleGroupItem } from "~/components/toggle-group/ToggleGroupItem/ToggleGroupItem";
@@ -81,6 +81,8 @@ describe("ToggleGroup 键盘导航（集成）", () => {
     first.focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(document.activeElement).toBe(second);
   });
 
@@ -93,7 +95,10 @@ describe("ToggleGroup 键盘导航（集成）", () => {
     first.focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
+    flush();
     expect(items()[1]).toHaveAttribute("aria-pressed", "false");
   });
 
@@ -105,6 +110,8 @@ describe("ToggleGroup 键盘导航（集成）", () => {
     first.focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(document.activeElement).toBe(third);
   });
 
@@ -115,10 +122,13 @@ describe("ToggleGroup 键盘导航（集成）", () => {
 
     // 整组禁用时所有 item 都是原生 disabled，无法获得焦点
     // （focus() 会落到 body），因此导航自然也不会发生。
+    flush();
     expect(all.every((el) => el.disabled)).toBe(true);
 
     all[0].focus();
     await user.keyboard("{ArrowRight}");
+
+    flush();
 
     expect(document.activeElement).not.toBe(all[1]);
   });
@@ -131,6 +141,8 @@ describe("ToggleGroup 键盘导航（集成）", () => {
     first.focus();
     await user.keyboard("{ArrowDown}");
 
+    flush();
+
     expect(document.activeElement).toBe(second);
   });
 
@@ -141,6 +153,8 @@ describe("ToggleGroup 键盘导航（集成）", () => {
 
     first.focus();
     await user.keyboard("{ArrowRight}");
+
+    flush();
 
     expect(document.activeElement).toBe(first);
   });
@@ -153,6 +167,8 @@ describe("ToggleGroup 键盘导航（集成）", () => {
     all[2].focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(document.activeElement).toBe(all[2]);
   });
 
@@ -164,6 +180,8 @@ describe("ToggleGroup 键盘导航（集成）", () => {
     all[2].focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(document.activeElement).toBe(all[0]);
   });
 
@@ -174,6 +192,8 @@ describe("ToggleGroup 键盘导航（集成）", () => {
 
     first.focus();
     await user.keyboard("{ArrowLeft}");
+
+    flush();
 
     expect(document.activeElement).toBe(second);
   });
@@ -193,6 +213,8 @@ describe("ToggleGroup 键盘导航（集成）", () => {
     first.focus();
     await user.keyboard("{ArrowLeft}");
 
+    flush();
+
     expect(document.activeElement).toBe(second);
   });
 
@@ -203,9 +225,11 @@ describe("ToggleGroup 键盘导航（集成）", () => {
 
     all[1].focus();
     await user.keyboard("{End}");
+    flush();
     expect(document.activeElement).toBe(all[2]);
 
     await user.keyboard("{Home}");
+    flush();
     expect(document.activeElement).toBe(all[0]);
   });
 });
@@ -218,6 +242,8 @@ describe("ToggleGroup 单选 / 多选", () => {
 
     await user.click(items()[0]);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("bold", expect.anything());
   });
 
@@ -227,6 +253,8 @@ describe("ToggleGroup 单选 / 多选", () => {
     const user = userEvent.setup();
 
     await user.click(items()[0]);
+
+    flush();
 
     expect(onValueChange).toHaveBeenCalledWith(undefined, expect.anything());
   });
@@ -242,6 +270,8 @@ describe("ToggleGroup 单选 / 多选", () => {
 
     await user.click(items()[0]);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith(["bold"], expect.anything());
   });
 
@@ -256,6 +286,8 @@ describe("ToggleGroup 单选 / 多选", () => {
 
     await user.click(items()[0]);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith(["italic"], expect.anything());
   });
 
@@ -263,7 +295,10 @@ describe("ToggleGroup 单选 / 多选", () => {
     renderGroup({ multiple: true, defaultValueMultiple: ["italic"] });
     const all = items();
 
+    flush();
+
     expect(all[0]).toHaveAttribute("aria-pressed", "false");
+    flush();
     expect(all[1]).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -279,6 +314,7 @@ describe("ToggleGroup 单选 / 多选", () => {
     await user.click(items()[0]);
 
     // 被 cancel：UI 不提交
+    flush();
     expect(items()[0]).toHaveAttribute("aria-pressed", "false");
   });
 
@@ -294,8 +330,11 @@ describe("ToggleGroup 单选 / 多选", () => {
       isCanceled: boolean;
       event: Event;
     };
+    flush();
     expect(details.reason).toBe("none");
+    flush();
     expect(details.isCanceled).toBe(false);
+    flush();
     expect(details.event).toBeInstanceOf(Event);
   });
 });
@@ -307,6 +346,8 @@ describe("ToggleGroup 受控 / 非受控", () => {
 
     await user.click(items()[0]);
 
+    flush();
+
     expect(items()[0]).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -317,9 +358,13 @@ describe("ToggleGroup 受控 / 非受控", () => {
 
     await user.click(items()[0]);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalled();
     // 仍跟随外部值
+    flush();
     expect(items()[1]).toHaveAttribute("aria-pressed", "true");
+    flush();
     expect(items()[0]).toHaveAttribute("aria-pressed", "false");
   });
 
@@ -332,11 +377,16 @@ describe("ToggleGroup 受控 / 非受控", () => {
       </ToggleGroup>
     ));
 
+    flush();
+
     expect(items()[0]).toHaveAttribute("aria-pressed", "true");
 
     setValue("italic");
 
+    flush();
+
     expect(items()[1]).toHaveAttribute("aria-pressed", "true");
+    flush();
     expect(items()[0]).toHaveAttribute("aria-pressed", "false");
   });
 });
@@ -362,7 +412,10 @@ describe("ToggleGroup - 用户回调可以阻止内部处理（回归）", () =>
       key: "ArrowRight",
     });
 
+    flush();
+
     expect(onKeyDown).toHaveBeenCalledTimes(1);
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -383,6 +436,8 @@ describe("ToggleGroup - 用户回调可以阻止内部处理（回归）", () =>
     (rendered[0] as HTMLElement).focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(document.activeElement).toBe(rendered[1]);
   });
 
@@ -401,8 +456,12 @@ describe("ToggleGroup - 用户回调可以阻止内部处理（回归）", () =>
 
     fireEvent.click(items[1]!);
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
+    flush();
     expect(items[0]).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -417,6 +476,8 @@ describe("ToggleGroup - 用户回调可以阻止内部处理（回归）", () =>
     const items = document.querySelectorAll('[data-slot="toggle-group-item"]');
 
     fireEvent.click(items[1]!);
+
+    flush();
 
     expect(onValueChange).toHaveBeenCalled();
   });
@@ -441,7 +502,9 @@ describe("ToggleGroupItem - 禁用项的 focus 守卫（回归）", () => {
     items[1]!.dispatchEvent(new FocusEvent("focus"));
 
     // 用户回调无条件转发；内部的高亮更新被 disabled 拦下
+    flush();
     expect(onFocus).toHaveBeenCalledTimes(1);
+    flush();
     expect(items[1]).toHaveAttribute("disabled");
   });
 
@@ -453,6 +516,8 @@ describe("ToggleGroupItem - 禁用项的 focus 守卫（回归）", () => {
       </ToggleGroup>
     ));
     const items = document.querySelectorAll('[data-slot="toggle-group-item"]');
+
+    flush();
 
     expect(() =>
       items[1]!.dispatchEvent(new FocusEvent("focus")),

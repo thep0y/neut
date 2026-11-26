@@ -5,6 +5,7 @@ import { Tabs } from "~/components/tabs/Tabs/Tabs";
 import { TabsContent } from "~/components/tabs/TabsContent/TabsContent";
 import { TabsList } from "~/components/tabs/TabsList/TabsList";
 import { TabsTrigger } from "~/components/tabs/TabsTrigger/TabsTrigger";
+import { flush } from "solid-js";
 
 const renderTabs = (
   props: {
@@ -33,7 +34,10 @@ describe("TabsTrigger", () => {
     const { getAllByRole } = renderTabs();
     const trigger = getAllByRole("tab")[0];
 
+    flush();
+
     expect(trigger).toHaveAttribute("data-slot", "tabs-trigger");
+    flush();
     expect(trigger).toHaveAttribute("type", "button");
   });
 
@@ -41,9 +45,14 @@ describe("TabsTrigger", () => {
     const { getAllByRole } = renderTabs({ defaultValue: "account" });
     const [account, password] = getAllByRole("tab");
 
+    flush();
+
     expect(account).toHaveAttribute("data-active", "");
+    flush();
     expect(account).toHaveAttribute("aria-selected", "true");
+    flush();
     expect(password).not.toHaveAttribute("data-active");
+    flush();
     expect(password).toHaveAttribute("aria-selected", "false");
   });
 
@@ -52,7 +61,10 @@ describe("TabsTrigger", () => {
     const [account] = getAllByRole("tab");
     const panel = getAllByRole("tabpanel")[0];
 
+    flush();
+
     expect(account.getAttribute("aria-controls")).toBe(panel.id);
+    flush();
     expect(panel.getAttribute("aria-labelledby")).toBe(account.id);
   });
 
@@ -60,7 +72,10 @@ describe("TabsTrigger", () => {
     const { getAllByRole } = renderTabs();
     const triggers = getAllByRole("tab");
 
+    flush();
+
     expect(triggers[0]).toHaveAttribute("tabindex", "0");
+    flush();
     expect(triggers[1]).toHaveAttribute("tabindex", "-1");
   });
 
@@ -79,7 +94,9 @@ describe("TabsTrigger", () => {
     ));
 
     const [account, password] = getAllByRole("tab");
+    flush();
     expect(account).toHaveAttribute("tabindex", "-1");
+    flush();
     expect(password).toHaveAttribute("tabindex", "0");
   });
 
@@ -88,13 +105,19 @@ describe("TabsTrigger", () => {
       defaultValue: "account",
     });
 
+    flush();
+
     expect(getByText("账号设置")).toBeInTheDocument();
+    flush();
     expect(queryByText("密码设置")).not.toBeInTheDocument();
 
     const user = userEvent.setup();
     await user.click(getAllByRole("tab")[1]);
 
+    flush();
+
     expect(queryByText("账号设置")).not.toBeInTheDocument();
+    flush();
     expect(getByText("密码设置")).toBeInTheDocument();
   });
 
@@ -115,7 +138,10 @@ describe("TabsTrigger", () => {
     const user = userEvent.setup();
     await user.click(getAllByRole("tab")[1]);
 
+    flush();
+
     expect(getByText("账号设置")).toBeInTheDocument();
+    flush();
     expect(queryByText("密码设置")).not.toBeInTheDocument();
   });
 });

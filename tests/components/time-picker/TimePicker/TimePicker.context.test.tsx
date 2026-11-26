@@ -5,6 +5,7 @@ import {
   type TimePickerStateProps,
   useTimePickerContext,
 } from "~/components/time-picker/TimePicker/TimePicker.context";
+import { flush } from "solid-js";
 
 /**
  * `createTimePickerState` 是 TimePicker 的唯一状态源：受控/非受控值、派生配置、
@@ -33,12 +34,17 @@ describe("createTimePickerState - 受控/非受控", () => {
   it("非受控：defaultValue 初始化内部值", () => {
     const { state } = mountState({ defaultValue: new Date(2024, 0, 1, 9, 5) });
 
+    flush();
+
     expect(state.value()?.getHours()).toBe(9);
+    flush();
     expect(state.value()?.getMinutes()).toBe(5);
   });
 
   it("非受控：没有 defaultValue 时初始无值", () => {
     const { state } = mountState();
+
+    flush();
 
     expect(state.value()).toBeUndefined();
   });
@@ -52,10 +58,16 @@ describe("createTimePickerState - 受控/非受控", () => {
 
     state.setUnitValue("minute", 45, { reason: "option-press" });
 
+    flush();
+
     expect(state.value()?.getHours()).toBe(9);
+    flush();
     expect(state.value()?.getMinutes()).toBe(45);
+    flush();
     expect(onValueChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onValueChange.mock.calls[0]![0].getMinutes()).toBe(45);
+    flush();
     expect(onValueChange.mock.calls[0]![1].reason).toBe("option-press");
   });
 
@@ -65,11 +77,17 @@ describe("createTimePickerState - 受控/非受控", () => {
     state.setUnitValue("minute", 45);
 
     // baseDate 被冻结在 2024-06-15 10:20:30
+    flush();
     expect(state.value()?.getFullYear()).toBe(2024);
+    flush();
     expect(state.value()?.getMonth()).toBe(5);
+    flush();
     expect(state.value()?.getDate()).toBe(15);
+    flush();
     expect(state.value()?.getHours()).toBe(10);
+    flush();
     expect(state.value()?.getMinutes()).toBe(45);
+    flush();
     expect(state.value()?.getSeconds()).toBe(30);
   });
 
@@ -80,9 +98,14 @@ describe("createTimePickerState - 受控/非受控", () => {
 
     state.setUnitValue("minute", 45, { reason: "keyboard" });
 
+    flush();
+
     expect(state.value()).toBe(controlled);
+    flush();
     expect(state.value()?.getMinutes()).toBe(5);
+    flush();
     expect(onValueChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onValueChange.mock.calls[0]![0].getMinutes()).toBe(45);
   });
 
@@ -91,9 +114,13 @@ describe("createTimePickerState - 受控/非受控", () => {
       value: new Date(2024, 0, 1, 9, 0),
     });
 
+    flush();
+
     expect(state.value()?.getHours()).toBe(9);
 
     props.value = new Date(2024, 0, 1, 17, 0);
+
+    flush();
 
     expect(state.value()?.getHours()).toBe(17);
   });
@@ -109,8 +136,12 @@ describe("createTimePickerState - setUnitValue 的事件详情", () => {
 
     state.setUnitValue("minute", 30);
 
+    flush();
+
     expect(onValueChange.mock.calls[0]![1].reason).toBe("none");
+    flush();
     expect(onValueChange.mock.calls[0]![1].event).toBeUndefined();
+    flush();
     expect(onValueChange.mock.calls[0]![1].trigger).toBeUndefined();
   });
 
@@ -126,8 +157,11 @@ describe("createTimePickerState - setUnitValue 的事件详情", () => {
     state.setUnitValue("minute", 30, { reason: "input", event, trigger });
 
     const details = onValueChange.mock.calls[0]![1];
+    flush();
     expect(details.reason).toBe("input");
+    flush();
     expect(details.event).toBe(event);
+    flush();
     expect(details.trigger).toBe(trigger);
   });
 
@@ -138,6 +172,8 @@ describe("createTimePickerState - setUnitValue 的事件详情", () => {
     });
 
     state.setUnitValue("minute", 45);
+
+    flush();
 
     expect(state.value()?.getMinutes()).toBe(0);
   });
@@ -153,7 +189,10 @@ describe("createTimePickerState - setUnitValue 的事件详情", () => {
 
     state.setUnitValue("minute", 45);
 
+    flush();
+
     expect(seen).toEqual([false]);
+    flush();
     expect(state.value()?.getMinutes()).toBe(45);
   });
 
@@ -167,7 +206,10 @@ describe("createTimePickerState - setUnitValue 的事件详情", () => {
 
     state.setUnitValue("minute", 45);
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
+    flush();
     expect(state.value()?.getMinutes()).toBe(0);
   });
 
@@ -181,46 +223,65 @@ describe("createTimePickerState - setUnitValue 的事件详情", () => {
 
     state.setUnitValue("minute", 45);
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
+    flush();
     expect(state.value()?.getMinutes()).toBe(0);
   });
 });
 
 describe("createTimePickerState - 派生配置", () => {
   it("hourCycle 默认 24、可显式传 12", () => {
+    flush();
     expect(mountState().state.hourCycle()).toBe(24);
+    flush();
     expect(mountState({ hourCycle: 12 }).state.hourCycle()).toBe(12);
   });
 
   it("showSeconds 默认 false，只有显式 true 才为 true", () => {
+    flush();
     expect(mountState().state.showSeconds()).toBe(false);
+    flush();
     expect(mountState({ showSeconds: false }).state.showSeconds()).toBe(false);
+    flush();
     expect(mountState({ showSeconds: true }).state.showSeconds()).toBe(true);
   });
 
   it("disabled / readOnly 只有显式 true 才为 true", () => {
+    flush();
     expect(mountState().state.disabled()).toBe(false);
+    flush();
     expect(mountState({ disabled: true }).state.disabled()).toBe(true);
+    flush();
     expect(mountState().state.readOnly()).toBe(false);
+    flush();
     expect(mountState({ readOnly: true }).state.readOnly()).toBe(true);
   });
 
   it("placeholder / dir 直接透传（缺省为 undefined）", () => {
+    flush();
     expect(mountState().state.placeholder()).toBeUndefined();
+    flush();
     expect(mountState({ placeholder: "HH:mm" }).state.placeholder()).toBe(
       "HH:mm",
     );
+    flush();
     expect(mountState().state.dir()).toBeUndefined();
+    flush();
     expect(mountState({ dir: "rtl" }).state.dir()).toBe("rtl");
   });
 
   it("units 按 showSeconds / hourCycle 组合", () => {
+    flush();
     expect(mountState().state.units()).toEqual(["hour", "minute"]);
+    flush();
     expect(mountState({ showSeconds: true }).state.units()).toEqual([
       "hour",
       "minute",
       "second",
     ]);
+    flush();
     expect(mountState({ hourCycle: 12 }).state.units()).toEqual([
       "hour",
       "minute",
@@ -231,8 +292,12 @@ describe("createTimePickerState - 派生配置", () => {
   it("步长默认全为 1", () => {
     const { state } = mountState();
 
+    flush();
+
     expect(state.getOptions("hour")).toHaveLength(24);
+    flush();
     expect(state.getOptions("minute")).toHaveLength(60);
+    flush();
     expect(state.getOptions("second")).toHaveLength(60);
   });
 
@@ -243,17 +308,23 @@ describe("createTimePickerState - 派生配置", () => {
       secondStep: 30,
     });
 
+    flush();
+
     expect(state.getOptions("hour").map((o) => o.value)).toEqual([
       0, 6, 12, 18,
     ]);
+    flush();
     expect(state.getOptions("minute").map((o) => o.value)).toEqual([
       0, 15, 30, 45,
     ]);
+    flush();
     expect(state.getOptions("second").map((o) => o.value)).toEqual([0, 30]);
   });
 
   it("getOptions('meridiem') 走 Intl 文案", () => {
     const { state } = mountState({ hourCycle: 12, locale: "en-US" });
+
+    flush();
 
     expect(state.getOptions("meridiem").map((o) => o.label)).toEqual([
       "AM",
@@ -274,12 +345,15 @@ describe("createTimePickerState - 派生配置", () => {
     });
     const { state } = mountState({ hourCycle: 12 });
 
+    flush();
+
     expect(state.getOptions("meridiem").map((o) => o.label)).toEqual([
       "ZZ",
       "ZZ",
     ]);
 
     parts = [];
+    flush();
     expect(state.getOptions("meridiem").map((o) => o.label)).toEqual([
       "AM",
       "PM",
@@ -287,37 +361,50 @@ describe("createTimePickerState - 派生配置", () => {
   });
 
   it("formatTime 缺省用内置格式化，提供时走自定义", () => {
+    flush();
     expect(
       mountState({ value: new Date(2024, 0, 1, 9, 5) }).state.formatTime(
         new Date(2024, 0, 1, 9, 5),
       ),
     ).toBe("09:05");
+    flush();
     expect(
       mountState({ formatTime: () => "CUSTOM" }).state.formatTime(new Date()),
     ).toBe("CUSTOM");
   });
 
   it("getUnitValue 无值返回 undefined，有值返回对应单位", () => {
+    flush();
     expect(mountState().state.getUnitValue("hour")).toBeUndefined();
     const { state } = mountState({ value: new Date(2024, 0, 1, 15, 30, 45) });
 
+    flush();
+
     expect(state.getUnitValue("hour")).toBe(15);
+    flush();
     expect(state.getUnitValue("minute")).toBe(30);
+    flush();
     expect(state.getUnitValue("second")).toBe(45);
   });
 
   it("getUnitLabel 返回单位名称", () => {
+    flush();
     expect(mountState().state.getUnitLabel("hour")).toBe("Hour");
+    flush();
     expect(mountState().state.getUnitLabel("meridiem")).toBe("AM/PM");
   });
 
   it("activeUnit 可读写", () => {
     const { state } = mountState();
 
+    flush();
+
     expect(state.activeUnit()).toBeUndefined();
     state.setActiveUnit("minute");
+    flush();
     expect(state.activeUnit()).toBe("minute");
     state.setActiveUnit(undefined);
+    flush();
     expect(state.activeUnit()).toBeUndefined();
   });
 });
@@ -329,7 +416,10 @@ describe("createTimePickerState - 列注册表", () => {
 
     state.registerColumn("hour", element);
 
+    flush();
+
     expect(state.getColumnElement("hour")).toBe(element);
+    flush();
     expect(state.getColumnElement("minute")).toBeUndefined();
   });
 
@@ -342,9 +432,11 @@ describe("createTimePickerState - 列注册表", () => {
     const unregisterSecond = state.registerColumn("hour", second);
 
     unregisterFirst();
+    flush();
     expect(state.getColumnElement("hour")).toBe(second);
 
     unregisterSecond();
+    flush();
     expect(state.getColumnElement("hour")).toBeUndefined();
   });
 });
@@ -352,6 +444,8 @@ describe("createTimePickerState - 列注册表", () => {
 describe("useTimePickerContext", () => {
   it("脱离 Provider 使用时抛错并带上组件名", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() =>
       render(() => {

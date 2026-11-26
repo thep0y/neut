@@ -14,6 +14,7 @@ export function useDragCursor(
   orientation: Accessor<ResizableOrientation>,
 ) {
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!dragging()) return;
 
     const cursor = orientation() === "horizontal" ? "ew-resize" : "ns-resize";
@@ -25,9 +26,13 @@ export function useDragCursor(
     const previousUserSelect = document.body.style.userSelect;
     document.body.style.userSelect = "none";
 
-    onCleanup(() => {
+    cleanupFns.push(() => {
       sheet.remove();
       document.body.style.userSelect = previousUserSelect;
     });
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 }

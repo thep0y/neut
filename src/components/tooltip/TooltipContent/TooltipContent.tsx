@@ -5,7 +5,7 @@ import { TooltipContentContext } from "./TooltipContent.context";
 import { getTransformOrigin } from "./TooltipContent.utils";
 import { getSide, getAlignment } from "~/lib";
 import type { TooltipContentProps } from "./TooltipContent.types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, clsx, createRefEffect } from "~/utils";
 
 /**
  * Tooltip 的浮层内容。挂 Portal 到 body，用 position:fixed 定位。
@@ -29,7 +29,19 @@ export function TooltipContent(props: TooltipContentProps) {
 
   // 只摘出内部要单独处理的几个字段，剩下的（style、data-*、onXxx 等任意原生
   // prop）原样透传给内层元素——和 TooltipTrigger 是同一套约定。
-  const rest = omit(props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "class", "style", "children", "onMouseEnter", "onMouseLeave");;
+  const rest = omit(
+    props,
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "collisionPadding",
+    "class",
+    "style",
+    "children",
+    "onMouseEnter",
+    "onMouseLeave",
+  );
 
   return (
     <Show when={mounted()}>
@@ -40,7 +52,7 @@ export function TooltipContent(props: TooltipContentProps) {
           如果别的动画也要控制 transform 会互相冲突，所以动画都放在下面两层。
         */}
         <div
-          ref={(el) => {
+          ref={createRefEffect((el) => {
             ctx.setFloating(el);
             // Solid 的 ref 回调只在元素创建时触发一次，元素被移除时不会自动
             // 再调用一次传 undefined（这是 React 的约定，不是 Solid 的）。
@@ -49,8 +61,11 @@ export function TooltipContent(props: TooltipContentProps) {
             // （比如 TooltipGroup 抢占时读取矩形），getBoundingClientRect()
             // 对一个 detached 元素规范规定就是返回全 0 的矩形，会造成
             // "滑动效果从左上角(0,0)滑入"这种明显错误的观感。
-            onCleanup(() => ctx.setFloating(undefined));
-          }}
+
+            return () => {
+              () => ctx.setFloating(undefined);
+            };
+          })}
           data-placement={pos.placement()}
           style={{
             ...pos.floatingStyles(),

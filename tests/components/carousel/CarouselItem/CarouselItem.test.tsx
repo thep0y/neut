@@ -7,13 +7,14 @@ import {
   CarouselDots,
   CarouselItem,
 } from "~/components/carousel";
+import { flush } from "solid-js";
 
 /**
  * `CarouselItem` 渲染 slide 语义，并根据自身 index 与 currentIndex 决定 aria-hidden。
  */
 
 function setup(
-  options: { orientation?: Orientation; count?: number; class?: string } = {},
+  options: { orientation?: Orientation; count?: number; class?: any } = {},
 ) {
   const count = options.count ?? 2;
   return render(() => (
@@ -41,8 +42,11 @@ describe("CarouselItem - slide 语义", () => {
     const { container } = setup();
 
     const slide = item(container, 0);
+    flush();
     expect(slide.tagName).toBe("FIELDSET");
+    flush();
     expect(slide).toHaveAttribute("data-slot", "carousel-item");
+    flush();
     expect(slide).toHaveAttribute("aria-roledescription", "slide");
   });
 
@@ -50,8 +54,11 @@ describe("CarouselItem - slide 语义", () => {
     const { container } = setup({ count: 3 });
 
     // 非当前项被 aria-hidden，不在无障碍树里，直接断言 aria-label 属性
+    flush();
     expect(item(container, 0)).toHaveAttribute("aria-label", "Slide 1");
+    flush();
     expect(item(container, 1)).toHaveAttribute("aria-label", "Slide 2");
+    flush();
     expect(item(container, 2)).toHaveAttribute("aria-label", "Slide 3");
   });
 
@@ -65,7 +72,9 @@ describe("CarouselItem - slide 语义", () => {
     ));
 
     const slide = screen.getByRole("group", { hidden: true });
+    flush();
     expect(slide).toHaveAttribute("aria-label", "Slide");
+    flush();
     expect(slide).toHaveAttribute("aria-hidden", "false");
   });
 });
@@ -74,8 +83,12 @@ describe("CarouselItem - 当前项标记", () => {
   it("index 等于 currentIndex 时 aria-hidden=false，其余为 true", () => {
     const { container } = setup({ count: 3 });
 
+    flush();
+
     expect(item(container, 0)).toHaveAttribute("aria-hidden", "false");
+    flush();
     expect(item(container, 1)).toHaveAttribute("aria-hidden", "true");
+    flush();
     expect(item(container, 2)).toHaveAttribute("aria-hidden", "true");
   });
 
@@ -84,7 +97,10 @@ describe("CarouselItem - 当前项标记", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "Go to slide 2" }));
 
+    flush();
+
     expect(item(container, 0)).toHaveAttribute("aria-hidden", "true");
+    flush();
     expect(item(container, 1)).toHaveAttribute("aria-hidden", "false");
   });
 });
@@ -93,19 +109,27 @@ describe("CarouselItem - 方向与类名", () => {
   it("水平方向使用 pl-4 而不是 pt-4", () => {
     const { container } = setup({ orientation: "horizontal" });
 
+    flush();
+
     expect(item(container, 0)).toHaveClass("pl-4");
+    flush();
     expect(item(container, 0)).not.toHaveClass("pt-4");
   });
 
   it("垂直方向使用 pt-4 而不是 pl-4", () => {
     const { container } = setup({ orientation: "vertical" });
 
+    flush();
+
     expect(item(container, 0)).toHaveClass("pt-4");
+    flush();
     expect(item(container, 0)).not.toHaveClass("pl-4");
   });
 
   it("自定义 class 与内置类名合并", () => {
     const { container } = setup({ class: "rounded-lg" });
+
+    flush();
 
     expect(item(container, 0)).toHaveClass("rounded-lg", "basis-full");
   });

@@ -5,7 +5,7 @@ interface TabsListContextValue {
   activateOnFocus: boolean;
 }
 
-export const TabsListContext = createContext<TabsListContextValue>();
+export const TabsListContext = createContext<TabsListContextValue | null>(null);
 
 export const useTabsListContext = () => {
   const context = useContext(TabsListContext);

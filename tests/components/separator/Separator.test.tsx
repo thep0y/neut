@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Separator } from "~/components/separator";
+import { flush } from "solid-js";
 
 describe("Separator", () => {
   it("默认为水平 separator，并暴露 aria-orientation", () => {
@@ -9,8 +10,12 @@ describe("Separator", () => {
       '[data-slot="separator"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(separator).toHaveAttribute("role", "separator");
+    flush();
     expect(separator).toHaveAttribute("aria-orientation", "horizontal");
+    flush();
     expect(separator).toHaveAttribute("data-orientation", "horizontal");
   });
 
@@ -20,8 +25,12 @@ describe("Separator", () => {
       '[data-slot="separator"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(separator).toHaveAttribute("aria-orientation", "vertical");
+    flush();
     expect(separator).toHaveAttribute("data-orientation", "vertical");
+    flush();
     expect(separator).toHaveAttribute("data-vertical", "");
   });
 
@@ -31,7 +40,10 @@ describe("Separator", () => {
       '[data-slot="separator"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(separator).toHaveAttribute("role", "none");
+    flush();
     expect(separator).not.toHaveAttribute("aria-orientation");
   });
 
@@ -42,6 +54,8 @@ describe("Separator", () => {
     const separator = container.querySelector(
       '[data-slot="separator"]',
     ) as HTMLElement;
+
+    flush();
 
     expect(separator).toHaveClass("my-separator", "extra");
   });

@@ -9,10 +9,10 @@ export const Spinner = (props: SpinnerProps) => {
 
   return (
     <LoaderCircle
-      class={[clsx(classes, props.class)]}
+      class={clsx(classes, props.class)}
       role="status"
       aria-label="Loading"
-      {...others}
+      {...(others as any)}
     />
   );
 };

@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { For } from "solid-js";
+import { For, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireChoice } from "~/components/questionnaire/QuestionnaireChoice";
@@ -27,7 +27,10 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(items()[0]!.tagName).toBe("FIELDSET");
+    flush();
     expect(items()[0]).toHaveTextContent("题目内容");
   });
 
@@ -40,10 +43,15 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
     ));
 
     const [first, second] = items();
+    flush();
     expect(first).toHaveAttribute("data-active");
+    flush();
     expect(first).not.toHaveAttribute("hidden");
+    flush();
     expect(first.inert).toBe(false);
+    flush();
     expect(first).toHaveAttribute("tabindex", "-1");
+    flush();
     expect(second).not.toHaveAttribute("data-active");
   });
 
@@ -56,9 +64,12 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
     ));
 
     const second = items()[1]!;
+    flush();
     expect(second).toHaveAttribute("hidden");
     // jsdom 不实现 inert 的 attribute 反射，Solid 写在 DOM 属性上（见报告）
+    flush();
     expect(second.inert).toBe(true);
+    flush();
     expect(second).toHaveAttribute("data-status", "unanswered");
   });
 
@@ -76,8 +87,12 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
       document.querySelector('[data-slot="questionnaire"]') as HTMLFormElement,
     );
 
+    flush();
+
     expect(onSubmit).not.toHaveBeenCalled();
+    flush();
     expect(items()[0]).toHaveAttribute("aria-invalid", "true");
+    flush();
     expect(items()[0]).toHaveAttribute("data-invalid");
   });
 
@@ -88,7 +103,10 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(items()[0]).toHaveAttribute("aria-invalid", "true");
+    flush();
     expect(items()[0]).toHaveAttribute("data-invalid");
   });
 
@@ -99,7 +117,10 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(items()[0]).toHaveProperty("disabled", true);
+    flush();
     expect(items()[0]).toHaveAttribute("data-disabled");
   });
 
@@ -113,7 +134,9 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
     ));
 
     const shortcuts = items()[0]!.getAttribute("aria-keyshortcuts") ?? "";
+    flush();
     expect(shortcuts).toContain("Meta+Enter Control+Enter");
+    flush();
     expect(shortcuts).toContain("ArrowUp ArrowDown");
   });
 
@@ -126,6 +149,8 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
         </QuestionnaireItem>
       </Questionnaire>
     ));
+
+    flush();
 
     expect(items()[1]).not.toHaveAttribute("aria-keyshortcuts");
   });
@@ -140,7 +165,10 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(items()[0]!.classList.contains("custom-item")).toBe(true);
+    flush();
     expect(items()[0]!.classList.contains("is-raised")).toBe(true);
   });
 
@@ -151,10 +179,13 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(items()[0]).toHaveAttribute("aria-labelledby", "title-1");
   });
 
   it("脱离 Questionnaire 渲染时抛出中文错误", () => {
+    flush();
     expect(() => render(() => <QuestionnaireItem name="q1" />)).toThrow(
       "必须渲染在 <Questionnaire> 内部",
     );
@@ -180,6 +211,8 @@ describe("QuestionnaireItem - 作答状态回调", () => {
       document.querySelector('input[value="a"]') as HTMLInputElement,
     );
 
+    flush();
+
     expect(onStatusChange).toHaveBeenCalledWith("answered");
   });
 
@@ -194,6 +227,7 @@ describe("QuestionnaireItem - 作答状态回调", () => {
     ));
 
     // 仅挂载、未交互：状态仍是 unanswered，不应产生回调
+    flush();
     expect(onStatusChange).not.toHaveBeenCalled();
   });
 });

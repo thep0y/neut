@@ -51,14 +51,12 @@ export function createPanelSizes(ctx: PanelSizesContext): PanelSizes {
   const applyAll = (values: number[], report = true) => {
     const list = ctx.metas();
     const before = list.map((meta) => sizeOf(meta.id));
-    setStore(
-      ((draft) => {
-        list.forEach((meta, index) => {
-          const value = values[index];
-          if (value !== undefined) draft[meta.id] = value;
-        });
-      }),
-    );
+    setStore((draft) => {
+      list.forEach((meta, index) => {
+        const value = values[index];
+        if (value !== undefined) draft[meta.id] = value;
+      });
+    });
     if (!report) return;
 
     list.forEach((meta, index) => {
@@ -83,12 +81,10 @@ export function createPanelSizes(ctx: PanelSizesContext): PanelSizes {
     const prevOld = sizeOf(prev.id);
     const nextOld = sizeOf(next.id);
 
-    setStore(
-      ((draft) => {
-        draft[prev.id] = size;
-        draft[next.id] = total - size;
-      }),
-    );
+    setStore((draft) => {
+      draft[prev.id] = size;
+      draft[next.id] = total - size;
+    });
     ctx.reportSizeChange(prev, prevOld, size);
     ctx.reportSizeChange(next, nextOld, total - size);
   };
@@ -105,16 +101,16 @@ export function createPanelSizes(ctx: PanelSizesContext): PanelSizes {
       applyPair(prev, meta, total - targetSize, total);
     } else {
       // 独苗面板：没有可重分配的对象，直接占满
-      setStore(meta.id, 100);
+      setStore((draft) => {
+        draft[meta.id] = 100;
+      });
     }
   };
 
   const remove = (id: string) => {
-    setStore(
-      ((draft) => {
-        delete draft[id];
-      }),
-    );
+    setStore((draft) => {
+      delete draft[id];
+    });
   };
 
   return { store, sizeOf, applyAll, applyPair, applyPanelTarget, remove };

@@ -1,7 +1,9 @@
 import { createContext, useContext } from "solid-js";
 import type { HoverCardContextValue } from "./hover-card.types";
 
-export const HoverCardContext = createContext<HoverCardContextValue>();
+export const HoverCardContext = createContext<HoverCardContextValue | null>(
+  null,
+);
 
 export function useHoverCardContext(component: string): HoverCardContextValue {
   const ctx = useContext(HoverCardContext);

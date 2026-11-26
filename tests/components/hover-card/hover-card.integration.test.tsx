@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HoverCard } from "~/components/hover-card/HoverCard/HoverCard";
 import { HoverCardContent } from "~/components/hover-card/HoverCardContent/HoverCardContent";
 import { HoverCardTrigger } from "~/components/hover-card/HoverCardTrigger/HoverCardTrigger";
+import { flush } from "solid-js";
 
 /**
  * HoverCard 的开关时序测试。
@@ -98,7 +99,6 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   restoreViewport();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -106,12 +106,17 @@ describe("HoverCard - 初始状态与 ARIA", () => {
   it("默认关闭：不渲染内容", () => {
     renderCard();
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
   it("关闭时 trigger 没有 aria-describedby", () => {
     renderCard();
+
+    flush();
 
     expect(trigger()).not.toHaveAttribute("aria-describedby");
   });
@@ -119,14 +124,21 @@ describe("HoverCard - 初始状态与 ARIA", () => {
   it("defaultOpen 时初始打开并建立关联", () => {
     renderCard({ defaultOpen: true });
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
+    flush();
     expect(trigger()).toHaveAttribute("data-popup-open", "");
+    flush();
     expect(trigger()).toHaveAttribute("aria-describedby", content()!.id);
   });
 
   it("默认渲染 <a> 标签", () => {
     renderCard();
+
+    flush();
 
     expect(trigger().tagName).toBe("A");
   });
@@ -139,6 +151,8 @@ describe("HoverCard - 初始状态与 ARIA", () => {
       </HoverCard>
     ));
 
+    flush();
+
     expect(trigger().tagName).toBe("SPAN");
   });
 });
@@ -149,9 +163,11 @@ describe("HoverCard - 延时开关", () => {
 
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(500);
+    flush();
     expect(content()).toBeNull();
 
     await vi.advanceTimersByTimeAsync(250);
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -161,6 +177,8 @@ describe("HoverCard - 延时开关", () => {
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(150);
 
+    flush();
+
     expect(content()).toBeInTheDocument();
   });
 
@@ -169,6 +187,8 @@ describe("HoverCard - 延时开关", () => {
 
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(100);
+
+    flush();
 
     expect(content()).toBeInTheDocument();
   });
@@ -181,6 +201,8 @@ describe("HoverCard - 延时开关", () => {
     fireEvent.pointerLeave(trigger());
     await vi.advanceTimersByTimeAsync(800);
 
+    flush();
+
     expect(content()).toBeNull();
   });
 
@@ -189,9 +211,11 @@ describe("HoverCard - 延时开关", () => {
 
     fireEvent.pointerLeave(trigger());
     await vi.advanceTimersByTimeAsync(150);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
 
     await vi.advanceTimersByTimeAsync(200);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -205,6 +229,8 @@ describe("HoverCard - 延时开关", () => {
     fireEvent.pointerLeave(trigger());
     await vi.advanceTimersByTimeAsync(100);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -214,7 +240,10 @@ describe("HoverCard - 延时开关", () => {
     fireEvent.pointerEnter(trigger(), { pointerType: "touch" });
     await vi.advanceTimersByTimeAsync(1000);
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -224,6 +253,8 @@ describe("HoverCard - 延时开关", () => {
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(1000);
 
+    flush();
+
     expect(content()).toBeNull();
   });
 
@@ -232,6 +263,8 @@ describe("HoverCard - 延时开关", () => {
 
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(1000);
+
+    flush();
 
     expect(content()).toBeNull();
   });
@@ -243,7 +276,10 @@ describe("HoverCard - 延时开关", () => {
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(1000);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 });
@@ -255,6 +291,8 @@ describe("HoverCard - 键盘与焦点（跳过延时）", () => {
     fireEvent.focus(trigger());
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -263,6 +301,8 @@ describe("HoverCard - 键盘与焦点（跳过延时）", () => {
 
     fireEvent.blur(trigger());
     await vi.advanceTimersByTimeAsync(0);
+
+    flush();
 
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
@@ -275,7 +315,10 @@ describe("HoverCard - 键盘与焦点（跳过延时）", () => {
     fireEvent.keyDown(trigger(), { key: "Escape" });
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "closed");
+    flush();
     expect(outer).not.toHaveBeenCalled();
     document.removeEventListener("keydown", outer);
   });
@@ -287,6 +330,8 @@ describe("HoverCard - 键盘与焦点（跳过延时）", () => {
     fireEvent.keyDown(trigger(), { key: "Escape" });
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -295,6 +340,8 @@ describe("HoverCard - 键盘与焦点（跳过延时）", () => {
 
     fireEvent.focus(trigger());
     await vi.advanceTimersByTimeAsync(0);
+
+    flush();
 
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
@@ -305,6 +352,8 @@ describe("HoverCard - 键盘与焦点（跳过延时）", () => {
     fireEvent.mouseDown(trigger());
     fireEvent.focus(trigger());
     await vi.advanceTimersByTimeAsync(1000);
+
+    flush();
 
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
@@ -317,6 +366,8 @@ describe("HoverCard - 键盘与焦点（跳过延时）", () => {
     fireEvent.focus(trigger());
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -327,6 +378,7 @@ describe("HoverCard - 键盘与焦点（跳过延时）", () => {
     await vi.advanceTimersByTimeAsync(0);
 
     // HoverCard 的 mousedown 只设标记，不主动关闭
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 });
@@ -349,7 +401,10 @@ describe("HoverCard - 内容可交互（keepOpen）", () => {
     fireEvent.mouseEnter(surface);
     await vi.advanceTimersByTimeAsync(1000);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "open");
+    flush();
     expect(content()).toBe(surface);
   });
 
@@ -359,6 +414,8 @@ describe("HoverCard - 内容可交互（keepOpen）", () => {
 
     fireEvent.mouseLeave(surface);
     await vi.advanceTimersByTimeAsync(100);
+
+    flush();
 
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
@@ -376,7 +433,10 @@ describe("HoverCard - 内容可交互（keepOpen）", () => {
     fireEvent.mouseEnter(surface);
     await vi.advanceTimersByTimeAsync(500);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "open");
+    flush();
     expect(content()).toBe(surface);
   });
 
@@ -387,6 +447,8 @@ describe("HoverCard - 内容可交互（keepOpen）", () => {
         <HoverCardContent style={{ color: "red" }}>卡片内容</HoverCardContent>
       </HoverCard>
     ));
+
+    flush();
 
     expect(content()!.style.color).toBe("red");
   });
@@ -405,8 +467,12 @@ describe("HoverCard - 退场动画", () => {
     ));
     const surface = content()!;
 
+    flush();
+
     expect(surface).toHaveAttribute("data-state", "closed");
     await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+
+    flush();
 
     expect(surface).toHaveAttribute("data-state", "open");
   });
@@ -425,13 +491,16 @@ describe("HoverCard - 退场动画", () => {
     fireEvent.pointerLeave(trigger());
     await vi.advanceTimersByTimeAsync(100);
     // 仍在挂载，等待退场动画
+    flush();
     expect(content()).toBe(surface);
 
     // 子元素冒泡上来的 animationend：target 不是 content 自身，应被忽略
     fireEvent.animationEnd(document.querySelector('[data-testid="inner"]')!);
+    flush();
     expect(content()).toBe(surface);
 
     fireEvent.animationEnd(surface);
+    flush();
     expect(content()).toBeNull();
   });
 });
@@ -444,7 +513,10 @@ describe("HoverCard - 受控模式与用户事件", () => {
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(1000);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -455,7 +527,10 @@ describe("HoverCard - 受控模式与用户事件", () => {
     fireEvent.blur(trigger());
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -468,12 +543,16 @@ describe("HoverCard - 受控模式与用户事件", () => {
     });
 
     fireEvent.mouseEnter(content()!);
+    flush();
     expect(onMouseEnter).toHaveBeenCalledTimes(1);
 
     fireEvent.mouseLeave(content()!);
     await vi.advanceTimersByTimeAsync(300);
 
+    flush();
+
     expect(onMouseLeave).toHaveBeenCalledTimes(1);
+    flush();
     expect(content()).toHaveAttribute("data-state", "closed");
   });
 
@@ -482,6 +561,8 @@ describe("HoverCard - 受控模式与用户事件", () => {
     renderCard({ triggerProps: { onClick } });
 
     fireEvent.click(trigger());
+
+    flush();
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });

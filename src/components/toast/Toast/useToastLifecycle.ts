@@ -65,6 +65,7 @@ export function useToastLifecycle(
 
   // 自动关闭计时器
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const current = options.toast();
     if (
       current.delete ||
@@ -81,7 +82,11 @@ export function useToastLifecycle(
       close();
     }, delay);
 
-    onCleanup(() => clearTimeout(timer));
+    cleanupFns.push(() => clearTimeout(timer));
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   return { animationState, close };

@@ -1,5 +1,5 @@
-import { merge, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { omit } from "solid-js";
+import { clsx, mergeDefaults } from "~/utils";
 import { attachmentVariants } from "./Attachment.styles";
 import type { AttachmentProps } from "./Attachment.types";
 
@@ -8,7 +8,7 @@ import type { AttachmentProps } from "./Attachment.types";
  * 移植自 shadcn Base UI 版 Attachment。
  */
 export const Attachment = (props: AttachmentProps) => {
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       state: "done",
       size: "default",
@@ -26,13 +26,15 @@ export const Attachment = (props: AttachmentProps) => {
       data-state={merged.state}
       data-size={merged.size}
       data-orientation={merged.orientation}
-      class={[clsx(
-        attachmentVariants({
-          size: merged.size,
-          orientation: merged.orientation,
-        }),
-        merged.class,
-      )]}
+      class={[
+        clsx(
+          attachmentVariants({
+            size: merged.size,
+            orientation: merged.orientation,
+          }),
+          merged.class,
+        ),
+      ]}
     />
   );
 };

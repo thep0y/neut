@@ -2,7 +2,9 @@ import {
   Show,
   createTrackedEffect,
   createMemo,
-  onCleanup, omit } from "solid-js";
+  onCleanup,
+  omit,
+} from "solid-js";
 import { clsx } from "~/utils";
 import { useRadioGroupContext } from "../RadioGroup";
 import type { RadioGroupItemProps } from "./RadioGroupItem.types";
@@ -14,7 +16,15 @@ import type { RadioGroupItemProps } from "./RadioGroupItem.types";
 export function RadioGroupItem(props: RadioGroupItemProps) {
   const ctx = useRadioGroupContext("RadioGroupItem");
 
-  const rest = omit(props, "value", "disabled", "class", "style", "dir", "children");
+  const rest = omit(
+    props,
+    "value",
+    "disabled",
+    "class",
+    "style",
+    "dir",
+    "children",
+  );
 
   const checked = createMemo(() => ctx.value() === props.value);
   const isDisabled = () => ctx.disabled() || !!props.disabled;
@@ -115,22 +125,26 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       ref={attachListeners}
       type="button"
       role="radio"
-      aria-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
+      aria-checked={
+        checked() === undefined ? undefined : checked() ? "true" : "false"
+      }
       data-slot="radio-group-item"
       data-value={props.value}
       data-checked={checked() ? "" : undefined}
       disabled={isDisabled()}
       style={props.style}
       dir={props.dir}
-      class={[clsx(
-        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 items-center justify-center rounded-full border border-input outline-none transition-colors",
-        "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary",
-        "dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-        "data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 items-center justify-center rounded-full border border-input outline-none transition-colors",
+          "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary",
+          "dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+          "data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
+          props.class,
+        ),
+      ]}
       {...rest}
     >
       <Show when={checked()}>

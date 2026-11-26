@@ -4,6 +4,7 @@ import type {
   ContextMenuItemEntry,
   ContextMenuSubmenuContextValue,
 } from "~/components/context-menu/context-menu.types";
+import { flush } from "solid-js";
 
 function key(key: string, init: KeyboardEventInit = {}): KeyboardEvent {
   return new KeyboardEvent("keydown", {
@@ -79,11 +80,15 @@ describe("handleMenuKeyDown 方向键", () => {
     const { dispatch, moveActive } = setup();
 
     const down = dispatch(key("ArrowDown"));
+    flush();
     expect(moveActive).toHaveBeenLastCalledWith(1);
+    flush();
     expect(down.defaultPrevented).toBe(true);
 
     const up = dispatch(key("ArrowUp"));
+    flush();
     expect(moveActive).toHaveBeenLastCalledWith(-1);
+    flush();
     expect(up.defaultPrevented).toBe(true);
   });
 
@@ -91,9 +96,11 @@ describe("handleMenuKeyDown 方向键", () => {
     const { dispatch, moveActive } = setup({ horizontal: true });
 
     dispatch(key("ArrowRight"));
+    flush();
     expect(moveActive).toHaveBeenLastCalledWith(1);
 
     dispatch(key("ArrowLeft"));
+    flush();
     expect(moveActive).toHaveBeenLastCalledWith(-1);
   });
 
@@ -104,7 +111,10 @@ describe("handleMenuKeyDown 方向键", () => {
 
     const event = dispatch(key("ArrowRight"));
 
+    flush();
+
     expect(openPopup).toHaveBeenCalledWith("list-navigation", event);
+    flush();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -113,6 +123,8 @@ describe("handleMenuKeyDown 方向键", () => {
 
     const event = dispatch(key("ArrowRight"));
 
+    flush();
+
     expect(event.defaultPrevented).toBe(false);
   });
 
@@ -120,6 +132,8 @@ describe("handleMenuKeyDown 方向键", () => {
     const { dispatch } = setup({ active: undefined });
 
     const event = dispatch(key("ArrowRight"));
+
+    flush();
 
     expect(event.defaultPrevented).toBe(false);
   });
@@ -131,9 +145,13 @@ describe("handleMenuKeyDown 方向键", () => {
 
     const event = dispatch(key("ArrowLeft"));
 
+    flush();
+
     expect(closeSubmenu).toHaveBeenCalledWith("list-navigation", event, true);
+    flush();
     expect(event.defaultPrevented).toBe(true);
     // stopPropagation 之后 cancelBubble 为 true
+    flush();
     expect(event.cancelBubble).toBe(true);
   });
 
@@ -141,6 +159,8 @@ describe("handleMenuKeyDown 方向键", () => {
     const { dispatch } = setup();
 
     const event = dispatch(key("ArrowLeft"));
+
+    flush();
 
     expect(event.defaultPrevented).toBe(false);
   });
@@ -151,9 +171,11 @@ describe("handleMenuKeyDown Home / End / Enter", () => {
     const { dispatch, focusFirst, focusLast } = setup();
 
     dispatch(key("Home"));
+    flush();
     expect(focusFirst).toHaveBeenCalledTimes(1);
 
     dispatch(key("End"));
+    flush();
     expect(focusLast).toHaveBeenCalledTimes(1);
   });
 
@@ -163,6 +185,8 @@ describe("handleMenuKeyDown Home / End / Enter", () => {
 
     dispatch(key("Enter"));
     dispatch(key(" "));
+
+    flush();
 
     expect(activate).toHaveBeenCalledTimes(2);
   });
@@ -175,11 +199,15 @@ describe("handleMenuKeyDown Home / End / Enter", () => {
 
     dispatch(key("Enter"));
 
+    flush();
+
     expect(activate).not.toHaveBeenCalled();
   });
 
   it("没有高亮项时 Enter 不报错也不激活", () => {
     const { dispatch } = setup({ active: undefined });
+
+    flush();
 
     expect(() => dispatch(key("Enter"))).not.toThrow();
   });
@@ -191,7 +219,10 @@ describe("handleMenuKeyDown Escape / Tab", () => {
 
     const event = dispatch(key("Escape"));
 
+    flush();
+
     expect(closeAll).toHaveBeenCalledWith("escape-key", event);
+    flush();
     expect(event.cancelBubble).toBe(true);
   });
 
@@ -202,7 +233,10 @@ describe("handleMenuKeyDown Escape / Tab", () => {
 
     const event = dispatch(key("Escape"));
 
+    flush();
+
     expect(closeSubmenu).toHaveBeenCalledWith("escape-key", event, true);
+    flush();
     expect(closeAll).not.toHaveBeenCalled();
   });
 
@@ -213,7 +247,10 @@ describe("handleMenuKeyDown Escape / Tab", () => {
 
     const event = dispatch(key("Escape"));
 
+    flush();
+
     expect(closeAll).toHaveBeenCalledWith("escape-key", event);
+    flush();
     expect(closeSubmenu).not.toHaveBeenCalled();
   });
 
@@ -222,7 +259,10 @@ describe("handleMenuKeyDown Escape / Tab", () => {
 
     const event = dispatch(key("Tab"));
 
+    flush();
+
     expect(closeAll).toHaveBeenCalledWith("focus-out", event);
+    flush();
     expect(event.defaultPrevented).toBe(false);
   });
 });
@@ -232,6 +272,8 @@ describe("handleMenuKeyDown 字符导航", () => {
     const { dispatch, typeahead } = setup();
 
     dispatch(key("a"));
+
+    flush();
 
     expect(typeahead).toHaveBeenCalledWith("a");
   });
@@ -243,6 +285,8 @@ describe("handleMenuKeyDown 字符导航", () => {
     dispatch(key("a", { metaKey: true }));
     dispatch(key("a", { altKey: true }));
 
+    flush();
+
     expect(typeahead).not.toHaveBeenCalled();
   });
 
@@ -250,6 +294,8 @@ describe("handleMenuKeyDown 字符导航", () => {
     const { dispatch, typeahead } = setup();
 
     dispatch(key("F1"));
+
+    flush();
 
     expect(typeahead).not.toHaveBeenCalled();
   });

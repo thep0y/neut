@@ -1,4 +1,4 @@
-import { createUniqueId, onSettled, omit } from "solid-js";
+import { createUniqueId, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useDialogContentContext } from "~/components/dialog";
 import { classes } from "./SheetDescription.styles";
@@ -9,7 +9,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
   const others = omit(props, "class");
   const id = createUniqueId();
 
-  onSettled(() => setDescriptionID(id));
+  queueMicrotask(() => setDescriptionID(id));
 
   return (
     <p

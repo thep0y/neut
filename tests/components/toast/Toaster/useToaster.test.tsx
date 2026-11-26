@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import type { Position, ToastT } from "~/components/toast/Toast/Toast.types";
 import { useToaster } from "~/components/toast/Toaster/useToaster";
@@ -59,6 +59,8 @@ describe("useToaster 选择", () => {
       toasts: [toast("a"), toast("b", { toasterId: "other" }), toast("c")],
     });
 
+    flush();
+
     expect(result.visibleToastsForPosition("bottom-right")).toEqual([
       expect.objectContaining({ id: "a" }),
       expect.objectContaining({ id: "c" }),
@@ -70,6 +72,8 @@ describe("useToaster 选择", () => {
       toasterId: "panel",
       toasts: [toast("a"), toast("b", { toasterId: "panel" })],
     });
+
+    flush();
 
     expect(result.visibleToastsForPosition("bottom-right")).toEqual([
       expect.objectContaining({ id: "b" }),
@@ -85,11 +89,15 @@ describe("useToaster 选择", () => {
       ],
     });
 
+    flush();
+
     expect(result.possiblePositions()).toEqual(["bottom-right", "top-left"]);
   });
 
   it("没有 toast 指定位置时只有一个视口", () => {
     const { result } = setup({ toasts: [toast("a")] });
+
+    flush();
 
     expect(result.possiblePositions()).toEqual(["bottom-right"]);
   });
@@ -99,9 +107,12 @@ describe("useToaster 选择", () => {
       toasts: [toast("a", { position: "top-left" }), toast("b")],
     });
 
+    flush();
+
     expect(result.visibleToastsForPosition("top-left")).toEqual([
       expect.objectContaining({ id: "a" }),
     ]);
+    flush();
     expect(result.visibleToastsForPosition("bottom-right")).toEqual([
       expect.objectContaining({ id: "b" }),
     ]);
@@ -113,6 +124,8 @@ describe("useToaster 选择", () => {
       toasts: [toast("a"), toast("b"), toast("c")],
     });
 
+    flush();
+
     expect(result.visibleToastsForPosition("bottom-right")).toHaveLength(2);
   });
 
@@ -123,6 +136,8 @@ describe("useToaster 选择", () => {
       toasts: [toast("a"), toast("b"), toast("c")],
     });
 
+    flush();
+
     expect(result.visibleToastsForPosition("bottom-right")).toHaveLength(3);
   });
 
@@ -132,9 +147,12 @@ describe("useToaster 选择", () => {
       toasts: [toast("a"), toast("b")],
     });
 
+    flush();
+
     expect(result.visibleToastsForPosition("bottom-right")).toHaveLength(1);
 
     setVisibleToasts(5);
+    flush();
     expect(result.visibleToastsForPosition("bottom-right")).toHaveLength(2);
   });
 });
@@ -142,6 +160,8 @@ describe("useToaster 选择", () => {
 describe("useToaster 展开态", () => {
   it("初始为收起", () => {
     const { result } = setup();
+
+    flush();
 
     expect(result.expanded()).toBe(false);
   });
@@ -153,7 +173,10 @@ describe("useToaster 展开态", () => {
       toasts: [toast("a"), toast("b"), toast("c")],
     });
 
+    flush();
+
     expect(result.expanded()).toBe(true);
+    flush();
     expect(result.visibleToastsForPosition("bottom-right")).toHaveLength(3);
   });
 
@@ -163,11 +186,13 @@ describe("useToaster 展开态", () => {
     document.dispatchEvent(
       new KeyboardEvent("keydown", { altKey: true, code: "KeyT" }),
     );
+    flush();
     expect(result.expanded()).toBe(true);
 
     document.dispatchEvent(
       new KeyboardEvent("keydown", { altKey: true, code: "KeyT" }),
     );
+    flush();
     expect(result.expanded()).toBe(false);
   });
 
@@ -177,6 +202,8 @@ describe("useToaster 展开态", () => {
     document.dispatchEvent(
       new KeyboardEvent("keydown", { altKey: true, code: "KeyX" }),
     );
+
+    flush();
 
     expect(result.expanded()).toBe(false);
   });
@@ -188,6 +215,8 @@ describe("useToaster 展开态", () => {
       new KeyboardEvent("keydown", { altKey: true, code: "KeyT" }),
     );
 
+    flush();
+
     expect(result.expanded()).toBe(false);
   });
 
@@ -197,9 +226,11 @@ describe("useToaster 展开态", () => {
     document.dispatchEvent(
       new KeyboardEvent("keydown", { altKey: true, code: "KeyT" }),
     );
+    flush();
     expect(result.expanded()).toBe(true);
 
     document.dispatchEvent(new KeyboardEvent("keydown", { code: "Escape" }));
+    flush();
     expect(result.expanded()).toBe(false);
   });
 
@@ -207,9 +238,11 @@ describe("useToaster 展开态", () => {
     const { result } = setup();
 
     result.setExpanded(true);
+    flush();
     expect(result.expanded()).toBe(true);
 
     result.setExpanded(false);
+    flush();
     expect(result.expanded()).toBe(false);
   });
 
@@ -220,6 +253,8 @@ describe("useToaster 展开态", () => {
     document.dispatchEvent(
       new KeyboardEvent("keydown", { altKey: true, code: "KeyT" }),
     );
+
+    flush();
 
     expect(result.expanded()).toBe(false);
   });

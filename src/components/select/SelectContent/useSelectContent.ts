@@ -1,4 +1,9 @@
-import { createTrackedEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import {
+  createTrackedEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+} from "solid-js";
 import {
   createPositioner,
   toPlacement,
@@ -118,12 +123,17 @@ export function useSelectContent(
   );
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (isVisible()) {
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      onCleanup(() => cancelAnimationFrame(raf));
+      cleanupFns.push(() => cancelAnimationFrame(raf));
     } else {
       setAnimationState("closed");
     }
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   // SelectContent 关闭时不再卸载子节点（否则 ctx.items 会被清空，SelectValue

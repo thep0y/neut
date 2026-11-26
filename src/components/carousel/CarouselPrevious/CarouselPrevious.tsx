@@ -1,14 +1,17 @@
 import { ChevronLeft } from "@lucide/solid";
-import { merge, omit } from "solid-js";
+import { omit } from "solid-js";
 import { Button } from "~/components/button";
 import type { MouseEventHandler } from "~/types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, clsx, mergeDefaults } from "~/utils";
 import { useCarouselContext } from "../Carousel";
 import type { CarouselPreviousProps } from "./CarouselPrevious.types";
 
 export const CarouselPrevious = (props: CarouselPreviousProps) => {
   const { scrollPrev, canScrollPrev, orientation } = useCarouselContext();
-  const merged = merge({ variant: "outline", size: "sm" } as const, props);
+  const merged = mergeDefaults(
+    { variant: "outline", size: "sm" } as const,
+    props,
+  );
   const others = omit(merged, "class", "onClick", "aria-label");
 
   /**
@@ -27,18 +30,20 @@ export const CarouselPrevious = (props: CarouselPreviousProps) => {
   return (
     <Button
       data-slot="carousel-previous"
-      class={[clsx(
-        "absolute touch-manipulation rounded-full",
-        orientation() === "horizontal" &&
-          "active:data-[slot=carousel-previous]:translate-y-[calc(-50%+1px)]", // 修复shadcn中存在的bug，active状态会出现异常位移
-        orientation() === "horizontal"
-          ? "top-1/2 -left-12 -translate-y-1/2"
-          : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
-        merged.class,
-      )]}
+      class={[
+        clsx(
+          "absolute touch-manipulation rounded-full",
+          orientation() === "horizontal" &&
+            "active:data-[slot=carousel-previous]:translate-y-[calc(-50%+1px)]", // 修复shadcn中存在的bug，active状态会出现异常位移
+          orientation() === "horizontal"
+            ? "top-1/2 -left-12 -translate-y-1/2"
+            : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
+          merged.class,
+        ),
+      ]}
       disabled={!canScrollPrev()}
       onClick={handleClick}
-      aria-label={(merged["aria-label"] ?? "Previous slide" === undefined ? undefined : typeof merged["aria-label"] ?? "Previous slide" === "boolean" ? (merged["aria-label"] ?? "Previous slide" ? "true" : "false") : merged["aria-label"] ?? "Previous slide")}
+      aria-label={merged["aria-label"] ?? "Previous slide"}
       icon={<ChevronLeft class="cn-rtl-flip" />}
       {...others}
     />

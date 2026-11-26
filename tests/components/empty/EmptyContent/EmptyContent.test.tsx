@@ -1,12 +1,15 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { EmptyContent } from "~/components/empty/EmptyContent/EmptyContent";
+import { flush } from "solid-js";
 
 /** EmptyContent：`data-slot="empty-content"` 的 div 部件。 */
 describe("EmptyContent", () => {
   it("渲染 div 并带 data-slot", () => {
     const { container } = render(() => <EmptyContent />);
     const element = container.querySelector('[data-slot="empty-content"]');
+
+    flush();
 
     expect(element?.tagName).toBe("DIV");
   });
@@ -17,7 +20,10 @@ describe("EmptyContent", () => {
     ));
     const element = container.querySelector('[data-slot="empty-content"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("EmptyContent", () => {
     ));
     const element = container.querySelector('[data-slot="empty-content"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("空状态");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

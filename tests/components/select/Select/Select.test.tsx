@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Select } from "~/components/select/Select/Select";
 import { SelectContent } from "~/components/select/SelectContent/SelectContent";
@@ -28,13 +28,17 @@ describe("Select - item 注册与注销", () => {
     ));
     await Promise.resolve();
     await Promise.resolve();
+    flush();
     expect(optionTexts()).toHaveLength(2);
 
     setShow(false);
     await Promise.resolve();
     await Promise.resolve();
 
+    flush();
+
     expect(optionTexts()).toHaveLength(1);
+    flush();
     expect(optionTexts()[0]).toContain("苹果");
   });
 });
@@ -54,6 +58,8 @@ describe("SelectItem - 禁用项不更新高亮（回归）", () => {
     ));
     await Promise.resolve();
     await Promise.resolve();
+
+    flush();
 
     expect(() =>
       fireEvent.mouseEnter(

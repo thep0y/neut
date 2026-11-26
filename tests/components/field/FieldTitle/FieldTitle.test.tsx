@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { FieldTitle } from "~/components/field/FieldTitle/FieldTitle";
+import { flush } from "solid-js";
 
 /**
  * FieldTitle：field 里的小标题。
@@ -12,8 +13,12 @@ describe("FieldTitle", () => {
     const { container } = render(() => <FieldTitle>标题</FieldTitle>);
     const element = container.querySelector('[data-slot="field-label"]');
 
+    flush();
+
     expect(element?.tagName).toBe("DIV");
+    flush();
     expect(element?.textContent).toBe("标题");
+    flush();
     expect(element?.className).toContain("text-sm font-medium");
   });
 
@@ -23,8 +28,12 @@ describe("FieldTitle", () => {
     ));
     const element = container.querySelector('[data-slot="field-label"]');
 
+    flush();
+
     expect(element?.className).toContain("my-title");
+    flush();
     expect(element?.className).toContain("is-wide");
+    flush();
     expect(element?.id).toBe("t");
   });
 });

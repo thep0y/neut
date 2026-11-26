@@ -1,11 +1,11 @@
-import { merge, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { omit } from "solid-js";
+import { clsx, mergeDefaults } from "~/utils";
 import { bubbleVariants } from "./Bubble.styles";
 import type { BubbleProps } from "./Bubble.types";
 
 /** 对话气泡根容器：驱动变体与对齐（气泡内的内容放在直接子级 BubbleContent） */
 export function Bubble(props: BubbleProps) {
-  const merged = merge(
+  const merged = mergeDefaults(
     { variant: "default", align: "start" } as const,
     props,
   );

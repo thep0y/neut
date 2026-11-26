@@ -32,7 +32,9 @@ export const DrawerTrigger = <
       )}
       data-slot="drawer-trigger"
       aria-haspopup="dialog"
-      aria-expanded={(ctx.open() === undefined ? undefined : typeof ctx.open() === "boolean" ? (ctx.open() ? "true" : "false") : ctx.open())}
+      aria-expanded={
+        ctx.open() === undefined ? undefined : ctx.open() ? "true" : "false"
+      }
       aria-controls={ctx.open() ? ctx.contentId : undefined}
       data-state={ctx.open() ? "open" : "closed"}
     />

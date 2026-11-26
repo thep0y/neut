@@ -1,7 +1,7 @@
 import { Show, onCleanup, omit } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { getAlignment, getSide, getTransformOrigin } from "~/lib";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, clsx, createRefEffect } from "~/utils";
 import { useHoverCardContent } from "./useHoverCardContent";
 import type { HoverCardContentProps } from "../hover-card.types";
 
@@ -13,16 +13,31 @@ export function HoverCardContent(props: HoverCardContentProps) {
   const { ctx, pos, mounted, animationState, setContentElement } =
     useHoverCardContent(() => props);
 
-  const rest = omit(props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "class", "style", "children", "onMouseEnter", "onMouseLeave");;
+  const rest = omit(
+    props,
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "collisionPadding",
+    "class",
+    "style",
+    "children",
+    "onMouseEnter",
+    "onMouseLeave",
+  );
 
   return (
     <Show when={mounted()}>
       <Portal>
         <div
-          ref={(el) => {
+          ref={createRefEffect((el) => {
             ctx.setFloating(el);
-            onCleanup(() => ctx.setFloating(undefined));
-          }}
+
+            return () => {
+              () => ctx.setFloating(undefined);
+            };
+          })}
           data-placement={pos.placement()}
           style={{
             ...pos.floatingStyles(),

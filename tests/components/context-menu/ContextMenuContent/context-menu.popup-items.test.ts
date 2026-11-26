@@ -5,6 +5,7 @@ import {
   createItemCollection,
 } from "~/components/context-menu/ContextMenuContent/context-menu.popup-items";
 import type { ContextMenuItemEntry } from "~/components/context-menu/context-menu.types";
+import { flush } from "solid-js";
 
 function entry(
   id: string,
@@ -33,6 +34,8 @@ describe("compareItemElements", () => {
   it("同一元素返回 0", () => {
     const element = document.createElement("div");
 
+    flush();
+
     expect(compareItemElements(entry("a", element), entry("b", element))).toBe(
       0,
     );
@@ -44,9 +47,12 @@ describe("compareItemElements", () => {
       document.createElement("div"),
     ]);
 
+    flush();
+
     expect(compareItemElements(entry("a", first!), entry("b", second!))).toBe(
       -1,
     );
+    flush();
     expect(compareItemElements(entry("a", second!), entry("b", first!))).toBe(
       1,
     );
@@ -57,8 +63,12 @@ describe("createItemCollection", () => {
   it("初始没有菜单项", () => {
     const { result } = renderHook(() => createItemCollection());
 
+    flush();
+
     expect(result.items()).toEqual([]);
+    flush();
     expect(result.orderedItems()).toEqual([]);
+    flush();
     expect(result.enabledItems()).toEqual([]);
   });
 
@@ -68,9 +78,11 @@ describe("createItemCollection", () => {
     const item = entry("a", element);
 
     const unregister = result.registerItem(item);
+    flush();
     expect(result.items()).toEqual([item]);
 
     unregister();
+    flush();
     expect(result.items()).toEqual([]);
   });
 
@@ -82,7 +94,10 @@ describe("createItemCollection", () => {
 
     unregister();
 
+    flush();
+
     expect(() => unregister()).not.toThrow();
+    flush();
     expect(result.items()).toEqual([]);
   });
 
@@ -97,6 +112,8 @@ describe("createItemCollection", () => {
     result.registerItem(entry("third", third!));
     result.registerItem(entry("first", first!));
     result.registerItem(entry("second", second!));
+
+    flush();
 
     expect(result.orderedItems().map((item) => item.id)).toEqual([
       "first",
@@ -116,6 +133,8 @@ describe("createItemCollection", () => {
     result.registerItem(entry("a", first));
     result.registerItem(entry("b", second));
 
+    flush();
+
     expect(result.orderedItems().map((item) => item.id)).toEqual(["a", "b"]);
 
     // 把第二个挪到前面（Solid 的 For 重排会做类似的事）
@@ -123,6 +142,8 @@ describe("createItemCollection", () => {
     // 排序 memo 只依赖注册列表，因此需要一次注册来触发重排
     // （真实场景里重排伴随 DOM 增删，注册表自然会变）
     result.registerItem(entry("c", third));
+
+    flush();
 
     expect(result.orderedItems().map((item) => item.id)).toEqual([
       "b",
@@ -143,7 +164,10 @@ describe("createItemCollection", () => {
     result.registerItem(entry("b", second!, true));
     result.registerItem(entry("c", third!));
 
+    flush();
+
     expect(result.enabledItems().map((item) => item.id)).toEqual(["a", "c"]);
+    flush();
     expect(result.orderedItems().map((item) => item.id)).toEqual([
       "a",
       "b",

@@ -3,7 +3,7 @@ import {
   createTrackedEffect,
   createMemo,
   createSignal,
-  onCleanup
+  onCleanup,
 } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx } from "~/utils";
@@ -24,9 +24,14 @@ export function ComboboxItem(props: {
   const [hovered, setHovered] = createSignal(false);
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!props.disabled) return;
     const unregister = ctx.registerItemDisabled(props.value);
-    onCleanup(unregister);
+    cleanupFns.push(unregister);
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   return (
@@ -35,7 +40,9 @@ export function ComboboxItem(props: {
       data-slot="combobox-item"
       role="option"
       tabindex={-1}
-      aria-selected={(selected() === undefined ? undefined : typeof selected() === "boolean" ? (selected() ? "true" : "false") : selected())}
+      aria-selected={
+        selected() === undefined ? undefined : selected() ? "true" : "false"
+      }
       data-highlighted={active() || hovered() ? "" : undefined}
       class={clsx(
         "relative flex w-full cursor-default items-center gap-2 rounded-md py-1 pr-8 pl-1.5 text-sm outline-none select-none",

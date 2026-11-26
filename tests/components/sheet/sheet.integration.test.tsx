@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Sheet } from "~/components/sheet/Sheet/Sheet";
 import type { SheetProps } from "~/components/sheet/sheet.types";
@@ -56,9 +56,14 @@ describe("sheet 集成 - 打开与关闭流程", () => {
   it("初始关闭：不渲染面板与遮罩，trigger 状态为 closed", () => {
     render(() => <Composed />);
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(overlay()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -69,14 +74,24 @@ describe("sheet 集成 - 打开与关闭流程", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(content()).not.toBeNull();
+    flush();
     expect(overlay()).not.toBeNull();
+    flush();
     expect(surface()).toHaveAttribute("role", "dialog");
+    flush();
     expect(surface()).toHaveAttribute("data-slot", "sheet-content");
+    flush();
     expect(surface()).toHaveAttribute("data-open", "true");
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
+    flush();
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -93,6 +108,7 @@ describe("sheet 集成 - 打开与关闭流程", () => {
       "sheet-footer",
       "sheet-close",
     ]) {
+      flush();
       expect(document.querySelector(`[data-slot="${slot}"]`)).not.toBeNull();
     }
 
@@ -100,7 +116,9 @@ describe("sheet 集成 - 打开与关闭流程", () => {
     const description = document.querySelector(
       '[data-slot="sheet-description"]',
     )!;
+    flush();
     expect(surface().getAttribute("aria-labelledby")).toBe(title.id);
+    flush();
     expect(surface().getAttribute("aria-describedby")).toBe(description.id);
   });
 
@@ -109,6 +127,8 @@ describe("sheet 集成 - 打开与关闭流程", () => {
     const user = userEvent.setup();
 
     await user.click(trigger());
+
+    flush();
 
     expect(surface()).toHaveAttribute("data-side", "left");
   });
@@ -120,10 +140,16 @@ describe("sheet 集成 - 打开与关闭流程", () => {
 
     fireEvent.click(overlay() as HTMLElement);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
+    flush();
     expect(surface()).toHaveAttribute("data-open", "false");
+    flush();
     expect(content()).toBe(mounted);
   });
 
@@ -133,6 +159,8 @@ describe("sheet 集成 - 打开与关闭流程", () => {
 
     fireEvent.pointerDown(overlay() as HTMLElement);
     fireEvent.click(overlay() as HTMLElement);
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledTimes(1);
   });
@@ -144,7 +172,10 @@ describe("sheet 集成 - 打开与关闭流程", () => {
     fireEvent.click(overlay() as HTMLElement);
     fireEvent.animationEnd(mounted);
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(overlay()).toBeNull();
   });
 
@@ -152,6 +183,8 @@ describe("sheet 集成 - 打开与关闭流程", () => {
     render(() => <Composed sheet={{ defaultOpen: true }} />);
 
     fireEvent.animationEnd(surface());
+
+    flush();
 
     expect(content()).not.toBeNull();
   });
@@ -164,7 +197,10 @@ describe("sheet 集成 - 打开与关闭流程", () => {
       document.querySelector('[data-slot="sheet-close"]') as HTMLElement,
     );
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -175,13 +211,18 @@ describe("sheet 集成 - 打开与关闭流程", () => {
       </Sheet>
     ));
 
+    flush();
+
     expect(document.querySelector('[data-slot="sheet-close"]')).toBeNull();
   });
 
   it("浮层标记 aria-modal=true 且可编程聚焦（继承 DialogSurface 的修复）", () => {
     render(() => <Composed sheet={{ defaultOpen: true }} />);
 
+    flush();
+
     expect(surface()).toHaveAttribute("aria-modal", "true");
+    flush();
     expect(surface()).toHaveAttribute("tabindex", "-1");
   });
 
@@ -191,7 +232,10 @@ describe("sheet 集成 - 打开与关闭流程", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -203,6 +247,8 @@ describe("sheet 集成 - 打开与关闭流程", () => {
 
     fireEvent.keyDown(panel, { key: "Escape", cancelable: true });
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });
@@ -210,9 +256,11 @@ describe("sheet 集成 - 打开与关闭流程", () => {
 describe("sheet 集成 - 受控与非受控", () => {
   it("非受控：defaultOpen 初始化 + 交互写内部状态", () => {
     render(() => <Composed sheet={{ defaultOpen: true }} />);
+    flush();
     expect(content()).not.toBeNull();
 
     fireEvent.click(overlay() as HTMLElement);
+    flush();
     expect(surface()).toHaveAttribute("data-open", "false");
   });
 
@@ -223,7 +271,10 @@ describe("sheet 集成 - 受控与非受控", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+    flush();
     expect(content()).toBeNull();
   });
 
@@ -233,9 +284,14 @@ describe("sheet 集成 - 受控与非受控", () => {
 
     fireEvent.click(overlay() as HTMLElement);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(content()).not.toBeNull();
+    flush();
     expect(surface()).toHaveAttribute("data-open", "true");
   });
 
@@ -248,10 +304,14 @@ describe("sheet 集成 - 受控与非受控", () => {
       </Sheet>
     ));
 
+    flush();
+
     expect(content()).toBeNull();
 
     setOpen(true);
     await Promise.resolve();
+
+    flush();
 
     expect(content()).not.toBeNull();
   });
@@ -261,7 +321,10 @@ describe("sheet 集成 - 根节点与滚动锁定", () => {
   it("根节点是 data-slot=sheet 的容器", () => {
     render(() => <Composed />);
 
+    flush();
+
     expect(document.querySelector('[data-slot="sheet"]')).toBeInTheDocument();
+    flush();
     expect(document.querySelector('[data-slot="dialog"]')).toBeNull();
   });
 
@@ -269,10 +332,12 @@ describe("sheet 集成 - 根节点与滚动锁定", () => {
     const { unmount } = render(() => (
       <Composed sheet={{ defaultOpen: true, lockScroll: false }} />
     ));
+    flush();
     expect(document.body.style.overflowY).toBe("");
 
     unmount();
     render(() => <Composed sheet={{ defaultOpen: true }} />);
+    flush();
     expect(document.body.style.overflowY).toBe("hidden");
   });
 });

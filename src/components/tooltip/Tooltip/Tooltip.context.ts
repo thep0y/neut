@@ -1,7 +1,7 @@
 import { createContext, useContext } from "solid-js";
 import type { TooltipContextValue } from "./Tooltip.types";
 
-export const TooltipContext = createContext<TooltipContextValue>();
+export const TooltipContext = createContext<TooltipContextValue | null>(null);
 
 export function useTooltipContext(component: string): TooltipContextValue {
   const ctx = useContext(TooltipContext);

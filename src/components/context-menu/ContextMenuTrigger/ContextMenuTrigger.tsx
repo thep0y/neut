@@ -21,22 +21,34 @@ export const ContextMenuTrigger = <T extends ValidComponent = "div">(
 
   // class / classList 必须显式摘出来并一起传给 Dynamic：
   // `{...props}` 之后再写显式 `class=` 会用 node.className 覆盖掉 classList
-  const others = omit(props as ContextMenuTriggerProps, "component", "class", "ref", "tabIndex");
+  const others = omit(
+    props as ContextMenuTriggerProps,
+    "component",
+    "class",
+    "ref",
+    "tabindex",
+  );
 
   return (
     <Dynamic
       {...others}
-      component={((props as ContextMenuTriggerProps).component as ValidComponent) ?? "div"}
+      component={
+        ((props as ContextMenuTriggerProps).component as ValidComponent) ??
+        "div"
+      }
       ref={mergeRefs(
         (el) => ctx.setTrigger(el as HTMLElement),
-        (props as ContextMenuTriggerProps).ref as Element | ((el: Element) => void) | undefined,
+        (props as ContextMenuTriggerProps).ref as
+          | Element
+          | ((el: Element) => void)
+          | undefined,
         attachListeners,
       )}
       data-slot="context-menu-trigger"
       data-popup-open={ctx.open() ? "" : undefined}
       data-pressed={ctx.open() ? "" : undefined}
-      tabindex={(props as ContextMenuTriggerProps).tabIndex ?? 0}
-      class={[clsx("select-none", (props as ContextMenuTriggerProps).class), (props as ContextMenuTriggerProps).classList]}
+      tabindex={(props as ContextMenuTriggerProps).tabindex ?? 0}
+      class={[clsx("select-none", (props as ContextMenuTriggerProps).class)]}
     />
   );
 };

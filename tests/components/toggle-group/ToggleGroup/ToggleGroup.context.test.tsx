@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useToggleGroupContext } from "~/components/toggle-group/ToggleGroup/ToggleGroup.context";
 import { ToggleGroup } from "~/components/toggle-group/ToggleGroup/ToggleGroup";
 import { ToggleGroupItem } from "~/components/toggle-group/ToggleGroupItem/ToggleGroupItem";
+import { flush } from "solid-js";
 
 /**
  * `useToggleGroupContext(component)`：缺 Provider 时抛出**中文**错误，
@@ -17,6 +18,8 @@ describe("useToggleGroupContext", () => {
   it("缺少 Provider 时抛出带组件名的中文错误", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
+    flush();
+
     expect(() => render(() => <Probe name="MyToggle" />)).toThrow(
       "<MyToggle> 必须渲染在 <ToggleGroup> 内部",
     );
@@ -27,6 +30,8 @@ describe("useToggleGroupContext", () => {
   it("默认组件名是 MyToggle", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
+    flush();
+
     expect(() => render(() => <Probe />)).toThrow(
       "<MyToggle> 必须渲染在 <ToggleGroup> 内部",
     );
@@ -35,6 +40,7 @@ describe("useToggleGroupContext", () => {
   });
 
   it("在 ToggleGroup 内部可用", () => {
+    flush();
     expect(() =>
       render(() => (
         <ToggleGroup defaultValue="bold">

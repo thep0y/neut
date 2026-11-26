@@ -53,6 +53,7 @@ export function useHoverScroll(options: UseHoverScrollOptions): void {
   onCleanup(stop);
 
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     const element = options.target();
     const enabled = options.enabled();
     if (!element || !enabled) return;
@@ -112,7 +113,7 @@ export function useHoverScroll(options: UseHoverScrollOptions): void {
     element.addEventListener("touchstart", stop, { passive: true });
     element.addEventListener("wheel", stop, { passive: true });
     element.addEventListener("keydown", stop);
-    onCleanup(() => {
+    cleanupFns.push(() => {
       stop();
       element.removeEventListener("pointermove", onPointerMove);
       element.removeEventListener("pointerleave", stop);
@@ -121,5 +122,9 @@ export function useHoverScroll(options: UseHoverScrollOptions): void {
       element.removeEventListener("wheel", stop);
       element.removeEventListener("keydown", stop);
     });
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 }

@@ -1,5 +1,5 @@
 import { fireEvent } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContextMenuLabel } from "~/components/context-menu/ContextMenuLabel/ContextMenuLabel";
 import { ContextMenuRadioGroup } from "~/components/context-menu/ContextMenuRadioGroup/ContextMenuRadioGroup";
@@ -23,8 +23,11 @@ describe("ContextMenuRadioGroup - 渲染与 ARIA", () => {
     ));
 
     const group = slot("context-menu-radio-group")!;
+    flush();
     expect(group).toHaveAttribute("role", "group");
+    flush();
     expect(group).toHaveAttribute("data-slot", "context-menu-radio-group");
+    flush();
     expect(group.className).toContain("my-group");
   });
 
@@ -38,7 +41,9 @@ describe("ContextMenuRadioGroup - 渲染与 ARIA", () => {
 
     const group = slot("context-menu-radio-group")!;
     const label = slot("context-menu-label")!;
+    flush();
     expect(group).toHaveAttribute("aria-labelledby", label.id);
+    flush();
     expect(
       document.getElementById(group.getAttribute("aria-labelledby")!),
     ).toBe(label);
@@ -55,8 +60,11 @@ describe("ContextMenuRadioGroup - 非受控与受控", () => {
     ));
 
     const items = radioItems();
+    flush();
     expect(items[0]).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(items[1]).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(items[1]).toHaveAttribute("data-checked", "");
   });
 
@@ -72,7 +80,10 @@ describe("ContextMenuRadioGroup - 非受控与受控", () => {
 
     fireEvent.click(radioItems()[1]!);
 
+    flush();
+
     expect(radioItems()[1]).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(onValueChange).toHaveBeenCalledWith(
       "b",
       expect.objectContaining({ reason: "item-press" }),
@@ -91,8 +102,12 @@ describe("ContextMenuRadioGroup - 非受控与受控", () => {
 
     fireEvent.click(radioItems()[1]!);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("b", expect.anything());
+    flush();
     expect(radioItems()[0]).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(radioItems()[1]).toHaveAttribute("aria-checked", "false");
   });
 
@@ -108,7 +123,10 @@ describe("ContextMenuRadioGroup - 非受控与受控", () => {
 
     setValue("b");
 
+    flush();
+
     expect(radioItems()[0]).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(radioItems()[1]).toHaveAttribute("aria-checked", "true");
   });
 });
@@ -124,12 +142,17 @@ describe("ContextMenuRadioGroup - disabled", () => {
     await waitForMount();
 
     const item = radioItems()[0]!;
+    flush();
     expect(item).toHaveAttribute("aria-disabled", "true");
+    flush();
     expect(item).toHaveAttribute("data-disabled", "");
 
     fireEvent.click(item);
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
+    flush();
     expect(item).toHaveAttribute("aria-checked", "false");
   });
 });

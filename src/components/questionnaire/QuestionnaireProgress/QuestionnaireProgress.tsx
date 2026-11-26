@@ -34,10 +34,12 @@ export function QuestionnaireProgress(props: QuestionnaireProgressProps) {
       data-total={state().total}
       data-first={state().first ? "" : undefined}
       data-last={state().last ? "" : undefined}
-      class={[clsx(
-        "min-h-[1lh] w-fit min-w-[14ch] font-medium text-xs text-muted-foreground tabular-nums",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "min-h-[1lh] w-fit min-w-[14ch] font-medium text-xs text-muted-foreground tabular-nums",
+          props.class,
+        ),
+      ]}
     >
       {typeof props.children === "function"
         ? (props.children as (state: QuestionnaireRootState) => JSX.Element)(

@@ -1,5 +1,5 @@
 import { fireEvent } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContextMenuCheckboxItem } from "~/components/context-menu/ContextMenuCheckboxItem/ContextMenuCheckboxItem";
 import { renderOpenMenu, slot, waitForMount } from "../test-utils";
@@ -22,10 +22,16 @@ describe("ContextMenuCheckboxItem - 渲染与 ARIA", () => {
       <ContextMenuCheckboxItem>书签栏</ContextMenuCheckboxItem>
     ));
 
+    flush();
+
     expect(item()).toHaveAttribute("role", "menuitemcheckbox");
+    flush();
     expect(item()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(item()).toHaveAttribute("data-unchecked", "");
+    flush();
     expect(item()).not.toHaveAttribute("data-checked");
+    flush();
     expect(indicatorHasCheck()).toBe(false);
   });
 
@@ -34,9 +40,14 @@ describe("ContextMenuCheckboxItem - 渲染与 ARIA", () => {
       <ContextMenuCheckboxItem defaultChecked>书签栏</ContextMenuCheckboxItem>
     ));
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(item()).toHaveAttribute("data-checked", "");
+    flush();
     expect(item()).not.toHaveAttribute("data-unchecked");
+    flush();
     expect(indicatorHasCheck()).toBe(true);
   });
 
@@ -47,8 +58,12 @@ describe("ContextMenuCheckboxItem - 渲染与 ARIA", () => {
       </ContextMenuCheckboxItem>
     ));
 
+    flush();
+
     expect(item()).toHaveAttribute("data-inset", "");
+    flush();
     expect(item()).toHaveAttribute("data-disabled", "");
+    flush();
     expect(item()).toHaveAttribute("aria-disabled", "true");
   });
 });
@@ -65,12 +80,17 @@ describe("ContextMenuCheckboxItem - 非受控", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(item()).toHaveAttribute("data-checked", "");
+    flush();
     expect(onCheckedChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: "item-press" }),
     );
+    flush();
     expect(slot("context-menu-content")).toBeInTheDocument();
   });
 
@@ -87,7 +107,10 @@ describe("ContextMenuCheckboxItem - 非受控", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(slot("context-menu-content")).toBeInTheDocument();
   });
 
@@ -102,7 +125,10 @@ describe("ContextMenuCheckboxItem - 非受控", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(onCheckedChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -118,6 +144,7 @@ describe("ContextMenuCheckboxItem - 非受控", () => {
     fireEvent.click(item());
 
     const details = onCheckedChange.mock.calls[0]![1] as { trigger: Element };
+    flush();
     expect(details.trigger).toBe(item());
   });
 
@@ -133,10 +160,13 @@ describe("ContextMenuCheckboxItem - 非受控", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "item-press" }),
     );
+    flush();
     expect(slot("context-menu-content")).toBeNull();
   });
 
@@ -151,7 +181,10 @@ describe("ContextMenuCheckboxItem - 非受控", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onCheckedChange).not.toHaveBeenCalled();
+    flush();
     expect(item()).toHaveAttribute("aria-checked", "false");
   });
 
@@ -169,7 +202,10 @@ describe("ContextMenuCheckboxItem - 非受控", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onCheckedChange).not.toHaveBeenCalled();
+    flush();
     expect(item()).toHaveAttribute("aria-checked", "false");
   });
 });
@@ -189,7 +225,10 @@ describe("ContextMenuCheckboxItem - 受控", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
+    flush();
     expect(item()).toHaveAttribute("aria-checked", "false");
   });
 
@@ -202,11 +241,16 @@ describe("ContextMenuCheckboxItem - 受控", () => {
     ));
     await waitForMount();
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "false");
 
     setChecked(true);
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(item()).toHaveAttribute("data-checked", "");
   });
 });
@@ -222,6 +266,8 @@ describe("ContextMenuCheckboxItem - 字符导航与指针移动", () => {
     await waitForMount();
 
     fireEvent.keyDown(slot("context-menu-content")!, { key: "状" });
+
+    flush();
 
     expect(
       document.querySelectorAll('[data-slot="context-menu-checkbox-item"]')[1],
@@ -241,9 +287,11 @@ describe("ContextMenuCheckboxItem - 字符导航与指针移动", () => {
       '[data-slot="context-menu-checkbox-item"]',
     );
     fireEvent.pointerEnter(items[1]!);
+    flush();
     expect(items[1]).toHaveAttribute("data-highlighted", "");
 
     fireEvent.pointerMove(items[0]!);
+    flush();
     expect(items[0]).toHaveAttribute("data-highlighted", "");
   });
 });

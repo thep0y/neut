@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContextMenuSubmenuContext } from "~/components/context-menu/context-menu.context";
 import type {
@@ -52,7 +52,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -64,18 +63,24 @@ describe("DropdownMenuSubContent - 指针进出", () => {
     await waitForMount();
     fireEvent.click(subTrigger());
     await vi.advanceTimersByTimeAsync(0);
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     fireEvent.pointerLeave(subTrigger());
     fireEvent.pointerEnter(subContent()!);
     await vi.advanceTimersByTimeAsync(200);
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     fireEvent.pointerLeave(subContent()!);
     await vi.advanceTimersByTimeAsync(100);
 
+    flush();
+
     expect(subContent()).toBeNull();
+    flush();
     expect(onPointerEnter).toHaveBeenCalledTimes(1);
+    flush();
     expect(onPointerLeave).toHaveBeenCalledTimes(1);
   });
 });
@@ -154,7 +159,10 @@ describe("DropdownMenuSubContent - 关闭后焦点归还的守卫（假子菜单
     h.setRootOpen(false);
     h.setOpen(false);
 
+    flush();
+
     expect(h.setActiveId).not.toHaveBeenCalled();
+    flush();
     expect(h.focus).not.toHaveBeenCalled();
   });
 
@@ -164,7 +172,10 @@ describe("DropdownMenuSubContent - 关闭后焦点归还的守卫（假子菜单
     h.setOpen(true);
     h.setOpen(false);
 
+    flush();
+
     expect(h.setActiveId).not.toHaveBeenCalled();
+    flush();
     expect(h.focus).not.toHaveBeenCalled();
   });
 
@@ -175,7 +186,10 @@ describe("DropdownMenuSubContent - 关闭后焦点归还的守卫（假子菜单
     h.setOpen(true);
     h.setOpen(false);
 
+    flush();
+
     expect(h.setActiveId).toHaveBeenCalledWith("item-1");
+    flush();
     expect(h.focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 });

@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Select } from "~/components/select/Select/Select";
 import { SelectContent } from "~/components/select/SelectContent/SelectContent";
@@ -39,6 +39,8 @@ describe("SelectValue - 展示文本推导", () => {
   it("有选中值时显示该项的 label", async () => {
     await renderValue({ defaultValue: "apple", placeholder: "请选择" });
 
+    flush();
+
     expect(triggerText()).toContain("苹果");
   });
 
@@ -48,6 +50,8 @@ describe("SelectValue - 展示文本推导", () => {
       placeholder: "请选择",
       itemLabel: "苹果（label）",
     });
+
+    flush();
 
     expect(triggerText()).toContain("苹果（label）");
   });
@@ -67,9 +71,13 @@ describe("SelectValue - 展示文本推导", () => {
     await Promise.resolve();
     await Promise.resolve();
 
+    flush();
+
     expect(triggerText()).toContain("苹果");
 
     setLabel("Apricot");
+
+    flush();
 
     expect(triggerText()).toContain("Apricot");
   });
@@ -78,11 +86,15 @@ describe("SelectValue - 展示文本推导", () => {
     // 覆盖 `?? ""` 兜底：既没有 label 也没有 placeholder
     await renderValue({});
 
+    flush();
+
     expect(triggerText()).toBe("");
   });
 
   it("未选中但传了 placeholder 时展示 placeholder", async () => {
     await renderValue({ placeholder: "请选择" });
+
+    flush();
 
     expect(triggerText()).toContain("请选择");
   });

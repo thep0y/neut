@@ -151,7 +151,7 @@ loop=false 边界停止,loop=true 环绕;跳过 disabled
 **roving tabindex**(`TabsTrigger` 内计算):
 
 ```ts
-tabIndex = disabled
+tabindex = disabled
   ? -1
   : highlighted === value && isUsable(value)
     ? 0 // 焦点所在且可用

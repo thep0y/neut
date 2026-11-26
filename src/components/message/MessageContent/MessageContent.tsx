@@ -9,10 +9,12 @@ export function MessageContent(props: MessageContentProps) {
     <div
       {...rest}
       data-slot="message-content"
-      class={[clsx(
-        "flex w-full min-w-0 flex-col gap-2.5 break-words group-data-[align=end]/message:*:data-slot:self-end",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "flex w-full min-w-0 flex-col gap-2.5 break-words group-data-[align=end]/message:*:data-slot:self-end",
+          props.class,
+        ),
+      ]}
     />
   );
 }

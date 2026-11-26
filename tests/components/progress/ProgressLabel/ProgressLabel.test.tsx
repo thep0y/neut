@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Progress } from "~/components/progress/Progress/Progress";
 import { ProgressLabel } from "~/components/progress/ProgressLabel/ProgressLabel";
+import { flush } from "solid-js";
 
 /** ProgressLabel：进度条旁边的说明文字。 */
 describe("ProgressLabel", () => {
@@ -13,7 +14,10 @@ describe("ProgressLabel", () => {
     ));
     const label = container.querySelector("[data-slot='progress-label']");
 
+    flush();
+
     expect(label?.tagName).toBe("SPAN");
+    flush();
     expect(label?.textContent).toBe("上传中");
   });
 
@@ -25,8 +29,12 @@ describe("ProgressLabel", () => {
     ));
     const label = container.querySelector("[data-slot='progress-label']")!;
 
+    flush();
+
     expect(label.className).toContain("my-label");
+    flush();
     expect(label.className).toContain("muted");
+    flush();
     expect(label.id).toBe("l");
   });
 });

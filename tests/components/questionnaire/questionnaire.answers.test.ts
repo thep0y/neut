@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal, type Accessor } from "solid-js";
+import { createSignal, type Accessor, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { createAnswerBookkeeping } from "~/components/questionnaire/questionnaire.answers";
 import type { QuestionnaireAnswerEntry } from "~/components/questionnaire/questionnaire.context";
@@ -38,12 +38,17 @@ describe("createAnswerBookkeeping 注册答案控件", () => {
 
     result.registerAnswerControl(entry);
 
+    flush();
+
     expect(result.answers()).toEqual([entry]);
+    flush();
     expect(result.getAnswerByElement(entry.element)).toBe(entry);
   });
 
   it("未注册的元素反查为 null", () => {
     const { result } = setup();
+
+    flush();
 
     expect(
       result.getAnswerByElement(document.createElement("input")),
@@ -69,6 +74,8 @@ describe("createAnswerBookkeeping 注册答案控件", () => {
     result.registerAnswerControl(first);
     result.registerAnswerControl(second);
 
+    flush();
+
     expect(result.answers()).toEqual([second]);
   });
 
@@ -77,6 +84,8 @@ describe("createAnswerBookkeeping 注册答案控件", () => {
     const unregister = result.registerAnswerControl(control("choice"));
 
     unregister();
+
+    flush();
 
     expect(result.answers()).toEqual([]);
   });
@@ -87,6 +96,8 @@ describe("createAnswerBookkeeping hasInputAnswer", () => {
     const { result } = setup();
 
     result.registerAnswerControl(control("input", { elementType: "text" }));
+
+    flush();
 
     expect(result.hasInputAnswer()).toBe(true);
   });
@@ -100,12 +111,16 @@ describe("createAnswerBookkeeping hasInputAnswer", () => {
         control("input", { elementType, value: "v" }),
       );
 
+      flush();
+
       expect(result.hasInputAnswer()).toBe(false);
     },
   );
 
   it("没有答案时为 false", () => {
     const { result } = setup();
+
+    flush();
 
     expect(result.hasInputAnswer()).toBe(false);
   });
@@ -122,6 +137,8 @@ describe("createAnswerBookkeeping 选中解析", () => {
     result.setAnswerSelectionFromInteraction(a.id, true);
     result.setAnswerSelectionFromInteraction(b.id, true);
 
+    flush();
+
     expect(result.selections()).toEqual([b.id]);
   });
 
@@ -136,6 +153,8 @@ describe("createAnswerBookkeeping 选中解析", () => {
     result.setAnswerSelectionFromInteraction(b.id, true);
     result.setAnswerSelectionFromInteraction(b.id, true);
 
+    flush();
+
     expect(result.selections()).toEqual([a.id, b.id]);
   });
 
@@ -147,6 +166,8 @@ describe("createAnswerBookkeeping 选中解析", () => {
 
     result.setAnswerSelectionFromInteraction(a.id, false);
 
+    flush();
+
     expect(result.selections()).toEqual([]);
   });
 
@@ -155,6 +176,8 @@ describe("createAnswerBookkeeping 选中解析", () => {
 
     result.registerAnswerSelection("a", true);
     result.registerAnswerSelection("b", true);
+
+    flush();
 
     expect(result.selections()).toEqual(["a"]);
   });
@@ -166,6 +189,8 @@ describe("createAnswerBookkeeping 选中解析", () => {
     result.registerAnswerSelection("a", true);
     result.registerAnswerSelection("b", true);
 
+    flush();
+
     expect(result.selections()).toEqual(["a", "b"]);
   });
 
@@ -173,6 +198,8 @@ describe("createAnswerBookkeeping 选中解析", () => {
     const { result } = setup();
 
     result.registerAnswerSelection("a", false);
+
+    flush();
 
     expect(result.selections()).toEqual([]);
   });
@@ -184,7 +211,10 @@ describe("createAnswerBookkeeping 选中解析", () => {
 
     unregister();
 
+    flush();
+
     expect(result.selections()).toEqual([]);
+    flush();
     expect(result.defaults()).toEqual([]);
   });
 
@@ -192,9 +222,12 @@ describe("createAnswerBookkeeping 选中解析", () => {
     const { result } = setup({ multiple: false });
     result.syncControlledAnswerSelection("a", true);
 
+    flush();
+
     expect(result.selections()).toEqual(["a"]);
 
     result.syncControlledAnswerSelection("a", false);
+    flush();
     expect(result.selections()).toEqual([]);
   });
 });
@@ -206,6 +239,8 @@ describe("createAnswerBookkeeping 默认值", () => {
     result.setAnswerDefault("a", true);
     result.setAnswerDefault("a", true);
 
+    flush();
+
     expect(result.defaults()).toEqual(["a"]);
   });
 
@@ -215,6 +250,8 @@ describe("createAnswerBookkeeping 默认值", () => {
 
     result.setAnswerDefault("a", false);
 
+    flush();
+
     expect(result.defaults()).toEqual([]);
   });
 });
@@ -223,7 +260,10 @@ describe("createAnswerBookkeeping status", () => {
   it("没有选中任何答案时未作答", () => {
     const { result } = setup();
 
+    flush();
+
     expect(result.status()).toBe("unanswered");
+    flush();
     expect(result.answeredOk()).toBe(false);
   });
 
@@ -234,7 +274,10 @@ describe("createAnswerBookkeeping status", () => {
 
     result.setAnswerSelectionFromInteraction(a.id, true);
 
+    flush();
+
     expect(result.status()).toBe("answered");
+    flush();
     expect(result.answeredOk()).toBe(true);
   });
 
@@ -244,6 +287,8 @@ describe("createAnswerBookkeeping status", () => {
     result.registerAnswerControl(a);
 
     result.setAnswerSelectionFromInteraction(a.id, true);
+
+    flush();
 
     expect(result.status()).toBe("unanswered");
   });
@@ -256,14 +301,20 @@ describe("createAnswerBookkeeping status", () => {
 
     result.skip();
 
+    flush();
+
     expect(result.status()).toBe("skipped");
+    flush();
     expect(result.selections()).toEqual([]);
   });
 
   it("必填题目不允许跳过", () => {
     const { result } = setup({ required: true });
 
+    flush();
+
     expect(result.skip()).toBe(false);
+    flush();
     expect(result.status()).toBe("unanswered");
   });
 
@@ -275,17 +326,22 @@ describe("createAnswerBookkeeping status", () => {
 
     result.setAnswerSelectionFromInteraction(a.id, true);
 
+    flush();
+
     expect(result.status()).toBe("answered");
   });
 
   it("skippable 只在已跳过且非必填时为 true", () => {
     const { result, setRequired } = setup();
+    flush();
     expect(result.skippable()).toBe(false);
 
     result.skip();
+    flush();
     expect(result.skippable()).toBe(true);
 
     setRequired(true);
+    flush();
     expect(result.skippable()).toBe(false);
   });
 });
@@ -294,8 +350,11 @@ describe("createAnswerBookkeeping reset / touched", () => {
   it("touched 初始为 false，markTouched 后为 true", () => {
     const { result } = setup();
 
+    flush();
+
     expect(result.touched()).toBe(false);
     result.markTouched();
+    flush();
     expect(result.touched()).toBe(true);
   });
 
@@ -307,6 +366,8 @@ describe("createAnswerBookkeeping reset / touched", () => {
 
     result.reset();
 
+    flush();
+
     expect(result.selections()).toEqual(["a"]);
   });
 
@@ -316,6 +377,8 @@ describe("createAnswerBookkeeping reset / touched", () => {
     result.setAnswerDefault("b", true);
 
     result.reset();
+
+    flush();
 
     expect(result.selections()).toEqual(["a", "b"]);
   });
@@ -328,8 +391,12 @@ describe("createAnswerBookkeeping reset / touched", () => {
 
     result.reset();
 
+    flush();
+
     expect(result.touched()).toBe(false);
+    flush();
     expect(result.status()).toBe("unanswered");
+    flush();
     expect(result.resetVersion()).toBe(before + 1);
   });
 });

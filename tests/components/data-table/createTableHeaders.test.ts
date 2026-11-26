@@ -6,6 +6,7 @@ import type {
   ColumnDef,
   DataTable,
 } from "~/components/data-table/data-table.types";
+import { flush } from "solid-js";
 
 /**
  * 表头分组：当前只有一行。`render()` 支持字符串表头、函数表头，
@@ -49,18 +50,26 @@ describe("createTableHeaders", () => {
       ["age", { id: "age", header: "年龄" }],
     ]);
 
+    flush();
+
     expect(groups).toHaveLength(1);
+    flush();
     expect(groups[0]?.id).toBe("header");
+    flush();
     expect(groups[0]?.headers.map((header) => header.id)).toEqual([
       "name",
       "age",
     ]);
+    flush();
     expect(groups[0]?.headers[0]?.column).toBe(columns[0]);
+    flush();
     expect(groups[0]?.headers[0]?.isPlaceholder).toBe(false);
   });
 
   it("字符串表头直接渲染", () => {
     const { groups } = setup([["name", { id: "name", header: "姓名" }]]);
+
+    flush();
 
     expect(groups[0]?.headers[0]?.render()).toBe("姓名");
   });
@@ -77,7 +86,10 @@ describe("createTableHeaders", () => {
       ],
     ]);
 
+    flush();
+
     expect(groups[0]?.headers[0]?.render()).toBe("col:name");
+    flush();
     expect(columns[0]?.id).toBe("name");
   });
 
@@ -87,7 +99,10 @@ describe("createTableHeaders", () => {
       ["age", {}],
     ]);
 
+    flush();
+
     expect(groups[0]?.headers[0]?.render()).toBe("name");
+    flush();
     expect(groups[0]?.headers[1]?.render()).toBe("age");
   });
 
@@ -104,9 +119,12 @@ describe("createTableHeaders", () => {
       }),
     );
 
+    flush();
+
     expect(result()[0]?.headers).toHaveLength(2);
 
     visible = [columns[0]!];
+    flush();
     expect(result()[0]?.headers.map((header) => header.id)).toEqual(["name"]);
   });
 });

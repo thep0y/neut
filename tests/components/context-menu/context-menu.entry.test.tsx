@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createComponent, createSignal } from "solid-js";
+import { createComponent, createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { ContextMenuPopupContext } from "~/components/context-menu/context-menu.context";
 import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";
@@ -39,7 +39,7 @@ function setup(options: { highlightItemOnHover?: boolean } = {}): Harness {
 
 function wrapper(popup: ContextMenuPopupContextValue) {
   return (props: { children: JSX.Element }) =>
-    createComponent(ContextMenuPopupContext.Provider, {
+    createComponent(ContextMenuPopupContext, {
       value: popup,
       get children() {
         return props.children;
@@ -72,10 +72,15 @@ describe("useContextMenuEntry", () => {
       { wrapper: wrapper(harness.popup) },
     );
 
+    flush();
+
     expect(harness.registerItem).toHaveBeenCalledTimes(1);
+    flush();
     expect(harness.unregister).not.toHaveBeenCalled();
 
     cleanup();
+
+    flush();
 
     expect(harness.unregister).toHaveBeenCalledTimes(1);
   });
@@ -92,6 +97,8 @@ describe("useContextMenuEntry", () => {
         }),
       { wrapper: wrapper(harness.popup) },
     );
+
+    flush();
 
     expect(harness.registerItem).not.toHaveBeenCalled();
   });
@@ -113,6 +120,7 @@ describe("useContextMenuEntry", () => {
     const entry = harness.registerItem.mock.calls[0]![0] as {
       label: () => string;
     };
+    flush();
     expect(entry.label()).toBe("显式标签");
   });
 
@@ -133,6 +141,7 @@ describe("useContextMenuEntry", () => {
     const entry = harness.registerItem.mock.calls[0]![0] as {
       label: () => string;
     };
+    flush();
     expect(entry.label()).toBe("复制");
   });
 
@@ -153,6 +162,7 @@ describe("useContextMenuEntry", () => {
     const entry = harness.registerItem.mock.calls[0]![0] as {
       label: () => string;
     };
+    flush();
     expect(entry.label()).toBe("");
   });
 
@@ -176,10 +186,13 @@ describe("useContextMenuEntry", () => {
       activate: () => void;
       openPopup?: unknown;
     };
+    flush();
     expect(entry.hasPopup()).toBe(false);
+    flush();
     expect(entry.openPopup).toBeUndefined();
 
     entry.activate();
+    flush();
     expect(click).toHaveBeenCalledTimes(1);
   });
 
@@ -207,10 +220,13 @@ describe("useContextMenuEntry", () => {
       activate: () => void;
       openPopup: () => void;
     };
+    flush();
     expect(entry.hasPopup()).toBe(true);
     entry.activate();
     entry.openPopup();
+    flush();
     expect(activate).toHaveBeenCalledTimes(1);
+    flush();
     expect(openPopup).toHaveBeenCalledTimes(1);
   });
 
@@ -228,11 +244,17 @@ describe("useContextMenuEntry", () => {
       { wrapper: wrapper(harness.popup) },
     );
 
+    flush();
+
     expect(result.id).toMatch(/^context-menu-item-/);
+    flush();
     expect(result.popup).toBe(harness.popup);
+    flush();
     expect(result.isActive()).toBe(false);
 
     harness.setActiveId(result.id);
+
+    flush();
 
     expect(result.isActive()).toBe(true);
   });
@@ -253,6 +275,8 @@ describe("useContextMenuEntry", () => {
 
     result.highlight();
 
+    flush();
+
     expect(harness.highlight).toHaveBeenCalledWith(result.id);
   });
 
@@ -272,6 +296,8 @@ describe("useContextMenuEntry", () => {
 
     result.highlight();
 
+    flush();
+
     expect(harness.highlight).not.toHaveBeenCalled();
   });
 
@@ -290,6 +316,8 @@ describe("useContextMenuEntry", () => {
     );
 
     result.highlight();
+
+    flush();
 
     expect(harness.highlight).not.toHaveBeenCalled();
   });

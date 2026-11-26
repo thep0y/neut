@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "~/components/toast/Toaster/Toaster";
 import { removeToast, toast as toastApi } from "~/components/toast/state/toast";
 import type { ExternalToast } from "~/components/toast/Toast/Toast.types";
+import { flush } from "solid-js";
 
 function addToast(message: string, options: ExternalToast = {}) {
   return toastApi(message, options);
@@ -42,20 +43,30 @@ describe("Toaster 容器", () => {
     render(() => <Toaster />);
 
     const toaster = document.querySelector('[data-slot="toaster"]');
+    flush();
     expect(toaster).not.toBeNull();
 
     const [viewport] = viewports();
+    flush();
     expect(viewport.tagName).toBe("OL");
+    flush();
     expect(viewport).toHaveAttribute("aria-live", "polite");
+    flush();
     expect(viewport).toHaveAttribute("aria-relevant", "additions text");
+    flush();
     expect(viewport).toHaveAttribute("aria-atomic", "false");
+    flush();
     expect(viewport).toHaveAttribute("aria-label", "Notifications");
+    flush();
     expect(viewport).toHaveAttribute("tabindex", "-1");
+    flush();
     expect(viewport).toHaveAttribute("data-position", "bottom-right");
   });
 
   it("没有 toast 时不渲染视口", () => {
     render(() => <Toaster />);
+
+    flush();
 
     expect(viewports()).toHaveLength(0);
   });
@@ -64,12 +75,14 @@ describe("Toaster 容器", () => {
     addToast("已保存");
 
     const { unmount } = render(() => <Toaster containerAriaLabel="通知中心" />);
+    flush();
     expect(viewports()[0]).toHaveAttribute("aria-label", "通知中心");
     unmount();
 
     render(() => (
       <Toaster containerAriaLabel="通知中心" customAriaLabel="自定义通知" />
     ));
+    flush();
     expect(viewports()[0]).toHaveAttribute("aria-label", "自定义通知");
   });
 
@@ -77,6 +90,8 @@ describe("Toaster 容器", () => {
     addToast("已保存");
 
     render(() => <Toaster dir="rtl" />);
+
+    flush();
 
     expect(document.querySelector('[data-slot="toaster"]')).toHaveAttribute(
       "dir",
@@ -88,6 +103,8 @@ describe("Toaster 容器", () => {
     addToast("已保存");
 
     render(() => <Toaster dir="auto" />);
+
+    flush();
 
     expect(document.querySelector('[data-slot="toaster"]')).toHaveAttribute(
       "dir",
@@ -102,6 +119,8 @@ describe("Toaster 选择与展开", () => {
 
     render(() => <Toaster />);
 
+    flush();
+
     expect(renderedToasts()).toHaveLength(3);
   });
 
@@ -109,6 +128,8 @@ describe("Toaster 选择与展开", () => {
     for (const message of ["一", "二", "三", "四"]) addToast(message);
 
     render(() => <Toaster visibleToasts={2} />);
+
+    flush();
 
     expect(renderedToasts()).toHaveLength(2);
   });
@@ -119,7 +140,10 @@ describe("Toaster 选择与展开", () => {
     render(() => <Toaster expand />);
     const [viewport] = viewports();
 
+    flush();
+
     expect(viewport).toHaveClass("flex-col-reverse");
+    flush();
     expect(renderedToasts()).toHaveLength(4);
   });
 
@@ -128,14 +152,19 @@ describe("Toaster 选择与展开", () => {
 
     render(() => <Toaster />);
     const [viewport] = viewports();
+    flush();
     expect(renderedToasts()).toHaveLength(3);
 
     viewport.dispatchEvent(new MouseEvent("mouseenter"));
+    flush();
     expect(viewport).toHaveClass("flex-col-reverse");
+    flush();
     expect(renderedToasts()).toHaveLength(4);
 
     viewport.dispatchEvent(new MouseEvent("mouseleave"));
+    flush();
     expect(viewport).toHaveClass("grid");
+    flush();
     expect(renderedToasts()).toHaveLength(3);
   });
 
@@ -144,9 +173,12 @@ describe("Toaster 选择与展开", () => {
     render(() => <Toaster />);
     const [bottomViewport] = viewports();
 
+    flush();
+
     expect(bottomViewport).toHaveClass("grid");
 
     bottomViewport.dispatchEvent(new MouseEvent("mouseenter"));
+    flush();
     expect(bottomViewport).toHaveClass("flex-col-reverse");
   });
 
@@ -157,7 +189,10 @@ describe("Toaster 选择与展开", () => {
 
     viewport.dispatchEvent(new MouseEvent("mouseenter"));
 
+    flush();
+
     expect(viewport).toHaveClass("flex-col");
+    flush();
     expect(viewport).not.toHaveClass("flex-col-reverse");
   });
 
@@ -166,14 +201,17 @@ describe("Toaster 选择与展开", () => {
 
     render(() => <Toaster />);
     const [viewport] = viewports();
+    flush();
     expect(viewport).toHaveClass("grid");
 
     document.dispatchEvent(
       new KeyboardEvent("keydown", { altKey: true, code: "KeyT" }),
     );
+    flush();
     expect(viewport).toHaveClass("flex-col-reverse");
 
     document.dispatchEvent(new KeyboardEvent("keydown", { code: "Escape" }));
+    flush();
     expect(viewport).toHaveClass("grid");
   });
 });
@@ -184,6 +222,8 @@ describe("Toaster 多视口与归属", () => {
     addToast("左上", { position: "top-left" });
 
     render(() => <Toaster />);
+
+    flush();
 
     expect(viewports().map((node) => node.dataset.position)).toEqual([
       "bottom-right",
@@ -197,7 +237,10 @@ describe("Toaster 多视口与归属", () => {
 
     render(() => <Toaster id="panel" />);
 
+    flush();
+
     expect(renderedToasts()).toHaveLength(1);
+    flush();
     expect(renderedToasts()[0]).toHaveTextContent("面板");
   });
 
@@ -207,7 +250,10 @@ describe("Toaster 多视口与归属", () => {
 
     render(() => <Toaster />);
 
+    flush();
+
     expect(renderedToasts()).toHaveLength(1);
+    flush();
     expect(renderedToasts()[0]).toHaveTextContent("无归属");
   });
 });
@@ -219,8 +265,11 @@ describe("Toaster 配置下发", () => {
     render(() => <Toaster offset={32} mobileOffset={8} gap={20} />);
 
     const [viewport] = viewports();
+    flush();
     expect(viewport.style.bottom).toBe("32px");
+    flush();
     expect(viewport.style.gap).toBe("20px");
+    flush();
     expect(viewport.style.getPropertyValue("--mobile-offset-bottom")).toBe(
       "8px",
     );
@@ -231,6 +280,8 @@ describe("Toaster 配置下发", () => {
 
     render(() => <Toaster style={{ "max-width": "420px" }} />);
 
+    flush();
+
     expect(viewports()[0].style.maxWidth).toBe("420px");
   });
 
@@ -238,6 +289,8 @@ describe("Toaster 配置下发", () => {
     addToast("一");
 
     render(() => <Toaster toastOptions={{ closeButton: true }} />);
+
+    flush();
 
     expect(document.querySelector('[data-slot="toast-close"]')).not.toBeNull();
   });
@@ -247,6 +300,8 @@ describe("Toaster 配置下发", () => {
 
     render(() => <Toaster closeButton />);
 
+    flush();
+
     expect(document.querySelector('[data-slot="toast-close"]')).not.toBeNull();
   });
 
@@ -255,6 +310,8 @@ describe("Toaster 配置下发", () => {
 
     render(() => <Toaster closeButton />);
 
+    flush();
+
     expect(document.querySelector('[data-slot="toast-close"]')).toBeNull();
   });
 
@@ -262,6 +319,8 @@ describe("Toaster 配置下发", () => {
     addToast("一");
 
     render(() => <Toaster toastOptions={{ class: "toaster-option-class" }} />);
+
+    flush();
 
     expect(renderedToasts()[0]).toHaveClass("toaster-option-class");
   });
@@ -276,6 +335,8 @@ describe("Toaster 配置下发", () => {
       />
     ));
 
+    flush();
+
     expect(
       document.querySelector('[data-slot="toast-close"]'),
     ).toHaveAccessibleName("关闭这条通知");
@@ -285,9 +346,11 @@ describe("Toaster 配置下发", () => {
     addToast("一");
 
     render(() => <Toaster toastOptions={{ duration: 1000 }} />);
+    flush();
     expect(renderedToasts()[0]).toHaveAttribute("data-state", "open");
 
     vi.advanceTimersByTime(1000);
+    flush();
     expect(renderedToasts()[0]).toHaveAttribute("data-state", "closed");
   });
 
@@ -297,9 +360,11 @@ describe("Toaster 配置下发", () => {
     render(() => <Toaster duration={500} toastOptions={{ duration: 1000 }} />);
 
     vi.advanceTimersByTime(500);
+    flush();
     expect(renderedToasts()[0]).toHaveAttribute("data-state", "open");
 
     vi.advanceTimersByTime(500);
+    flush();
     expect(renderedToasts()[0]).toHaveAttribute("data-state", "closed");
   });
 
@@ -309,6 +374,7 @@ describe("Toaster 配置下发", () => {
     render(() => <Toaster duration={5000} />);
 
     vi.advanceTimersByTime(200);
+    flush();
     expect(renderedToasts()[0]).toHaveAttribute("data-state", "closed");
   });
 
@@ -316,6 +382,8 @@ describe("Toaster 配置下发", () => {
     addToast("一");
 
     render(() => <Toaster richColors />);
+
+    flush();
 
     expect(renderedToasts()[0]).toHaveAttribute("data-rich-colors", "true");
   });
@@ -325,7 +393,10 @@ describe("Toaster 配置下发", () => {
 
     render(() => <Toaster variant="colored" />);
 
+    flush();
+
     expect(renderedToasts()[0]).toHaveAttribute("data-variant", "colored");
+    flush();
     expect(renderedToasts()[0]).toHaveClass("bg-success");
   });
 
@@ -336,6 +407,8 @@ describe("Toaster 配置下发", () => {
       <Toaster variant="colored" toastOptions={{ variant: "popover" }} />
     ));
 
+    flush();
+
     expect(renderedToasts()[0]).toHaveAttribute("data-variant", "popover");
   });
 
@@ -344,6 +417,8 @@ describe("Toaster 配置下发", () => {
 
     render(() => <Toaster variant="colored" />);
 
+    flush();
+
     expect(renderedToasts()[0]).toHaveAttribute("data-variant", "semantic");
   });
 
@@ -351,6 +426,8 @@ describe("Toaster 配置下发", () => {
     toastApi.success("一");
 
     render(() => <Toaster icons={{ success: <span data-icon="ok" /> }} />);
+
+    flush();
 
     expect(document.querySelector('[data-icon="ok"]')).not.toBeNull();
   });

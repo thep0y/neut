@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import type { Orientation } from "~/components/carousel/Carousel/Carousel.types";
 import { Carousel, CarouselContent, CarouselItem } from "~/components/carousel";
+import { flush } from "solid-js";
 
 /**
  * `CarouselContent` 是两层结构：viewport（overflow:hidden + aria-live）
@@ -11,7 +12,7 @@ import { Carousel, CarouselContent, CarouselItem } from "~/components/carousel";
 function setup(
   options: {
     orientation?: Orientation;
-    class?: string;
+    class?: any;
     classList?: Record<string, boolean | undefined>;
   } = {},
 ) {
@@ -38,8 +39,11 @@ describe("CarouselContent - viewport", () => {
     const { container } = setup();
 
     const viewport = getViewport(container);
+    flush();
     expect(viewport).toHaveAttribute("aria-live", "polite");
+    flush();
     expect(viewport).toHaveAttribute("aria-atomic", "true");
+    flush();
     expect(viewport).toHaveClass("overflow-hidden");
   });
 });
@@ -49,7 +53,10 @@ describe("CarouselContent - 方向", () => {
     const { container } = setup({ orientation: "horizontal" });
     const viewport = getViewport(container);
 
+    flush();
+
     expect(viewport).toHaveClass("touch-pan-y");
+    flush();
     expect(viewport).not.toHaveClass("touch-pan-x");
   });
 
@@ -57,7 +64,10 @@ describe("CarouselContent - 方向", () => {
     const { container } = setup({ orientation: "vertical" });
     const viewport = getViewport(container);
 
+    flush();
+
     expect(viewport).toHaveClass("touch-pan-x");
+    flush();
     expect(viewport).not.toHaveClass("touch-pan-y");
   });
 
@@ -65,6 +75,7 @@ describe("CarouselContent - 方向", () => {
     const { container } = setup({ orientation: "horizontal" });
 
     const track = getViewport(container).firstElementChild as HTMLElement;
+    flush();
     expect(track).toHaveClass(
       "flex",
       "transition-transform",
@@ -72,8 +83,11 @@ describe("CarouselContent - 方向", () => {
       "ease-out",
       "-ml-4",
     );
+    flush();
     expect(track).not.toHaveClass("-mt-4");
+    flush();
     expect(track).not.toHaveClass("flex-col");
+    flush();
     expect(track.getAttribute("style")).toBe(
       "transform: translate3d(-0px, 0, 0);",
     );
@@ -83,8 +97,11 @@ describe("CarouselContent - 方向", () => {
     const { container } = setup({ orientation: "vertical" });
 
     const track = getViewport(container).firstElementChild as HTMLElement;
+    flush();
     expect(track).toHaveClass("-mt-4", "flex-col");
+    flush();
     expect(track).not.toHaveClass("-ml-4");
+    flush();
     expect(track.getAttribute("style")).toBe(
       "transform: translate3d(0, -0px, 0);",
     );
@@ -96,16 +113,19 @@ describe("CarouselContent - 类名与属性透传", () => {
     const { container } = setup({ class: "gap-2" });
 
     const track = getViewport(container).firstElementChild as HTMLElement;
+    flush();
     expect(track).toHaveClass("gap-2", "-ml-4");
   });
 
   it("classList 生效：为 true 的键加入，false 的键不加入", () => {
     const { container } = setup({
-      classList: { "bg-red-500": true, hidden: false },
+      class: { "bg-red-500": true, hidden: false },
     });
 
     const track = getViewport(container).firstElementChild as HTMLElement;
+    flush();
     expect(track).toHaveClass("bg-red-500");
+    flush();
     expect(track).not.toHaveClass("hidden");
   });
 
@@ -113,6 +133,7 @@ describe("CarouselContent - 类名与属性透传", () => {
     const { container } = setup();
 
     const track = getViewport(container).firstElementChild as HTMLElement;
+    flush();
     expect(track).toHaveAttribute("data-testid", "track");
   });
 });
@@ -131,7 +152,9 @@ describe("CarouselContent - 用户 style（回归）", () => {
     )!.firstElementChild as HTMLElement;
 
     // 此前整份 style 被用户值替换，轮播因此完全不再位移
+    flush();
     expect(track.style.transform).toContain("translate3d");
+    flush();
     expect(track.style.color).toBe("red");
   });
 });

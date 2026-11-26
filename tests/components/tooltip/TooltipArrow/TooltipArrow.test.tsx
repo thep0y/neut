@@ -9,6 +9,7 @@ import {
 } from "~/components/tooltip/TooltipContent/TooltipContent.context";
 import { TooltipTrigger } from "~/components/tooltip/TooltipTrigger/TooltipTrigger";
 import type { Placement } from "~/lib";
+import { flush } from "solid-js";
 
 /**
  * TooltipArrow 是纯装饰（aria-hidden）元素，但它的 data-side / data-align /
@@ -18,7 +19,7 @@ import type { Placement } from "~/lib";
  * 也直接构造 context 覆盖"读不到 reference"这类 jsdom 下不好构造的分支。
  */
 function renderArrow(
-  options: { placement?: Placement; reference?: Element; class?: string } = {},
+  options: { placement?: Placement; reference?: Element; class?: any } = {},
 ) {
   const setArrowElement = vi.fn();
   const value: TooltipContentContextValue = {
@@ -58,7 +59,6 @@ function stubWidth(el: HTMLElement, width: number): void {
 }
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -67,8 +67,12 @@ describe("TooltipArrow - context 驱动的方向与偏移", () => {
     const { container } = renderArrow({ placement: "left" });
     const arrow = arrowFrom(container);
 
+    flush();
+
     expect(arrow).toHaveAttribute("data-side", "left");
+    flush();
     expect(arrow).toHaveAttribute("data-align", "center");
+    flush();
     expect(arrow.style.getPropertyValue("--arrow-offset")).toBe("0px");
   });
 
@@ -78,8 +82,11 @@ describe("TooltipArrow - context 驱动的方向与偏移", () => {
     const { container } = renderArrow({ placement: "top-start", reference });
 
     const arrow = arrowFrom(container);
+    flush();
     expect(arrow).toHaveAttribute("data-side", "top");
+    flush();
     expect(arrow).toHaveAttribute("data-align", "start");
+    flush();
     expect(arrow.style.getPropertyValue("--arrow-offset")).toBe("30px");
   });
 
@@ -87,7 +94,10 @@ describe("TooltipArrow - context 驱动的方向与偏移", () => {
     const { container, setArrowElement } = renderArrow({ class: "my-arrow" });
     const arrow = arrowFrom(container);
 
+    flush();
+
     expect(setArrowElement.mock.calls[0]?.[0]).toBe(arrow);
+    flush();
     expect(arrow.className).toContain("my-arrow");
   });
 });
@@ -95,6 +105,8 @@ describe("TooltipArrow - context 驱动的方向与偏移", () => {
 describe("TooltipArrow - 上下文约束", () => {
   it("脱离 <TooltipContent> 渲染时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => render(() => <TooltipArrow />)).toThrow(
       "<TooltipArrow> 必须渲染在 <TooltipContent> 内部",
@@ -130,8 +142,11 @@ describe("TooltipArrow - 真实浮层中的装配", () => {
 
     const content = document.querySelector('[role="tooltip"]')!;
     const arrow = content.querySelector<HTMLElement>('[aria-hidden="true"]')!;
+    flush();
     expect(content.contains(arrow)).toBe(true);
+    flush();
     expect(arrow.style.getPropertyValue("--arrow-offset")).toBe("30px");
+    flush();
     expect(arrow).toHaveAttribute("data-side", "top");
   });
 });

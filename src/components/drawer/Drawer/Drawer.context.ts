@@ -1,7 +1,7 @@
 import { createContext, useContext } from "solid-js";
 import type { DrawerContextValue } from "./Drawer.types";
 
-export const DrawerContext = createContext<DrawerContextValue>();
+export const DrawerContext = createContext<DrawerContextValue | null>(null);
 
 export function useDrawerContext(component: string): DrawerContextValue {
   const ctx = useContext(DrawerContext);

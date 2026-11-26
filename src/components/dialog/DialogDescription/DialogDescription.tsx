@@ -1,4 +1,4 @@
-import { createUniqueId, onCleanup, onSettled, omit } from "solid-js";
+import { createUniqueId, onCleanup, omit } from "solid-js";
 import type { DialogDescriptionProps } from "./DialogDescription.types";
 import { clsx } from "~/utils";
 import { classes } from "./DialogDescription.styles";
@@ -11,11 +11,9 @@ export const DialogDescription = (props: DialogDescriptionProps) => {
 
   const id = createUniqueId();
 
-  onSettled(() => {
-    setDescriptionID(id);
-  });
+  queueMicrotask(() => setDescriptionID(id));
   // 条件卸载描述时清掉自己写入的 id，避免 aria-describedby 悬空。
-  onCleanup(() => setDescriptionID(undefined));
+  onCleanup(() => queueMicrotask(() => setDescriptionID(undefined)));
 
   return (
     <p

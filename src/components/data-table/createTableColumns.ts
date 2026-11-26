@@ -72,8 +72,10 @@ export function createTableColumns<TData>(options: {
       toggleVisibility: (value) => {
         if (def.enableHiding === false) return;
         const visible = state.columnVisibility()[id] !== false;
-        const next = typeof value === "boolean" ? value : !visible;
-        state.setColumnVisibility({ ...state.columnVisibility(), [id]: next });
+        state.setColumnVisibility({
+          ...state.columnVisibility(),
+          [id]: value ?? !visible,
+        });
       },
       getFilterValue: () =>
         state.columnFilters().find((f) => f.id === id)?.value ?? "",

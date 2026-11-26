@@ -8,7 +8,9 @@ export function DrawerFooter(props: DrawerFooterProps) {
     <div
       {...rest}
       data-slot="drawer-footer"
-      class={[clsx("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", props.class)]}
+      class={[
+        clsx("mt-auto flex shrink-0 flex-col gap-2 p-4 pt-0", props.class),
+      ]}
     />
   );
 }

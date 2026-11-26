@@ -1,13 +1,25 @@
-import { createSignal, merge, onCleanup, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { createSignal, onCleanup, omit } from "solid-js";
+import { clsx, createRefEffect, mergeDefaults } from "~/utils";
 import { QuestionnaireRootContext } from "../questionnaire.context";
 import { useQuestionnaireRoot } from "../useQuestionnaireRoot";
 import type { QuestionnaireProps } from "../questionnaire.types";
 
 /** Questionnaire 根:渲染 form,持有进度、激活项、校验与导航状态 */
 export function Questionnaire(props: QuestionnaireProps) {
-  const merged = merge({ noValidate: true }, props);
-  const rest = omit(merged, "class", "children", "defaultItem", "item", "items", "onItemChange", "shortcuts", "noValidate", "onReset", "onSubmit");
+  const merged = mergeDefaults({ noValidate: true }, props);
+  const rest = omit(
+    merged,
+    "class",
+    "children",
+    "defaultItem",
+    "item",
+    "items",
+    "onItemChange",
+    "shortcuts",
+    "noValidate",
+    "onReset",
+    "onSubmit",
+  );
 
   const [form, setForm] = createSignal<HTMLFormElement>();
   const { context, formProps } = useQuestionnaireRoot({
@@ -26,11 +38,14 @@ export function Questionnaire(props: QuestionnaireProps) {
     <QuestionnaireRootContext value={context}>
       <form
         {...rest}
-        ref={(el) => {
+        ref={createRefEffect((el) => {
           setForm(el);
-          onCleanup(() => setForm(undefined));
-        }}
-        noValidate={merged.noValidate}
+
+          return () => {
+            () => setForm(undefined);
+          };
+        })}
+        novalidate={merged.noValidate}
         data-slot="questionnaire"
         data-shortcuts={formProps["data-shortcuts"]}
         onKeyDown={formProps.onKeyDown}

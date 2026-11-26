@@ -4,6 +4,7 @@ import {
   MOBILE_BREAKPOINT,
   useIsMobile,
 } from "~/components/sidebar/SidebarProvider/useIsMobile";
+import { flush } from "solid-js";
 
 /**
  * `useIsMobile` 用 matchMedia 订阅断点：
@@ -55,15 +56,20 @@ describe("useIsMobile", () => {
     const media = stubMatchMedia(true);
     const { result } = renderHook(() => useIsMobile());
 
+    flush();
+
     expect(media.matchMedia).toHaveBeenCalledWith(
       `(max-width: ${MOBILE_BREAKPOINT - 1}px)`,
     );
+    flush();
     expect(result()).toBe(true);
   });
 
   it("初始不匹配时是 false", () => {
     stubMatchMedia(false);
     const { result } = renderHook(() => useIsMobile());
+
+    flush();
 
     expect(result()).toBe(false);
   });
@@ -73,20 +79,26 @@ describe("useIsMobile", () => {
     const { result } = renderHook(() => useIsMobile());
 
     media.change(true);
+    flush();
     expect(result()).toBe(true);
 
     media.change(false);
+    flush();
     expect(result()).toBe(false);
   });
 
   it("卸载时移除监听", () => {
     const media = stubMatchMedia(false);
     const { cleanup } = renderHook(() => useIsMobile());
+    flush();
     expect(media.listenerCount()).toBe(1);
 
     cleanup();
 
+    flush();
+
     expect(media.listenerCount()).toBe(0);
+    flush();
     expect(media.removeEventListener).toHaveBeenCalled();
   });
 });
@@ -97,6 +109,8 @@ describe("useIsMobile - 能力缺失时的兜底", () => {
     vi.stubGlobal("matchMedia", undefined);
     const { result } = renderHook(() => useIsMobile());
 
+    flush();
+
     expect(result()).toBe(false);
   });
 
@@ -105,6 +119,7 @@ describe("useIsMobile - 能力缺失时的兜底", () => {
     delete (globalThis as { window?: unknown }).window;
     try {
       const { result } = renderHook(() => useIsMobile());
+      flush();
       expect(result()).toBe(false);
     } finally {
       vi.stubGlobal("window", original);

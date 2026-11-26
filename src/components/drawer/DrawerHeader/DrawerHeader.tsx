@@ -8,10 +8,12 @@ export function DrawerHeader(props: DrawerHeaderProps) {
     <div
       {...rest}
       data-slot="drawer-header"
-      class={[clsx(
-        "flex shrink-0 flex-col gap-0.5 p-4 pb-0 group-data-[swipe-axis=y]/drawer-popup:text-center md:text-left",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "flex shrink-0 flex-col gap-0.5 p-4 pb-0 group-data-[swipe-axis=y]/drawer-popup:text-center md:text-left",
+          props.class,
+        ),
+      ]}
     />
   );
 }

@@ -1,6 +1,6 @@
-import { For, merge, omit } from "solid-js";
+import { For, omit } from "solid-js";
 import type { SliderProps } from "./Slider.types";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import { classes } from "./Slider.styles";
 import { SliderControl } from "../SliderControl";
 import { SliderTrack } from "../SliderTrack";
@@ -10,7 +10,7 @@ import { useSlider } from "./useSlider";
 import { SliderContext } from "./Slider.context";
 
 export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
-  const merged = merge(
+  const merged = mergeDefaults(
     {
       orientation: "horizontal",
       dir: "ltr",
@@ -22,11 +22,23 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
     props,
   );
 
-  const others = omit(merged, "defaultValue", "value", "max", "min", "step", "orientation", "dir", "onValueChange", "disabled", "class");
+  const others = omit(
+    merged,
+    "defaultValue",
+    "value",
+    "max",
+    "min",
+    "step",
+    "orientation",
+    "dir",
+    "onValueChange",
+    "disabled",
+    "class",
+  );
 
   const { context } = useSlider({
     get local() {
-      return local;
+      return merged;
     },
   });
 

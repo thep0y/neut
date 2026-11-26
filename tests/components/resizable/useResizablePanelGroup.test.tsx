@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ResizablePanelMeta } from "~/components/resizable/resizable.types";
 import { useResizablePanelGroup } from "~/components/resizable/useResizablePanelGroup";
@@ -132,13 +132,9 @@ function readLayout(result: {
   );
 }
 
-beforeEach(() => {
-  document.body.innerHTML = "";
-});
+beforeEach(() => {});
 
-afterEach(() => {
-  document.body.innerHTML = "";
-});
+afterEach(() => {});
 
 describe("useResizablePanelGroup - 初始化与布局", () => {
   it("按 defaultSize 归一化到 100", async () => {
@@ -147,6 +143,8 @@ describe("useResizablePanelGroup - 初始化与布局", () => {
       { id: "b", defaultSize: 70 },
     ]);
     await flushInit();
+
+    flush();
 
     expect(readLayout(result)).toEqual({ a: 30, b: 70 });
 
@@ -159,6 +157,8 @@ describe("useResizablePanelGroup - 初始化与布局", () => {
       { id: "b", defaultSize: 3 },
     ]);
     await flushInit();
+
+    flush();
 
     expect(readLayout(result)).toEqual({ a: 25, b: 75 });
 
@@ -174,6 +174,7 @@ describe("useResizablePanelGroup - 初始化与布局", () => {
     await flushInit();
 
     // 40 已定义，剩余 60 由 b、c 平分 => 各 30
+    flush();
     expect(readLayout(result)).toEqual({ a: 40, b: 30, c: 30 });
 
     cleanup();
@@ -187,6 +188,8 @@ describe("useResizablePanelGroup - 初始化与布局", () => {
       { id: "d" },
     ]);
     await flushInit();
+
+    flush();
 
     expect(readLayout(result)).toEqual({ a: 25, b: 25, c: 25, d: 25 });
 
@@ -203,6 +206,8 @@ describe("useResizablePanelGroup - 初始化与布局", () => {
     );
     await flushInit();
 
+    flush();
+
     expect(readLayout(result)).toEqual({ a: 80, b: 20 });
 
     cleanup();
@@ -216,7 +221,9 @@ describe("useResizablePanelGroup - 初始化与布局", () => {
     await flushInit();
 
     // a=70 来自 defaultLayout，b=50 来自 defaultSize => 归一化 70:50
+    flush();
     expect(readLayout(result).a).toBeCloseTo(58.33, 1);
+    flush();
     expect(readLayout(result).b).toBeCloseTo(41.67, 1);
 
     cleanup();
@@ -229,6 +236,8 @@ describe("useResizablePanelGroup - 初始化与布局", () => {
     ]);
     await flushInit();
 
+    flush();
+
     expect(onLayoutChange).toHaveBeenCalledTimes(1);
 
     cleanup();
@@ -238,7 +247,10 @@ describe("useResizablePanelGroup - 初始化与布局", () => {
     const { result, cleanup, onLayoutChange } = renderGroup({});
     await flushInit();
 
+    flush();
+
     expect(readLayout(result)).toEqual({});
+    flush();
     expect(onLayoutChange).not.toHaveBeenCalled();
 
     cleanup();
@@ -251,6 +263,8 @@ describe("useResizablePanelGroup - 初始化与布局", () => {
       { id: "z", defaultSize: 50 },
     ]);
     await flushInit();
+
+    flush();
 
     expect(Object.keys(readLayout(result))).toEqual(["x", "y", "z"]);
 
@@ -265,6 +279,7 @@ describe("useResizablePanelGroup - 初始化与布局", () => {
     await flushInit();
 
     // a 被 max=60 限制，b 得到剩下的 40
+    flush();
     expect(readLayout(result)).toEqual({ a: 60, b: 40 });
 
     cleanup();
@@ -280,6 +295,8 @@ describe("useResizablePanelGroup - 面板注册与注销", () => {
     await flushInit();
 
     unregister[1]();
+
+    flush();
 
     expect(readLayout(result)).toEqual({ a: 50 });
 
@@ -297,6 +314,7 @@ describe("useResizablePanelGroup - 面板注册与注销", () => {
     result.registerPanel(extra);
 
     const sum = Object.values(readLayout(result)).reduce((a, v) => a + v, 0);
+    flush();
     expect(sum).toBeCloseTo(100, 1);
 
     cleanup();
@@ -309,7 +327,10 @@ describe("useResizablePanelGroup - 面板注册与注销", () => {
     ]);
     await flushInit();
 
+    flush();
+
     expect(result.getPanelSize("a")).toBe(30);
+    flush();
     expect(result.getPanelSize("b")).toBe(70);
 
     cleanup();
@@ -320,6 +341,8 @@ describe("useResizablePanelGroup - 面板注册与注销", () => {
       { id: "a", defaultSize: 100 },
     ]);
     await flushInit();
+
+    flush();
 
     expect(result.getPanelSize("unknown")).toBe(0);
 
@@ -359,8 +382,12 @@ describe("useResizablePanelGroup - 拖拽与相邻解析", () => {
 
     const adjacent = result.resolveAdjacent(handle);
 
+    flush();
+
     expect(adjacent?.prev.id).toBe("a");
+    flush();
     expect(adjacent?.next.id).toBe("b");
+    flush();
     expect(adjacent?.total).toBe(100);
 
     void panelA;
@@ -379,6 +406,8 @@ describe("useResizablePanelGroup - 拖拽与相邻解析", () => {
     container.appendChild(handle);
     document.body.appendChild(container);
 
+    flush();
+
     expect(result.resolveAdjacent(handle)).toBeUndefined();
 
     cleanup();
@@ -389,6 +418,8 @@ describe("useResizablePanelGroup - 拖拽与相邻解析", () => {
     await flushInit();
 
     result.setAdjacentSize(handle, 70);
+
+    flush();
 
     expect(readLayout(result)).toEqual({ a: 70, b: 30 });
 
@@ -401,6 +432,8 @@ describe("useResizablePanelGroup - 拖拽与相邻解析", () => {
     onLayoutChange.mockClear();
 
     result.setAdjacentSize(handle, 60);
+
+    flush();
 
     expect(onLayoutChange).toHaveBeenCalled();
 
@@ -415,6 +448,8 @@ describe("useResizablePanelGroup - 拖拽与相邻解析", () => {
 
     result.setAdjacentSize(handle, 5);
 
+    flush();
+
     expect(readLayout(result).a).toBe(20);
 
     cleanup();
@@ -427,6 +462,8 @@ describe("useResizablePanelGroup - 拖拽与相邻解析", () => {
     await flushInit();
 
     result.setAdjacentSize(handle, 95);
+
+    flush();
 
     expect(readLayout(result).a).toBe(80);
 
@@ -442,6 +479,7 @@ describe("useResizablePanelGroup - 拖拽与相邻解析", () => {
     result.setAdjacentSize(handle, 90);
 
     // b 至少 30 => a 最多 70
+    flush();
     expect(readLayout(result).a).toBe(70);
 
     cleanup();
@@ -452,6 +490,8 @@ describe("useResizablePanelGroup - 拖拽与相邻解析", () => {
     await flushInit();
 
     result.nudgeAdjacent(handle, 10);
+
+    flush();
 
     expect(readLayout(result)).toEqual({ a: 60, b: 40 });
 
@@ -464,6 +504,8 @@ describe("useResizablePanelGroup - 拖拽与相邻解析", () => {
 
     result.nudgeAdjacent(handle, -10);
 
+    flush();
+
     expect(readLayout(result)).toEqual({ a: 40, b: 60 });
 
     cleanup();
@@ -473,10 +515,14 @@ describe("useResizablePanelGroup - 拖拽与相邻解析", () => {
     const { result, cleanup } = setupAdjacent();
     await flushInit();
 
+    flush();
+
     expect(result.dragging()).toBe(false);
     result.beginDrag();
+    flush();
     expect(result.dragging()).toBe(true);
     result.endDrag();
+    flush();
     expect(result.dragging()).toBe(false);
 
     cleanup();
@@ -498,7 +544,10 @@ describe("useResizablePanelGroup - 拖拽与相邻解析", () => {
 
     const adjacent = group.result.resolveAdjacent(handle);
 
+    flush();
+
     expect(adjacent?.prev.id).toBe("a");
+    flush();
     expect(adjacent?.next.id).toBe("b");
 
     group.cleanup();
@@ -513,8 +562,12 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
     ]);
     await flushInit();
 
+    flush();
+
     expect(result.collapsePanel("a")).toBe(true);
+    flush();
     expect(result.getPanelSize("a")).toBe(0);
+    flush();
     expect(result.getPanelSize("b")).toBe(100);
 
     cleanup();
@@ -527,6 +580,8 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
     ]);
     await flushInit();
 
+    flush();
+
     expect(result.collapsePanel("a")).toBe(false);
 
     cleanup();
@@ -537,6 +592,8 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
       { id: "a", defaultSize: 100 },
     ]);
     await flushInit();
+
+    flush();
 
     expect(result.collapsePanel("missing")).toBe(false);
 
@@ -550,7 +607,10 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
     ]);
     await flushInit();
 
+    flush();
+
     expect(result.collapsePanel("a")).toBe(true);
+    flush();
     expect(result.collapsePanel("a")).toBe(false);
 
     cleanup();
@@ -564,9 +624,11 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
     await flushInit();
 
     result.collapsePanel("a");
+    flush();
     expect(result.expandPanel("a")).toBe(true);
 
     // 恢复到 collapse 之前记录的 40
+    flush();
     expect(result.getPanelSize("a")).toBe(40);
 
     cleanup();
@@ -578,6 +640,8 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
       { id: "b", defaultSize: 50 },
     ]);
     await flushInit();
+
+    flush();
 
     expect(result.expandPanel("a")).toBe(false);
 
@@ -591,6 +655,8 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
     ]);
     await flushInit();
 
+    flush();
+
     expect(result.expandPanel("a")).toBe(false);
 
     cleanup();
@@ -603,8 +669,11 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
     ]);
     await flushInit();
 
+    flush();
+
     expect(result.isPanelCollapsed("a")).toBe(false);
     result.collapsePanel("a");
+    flush();
     expect(result.isPanelCollapsed("a")).toBe(true);
 
     cleanup();
@@ -615,6 +684,8 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
       { id: "a", defaultSize: 100 },
     ]);
     await flushInit();
+
+    flush();
 
     expect(result.isPanelCollapsed("missing")).toBe(false);
 
@@ -631,9 +702,11 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
     await flushInit();
 
     result.collapsePanel("a");
+    flush();
     expect(onCollapse).toHaveBeenCalledTimes(1);
 
     result.expandPanel("a");
+    flush();
     expect(onExpand).toHaveBeenCalledTimes(1);
 
     cleanup();
@@ -650,6 +723,8 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
 
     result.setPanelSize("a", 70);
 
+    flush();
+
     expect(onResize).toHaveBeenCalledWith(70);
 
     cleanup();
@@ -663,6 +738,8 @@ describe("useResizablePanelGroup - 折叠与展开", () => {
     onLayoutChange.mockClear();
 
     result.setPanelSize("missing", 50);
+
+    flush();
 
     expect(onLayoutChange).not.toHaveBeenCalled();
 
@@ -697,6 +774,8 @@ describe("useResizablePanelGroup - 折叠吸附与 handle 切换", () => {
 
     group.result.setAdjacentSize(handle, 5);
 
+    flush();
+
     expect(group.result.getPanelSize("a")).toBe(0);
 
     group.cleanup();
@@ -712,6 +791,8 @@ describe("useResizablePanelGroup - 折叠吸附与 handle 切换", () => {
     // 目标 18 更接近 minSize(20)
     group.result.setAdjacentSize(handle, 18);
 
+    flush();
+
     expect(group.result.getPanelSize("a")).toBe(20);
 
     group.cleanup();
@@ -726,6 +807,8 @@ describe("useResizablePanelGroup - 折叠吸附与 handle 切换", () => {
 
     group.result.setAdjacentSize(handle, 35);
 
+    flush();
+
     expect(group.result.getPanelSize("a")).toBe(35);
 
     group.cleanup();
@@ -737,9 +820,11 @@ describe("useResizablePanelGroup - 折叠吸附与 handle 切换", () => {
     await flushInit();
 
     group.result.toggleHandleCollapse(handle);
+    flush();
     expect(group.result.isPanelCollapsed("a")).toBe(true);
 
     group.result.toggleHandleCollapse(handle);
+    flush();
     expect(group.result.isPanelCollapsed("a")).toBe(false);
 
     group.cleanup();
@@ -752,6 +837,8 @@ describe("useResizablePanelGroup - 折叠吸附与 handle 切换", () => {
 
     group.result.toggleHandleCollapse(handle);
 
+    flush();
+
     expect(group.result.isPanelCollapsed("b")).toBe(true);
 
     group.cleanup();
@@ -762,7 +849,10 @@ describe("useResizablePanelGroup - 折叠吸附与 handle 切换", () => {
     const { handle } = buildAdjacent(group, {});
     await flushInit();
 
+    flush();
+
     expect(() => group.result.toggleHandleCollapse(handle)).not.toThrow();
+    flush();
     expect(group.result.getPanelSize("a")).toBe(50);
 
     group.cleanup();
@@ -778,6 +868,8 @@ describe("useResizablePanelGroup - 持久化", () => {
     ]);
     await flushInit();
 
+    flush();
+
     expect(storage.setItem).toHaveBeenCalledWith(
       "neut-resizable:layout-1",
       JSON.stringify({ a: 50, b: 50 }),
@@ -792,6 +884,8 @@ describe("useResizablePanelGroup - 持久化", () => {
       { id: "a", defaultSize: 100 },
     ]);
     await flushInit();
+
+    flush();
 
     expect(storage.setItem).not.toHaveBeenCalled();
 
@@ -811,6 +905,8 @@ describe("useResizablePanelGroup - 持久化", () => {
     );
     await flushInit();
 
+    flush();
+
     expect(readLayout(result)).toEqual({ a: 80, b: 20 });
 
     cleanup();
@@ -828,6 +924,8 @@ describe("useResizablePanelGroup - 持久化", () => {
       ],
     );
     await flushInit();
+
+    flush();
 
     expect(readLayout(result)).toEqual({ a: 10, b: 90 });
 
@@ -847,6 +945,8 @@ describe("useResizablePanelGroup - 持久化", () => {
     );
     await flushInit();
 
+    flush();
+
     expect(readLayout(result)).toEqual({ a: 50, b: 50 });
 
     cleanup();
@@ -864,6 +964,8 @@ describe("useResizablePanelGroup - 持久化", () => {
       ],
     );
     await flushInit();
+
+    flush();
 
     expect(readLayout(result)).toEqual({ a: 50, b: 50 });
 
@@ -900,6 +1002,8 @@ describe("useResizablePanelGroup - 持久化", () => {
     result.setPanelSize("a", 70);
     result.commitLayout();
 
+    flush();
+
     expect(storage.setItem).toHaveBeenCalled();
 
     cleanup();
@@ -909,6 +1013,8 @@ describe("useResizablePanelGroup - 持久化", () => {
 describe("useResizablePanelGroup - groupSizePx / isRtl / accessors", () => {
   it("没有 groupElement 时 groupSizePx 为 0", () => {
     const { result, cleanup } = renderGroup();
+
+    flush();
 
     expect(result.groupSizePx()).toBe(0);
 
@@ -922,6 +1028,8 @@ describe("useResizablePanelGroup - groupSizePx / isRtl / accessors", () => {
     Object.defineProperty(el, "clientHeight", { value: 600 });
     result.setGroupElement(el);
 
+    flush();
+
     expect(result.groupSizePx()).toBe(800);
 
     cleanup();
@@ -934,6 +1042,8 @@ describe("useResizablePanelGroup - groupSizePx / isRtl / accessors", () => {
     Object.defineProperty(el, "clientHeight", { value: 600 });
     result.setGroupElement(el);
 
+    flush();
+
     expect(result.groupSizePx()).toBe(600);
 
     cleanup();
@@ -941,6 +1051,8 @@ describe("useResizablePanelGroup - groupSizePx / isRtl / accessors", () => {
 
   it("没有 groupElement 时 isRtl 为 false", () => {
     const { result, cleanup } = renderGroup();
+
+    flush();
 
     expect(result.isRtl()).toBe(false);
 
@@ -957,6 +1069,7 @@ describe("useResizablePanelGroup - groupSizePx / isRtl / accessors", () => {
 
     try {
       result.setGroupElement(el);
+      flush();
       expect(result.isRtl()).toBe(true);
     } finally {
       window.getComputedStyle = original;
@@ -975,6 +1088,7 @@ describe("useResizablePanelGroup - groupSizePx / isRtl / accessors", () => {
 
     try {
       result.setGroupElement(el);
+      flush();
       expect(result.isRtl()).toBe(false);
     } finally {
       window.getComputedStyle = original;
@@ -988,9 +1102,11 @@ describe("useResizablePanelGroup - groupSizePx / isRtl / accessors", () => {
     const el = document.createElement("div");
 
     result.setGroupElement(el);
+    flush();
     expect(result.groupElement()).toBe(el);
 
     result.setGroupElement(undefined);
+    flush();
     expect(result.groupElement()).toBeUndefined();
 
     cleanup();
@@ -999,6 +1115,8 @@ describe("useResizablePanelGroup - groupSizePx / isRtl / accessors", () => {
   it("keyboardResizeBy 透传", () => {
     const { result, cleanup } = renderGroup({ keyboardResizeBy: 15 });
 
+    flush();
+
     expect(result.keyboardResizeBy()).toBe(15);
 
     cleanup();
@@ -1006,6 +1124,8 @@ describe("useResizablePanelGroup - groupSizePx / isRtl / accessors", () => {
 
   it("orientation accessor 反映传入值", () => {
     const { result, cleanup } = renderGroup({ orientation: "vertical" });
+
+    flush();
 
     expect(result.orientation()).toBe("vertical");
 

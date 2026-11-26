@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { ButtonGroup } from "~/components/button-group/ButtonGroup/ButtonGroup";
+import { flush } from "solid-js";
 
 function groupOf(container: HTMLElement): HTMLElement {
   return container.querySelector('[data-slot="button-group"]') as HTMLElement;
@@ -14,12 +15,20 @@ describe("ButtonGroup - 方向", () => {
     ));
     const element = groupOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("FIELDSET");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("button-group");
+    flush();
     expect(getByRole("group", { name: "文本格式" })).toBe(element);
+    flush();
     expect(element.classList.contains("w-fit")).toBe(true);
+    flush();
     expect(element.classList.contains("items-stretch")).toBe(true);
+    flush();
     expect(element.classList.contains("*:data-slot:rounded-r-none")).toBe(true);
+    flush();
     expect(element.classList.contains("flex-col")).toBe(false);
   });
 
@@ -27,9 +36,14 @@ describe("ButtonGroup - 方向", () => {
     const { container } = render(() => <ButtonGroup orientation="vertical" />);
     const element = groupOf(container);
 
+    flush();
+
     expect(element.getAttribute("data-orientation")).toBe("vertical");
+    flush();
     expect(element.classList.contains("flex-col")).toBe(true);
+    flush();
     expect(element.classList.contains("*:data-slot:rounded-b-none")).toBe(true);
+    flush();
     expect(element.classList.contains("*:data-slot:rounded-r-none")).toBe(
       false,
     );
@@ -43,10 +57,14 @@ describe("ButtonGroup - 方向", () => {
       render(() => <ButtonGroup orientation="horizontal" />).container,
     );
 
+    flush();
+
     expect(horizontal.getAttribute("data-orientation")).toBe("horizontal");
+    flush();
     expect(horizontal.classList.contains("*:data-slot:rounded-r-none")).toBe(
       true,
     );
+    flush();
     expect(vertical.classList.contains("*:data-slot:rounded-r-none")).toBe(
       false,
     );
@@ -59,7 +77,10 @@ describe("ButtonGroup - 方向", () => {
     const { container } = render(() => <ButtonGroup />);
     const element = groupOf(container);
 
+    flush();
+
     expect(element.hasAttribute("data-orientation")).toBe(false);
+    flush();
     expect(element.classList.contains("*:data-slot:rounded-r-none")).toBe(true);
   });
 });
@@ -71,8 +92,12 @@ describe("ButtonGroup - 透传", () => {
     ));
     const element = groupOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-group")).toBe(true);
+    flush();
     expect(element.classList.contains("is-compact")).toBe(true);
+    flush();
     expect(element.classList.contains("w-fit")).toBe(true);
   });
 
@@ -85,8 +110,12 @@ describe("ButtonGroup - 透传", () => {
     ));
     const element = groupOf(container);
 
+    flush();
+
     expect(element.hasAttribute("disabled")).toBe(true);
+    flush();
     expect(element.getAttribute("data-group-id")).toBe("g-1");
+    flush();
     expect(element.querySelectorAll("button")).toHaveLength(2);
   });
 });

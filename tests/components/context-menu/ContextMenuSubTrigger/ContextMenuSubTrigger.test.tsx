@@ -8,6 +8,7 @@ import { ContextMenuSubContent } from "~/components/context-menu/ContextMenuSubC
 import { ContextMenuSubTrigger } from "~/components/context-menu/ContextMenuSubTrigger/ContextMenuSubTrigger";
 import { ContextMenuTrigger } from "~/components/context-menu/ContextMenuTrigger/ContextMenuTrigger";
 import { slot, waitForMount } from "../test-utils";
+import { flush } from "solid-js";
 
 function subTrigger(): HTMLElement {
   return slot("context-menu-sub-trigger")!;
@@ -55,13 +56,19 @@ describe("ContextMenuSubTrigger - 渲染与 ARIA", () => {
     renderSubMenu();
     await waitForMount();
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("role", "menuitem");
+    flush();
     expect(subTrigger()).toHaveAttribute("aria-haspopup", "menu");
+    flush();
     expect(subTrigger()).toHaveAttribute("tabindex", "-1");
+    flush();
     expect(subTrigger()).toHaveAttribute(
       "data-slot",
       "context-menu-sub-trigger",
     );
+    flush();
     expect(subTrigger().querySelector("svg")).toBeInTheDocument();
   });
 
@@ -69,7 +76,10 @@ describe("ContextMenuSubTrigger - 渲染与 ARIA", () => {
     renderSubMenu();
     await waitForMount();
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(subTrigger()).not.toHaveAttribute("data-open");
   });
 
@@ -77,8 +87,12 @@ describe("ContextMenuSubTrigger - 渲染与 ARIA", () => {
     renderSubMenu({ subTriggerProps: { inset: true, disabled: true } });
     await waitForMount();
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("data-inset", "");
+    flush();
     expect(subTrigger()).toHaveAttribute("data-disabled", "");
+    flush();
     expect(subTrigger()).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -86,7 +100,10 @@ describe("ContextMenuSubTrigger - 渲染与 ARIA", () => {
     renderSubMenu({ subProps: { disabled: true } });
     await waitForMount();
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("data-disabled", "");
+    flush();
     expect(subTrigger()).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -98,7 +115,10 @@ describe("ContextMenuSubTrigger - 渲染与 ARIA", () => {
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(200);
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(subContent()).toBeNull();
   });
 });
@@ -110,8 +130,12 @@ describe("ContextMenuSubTrigger - 点击开关", () => {
 
     fireEvent.click(subTrigger());
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(subTrigger()).toHaveAttribute("data-open", "");
+    flush();
     expect(subContent()).toBeInTheDocument();
   });
 
@@ -119,11 +143,15 @@ describe("ContextMenuSubTrigger - 点击开关", () => {
     renderSubMenu();
     await waitForMount();
     fireEvent.click(subTrigger());
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     fireEvent.click(subTrigger());
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(subContent()).toBeNull();
   });
 
@@ -132,6 +160,8 @@ describe("ContextMenuSubTrigger - 点击开关", () => {
     await waitForMount();
 
     fireEvent.click(subTrigger());
+
+    flush();
 
     expect(subContent()).toBeNull();
   });
@@ -146,6 +176,8 @@ describe("ContextMenuSubTrigger - 点击开关", () => {
 
     fireEvent.click(subTrigger());
 
+    flush();
+
     expect(subContent()).toBeNull();
   });
 
@@ -155,6 +187,8 @@ describe("ContextMenuSubTrigger - 点击开关", () => {
     await waitForMount();
 
     fireEvent.click(subTrigger());
+
+    flush();
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
@@ -167,9 +201,12 @@ describe("ContextMenuSubTrigger - 悬停开关", () => {
 
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(99);
+    flush();
     expect(subContent()).toBeNull();
 
     await vi.advanceTimersByTimeAsync(1);
+
+    flush();
 
     expect(subTrigger()).toHaveAttribute("aria-expanded", "true");
   });
@@ -180,9 +217,12 @@ describe("ContextMenuSubTrigger - 悬停开关", () => {
 
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(299);
+    flush();
     expect(subContent()).toBeNull();
 
     await vi.advanceTimersByTimeAsync(1);
+
+    flush();
 
     expect(subContent()).toBeInTheDocument();
   });
@@ -193,9 +233,12 @@ describe("ContextMenuSubTrigger - 悬停开关", () => {
 
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(200);
+    flush();
     expect(subContent()).toBeNull();
 
     fireEvent.click(subTrigger());
+
+    flush();
 
     expect(subContent()).toBeInTheDocument();
   });
@@ -206,6 +249,8 @@ describe("ContextMenuSubTrigger - 悬停开关", () => {
 
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(200);
+
+    flush();
 
     expect(subContent()).toBeNull();
   });
@@ -220,6 +265,7 @@ describe("ContextMenuSubTrigger - 悬停开关", () => {
     await vi.advanceTimersByTimeAsync(200);
 
     // 打开状态下 pointerEnter 不排新的打开定时器；pointerLeave 排期关闭
+    flush();
     expect(subContent()).toBeNull();
   });
 
@@ -227,10 +273,13 @@ describe("ContextMenuSubTrigger - 悬停开关", () => {
     renderSubMenu();
     await waitForMount();
     fireEvent.click(subTrigger());
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     fireEvent.pointerLeave(subTrigger());
     await vi.advanceTimersByTimeAsync(100);
+
+    flush();
 
     expect(subContent()).toBeNull();
   });
@@ -242,6 +291,8 @@ describe("ContextMenuSubTrigger - 悬停开关", () => {
     fireEvent.pointerLeave(subTrigger());
     await vi.advanceTimersByTimeAsync(200);
 
+    flush();
+
     expect(subContent()).toBeNull();
   });
 
@@ -251,12 +302,15 @@ describe("ContextMenuSubTrigger - 悬停开关", () => {
 
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(100);
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     // 关闭的宽限期内再次移入：cancelClose 会取消待关闭
     fireEvent.pointerLeave(subTrigger());
     fireEvent.pointerEnter(subTrigger());
     await vi.advanceTimersByTimeAsync(200);
+
+    flush();
 
     expect(subContent()).toBeInTheDocument();
   });
@@ -268,11 +322,15 @@ describe("ContextMenuSubTrigger - 键盘与指针补充", () => {
     await waitForMount();
 
     fireEvent.keyDown(slot("context-menu-content")!, { key: "End" });
+    flush();
     expect(subTrigger()).toHaveAttribute("data-highlighted", "");
 
     fireEvent.keyDown(slot("context-menu-content")!, { key: "ArrowRight" });
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(subContent()).toBeInTheDocument();
   });
 
@@ -282,6 +340,8 @@ describe("ContextMenuSubTrigger - 键盘与指针补充", () => {
 
     fireEvent.keyDown(slot("context-menu-content")!, { key: "更" });
 
+    flush();
+
     expect(subTrigger()).toHaveAttribute("data-highlighted", "");
   });
 
@@ -290,6 +350,8 @@ describe("ContextMenuSubTrigger - 键盘与指针补充", () => {
     await waitForMount();
 
     fireEvent.pointerMove(subTrigger());
+
+    flush();
 
     expect(subTrigger()).toHaveAttribute("data-highlighted", "");
   });
@@ -301,6 +363,8 @@ describe("ContextMenuSubTrigger - 键盘与指针补充", () => {
     fireEvent.pointerEnter(subTrigger());
     fireEvent.pointerLeave(subTrigger());
     await vi.advanceTimersByTimeAsync(300);
+
+    flush();
 
     expect(subContent()).toBeNull();
   });
@@ -325,11 +389,15 @@ describe("ContextMenuSubTrigger - 高亮切换关闭子菜单", () => {
     ));
     await waitForMount();
     fireEvent.click(subTrigger());
+    flush();
     expect(subContent()).toBeInTheDocument();
 
     fireEvent.pointerEnter(slot("context-menu-item")!);
 
+    flush();
+
     expect(subContent()).toBeNull();
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "list-navigation" }),

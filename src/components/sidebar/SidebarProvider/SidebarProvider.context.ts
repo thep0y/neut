@@ -10,7 +10,7 @@ type SidebarContextProps = {
   toggleSidebar: () => void;
 };
 
-export const SidebarContext = createContext<SidebarContextProps>();
+export const SidebarContext = createContext<SidebarContextProps | null>(null);
 
 export function useSidebar() {
   const context = useContext(SidebarContext);

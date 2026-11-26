@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { PaginationItem } from "~/components/pagination/PaginationItem/PaginationItem";
+import { flush } from "solid-js";
 
 /** PaginationItem：`li` 包装，属性直接透传。 */
 describe("PaginationItem", () => {
@@ -12,7 +13,10 @@ describe("PaginationItem", () => {
     ));
     const item = container.querySelector('[data-slot="pagination-item"]');
 
+    flush();
+
     expect(item?.tagName).toBe("LI");
+    flush();
     expect(item?.querySelector("a")?.getAttribute("href")).toBe("/2");
   });
 
@@ -22,7 +26,10 @@ describe("PaginationItem", () => {
     ));
     const item = container.querySelector('[data-slot="pagination-item"]');
 
+    flush();
+
     expect(item?.className).toBe("my-item");
+    flush();
     expect(item?.id).toBe("item-1");
   });
 });

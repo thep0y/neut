@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ComboboxChip } from "~/components/combobox/ComboboxChip/ComboboxChip";
 import { ComboboxChips } from "~/components/combobox/ComboboxChips/ComboboxChips";
 import { bySlot, allBySlot, renderCombobox } from "../test-utils";
+import { flush } from "solid-js";
 
 /**
  * `ComboboxChip`：多选值的一颗 chip，默认带删除按钮（`showRemove !== false`）。
@@ -33,12 +34,16 @@ describe("ComboboxChip", () => {
     renderChip();
 
     const chip = bySlot("combobox-chip");
+    flush();
     expect(chip).not.toBeNull();
+    flush();
     expect(chip).toHaveTextContent("apple");
   });
 
   it("class 透传到 chip 容器", () => {
     renderChip({}, { class: "my-chip" });
+
+    flush();
 
     expect(bySlot("combobox-chip")).toHaveClass("my-chip");
   });
@@ -46,11 +51,15 @@ describe("ComboboxChip", () => {
   it("默认渲染删除按钮", () => {
     renderChip();
 
+    flush();
+
     expect(bySlot("combobox-chip-remove")).not.toBeNull();
   });
 
   it("showRemove=false 时不渲染删除按钮", () => {
     renderChip({}, { showRemove: false });
+
+    flush();
 
     expect(bySlot("combobox-chip-remove")).toBeNull();
   });
@@ -62,7 +71,10 @@ describe("ComboboxChip", () => {
 
     await user.click(bySlot("combobox-chip-remove") as HTMLElement);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onValueChange).toHaveBeenCalledWith(["banana"], expect.anything());
   });
 
@@ -70,7 +82,9 @@ describe("ComboboxChip", () => {
     renderChip();
 
     const button = allBySlot("combobox-chip-remove")[0];
+    flush();
     expect(button.tagName).toBe("BUTTON");
+    flush();
     expect(button).toHaveAttribute("type", "button");
   });
 });

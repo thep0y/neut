@@ -10,7 +10,16 @@ import type { JSX } from "@solidjs/web";
  * 状态通过 data-selected / data-disabled 暴露给样式。
  */
 export function TimePickerOption(props: TimePickerOptionProps): JSX.Element {
-  const rest = omit(props, "value", "id", "selected", "disabled", "class", "children", "onSelect");
+  const rest = omit(
+    props,
+    "value",
+    "id",
+    "selected",
+    "disabled",
+    "class",
+    "children",
+    "onSelect",
+  );
 
   return (
     <div
@@ -18,8 +27,20 @@ export function TimePickerOption(props: TimePickerOptionProps): JSX.Element {
       id={props.id}
       role="option"
       tabindex={-1}
-      aria-selected={(props.selected === undefined ? undefined : typeof props.selected === "boolean" ? (props.selected ? "true" : "false") : props.selected)}
-      aria-disabled={(props.disabled === undefined ? undefined : typeof props.disabled === "boolean" ? (props.disabled ? "true" : "false") : props.disabled)}
+      aria-selected={
+        props.selected === undefined
+          ? undefined
+          : props.selected
+            ? "true"
+            : "false"
+      }
+      aria-disabled={
+        props.disabled === undefined
+          ? undefined
+          : props.disabled
+            ? "true"
+            : "false"
+      }
       data-value={String(props.value)}
       data-selected={props.selected ? "true" : undefined}
       data-highlighted={props.selected ? "true" : undefined}

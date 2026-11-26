@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { InputGroupButton } from "~/components/input-group/InputGroupButton/InputGroupButton";
+import { flush } from "solid-js";
 
 /**
  * InputGroupButton：输入框内的小按钮。默认 `type="button"` / `variant="ghost"` /
@@ -15,10 +16,15 @@ describe("InputGroupButton", () => {
       '[data-slot="button"]',
     );
 
+    flush();
+
     expect(button?.tagName).toBe("BUTTON");
+    flush();
     expect(button?.type).toBe("button");
+    flush();
     expect(button?.getAttribute("data-size")).toBe("xs");
     // Button 不输出 data-variant，变体由类名表达
+    flush();
     expect(button?.className).toContain("hover:bg-muted");
   });
 
@@ -30,7 +36,10 @@ describe("InputGroupButton", () => {
       '[data-slot="button"]',
     )?.className;
 
+    flush();
+
     expect(className).toContain("px-1.5");
+    flush();
     expect(className).not.toContain("size-6");
   });
 
@@ -40,7 +49,10 @@ describe("InputGroupButton", () => {
       '[data-slot="button"]',
     )?.className;
 
+    flush();
+
     expect(className).toContain("size-6");
+    flush();
     expect(className).toContain("p-0");
   });
 
@@ -48,6 +60,7 @@ describe("InputGroupButton", () => {
     const withText = render(() => (
       <InputGroupButton size="sm">文字</InputGroupButton>
     ));
+    flush();
     expect(
       withText.container
         .querySelector<HTMLElement>('[data-slot="button"]')
@@ -60,6 +73,7 @@ describe("InputGroupButton", () => {
     const iconClassName = iconOnly.container.querySelector<HTMLElement>(
       '[data-slot="button"]',
     )?.className;
+    flush();
     expect(iconClassName).toContain("size-8");
   });
 
@@ -76,10 +90,16 @@ describe("InputGroupButton", () => {
       '[data-slot="button"]',
     );
 
+    flush();
+
     expect(button?.className).toContain("border-border");
+    flush();
     expect(button?.className).toContain("my-btn");
+    flush();
     expect(button?.className).toContain("is-active");
+    flush();
     expect(button?.getAttribute("aria-label")).toBe("复制");
+    flush();
     expect(button?.disabled).toBe(true);
   });
 
@@ -90,6 +110,8 @@ describe("InputGroupButton", () => {
     ));
 
     container.querySelector<HTMLButtonElement>('[data-slot="button"]')?.click();
+
+    flush();
 
     expect(clicked).toBe(1);
   });

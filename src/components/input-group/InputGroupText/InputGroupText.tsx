@@ -7,10 +7,12 @@ export const InputGroupText = (props: InputGroupTextProps) => {
 
   return (
     <span
-      class={[clsx(
-        "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-        props.class,
-      )]}
+      class={[
+        clsx(
+          "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+          props.class,
+        ),
+      ]}
       {...others}
     />
   );

@@ -10,7 +10,8 @@ interface AccordionItemContextValue {
   onOpenChange?: (open: boolean) => void;
 }
 
-export const AccordionItemContext = createContext<AccordionItemContextValue>();
+export const AccordionItemContext =
+  createContext<AccordionItemContextValue | null>(null);
 
 export const useAccordionItemContext = () => {
   const context = useContext(AccordionItemContext);

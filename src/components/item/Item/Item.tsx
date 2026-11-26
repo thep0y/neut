@@ -1,11 +1,11 @@
-import { merge, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { omit } from "solid-js";
+import { clsx, mergeDefaults } from "~/utils";
 import type { ItemProps } from "./Item.types";
 import { itemVariants } from "./Item.styles";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 
 export const Item = <T extends ValidComponent = "div">(props: ItemProps<T>) => {
-  const merged = merge(
+  const merged = mergeDefaults(
     { variant: "ghost", size: "sm", component: "div" } as const,
     props,
   );
@@ -20,10 +20,12 @@ export const Item = <T extends ValidComponent = "div">(props: ItemProps<T>) => {
       // 因此这两个状态必须真的写到元素上（否则那几条响应式样式永远不会生效）
       data-variant={merged.variant}
       data-size={merged.size}
-      class={[clsx(
-        itemVariants({ variant: merged.variant, size: merged.size }),
-        merged.class,
-      )]}
+      class={[
+        clsx(
+          itemVariants({ variant: merged.variant, size: merged.size }),
+          merged.class,
+        ),
+      ]}
       {...others}
     />
   );

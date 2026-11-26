@@ -1,12 +1,15 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { CardAction } from "~/components/card/CardAction/CardAction";
+import { flush } from "solid-js";
 
 /** CardAction：`data-slot="card-action"` 的 div 部件。 */
 describe("CardAction", () => {
   it("渲染 div 并带 data-slot", () => {
     const { container } = render(() => <CardAction />);
     const element = container.querySelector('[data-slot="card-action"]');
+
+    flush();
 
     expect(element?.tagName).toBe("DIV");
   });
@@ -17,7 +20,10 @@ describe("CardAction", () => {
     ));
     const element = container.querySelector('[data-slot="card-action"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("CardAction", () => {
     ));
     const element = container.querySelector('[data-slot="card-action"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("卡片");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

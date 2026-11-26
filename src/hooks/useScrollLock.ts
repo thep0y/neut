@@ -132,8 +132,13 @@ export function useScrollLock(
   options?: UseScrollLockOptions,
 ) {
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!locked()) return;
     const unlock = acquireLock(options?.allowedSelector);
-    onCleanup(unlock);
+    cleanupFns.push(unlock);
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 }

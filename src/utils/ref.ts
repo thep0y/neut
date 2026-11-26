@@ -1,3 +1,24 @@
+import { createSignal, createTrackedEffect } from "solid-js";
+
+/**
+ * 把一个"给元素挂监听器并返回清理函数"的 setup 函数适配成 ref 回调。
+ *
+ * Solid 2 禁止在 ref 回调里调用 `onCleanup`（ref 回调不拥有 owner），
+ * 因此这里用 signal 记录元素，再在组件 body 的 tracked effect 里执行 setup，
+ * 由 effect 的返回值负责解绑。
+ */
+export function createRefEffect<T extends HTMLElement = HTMLElement>(
+  setup: (el: T) => () => void,
+) {
+  const [element, setElement] = createSignal<T | undefined>(undefined);
+  createTrackedEffect(() => {
+    const el = element();
+    if (!el) return;
+    return setup(el);
+  });
+  return (el: T) => setElement(() => el);
+}
+
 /**
  * 合并多个 ref，依次调用，谁都不会覆盖谁。
  *
@@ -9,7 +30,7 @@
  * 当函数调用即可，不需要再判断类型。
  */
 export function mergeRefs(
-  ...refs: Array<Element | ((el: Element) => void) | undefined>
+  ...refs: Array<Element | ((el: any) => void) | undefined>
 ) {
   return (el: Element) => {
     for (const ref of refs) {

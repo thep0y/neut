@@ -4,6 +4,7 @@ import { ScrollBar } from "~/components/scroll-area/ScrollBar";
 import { ScrollArea } from "~/components/scroll-area/ScrollArea/ScrollArea";
 import { useScrollAreaContext } from "~/components/scroll-area/ScrollArea/ScrollArea.context";
 import { computeMetrics } from "~/components/scroll-area/ScrollArea/ScrollArea.utils";
+import { flush } from "solid-js";
 
 /** 让元素报告指定尺寸（jsdom 的属性只有 getter） */
 function setMetrics(
@@ -50,9 +51,7 @@ function installResizeObserver() {
   return { targets, callbacks };
 }
 
-afterEach(() => {
-  document.body.innerHTML = "";
-});
+afterEach(() => {});
 
 describe("ScrollArea - 渲染与 ARIA", () => {
   it("根元素带 data-slot 与 relative 定位", () => {
@@ -61,6 +60,8 @@ describe("ScrollArea - 渲染与 ARIA", () => {
         <div>内容</div>
       </ScrollArea>
     ));
+
+    flush();
 
     expect(container.querySelector('[data-slot="scroll-area"]')).toHaveClass(
       "relative",
@@ -75,7 +76,9 @@ describe("ScrollArea - 渲染与 ARIA", () => {
     ));
 
     const viewport = viewportEl(container);
+    flush();
     expect(viewport).toHaveAttribute("role", "region");
+    flush();
     expect(viewport).toHaveAttribute("aria-label", "消息列表");
   });
 
@@ -85,6 +88,8 @@ describe("ScrollArea - 渲染与 ARIA", () => {
         <div>内容</div>
       </ScrollArea>
     ));
+
+    flush();
 
     expect(viewportEl(container)).toHaveAttribute(
       "aria-label",
@@ -99,6 +104,8 @@ describe("ScrollArea - 渲染与 ARIA", () => {
       </ScrollArea>
     ));
 
+    flush();
+
     expect(viewportEl(container).className).toContain("overflow-scroll");
   });
 
@@ -110,7 +117,9 @@ describe("ScrollArea - 渲染与 ARIA", () => {
     ));
 
     const viewport = viewportEl(container);
+    flush();
     expect(viewport.className).toContain("overflow-y-scroll");
+    flush();
     expect(viewport.className).toContain("overflow-x-hidden");
   });
 
@@ -122,7 +131,9 @@ describe("ScrollArea - 渲染与 ARIA", () => {
     ));
 
     const viewport = viewportEl(container);
+    flush();
     expect(viewport.className).toContain("overflow-x-scroll");
+    flush();
     expect(viewport.className).toContain("overflow-y-hidden");
   });
 
@@ -134,16 +145,15 @@ describe("ScrollArea - 渲染与 ARIA", () => {
     ));
 
     const child = container.querySelector('[data-testid="child"]');
+    flush();
     expect(child).not.toBeNull();
+    flush();
     expect(viewportEl(container).contains(child)).toBe(true);
   });
 
   it("class 与 classList 合并到根元素并透传其他属性", () => {
     const { container } = render(() => (
-      <ScrollArea
-        class={["my-area", { extra: true }]}
-        data-testid="probe"
-      >
+      <ScrollArea class={["my-area", { extra: true }]} data-testid="probe">
         <div>内容</div>
       </ScrollArea>
     ));
@@ -151,7 +161,9 @@ describe("ScrollArea - 渲染与 ARIA", () => {
     const root = container.querySelector(
       '[data-testid="probe"]',
     ) as HTMLElement;
+    flush();
     expect(root).toHaveClass("my-area");
+    flush();
     expect(root).toHaveClass("extra");
   });
 
@@ -163,7 +175,9 @@ describe("ScrollArea - 渲染与 ARIA", () => {
     ));
 
     const track = trackEl(container);
+    flush();
     expect(track).not.toBeNull();
+    flush();
     expect(track).toHaveAttribute("role", "scrollbar");
   });
 });
@@ -190,8 +204,10 @@ describe("ScrollArea - 指标计算与更新", () => {
       '[data-slot="scroll-area-thumb"]',
     ) as HTMLElement;
     // thumbOffset = 300 / 600 = 0.5 → aria-valuenow 50
+    flush();
     expect(trackEl(container)).toHaveAttribute("aria-valuenow", "50");
     // track 尺寸为 0（jsdom 无布局）→ 滑块被夹到最小长度 20px
+    flush();
     expect(thumb.style.height).toBe("20px");
   });
 
@@ -203,7 +219,10 @@ describe("ScrollArea - 指标计算与更新", () => {
       </ScrollArea>
     ));
 
+    flush();
+
     expect(targets).toContain(viewportEl(container));
+    flush();
     expect(targets).toContain(
       container.querySelector('[data-testid="content"]'),
     );
@@ -228,6 +247,7 @@ describe("ScrollArea - 指标计算与更新", () => {
     for (const cb of callbacks) cb();
 
     // thumbOffset = 400 / 400 = 1 → aria-valuenow 100
+    flush();
     expect(trackEl(container)).toHaveAttribute("aria-valuenow", "100");
   });
 
@@ -235,7 +255,10 @@ describe("ScrollArea - 指标计算与更新", () => {
     const { targets } = installResizeObserver();
     render(() => <ScrollArea aria-label="空" />);
 
+    flush();
+
     expect(targets).toHaveLength(1);
+    flush();
     expect((targets[0] as HTMLElement).dataset.slot).toBe(
       "scroll-area-viewport",
     );
@@ -263,11 +286,15 @@ describe("ScrollArea - 指标计算与更新", () => {
 
     unmount();
 
+    flush();
+
     expect(disconnect).toHaveBeenCalled();
+    flush();
     expect(removeEventListener).toHaveBeenCalledWith(
       "scroll",
       expect.anything(),
     );
+    flush();
     expect(viewport.isConnected).toBe(false);
     removeEventListener.mockRestore();
   });
@@ -286,9 +313,11 @@ describe("ScrollArea - 悬停状态", () => {
     const track = trackEl(container);
 
     fireEvent.mouseEnter(root);
+    flush();
     expect(track).toHaveAttribute("data-hovering", "");
 
     fireEvent.mouseLeave(root);
+    flush();
     expect(track).not.toHaveAttribute("data-hovering");
   });
 });
@@ -300,6 +329,8 @@ describe("ScrollArea - Context 约束", () => {
       useScrollAreaContext();
       return <div />;
     };
+
+    flush();
 
     expect(() => render(() => <Probe />)).toThrow(
       "useScrollAreaContext 必须用在 <ScrollArea> 内部",
@@ -321,19 +352,24 @@ describe("ScrollArea - Context 约束", () => {
       </ScrollArea>
     ));
 
+    flush();
+
     expect(ctx).toBeDefined();
+    flush();
     expect(ctx?.viewportRef()).toBe(viewportEl(container));
   });
 });
 
 describe("ScrollBar 公开导出", () => {
   it("ScrollBar 是可渲染的组件", () => {
+    flush();
     expect(typeof ScrollBar).toBe("function");
   });
 });
 
 describe("computeMetrics", () => {
   it("不可滚动时返回单位比例与零偏移", () => {
+    flush();
     expect(computeMetrics(100, 0, 100)).toEqual({
       thumbRatio: 1,
       thumbOffset: 0,
@@ -342,6 +378,7 @@ describe("computeMetrics", () => {
   });
 
   it("滚动内容仅超出 1px（容差内）视为不可滚动", () => {
+    flush();
     expect(computeMetrics(100, 0, 101)).toEqual({
       thumbRatio: 1,
       thumbOffset: 0,
@@ -350,6 +387,7 @@ describe("computeMetrics", () => {
   });
 
   it("可滚动时按比例给出 thumbRatio 与 thumbOffset", () => {
+    flush();
     expect(computeMetrics(400, 300, 1000)).toEqual({
       thumbRatio: 0.4,
       thumbOffset: 0.5,
@@ -358,6 +396,7 @@ describe("computeMetrics", () => {
   });
 
   it("滚动到末尾 thumbOffset 为 1", () => {
+    flush();
     expect(computeMetrics(400, 600, 1000)).toEqual({
       thumbRatio: 0.4,
       thumbOffset: 1,
@@ -366,6 +405,7 @@ describe("computeMetrics", () => {
   });
 
   it("视口尺寸为 0（内容溢出）时 thumbRatio 为 0 而不是 NaN", () => {
+    flush();
     expect(computeMetrics(0, 0, 5)).toEqual({
       thumbRatio: 0,
       thumbOffset: 0,
@@ -374,6 +414,7 @@ describe("computeMetrics", () => {
   });
 
   it("恰好超出 2px 即视为可滚动（越过 1px 容差）", () => {
+    flush();
     expect(computeMetrics(100, 1, 102)).toEqual({
       thumbRatio: 100 / 102,
       thumbOffset: 0.5,

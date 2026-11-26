@@ -1,5 +1,5 @@
 import { render, renderHook } from "@solidjs/testing-library";
-import { onMount } from "solid-js";
+import { onSettled, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HoverCard } from "~/components/hover-card/HoverCard/HoverCard";
 import { HoverCardContent } from "~/components/hover-card/HoverCardContent/HoverCardContent";
@@ -18,7 +18,7 @@ import type { HoverCardContextValue } from "~/components/hover-card/hover-card.t
  */
 function Probe(props: { onReady: (ctx: HoverCardContextValue) => void }) {
   const ctx = useHoverCardContext("Probe");
-  onMount(() => props.onReady(ctx));
+  onSettled(() => props.onReady(ctx));
   return null;
 }
 
@@ -54,13 +54,14 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
 describe("useHoverCardContext", () => {
   it("脱离 <HoverCard> 使用时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() =>
       renderHook(() => useHoverCardContext("HoverCardContent")),
@@ -76,7 +77,10 @@ describe("HoverCard context - openImmediate", () => {
 
     ctx.openImmediate();
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
@@ -86,6 +90,8 @@ describe("HoverCard context - openImmediate", () => {
     ctx.openImmediate();
     ctx.openImmediate();
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
   });
 
@@ -93,6 +99,8 @@ describe("HoverCard context - openImmediate", () => {
     const { ctx, onOpenChange } = await renderConsumer({});
 
     ctx.closeImmediate();
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -102,8 +110,12 @@ describe("HoverCard context - openImmediate", () => {
 
     ctx.openImmediate();
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true);
+    flush();
     expect(document.querySelector('[role="dialog"]')).toBeInTheDocument();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 });

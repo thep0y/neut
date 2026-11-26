@@ -125,7 +125,7 @@ export function createTimePickerState(
   };
 }
 
-const TimePickerContext = createContext<TimePickerContextValue>();
+const TimePickerContext = createContext<TimePickerContextValue | null>(null);
 
 export function useTimePickerContext(
   component: string,

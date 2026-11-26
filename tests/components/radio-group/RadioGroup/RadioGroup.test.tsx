@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { RadioGroup } from "~/components/radio-group/RadioGroup/RadioGroup";
 import { useRadioGroupContext } from "~/components/radio-group/RadioGroup/RadioGroup.context";
+import { flush } from "solid-js";
 
 /** RadioGroup 根：radiogroup 容器 + 选中值/禁用/注册表 的 context */
 function Probe() {
@@ -30,7 +31,10 @@ describe("RadioGroup - 结构", () => {
     ));
     const group = groupOf(container);
 
+    flush();
+
     expect(group?.tagName).toBe("DIV");
+    flush();
     expect(group?.getAttribute("role")).toBe("radiogroup");
   });
 
@@ -45,6 +49,8 @@ describe("RadioGroup - 结构", () => {
 
     const data = new FormData(container.querySelector("form")!);
 
+    flush();
+
     expect(data.get("size")).toBe("comfortable");
   });
 
@@ -54,6 +60,8 @@ describe("RadioGroup - 结构", () => {
         <Probe />
       </RadioGroup>
     ));
+
+    flush();
 
     expect(container.querySelector('input[type="hidden"]')).toBeNull();
   });
@@ -70,10 +78,16 @@ describe("RadioGroup - 结构", () => {
     ));
     const group = groupOf(container)!;
 
+    flush();
+
     expect(group.className).toContain("grid");
+    flush();
     expect(group.className).toContain("my-group");
+    flush();
     expect(group.className).toContain("is-inline");
+    flush();
     expect(group.style.rowGap).toBe("4px");
+    flush();
     expect(group.getAttribute("dir")).toBe("rtl");
   });
 });
@@ -86,9 +100,13 @@ describe("RadioGroup - 受控与非受控", () => {
       </RadioGroup>
     ));
 
+    flush();
+
     expect(getByTestId("value").textContent).toBe("a");
 
     getByTestId("set").click();
+
+    flush();
 
     expect(getByTestId("value").textContent).toBe("b");
   });
@@ -99,6 +117,8 @@ describe("RadioGroup - 受控与非受控", () => {
         <Probe />
       </RadioGroup>
     ));
+
+    flush();
 
     expect(getByTestId("value").textContent).toBe("null");
   });
@@ -113,7 +133,10 @@ describe("RadioGroup - 受控与非受控", () => {
 
     getByTestId("set").click();
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("b");
+    flush();
     expect(getByTestId("value").textContent).toBe("a");
   });
 
@@ -123,6 +146,8 @@ describe("RadioGroup - 受控与非受控", () => {
         <Probe />
       </RadioGroup>
     ));
+
+    flush();
 
     expect(getByTestId("value").textContent).toBe("");
   });
@@ -134,13 +159,17 @@ describe("RadioGroup - 受控与非受控", () => {
       </RadioGroup>
     ));
 
+    flush();
+
     expect(() => getByTestId("set").click()).not.toThrow();
+    flush();
     expect(getByTestId("value").textContent).toBe("b");
   });
 });
 
 describe("RadioGroup - disabled", () => {
   it("未传或传 false 时为 false，传 true 时向下暴露 true", () => {
+    flush();
     expect(
       render(() => (
         <RadioGroup>
@@ -149,6 +178,8 @@ describe("RadioGroup - disabled", () => {
       )).getByTestId("disabled").textContent,
     ).toBe("false");
 
+    flush();
+
     expect(
       render(() => (
         <RadioGroup disabled={false}>
@@ -156,6 +187,8 @@ describe("RadioGroup - disabled", () => {
         </RadioGroup>
       )).getByTestId("disabled").textContent,
     ).toBe("false");
+
+    flush();
 
     expect(
       render(() => (
@@ -183,9 +216,13 @@ describe("RadioGroup - 注册表与聚焦", () => {
     const element = document.createElement("button");
     const unregister = ctx.registerItem("x", element);
     ctx.focusItem("x");
+    flush();
     expect(document.activeElement).not.toBe(element); // 未挂进 DOM，focus 无效但不应抛错
 
+    flush();
+
     expect(() => unregister()).not.toThrow();
+    flush();
     expect(() => ctx.focusItem("x")).not.toThrow();
   });
 
@@ -212,6 +249,7 @@ describe("RadioGroup - 注册表与聚焦", () => {
     second.focus();
     second.blur();
     ctx.focusItem("dup");
+    flush();
     expect(document.activeElement).toBe(second);
   });
 });
@@ -219,6 +257,8 @@ describe("RadioGroup - 注册表与聚焦", () => {
 describe("RadioGroup - 缺少 Provider", () => {
   it("子组件在 RadioGroup 之外使用时抛中文错误", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => render(() => <Probe />)).toThrow(
       /<Probe> 必须渲染在 <RadioGroup> 内部/,

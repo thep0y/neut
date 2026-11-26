@@ -1,5 +1,5 @@
-import { merge, onCleanup, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { onCleanup, omit } from "solid-js";
+import { clsx, createRefEffect, mergeDefaults } from "~/utils";
 import { ResizablePanelGroupContext } from "../resizable.context";
 import type { ResizablePanelGroupProps } from "../resizable.types";
 import { useResizablePanelGroup } from "../useResizablePanelGroup";
@@ -13,11 +13,21 @@ import { useDragCursor } from "./useDragCursor";
  * 本文件只负责默认值合并与框架渲染。
  */
 export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
-  const merged = merge(
+  const merged = mergeDefaults(
     { orientation: "horizontal" as const, keyboardResizeBy: 10 },
     props,
   );
-  const rest = omit(merged, "class", "orientation", "defaultLayout", "onLayoutChange", "autoSaveId", "storage", "keyboardResizeBy", "children");
+  const rest = omit(
+    merged,
+    "class",
+    "orientation",
+    "defaultLayout",
+    "onLayoutChange",
+    "autoSaveId",
+    "storage",
+    "keyboardResizeBy",
+    "children",
+  );
 
   const ctx = useResizablePanelGroup({
     orientation: () => merged.orientation,
@@ -34,18 +44,23 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
     <ResizablePanelGroupContext value={ctx}>
       <div
         {...rest}
-        ref={(el) => {
+        ref={createRefEffect((el) => {
           ctx.setGroupElement(el);
-          onCleanup(() => ctx.setGroupElement(undefined));
-        }}
+
+          return () => {
+            () => ctx.setGroupElement(undefined);
+          };
+        })}
         data-slot="resizable-panel-group"
         role="group"
         data-orientation={merged.orientation}
         data-dragging={ctx.dragging() ? "" : undefined}
-        class={[clsx(
-          "flex h-full w-full data-[orientation=vertical]:flex-col",
-          merged.class,
-        )]}
+        class={[
+          clsx(
+            "flex h-full w-full data-[orientation=vertical]:flex-col",
+            merged.class,
+          ),
+        ]}
       >
         {merged.children}
       </div>

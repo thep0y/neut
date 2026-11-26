@@ -190,7 +190,7 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         disabled={props.disabled}
-        readOnly={props.readOnly}
+        readonly={props.readOnly}
         required={props.required}
         name={props.name}
         placeholder={props.placeholder}

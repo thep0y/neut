@@ -3,7 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup
+  onCleanup,
 } from "solid-js";
 import { createVirtualElement, type VirtualElement } from "~/lib";
 import { useEscapeLayer, useScrollLock } from "~/hooks";
@@ -44,16 +44,12 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   const [internalOpen, setInternalOpen] = createSignal(
     props.defaultOpen ?? false,
   );
-  const open = createMemo(() =>
-    props.open !== undefined ? props.open : internalOpen(),
-  );
-  const disabled = createMemo(() => !!props.disabled);
-  const loopFocus = createMemo(() => props.loopFocus ?? true);
-  const orientation = createMemo(() => props.orientation ?? "vertical");
-  const highlightItemOnHover = createMemo(
-    () => props.highlightItemOnHover ?? true,
-  );
-  const modal = createMemo(() => props.modal ?? true);
+  const open = () => (props.open !== undefined ? props.open : internalOpen());
+  const disabled = () => !!props.disabled;
+  const loopFocus = () => props.loopFocus ?? true;
+  const orientation = () => props.orientation ?? "vertical";
+  const highlightItemOnHover = () => props.highlightItemOnHover ?? true;
+  const modal = () => props.modal ?? true;
 
   const [finalFocus, setFinalFocus] = createSignal(true);
   const [trigger, setTrigger] = createSignal<HTMLElement>();
@@ -97,13 +93,16 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     next: boolean,
     reason: ContextMenuChangeEventReason,
     event?: Event,
-  ) => {
+  ): boolean => {
     const details = createChangeEventDetails(reason, event, trigger());
     // 先回调再落状态：调用方可以在 details.cancel() 里否决本次变更
     // （与 ToggleGroup / TimePicker / Drawer 一致，对齐 Base UI 的语义）
     props.onOpenChange?.(next, details);
-    if (details.isCanceled) return;
-    if (props.open === undefined) setInternalOpen(next);
+    if (details.isCanceled) return false;
+    if (props.open === undefined) {
+      setInternalOpen(next);
+    }
+    return true;
   };
 
   const openAt = (
@@ -121,11 +120,10 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   };
 
   const closeAll = (reason: ContextMenuChangeEventReason, event?: Event) => {
-    const wasOpen = open();
-    if (!wasOpen) return;
-    commit(false, reason, event);
+    if (!open()) return;
+    const changed = commit(false, reason, event);
     // cancel() 之后菜单并没有真的关闭，因此也不该动焦点
-    if (open() === wasOpen) return;
+    if (!changed) return;
     // 点击菜单外部时焦点应该留在用户刚点的目标上,不能把焦点抢回触发器。
     if (reason !== "outside-press" && finalFocus()) restoreFocus();
   };
@@ -157,6 +155,7 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
 
   // 打开期间绑定 document 级监听:点击外部/再次右键外部关闭。
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!open()) return;
 
     const onPointerDown = (e: PointerEvent) => {
@@ -179,10 +178,14 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
 
     document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("contextmenu", onContextMenu, true);
-    onCleanup(() => {
+    cleanupFns.push(() => {
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("contextmenu", onContextMenu, true);
     });
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   const ctx: ContextMenuContextValue = {
@@ -203,9 +206,5 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     isInsideMenu,
   };
 
-  return (
-    <ContextMenuContext value={ctx}>
-      {props.children}
-    </ContextMenuContext>
-  );
+  return <ContextMenuContext value={ctx}>{props.children}</ContextMenuContext>;
 }

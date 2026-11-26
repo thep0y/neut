@@ -17,7 +17,9 @@ interface ScrollAreaContextValue {
   viewportId: string;
 }
 
-export const ScrollAreaContext = createContext<ScrollAreaContextValue>();
+export const ScrollAreaContext = createContext<ScrollAreaContextValue | null>(
+  null,
+);
 
 export const useScrollAreaContext = () => {
   const context = useContext(ScrollAreaContext);

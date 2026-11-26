@@ -1,6 +1,6 @@
 import { createTrackedEffect, onCleanup, onSettled, omit } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { useContextMenuSubmenu } from "../context-menu.context";
 import { useContextMenuEntry } from "../context-menu.entry";
 import { contextMenuSubTriggerClass } from "../context-menu.styles";
@@ -12,7 +12,18 @@ import type { ContextMenuSubTriggerProps } from "./ContextMenuSubTrigger.types";
  */
 export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
   const submenu = useContextMenuSubmenu("ContextMenuSubTrigger");
-  const rest = omit(props, "class", "children", "inset", "disabled", "label", "openOnHover", "delay", "closeDelay", "onClick");
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "inset",
+    "disabled",
+    "label",
+    "openOnHover",
+    "delay",
+    "closeDelay",
+    "onClick",
+  );
 
   const disabled = () => !!props.disabled || submenu.disabled();
 
@@ -97,14 +108,17 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
 
   return (
     <div
-      ref={(el) => {
+      ref={createRefEffect((el) => {
         element = el;
         // 子菜单以触发器元素为定位锚点,必须登记到 SubmenuContext,
         // 否则 SubContent 的 positioner 拿不到 reference,浮层会停在
         // 未定位状态(opacity:0)或落到错误坐标。
         submenu.setTrigger(el);
-        onCleanup(() => submenu.setTrigger(undefined));
-      }}
+
+        return () => {
+          () => submenu.setTrigger(undefined);
+        };
+      })}
       id={entry.id}
       role="menuitem"
       aria-haspopup="menu"

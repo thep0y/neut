@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Checkbox } from "~/components/checkbox/Checkbox";
 import { Label } from "~/components/label/Label";
+import { flush } from "solid-js";
 
 /**
  * Label 测试。
@@ -21,23 +22,30 @@ describe("Label - 渲染与属性", () => {
   it("渲染原生 label 且带 data-slot=label", () => {
     render(() => <Label>用户名</Label>);
 
+    flush();
+
     expect(label().tagName).toBe("LABEL");
+    flush();
     expect(label()).toHaveAttribute("data-slot", "label");
+    flush();
     expect(label()).toHaveTextContent("用户名");
   });
 
   it("class 与默认样式合并，classList 按 true/false 生效", () => {
     render(() => (
-      <Label
-        class={["my-label", { "is-required": true, "is-off": false }]}
-      >
+      <Label class={["my-label", { "is-required": true, "is-off": false }]}>
         用户名
       </Label>
     ));
 
+    flush();
+
     expect(label()).toHaveClass("my-label");
+    flush();
     expect(label()).toHaveClass("text-sm");
+    flush();
     expect(label()).toHaveClass("is-required");
+    flush();
     expect(label()).not.toHaveClass("is-off");
   });
 
@@ -48,13 +56,19 @@ describe("Label - 渲染与属性", () => {
       </Label>
     ));
 
+    flush();
+
     expect(label()).toHaveAttribute("for", "name");
+    flush();
     expect(label()).toHaveAttribute("title", "提示");
+    flush();
     expect(label()).toHaveAttribute("data-testid", "lbl");
   });
 
   it("不传 for 时不渲染 for 属性", () => {
     render(() => <Label>用户名</Label>);
+
+    flush();
 
     expect(label()).not.toHaveAttribute("for");
   });
@@ -79,6 +93,8 @@ describe("Label - for 关联的点击转发", () => {
 
     fireEvent.click(label());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
@@ -102,6 +118,8 @@ describe("Label - for 关联的点击转发", () => {
 
     fireEvent.click(document.querySelector('[data-testid="label-text"]')!);
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
@@ -121,6 +139,8 @@ describe("Label - for 关联的点击转发", () => {
     ));
 
     fireEvent.click(label());
+
+    flush();
 
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -151,8 +171,12 @@ describe("Label - 无 for 时在子树里转发", () => {
       document.removeEventListener("click", record);
     }
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(seen).toHaveLength(1);
+    flush();
     expect(seen[0].defaultPrevented).toBe(true);
   });
 
@@ -182,9 +206,13 @@ describe("Label - 无 for 时在子树里转发", () => {
       document.removeEventListener("click", record);
     }
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
     // 点在控件自身：不需要手动转发，也不应阻止默认行为
+    flush();
     expect(seen).toHaveLength(1);
+    flush();
     expect(seen[0].defaultPrevented).toBe(false);
   });
 
@@ -197,6 +225,8 @@ describe("Label - 无 for 时在子树里转发", () => {
     ));
 
     fireEvent.click(label());
+
+    flush();
 
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -221,12 +251,15 @@ describe("Label - 与自定义控件的双重激活（回归）", () => {
     const input = document.querySelector(
       'input[type="checkbox"]',
     ) as HTMLInputElement;
+    flush();
     expect(input.checked).toBe(true);
+    flush();
     expect(
       document
         .querySelector('[data-slot="checkbox"]')
         ?.getAttribute("aria-checked"),
     ).toBe("true");
+    flush();
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
@@ -239,6 +272,8 @@ describe("Label - 与自定义控件的双重激活（回归）", () => {
     ));
 
     fireEvent.click(document.querySelector('[data-slot="label"]')!);
+
+    flush();
 
     expect(
       (document.getElementById("native-cb") as HTMLInputElement).checked,
@@ -256,6 +291,8 @@ describe("Label - 与自定义控件的双重激活（回归）", () => {
 
     fireEvent.click(label);
     fireEvent.click(label);
+
+    flush();
 
     expect(
       (document.querySelector('input[type="checkbox"]') as HTMLInputElement)

@@ -9,7 +9,17 @@ import type { ContextMenuItemProps } from "./ContextMenuItem.types";
  * `event.preventDefault()` 可以阻止关闭(比如需要保持菜单打开的场景)。
  */
 export function ContextMenuItem(props: ContextMenuItemProps) {
-  const rest = omit(props, "class", "children", "inset", "variant", "disabled", "label", "closeOnClick", "onClick");
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "inset",
+    "variant",
+    "disabled",
+    "label",
+    "closeOnClick",
+    "onClick",
+  );
 
   let element: HTMLDivElement | undefined;
 

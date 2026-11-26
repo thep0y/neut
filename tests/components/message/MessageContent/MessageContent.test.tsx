@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { MessageContent } from "~/components/message/MessageContent/MessageContent";
+import { flush } from "solid-js";
 
 function contentOf(container: HTMLElement): HTMLElement {
   return container.querySelector(
@@ -14,14 +15,21 @@ describe("MessageContent", () => {
     const { container } = render(() => <MessageContent />);
     const element = contentOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("message-content");
+    flush();
     expect(element.classList.contains("flex-col")).toBe(true);
+    flush();
     expect(element.classList.contains("break-words")).toBe(true);
   });
 
   it("带「align=end 时子级贴末端」的父级选择器", () => {
     const { container } = render(() => <MessageContent />);
+
+    flush();
 
     expect(
       contentOf(container).classList.contains(
@@ -36,7 +44,10 @@ describe("MessageContent", () => {
     ));
     const element = contentOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-content")).toBe(true);
+    flush();
     expect(element.classList.contains("is-wide")).toBe(true);
   });
 
@@ -48,7 +59,10 @@ describe("MessageContent", () => {
     ));
     const element = contentOf(container);
 
+    flush();
+
     expect(element.id).toBe("c1");
+    flush();
     expect(container.querySelector('[data-testid="child"]')?.textContent).toBe(
       "正文",
     );

@@ -1,6 +1,6 @@
-import { createMemo, createSignal, merge, omit } from "solid-js";
+import { createMemo, createSignal, omit } from "solid-js";
 import type { ScrollBarProps } from "./ScrollBar.types";
-import { clsx } from "~/utils";
+import { clsx, mergeDefaults } from "~/utils";
 import { useScrollAreaContext } from "../ScrollArea";
 import {
   computeAriaValueNow,
@@ -21,7 +21,7 @@ import { useScrollBarInteraction } from "./useScrollBarInteraction";
 export const ScrollBar = (props: ScrollBarProps) => {
   const ctx = useScrollAreaContext();
 
-  const merged = merge({ orientation: "vertical" } as const, props);
+  const merged = mergeDefaults({ orientation: "vertical" } as const, props);
 
   const others = omit(merged, "orientation", "class");
 
@@ -74,26 +74,33 @@ export const ScrollBar = (props: ScrollBarProps) => {
       aria-valuenow={ariaValueNow()}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-hidden={(!scrollable() === undefined ? undefined : typeof !scrollable() === "boolean" ? (!scrollable() ? "true" : "false") : !scrollable())}
+      aria-hidden={
+        !scrollable() === undefined
+          ? undefined
+          : !scrollable()
+            ? "true"
+            : "false"
+      }
       tabindex={scrollable() ? 0 : -1}
       onPointerDown={interaction.onTrackPointerDown}
       onKeyDown={interaction.onKeyDown}
       data-orientation={orientation()}
       data-hovering={ctx.hovering() ? "" : undefined}
-      class={[clsx(
-        // Layout
-        "absolute touch-none select-none transition-opacity duration-150",
-        // Opacity — visible on hover/drag, hidden otherwise
-        visible() ? "opacity-100" : "opacity-0",
-        // Axis-specific positioning & size
-        isVerticalAxis()
-          ? "right-0 top-0 h-full w-2.5 border-l border-l-transparent p-px flex flex-col"
-          : "bottom-0 left-0 w-full h-2.5 border-t border-t-transparent p-px flex flex-row",
-        // Keyboard focus ring
-        "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-neutral-500/70",
-        merged.class,
-        merged.classList,
-      )]}
+      class={[
+        clsx(
+          // Layout
+          "absolute touch-none select-none transition-opacity duration-150",
+          // Opacity — visible on hover/drag, hidden otherwise
+          visible() ? "opacity-100" : "opacity-0",
+          // Axis-specific positioning & size
+          isVerticalAxis()
+            ? "right-0 top-0 h-full w-2.5 border-l border-l-transparent p-px flex flex-col"
+            : "bottom-0 left-0 w-full h-2.5 border-t border-t-transparent p-px flex flex-row",
+          // Keyboard focus ring
+          "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-neutral-500/70",
+          merged.class,
+        ),
+      ]}
       {...others}
     >
       <div

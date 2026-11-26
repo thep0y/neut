@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DropdownMenuRadioGroup } from "~/components/dropdown-menu/DropdownMenuRadioGroup/DropdownMenuRadioGroup";
 import { DropdownMenuRadioItem } from "~/components/dropdown-menu/DropdownMenuRadioItem/DropdownMenuRadioItem";
 import { renderOpenMenu, slot, slots, waitForMount } from "../test-utils";
+import { flush } from "solid-js";
 
 function item(): HTMLElement {
   return slot("dropdown-menu-radio-item")!;
@@ -22,8 +23,12 @@ describe("DropdownMenuRadioItem - 状态属性", () => {
       </DropdownMenuRadioGroup>
     ));
 
+    flush();
+
     expect(item()).toHaveAttribute("data-inset", "");
+    flush();
     expect(item()).toHaveAttribute("data-disabled", "");
+    flush();
     expect(item()).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -36,10 +41,15 @@ describe("DropdownMenuRadioItem - 状态属性", () => {
     ));
 
     const items = slots("dropdown-menu-radio-item");
+    flush();
     expect(items[0]).toHaveAttribute("data-checked", "");
+    flush();
     expect(items[0]).not.toHaveAttribute("data-unchecked");
+    flush();
     expect(items[0]!.querySelector("svg")).not.toBeNull();
+    flush();
     expect(items[1]).toHaveAttribute("data-unchecked", "");
+    flush();
     expect(items[1]!.querySelector("svg")).toBeNull();
   });
 });
@@ -58,7 +68,10 @@ describe("DropdownMenuRadioItem - 点击行为", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(slot("dropdown-menu-content")).toBeInTheDocument();
   });
 
@@ -73,10 +86,13 @@ describe("DropdownMenuRadioItem - 点击行为", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith(
       "a",
       expect.objectContaining({ reason: "item-press" }),
     );
+    flush();
     expect(slot("dropdown-menu-content")).toBeInTheDocument();
   });
 
@@ -96,10 +112,13 @@ describe("DropdownMenuRadioItem - 点击行为", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "item-press" }),
     );
+    flush();
     expect(slot("dropdown-menu-content")).toBeNull();
   });
 
@@ -115,6 +134,8 @@ describe("DropdownMenuRadioItem - 点击行为", () => {
     await waitForMount();
 
     fireEvent.click(item());
+
+    flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
@@ -135,6 +156,8 @@ describe("DropdownMenuRadioItem - 点击行为", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });
@@ -154,7 +177,9 @@ describe("DropdownMenuRadioItem - 字符导航", () => {
     fireEvent.keyDown(slot("dropdown-menu-content")!, { key: "网" });
 
     const items = slots("dropdown-menu-radio-item");
+    flush();
     expect(items[0]).toHaveAttribute("data-highlighted", "");
+    flush();
     expect(items[1]).not.toHaveAttribute("data-highlighted");
   });
 });

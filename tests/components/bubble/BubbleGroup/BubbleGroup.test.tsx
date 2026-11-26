@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { BubbleGroup } from "~/components/bubble/BubbleGroup/BubbleGroup";
+import { flush } from "solid-js";
 
 function groupOf(container: HTMLElement): HTMLElement {
   return container.querySelector('[data-slot="bubble-group"]') as HTMLElement;
@@ -12,10 +13,16 @@ describe("BubbleGroup", () => {
     const { container } = render(() => <BubbleGroup />);
     const element = groupOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("bubble-group");
+    flush();
     expect(element.classList.contains("flex")).toBe(true);
+    flush();
     expect(element.classList.contains("flex-col")).toBe(true);
+    flush();
     expect(element.classList.contains("gap-2")).toBe(true);
   });
 
@@ -25,8 +32,12 @@ describe("BubbleGroup", () => {
     ));
     const element = groupOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-thread")).toBe(true);
+    flush();
     expect(element.classList.contains("is-tight")).toBe(true);
+    flush();
     expect(element.classList.contains("min-w-0")).toBe(true);
   });
 
@@ -39,9 +50,14 @@ describe("BubbleGroup", () => {
     ));
     const element = groupOf(container);
 
+    flush();
+
     expect(element.getAttribute("role")).toBe("log");
+    flush();
     expect(element.getAttribute("aria-label")).toBe("对话");
+    flush();
     expect(element.getAttribute("data-thread-id")).toBe("t-1");
+    flush();
     expect(getAllByTestId("bubble")).toHaveLength(2);
   });
 });

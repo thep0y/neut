@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import { useContextMenuTrigger } from "~/components/context-menu/ContextMenuTrigger/useContextMenuTrigger";
 import type { ContextMenuContextValue } from "~/components/context-menu/context-menu.types";
+import { flush } from "solid-js";
 
 /**
  * `useContextMenuTrigger` 的事件接线测试。
@@ -88,7 +89,10 @@ describe("useContextMenuTrigger - 右键", () => {
     });
     element.dispatchEvent(event);
 
+    flush();
+
     expect(openAt).toHaveBeenCalledTimes(1);
+    flush();
     expect(openAt).toHaveBeenCalledWith(
       33,
       44,
@@ -96,6 +100,7 @@ describe("useContextMenuTrigger - 右键", () => {
       event,
       "trigger-press",
     );
+    flush();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -103,6 +108,8 @@ describe("useContextMenuTrigger - 右键", () => {
     const { element, openAt } = setup({ disabled: () => true });
 
     fireEvent.contextMenu(element, { clientX: 1, clientY: 2 });
+
+    flush();
 
     expect(openAt).not.toHaveBeenCalled();
   });
@@ -120,9 +127,12 @@ describe("useContextMenuTrigger - 触摸长按", () => {
 
     element.dispatchEvent(event);
     vi.advanceTimersByTime(499);
+    flush();
     expect(openAt).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(1);
+
+    flush();
 
     expect(openAt).toHaveBeenCalledWith(
       11,
@@ -143,6 +153,8 @@ describe("useContextMenuTrigger - 触摸长按", () => {
     });
     vi.advanceTimersByTime(500);
 
+    flush();
+
     expect(openAt).toHaveBeenCalledWith(
       5,
       6,
@@ -162,6 +174,8 @@ describe("useContextMenuTrigger - 触摸长按", () => {
     });
     vi.advanceTimersByTime(1000);
 
+    flush();
+
     expect(openAt).not.toHaveBeenCalled();
   });
 
@@ -174,6 +188,8 @@ describe("useContextMenuTrigger - 触摸长按", () => {
       clientY: 6,
     });
     vi.advanceTimersByTime(500);
+
+    flush();
 
     expect(openAt).not.toHaveBeenCalled();
   });
@@ -193,6 +209,8 @@ describe("useContextMenuTrigger - 触摸长按", () => {
     });
     vi.advanceTimersByTime(1000);
 
+    flush();
+
     expect(openAt).not.toHaveBeenCalled();
   });
 
@@ -211,6 +229,8 @@ describe("useContextMenuTrigger - 触摸长按", () => {
     });
     vi.advanceTimersByTime(500);
 
+    flush();
+
     expect(openAt).toHaveBeenCalledTimes(1);
   });
 
@@ -225,6 +245,8 @@ describe("useContextMenuTrigger - 触摸长按", () => {
     fireEvent.pointerUp(element, { pointerType: "touch" });
     vi.advanceTimersByTime(1000);
 
+    flush();
+
     expect(openAt).not.toHaveBeenCalled();
   });
 
@@ -238,6 +260,8 @@ describe("useContextMenuTrigger - 触摸长按", () => {
     });
     fireEvent.pointerCancel(element, { pointerType: "touch" });
     vi.advanceTimersByTime(1000);
+
+    flush();
 
     expect(openAt).not.toHaveBeenCalled();
   });
@@ -254,6 +278,8 @@ describe("useContextMenuTrigger - 触摸长按", () => {
     fireEvent.pointerUp(element, { pointerType: "touch" });
     vi.advanceTimersByTime(1000);
 
+    flush();
+
     expect(openAt).toHaveBeenCalledTimes(1);
   });
 });
@@ -265,6 +291,8 @@ describe("useContextMenuTrigger - 键盘", () => {
       ({ left: 100, top: 50, width: 40, height: 20 }) as DOMRect;
 
     fireEvent.keyDown(element, { key: "ContextMenu" });
+
+    flush();
 
     expect(openAt).toHaveBeenCalledWith(
       120,
@@ -286,7 +314,10 @@ describe("useContextMenuTrigger - 键盘", () => {
 
     element.dispatchEvent(event);
 
+    flush();
+
     expect(openAt).toHaveBeenCalledTimes(1);
+    flush();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -296,6 +327,8 @@ describe("useContextMenuTrigger - 键盘", () => {
     fireEvent.keyDown(element, { key: "F10" });
     fireEvent.keyDown(element, { key: "Enter" });
 
+    flush();
+
     expect(openAt).not.toHaveBeenCalled();
   });
 
@@ -303,6 +336,8 @@ describe("useContextMenuTrigger - 键盘", () => {
     const { element, openAt } = setup({ disabled: () => true });
 
     fireEvent.keyDown(element, { key: "ContextMenu" });
+
+    flush();
 
     expect(openAt).not.toHaveBeenCalled();
   });
@@ -323,6 +358,8 @@ describe("useContextMenuTrigger - 卸载", () => {
 
     fireEvent.contextMenu(element);
     fireEvent.keyDown(element, { key: "ContextMenu" });
+
+    flush();
 
     expect(openAt).not.toHaveBeenCalled();
   });

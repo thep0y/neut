@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { onSettled } from "solid-js";
+import { onSettled, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import type { ContextMenuContextValue } from "~/components/context-menu/context-menu.types";
@@ -52,7 +52,6 @@ async function renderProbe(
 }
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -62,7 +61,10 @@ describe("DropdownMenu context - setOpen / toggle", () => {
 
     menu.setOpen(true);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(menu.open()).toBe(false);
   });
 
@@ -70,6 +72,8 @@ describe("DropdownMenu context - setOpen / toggle", () => {
     const { menu, onOpenChange } = await renderProbe({ disabled: true });
 
     menu.toggle();
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -80,7 +84,10 @@ describe("DropdownMenu context - setOpen / toggle", () => {
     menu.setOpen(true);
     menu.setOpen(true);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -90,17 +97,21 @@ describe("DropdownMenu context - setOpen / toggle", () => {
     menu.setOpen(false);
 
     const details = onOpenChange.mock.calls[0]?.[1] as { reason: string };
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(details.reason).toBe("imperative-action");
   });
 
   it("disabled / 已打开时 openWithHighlight 是空操作", async () => {
     const disabled = await renderProbe({ disabled: true });
     disabled.menu.openWithHighlight("last");
+    flush();
     expect(disabled.onOpenChange).not.toHaveBeenCalled();
 
     const opened = await renderProbe({ defaultOpen: true });
     opened.menu.openWithHighlight("last");
+    flush();
     expect(opened.onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -112,7 +123,10 @@ describe("DropdownMenu context - setOpen / toggle", () => {
 
     menu.openWithHighlight("last");
 
+    flush();
+
     expect(menu.open()).toBe(false);
+    flush();
     expect(menu.pendingHighlight()).toBeUndefined();
   });
 
@@ -120,6 +134,8 @@ describe("DropdownMenu context - setOpen / toggle", () => {
     const { root, onOpenChange } = await renderProbe({});
 
     root.closeAll("escape-key");
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -136,10 +152,13 @@ describe("DropdownMenu context - setOpen / toggle", () => {
 
     value!.root.closeAll("escape-key");
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "escape-key", trigger: undefined }),
     );
+    flush();
     expect(value!.menu.open()).toBe(false);
   });
 });
@@ -148,11 +167,16 @@ describe("DropdownMenu context - 虚拟锚点与 openAt（dropdown 不使用）"
   it("anchor 恒为 undefined，openAt 是空操作", async () => {
     const { menu, root, onOpenChange } = await renderProbe({});
 
+    flush();
+
     expect(root.anchor()).toBeUndefined();
 
     root.openAt(10, 20, undefined);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(menu.open()).toBe(false);
   });
 });
@@ -172,10 +196,13 @@ describe("DropdownMenu - 点击 document 视为菜单外部", () => {
 
     fireEvent.pointerDown(document);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "outside-press" }),
     );
+    flush();
     expect(
       document.querySelector('[data-slot="dropdown-menu-content"]'),
     ).toBeNull();

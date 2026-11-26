@@ -1,12 +1,15 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { CardHeader } from "~/components/card/CardHeader/CardHeader";
+import { flush } from "solid-js";
 
 /** CardHeader：`data-slot="card-header"` 的 div 部件。 */
 describe("CardHeader", () => {
   it("渲染 div 并带 data-slot", () => {
     const { container } = render(() => <CardHeader />);
     const element = container.querySelector('[data-slot="card-header"]');
+
+    flush();
 
     expect(element?.tagName).toBe("DIV");
   });
@@ -17,7 +20,10 @@ describe("CardHeader", () => {
     ));
     const element = container.querySelector('[data-slot="card-header"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("CardHeader", () => {
     ));
     const element = container.querySelector('[data-slot="card-header"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("卡片");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

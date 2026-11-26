@@ -1,12 +1,24 @@
-import { createMemo, createSignal, merge, omit } from "solid-js";
+import { createMemo, createSignal, omit } from "solid-js";
 import type { SwitchProps } from "./Switch.types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, clsx, mergeDefaults } from "~/utils";
 import { classes } from "./Switch.styles";
 
 export const Switch = (props: SwitchProps) => {
-  const merged = merge({ size: "md" } as const, props);
+  const merged = mergeDefaults({ size: "md" } as const, props);
 
-  const others = omit(merged, "id", "checked", "defaultChecked", "onCheckedChange", "size", "disabled", "name", "value", "class", "onKeyDown");;
+  const others = omit(
+    merged,
+    "id",
+    "checked",
+    "defaultChecked",
+    "onCheckedChange",
+    "size",
+    "disabled",
+    "name",
+    "value",
+    "class",
+    "onKeyDown",
+  );
 
   const [internalChecked, setInternalChecked] = createSignal(
     merged.defaultChecked ?? false,
@@ -52,12 +64,28 @@ export const Switch = (props: SwitchProps) => {
     <span
       data-slot="switch"
       data-size={merged.size}
-      data-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
-      data-disabled={(merged.disabled === undefined ? undefined : typeof merged.disabled === "boolean" ? (merged.disabled ? "true" : "false") : merged.disabled)}
+      data-checked={
+        checked() === undefined ? undefined : checked() ? "true" : "false"
+      }
+      data-disabled={
+        merged.disabled === undefined
+          ? undefined
+          : merged.disabled
+            ? "true"
+            : "false"
+      }
       role="switch"
       tabindex={0}
-      aria-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
-      aria-disabled={(merged.disabled === undefined ? undefined : typeof merged.disabled === "boolean" ? (merged.disabled ? "true" : "false") : merged.disabled)}
+      aria-checked={
+        checked() === undefined ? undefined : checked() ? "true" : "false"
+      }
+      aria-disabled={
+        merged.disabled === undefined
+          ? undefined
+          : merged.disabled
+            ? "true"
+            : "false"
+      }
       class={[clsx(classes.switch, merged.class)]}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
@@ -66,8 +94,11 @@ export const Switch = (props: SwitchProps) => {
       <span
         data-slot="switch-thumb"
         class={classes.thumb}
-        data-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
+        data-checked={
+          checked() === undefined ? undefined : checked() ? "true" : "false"
+        }
       />
+      {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: 隐藏的原生 checkbox 只用于表单同步，焦点由外层 span 管理 */}
       <input
         id={merged.id}
         tabindex={-1}

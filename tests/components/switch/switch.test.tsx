@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Switch } from "~/components/switch/Switch";
 
@@ -50,7 +50,6 @@ function hiddenInput(): HTMLInputElement {
 }
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -58,11 +57,15 @@ describe("Switch - 渲染与 ARIA", () => {
   it("可见元素是 role=switch", () => {
     renderSwitch();
 
+    flush();
+
     expect(sw()).toHaveAttribute("role", "switch");
   });
 
   it("带 data-slot", () => {
     renderSwitch();
+
+    flush();
 
     expect(sw()).toHaveAttribute("data-slot", "switch");
   });
@@ -70,11 +73,15 @@ describe("Switch - 渲染与 ARIA", () => {
   it("默认 size 为 md", () => {
     renderSwitch();
 
+    flush();
+
     expect(sw()).toHaveAttribute("data-size", "md");
   });
 
   it("size 可覆盖为 sm", () => {
     renderSwitch({ size: "sm" });
+
+    flush();
 
     expect(sw()).toHaveAttribute("data-size", "sm");
   });
@@ -88,13 +95,19 @@ describe("Switch - 渲染与 ARIA", () => {
     const form = container.querySelector("form")!;
     const data = new FormData(form);
 
+    flush();
+
     expect(data.get("notifications")).toBe("enabled");
+    flush();
     expect(sw()).not.toHaveAttribute("name");
+    flush();
     expect(sw()).not.toHaveAttribute("value");
   });
 
   it("可聚焦（tabindex=0）", () => {
     renderSwitch();
+
+    flush();
 
     expect(sw()).toHaveAttribute("tabindex", "0");
   });
@@ -102,19 +115,27 @@ describe("Switch - 渲染与 ARIA", () => {
   it("默认未打开", () => {
     renderSwitch();
 
+    flush();
+
     expect(sw()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(sw()).toHaveAttribute("data-checked", "false");
   });
 
   it("defaultChecked 时初始打开", () => {
     renderSwitch({ defaultChecked: true });
 
+    flush();
+
     expect(sw()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(sw()).toHaveAttribute("data-checked", "true");
   });
 
   it("滑块也镜像 data-checked（驱动位移动画）", () => {
     renderSwitch({ defaultChecked: true });
+
+    flush();
 
     expect(thumb()).toHaveAttribute("data-checked", "true");
   });
@@ -122,19 +143,27 @@ describe("Switch - 渲染与 ARIA", () => {
   it("渲染 sr-only 的原生 checkbox", () => {
     renderSwitch();
 
+    flush();
+
     expect(hiddenInput()).toHaveAttribute("type", "checkbox");
+    flush();
     expect(hiddenInput()).toHaveAttribute("aria-hidden", "true");
+    flush();
     expect(hiddenInput()).toHaveAttribute("tabindex", "-1");
   });
 
   it("原生 input 的 checked 与可见状态同步", () => {
     renderSwitch({ defaultChecked: true });
 
+    flush();
+
     expect(hiddenInput().checked).toBe(true);
   });
 
   it("id 透传到原生 input", () => {
     renderSwitch({ id: "my-switch" });
+
+    flush();
 
     expect(hiddenInput()).toHaveAttribute("id", "my-switch");
   });
@@ -147,7 +176,10 @@ describe("Switch - 点击交互", () => {
 
     fireEvent.click(sw());
 
+    flush();
+
     expect(sw()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(onCheckedChange).toHaveBeenCalledWith(true);
   });
 
@@ -157,7 +189,10 @@ describe("Switch - 点击交互", () => {
 
     fireEvent.click(sw());
 
+    flush();
+
     expect(sw()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(onCheckedChange).toHaveBeenCalledWith(false);
   });
 
@@ -166,6 +201,8 @@ describe("Switch - 点击交互", () => {
 
     fireEvent.click(sw());
 
+    flush();
+
     expect(thumb()).toHaveAttribute("data-checked", "true");
   });
 
@@ -173,6 +210,8 @@ describe("Switch - 点击交互", () => {
     renderSwitch();
 
     fireEvent.click(sw());
+
+    flush();
 
     expect(hiddenInput().checked).toBe(true);
   });
@@ -184,20 +223,26 @@ describe("Switch - 点击交互", () => {
     fireEvent.click(sw());
 
     // 回调收到取反后的新值
+    flush();
     expect(onCheckedChange).toHaveBeenCalledWith(true);
     // UI 仍由 props.checked 决定
+    flush();
     expect(sw()).toHaveAttribute("aria-checked", "false");
   });
 
   it("受控：外部回写后 UI 与原生 input 跟随", async () => {
     const [checked, setChecked] = createSignal(false);
     render(() => <Switch checked={checked()} />);
+    flush();
     expect(sw()).toHaveAttribute("aria-checked", "false");
 
     setChecked(true);
     await Promise.resolve();
 
+    flush();
+
     expect(sw()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(hiddenInput().checked).toBe(true);
   });
 
@@ -207,7 +252,10 @@ describe("Switch - 点击交互", () => {
 
     fireEvent.click(sw());
 
+    flush();
+
     expect(onCheckedChange).not.toHaveBeenCalled();
+    flush();
     expect(sw()).toHaveAttribute("aria-checked", "false");
   });
 });
@@ -216,17 +264,23 @@ describe("Switch - disabled 状态", () => {
   it("未 disabled 时 data-disabled 为 undefined", () => {
     renderSwitch();
 
+    flush();
+
     expect(sw()).not.toHaveAttribute("data-disabled");
   });
 
   it("disabled 时 data-disabled 存在", () => {
     renderSwitch({ disabled: true });
 
+    flush();
+
     expect(sw()).toHaveAttribute("data-disabled", "true");
   });
 
   it("disabled 时原生 input 也禁用", () => {
     renderSwitch({ disabled: true });
+
+    flush();
 
     expect(hiddenInput()).toBeDisabled();
   });
@@ -237,17 +291,23 @@ describe("Switch - disabled 状态", () => {
 
     fireEvent.click(sw());
 
+    flush();
+
     expect(onCheckedChange).not.toHaveBeenCalled();
   });
 
   it("disabled 时暴露 aria-disabled", () => {
     renderSwitch({ disabled: true });
 
+    flush();
+
     expect(sw()).toHaveAttribute("aria-disabled", "true");
   });
 
   it("未 disabled 时不带 aria-disabled", () => {
     renderSwitch();
+
+    flush();
 
     expect(sw()).not.toHaveAttribute("aria-disabled");
   });
@@ -260,7 +320,10 @@ describe("Switch - 键盘", () => {
 
     fireEvent.keyDown(sw(), { key: " " });
 
+    flush();
+
     expect(sw()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(onCheckedChange).toHaveBeenCalledWith(true);
   });
 
@@ -270,7 +333,10 @@ describe("Switch - 键盘", () => {
 
     fireEvent.keyDown(sw(), { key: "Enter" });
 
+    flush();
+
     expect(sw()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(onCheckedChange).toHaveBeenCalledWith(true);
   });
 
@@ -280,7 +346,10 @@ describe("Switch - 键盘", () => {
 
     fireEvent.keyDown(sw(), { key: "a" });
 
+    flush();
+
     expect(sw()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(onCheckedChange).not.toHaveBeenCalled();
   });
 
@@ -291,7 +360,10 @@ describe("Switch - 键盘", () => {
     fireEvent.keyDown(sw(), { key: " " });
     fireEvent.keyDown(sw(), { key: "Enter" });
 
+    flush();
+
     expect(sw()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(onCheckedChange).not.toHaveBeenCalled();
   });
 
@@ -303,7 +375,10 @@ describe("Switch - 键盘", () => {
 
     fireEvent.keyDown(sw(), { key: " " });
 
+    flush();
+
     expect(onKeyDown).toHaveBeenCalledTimes(1);
+    flush();
     expect(sw()).toHaveAttribute("aria-checked", "false");
   });
 
@@ -311,6 +386,8 @@ describe("Switch - 键盘", () => {
     renderSwitch();
 
     fireEvent.keyDown(sw(), { key: " ", repeat: true });
+
+    flush();
 
     expect(sw()).toHaveAttribute("aria-checked", "false");
   });
@@ -320,20 +397,28 @@ describe("Switch - 透传与样式", () => {
   it("自定义 class 被合并", () => {
     render(() => <Switch class="my-switch" />);
 
+    flush();
+
     expect(sw()).toHaveClass("my-switch");
   });
 
   it("[回归] classList 生效", () => {
     render(() => <Switch class={{ extra: true, missing: false }} />);
 
+    flush();
+
     expect(sw()).toHaveClass("extra");
+    flush();
     expect(sw()).not.toHaveClass("missing");
   });
 
   it("其余属性透传到可见元素", () => {
     render(() => <Switch data-testid="probe" aria-label="开启" />);
 
+    flush();
+
     expect(sw()).toHaveAttribute("data-testid", "probe");
+    flush();
     expect(sw()).toHaveAttribute("aria-label", "开启");
   });
 });

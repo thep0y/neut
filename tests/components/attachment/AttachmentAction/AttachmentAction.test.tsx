@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { AttachmentAction } from "~/components/attachment/AttachmentAction/AttachmentAction";
+import { flush } from "solid-js";
 
 function actionOf(container: HTMLElement): HTMLElement {
   return container.querySelector(
@@ -18,8 +19,12 @@ describe("AttachmentAction - 默认值", () => {
     const { container } = render(() => <AttachmentAction aria-label="移除" />);
     const element = actionOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("BUTTON");
+    flush();
     expect(element.getAttribute("type")).toBe("button");
+    flush();
     expect(container.querySelector('[data-slot="button"]')).toBeNull();
   });
 
@@ -27,10 +32,16 @@ describe("AttachmentAction - 默认值", () => {
     const { container } = render(() => <AttachmentAction aria-label="移除" />);
     const element = actionOf(container);
 
+    flush();
+
     expect(element.classList.contains("hover:bg-muted")).toBe(true);
+    flush();
     expect(element.classList.contains("aria-expanded:bg-muted")).toBe(true);
+    flush();
     expect(element.classList.contains("bg-primary")).toBe(false);
+    flush();
     expect(element.classList.contains("h-6")).toBe(true);
+    flush();
     expect(element.classList.contains("h-8")).toBe(false);
   });
 });
@@ -42,8 +53,12 @@ describe("AttachmentAction - 覆盖与透传", () => {
     ));
     const element = actionOf(container);
 
+    flush();
+
     expect(element.classList.contains("bg-destructive/10")).toBe(true);
+    flush();
     expect(element.classList.contains("h-8")).toBe(true);
+    flush();
     expect(element.classList.contains("h-6")).toBe(false);
   });
 
@@ -61,12 +76,18 @@ describe("AttachmentAction - 覆盖与透传", () => {
     ));
     const element = actionOf(container);
 
+    flush();
+
     expect(element.getAttribute("aria-label")).toBe("移除 sales.pdf");
+    flush();
     expect(element.classList.contains("my-action")).toBe(true);
+    flush();
     expect(element.classList.contains("is-danger")).toBe(true);
+    flush();
     expect(container.querySelector('[data-testid="icon"]')).not.toBeNull();
 
     await user.click(element);
+    flush();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

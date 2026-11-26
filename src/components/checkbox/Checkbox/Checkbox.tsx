@@ -3,20 +3,32 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
-  merge, omit } from "solid-js";
+  omit,
+} from "solid-js";
 import type { CheckboxProps } from "./Checkbox.types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, clsx, mergeDefaults } from "~/utils";
 import { classes } from "./Checkbox.styles";
 import { CheckboxIndicator } from "../CheckboxIndicator";
 
 export const Checkbox = (props: CheckboxProps) => {
   const defaultID = createUniqueId();
-  const merged = merge(
+  const merged = mergeDefaults(
     { id: defaultID, name: defaultID, defaultChecked: false } as const,
     props,
   );
 
-  const others = omit(merged, "name", "id", "checked", "defaultChecked", "indeterminate", "onChange", "disabled", "class", "onKeyDown");;
+  const others = omit(
+    merged,
+    "name",
+    "id",
+    "checked",
+    "defaultChecked",
+    "indeterminate",
+    "onChange",
+    "disabled",
+    "class",
+    "onKeyDown",
+  );
 
   const [internalChecked, setInternalChecked] = createSignal(
     merged.defaultChecked,
@@ -73,27 +85,20 @@ export const Checkbox = (props: CheckboxProps) => {
         data-slot="checkbox"
         role="checkbox"
         tabindex={0}
-        aria-checked={(merged.indeterminate ? "mixed" : checked() === undefined ? undefined : typeof merged.indeterminate ? "mixed" : checked() === "boolean" ? (merged.indeterminate ? "mixed" : checked() ? "true" : "false") : merged.indeterminate ? "mixed" : checked())}
-        aria-disabled={(merged.disabled === undefined ? undefined : typeof merged.disabled === "boolean" ? (merged.disabled ? "true" : "false") : merged.disabled)}
-        data-disabled={(merged.disabled === undefined ? undefined : typeof merged.disabled === "boolean" ? (merged.disabled ? "true" : "false") : merged.disabled)}
+        aria-checked={
+          merged.indeterminate ? "mixed" : checked() ? "true" : "false"
+        }
+        aria-disabled={merged.disabled ? "true" : undefined}
+        data-disabled={merged.disabled ? "true" : undefined}
         data-indeterminate={merged.indeterminate ? "" : undefined}
-        data-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
+        data-checked={checked() ? "true" : "false"}
         // 自引用 aria-labelledby 只在调用方没有提供 aria-label/aria-labelledby
         // 时使用；否则它的优先级会让 aria-label 的可访问名变成空字符串。
         aria-labelledby={
-          (props["aria-label"] === undefined &&
+          props["aria-label"] === undefined &&
           props["aria-labelledby"] === undefined
             ? merged.id
-            : undefined === undefined ? undefined : typeof props["aria-label"] === undefined &&
-          props["aria-labelledby"] === undefined
-            ? merged.id
-            : undefined === "boolean" ? (props["aria-label"] === undefined &&
-          props["aria-labelledby"] === undefined
-            ? merged.id
-            : undefined ? "true" : "false") : props["aria-label"] === undefined &&
-          props["aria-labelledby"] === undefined
-            ? merged.id
-            : undefined)
+            : undefined
         }
         class={[clsx(classes, merged.class)]}
         onClick={(event) => handleClick(event)}
@@ -105,6 +110,7 @@ export const Checkbox = (props: CheckboxProps) => {
       >
         <CheckboxIndicator checked={checked()} />
       </span>
+      {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: 隐藏的原生 checkbox 只用于表单同步，焦点由外层 span 管理 */}
       <input
         ref={(el) => {
           inputRef = el;

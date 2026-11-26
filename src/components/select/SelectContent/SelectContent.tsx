@@ -4,7 +4,7 @@ import { useSelectContent } from "./useSelectContent";
 import { useEscapeLayer } from "~/hooks";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import type { SelectContentProps } from "./SelectContent.types";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { getAlignment, getSide } from "~/lib";
 
 export function SelectContent(props: SelectContentProps) {
@@ -25,7 +25,19 @@ export function SelectContent(props: SelectContentProps) {
     onEscape: () => ctx.close(),
   });
 
-  const rest = omit(props, "side", "align", "sideOffset", "alignOffset", "alignItemWithTrigger", "placement", "collisionPadding", "class", "style", "children");
+  const rest = omit(
+    props,
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "alignItemWithTrigger",
+    "placement",
+    "collisionPadding",
+    "class",
+    "style",
+    "children",
+  );
 
   /**
    * 对外的定位状态：`data-side` 在“选中项对齐”时是 `none`（对齐 Base UI），
@@ -86,6 +98,7 @@ export function SelectContent(props: SelectContentProps) {
   // 元素之前就拦截掉，避免点击穿透到浮层下面被盖住的元素（细节见
   // production-tooltip 那边点击穿透问题的排查记录，这里直接复用同一个模式）。
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!ctx.open()) return;
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node;
@@ -98,18 +111,27 @@ export function SelectContent(props: SelectContentProps) {
       }
     };
     document.addEventListener("pointerdown", onPointerDown, { capture: true });
-    onCleanup(() =>
+    cleanupFns.push(() =>
       document.removeEventListener("pointerdown", onPointerDown, {
         capture: true,
       }),
     );
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   // 打开时把键盘事件绑到 document，这样不需要抢 focus 也能用方向键
   createTrackedEffect(() => {
+    const cleanupFns: (() => void)[] = [];
     if (!ctx.open()) return;
     document.addEventListener("keydown", onKeyDown);
-    onCleanup(() => document.removeEventListener("keydown", onKeyDown));
+    cleanupFns.push(() => document.removeEventListener("keydown", onKeyDown));
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   // 高亮项变化时自动滚动到可见区域
@@ -139,13 +161,16 @@ export function SelectContent(props: SelectContentProps) {
       <div
         data-slot="select-content"
         {...dataAttrs()}
-        ref={(el) => {
+        ref={createRefEffect((el) => {
           ctx.setFloating(el);
           // 元素卸载时清空 ctx.floating()，避免后续读到已从 DOM 摘除的
           // 僵尸节点（Solid 的 ref 回调只在创建时触发一次，不会自动在
           // 卸载时传 undefined）。
-          onCleanup(() => ctx.setFloating(undefined));
-        }}
+
+          return () => {
+            () => ctx.setFloating(undefined);
+          };
+        })}
         style={{
           ...pos.floatingStyles(),
           "z-index": 1000,

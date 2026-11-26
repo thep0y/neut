@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createContextMenuPopupRuntime } from "~/components/context-menu/ContextMenuContent/useContextMenuContent";
 import type {
@@ -120,9 +120,14 @@ describe("createContextMenuPopupRuntime - 上下文", () => {
   it("弹出上下文携带 root / menuId / isSubmenu", () => {
     const { result, root } = setup();
 
+    flush();
+
     expect(result.popupCtx.root).toBe(root);
+    flush();
     expect(result.popupCtx.isSubmenu).toBe(false);
+    flush();
     expect(result.popupCtx.parent).toBeUndefined();
+    flush();
     expect(result.popupCtx.menuId).toMatch(/^context-menu-popup-/);
   });
 
@@ -155,13 +160,18 @@ describe("createContextMenuPopupRuntime - 上下文", () => {
       }),
     );
 
+    flush();
+
     expect(result.popupCtx.isSubmenu).toBe(true);
+    flush();
     expect(result.popupCtx.parent).toBe(parent);
+    flush();
     expect(result.popupCtx.submenu).toBe(submenu);
   });
 
   it("loopFocus / orientation / highlightItemOnHover 缺省回退到 root，显式传入可覆盖", () => {
     const fallback = setup({ root: { loopFocus: () => false } });
+    flush();
     expect(fallback.result.popupCtx.highlightItemOnHover()).toBe(true);
 
     const overridden = setup({
@@ -169,6 +179,7 @@ describe("createContextMenuPopupRuntime - 上下文", () => {
       orientation: "horizontal",
       highlightItemOnHover: false,
     });
+    flush();
     expect(overridden.result.popupCtx.highlightItemOnHover()).toBe(false);
   });
 });
@@ -183,6 +194,8 @@ describe("createContextMenuPopupRuntime - 菜单项集合", () => {
     result.popupCtx.registerItem(second);
     result.popupCtx.registerItem(first);
     result.popupCtx.registerItem(disabled);
+
+    flush();
 
     expect(result.popupCtx.items().map((item) => item.id)).toEqual([
       "b",
@@ -199,12 +212,17 @@ describe("createContextMenuPopupRuntime - 菜单项集合", () => {
     const openState = result.popupCtx.openPopupState;
 
     result.popupCtx.highlight("a");
+    flush();
     expect(result.popupCtx.activeId()).toBe("a");
+    flush();
     expect(openState()?.id).toBe("a");
 
     result.popupCtx.highlight("b");
 
+    flush();
+
     expect(result.popupCtx.activeId()).toBe("b");
+    flush();
     expect(openState()).toBeUndefined();
   });
 
@@ -213,6 +231,8 @@ describe("createContextMenuPopupRuntime - 菜单项集合", () => {
     result.popupCtx.openPopup("a", "trigger-hover");
 
     result.popupCtx.closeOpenPopup();
+
+    flush();
 
     expect(result.popupCtx.openPopupState()).toBeUndefined();
   });
@@ -226,10 +246,13 @@ describe("createContextMenuPopupRuntime - 键盘", () => {
     result.popupCtx.focusFirst();
 
     result.onKeyDown(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    flush();
     expect(result.popupCtx.activeId()).toBe("b");
 
     const escapeEvent = new KeyboardEvent("keydown", { key: "Escape" });
     result.onKeyDown(escapeEvent);
+
+    flush();
 
     expect(closeAll).toHaveBeenCalledWith("escape-key", escapeEvent);
   });
@@ -240,6 +263,8 @@ describe("createContextMenuPopupRuntime - 键盘", () => {
     result.popupCtx.registerItem({ ...entry("b"), label: () => "粘贴" });
 
     result.onKeyDown(new KeyboardEvent("keydown", { key: "粘" }));
+
+    flush();
 
     expect(result.popupCtx.activeId()).toBe("b");
   });
@@ -256,7 +281,10 @@ describe("createContextMenuPopupRuntime - 打开收尾", () => {
     result.setupOnOpen();
     await Promise.resolve();
 
+    flush();
+
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    flush();
     expect(result.popupCtx.activeId()).toBe("a");
   });
 
@@ -268,6 +296,8 @@ describe("createContextMenuPopupRuntime - 打开收尾", () => {
 
     result.setupOnOpen();
     await Promise.resolve();
+
+    flush();
 
     expect(focus).not.toHaveBeenCalled();
   });
@@ -282,6 +312,8 @@ describe("createContextMenuPopupRuntime - 打开收尾", () => {
     result.setupOnOpen();
     await Promise.resolve();
 
+    flush();
+
     expect(result.popupCtx.activeId()).toBe("b");
   });
 
@@ -292,6 +324,8 @@ describe("createContextMenuPopupRuntime - 打开收尾", () => {
     result.setupOnOpen();
     await Promise.resolve();
 
+    flush();
+
     expect(result.popupCtx.activeId()).toBe("a");
   });
 });
@@ -300,7 +334,10 @@ describe("createContextMenuPopupRuntime - 定位与清理", () => {
   it("初始未定位、无可用高度", () => {
     const { result } = setup();
 
+    flush();
+
     expect(result.pos.isPositioned()).toBe(false);
+    flush();
     expect(result.availableHeight()).toBeUndefined();
   });
 
@@ -311,6 +348,8 @@ describe("createContextMenuPopupRuntime - 定位与清理", () => {
     cleanup();
     await Promise.resolve();
 
+    flush();
+
     expect(result.popupCtx.activeId()).toBeUndefined();
   });
 
@@ -319,6 +358,8 @@ describe("createContextMenuPopupRuntime - 定位与清理", () => {
     const el = document.createElement("div");
 
     result.setPositionerEl(el);
+
+    flush();
 
     expect(result.positionerEl()).toBe(el);
   });
@@ -330,6 +371,8 @@ describe("createContextMenuPopupRuntime - setPopup 转发", () => {
     const el = document.createElement("div");
 
     result.popupCtx.setPopup(el);
+
+    flush();
 
     expect(result.popupEl()).toBe(el);
   });
