@@ -36,23 +36,25 @@ export function Questionnaire(props: QuestionnaireProps) {
 
   return (
     <QuestionnaireRootContext value={context}>
-      <form
-        {...rest}
-        ref={createRefEffect((el) => {
-          setForm(el);
+      <StableChildren>
+        <form
+          {...rest}
+          ref={createRefEffect((el) => {
+            setForm(el);
 
-          return () => setForm(undefined);
-        })}
-        novalidate={merged.noValidate}
-        data-slot="questionnaire"
-        data-shortcuts={formProps["data-shortcuts"]}
-        onKeyDown={formProps.onKeyDown}
-        onSubmit={formProps.onSubmit}
-        onReset={formProps.onReset}
-        class={[clsx("flex w-full min-w-0 flex-col gap-4", merged.class)]}
-      >
-        <StableChildren>{merged.children}</StableChildren>
-      </form>
+            return () => setForm(undefined);
+          })}
+          novalidate={merged.noValidate}
+          data-slot="questionnaire"
+          data-shortcuts={formProps["data-shortcuts"]}
+          onKeyDown={formProps.onKeyDown}
+          onSubmit={formProps.onSubmit}
+          onReset={formProps.onReset}
+          class={[clsx("flex w-full min-w-0 flex-col gap-4", merged.class)]}
+        >
+          {merged.children}
+        </form>
+      </StableChildren>
     </QuestionnaireRootContext>
   );
 }
