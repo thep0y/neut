@@ -47,9 +47,7 @@ export function ComboboxInput(props: {
         if (!ctx.reference()) ctx.setReference(el);
 
         return () => {
-          () => {
-            if (ctx.reference() === el) ctx.setReference(undefined);
-          };
+          if (ctx.reference() === el) ctx.setReference(undefined);
         };
       })}
       class={clsx("w-auto", local.class)}

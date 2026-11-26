@@ -20,9 +20,7 @@ export function MessageScrollerItem(props: MessageScrollerItemProps) {
           element: el,
         });
 
-        return () => {
-          unregister;
-        };
+        return unregister;
       })}
       data-slot="message-scroller-item"
       data-message-id={props.messageId}

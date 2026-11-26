@@ -62,9 +62,7 @@ export function TooltipContent(props: TooltipContentProps) {
             // 对一个 detached 元素规范规定就是返回全 0 的矩形，会造成
             // "滑动效果从左上角(0,0)滑入"这种明显错误的观感。
 
-            return () => {
-              () => ctx.setFloating(undefined);
-            };
+            return () => ctx.setFloating(undefined);
           })}
           data-placement={pos.placement()}
           style={{

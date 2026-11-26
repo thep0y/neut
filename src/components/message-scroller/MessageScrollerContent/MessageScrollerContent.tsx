@@ -25,9 +25,7 @@ export function MessageScrollerContent(props: MessageScrollerContentProps) {
       ref={createRefEffect((el) => {
         ctx.setContent(el);
 
-        return () => {
-          () => ctx.setContent(undefined);
-        };
+        return () => ctx.setContent(undefined);
       })}
       data-slot="message-scroller-content"
       role={props.role ?? "log"}
@@ -46,9 +44,7 @@ export function MessageScrollerContent(props: MessageScrollerContentProps) {
         ref={createRefEffect((el) => {
           ctx.setSpacer(el);
 
-          return () => {
-            () => ctx.setSpacer(undefined);
-          };
+          return () => ctx.setSpacer(undefined);
         })}
         aria-hidden="true"
         data-message-scroller-spacer=""

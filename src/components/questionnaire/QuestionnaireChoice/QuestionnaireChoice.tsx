@@ -25,7 +25,6 @@ export function QuestionnaireChoice(props: QuestionnaireChoiceProps) {
     "class",
     "children",
   );
-
   const choice = useQuestionnaireChoice({
     value: props.value,
     checked: () => props.checked,

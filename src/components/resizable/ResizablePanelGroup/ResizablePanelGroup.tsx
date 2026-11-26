@@ -47,9 +47,7 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
         ref={createRefEffect((el) => {
           ctx.setGroupElement(el);
 
-          return () => {
-            () => ctx.setGroupElement(undefined);
-          };
+          return () => ctx.setGroupElement(undefined);
         })}
         data-slot="resizable-panel-group"
         role="group"

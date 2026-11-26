@@ -167,9 +167,7 @@ export function SelectContent(props: SelectContentProps) {
           // 僵尸节点（Solid 的 ref 回调只在创建时触发一次，不会自动在
           // 卸载时传 undefined）。
 
-          return () => {
-            () => ctx.setFloating(undefined);
-          };
+          return () => ctx.setFloating(undefined);
         })}
         style={{
           ...pos.floatingStyles(),

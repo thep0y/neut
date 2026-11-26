@@ -115,9 +115,7 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
         // 未定位状态(opacity:0)或落到错误坐标。
         submenu.setTrigger(el);
 
-        return () => {
-          () => submenu.setTrigger(undefined);
-        };
+        return () => submenu.setTrigger(undefined);
       })}
       id={entry.id}
       role="menuitem"

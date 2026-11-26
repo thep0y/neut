@@ -102,9 +102,7 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
         element = el;
         submenu.setTrigger(el);
 
-        return () => {
-          () => submenu.setTrigger(undefined);
-        };
+        return () => submenu.setTrigger(undefined);
       })}
       id={entry.id}
       role="menuitem"

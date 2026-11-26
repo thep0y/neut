@@ -1,4 +1,5 @@
 import {
+  createEffect,
   createTrackedEffect,
   createSignal,
   createUniqueId,
@@ -6,6 +7,7 @@ import {
   type Accessor,
 } from "solid-js";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
+
 import { keyShortcutText } from "../questionnaire.utils";
 import {
   decideChoiceSelectionChange,
@@ -52,28 +54,30 @@ export function useQuestionnaireChoice(options: Options) {
   const name = () => resolveChoiceName(item.status(), item.name);
 
   onCleanup(item.registerAnswerSelection(id, !!options.defaultChecked?.()));
-  createTrackedEffect(() =>
-    item.setAnswerDefault(id, !!options.defaultChecked?.()),
+  createEffect(
+    () => !!options.defaultChecked?.(),
+    (value) => item.setAnswerDefault(id, value),
   );
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    const element = input();
-    if (!element) return;
-    const unregister = item.registerAnswerControl({
-      id,
-      element,
-      type: "choice",
-      value: options.value,
+  createEffect(
+    () => ({
+      element: input(),
+      type: type(),
       disabled: isDisabled(),
       ownDisabled: !!options.disabled?.(),
-    });
-    cleanupFns.push(unregister);
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+    }),
+    (state) => {
+      if (!state.element) return;
+      return item.registerAnswerControl({
+        id,
+        element: state.element,
+        type: "choice",
+        value: options.value,
+        disabled: state.disabled,
+        ownDisabled: state.ownDisabled,
+      });
+    },
+  );
 
   const checkedResolved = () =>
     resolveChoiceChecked({
@@ -84,15 +88,25 @@ export function useQuestionnaireChoice(options: Options) {
     });
 
   // 受控同步 + reset 后强制同步 DOM checked
-  createTrackedEffect(() => {
-    const element = input();
-    const controlled = options.checked?.();
-    item.resetVersion();
-    if (element && controlled !== undefined) {
-      item.syncControlledAnswerSelection(id, controlled);
-    }
-    if (element) element.checked = checkedResolved();
-  });
+  createEffect(
+    () => ({
+      element: input(),
+      controlled: options.checked?.(),
+      version: item.resetVersion(),
+    }),
+    (state) => {
+      if (state.element && state.controlled !== undefined) {
+        item.syncControlledAnswerSelection(id, state.controlled);
+      }
+    },
+  );
+
+  createEffect(
+    () => ({ element: input(), checked: checkedResolved() }),
+    (state) => {
+      if (state.element) state.element.checked = state.checked;
+    },
+  );
 
   const handleChange = (event: Event) => {
     const target = event.target as HTMLInputElement;

@@ -57,8 +57,12 @@ export function createAnswerBookkeeping(
 
   const applySelection = (id: string, selected: boolean) => {
     setSelections((prev) => {
-      if (!selected) return prev.filter((value) => value !== id);
-      if (!options.multiple()) return [id];
+      if (!selected) {
+        return prev.includes(id) ? prev.filter((value) => value !== id) : prev;
+      }
+      if (!options.multiple()) {
+        return prev.length === 1 && prev[0] === id ? prev : [id];
+      }
       return prev.includes(id) ? prev : [...prev, id];
     });
   };
@@ -94,12 +98,27 @@ export function createAnswerBookkeeping(
     answeredOk: createMemo(() => status() === "answered"),
 
     registerAnswerControl(entry) {
-      setAnswers((prev) => [
-        ...prev.filter(
-          (item) => item.id !== entry.id && item.element !== entry.element,
-        ),
-        entry,
-      ]);
+      setAnswers((prev) => {
+        const existing = prev.find(
+          (item) => item.id === entry.id || item.element === entry.element,
+        );
+        if (
+          existing &&
+          existing.id === entry.id &&
+          existing.type === entry.type &&
+          existing.value === entry.value &&
+          existing.disabled === entry.disabled &&
+          existing.ownDisabled === entry.ownDisabled
+        ) {
+          return prev;
+        }
+        return [
+          ...prev.filter(
+            (item) => item.id !== entry.id && item.element !== entry.element,
+          ),
+          entry,
+        ];
+      });
       return () => setAnswers((prev) => prev.filter((item) => item !== entry));
     },
 
@@ -118,7 +137,11 @@ export function createAnswerBookkeeping(
 
     setAnswerDefault(id, selected) {
       setDefaults((prev) => {
-        if (!selected) return prev.filter((value) => value !== id);
+        if (!selected) {
+          return prev.includes(id)
+            ? prev.filter((value) => value !== id)
+            : prev;
+        }
         return prev.includes(id) ? prev : [...prev, id];
       });
     },

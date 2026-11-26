@@ -100,10 +100,8 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
             const unregister = props.registerMenuElement(el);
 
             return () => {
-              () => {
-                unregister();
-                runtime.setPositionerEl(undefined);
-              };
+              unregister();
+              runtime.setPositionerEl(undefined);
             };
           })}
           data-slot={props.positionerSlot ?? "context-menu-positioner"}
@@ -120,9 +118,7 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
             ref={createRefEffect((el) => {
               runtime.setPopupEl(el);
 
-              return () => {
-                () => runtime.setPopupEl(undefined);
-              };
+              return () => runtime.setPopupEl(undefined);
             })}
             id={props.contentId}
             role="menu"

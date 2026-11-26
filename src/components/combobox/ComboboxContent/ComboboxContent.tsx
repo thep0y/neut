@@ -20,9 +20,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
           ref={createRefEffect((el) => {
             ctx.setFloating(el);
 
-            return () => {
-              () => ctx.setFloating(undefined);
-            };
+            return () => ctx.setFloating(undefined);
           })}
           style={style()}
         >

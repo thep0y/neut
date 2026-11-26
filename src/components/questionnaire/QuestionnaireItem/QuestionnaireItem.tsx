@@ -1,5 +1,5 @@
 import { createTrackedEffect, onCleanup, omit } from "solid-js";
-import { clsx, createRefEffect, mergeDefaults } from "~/utils";
+import { StableChildren, clsx, createRefEffect, mergeDefaults } from "~/utils";
 import { QuestionnaireItemContext } from "../questionnaire.context";
 import { useQuestionnaireItem } from "../useQuestionnaireItem";
 import type { QuestionnaireItemStatus } from "../questionnaire.types";
@@ -22,7 +22,6 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
     "class",
     "children",
   );
-
   const engine = useQuestionnaireItem({
     name: merged.name,
     required: () => merged.required,
@@ -45,9 +44,7 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
       <fieldset
         {...rest}
         ref={createRefEffect((el) => {
-          return () => {
-            engine.registerElement(el);
-          };
+          return engine.registerElement(el);
         })}
         disabled={engine.context.disabled()}
         hidden={!engine.context.active()}
@@ -68,7 +65,7 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
           ),
         ]}
       >
-        {merged.children}
+        <StableChildren>{merged.children}</StableChildren>
       </fieldset>
     </QuestionnaireItemContext>
   );

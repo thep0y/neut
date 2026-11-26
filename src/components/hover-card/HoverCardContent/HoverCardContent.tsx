@@ -34,9 +34,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
           ref={createRefEffect((el) => {
             ctx.setFloating(el);
 
-            return () => {
-              () => ctx.setFloating(undefined);
-            };
+            return () => ctx.setFloating(undefined);
           })}
           data-placement={pos.placement()}
           style={{

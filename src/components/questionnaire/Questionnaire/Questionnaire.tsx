@@ -1,5 +1,5 @@
 import { createSignal, onCleanup, omit } from "solid-js";
-import { clsx, createRefEffect, mergeDefaults } from "~/utils";
+import { StableChildren, clsx, createRefEffect, mergeDefaults } from "~/utils";
 import { QuestionnaireRootContext } from "../questionnaire.context";
 import { useQuestionnaireRoot } from "../useQuestionnaireRoot";
 import type { QuestionnaireProps } from "../questionnaire.types";
@@ -41,9 +41,7 @@ export function Questionnaire(props: QuestionnaireProps) {
         ref={createRefEffect((el) => {
           setForm(el);
 
-          return () => {
-            () => setForm(undefined);
-          };
+          return () => setForm(undefined);
         })}
         novalidate={merged.noValidate}
         data-slot="questionnaire"
@@ -53,7 +51,7 @@ export function Questionnaire(props: QuestionnaireProps) {
         onReset={formProps.onReset}
         class={[clsx("flex w-full min-w-0 flex-col gap-4", merged.class)]}
       >
-        {merged.children}
+        <StableChildren>{merged.children}</StableChildren>
       </form>
     </QuestionnaireRootContext>
   );

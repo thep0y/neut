@@ -43,9 +43,7 @@ export function ResizableHandle(props: ResizableHandleProps) {
       ref={createRefEffect((el) => {
         setElement(el);
 
-        return () => {
-          () => setElement(undefined);
-        };
+        return () => setElement(undefined);
       })}
       id={merged.id}
       role="separator"
