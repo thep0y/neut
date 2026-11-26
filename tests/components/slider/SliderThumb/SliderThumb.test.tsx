@@ -1,15 +1,15 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { SliderContext } from "~/components/slider/Slider/Slider.context";
 import { SliderThumb } from "~/components/slider/SliderThumb";
 import { type SliderCtx, fakeCtx } from "~tests/components/slider/test-utils";
+import type { JSX } from "@solidjs/web";
 
 function wrapper(value: SliderCtx) {
   return (props: { children: JSX.Element }) => (
-    <SliderContext.Provider value={value}>
+    <SliderContext value={value}>
       {props.children}
-    </SliderContext.Provider>
+    </SliderContext>
   );
 }
 
@@ -117,8 +117,7 @@ describe("SliderThumb", () => {
       () => (
         <SliderThumb
           index={0}
-          class="my-thumb"
-          classList={{ "is-active": true }}
+          class={["my-thumb", { "is-active": true }]}
           data-testid="thumb"
         />
       ),

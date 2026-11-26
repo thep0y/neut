@@ -1,18 +1,13 @@
-import { mergeProps, splitProps } from "solid-js";
+import { merge, omit } from "solid-js";
 import type { DialogOverlayProps } from "./DialogOverlay.types";
 import { clsx } from "~/utils";
 import { classes } from "./DialogOverlay.styles";
 import { useDialogContext } from "../Dialog";
 
 export const DialogOverlay = (props: DialogOverlayProps) => {
-  const merged = mergeProps({ dismissOnOverlayClick: true } as const, props);
+  const merged = merge({ dismissOnOverlayClick: true } as const, props);
 
-  const [local, others] = splitProps(merged, [
-    "class",
-    "classList",
-    "dismissOnOverlayClick",
-    "onClick",
-  ]);
+  const others = omit(merged, "class", "dismissOnOverlayClick", "onClick");
 
   const { open, setOpen } = useDialogContext();
 
@@ -21,20 +16,19 @@ export const DialogOverlay = (props: DialogOverlayProps) => {
       data-slot="dialog-overlay"
       role="presentation"
       aria-hidden="true"
-      data-open={open()}
-      class={clsx(classes, local.class)}
-      classList={local.classList}
+      data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
+      class={[clsx(classes, merged.class)]}
       onClick={(
         event: MouseEvent & {
           currentTarget: HTMLDivElement;
           target: Element;
         },
       ) => {
-        const userOnClick = local.onClick as
+        const userOnClick = merged.onClick as
           | ((e: typeof event) => void)
           | undefined;
         userOnClick?.(event);
-        if (local.dismissOnOverlayClick) setOpen(false, "overlay-press", event);
+        if (merged.dismissOnOverlayClick) setOpen(false, "overlay-press", event);
       }}
       {...others}
     />

@@ -20,8 +20,7 @@ describe("AlertDialogMedia", () => {
   it("合并外部 class 与 classList，并透传其余属性", () => {
     render(() => (
       <AlertDialogMedia
-        class="my-media"
-        classList={{ "is-round": true }}
+        class={["my-media", { "is-round": true }]}
         data-testid="media-extra"
       />
     ));

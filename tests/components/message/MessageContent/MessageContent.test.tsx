@@ -32,7 +32,7 @@ describe("MessageContent", () => {
 
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <MessageContent class="my-content" classList={{ "is-wide": true }} />
+      <MessageContent class={["my-content", { "is-wide": true }]} />
     ));
     const element = contentOf(container);
 

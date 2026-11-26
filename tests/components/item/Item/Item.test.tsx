@@ -28,7 +28,7 @@ describe("Item - 默认值", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <Item class="my-item" classList={{ "is-compact": true }} />
+      <Item class={["my-item", { "is-compact": true }]} />
     ));
     const element = itemOf(container)!;
 

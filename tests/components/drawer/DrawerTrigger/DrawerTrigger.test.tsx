@@ -1,11 +1,11 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { DrawerTrigger } from "~/components/drawer/DrawerTrigger/DrawerTrigger";
 import {
   drawerContextWrapper,
   fakeDrawerContext,
 } from "~tests/components/drawer/test-utils";
+import type { JSX } from "@solidjs/web";
 
 function renderIn(
   ui: () => JSX.Element,

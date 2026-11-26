@@ -29,8 +29,7 @@ describe("Label - 渲染与属性", () => {
   it("class 与默认样式合并，classList 按 true/false 生效", () => {
     render(() => (
       <Label
-        class="my-label"
-        classList={{ "is-required": true, "is-off": false }}
+        class={["my-label", { "is-required": true, "is-off": false }]}
       >
         用户名
       </Label>
@@ -71,7 +70,7 @@ describe("Label - for 关联的点击转发", () => {
           id="terms"
           role="checkbox"
           aria-checked="false"
-          tabIndex="0"
+          tabindex="0"
           aria-labelledby="terms"
           onClick={onClick}
         />
@@ -94,7 +93,7 @@ describe("Label - for 关联的点击转发", () => {
           id="terms"
           role="checkbox"
           aria-checked="false"
-          tabIndex="0"
+          tabindex="0"
           aria-labelledby="terms"
           onClick={onClick}
         />
@@ -114,7 +113,7 @@ describe("Label - for 关联的点击转发", () => {
         <div
           role="checkbox"
           aria-checked="false"
-          tabIndex="0"
+          tabindex="0"
           aria-labelledby="other"
           onClick={onClick}
         />
@@ -165,7 +164,7 @@ describe("Label - 无 for 时在子树里转发", () => {
           data-testid="cb"
           role="checkbox"
           aria-checked="false"
-          tabIndex="0"
+          tabindex="0"
           aria-labelledby="cb"
           onClick={onClick}
         />

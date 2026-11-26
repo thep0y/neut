@@ -30,7 +30,7 @@ Select                 # 根:value/open/disabled + 选项注册表 + context
 ## 3. 值模型
 
 - `value === undefined` = 非受控；`null` = 受控清空。
-- 每个 `SelectItem` 在 `onMount` 注册 `{ value, label, disabled }`，卸载注销；
+- 每个 `SelectItem` 在 `onSettled` 注册 `{ value, label, disabled }`，卸载注销；
   `SelectValue` 从注册表里取 label（取不到时回退 value）。
 - `SelectContent` 关闭时**不卸载子节点**，只用 `visibility/pointer-events` 隐藏：
   否则 item 注销会让已选值失去 label。

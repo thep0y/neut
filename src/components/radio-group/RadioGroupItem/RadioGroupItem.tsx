@@ -1,10 +1,8 @@
 import {
   Show,
-  createEffect,
+  createTrackedEffect,
   createMemo,
-  onCleanup,
-  splitProps,
-} from "solid-js";
+  onCleanup, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useRadioGroupContext } from "../RadioGroup";
 import type { RadioGroupItemProps } from "./RadioGroupItem.types";
@@ -16,22 +14,14 @@ import type { RadioGroupItemProps } from "./RadioGroupItem.types";
 export function RadioGroupItem(props: RadioGroupItemProps) {
   const ctx = useRadioGroupContext("RadioGroupItem");
 
-  const [local, rest] = splitProps(props, [
-    "value",
-    "disabled",
-    "class",
-    "classList",
-    "style",
-    "dir",
-    "children",
-  ]);
+  const rest = omit(props, "value", "disabled", "class", "style", "dir", "children");
 
-  const checked = createMemo(() => ctx.value() === local.value);
-  const isDisabled = () => ctx.disabled() || !!local.disabled;
+  const checked = createMemo(() => ctx.value() === props.value);
+  const isDisabled = () => ctx.disabled() || !!props.disabled;
 
   const select = () => {
     if (isDisabled()) return;
-    ctx.setValue(local.value);
+    ctx.setValue(props.value);
   };
 
   let unregister: (() => void) | undefined;
@@ -68,7 +58,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     };
     syncTabIndex();
     // ref 之后才能拿到元素；effect 跟随选中值/禁用状态更新 roving tabindex。
-    createEffect(syncTabIndex);
+    createTrackedEffect(syncTabIndex);
     const onClick = () => select();
     const onKeyDown = (e: KeyboardEvent) => {
       if (isDisabled()) return;
@@ -90,7 +80,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
           .map((item) => item.dataset.value)
           .filter((value): value is string => value !== undefined);
         if (values.length === 0) return;
-        const currentIndex = values.indexOf(local.value);
+        const currentIndex = values.indexOf(props.value);
         const rtl = isRTL(el);
         const forward =
           e.key === "ArrowDown" ||
@@ -111,7 +101,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
 
     el.addEventListener("click", onClick);
     el.addEventListener("keydown", onKeyDown);
-    unregister = ctx.registerItem(local.value, el);
+    unregister = ctx.registerItem(props.value, el);
 
     onCleanup(() => {
       el.removeEventListener("click", onClick);
@@ -125,23 +115,22 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       ref={attachListeners}
       type="button"
       role="radio"
-      aria-checked={checked()}
+      aria-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
       data-slot="radio-group-item"
-      data-value={local.value}
+      data-value={props.value}
       data-checked={checked() ? "" : undefined}
       disabled={isDisabled()}
-      style={local.style}
-      dir={local.dir}
-      class={clsx(
+      style={props.style}
+      dir={props.dir}
+      class={[clsx(
         "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 items-center justify-center rounded-full border border-input outline-none transition-colors",
         "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary",
         "dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
         "data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
-        local.class,
-      )}
-      classList={local.classList}
+        props.class,
+      )]}
       {...rest}
     >
       <Show when={checked()}>

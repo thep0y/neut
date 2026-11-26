@@ -1,4 +1,4 @@
-import { createMemo, createSignal, onCleanup, type JSX } from "solid-js";
+import { createMemo, createSignal, onCleanup } from "solid-js";
 import { useContextMenuContext } from "../ContextMenu/ContextMenu.context";
 import {
   ContextMenuSubmenuContext,
@@ -10,6 +10,7 @@ import type {
 } from "../context-menu.types";
 import { createChangeEventDetails } from "../context-menu.utils";
 import type { ContextMenuSubProps } from "./ContextMenuSub.types";
+import type { JSX } from "@solidjs/web";
 
 /** 鼠标穿越触发器与子菜单之间的间隙时的防抖下限(毫秒) */
 const HOVER_CLOSE_GRACE = 100;
@@ -126,8 +127,8 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
   };
 
   return (
-    <ContextMenuSubmenuContext.Provider value={ctx}>
+    <ContextMenuSubmenuContext value={ctx}>
       {props.children}
-    </ContextMenuSubmenuContext.Provider>
+    </ContextMenuSubmenuContext>
   );
 }

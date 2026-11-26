@@ -1,4 +1,4 @@
-import { Show, createMemo, splitProps } from "solid-js";
+import { Show, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { toastVariants } from "./Toast.styles";
 import type {
@@ -22,22 +22,7 @@ import { useToastLifecycle } from "./useToastLifecycle";
  * 进出场与自动关闭由 `useToastLifecycle` 承担。
  */
 export function Toast(props: ToastProps) {
-  const [local] = splitProps(props, [
-    "toast",
-    "closeButton",
-    "duration",
-    "class",
-    "icons",
-    "closeButtonAriaLabel",
-    "variant",
-    "defaultRichColors",
-    "onRemove",
-    "index",
-    "total",
-    "expanded",
-    "position",
-    "gap",
-  ]);
+  const local = props;;
 
   const toast = () => local.toast;
   const toastType = createMemo(() => toast().type ?? "default");
@@ -85,7 +70,7 @@ export function Toast(props: ToastProps) {
       data-type={toastType()}
       data-state={animationState()}
       data-variant={variant()}
-      data-rich-colors={richColors()}
+      data-rich-colors={(richColors() === undefined ? undefined : typeof richColors() === "boolean" ? (richColors() ? "true" : "false") : richColors())}
       data-testid={toast().testId}
       class={clsx(
         toastVariants({

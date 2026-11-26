@@ -13,7 +13,7 @@ describe("ItemHeader", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <ItemHeader class="my-class" classList={{ "is-on": true }} />
+      <ItemHeader class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="item-header"]');
 

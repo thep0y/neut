@@ -245,7 +245,7 @@ describe("message-scroller 集成 - 新回合锚定", () => {
 });
 
 describe("message-scroller 集成 - 滚动按钮", () => {
-  it("不可滚时按钮 inert、tabIndex=-1；可滚时点击滚到底并失焦", async () => {
+  it("不可滚时按钮 inert、tabindex=-1；可滚时点击滚到底并失焦", async () => {
     const session = mountSession({ defaultScrollPosition: "start" }, []);
     session.layoutViewport();
     // 先 stub 几何再让内容出现：内容变化会带着已知尺寸重新提交状态

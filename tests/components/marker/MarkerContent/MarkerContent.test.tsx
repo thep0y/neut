@@ -37,7 +37,7 @@ describe("MarkerContent", () => {
 
   it("合并 class 与 classList，且内置类名不被顶掉", () => {
     const { container } = render(() => (
-      <MarkerContent class="my-text" classList={{ "is-long": true }} />
+      <MarkerContent class={["my-text", { "is-long": true }]} />
     ));
     const element = contentOf(container);
 

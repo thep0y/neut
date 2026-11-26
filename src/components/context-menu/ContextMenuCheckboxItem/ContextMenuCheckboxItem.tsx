@@ -1,4 +1,4 @@
-import { createSignal, Show, splitProps } from "solid-js";
+import { createSignal, Show, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { Check } from "@lucide/solid";
 import { useContextMenuEntry } from "../context-menu.entry";
@@ -14,18 +14,7 @@ import type { ContextMenuCheckboxItemProps } from "./ContextMenuCheckboxItem.typ
  * 与 Base UI 一致:点击后默认**不**关闭菜单,便于连续切换多个选项。
  */
 export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
-  const [local, rest] = splitProps(props, [
-    "class",
-    "children",
-    "checked",
-    "defaultChecked",
-    "onCheckedChange",
-    "disabled",
-    "inset",
-    "label",
-    "closeOnClick",
-    "onClick",
-  ]);
+  const rest = omit(props, "class", "children", "checked", "defaultChecked", "onCheckedChange", "disabled", "inset", "label", "closeOnClick", "onClick");
 
   const [internalChecked, setInternalChecked] = createSignal(
     props.defaultChecked ?? false,
@@ -38,13 +27,13 @@ export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
   const entry = useContextMenuEntry({
     component: "ContextMenuCheckboxItem",
     element: () => element,
-    disabled: () => !!local.disabled,
-    label: () => local.label,
+    disabled: () => !!props.disabled,
+    label: () => props.label,
   });
 
   const handleClick = (e: MouseEvent) => {
-    if (local.disabled) return;
-    local.onClick?.(e);
+    if (props.disabled) return;
+    props.onClick?.(e);
     if (e.defaultPrevented) return;
 
     const next = !checked();
@@ -54,7 +43,7 @@ export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
 
     if (props.checked === undefined) setInternalChecked(next);
 
-    if (local.closeOnClick) entry.popup.closeAll("item-press", e);
+    if (props.closeOnClick) entry.popup.closeAll("item-press", e);
   };
 
   return (
@@ -64,19 +53,19 @@ export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
       }}
       id={entry.id}
       role="menuitemcheckbox"
-      tabIndex={-1}
-      aria-checked={checked()}
+      tabindex={-1}
+      aria-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
       data-slot="context-menu-checkbox-item"
-      data-inset={local.inset ? "" : undefined}
+      data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}
       data-unchecked={checked() ? undefined : ""}
       data-highlighted={entry.isActive() ? "" : undefined}
-      data-disabled={local.disabled ? "" : undefined}
-      aria-disabled={local.disabled ? "true" : undefined}
+      data-disabled={props.disabled ? "" : undefined}
+      aria-disabled={props.disabled ? "true" : undefined}
       onClick={handleClick}
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
-      class={clsx(contextMenuCheckableItemClass, local.class)}
+      class={clsx(contextMenuCheckableItemClass, props.class)}
       {...rest}
     >
       <span class={contextMenuIndicatorClass}>
@@ -84,7 +73,7 @@ export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
           <Check />
         </Show>
       </span>
-      {local.children}
+      {props.children}
     </div>
   );
 }

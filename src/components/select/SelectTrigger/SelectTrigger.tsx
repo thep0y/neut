@@ -1,6 +1,5 @@
 // classlist-opt-out: Dynamic 的 component 是 Button（子组件会自己处理 classList），实际不丢
-import type { ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { useSelectTrigger } from "./useSelectTrigger";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
 import { clsx, mergeRefs } from "~/utils";
@@ -26,7 +25,7 @@ export const SelectTrigger = <
       id={props.id ?? ctx.triggerId}
       role="combobox"
       aria-haspopup="listbox"
-      aria-expanded={ctx.open()}
+      aria-expanded={(ctx.open() === undefined ? undefined : typeof ctx.open() === "boolean" ? (ctx.open() ? "true" : "false") : ctx.open())}
       aria-controls={ctx.open() ? ctx.contentId : undefined}
       data-state={ctx.open() ? "open" : "closed"}
       data-disabled={isDisabled() ? "" : undefined}

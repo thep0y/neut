@@ -1,6 +1,5 @@
 import { fireEvent } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { ComboboxChips } from "~/components/combobox/ComboboxChips/ComboboxChips";
 import { ComboboxChipsInput } from "~/components/combobox/ComboboxChipsInput/ComboboxChipsInput";
@@ -13,6 +12,7 @@ import {
   comboboxOptions,
   renderCombobox,
 } from "../test-utils";
+import type { JSX } from "@solidjs/web";
 
 /**
  * `ComboboxChipsInput`：chips 模式下的搜索输入框。

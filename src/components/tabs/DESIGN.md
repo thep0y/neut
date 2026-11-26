@@ -113,7 +113,7 @@ interface TabsContextValue {
 }
 ```
 
-- **受控/非受控**:`props.value` 存在即受控(只通知外部),否则内部 signal + 回调;`props` 经 `mergeProps` 为响应式 getter。
+- **受控/非受控**:`props.value` 存在即受控(只通知外部),否则内部 signal + 回调;`props` 经 `merge` 为响应式 getter。
 - **注册表**:`TriggerEntry.disabled` 存 accessor(支持运行时翻转),`element` 由 trigger 的 ref 提供;`onCleanup` 注销,支持动态增删。
 - **id 关联**:`createUniqueId` + 按 `value` 键注册 triggerId/contentId,响应式交叉读取。
 - 嵌套场景:Context 就近取用,天然支持嵌套 tabs。

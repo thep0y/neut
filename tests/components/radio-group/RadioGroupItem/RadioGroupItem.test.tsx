@@ -66,8 +66,7 @@ describe("RadioGroupItem - 渲染", () => {
       <RadioGroup>
         <RadioGroupItem
           value="a"
-          class="my-radio"
-          classList={{ "is-large": true }}
+          class={["my-radio", { "is-large": true }]}
           style={{ "margin-top": "2px" }}
           dir="rtl"
           aria-invalid="true"

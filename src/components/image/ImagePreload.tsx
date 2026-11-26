@@ -5,7 +5,7 @@
  */
 
 import type { Component } from "solid-js";
-import { Portal } from "solid-js/web";
+import { Portal } from "@solidjs/web";
 import type { ImgProps } from "./Image.types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────

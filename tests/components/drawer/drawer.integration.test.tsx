@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal, type JSX } from "solid-js";
+import { createSignal } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Drawer } from "~/components/drawer/Drawer/Drawer";
 import type { DrawerProps } from "~/components/drawer/Drawer/Drawer.types";
@@ -11,6 +11,7 @@ import { DrawerHeader } from "~/components/drawer/DrawerHeader/DrawerHeader";
 import { DrawerTitle } from "~/components/drawer/DrawerTitle/DrawerTitle";
 import { DrawerTrigger } from "~/components/drawer/DrawerTrigger/DrawerTrigger";
 import { nextFrame } from "~tests/components/drawer/test-utils";
+import type { JSX } from "@solidjs/web";
 
 /**
  * Drawer 整机集成：真实组件树（Trigger + Content + Overlay + 各结构部件）。

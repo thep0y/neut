@@ -1,10 +1,9 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup,
-  type JSX,
+  onCleanup
 } from "solid-js";
 import { createVirtualElement, type VirtualElement } from "~/lib";
 import { useEscapeLayer, useScrollLock } from "~/hooks";
@@ -15,6 +14,7 @@ import type {
   ContextMenuContextValue,
 } from "../context-menu.types";
 import { createChangeEventDetails } from "../context-menu.utils";
+import type { JSX } from "@solidjs/web";
 
 /** 菜单自身(根菜单/子菜单)的 popup 容器,允许在锁滚动期间继续在菜单内部滚动 */
 const MENU_POPUP_SELECTOR =
@@ -62,7 +62,7 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
 
   // defaultOpen / 受控 open 没有鼠标坐标时，退回到触发器中心作为锚点；
   // 连触发器都没有才真正不渲染菜单。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!open() || anchor() !== undefined) return;
     const el = trigger();
     if (!el) return;
@@ -156,7 +156,7 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   });
 
   // 打开期间绑定 document 级监听:点击外部/再次右键外部关闭。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!open()) return;
 
     const onPointerDown = (e: PointerEvent) => {
@@ -204,8 +204,8 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   };
 
   return (
-    <ContextMenuContext.Provider value={ctx}>
+    <ContextMenuContext value={ctx}>
       {props.children}
-    </ContextMenuContext.Provider>
+    </ContextMenuContext>
   );
 }

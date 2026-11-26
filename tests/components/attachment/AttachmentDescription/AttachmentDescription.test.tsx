@@ -32,8 +32,7 @@ describe("AttachmentDescription", () => {
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
       <AttachmentDescription
-        class="my-description"
-        classList={{ "is-error": true }}
+        class={["my-description", { "is-error": true }]}
       />
     ));
     const element = descriptionOf(container);

@@ -72,7 +72,7 @@ describe("Checkbox - 渲染与 ARIA", () => {
     expect(hiddenInput()).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("可见元素可聚焦（tabIndex=0）", () => {
+  it("可见元素可聚焦（tabindex=0）", () => {
     renderCheckbox();
 
     expect(box()).toHaveAttribute("tabindex", "0");
@@ -394,7 +394,7 @@ describe("Checkbox - 透传与样式", () => {
   });
 
   it("classList 生效", () => {
-    render(() => <Checkbox classList={{ extra: true, missing: false }} />);
+    render(() => <Checkbox class={{ extra: true, missing: false }} />);
 
     expect(box()).toHaveClass("extra");
     expect(box()).not.toHaveClass("missing");

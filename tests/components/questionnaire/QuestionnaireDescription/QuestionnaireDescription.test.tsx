@@ -93,8 +93,7 @@ describe("QuestionnaireDescription - 渲染与注册", () => {
       <Questionnaire>
         <QuestionnaireItem name="q1">
           <QuestionnaireDescription
-            class="custom-desc"
-            classList={{ "is-muted": true }}
+            class={["custom-desc", { "is-muted": true }]}
           />
         </QuestionnaireItem>
       </Questionnaire>

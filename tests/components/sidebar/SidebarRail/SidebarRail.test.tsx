@@ -52,8 +52,7 @@ describe("SidebarRail", () => {
     render(() => (
       <SidebarProvider>
         <SidebarRail
-          class="w-6"
-          classList={{ "keep-me": true, "drop-me": false }}
+          class={["w-6", { "keep-me": true, "drop-me": false }]}
         />
       </SidebarProvider>
     ));

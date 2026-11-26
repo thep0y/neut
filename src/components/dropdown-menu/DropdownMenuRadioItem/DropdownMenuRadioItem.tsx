@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useContextMenuRadioGroup } from "~/components/context-menu/context-menu.context";
@@ -11,18 +11,9 @@ import type { DropdownMenuRadioItemProps } from "./DropdownMenuRadioItem.types";
 
 export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
   const group = useContextMenuRadioGroup("DropdownMenuRadioItem");
-  const [local, rest] = splitProps(props, [
-    "class",
-    "children",
-    "value",
-    "disabled",
-    "inset",
-    "label",
-    "closeOnClick",
-    "onClick",
-  ]);
+  const rest = omit(props, "class", "children", "value", "disabled", "inset", "label", "closeOnClick", "onClick");
 
-  const disabled = () => !!local.disabled || group.disabled();
+  const disabled = () => !!props.disabled || group.disabled();
   const checked = () => group.value() === props.value;
 
   let element: HTMLDivElement | undefined;
@@ -31,17 +22,17 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
     component: "DropdownMenuRadioItem",
     element: () => element,
     disabled,
-    label: () => local.label,
+    label: () => props.label,
   });
 
   const handleClick = (e: MouseEvent) => {
     if (disabled()) return;
-    local.onClick?.(e);
+    props.onClick?.(e);
     if (e.defaultPrevented) return;
 
     if (!group.setValue(props.value, e)) return;
 
-    if (local.closeOnClick) entry.popup.closeAll("item-press", e);
+    if (props.closeOnClick) entry.popup.closeAll("item-press", e);
   };
 
   return (
@@ -51,10 +42,10 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
       }}
       id={entry.id}
       role="menuitemradio"
-      tabIndex={-1}
-      aria-checked={checked()}
+      tabindex={-1}
+      aria-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
       data-slot="dropdown-menu-radio-item"
-      data-inset={local.inset ? "" : undefined}
+      data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}
       data-unchecked={checked() ? undefined : ""}
       data-highlighted={entry.isActive() ? "" : undefined}
@@ -63,7 +54,7 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
       onClick={handleClick}
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
-      class={clsx(dropdownMenuCheckableItemClass, local.class)}
+      class={clsx(dropdownMenuCheckableItemClass, props.class)}
       {...rest}
     >
       <span class={dropdownMenuIndicatorClass}>
@@ -71,7 +62,7 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
           <Check />
         </Show>
       </span>
-      {local.children}
+      {props.children}
     </div>
   );
 }

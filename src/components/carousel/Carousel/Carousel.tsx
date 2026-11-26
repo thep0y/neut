@@ -1,4 +1,4 @@
-import { createSignal, splitProps } from "solid-js";
+import { createSignal, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { CarouselContext } from "./Carousel.context";
 import type { CarouselProps } from "./Carousel.types";
@@ -8,20 +8,16 @@ import { useKeyboardNavigation } from "./useKeyboardNavigation";
 import classes from "./Carousel.styles";
 
 export const Carousel = (props: CarouselProps) => {
-  const [local, options, rest] = splitProps(
-    props,
-    ["class", "aria-label"],
-    ["loop", "orientation", "autoPlay", "autoPlayInterval"],
-  );
+  const rest = omit(props, "class", "aria-label", "loop", "orientation", "autoPlay", "autoPlayInterval");;
 
-  const state = useCarousel(options);
+  const state = useCarousel(props);
   // 必须是 signal：ref 回调在挂载时才赋值，若按值传出去，
   // 键盘监听会拿到 undefined 且永不补挂（键盘导航曾因此完全失效）
   const [rootRef, setRootRef] = createSignal<HTMLElement | undefined>();
 
   useAutoPlay(
-    options.autoPlay ?? false,
-    options.autoPlayInterval ?? 3000,
+    props.autoPlay ?? false,
+    props.autoPlayInterval ?? 3000,
     state.scrollNext,
   );
 
@@ -35,15 +31,15 @@ export const Carousel = (props: CarouselProps) => {
   });
 
   return (
-    <CarouselContext.Provider value={state}>
+    <CarouselContext value={state}>
       <section
         ref={(el) => setRootRef(el)}
         data-slot="carousel"
-        aria-label={local["aria-label"] ?? "Carousel"}
+        aria-label={(props["aria-label"] ?? "Carousel" === undefined ? undefined : typeof props["aria-label"] ?? "Carousel" === "boolean" ? (props["aria-label"] ?? "Carousel" ? "true" : "false") : props["aria-label"] ?? "Carousel")}
         aria-roledescription="carousel"
-        class={clsx(classes, local.class)}
+        class={clsx(classes, props.class)}
         {...rest}
       />
-    </CarouselContext.Provider>
+    </CarouselContext>
   );
 };

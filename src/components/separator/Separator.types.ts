@@ -1,5 +1,5 @@
-import type { JSX } from "solid-js";
 import type { BaseProps, PolymorphicProps } from "~/types";
+import type { JSX } from "@solidjs/web";
 
 interface BaseSeparatorProps extends BaseProps {
   orientation?: "horizontal" | "vertical";

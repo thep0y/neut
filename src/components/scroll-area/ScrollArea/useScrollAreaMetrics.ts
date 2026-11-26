@@ -1,4 +1,4 @@
-import { type Accessor, createSignal, onCleanup, onMount } from "solid-js";
+import { type Accessor, createSignal, onCleanup, onSettled } from "solid-js";
 import type { ScrollMetrics } from "./ScrollArea.types";
 import { computeMetrics } from "./ScrollArea.utils";
 
@@ -26,7 +26,7 @@ export interface ScrollAreaMetrics {
  * 注意：内容元素必须等 Solid 挂载完成后才能拿到——`ref` 回调执行时子节点
  * 尚未插入（Solid 延迟创建 children），此时读 `firstElementChild` 会拿到一个
  * 随后被替换掉的占位节点，导致内容尺寸变化永远不触发刷新。因此这里在
- * `onMount` 里才去观察内容元素。
+ * `onSettled` 里才去观察内容元素。
  */
 export function useScrollAreaMetrics(): ScrollAreaMetrics {
   const [vertical, setVertical] = createSignal<ScrollMetrics>(EMPTY_METRICS);
@@ -72,7 +72,7 @@ export function useScrollAreaMetrics(): ScrollAreaMetrics {
     observer = new ResizeObserver(() => measure());
     observer.observe(el);
     content = null;
-    // 内容还没挂载，先不观察；onMount 时再观察真实的内容元素
+    // 内容还没挂载，先不观察；onSettled 时再观察真实的内容元素
     observeContent();
 
     el.addEventListener("scroll", measure, { passive: true });
@@ -101,7 +101,7 @@ export function useScrollAreaMetrics(): ScrollAreaMetrics {
     viewport = undefined;
   });
 
-  onMount(() => {
+  onSettled(() => {
     observeContent();
     measure();
   });

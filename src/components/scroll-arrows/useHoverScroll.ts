@@ -1,4 +1,4 @@
-import { createEffect, onCleanup, type Accessor } from "solid-js";
+import { createTrackedEffect, onCleanup, type Accessor } from "solid-js";
 
 /** 悬停到边缘带后、开始持续滚动前的停留时间（ms）：避免只是掠过就滚起来 */
 export const HOVER_SCROLL_DELAY = 150;
@@ -52,7 +52,7 @@ export function useHoverScroll(options: UseHoverScrollOptions): void {
 
   onCleanup(stop);
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const element = options.target();
     const enabled = options.enabled();
     if (!element || !enabled) return;

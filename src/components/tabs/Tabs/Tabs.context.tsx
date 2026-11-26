@@ -1,12 +1,12 @@
 import {
   createContext,
-  createEffect,
+  createTrackedEffect,
   createSignal,
   type Accessor,
   type ParentProps,
   useContext,
 } from "solid-js";
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 import type { TabsValue } from "./Tabs.types";
 
 interface TriggerEntry {
@@ -87,7 +87,7 @@ export function TabsProvider(
 
   // 对齐 base-ui:激活值变化时,若焦点不在 tab 上,将高亮同步到激活 tab
   // (键盘 roving focus 过程中不覆盖,保持相对当前位置导航)
-  createEffect(() => {
+  createTrackedEffect(() => {
     const current = value();
     if (current === undefined) return;
     const active = document.activeElement as HTMLElement | null;
@@ -137,9 +137,9 @@ export function TabsProvider(
   };
 
   return (
-    <TabsContext.Provider value={contextValue}>
+    <TabsContext value={contextValue}>
       {props.children}
-    </TabsContext.Provider>
+    </TabsContext>
   );
 }
 

@@ -1,5 +1,5 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createSignal,
   createUniqueId,
   onCleanup,
@@ -35,9 +35,9 @@ export function useQuestionnaireInput(options: Options) {
     controlled() ? hasText(options.value()) : internalFilled();
 
   onCleanup(item.registerAnswerSelection(id, initialFilled));
-  createEffect(() => item.setAnswerDefault(id, initialFilled));
+  createTrackedEffect(() => item.setAnswerDefault(id, initialFilled));
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const element = input();
     if (!element) return;
     const unregister = item.registerAnswerControl({
@@ -49,14 +49,14 @@ export function useQuestionnaireInput(options: Options) {
     onCleanup(unregister);
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const version = item.resetVersion();
     if (version === resetSeen()) return;
     setResetSeen(version);
     if (!controlled()) setInternalFilled(initialFilled);
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const element = input();
     const value = options.value();
     if (!element) return;

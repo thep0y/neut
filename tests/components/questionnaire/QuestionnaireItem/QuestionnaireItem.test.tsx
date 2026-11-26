@@ -135,8 +135,7 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
       <Questionnaire>
         <QuestionnaireItem
           name="q1"
-          class="custom-item"
-          classList={{ "is-raised": true }}
+          class={["custom-item", { "is-raised": true }]}
         />
       </Questionnaire>
     ));

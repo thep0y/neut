@@ -6,7 +6,7 @@ import { PaginationContent } from "~/components/pagination/PaginationContent/Pag
 describe("PaginationContent", () => {
   it("渲染 ul 并合并类名/classList", () => {
     const { container } = render(() => (
-      <PaginationContent class="my-list" classList={{ "is-tight": true }} />
+      <PaginationContent class={["my-list", { "is-tight": true }]} />
     ));
     const list = container.querySelector('[data-slot="pagination-content"]');
 

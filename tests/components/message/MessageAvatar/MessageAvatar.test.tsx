@@ -30,7 +30,7 @@ describe("MessageAvatar", () => {
 
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <MessageAvatar class="my-avatar" classList={{ "is-large": true }} />
+      <MessageAvatar class={["my-avatar", { "is-large": true }]} />
     ));
     const element = avatarOf(container);
 

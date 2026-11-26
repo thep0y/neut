@@ -24,7 +24,7 @@ describe("SidebarGroupContent", () => {
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarGroupContent classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarGroupContent class={{ "keep-me": true, "drop-me": false }} />
     ));
 
     expect(root()).toHaveClass("keep-me");

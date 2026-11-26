@@ -18,8 +18,7 @@ describe("DrawerHeader", () => {
   it("合并外部 class 与 classList，并透传其余属性", () => {
     render(() => (
       <DrawerHeader
-        class="my-header"
-        classList={{ "is-tight": true }}
+        class={["my-header", { "is-tight": true }]}
         data-testid="header-extra"
       />
     ));

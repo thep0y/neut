@@ -1,5 +1,4 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { SheetContent } from "~/components/sheet/SheetContent/SheetContent";
 import type { SheetSide } from "~/components/sheet/sheet.types";
@@ -7,6 +6,7 @@ import {
   dialogContextWrapper,
   fakeDialogContext,
 } from "~tests/components/sheet/test-utils";
+import type { JSX } from "@solidjs/web";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -80,7 +80,7 @@ describe("SheetContent - 渲染与 side 变体", () => {
   it("合并外部 class 与 classList", () => {
     renderIn(
       () => (
-        <SheetContent class="my-sheet-content" classList={{ "is-wide": true }}>
+        <SheetContent class={["my-sheet-content", { "is-wide": true }]}>
           正文
         </SheetContent>
       ),

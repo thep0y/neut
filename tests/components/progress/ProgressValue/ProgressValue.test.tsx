@@ -43,7 +43,7 @@ describe("ProgressValue", () => {
   it("合并类名与 classList 并透传其余属性", () => {
     const { container } = render(() => (
       <Progress value={10}>
-        <ProgressValue class="my-value" classList={{ bold: true }} id="v" />
+        <ProgressValue class={["my-value", { bold: true }]} id="v" />
       </Progress>
     ));
     const element = progressValue(container);

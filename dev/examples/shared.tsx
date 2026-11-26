@@ -1,5 +1,5 @@
-import { For, type Accessor, type Component, type JSX } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { For, type Accessor, type Component } from "solid-js";
+import { Dynamic, type JSX } from "@solidjs/web";
 import { Button, Separator, clsx } from "~/index";
 
 // ---------------------------------------------------------------

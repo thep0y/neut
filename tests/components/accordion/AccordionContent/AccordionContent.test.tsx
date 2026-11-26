@@ -18,7 +18,7 @@ function renderContent(
     <Accordion {...rootProps}>
       <AccordionItem {...itemProps}>
         <AccordionTrigger>标题</AccordionTrigger>
-        <AccordionContent class="my-content" classList={{ "is-open": true }}>
+        <AccordionContent class={["my-content", { "is-open": true }]}>
           <p data-testid="body">内容</p>
         </AccordionContent>
       </AccordionItem>

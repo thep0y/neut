@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { SliderThumbProps } from "./SliderThumb.types";
 import { clsx } from "~/utils";
 import { classes } from "./SliderThumb.styles";
@@ -8,30 +8,29 @@ import { useSliderContext } from "../Slider";
 export const SliderThumb = (props: SliderThumbProps) => {
   const ctx = useSliderContext();
 
-  const [local, others] = splitProps(props, ["index", "class", "classList"]);
+  const others = omit(props, "index", "class");
 
-  const { positionStyle, handleKeyDown, value } = useSliderThumb(local.index);
+  const { positionStyle, handleKeyDown, value } = useSliderThumb(props.index);
 
   return (
     <div
       data-slot="slider-thumb"
-      data-index={local.index}
+      data-index={props.index}
       data-orientation={ctx.orientation()}
-      data-disabled={ctx.disabled()}
+      data-disabled={(ctx.disabled() === undefined ? undefined : typeof ctx.disabled() === "boolean" ? (ctx.disabled() ? "true" : "false") : ctx.disabled())}
       // 滑块语义：屏幕阅读器要能读出当前值与范围（对齐 Base UI / Radix 的 ARIA）
       role="slider"
       aria-valuemin={ctx.min()}
       aria-valuemax={ctx.max()}
       aria-valuenow={value()}
       aria-orientation={ctx.orientation()}
-      aria-disabled={ctx.disabled()}
+      aria-disabled={(ctx.disabled() === undefined ? undefined : typeof ctx.disabled() === "boolean" ? (ctx.disabled() ? "true" : "false") : ctx.disabled())}
       // role="slider" 是可交互角色，必须可聚焦（biome 的 useFocusableInteractive）
-      tabIndex={ctx.disabled() ? -1 : 0}
-      class={clsx(classes, local.class)}
-      classList={local.classList}
+      tabindex={ctx.disabled() ? -1 : 0}
+      class={[clsx(classes, props.class)]}
       style={positionStyle()}
       onKeyDown={handleKeyDown}
-      onFocus={() => ctx.setActiveThumbIndex(local.index)}
+      onFocus={() => ctx.setActiveThumbIndex(props.index)}
       {...others}
     />
   );

@@ -43,9 +43,9 @@ describe("useResizablePanelGroupContext", () => {
     };
 
     render(() => (
-      <ResizablePanelGroupContext.Provider value={value}>
+      <ResizablePanelGroupContext value={value}>
         <Probe />
-      </ResizablePanelGroupContext.Provider>
+      </ResizablePanelGroupContext>
     ));
 
     expect(seen).toBe(value);

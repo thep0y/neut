@@ -56,8 +56,7 @@ describe("AccordionItem - 结构与状态", () => {
       <Accordion>
         <AccordionItem
           value="a"
-          class="my-item"
-          classList={{ "is-open": true }}
+          class={["my-item", { "is-open": true }]}
           id="item-a"
         />
       </Accordion>

@@ -48,7 +48,7 @@ describe("Bubble - 默认值与变体", () => {
 describe("Bubble - 透传", () => {
   it("合并 class 与 classList，且内置类名不被顶掉", () => {
     const { container } = render(() => (
-      <Bubble class="my-bubble" classList={{ "is-top": true }} />
+      <Bubble class={["my-bubble", { "is-top": true }]} />
     ));
     const element = bubbleOf(container);
 

@@ -1,11 +1,8 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createSignal,
-  on,
   Show,
-  splitProps,
-  untrack,
-} from "solid-js";
+  untrack, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { useAccordionItemContext } from "../AccordionItem/AccordionItem.context";
@@ -20,18 +17,11 @@ export const AccordionContent = (props: AccordionContentProps) => {
     hiddenUntilFound: rootHiddenUntilFound,
   } = useAccordionContext();
 
-  const [local, others] = splitProps(props, [
-    "hiddenUntilFound",
-    "keepMounted",
-    "class",
-    "classList",
-    "children",
-    "style",
-  ]);
+  const others = omit(props, "hiddenUntilFound", "keepMounted", "class", "children", "style");
 
-  const keepMounted = () => local.keepMounted ?? rootKeepMounted();
+  const keepMounted = () => props.keepMounted ?? rootKeepMounted();
   const hiddenUntilFound = () =>
-    local.hiddenUntilFound ?? rootHiddenUntilFound();
+    props.hiddenUntilFound ?? rootHiddenUntilFound();
   // hidden=until-found 需要内容留在 DOM 里，关闭时由浏览器隐藏。
   const keepContent = () => keepMounted() || hiddenUntilFound();
 
@@ -54,26 +44,22 @@ export const AccordionContent = (props: AccordionContentProps) => {
     }
   };
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!mounted()) return;
     syncHidden(panelRef!);
   });
 
-  createEffect(
-    on(open, (isOpen) => {
-      if (isOpen) {
-        setMounted(true);
-      }
-    }),
-  );
+  createTrackedEffect(() => {
+    if (open()) setMounted(true);
+  });
 
   // keepMounted 可能在挂载后才变为 true，同样需要把内容留在 DOM 里。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (keepContent()) setMounted(true);
   });
 
   // 挂载后测量高度
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (mounted() && contentRef) {
       // 临时让内容可见以测量真实高度
       setPanelHeight(contentRef.scrollHeight);
@@ -110,10 +96,9 @@ export const AccordionContent = (props: AccordionContentProps) => {
       >
         <div
           ref={contentRef}
-          class={clsx(s.wrapper, local.class)}
-          classList={local.classList}
+          class={[clsx(s.wrapper, props.class)]}
         >
-          {local.children}
+          {props.children}
         </div>
       </div>
     </Show>

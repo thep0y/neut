@@ -1,6 +1,7 @@
-import type { JSX, ParentProps, ValidComponent } from "solid-js";
+import type { ParentProps } from "solid-js";
 import type { ButtonProps } from "~/components/button";
 import type { BaseProps, PolymorphicProps } from "~/types";
+import type { JSX, type ValidComponent } from "@solidjs/web";
 
 export type QuestionnaireItemStatus = "unanswered" | "answered" | "skipped";
 export type QuestionnaireShortcutMode = "letters" | "numbers";

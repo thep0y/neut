@@ -25,8 +25,7 @@ describe("AlertDialog", () => {
   it("透传 class/classList 与其他属性到根节点", () => {
     render(() => (
       <AlertDialog
-        class="my-alert"
-        classList={{ "is-locked": true }}
+        class={["my-alert", { "is-locked": true }]}
         data-testid="alert-root"
       >
         内容

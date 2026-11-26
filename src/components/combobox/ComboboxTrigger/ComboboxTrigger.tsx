@@ -1,8 +1,8 @@
-import type { JSX } from "solid-js";
 import { ChevronDown } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { InputGroupButton } from "~/components/input-group";
+import type { JSX } from "@solidjs/web";
 
 export function ComboboxTrigger(props: {
   children?: JSX.Element;
@@ -17,7 +17,7 @@ export function ComboboxTrigger(props: {
       data-slot="combobox-trigger"
       // 触发器是弹出 listbox 的按钮
       aria-haspopup="listbox"
-      aria-expanded={ctx.open()}
+      aria-expanded={(ctx.open() === undefined ? undefined : typeof ctx.open() === "boolean" ? (ctx.open() ? "true" : "false") : ctx.open())}
       aria-controls={ctx.open() ? ctx.listId : undefined}
       class={clsx(
         "h-8 [&_svg:not([class*='size-'])]:size-4 active:not-aria-[haspopup]:translate-y-0",

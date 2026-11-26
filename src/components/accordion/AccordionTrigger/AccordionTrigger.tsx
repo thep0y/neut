@@ -1,5 +1,5 @@
 import { ChevronDown } from "@lucide/solid";
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { useAccordionItemContext } from "../AccordionItem/AccordionItem.context";
@@ -11,12 +11,7 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
   const { value, open, disabled, onOpenChange, triggerId, contentId } =
     useAccordionItemContext();
 
-  const [local, others] = splitProps(props, [
-    "nativeButton",
-    "class",
-    "classList",
-    "children",
-  ]);
+  const others = omit(props, "nativeButton", "class", "children");
 
   const handleClick = () => {
     if (disabled()) return;
@@ -28,7 +23,7 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
     <h3
       class={classes.title}
       data-orientation={orientation}
-      data-open={open()}
+      data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
       data-disabled={disabled() ? "" : null}
       {...others}
     >
@@ -36,21 +31,20 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
         type="button"
         id={triggerId}
         aria-controls={contentId}
-        aria-expanded={open()}
-        aria-disabled={disabled()}
+        aria-expanded={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
+        aria-disabled={(disabled() === undefined ? undefined : typeof disabled() === "boolean" ? (disabled() ? "true" : "false") : disabled())}
         data-accordion-trigger=""
-        class={clsx(classes.button, local.class)}
-        classList={local.classList}
+        class={[clsx(classes.button, props.class)]}
         onClick={handleClick}
         data-orientation={orientation}
-        data-open={open()}
+        data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
         disabled={disabled()}
       >
-        {local.children}
+        {props.children}
         <ChevronDown
           class={classes.chevron}
           data-slot="accordion-trigger-icon"
-          data-open={open()}
+          data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
         />
       </button>
     </h3>

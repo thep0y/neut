@@ -48,8 +48,7 @@ describe("SidebarMenuSkeleton", () => {
   it("class 与 classList 参与合并", () => {
     render(() => (
       <SidebarMenuSkeleton
-        class="h-10"
-        classList={{ "keep-me": true, "drop-me": false }}
+        class={["h-10", { "keep-me": true, "drop-me": false }]}
       />
     ));
 

@@ -1,4 +1,4 @@
-import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Show, createSignal, onCleanup, onSettled } from "solid-js";
 import {
   ArrowUp,
   Globe,
@@ -261,7 +261,7 @@ function MessageScrollerDemo() {
               <MessageScroller>
                 <MessageScrollerViewport>
                   <MessageScrollerContent
-                    aria-busy={isBusy()}
+                    aria-busy={(isBusy() === undefined ? undefined : typeof isBusy() === "boolean" ? (isBusy() ? "true" : "false") : isBusy())}
                     class="p-(--card-spacing)"
                   >
                     <For each={messages()}>
@@ -687,7 +687,7 @@ function MessageScrollerPreviousContext() {
                 <MessageScroller>
                   <MessageScrollerViewport>
                     <MessageScrollerContent
-                      aria-busy={isBusy()}
+                      aria-busy={(isBusy() === undefined ? undefined : typeof isBusy() === "boolean" ? (isBusy() ? "true" : "false") : isBusy())}
                       class="p-(--card-spacing)"
                     >
                       <For each={messages()}>
@@ -804,7 +804,7 @@ function MessageScrollerStreaming() {
               <MessageScroller>
                 <MessageScrollerViewport>
                   <MessageScrollerContent
-                    aria-busy={isBusy()}
+                    aria-busy={(isBusy() === undefined ? undefined : typeof isBusy() === "boolean" ? (isBusy() ? "true" : "false") : isBusy())}
                     class="p-(--card-spacing)"
                   >
                     <For each={messages()}>
@@ -880,7 +880,7 @@ function OpeningPositionScroller(props: {
 }) {
   const { scrollToStart, scrollToEnd, scrollToMessage } = useMessageScroller();
 
-  onMount(() => {
+  onSettled(() => {
     const frame = requestAnimationFrame(() => {
       if (props.position === "start") {
         scrollToStart({ behavior: "auto" });
@@ -1131,7 +1131,7 @@ function MessageScrollerAnimation() {
               <MessageScroller>
                 <MessageScrollerViewport>
                   <MessageScrollerContent
-                    aria-busy={isBusy()}
+                    aria-busy={(isBusy() === undefined ? undefined : typeof isBusy() === "boolean" ? (isBusy() ? "true" : "false") : isBusy())}
                     class="p-(--card-spacing)"
                   >
                     <For each={messages()}>
@@ -1336,7 +1336,7 @@ function TranscriptOutline() {
         <For each={visibilityUserMessages}>
           {(message) => (
             <span
-              data-current={currentAnchorId() === message.id}
+              data-current={(currentAnchorId() === message.id === undefined ? undefined : typeof currentAnchorId() === message.id === "boolean" ? (currentAnchorId() === message.id ? "true" : "false") : currentAnchorId() === message.id)}
               class="h-0.5 w-4 rounded-full bg-muted-foreground/40 data-[current=true]:bg-foreground"
             />
           )}
@@ -1511,7 +1511,7 @@ function StatusBar() {
       <For each={states()}>
         {(state) => (
           <span
-            data-on={state.on}
+            data-on={(state.on === undefined ? undefined : typeof state.on === "boolean" ? (state.on ? "true" : "false") : state.on)}
             class="rounded-full border bg-background px-2 py-0.5 text-xs text-muted-foreground data-[on=true]:border-transparent data-[on=true]:bg-primary data-[on=true]:text-primary-foreground"
           >
             {state.label}

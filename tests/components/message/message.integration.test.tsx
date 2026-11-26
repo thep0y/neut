@@ -99,8 +99,7 @@ describe("Message 集成 - 会话结构", () => {
     const { container } = render(() => (
       <Message
         align="end"
-        class="my-message"
-        classList={{ "is-first": true }}
+        class={["my-message", { "is-first": true }]}
         data-message-id="m-1"
       >
         <MessageAvatar class="my-avatar" />

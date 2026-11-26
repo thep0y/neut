@@ -1,10 +1,8 @@
 import {
   Show,
-  createEffect,
+  createTrackedEffect,
   createSignal,
-  onCleanup,
-  splitProps,
-} from "solid-js";
+  onCleanup, omit } from "solid-js";
 import type { DialogSurfaceProps } from "./DialogSurface.types";
 import { DialogPortal } from "../DialogPortal";
 import { DialogOverlay } from "../DialogOverlay";
@@ -19,18 +17,7 @@ const EXIT_FALLBACK_MS = 300;
 export function DialogSurface(props: DialogSurfaceProps) {
   const { show, open, setShow } = useDialogContext();
 
-  const [local, events, others] = splitProps(
-    props,
-    [
-      "role",
-      "dismissOnOverlayClick",
-      "overlayClass",
-      "class",
-      "classList",
-      "children",
-    ],
-    ["onKeyDown"],
-  );
+  const others = omit(props, "role", "dismissOnOverlayClick", "overlayClass", "class", "children", "onKeyDown");;
 
   const { handleKeyDown } = useDialogFocus(open);
 
@@ -41,7 +28,7 @@ export function DialogSurface(props: DialogSurfaceProps) {
 
   // 打开时把焦点移进浮层，否则键盘/读屏用户仍停在触发按钮上，
   // 拿不到"对话框已打开"的上下文（Drawer 同样处理）。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!open()) return;
     const frame = requestAnimationFrame(() => {
       surfaceRef?.focus({ preventScroll: true });
@@ -51,7 +38,7 @@ export function DialogSurface(props: DialogSurfaceProps) {
 
   // 不能只依赖 animationend：motion-reduce:animate-none、自定义 class 覆盖动画、
   // 或忘记引入 keyframes 时，close 后节点会永久挂载，overlay 一直拦截点击。
-  createEffect(() => {
+  createTrackedEffect(() => {
     // 重开/已打开时直接返回：上一次 effect 的 onCleanup 已经清掉旧定时器，
     // 这里不再重复判断，避免出现一条永远走不到的防御分支。
     if (open() || !show()) return;
@@ -70,7 +57,7 @@ export function DialogSurface(props: DialogSurfaceProps) {
 
   return (
     <Show when={show()}>
-      <DialogContentContext.Provider value={{ setTitleID, setDescriptionID }}>
+      <DialogContentContext value={{ setTitleID, setDescriptionID }}>
         <DialogPortal>
           <div
             role="presentation"
@@ -78,8 +65,8 @@ export function DialogSurface(props: DialogSurfaceProps) {
             aria-hidden="true"
           />
           <DialogOverlay
-            dismissOnOverlayClick={local.dismissOnOverlayClick}
-            class={local.overlayClass}
+            dismissOnOverlayClick={props.dismissOnOverlayClick}
+            class={props.overlayClass}
           />
           <span data-type="inside" class="sr-only" aria-hidden="true" />
           {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: role 为 dialog/alertdialog，二者都支持 aria-labelledby/aria-describedby */}
@@ -87,18 +74,17 @@ export function DialogSurface(props: DialogSurfaceProps) {
             ref={(el) => {
               surfaceRef = el;
             }}
-            role={local.role ?? "dialog"}
+            role={props.role ?? "dialog"}
             // 模态对话框要让辅助技术知道浮层之外的内容不可交互
             aria-modal="true"
             tabindex={-1}
             data-dialog-surface=""
-            data-open={open()}
-            class={local.class}
-            classList={local.classList}
+            data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
+            class={[props.class]}
             aria-labelledby={titleID()}
             aria-describedby={descriptionID()}
             onKeyDown={(event) => {
-              callEventHandler(events.onKeyDown, event);
+              callEventHandler(props.onKeyDown, event);
               if (!event.defaultPrevented) handleKeyDown(event);
             }}
             onAnimationEnd={(event) => {
@@ -109,11 +95,11 @@ export function DialogSurface(props: DialogSurfaceProps) {
             }}
             {...others}
           >
-            {local.children}
+            {props.children}
           </div>
           <span data-type="inside" class="sr-only" aria-hidden="true" />
         </DialogPortal>
-      </DialogContentContext.Provider>
+      </DialogContentContext>
     </Show>
   );
 }

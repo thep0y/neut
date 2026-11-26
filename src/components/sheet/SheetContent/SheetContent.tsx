@@ -1,4 +1,4 @@
-import { Show, mergeProps, splitProps } from "solid-js";
+import { Show, merge, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { DialogSurface } from "~/components/dialog";
 import { SheetClose } from "../SheetClose";
@@ -10,31 +10,24 @@ import type { SheetContentProps } from "../sheet.types";
  * 通过 `data-side` + 方向类实现贴边与滑入滑出。
  */
 export const SheetContent = (props: SheetContentProps) => {
-  const merged = mergeProps(
+  const merged = merge(
     { side: "right" as const, showCloseButton: true },
     props,
   );
 
-  const [local, others] = splitProps(merged, [
-    "side",
-    "showCloseButton",
-    "class",
-    "classList",
-    "children",
-  ]);
+  const others = omit(merged, "side", "showCloseButton", "class", "children");
 
   return (
     <DialogSurface
       {...others}
       role="dialog"
       data-slot="sheet-content"
-      data-side={local.side}
-      class={clsx(contentBase, sideClasses(local.side), local.class)}
-      classList={local.classList}
+      data-side={merged.side}
+      class={[clsx(contentBase, sideClasses(merged.side), merged.class)]}
     >
-      {local.children}
-      <Show when={local.showCloseButton}>
-        <SheetClose class={closeClasses(local.side)} />
+      {merged.children}
+      <Show when={merged.showCloseButton}>
+        <SheetClose class={closeClasses(merged.side)} />
       </Show>
     </DialogSurface>
   );

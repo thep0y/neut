@@ -40,8 +40,7 @@ describe("Accordion - 结构与属性", () => {
       <Accordion
         orientation="horizontal"
         dir="rtl"
-        class="my-acc"
-        classList={{ "is-compact": true }}
+        class={["my-acc", { "is-compact": true }]}
         id="acc"
         aria-label="常见问题"
       >

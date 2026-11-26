@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { createTrackedEffect, createMemo, createSignal, onCleanup } from "solid-js";
 import {
   createPositioner,
   toPlacement,
@@ -102,7 +102,7 @@ export function useSelectContent(
   // createPositioner 不会像 Tooltip/Popover 那样在每次打开时重新创建并自动
   // 算一次位置。这里在每次打开时显式重新计算一次，修复“触发器第一次打开后
   // 因外部布局变化移动了位置，第二次打开时面板还停留在旧坐标”的问题。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (ctx.open()) {
       pos.update();
     }
@@ -117,7 +117,7 @@ export function useSelectContent(
     "closed",
   );
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (isVisible()) {
       const raf = requestAnimationFrame(() => setAnimationState("open"));
       onCleanup(() => cancelAnimationFrame(raf));

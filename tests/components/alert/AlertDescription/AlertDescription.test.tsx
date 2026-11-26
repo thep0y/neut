@@ -20,7 +20,7 @@ describe("AlertDescription", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <AlertDescription class="my-desc" classList={{ "is-muted": true }} />
+      <AlertDescription class={["my-desc", { "is-muted": true }]} />
     ));
     const element = descriptionOf(container);
 

@@ -1,5 +1,5 @@
-import { onCleanup, type ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { onCleanup } from "solid-js";
+import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
 import { mergeRefs } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";

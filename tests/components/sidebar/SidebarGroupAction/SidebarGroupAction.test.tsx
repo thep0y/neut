@@ -20,8 +20,7 @@ describe("SidebarGroupAction", () => {
   it("class 与 classList 参与合并", () => {
     render(() => (
       <SidebarGroupAction
-        class="top-4"
-        classList={{ "keep-me": true, "drop-me": false }}
+        class={["top-4", { "keep-me": true, "drop-me": false }]}
       />
     ));
 

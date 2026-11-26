@@ -1,4 +1,4 @@
-import { createMemo, createSignal, splitProps } from "solid-js";
+import { createMemo, createSignal, omit } from "solid-js";
 import {
   ContextMenuGroupContext,
   ContextMenuRadioGroupContext,
@@ -11,14 +11,7 @@ import { createChangeEventDetails } from "~/components/context-menu/context-menu
 import type { DropdownMenuRadioGroupProps } from "./DropdownMenuRadioGroup.types";
 
 export function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps) {
-  const [local, rest] = splitProps(props, [
-    "class",
-    "children",
-    "value",
-    "defaultValue",
-    "onValueChange",
-    "disabled",
-  ]);
+  const rest = omit(props, "class", "children", "value", "defaultValue", "onValueChange", "disabled");
 
   const [internalValue, setInternalValue] = createSignal(props.defaultValue);
   const value = createMemo(() =>
@@ -37,22 +30,22 @@ export function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps) {
       if (props.value === undefined) setInternalValue(() => next);
       return true;
     },
-    disabled: () => !!local.disabled,
+    disabled: () => !!props.disabled,
   };
 
   return (
-    <ContextMenuRadioGroupContext.Provider value={ctx}>
-      <ContextMenuGroupContext.Provider value={groupCtx}>
+    <ContextMenuRadioGroupContext value={ctx}>
+      <ContextMenuGroupContext value={groupCtx}>
         <div
           role="group"
           aria-labelledby={labelId()}
           data-slot="dropdown-menu-radio-group"
-          class={local.class}
+          class={props.class}
           {...rest}
         >
-          {local.children}
+          {props.children}
         </div>
-      </ContextMenuGroupContext.Provider>
-    </ContextMenuRadioGroupContext.Provider>
+      </ContextMenuGroupContext>
+    </ContextMenuRadioGroupContext>
   );
 }

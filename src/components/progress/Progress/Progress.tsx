@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { ProgressProps } from "./Progress.types";
 import { clsx } from "~/utils";
 import { classes } from "./Progress.styles";
@@ -7,38 +7,32 @@ import { ProgressIndicator } from "../ProgressIndicator";
 import { ProgressContext } from "./Progress.context";
 
 export const Progress = (props: ProgressProps) => {
-  const [local, others] = splitProps(props, [
-    "value",
-    "class",
-    "classList",
-    "children",
-  ]);
+  const others = omit(props, "value", "class", "children");
 
-  const value = () => local.value;
+  const value = () => props.value;
 
   return (
     <div
       data-slot="progress"
       aria-valuemax="100"
       aria-valuemin="0"
-      aria-valuenow={local.value}
-      aria-valuetext={`${local.value}%`}
+      aria-valuenow={props.value}
+      aria-valuetext={`${props.value}%`}
       role="progressbar"
-      data-progressing={local.value > 0 && local.value < 100}
-      class={clsx(classes, local.class)}
-      classList={local.classList}
+      data-progressing={(props.value > 0 && props.value < 100 === undefined ? undefined : typeof props.value > 0 && props.value < 100 === "boolean" ? (props.value > 0 && props.value < 100 ? "true" : "false") : props.value > 0 && props.value < 100)}
+      class={[clsx(classes, props.class)]}
       {...others}
     >
-      <ProgressContext.Provider
+      <ProgressContext
         value={{
           value,
         }}
       >
-        {local.children}
+        {props.children}
         <ProgressTrack>
           <ProgressIndicator />
         </ProgressTrack>
-      </ProgressContext.Provider>
+      </ProgressContext>
       <span
         role="presentation"
         class="[clip-path:inset(50%)] overflow-hidden whitespace-nowrap border-0 p-0 size-px -m-px fixed top-0 left-0"

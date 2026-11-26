@@ -1,15 +1,15 @@
 import { render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { SliderContext } from "~/components/slider/Slider/Slider.context";
 import { SliderIndicator } from "~/components/slider/SliderIndicator";
 import { type SliderCtx, fakeCtx } from "~tests/components/slider/test-utils";
+import type { JSX } from "@solidjs/web";
 
 function wrapper(value: SliderCtx) {
   return (props: { children: JSX.Element }) => (
-    <SliderContext.Provider value={value}>
+    <SliderContext value={value}>
       {props.children}
-    </SliderContext.Provider>
+    </SliderContext>
   );
 }
 
@@ -62,8 +62,7 @@ describe("SliderIndicator", () => {
     const { container } = render(
       () => (
         <SliderIndicator
-          class="my-range"
-          classList={{ "is-wide": true }}
+          class={["my-range", { "is-wide": true }]}
           data-testid="range"
         />
       ),

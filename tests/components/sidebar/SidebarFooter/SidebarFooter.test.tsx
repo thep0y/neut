@@ -22,7 +22,7 @@ describe("SidebarFooter", () => {
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarFooter classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarFooter class={{ "keep-me": true, "drop-me": false }} />
     ));
 
     expect(footer()).toHaveClass("keep-me");

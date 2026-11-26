@@ -95,8 +95,7 @@ describe("FieldError - 样式与属性", () => {
     const { container } = render(() => (
       <FieldError
         errors={[{ message: "必填" }]}
-        class="my-error"
-        classList={{ "is-loud": true }}
+        class={["my-error", { "is-loud": true }]}
         id="err"
       />
     ));

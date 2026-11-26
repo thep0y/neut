@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onCleanup, type Accessor } from "solid-js";
+import { createTrackedEffect, createSignal, onCleanup, type Accessor } from "solid-js";
 
 export interface ScrollEdges {
   /** 上方是否还有未显示的内容 */
@@ -45,7 +45,7 @@ export function useScrollEdges(
     );
   };
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const el = target();
     if (!el) return;
 

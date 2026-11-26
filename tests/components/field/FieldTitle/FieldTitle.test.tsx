@@ -19,7 +19,7 @@ describe("FieldTitle", () => {
 
   it("合并 class / classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <FieldTitle class="my-title" classList={{ "is-wide": true }} id="t" />
+      <FieldTitle class={["my-title", { "is-wide": true }]} id="t" />
     ));
     const element = container.querySelector('[data-slot="field-label"]');
 

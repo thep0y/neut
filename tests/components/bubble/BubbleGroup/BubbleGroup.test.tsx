@@ -21,7 +21,7 @@ describe("BubbleGroup", () => {
 
   it("合并 class 与 classList，且内置类名不被顶掉", () => {
     const { container } = render(() => (
-      <BubbleGroup class="my-thread" classList={{ "is-tight": true }} />
+      <BubbleGroup class={["my-thread", { "is-tight": true }]} />
     ));
     const element = groupOf(container);
 

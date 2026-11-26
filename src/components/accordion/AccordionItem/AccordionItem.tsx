@@ -1,4 +1,4 @@
-import { createUniqueId, splitProps } from "solid-js";
+import { createUniqueId, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { AccordionItemContext } from "./AccordionItem.context";
@@ -8,46 +8,38 @@ import s from "./AccordionItem.styles";
 export const AccordionItem = (props: AccordionItemProps) => {
   const { orientation, isOpen, disabled } = useAccordionContext();
 
-  const [local, others] = splitProps(props, [
-    "value",
-    "onOpenChange",
-    "disabled",
-    "class",
-    "classList",
-    "children",
-  ]);
+  const others = omit(props, "value", "onOpenChange", "disabled", "class", "children");
 
   const id = createUniqueId();
   const triggerId = `accordion-trigger-${id}`;
   const contentId = `accordion-content-${id}`;
 
-  const value = () => local.value ?? id;
+  const value = () => props.value ?? id;
 
   const open = () => isOpen(value());
-  const isDisabled = () => disabled() || !!local.disabled;
+  const isDisabled = () => disabled() || !!props.disabled;
 
   return (
     <div
-      class={clsx(s, local.class)}
-      classList={local.classList}
+      class={[clsx(s, props.class)]}
       data-slot="accordion-item"
       data-orientation={orientation}
-      data-open={open()}
+      data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
       data-disabled={isDisabled() ? "" : null}
       {...others}
     >
-      <AccordionItemContext.Provider
+      <AccordionItemContext
         value={{
           value: value(),
           triggerId,
           contentId,
           open,
           disabled: isDisabled,
-          onOpenChange: local.onOpenChange,
+          onOpenChange: props.onOpenChange,
         }}
       >
-        {local.children}
-      </AccordionItemContext.Provider>
+        {props.children}
+      </AccordionItemContext>
     </div>
   );
 };

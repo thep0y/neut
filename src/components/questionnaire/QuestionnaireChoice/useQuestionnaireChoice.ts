@@ -1,5 +1,5 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createSignal,
   createUniqueId,
   onCleanup,
@@ -52,9 +52,9 @@ export function useQuestionnaireChoice(options: Options) {
   const name = () => resolveChoiceName(item.status(), item.name);
 
   onCleanup(item.registerAnswerSelection(id, !!options.defaultChecked?.()));
-  createEffect(() => item.setAnswerDefault(id, !!options.defaultChecked?.()));
+  createTrackedEffect(() => item.setAnswerDefault(id, !!options.defaultChecked?.()));
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const element = input();
     if (!element) return;
     const unregister = item.registerAnswerControl({
@@ -77,7 +77,7 @@ export function useQuestionnaireChoice(options: Options) {
     });
 
   // 受控同步 + reset 后强制同步 DOM checked
-  createEffect(() => {
+  createTrackedEffect(() => {
     const element = input();
     const controlled = options.checked?.();
     item.resetVersion();

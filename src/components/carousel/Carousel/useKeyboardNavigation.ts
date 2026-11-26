@@ -1,4 +1,4 @@
-import { type Accessor, createEffect, onCleanup } from "solid-js";
+import { type Accessor, createTrackedEffect, onCleanup } from "solid-js";
 import type { Orientation } from "./Carousel.types";
 
 export interface KeyboardNavigationOptions {
@@ -35,7 +35,7 @@ export function useKeyboardNavigation(options: KeyboardNavigationOptions) {
     }
   };
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const element = options.ref();
     if (!element) return;
     element.addEventListener("keydown", handleKeyDown);

@@ -1,5 +1,4 @@
-import type { ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
 import { useDialogTrigger } from "~/components/dialog";
 import { mergeRefs } from "~/utils";
@@ -24,7 +23,7 @@ export const SheetTrigger = <
       disabled={isDisabled()}
       data-slot="sheet-trigger"
       aria-haspopup="dialog"
-      aria-expanded={open()}
+      aria-expanded={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
       data-state={open() ? "open" : "closed"}
     />
   );

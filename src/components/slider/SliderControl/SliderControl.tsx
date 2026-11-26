@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { SliderControlProps } from "./SliderControl.types";
 import { clsx } from "~/utils";
 import { classes } from "./SliderControl.styles";
@@ -8,7 +8,7 @@ import { useSliderContext } from "../Slider";
 export const SliderControl = (props: SliderControlProps) => {
   const ctx = useSliderContext();
 
-  const [local, others] = splitProps(props, ["class", "classList"]);
+  const others = omit(props, "class");
 
   const { handlePointerDown, handlePointerMove, handlePointerUp } =
     useSliderControl();
@@ -17,12 +17,11 @@ export const SliderControl = (props: SliderControlProps) => {
     <div
       data-slot="slider-control"
       data-orientation={ctx.orientation()}
-      data-disabled={ctx.disabled()}
+      data-disabled={(ctx.disabled() === undefined ? undefined : typeof ctx.disabled() === "boolean" ? (ctx.disabled() ? "true" : "false") : ctx.disabled())}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      class={clsx(classes, local.class)}
-      classList={local.classList}
+      class={[clsx(classes, props.class)]}
       {...others}
     />
   );

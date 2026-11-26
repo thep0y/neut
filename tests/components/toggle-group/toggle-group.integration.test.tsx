@@ -425,7 +425,7 @@ describe("ToggleGroup - 用户回调可以阻止内部处理（回归）", () =>
 describe("ToggleGroupItem - 禁用项的 focus 守卫（回归）", () => {
   it("disabled 项即使收到 focus 事件也不更新高亮，但用户 onFocus 仍被调用", () => {
     // 守卫是 `if (!disabled()) ctx.setHighlightedValue(...)`。
-    // disabled 的 button 在真实浏览器里不会获得焦点（tabIndex=-1），
+    // disabled 的 button 在真实浏览器里不会获得焦点（tabindex=-1），
     // 这里直接派发 focus 事件来覆盖这条防御分支。
     const onFocus = vi.fn();
     render(() => (

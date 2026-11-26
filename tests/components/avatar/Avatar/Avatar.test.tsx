@@ -44,7 +44,7 @@ describe("Avatar - 结构与属性", () => {
 
   it("合并 class / classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <Avatar class="my-avatar" classList={{ "is-round": true }} id="a" />
+      <Avatar class={["my-avatar", { "is-round": true }]} id="a" />
     ));
     const element = avatarOf(container)!;
 

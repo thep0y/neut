@@ -1,9 +1,9 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireChoice } from "~/components/questionnaire/QuestionnaireChoice";
 import { QuestionnaireItem } from "~/components/questionnaire/QuestionnaireItem";
+import type { JSX } from "@solidjs/web";
 
 /**
  * QuestionnaireChoice：固定选项 = 视觉隐藏的原生 radio/checkbox + 自绘指示器 +
@@ -250,8 +250,7 @@ describe("QuestionnaireChoice - 属性透传", () => {
         <QuestionnaireItem name="q1">
           <QuestionnaireChoice
             value="a"
-            class="custom-choice"
-            classList={{ "is-emphasized": true }}
+            class={["custom-choice", { "is-emphasized": true }]}
           >
             A
           </QuestionnaireChoice>

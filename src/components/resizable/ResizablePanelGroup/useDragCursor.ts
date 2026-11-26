@@ -1,4 +1,4 @@
-import { type Accessor, createEffect, onCleanup } from "solid-js";
+import { type Accessor, createTrackedEffect, onCleanup } from "solid-js";
 import type { ResizableOrientation } from "../resizable.types";
 
 /**
@@ -13,7 +13,7 @@ export function useDragCursor(
   dragging: Accessor<boolean>,
   orientation: Accessor<ResizableOrientation>,
 ) {
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!dragging()) return;
 
     const cursor = orientation() === "horizontal" ? "ew-resize" : "ns-resize";

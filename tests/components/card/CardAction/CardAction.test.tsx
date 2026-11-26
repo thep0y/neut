@@ -13,7 +13,7 @@ describe("CardAction", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <CardAction class="my-class" classList={{ "is-on": true }} />
+      <CardAction class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="card-action"]');
 

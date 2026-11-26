@@ -1,8 +1,9 @@
-import { createComponent, type JSX } from "solid-js";
+import { createComponent } from "solid-js";
 import {
   SliderContext,
   type useSliderContext,
 } from "~/components/slider/Slider/Slider.context";
+import type { JSX } from "@solidjs/web";
 
 /**
  * slider 测试共享脚手架。

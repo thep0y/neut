@@ -21,7 +21,7 @@ describe("AttachmentContent", () => {
 
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <AttachmentContent class="my-content" classList={{ "is-muted": true }} />
+      <AttachmentContent class={["my-content", { "is-muted": true }]} />
     ));
     const element = contentOf(container);
 

@@ -36,7 +36,7 @@ describe("ButtonGroupSeparator", () => {
 
   it("合并 class 与 classList，且内置类名不被顶掉", () => {
     const { container } = render(() => (
-      <ButtonGroupSeparator class="my-sep" classList={{ "is-thick": true }} />
+      <ButtonGroupSeparator class={["my-sep", { "is-thick": true }]} />
     ));
     const element = separatorOf(container);
 

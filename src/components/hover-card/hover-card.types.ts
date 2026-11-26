@@ -1,6 +1,7 @@
-import type { Accessor, ParentProps, ValidComponent } from "solid-js";
+import type { Accessor, ParentProps } from "solid-js";
 import type { Alignment, Side } from "~/lib";
 import type { BaseProps, PolymorphicProps } from "~/types";
+import type { ValidComponent } from "@solidjs/web";
 
 export type HoverCardSide = Side | "inline-start" | "inline-end";
 

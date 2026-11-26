@@ -1,4 +1,4 @@
-import { createEffect, onCleanup, type Accessor } from "solid-js";
+import { createTrackedEffect, onCleanup, type Accessor } from "solid-js";
 
 interface EscapeLayer {
   id: symbol;
@@ -45,7 +45,7 @@ export interface UseEscapeLayerOptions {
 export function useEscapeLayer(options: UseEscapeLayerOptions): void {
   const id = Symbol("escape-layer");
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!options.enabled()) return;
 
     const layer: EscapeLayer = { id, onEscape: options.onEscape };

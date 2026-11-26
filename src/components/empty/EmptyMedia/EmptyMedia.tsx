@@ -1,22 +1,22 @@
-import { splitProps } from "solid-js";
-import type { ComponentProps } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { emptyMediaVariants } from "./EmptyMedia.styles";
+import type { ComponentProps } from "@solidjs/web";
 
 export function EmptyMedia(
   props: ComponentProps<"div"> & {
     variant?: "default" | "icon";
   },
 ) {
-  const [local, rest] = splitProps(props, ["variant", "class"]);
+  const rest = omit(props, "variant", "class");
   return (
     <div
       data-slot="empty-icon"
-      data-variant={local.variant}
+      data-variant={props.variant}
       class={clsx(
         emptyMediaVariants({
-          variant: local.variant ?? "default",
-          class: local.class,
+          variant: props.variant ?? "default",
+          class: props.class,
         }),
       )}
       {...rest}

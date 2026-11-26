@@ -32,7 +32,7 @@ describe("AttachmentActions", () => {
 
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <AttachmentActions class="my-actions" classList={{ "is-inline": true }} />
+      <AttachmentActions class={["my-actions", { "is-inline": true }]} />
     ));
     const element = actionsOf(container);
 

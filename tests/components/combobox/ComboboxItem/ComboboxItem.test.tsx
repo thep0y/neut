@@ -63,7 +63,7 @@ describe("ComboboxItem - 点击选中", () => {
     expect(onValueChange).toHaveBeenCalledWith("apple", expect.anything());
   });
 
-  it("禁用项 tabIndex=-1 且点击不回调", async () => {
+  it("禁用项 tabindex=-1 且点击不回调", async () => {
     const onValueChange = vi.fn();
     renderItem({ items: ["apple"], onValueChange }, { disabled: true });
     const user = userEvent.setup();

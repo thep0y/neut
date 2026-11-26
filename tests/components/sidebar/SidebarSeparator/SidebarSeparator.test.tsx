@@ -36,7 +36,7 @@ describe("SidebarSeparator", () => {
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarSeparator classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarSeparator class={{ "keep-me": true, "drop-me": false }} />
     ));
 
     expect(separator()).toHaveClass("keep-me");

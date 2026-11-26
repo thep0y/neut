@@ -1,4 +1,4 @@
-import { createEffect, createSignal, type Accessor } from "solid-js";
+import { createTrackedEffect, createSignal, type Accessor } from "solid-js";
 import type { QuestionnaireRootContextValue } from "./questionnaire.context";
 import type {
   QuestionnaireItemDefinition,
@@ -59,7 +59,7 @@ export function useQuestionnaireRoot(options: Options): {
     });
 
   // 激活项不可用时回退到定义/第一个可用项
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (options.item() !== undefined) return;
     const list = enabled();
     const name = activeName();
@@ -158,7 +158,7 @@ export function useQuestionnaireRoot(options: Options): {
   };
 
   // 导航后聚焦新激活项(或它的首个答案控件)
-  createEffect(() => {
+  createTrackedEffect(() => {
     const name = activeName();
     if (!pendingFocus || pendingFocus.name !== name) return;
     const target = pendingFocus.target;

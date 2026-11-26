@@ -1,18 +1,17 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { ItemHeaderProps } from "./ItemHeader.types";
 
 export const ItemHeader = (props: ItemHeaderProps) => {
-  const [local, others] = splitProps(props, ["class", "classList"]);
+  const others = omit(props, "class");
 
   return (
     <div
       data-slot="item-header"
-      class={clsx(
+      class={[clsx(
         "flex basis-full items-center justify-between gap-2",
-        local.class,
-      )}
-      classList={local.classList}
+        props.class,
+      )]}
       {...others}
     />
   );

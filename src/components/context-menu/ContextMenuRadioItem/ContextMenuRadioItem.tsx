@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useContextMenuRadioGroup } from "../context-menu.context";
@@ -15,18 +15,9 @@ import type { ContextMenuRadioItemProps } from "./ContextMenuRadioItem.types";
  */
 export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
   const group = useContextMenuRadioGroup("ContextMenuRadioItem");
-  const [local, rest] = splitProps(props, [
-    "class",
-    "children",
-    "value",
-    "disabled",
-    "inset",
-    "label",
-    "closeOnClick",
-    "onClick",
-  ]);
+  const rest = omit(props, "class", "children", "value", "disabled", "inset", "label", "closeOnClick", "onClick");
 
-  const disabled = () => !!local.disabled || group.disabled();
+  const disabled = () => !!props.disabled || group.disabled();
   const checked = () => group.value() === props.value;
 
   let element: HTMLDivElement | undefined;
@@ -35,17 +26,17 @@ export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
     component: "ContextMenuRadioItem",
     element: () => element,
     disabled,
-    label: () => local.label,
+    label: () => props.label,
   });
 
   const handleClick = (e: MouseEvent) => {
     if (disabled()) return;
-    local.onClick?.(e);
+    props.onClick?.(e);
     if (e.defaultPrevented) return;
 
     if (!group.setValue(props.value, e)) return;
 
-    if (local.closeOnClick) entry.popup.closeAll("item-press", e);
+    if (props.closeOnClick) entry.popup.closeAll("item-press", e);
   };
 
   return (
@@ -55,10 +46,10 @@ export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
       }}
       id={entry.id}
       role="menuitemradio"
-      tabIndex={-1}
-      aria-checked={checked()}
+      tabindex={-1}
+      aria-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
       data-slot="context-menu-radio-item"
-      data-inset={local.inset ? "" : undefined}
+      data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}
       data-unchecked={checked() ? undefined : ""}
       data-highlighted={entry.isActive() ? "" : undefined}
@@ -67,7 +58,7 @@ export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
       onClick={handleClick}
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
-      class={clsx(contextMenuCheckableItemClass, local.class)}
+      class={clsx(contextMenuCheckableItemClass, props.class)}
       {...rest}
     >
       <span class={contextMenuIndicatorClass}>
@@ -75,7 +66,7 @@ export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
           <Check />
         </Show>
       </span>
-      {local.children}
+      {props.children}
     </div>
   );
 }

@@ -13,7 +13,7 @@ describe("AvatarGroupCount", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <AvatarGroupCount class="my-class" classList={{ "is-on": true }} />
+      <AvatarGroupCount class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="avatar-group-count"]');
 

@@ -1,9 +1,9 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { SidebarMenuButton } from "~/components/sidebar/SidebarMenuButton/SidebarMenuButton";
 import { SidebarProvider } from "~/components/sidebar/SidebarProvider/SidebarProvider";
 import type { SidebarProviderProps } from "~/components/sidebar/SidebarProvider/SidebarProvider.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * SidebarMenuButton 有两条渲染路径：
@@ -88,8 +88,7 @@ describe("SidebarMenuButton - 无 tooltip", () => {
   it("class 与 classList 参与合并", () => {
     renderButton(() => (
       <SidebarMenuButton
-        class="px-4"
-        classList={{ "keep-me": true, "drop-me": false }}
+        class={["px-4", { "keep-me": true, "drop-me": false }]}
       >
         项目
       </SidebarMenuButton>
@@ -104,7 +103,7 @@ describe("SidebarMenuButton - 无 tooltip", () => {
 describe("SidebarMenuButton - tooltip 路径", () => {
   it("tooltip 路径下 classList 同样生效（回归）", () => {
     renderButton(() => (
-      <SidebarMenuButton tooltip="提示文字" classList={{ "my-flag": true }}>
+      <SidebarMenuButton tooltip="提示文字" class={{ "my-flag": true }}>
         项目
       </SidebarMenuButton>
     ));

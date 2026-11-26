@@ -1,7 +1,8 @@
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
 import { isAction, type ToastT } from "./Toast.types";
 import { getToastAction } from "./Toast.utils";
 import { ToastActionButton } from "./ToastActionButton";
+import type { JSX } from "@solidjs/web";
 
 /**
  * toast 的操作区：`action` 与 `cancel` 各自既可以是"带 label 的操作对象"，

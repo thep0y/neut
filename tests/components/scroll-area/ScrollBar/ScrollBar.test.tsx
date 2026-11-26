@@ -397,7 +397,7 @@ describe("ScrollBar - 透传与样式", () => {
   it("自定义 class 与 classList 合并到 track", () => {
     const { container } = render(() => (
       <ScrollArea>
-        <ScrollBar class="my-bar" classList={{ extra: true }} />
+        <ScrollBar class={["my-bar", { extra: true }]} />
       </ScrollArea>
     ));
 
@@ -412,7 +412,7 @@ describe("ScrollBar - 无可用视口时的守卫", () => {
   /** 直接构造一个 viewportRef 为空的 Context，验证交互的提前返回 */
   function renderWithoutViewport() {
     return render(() => (
-      <ScrollAreaContext.Provider
+      <ScrollAreaContext
         value={{
           hovering: () => false,
           viewportRef: () => undefined,
@@ -432,7 +432,7 @@ describe("ScrollBar - 无可用视口时的守卫", () => {
         }}
       >
         <ScrollBar />
-      </ScrollAreaContext.Provider>
+      </ScrollAreaContext>
     ));
   }
 

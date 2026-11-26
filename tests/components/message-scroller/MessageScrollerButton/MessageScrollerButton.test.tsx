@@ -115,7 +115,7 @@ describe("MessageScrollerButton - active 与可访问性", () => {
     expect(buttonOf(container)?.getAttribute("data-active")).toBe("true");
   });
 
-  it("不可滚时 inert 且 tabIndex=-1", () => {
+  it("不可滚时 inert 且 tabindex=-1", () => {
     const { container } = renderButton({}, { scrollableEnd: () => false });
     const element = buttonOf(container);
 

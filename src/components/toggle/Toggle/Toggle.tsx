@@ -1,58 +1,46 @@
 import {
   createMemo,
   createSignal,
-  mergeProps,
-  splitProps,
-  type JSX,
-} from "solid-js";
+  merge, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { toggleVariants } from "./Toggle.styles";
 import type { ToggleProps } from "./Toggle.types";
+import type { JSX } from "@solidjs/web";
 
 export function Toggle(props: ToggleProps): JSX.Element {
-  const merged = mergeProps({ type: "button" as const }, props);
+  const merged = merge({ type: "button" as const }, props);
 
-  const [local, rest] = splitProps(merged, [
-    "pressed",
-    "defaultPressed",
-    "onPressedChange",
-    "variant",
-    "size",
-    "class",
-    "value",
-    "type",
-    "onClick",
-  ]);
+  const rest = omit(merged, "pressed", "defaultPressed", "onPressedChange", "variant", "size", "class", "value", "type", "onClick");
 
   const [internalPressed, setInternalPressed] = createSignal(
-    local.defaultPressed ?? false,
+    merged.defaultPressed ?? false,
   );
   const pressed = createMemo(() =>
-    local.pressed !== undefined ? local.pressed : internalPressed(),
+    merged.pressed !== undefined ? merged.pressed : internalPressed(),
   );
 
   const setPressed = (next: boolean) => {
-    if (local.pressed === undefined) setInternalPressed(next);
-    local.onPressedChange?.(next);
+    if (merged.pressed === undefined) setInternalPressed(next);
+    merged.onPressedChange?.(next);
   };
 
   return (
     <button
-      type={local.type as "button"}
+      type={merged.type as "button"}
       data-slot="toggle"
       data-state={pressed() ? "on" : "off"}
-      aria-pressed={pressed()}
+      aria-pressed={(pressed() === undefined ? undefined : typeof pressed() === "boolean" ? (pressed() ? "true" : "false") : pressed())}
       class={clsx(
         toggleVariants({
-          variant: local.variant,
-          size: local.size,
-          class: local.class,
+          variant: merged.variant,
+          size: merged.size,
+          class: merged.class,
         }),
       )}
       onClick={(e) => {
         // onClick 的类型是 JSX.EventHandlerUnion，含 Solid 的 [handler, data] 形式；
         // 直接 `.?(e)` 会让数组形式的 handler 静默失效（不抛错、状态也不翻转）
-        const handler = local.onClick as
+        const handler = merged.onClick as
           | ((e: MouseEvent) => void)
           | [(data: unknown, e: MouseEvent) => void, unknown]
           | undefined;

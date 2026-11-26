@@ -1,8 +1,9 @@
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
 import { X } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { Button } from "~/components/button";
+import type { JSX } from "@solidjs/web";
 
 export function ComboboxChip(props: {
   value: any;

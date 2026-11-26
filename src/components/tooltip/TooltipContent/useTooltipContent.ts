@@ -1,4 +1,4 @@
-import { createSignal, createMemo, createEffect, onCleanup } from "solid-js";
+import { createSignal, createMemo, createTrackedEffect, onCleanup } from "solid-js";
 import { createPositioner, type Positioner } from "~/lib";
 import { useTooltipContext } from "../Tooltip/Tooltip.context";
 import { createTooltipMiddleware, toPlacement } from "./TooltipContent.utils";
@@ -83,7 +83,7 @@ export function useTooltipContent(
     "closed",
   );
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (isVisible()) {
       const raf = requestAnimationFrame(() => setAnimationState("open"));
       onCleanup(() => cancelAnimationFrame(raf));
@@ -106,7 +106,7 @@ export function useTooltipContent(
     consumeSuppressExitAnimation: () => ctx.consumeSuppressExitAnimation(),
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!mounted()) return;
     const from = ctx.pendingSlideFrom();
     if (!from) return;

@@ -1,9 +1,9 @@
 import {
   type Accessor,
-  createEffect,
+  createTrackedEffect,
   createSignal,
   onCleanup,
-  onMount,
+  onSettled,
 } from "solid-js";
 import type { ToastT } from "./Toast.types";
 
@@ -43,7 +43,7 @@ export function useToastLifecycle(
     "closed",
   );
 
-  onMount(() => {
+  onSettled(() => {
     const raf = requestAnimationFrame(() => setAnimationState("open"));
     onCleanup(() => cancelAnimationFrame(raf));
   });
@@ -57,14 +57,14 @@ export function useToastLifecycle(
   };
 
   // 外部 dismiss：把 delete 标记转换成退场动画
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (options.toast().delete && animationState() === "open") {
       close();
     }
   });
 
   // 自动关闭计时器
-  createEffect(() => {
+  createTrackedEffect(() => {
     const current = options.toast();
     if (
       current.delete ||

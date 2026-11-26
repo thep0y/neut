@@ -37,7 +37,7 @@ describe("MessageScroller - 结构", () => {
 
   it("classList 会被应用", () => {
     const { container } = render(
-      () => <MessageScroller classList={{ "is-active": true }} />,
+      () => <MessageScroller class={{ "is-active": true }} />,
       { wrapper: contextWrapper(fakeContext()) },
     );
 

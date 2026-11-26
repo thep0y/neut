@@ -27,8 +27,7 @@ describe("QuestionnaireActions - 渲染", () => {
   it("class 与 classList 都作用到元素上", () => {
     render(() => (
       <QuestionnaireActions
-        class="custom-actions"
-        classList={{ "is-sticky": true }}
+        class={["custom-actions", { "is-sticky": true }]}
       />
     ));
 

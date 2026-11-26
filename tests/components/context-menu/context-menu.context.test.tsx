@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createComponent, createSignal, type JSX } from "solid-js";
+import { createComponent, createSignal } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import type {
   ContextMenuGroupContextValue,
@@ -17,6 +17,7 @@ import {
   useContextMenuRadioGroup,
   useContextMenuSubmenu,
 } from "~/components/context-menu/context-menu.context";
+import type { JSX } from "@solidjs/web";
 
 /** 用 createComponent 包装 Provider，避免把 JSX 语法带进这个文件的辅助函数 */
 function provider<T>(context: { Provider: unknown }, value: T) {

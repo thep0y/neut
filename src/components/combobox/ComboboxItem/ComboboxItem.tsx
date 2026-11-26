@@ -1,14 +1,14 @@
 import {
   Show,
-  createEffect,
+  createTrackedEffect,
   createMemo,
   createSignal,
-  onCleanup,
-  type JSX,
+  onCleanup
 } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
+import type { JSX } from "@solidjs/web";
 
 export function ComboboxItem(props: {
   value: any;
@@ -23,7 +23,7 @@ export function ComboboxItem(props: {
   );
   const [hovered, setHovered] = createSignal(false);
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!props.disabled) return;
     const unregister = ctx.registerItemDisabled(props.value);
     onCleanup(unregister);
@@ -34,8 +34,8 @@ export function ComboboxItem(props: {
       id={ctx.optionId(props.value)}
       data-slot="combobox-item"
       role="option"
-      tabIndex={-1}
-      aria-selected={selected()}
+      tabindex={-1}
+      aria-selected={(selected() === undefined ? undefined : typeof selected() === "boolean" ? (selected() ? "true" : "false") : selected())}
       data-highlighted={active() || hovered() ? "" : undefined}
       class={clsx(
         "relative flex w-full cursor-default items-center gap-2 rounded-md py-1 pr-8 pl-1.5 text-sm outline-none select-none",

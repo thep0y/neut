@@ -1,6 +1,6 @@
 import type { VariantProps } from "class-variance-authority";
-import type { ComponentProps } from "solid-js";
 import type { toggleVariants } from "./Toggle.styles";
+import type { ComponentProps } from "@solidjs/web";
 
 export interface ToggleProps
   extends ComponentProps<"button">,

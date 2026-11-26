@@ -14,7 +14,7 @@ describe("InputGroupInput", () => {
 
   it("合并基础类名与外部 class / classList", () => {
     const { container } = render(() => (
-      <InputGroupInput class="my-input" classList={{ "is-bad": true }} />
+      <InputGroupInput class={["my-input", { "is-bad": true }]} />
     ));
     const input = container.querySelector("input");
 

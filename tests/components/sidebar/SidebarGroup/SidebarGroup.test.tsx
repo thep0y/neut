@@ -29,7 +29,7 @@ describe("SidebarGroup", () => {
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarGroup classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarGroup class={{ "keep-me": true, "drop-me": false }} />
     ));
 
     expect(group()).toHaveClass("keep-me");

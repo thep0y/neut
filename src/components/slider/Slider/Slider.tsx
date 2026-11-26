@@ -1,4 +1,4 @@
-import { For, mergeProps, splitProps } from "solid-js";
+import { For, merge, omit } from "solid-js";
 import type { SliderProps } from "./Slider.types";
 import { clsx } from "~/utils";
 import { classes } from "./Slider.styles";
@@ -10,7 +10,7 @@ import { useSlider } from "./useSlider";
 import { SliderContext } from "./Slider.context";
 
 export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
-  const merged = mergeProps(
+  const merged = merge(
     {
       orientation: "horizontal",
       dir: "ltr",
@@ -22,19 +22,7 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
     props,
   );
 
-  const [local, others] = splitProps(merged, [
-    "defaultValue",
-    "value",
-    "max",
-    "min",
-    "step",
-    "orientation",
-    "dir",
-    "onValueChange",
-    "disabled",
-    "class",
-    "classList",
-  ]);
+  const others = omit(merged, "defaultValue", "value", "max", "min", "step", "orientation", "dir", "onValueChange", "disabled", "class");
 
   const { context } = useSlider({
     get local() {
@@ -43,13 +31,12 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
   });
 
   return (
-    <SliderContext.Provider value={context}>
+    <SliderContext value={context}>
       <div
         data-slot="slider"
-        data-orientation={local.orientation}
-        dir={local.dir}
-        class={clsx(classes, local.class)}
-        classList={local.classList}
+        data-orientation={merged.orientation}
+        dir={merged.dir}
+        class={[clsx(classes, merged.class)]}
         {...others}
       >
         <SliderControl>
@@ -62,6 +49,6 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
           </For>
         </SliderControl>
       </div>
-    </SliderContext.Provider>
+    </SliderContext>
   );
 };

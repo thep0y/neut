@@ -40,7 +40,7 @@ describe("BubbleReactions - 默认值与定位", () => {
 describe("BubbleReactions - 透传", () => {
   it("合并 class 与 classList，且内置类名不被顶掉", () => {
     const { container } = render(() => (
-      <BubbleReactions class="my-reactions" classList={{ "is-open": true }} />
+      <BubbleReactions class={["my-reactions", { "is-open": true }]} />
     ));
     const element = reactionsOf(container);
 

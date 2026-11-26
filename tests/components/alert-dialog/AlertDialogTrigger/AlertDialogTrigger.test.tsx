@@ -1,11 +1,11 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { AlertDialogTrigger } from "~/components/alert-dialog/AlertDialogTrigger/AlertDialogTrigger";
 import {
   dialogContextWrapper,
   fakeDialogContext,
 } from "~tests/components/alert-dialog/test-utils";
+import type { JSX } from "@solidjs/web";
 
 function renderIn(
   ui: () => JSX.Element,

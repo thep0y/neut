@@ -1,15 +1,13 @@
 import {
   createMemo,
   createSignal,
-  mergeProps,
-  splitProps,
-  type JSX,
-} from "solid-js";
+  merge, omit } from "solid-js";
 import { ChevronDown } from "@lucide/solid";
 import { Calendar } from "~/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/popover";
 import { clsx } from "~/utils";
 import type { DatePickerProps } from "./DatePicker.types";
+import type { JSX } from "@solidjs/web";
 
 function defaultFormatDate(date: Date, locale?: string): string {
   return new Intl.DateTimeFormat(locale, {
@@ -28,7 +26,7 @@ function defaultFormatDate(date: Date, locale?: string): string {
  * 绕过这个封装，自己写 Popover + Calendar。
  */
 export function DatePicker(props: DatePickerProps): JSX.Element {
-  const merged = mergeProps(
+  const merged = merge(
     {
       placeholder: "Pick a date",
       align: "start" as const,
@@ -37,78 +35,54 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
     props,
   );
 
-  const [local, rest] = splitProps(merged, [
-    "value",
-    "defaultValue",
-    "onValueChange",
-    "placeholder",
-    "disabled",
-    "min",
-    "max",
-    "locale",
-    "formatDate",
-    "showOutsideDays",
-    "weekStartsOn",
-    "captionLayout",
-    "buttonVariant",
-    "classNames",
-    "side",
-    "align",
-    "sideOffset",
-    "contentClass",
-    "calendarClass",
-    "class",
-    "classList",
-    "style",
-  ]);
+  const rest = omit(merged, "value", "defaultValue", "onValueChange", "placeholder", "disabled", "min", "max", "locale", "formatDate", "showOutsideDays", "weekStartsOn", "captionLayout", "buttonVariant", "classNames", "side", "align", "sideOffset", "contentClass", "calendarClass", "class", "style");
 
   const [internalValue, setInternalValue] = createSignal<Date | undefined>(
-    local.defaultValue,
+    merged.defaultValue,
   );
   const [open, setOpen] = createSignal(false);
   const value = createMemo(() =>
-    local.value !== undefined ? local.value : internalValue(),
+    merged.value !== undefined ? merged.value : internalValue(),
   );
 
   const setValue = (date: Date | undefined) => {
-    if (local.value === undefined) setInternalValue(date);
-    local.onValueChange?.(date);
+    if (merged.value === undefined) setInternalValue(date);
+    merged.onValueChange?.(date);
   };
 
   const localeCode = createMemo(() =>
-    typeof local.locale === "string" ? local.locale : local.locale?.code,
+    typeof merged.locale === "string" ? merged.locale : merged.locale?.code,
   );
 
   const displayText = createMemo(() => {
     const date = value();
-    if (!date) return local.placeholder;
-    return (local.formatDate ?? defaultFormatDate)(date, localeCode());
+    if (!date) return merged.placeholder;
+    return (merged.formatDate ?? defaultFormatDate)(date, localeCode());
   });
 
   return (
     <Popover open={open()} onOpenChange={setOpen}>
       <PopoverTrigger
         variant="outline"
-        disabled={local.disabled}
+        disabled={merged.disabled}
         data-empty={value() === undefined ? "true" : undefined}
-        class={clsx(
+        class={[clsx(
           "w-53 justify-between text-left font-normal",
           "data-[empty=true]:text-muted-foreground",
-          local.class,
-        )}
-        classList={local.classList}
+          merged.class,
+        )]}
         // style 是 BaseProps 的公开 prop：class / classList 都落在 trigger 上，
         // style 也必须一起应用，否则会被静默丢弃
-        style={local.style}
+        style={merged.style}
       >
         <span class="truncate">{displayText()}</span>
         <ChevronDown data-icon="inline-end" />
       </PopoverTrigger>
       <PopoverContent
-        side={local.side}
-        align={local.align}
-        sideOffset={local.sideOffset}
-        class={clsx("w-auto p-0", local.contentClass)}
+        side={merged.side}
+        align={merged.align}
+        sideOffset={merged.sideOffset}
+        class={clsx("w-auto p-0", merged.contentClass)}
       >
         <Calendar
           mode="single"
@@ -120,15 +94,15 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
             setOpen(false);
           }}
           defaultMonth={value()}
-          min={local.min}
-          max={local.max}
-          showOutsideDays={local.showOutsideDays}
-          weekStartsOn={local.weekStartsOn}
-          captionLayout={local.captionLayout}
-          buttonVariant={local.buttonVariant}
-          locale={local.locale}
-          classNames={local.classNames}
-          class={local.calendarClass}
+          min={merged.min}
+          max={merged.max}
+          showOutsideDays={merged.showOutsideDays}
+          weekStartsOn={merged.weekStartsOn}
+          captionLayout={merged.captionLayout}
+          buttonVariant={merged.buttonVariant}
+          locale={merged.locale}
+          classNames={merged.classNames}
+          class={merged.calendarClass}
           {...rest}
         />
       </PopoverContent>

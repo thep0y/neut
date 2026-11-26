@@ -1,7 +1,8 @@
-import { For, createEffect, createSignal, type JSX } from "solid-js";
+import { For, createTrackedEffect, createSignal } from "solid-js";
 import { clsx } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import { useComboboxContext } from "../Combobox/Combobox.context";
+import type { JSX } from "@solidjs/web";
 
 export function ComboboxList(props: {
   children?: JSX.Element | ((item: any, index: number) => JSX.Element);
@@ -12,7 +13,7 @@ export function ComboboxList(props: {
   const listItems = () => (ctx.isGrouped() ? ctx.items() : ctx.filteredItems());
 
   // 高亮项可能滚出可视区；列表自己负责把当前项带入视野。
-  createEffect(() => {
+  createTrackedEffect(() => {
     const index = ctx.activeIndex();
     const list = listElement();
     if (index < 0 || !list) return;

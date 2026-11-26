@@ -1,5 +1,5 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createSignal,
   createUniqueId,
   onCleanup,
@@ -128,7 +128,7 @@ export function createContextMenuPopupRuntime(
   });
 
   // 关闭时清空前缀缓冲：500ms 内重新打开不能继续吃旧输入。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!options.open()) typeahead.reset();
   });
 

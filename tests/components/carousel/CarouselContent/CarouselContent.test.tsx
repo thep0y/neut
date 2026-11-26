@@ -18,8 +18,7 @@ function setup(
   return render(() => (
     <Carousel orientation={options.orientation ?? "horizontal"}>
       <CarouselContent
-        class={options.class}
-        classList={options.classList}
+        class={[options.class, options.classList]}
         data-testid="track"
       >
         <CarouselItem index={0}>A</CarouselItem>

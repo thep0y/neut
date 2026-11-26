@@ -1,4 +1,4 @@
-import { For, type JSX } from "solid-js";
+import { For } from "solid-js";
 import { clsx } from "~/utils";
 import { Toast } from "../Toast";
 import type {
@@ -14,6 +14,7 @@ import {
   getViewportLayoutClass,
   resolveOffsetStyle,
 } from "./Toaster.utils";
+import type { JSX } from "@solidjs/web";
 
 export interface ToastViewportProps {
   /** 该视口负责的位置 */
@@ -56,7 +57,7 @@ export function ToastViewport(props: ToastViewportProps) {
       aria-relevant="additions text"
       aria-atomic="false"
       aria-label={props.ariaLabel}
-      tabIndex={-1}
+      tabindex={-1}
       class={clsx(
         toasterContainerClass,
         getPositionClass(props.position),

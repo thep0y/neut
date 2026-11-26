@@ -17,7 +17,7 @@ export const CarouselDots = (props: CarouselDotsProps) => {
         <button
           type="button"
           role="tab"
-          aria-selected={i === currentIndex()}
+          aria-selected={(i === currentIndex() === undefined ? undefined : typeof i === currentIndex() === "boolean" ? (i === currentIndex() ? "true" : "false") : i === currentIndex())}
           aria-label={`Go to slide ${i + 1}`}
           onClick={() => scrollTo(i)}
           class={[

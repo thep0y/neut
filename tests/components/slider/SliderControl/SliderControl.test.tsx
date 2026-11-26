@@ -1,5 +1,4 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { SliderContext } from "~/components/slider/Slider/Slider.context";
 import { SliderControl } from "~/components/slider/SliderControl";
@@ -9,13 +8,14 @@ import {
   stubPointerCapture,
   stubRect,
 } from "~tests/components/slider/test-utils";
+import type { JSX } from "@solidjs/web";
 
 /** 把组件放进假 Provider 里渲染 */
 function wrapper(value: SliderCtx) {
   return (props: { children: JSX.Element }) => (
-    <SliderContext.Provider value={value}>
+    <SliderContext value={value}>
       {props.children}
-    </SliderContext.Provider>
+    </SliderContext>
   );
 }
 
@@ -57,8 +57,7 @@ describe("SliderControl", () => {
     const { container } = render(
       () => (
         <SliderControl
-          class="my-control"
-          classList={{ "is-dragging": true }}
+          class={["my-control", { "is-dragging": true }]}
           data-testid="control"
         />
       ),

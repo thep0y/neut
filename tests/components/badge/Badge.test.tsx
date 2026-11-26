@@ -28,7 +28,7 @@ describe("Badge", () => {
 
   it("合并 class 与 classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <Badge class="my-badge" classList={{ "is-new": true }} id="b" />
+      <Badge class={["my-badge", { "is-new": true }]} id="b" />
     ));
     const badge = badgeOf(container);
 

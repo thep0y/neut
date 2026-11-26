@@ -14,7 +14,7 @@ describe("InputGroup", () => {
 
   it("合并基础类名、外部 class 与 classList", () => {
     const { container } = render(() => (
-      <InputGroup class="my-group" classList={{ "is-focus": true }} />
+      <InputGroup class={["my-group", { "is-focus": true }]} />
     ));
     const group = container.querySelector('[data-slot="input-group"]');
 

@@ -37,8 +37,7 @@ describe("SheetDescription", () => {
     render(
       () => (
         <SheetDescription
-          class="my-description"
-          classList={{ "is-muted": true }}
+          class={["my-description", { "is-muted": true }]}
           data-testid="description-extra"
         >
           描述

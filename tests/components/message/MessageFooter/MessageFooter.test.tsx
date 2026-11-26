@@ -32,7 +32,7 @@ describe("MessageFooter", () => {
 
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <MessageFooter class="my-footer" classList={{ "is-hidden": true }} />
+      <MessageFooter class={["my-footer", { "is-hidden": true }]} />
     ));
     const element = footerOf(container);
 

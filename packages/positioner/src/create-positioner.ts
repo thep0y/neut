@@ -1,5 +1,5 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -127,7 +127,7 @@ export function createPositioner(
     setIsPositioned(true);
   };
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const refEl = reference();
     const floatEl = floating();
     // 主动读取，建立依赖：placement/strategy/middleware 若是响应式访问器，

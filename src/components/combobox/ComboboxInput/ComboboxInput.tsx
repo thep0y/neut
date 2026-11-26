@@ -1,4 +1,4 @@
-import { Show, createEffect, mergeProps, onCleanup, type JSX } from "solid-js";
+import { Show, createTrackedEffect, merge, onCleanup } from "solid-js";
 import {
   InputGroup,
   InputGroupAddon,
@@ -8,6 +8,7 @@ import { clsx } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { ComboboxClear } from "../ComboboxClear";
 import { createComboboxKeyboard } from "../combobox.keyboard";
+import type { JSX } from "@solidjs/web";
 
 export function ComboboxInput(props: {
   placeholder?: string;
@@ -18,14 +19,14 @@ export function ComboboxInput(props: {
   children?: JSX.Element;
 }) {
   const ctx = useComboboxContext("ComboboxInput");
-  const local = mergeProps({ showClear: false }, props);
+  const local = merge({ showClear: false }, props);
   const disabled = () => ctx.disabled() || !!local.disabled;
   // 当 ComboboxInput 作为 ComboboxContent 子组件时（Popup 模式），
   // 此时 reference 已经由 ComboboxTrigger 设置。打开弹层后自动聚焦输入框。
   const mountedWithExternalReference = ctx.reference() !== undefined;
   let inputEl: HTMLInputElement | undefined;
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (ctx.open() && mountedWithExternalReference && inputEl) {
       inputEl.focus();
     }
@@ -56,7 +57,7 @@ export function ComboboxInput(props: {
         }}
         // combobox 语义：输入框是 combobox 本体，浮层里的列表是它的 listbox
         role="combobox"
-        aria-expanded={ctx.open()}
+        aria-expanded={(ctx.open() === undefined ? undefined : typeof ctx.open() === "boolean" ? (ctx.open() ? "true" : "false") : ctx.open())}
         aria-controls={ctx.open() ? ctx.listId : undefined}
         aria-autocomplete="list"
         // 高亮项通过 aria-activedescendant 表达（焦点始终留在输入框上）

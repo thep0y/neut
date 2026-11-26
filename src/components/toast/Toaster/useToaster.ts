@@ -4,7 +4,7 @@ import {
   createMemo,
   createSignal,
   onCleanup,
-  onMount,
+  onSettled,
 } from "solid-js";
 import type { Position, ToastT } from "../Toast/Toast.types";
 
@@ -76,7 +76,7 @@ export function useToaster(options: UseToasterOptions): ToasterState {
     return list.slice(0, options.visibleToasts());
   };
 
-  onMount(() => {
+  onSettled(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const hotkeyPressed =
         options.hotkey().length > 0 &&

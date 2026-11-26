@@ -1,10 +1,9 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup,
-  type JSX,
+  onCleanup
 } from "solid-js";
 import { useEscapeLayer, useScrollLock } from "~/hooks";
 import { ContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
@@ -15,6 +14,7 @@ import type {
 import { createChangeEventDetails } from "~/components/context-menu/context-menu.utils";
 import { DropdownMenuContext } from "./DropdownMenu.context";
 import type { DropdownMenuProps } from "./DropdownMenu.types";
+import type { JSX } from "@solidjs/web";
 
 /** 菜单自身（根菜单/子菜单）的 popup 容器，允许在锁滚动期间继续在菜单内部滚动 */
 const MENU_POPUP_SELECTOR =
@@ -97,7 +97,7 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   };
 
   // 关闭后清掉待消费的高亮，避免下一次点击打开沿用上次的 ArrowUp。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!open()) setPendingHighlight(undefined);
   });
 
@@ -133,7 +133,7 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   });
 
   // 打开期间：点击菜单与触发器之外关闭。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!open()) return;
 
     const onPointerDown = (e: PointerEvent) => {
@@ -168,8 +168,8 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   };
 
   return (
-    <ContextMenuContext.Provider value={rootCtx}>
-      <DropdownMenuContext.Provider
+    <ContextMenuContext value={rootCtx}>
+      <DropdownMenuContext
         value={{
           open,
           disabled,
@@ -183,7 +183,7 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
         }}
       >
         {props.children}
-      </DropdownMenuContext.Provider>
-    </ContextMenuContext.Provider>
+      </DropdownMenuContext>
+    </ContextMenuContext>
   );
 }

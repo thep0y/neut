@@ -1,5 +1,5 @@
-import type { JSX } from "solid-js";
 import { clsx } from "~/utils";
+import type { JSX } from "@solidjs/web";
 
 export function ComboboxLabel(props: {
   children?: JSX.Element;

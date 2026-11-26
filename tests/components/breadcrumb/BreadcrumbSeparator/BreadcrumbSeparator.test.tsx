@@ -31,7 +31,7 @@ describe("BreadcrumbSeparator", () => {
 
   it("合并类名与 classList", () => {
     const { container } = render(() => (
-      <BreadcrumbSeparator class="my-sep" classList={{ rotated: true }} />
+      <BreadcrumbSeparator class={["my-sep", { rotated: true }]} />
     ));
     const separator = container.querySelector(
       '[data-slot="breadcrumb-separator"]',

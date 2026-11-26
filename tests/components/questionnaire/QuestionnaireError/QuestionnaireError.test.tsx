@@ -114,8 +114,7 @@ describe("QuestionnaireError - 渲染与无效态", () => {
       <Questionnaire>
         <QuestionnaireItem name="q1">
           <QuestionnaireError
-            class="custom-error"
-            classList={{ "is-bold": true }}
+            class={["custom-error", { "is-bold": true }]}
           />
         </QuestionnaireItem>
       </Questionnaire>

@@ -1,5 +1,5 @@
-import { Show, onCleanup, splitProps } from "solid-js";
-import { Portal } from "solid-js/web";
+import { Show, onCleanup, omit } from "solid-js";
+import { Portal } from "@solidjs/web";
 import { useTooltipContent } from "./useTooltipContent";
 import { TooltipContentContext } from "./TooltipContent.context";
 import { getTransformOrigin } from "./TooltipContent.utils";
@@ -29,20 +29,7 @@ export function TooltipContent(props: TooltipContentProps) {
 
   // 只摘出内部要单独处理的几个字段，剩下的（style、data-*、onXxx 等任意原生
   // prop）原样透传给内层元素——和 TooltipTrigger 是同一套约定。
-  const [local, events, rest] = splitProps(
-    props,
-    [
-      "side",
-      "align",
-      "sideOffset",
-      "alignOffset",
-      "collisionPadding",
-      "class",
-      "style",
-      "children",
-    ],
-    ["onMouseEnter", "onMouseLeave"],
-  );
+  const rest = omit(props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "class", "style", "children", "onMouseEnter", "onMouseLeave");;
 
   return (
     <Show when={mounted()}>
@@ -137,15 +124,15 @@ export function TooltipContent(props: TooltipContentProps) {
               data-align={getAlignment(pos.placement()) ?? "center"}
               onMouseEnter={(event) => {
                 ctx.keepOpen();
-                callEventHandler(events.onMouseEnter, event);
+                callEventHandler(props.onMouseEnter, event);
               }}
               onMouseLeave={(event) => {
                 ctx.requestClose();
-                callEventHandler(events.onMouseLeave, event);
+                callEventHandler(props.onMouseLeave, event);
               }}
               style={{
                 "transform-origin": getTransformOrigin(pos.placement()),
-                ...(typeof local.style === "object" ? local.style : undefined),
+                ...(typeof props.style === "object" ? props.style : undefined),
               }}
               class={clsx(
                 "inline-flex w-fit max-w-xs items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background",
@@ -161,11 +148,11 @@ export function TooltipContent(props: TooltipContentProps) {
                 "data-[side=bottom]:slide-in-from-top-2",
                 "data-[side=left]:slide-in-from-right-2",
                 "data-[side=right]:slide-in-from-left-2",
-                local.class,
+                props.class,
               )}
               {...rest}
             >
-              <TooltipContentContext.Provider
+              <TooltipContentContext
                 value={{
                   middlewareData: pos.middlewareData,
                   reference: ctx.reference,
@@ -174,8 +161,8 @@ export function TooltipContent(props: TooltipContentProps) {
                   animationState,
                 }}
               >
-                {local.children}
-              </TooltipContentContext.Provider>
+                {props.children}
+              </TooltipContentContext>
             </div>
           </div>
         </div>

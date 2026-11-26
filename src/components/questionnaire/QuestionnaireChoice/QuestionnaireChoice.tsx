@@ -1,4 +1,4 @@
-import { Show, splitProps } from "solid-js";
+import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
@@ -15,23 +15,14 @@ const shortcutClasses =
 /** 固定选项:原生 radio/checkbox(视觉隐藏) + 自绘指示器 + 文字 + 快捷键徽标 */
 export function QuestionnaireChoice(props: QuestionnaireChoiceProps) {
   const item = useQuestionnaireItemContext("QuestionnaireChoice");
-  const [local, rest] = splitProps(props, [
-    "value",
-    "checked",
-    "defaultChecked",
-    "disabled",
-    "onChange",
-    "class",
-    "classList",
-    "children",
-  ]);
+  const rest = omit(props, "value", "checked", "defaultChecked", "disabled", "onChange", "class", "children");
 
   const choice = useQuestionnaireChoice({
-    value: local.value,
-    checked: () => local.checked,
-    defaultChecked: () => local.defaultChecked ?? false,
-    disabled: () => !!local.disabled,
-    onChange: (event) => local.onChange?.(event),
+    value: props.value,
+    checked: () => props.checked,
+    defaultChecked: () => props.defaultChecked ?? false,
+    disabled: () => !!props.disabled,
+    onChange: (event) => props.onChange?.(event),
   });
 
   const checked = () => choice.checkedResolved();
@@ -46,19 +37,18 @@ export function QuestionnaireChoice(props: QuestionnaireChoiceProps) {
       data-invalid={item.invalid() ? "" : undefined}
       data-type={choice.type()}
       data-shortcut={choice.shortcut() ?? undefined}
-      class={clsx(labelClasses, local.class)}
-      classList={local.classList}
+      class={[clsx(labelClasses, props.class)]}
     >
       <input
         ref={choice.setInput}
         id={choice.id}
         type={choice.type()}
         name={choice.name()}
-        value={local.value}
+        value={props.value}
         checked={checked()}
         disabled={choice.isDisabled()}
         required={choice.required()}
-        aria-invalid={item.invalid() || undefined}
+        aria-invalid={(item.invalid() || undefined === undefined ? undefined : typeof item.invalid() || undefined === "boolean" ? (item.invalid() || undefined ? "true" : "false") : item.invalid() || undefined)}
         aria-keyshortcuts={choice.ariaKeyShortcuts()}
         onChange={choice.handleChange}
         data-slot="questionnaire-choice-input"
@@ -93,7 +83,7 @@ export function QuestionnaireChoice(props: QuestionnaireChoiceProps) {
         data-slot="questionnaire-choice-content"
         class="flex min-w-0 flex-1 flex-col gap-0.5 leading-snug"
       >
-        {local.children}
+        {props.children}
       </span>
       <Show when={choice.shortcut()}>
         {(shortcut) => (

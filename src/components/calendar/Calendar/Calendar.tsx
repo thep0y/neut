@@ -2,10 +2,7 @@ import {
   For,
   createMemo,
   createSignal,
-  mergeProps,
-  splitProps,
-  type JSX,
-} from "solid-js";
+  merge, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { CalendarMonth } from "./CalendarMonth";
 import { calendarClassNames } from "./Calendar.styles";
@@ -28,6 +25,7 @@ import {
   resolveLocaleCode,
   startOfMonth,
 } from "./Calendar.utils";
+import type { JSX } from "@solidjs/web";
 
 /**
  * 日历组件：react-day-picker 的 SolidJS 移植，覆盖 shadcn Base UI 版本
@@ -35,7 +33,7 @@ import {
  * 支持 single、multiple、range 三种模式，以及 label/dropdown 两种标题布局。
  */
 export function Calendar(props: CalendarProps): JSX.Element {
-  const merged = mergeProps(
+  const merged = merge(
     {
       mode: "single" as CalendarMode,
       showOutsideDays: true,
@@ -47,30 +45,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
     props,
   );
 
-  const [local, rest] = splitProps(merged, [
-    "mode",
-    "selected",
-    "defaultSelected",
-    "onSelect",
-    "month",
-    "defaultMonth",
-    "onMonthChange",
-    "numberOfMonths",
-    "showOutsideDays",
-    "showWeekNumber",
-    "weekStartsOn",
-    "captionLayout",
-    "locale",
-    "buttonVariant",
-    "classNames",
-    "disabled",
-    "min",
-    "max",
-    "class",
-    "classList",
-    "style",
-    "dir",
-  ]);
+  const rest = omit(merged, "mode", "selected", "defaultSelected", "onSelect", "month", "defaultMonth", "onMonthChange", "numberOfMonths", "showOutsideDays", "showWeekNumber", "weekStartsOn", "captionLayout", "locale", "buttonVariant", "classNames", "disabled", "min", "max", "class", "style", "dir");
 
   const [internalSelected, setInternalSelected] =
     createSignal<CalendarSelected>(merged.defaultSelected);
@@ -104,7 +79,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
   const canNext = () => canMoveNext(currentMonth(), merged.max);
 
   const monthList = createMemo(() => {
-    // mergeProps 已把 numberOfMonths 默认成 1，这里只负责夹取下界
+    // merge 已把 numberOfMonths 默认成 1，这里只负责夹取下界
     const count = Math.max(1, merged.numberOfMonths);
     return Array.from({ length: count }, (_, i) =>
       addMonths(currentMonth(), i),
@@ -140,10 +115,9 @@ export function Calendar(props: CalendarProps): JSX.Element {
   return (
     <div
       data-slot="calendar"
-      class={clsx(slotClass("root"), local.class)}
-      classList={local.classList}
-      style={local.style}
-      dir={local.dir}
+      class={[clsx(slotClass("root"), merged.class)]}
+      style={merged.style}
+      dir={merged.dir}
       {...rest}
     >
       <div class={slotClass("months")}>

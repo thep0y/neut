@@ -99,8 +99,7 @@ describe("QuestionnaireProgress - 渲染与 ARIA", () => {
     render(() => (
       <Questionnaire>
         <QuestionnaireProgress
-          class="custom-progress"
-          classList={{ "is-large": true }}
+          class={["custom-progress", { "is-large": true }]}
         />
       </Questionnaire>
     ));

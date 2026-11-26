@@ -1,5 +1,5 @@
-import { createSignal, createMemo, createUniqueId, type JSX } from "solid-js";
-import { createStore, produce } from "solid-js/store";
+import { createSignal, createMemo, createUniqueId } from "solid-js";
+import { createStore } from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { SelectContext } from "./Select.context";
 import type {
@@ -8,6 +8,7 @@ import type {
   SelectOptionValue,
   SelectProps,
 } from "./Select.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * Select 根组件：不渲染任何 DOM，只负责状态管理 + 提供 context。
@@ -73,10 +74,10 @@ export function Select<T extends SelectOptionValue = string>(
   const triggerId = `select-trigger-${createUniqueId()}`;
 
   const registerItem = (item: SelectItemMeta<SelectOptionValue>) => {
-    setItems(produce((list) => list.push(item)));
+    setItems(((list) => list.push(item)));
     return () =>
       setItems(
-        produce((list) => {
+        ((list) => {
           const idx = list.findIndex((it) => it.value === item.value);
           if (idx !== -1) list.splice(idx, 1);
         }),
@@ -118,8 +119,8 @@ export function Select<T extends SelectOptionValue = string>(
   };
 
   return (
-    <SelectContext.Provider value={ctx}>
+    <SelectContext value={ctx}>
       {props.children}
-    </SelectContext.Provider>
+    </SelectContext>
   );
 }

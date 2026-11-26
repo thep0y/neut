@@ -70,7 +70,7 @@ dom-measure ──┬──> scroll-state ──> commands ──> anchoring
 保留在引擎里的东西（**刻意不放进去**）：
 - 六个元素/状态信号与 `options` 透出；
 - `messageElements: Map`（行注册表）与 `registerItem`：它同时被 anchoring（查 id）与 visibility（observe）需要，放引擎避免循环依赖；
-- 三个 `createEffect`（content / viewport / 卸载清理）与 ctx 组装。
+- 三个 `createTrackedEffect`（content / viewport / 卸载清理）与 ctx 组装。
 
 ---
 

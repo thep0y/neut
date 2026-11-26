@@ -35,8 +35,7 @@ describe("SheetTitle", () => {
     render(
       () => (
         <SheetTitle
-          class="my-title"
-          classList={{ "is-large": true }}
+          class={["my-title", { "is-large": true }]}
           data-testid="title-extra"
         >
           标题

@@ -30,7 +30,7 @@ describe("MessageHeader", () => {
 
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <MessageHeader class="my-header" classList={{ "is-bold": true }} />
+      <MessageHeader class={["my-header", { "is-bold": true }]} />
     ));
     const element = headerOf(container);
 

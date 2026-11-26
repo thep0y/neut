@@ -1,4 +1,4 @@
-import { Portal } from "solid-js/web";
+import { Portal } from "@solidjs/web";
 import type { DrawerPortalProps } from "./DrawerPortal.types";
 
 export const DrawerPortal = (props: DrawerPortalProps) => (

@@ -39,7 +39,7 @@ describe("Alert - 结构与 ARIA", () => {
 describe("Alert - class / classList / 属性透传", () => {
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <Alert class="my-alert" classList={{ "is-danger": true }} />
+      <Alert class={["my-alert", { "is-danger": true }]} />
     ));
     const element = alertOf(container);
 

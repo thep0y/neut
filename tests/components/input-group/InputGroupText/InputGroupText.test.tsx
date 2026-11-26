@@ -6,7 +6,7 @@ import { InputGroupText } from "~/components/input-group/InputGroupText/InputGro
 describe("InputGroupText", () => {
   it("渲染 span 并合并类名", () => {
     const { container } = render(() => (
-      <InputGroupText class="my-text" classList={{ muted: true }}>
+      <InputGroupText class={["my-text", { muted: true }]}>
         文本
       </InputGroupText>
     ));

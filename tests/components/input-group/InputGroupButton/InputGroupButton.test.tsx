@@ -67,8 +67,7 @@ describe("InputGroupButton", () => {
     const { container } = render(() => (
       <InputGroupButton
         variant="outline"
-        class="my-btn"
-        classList={{ "is-active": true }}
+        class={["my-btn", { "is-active": true }]}
         aria-label="复制"
         disabled
       />

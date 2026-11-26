@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { SelectGroupProps } from "./SelectGroup.types";
 import { clsx } from "~/utils";
 
@@ -9,17 +9,16 @@ import { clsx } from "~/utils";
  * 此前实现只渲染 `{props.children}`，调用方传的 class、data-* 全被静默丢弃。
  */
 export function SelectGroup(props: SelectGroupProps) {
-  const [local, others] = splitProps(props, ["class", "classList", "children"]);
+  const others = omit(props, "class", "children");
 
   return (
     <li
       data-slot="select-group"
       role="group"
-      class={clsx(local.class)}
-      classList={local.classList}
+      class={[clsx(props.class)]}
       {...others}
     >
-      {local.children}
+      {props.children}
     </li>
   );
 }

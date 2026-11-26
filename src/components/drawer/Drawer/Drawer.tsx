@@ -1,15 +1,15 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup,
-  type JSX,
+  onCleanup
 } from "solid-js";
 import { useEscapeLayer, useScrollLock } from "~/hooks";
 import { DrawerContext } from "./Drawer.context";
 import { createDrawerChangeEventDetails } from "./create-change-event-details";
 import type { DrawerProps } from "./Drawer.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * Drawer 根组件：不渲染 DOM，负责开关状态、modal 锁滚动与外部交互，
@@ -38,7 +38,7 @@ export function Drawer(props: DrawerProps): JSX.Element {
   const contentId = `drawer-content-${createUniqueId()}`;
 
   // 打开时立刻挂载；关闭时保留到退场动画结束（由 Content 的 transitionend 收尾）
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (open()) setShow(true);
   });
 
@@ -94,7 +94,7 @@ export function Drawer(props: DrawerProps): JSX.Element {
   });
 
   // （非 disablePointerDismissal）点击外部关闭
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!open()) return;
 
     const onPointerDown = (e: PointerEvent) => {
@@ -136,8 +136,8 @@ export function Drawer(props: DrawerProps): JSX.Element {
   };
 
   return (
-    <DrawerContext.Provider value={ctx}>
+    <DrawerContext value={ctx}>
       {props.children}
-    </DrawerContext.Provider>
+    </DrawerContext>
   );
 }

@@ -37,8 +37,7 @@ describe("AspectRatio", () => {
     const { container } = render(() => (
       <AspectRatio
         ratio={16 / 9}
-        class="my-ratio"
-        classList={{ "is-wide": true }}
+        class={["my-ratio", { "is-wide": true }]}
         id="r"
       />
     ));

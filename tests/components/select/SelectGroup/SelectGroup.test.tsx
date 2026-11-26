@@ -52,8 +52,7 @@ describe("SelectGroup", () => {
       <Select defaultOpen>
         <SelectContent>
           <SelectGroup
-            class="my-group"
-            classList={{ "is-group": true }}
+            class={["my-group", { "is-group": true }]}
             aria-label="水果"
           >
             <SelectItem value="apple">苹果</SelectItem>

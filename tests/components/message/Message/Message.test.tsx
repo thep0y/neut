@@ -46,7 +46,7 @@ describe("Message - 默认值与 align", () => {
 describe("Message - 类名与属性透传", () => {
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <Message class="my-message" classList={{ "is-compact": true }} />
+      <Message class={["my-message", { "is-compact": true }]} />
     ));
     const element = messageOf(container);
 

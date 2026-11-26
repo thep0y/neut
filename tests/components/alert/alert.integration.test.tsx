@@ -60,8 +60,8 @@ describe("Alert - 组合", () => {
 
   it("classList 只作用于对应部件，不串到兄弟节点", () => {
     const { container } = render(() => (
-      <Alert classList={{ "root-on": true }}>
-        <AlertTitle classList={{ "title-on": true }}>标题</AlertTitle>
+      <Alert class={{ "root-on": true }}>
+        <AlertTitle class={{ "title-on": true }}>标题</AlertTitle>
         <AlertDescription>描述</AlertDescription>
       </Alert>
     ));

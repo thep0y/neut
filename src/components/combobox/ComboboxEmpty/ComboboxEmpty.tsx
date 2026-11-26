@@ -1,6 +1,7 @@
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
 import { clsx } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
+import type { JSX } from "@solidjs/web";
 
 export function ComboboxEmpty(props: {
   children?: JSX.Element;

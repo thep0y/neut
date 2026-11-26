@@ -1,39 +1,31 @@
-import { mergeProps, splitProps } from "solid-js";
+import { merge, omit } from "solid-js";
 import type { PaginationLinkProps } from "./PaginationLink.types";
 import { clsx } from "~/utils";
 import { Button } from "~/components/button";
 
 export const PaginationLink = (props: PaginationLinkProps) => {
-  const merged = mergeProps({ size: "md" } as const, props);
+  const merged = merge({ size: "md" } as const, props);
 
-  const [local, others] = splitProps(merged, [
-    "size",
-    "isActive",
-    "class",
-    "classList",
-    "page",
-    "children",
-  ]);
+  const others = omit(merged, "size", "isActive", "class", "page", "children");
 
   return (
     <Button
       component="a"
-      variant={local.isActive ? "outline" : "ghost"}
-      size={local.size}
-      aria-current={local.isActive ? "page" : undefined}
+      variant={merged.isActive ? "outline" : "ghost"}
+      size={merged.size}
+      aria-current={merged.isActive ? "page" : undefined}
       data-slot="pagination-link"
-      data-active={local.isActive}
-      class={clsx(local.class)}
-      classList={local.classList}
-      icon={local.page}
+      data-active={(merged.isActive === undefined ? undefined : typeof merged.isActive === "boolean" ? (merged.isActive ? "true" : "false") : merged.isActive)}
+      class={[clsx(merged.class)]}
+      icon={merged.page}
       aria-label={
-        local.page !== undefined && !local.children
-          ? `Page ${local.page}`
+        merged.page !== undefined && !merged.children
+          ? `Page ${merged.page}`
           : undefined
       }
       {...others}
     >
-      {local.page === undefined && local.children}
+      {merged.page === undefined && merged.children}
     </Button>
   );
 };

@@ -1,4 +1,4 @@
-import { createSignal, splitProps } from "solid-js";
+import { createSignal, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useCarouselContext } from "../Carousel";
 import type { CarouselContentProps } from "./CarouselContent.types";
@@ -18,7 +18,7 @@ export const CarouselContent = (props: CarouselContentProps) => {
     scrollPrev,
     scrollNext,
   } = useCarouselContext();
-  const [local, rest] = splitProps(props, ["class", "classList"]);
+  const rest = omit(props, "class");
 
   useItemSizeMeasure(
     () => viewportEl(),
@@ -60,13 +60,12 @@ export const CarouselContent = (props: CarouselContentProps) => {
     >
       <div
         ref={trackRef}
-        class={clsx(
+        class={[clsx(
           "flex transition-transform duration-500 ease-out",
           drag.dragging() && "transition-none",
           orientation() === "horizontal" ? "-ml-4" : "-mt-4 flex-col",
-          local.class,
-        )}
-        classList={local.classList}
+          props.class,
+        )]}
         {...rest}
         // transform 由内部提供：用户的 style 必须**合并**而不是覆盖，
         // 否则轮播会因为没有 transform 而完全不再位移。

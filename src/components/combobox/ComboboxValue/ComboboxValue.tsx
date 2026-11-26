@@ -1,5 +1,6 @@
-import { children, createMemo, type JSX } from "solid-js";
+import { children, createMemo } from "solid-js";
 import { useComboboxContext } from "../Combobox/Combobox.context";
+import type { JSX } from "@solidjs/web";
 
 export function ComboboxValue(props: {
   placeholder?: string;

@@ -23,7 +23,7 @@ describe("FieldLegend", () => {
 
   it("合并 class / classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <FieldLegend class="my-legend" classList={{ "is-bold": true }} id="lg" />
+      <FieldLegend class={["my-legend", { "is-bold": true }]} id="lg" />
     ));
     const element = container.querySelector('[data-slot="field-legend"]');
 

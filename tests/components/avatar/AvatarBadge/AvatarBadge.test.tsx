@@ -13,7 +13,7 @@ describe("AvatarBadge", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <AvatarBadge class="my-class" classList={{ "is-on": true }} />
+      <AvatarBadge class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="avatar-badge"]');
 

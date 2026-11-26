@@ -1,34 +1,29 @@
-import { createMemo, createSignal, splitProps } from "solid-js";
+import { createMemo, createSignal, omit } from "solid-js";
 import type { CollapsibleProps } from "./Collapsible.types";
 import { CollapsibleContext } from "./Collapsible.context";
 
 export const Collapsible = (props: CollapsibleProps) => {
-  const [local, others] = splitProps(props, [
-    "defaultOpen",
-    "open",
-    "onOpenChange",
-    "children",
-  ]);
+  const others = omit(props, "defaultOpen", "open", "onOpenChange", "children");
 
   const [internalOpen, setInternalOpen] = createSignal(
-    local.defaultOpen || false,
+    props.defaultOpen || false,
   );
 
   const open = createMemo(() =>
-    local.open === undefined ? internalOpen() : local.open,
+    props.open === undefined ? internalOpen() : props.open,
   );
 
   return (
-    <div data-slot="collapsible" data-open={open()} {...others}>
-      <CollapsibleContext.Provider
+    <div data-slot="collapsible" data-open={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())} {...others}>
+      <CollapsibleContext
         value={{
           open,
           setInternalOpen,
-          onOpenChange: local.onOpenChange,
+          onOpenChange: props.onOpenChange,
         }}
       >
-        {local.children}
-      </CollapsibleContext.Provider>
+        {props.children}
+      </CollapsibleContext>
     </div>
   );
 };

@@ -14,7 +14,7 @@ describe("FieldLabel", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <FieldLabel class="my-label" classList={{ "is-inline": true }} />
+      <FieldLabel class={["my-label", { "is-inline": true }]} />
     ));
     const element = container.querySelector('[data-slot="field-label"]');
 

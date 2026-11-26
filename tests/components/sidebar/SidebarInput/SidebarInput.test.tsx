@@ -29,7 +29,7 @@ describe("SidebarInput", () => {
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarInput classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarInput class={{ "keep-me": true, "drop-me": false }} />
     ));
 
     expect(input()).toHaveClass("keep-me");

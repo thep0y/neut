@@ -74,8 +74,7 @@ describe("PaginationLink - 属性透传", () => {
     const { container } = render(() => (
       <PaginationLink
         page={2}
-        class="my-link"
-        classList={{ "is-wide": true }}
+        class={["my-link", { "is-wide": true }]}
         href="/page/2"
       />
     ));

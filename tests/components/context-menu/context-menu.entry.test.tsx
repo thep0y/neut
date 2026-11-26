@@ -1,9 +1,10 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createComponent, createSignal, type JSX } from "solid-js";
+import { createComponent, createSignal } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { ContextMenuPopupContext } from "~/components/context-menu/context-menu.context";
 import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";
 import type { ContextMenuPopupContextValue } from "~/components/context-menu/context-menu.types";
+import type { JSX } from "@solidjs/web";
 
 interface Harness {
   popup: ContextMenuPopupContextValue;

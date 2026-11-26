@@ -1,5 +1,4 @@
-import type { ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Dynamic, type ValidComponent } from "@solidjs/web";
 
 import { useDialogTrigger } from "./useDialogTrigger";
 import type { DialogTriggerProps } from "./DialogTrigger.types";
@@ -22,7 +21,7 @@ export const DialogTrigger = <
       disabled={isDisabled()}
       data-slot="dialog-trigger"
       aria-haspopup="dialog"
-      aria-expanded={open()}
+      aria-expanded={(open() === undefined ? undefined : typeof open() === "boolean" ? (open() ? "true" : "false") : open())}
       data-state={open() ? "open" : "closed"}
     />
   );

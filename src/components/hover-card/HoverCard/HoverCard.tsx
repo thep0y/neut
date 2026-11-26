@@ -2,14 +2,14 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup,
-  type JSX,
+  onCleanup
 } from "solid-js";
 import { HoverCardContext } from "../hover-card.context";
 import type {
   HoverCardContextValue,
   HoverCardProps,
 } from "../hover-card.types";
+import type { JSX } from "@solidjs/web";
 
 const DEFAULT_DELAY = 700;
 const DEFAULT_CLOSE_DELAY = 300;
@@ -104,8 +104,8 @@ export function HoverCard(props: HoverCardProps): JSX.Element {
   };
 
   return (
-    <HoverCardContext.Provider value={ctx}>
+    <HoverCardContext value={ctx}>
       {props.children}
-    </HoverCardContext.Provider>
+    </HoverCardContext>
   );
 }

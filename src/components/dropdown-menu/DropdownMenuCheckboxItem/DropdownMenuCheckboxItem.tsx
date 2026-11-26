@@ -1,4 +1,4 @@
-import { createSignal, Show, splitProps } from "solid-js";
+import { createSignal, Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";
@@ -10,18 +10,7 @@ import {
 import type { DropdownMenuCheckboxItemProps } from "./DropdownMenuCheckboxItem.types";
 
 export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
-  const [local, rest] = splitProps(props, [
-    "class",
-    "children",
-    "checked",
-    "defaultChecked",
-    "onCheckedChange",
-    "disabled",
-    "inset",
-    "label",
-    "closeOnClick",
-    "onClick",
-  ]);
+  const rest = omit(props, "class", "children", "checked", "defaultChecked", "onCheckedChange", "disabled", "inset", "label", "closeOnClick", "onClick");
 
   const [internalChecked, setInternalChecked] = createSignal(
     props.defaultChecked ?? false,
@@ -34,13 +23,13 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
   const entry = useContextMenuEntry({
     component: "DropdownMenuCheckboxItem",
     element: () => element,
-    disabled: () => !!local.disabled,
-    label: () => local.label,
+    disabled: () => !!props.disabled,
+    label: () => props.label,
   });
 
   const handleClick = (e: MouseEvent) => {
-    if (local.disabled) return;
-    local.onClick?.(e);
+    if (props.disabled) return;
+    props.onClick?.(e);
     if (e.defaultPrevented) return;
 
     const next = !checked();
@@ -50,7 +39,7 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
 
     if (props.checked === undefined) setInternalChecked(next);
 
-    if (local.closeOnClick) entry.popup.closeAll("item-press", e);
+    if (props.closeOnClick) entry.popup.closeAll("item-press", e);
   };
 
   return (
@@ -60,19 +49,19 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
       }}
       id={entry.id}
       role="menuitemcheckbox"
-      tabIndex={-1}
-      aria-checked={checked()}
+      tabindex={-1}
+      aria-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
       data-slot="dropdown-menu-checkbox-item"
-      data-inset={local.inset ? "" : undefined}
+      data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}
       data-unchecked={checked() ? undefined : ""}
       data-highlighted={entry.isActive() ? "" : undefined}
-      data-disabled={local.disabled ? "" : undefined}
-      aria-disabled={local.disabled ? "true" : undefined}
+      data-disabled={props.disabled ? "" : undefined}
+      aria-disabled={props.disabled ? "true" : undefined}
       onClick={handleClick}
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
-      class={clsx(dropdownMenuCheckableItemClass, local.class)}
+      class={clsx(dropdownMenuCheckableItemClass, props.class)}
       {...rest}
     >
       <span class={dropdownMenuIndicatorClass}>
@@ -80,7 +69,7 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
           <Check />
         </Show>
       </span>
-      {local.children}
+      {props.children}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { createSignal, createMemo, createEffect, onCleanup } from "solid-js";
+import { createSignal, createMemo, createTrackedEffect, onCleanup } from "solid-js";
 import { useEscapeLayer } from "~/hooks";
 import { createPositioner, type Positioner } from "~/lib";
 import { usePopoverContext } from "../Popover/Popover.context";
@@ -47,7 +47,7 @@ export function usePopoverContent(
     "closed",
   );
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (isVisible()) {
       const raf = requestAnimationFrame(() => setAnimationState("open"));
       onCleanup(() => cancelAnimationFrame(raf));
@@ -73,7 +73,7 @@ export function usePopoverContent(
   ].join(",");
 
   // 打开期间绑定 document 级监听：点击外部关闭 + Escape 关闭。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!ctx.open()) return;
 
     const onPointerDown = (e: PointerEvent) => {

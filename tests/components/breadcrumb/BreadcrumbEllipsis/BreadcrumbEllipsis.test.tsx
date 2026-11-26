@@ -19,7 +19,7 @@ describe("BreadcrumbEllipsis", () => {
 
   it("合并类名与 classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <BreadcrumbEllipsis class="my-dots" classList={{ faded: true }} id="e" />
+      <BreadcrumbEllipsis class={["my-dots", { faded: true }]} id="e" />
     ));
     const ellipsis = container.querySelector(
       '[data-slot="breadcrumb-ellipsis"]',

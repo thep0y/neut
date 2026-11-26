@@ -28,7 +28,7 @@ function ColumnProbe(props: { unit: TimePickerUnit }) {
       role="listbox"
       data-unit={props.unit}
       aria-activedescendant={hook.activeOptionId()}
-      tabIndex={0}
+      tabindex={0}
     >
       <For each={hook.options()}>
         {(option) => (
@@ -63,9 +63,9 @@ function mountColumns(
   }
 
   const view = render(() => (
-    <TimePickerContext.Provider value={fake.ctx}>
+    <TimePickerContext value={fake.ctx}>
       <For each={fake.ctx.units()}>{(unit) => <ColumnProbe unit={unit} />}</For>
-    </TimePickerContext.Provider>
+    </TimePickerContext>
   ));
 
   const list = (unit: TimePickerUnit): HTMLElement =>
@@ -275,9 +275,9 @@ describe("useTimePickerColumn - 跨列移动", () => {
       options: smallOptions(),
     });
     const view = render(() => (
-      <TimePickerContext.Provider value={fake.ctx}>
+      <TimePickerContext value={fake.ctx}>
         <ColumnProbe unit="meridiem" />
-      </TimePickerContext.Provider>
+      </TimePickerContext>
     ));
     const list = view.container.querySelector(
       '[data-unit="meridiem"]',

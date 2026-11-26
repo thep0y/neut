@@ -20,7 +20,7 @@ describe("MessageGroup", () => {
 
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <MessageGroup class="my-thread" classList={{ "is-dense": true }} />
+      <MessageGroup class={["my-thread", { "is-dense": true }]} />
     ));
     const element = groupOf(container);
 

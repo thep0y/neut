@@ -1,5 +1,5 @@
 import { render, renderHook } from "@solidjs/testing-library";
-import { onMount } from "solid-js";
+import { onSettled } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Tooltip } from "~/components/tooltip/Tooltip/Tooltip";
 import { useTooltipContext } from "~/components/tooltip/Tooltip/Tooltip.context";
@@ -17,7 +17,7 @@ import { TooltipTrigger } from "~/components/tooltip/TooltipTrigger/TooltipTrigg
  */
 function Probe(props: { onReady: (ctx: TooltipContextValue) => void }) {
   const ctx = useTooltipContext("Probe");
-  onMount(() => props.onReady(ctx));
+  onSettled(() => props.onReady(ctx));
   return null;
 }
 

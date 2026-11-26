@@ -1,15 +1,15 @@
 import { render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { SliderContext } from "~/components/slider/Slider/Slider.context";
 import { SliderTrack } from "~/components/slider/SliderTrack";
 import { type SliderCtx, fakeCtx } from "~tests/components/slider/test-utils";
+import type { JSX } from "@solidjs/web";
 
 function wrapper(value: SliderCtx) {
   return (props: { children: JSX.Element }) => (
-    <SliderContext.Provider value={value}>
+    <SliderContext value={value}>
       {props.children}
-    </SliderContext.Provider>
+    </SliderContext>
   );
 }
 
@@ -41,8 +41,7 @@ describe("SliderTrack", () => {
     const { container } = render(
       () => (
         <SliderTrack
-          class="my-track"
-          classList={{ "is-full": true, "is-empty": false }}
+          class={["my-track", { "is-full": true, "is-empty": false }]}
           data-testid="track"
         />
       ),

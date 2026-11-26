@@ -1,7 +1,6 @@
 // ─── 图片加载器 ───────────────────────────────────────────────────────────────
-
-import type { JSX } from "solid-js";
 import type { VALID_LOADING_VALUES } from "./Image.utils";
+import type { JSX } from "@solidjs/web";
 
 export interface StaticImageData {
   src: string;

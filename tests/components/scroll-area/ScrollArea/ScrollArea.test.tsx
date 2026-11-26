@@ -141,8 +141,7 @@ describe("ScrollArea - 渲染与 ARIA", () => {
   it("class 与 classList 合并到根元素并透传其他属性", () => {
     const { container } = render(() => (
       <ScrollArea
-        class="my-area"
-        classList={{ extra: true }}
+        class={["my-area", { extra: true }]}
         data-testid="probe"
       >
         <div>内容</div>

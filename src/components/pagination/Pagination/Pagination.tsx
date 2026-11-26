@@ -1,16 +1,15 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { PaginationProps } from "./Pagination.types";
 import { clsx } from "~/utils";
 
 export const Pagination = (props: PaginationProps) => {
-  const [local, others] = splitProps(props, ["class", "classList"]);
+  const others = omit(props, "class");
 
   return (
     <nav
       aria-label="pagination"
       data-slot="pagination"
-      class={clsx("mx-auto flex w-full justify-center", local.class)}
-      classList={local.classList}
+      class={[clsx("mx-auto flex w-full justify-center", props.class)]}
       {...others}
     />
   );

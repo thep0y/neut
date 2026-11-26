@@ -51,8 +51,7 @@ describe("QuestionnaireChoices - 渲染与属性", () => {
       <Questionnaire>
         <QuestionnaireItem name="q1">
           <QuestionnaireChoices
-            class="custom-choices"
-            classList={{ "is-two-col": true }}
+            class={["custom-choices", { "is-two-col": true }]}
           />
         </QuestionnaireItem>
       </Questionnaire>

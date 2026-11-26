@@ -1,13 +1,14 @@
-import { mergeProps, splitProps, type JSX } from "solid-js";
+import { merge } from "solid-js";
 import { MessageScrollerContext } from "../message-scroller.context";
 import { useMessageScrollerEngine } from "../useMessageScrollerEngine";
 import type { MessageScrollerProviderProps } from "../message-scroller.types";
+import type { JSX } from "@solidjs/web";
 
 /** 滚动状态机根：不渲染 DOM，提供 context 与滚动行为 */
 export function MessageScrollerProvider(
   props: MessageScrollerProviderProps,
 ): JSX.Element {
-  const merged = mergeProps(
+  const merged = merge(
     {
       autoScroll: false,
       defaultScrollPosition: "end" as const,
@@ -17,14 +18,7 @@ export function MessageScrollerProvider(
     },
     props,
   );
-  const [local] = splitProps(merged, [
-    "autoScroll",
-    "defaultScrollPosition",
-    "scrollEdgeThreshold",
-    "scrollMargin",
-    "scrollPreviousItemPeek",
-    "children",
-  ]);
+  const local = merged;;
 
   const ctx = useMessageScrollerEngine(() => ({
     autoScroll: local.autoScroll,
@@ -35,8 +29,8 @@ export function MessageScrollerProvider(
   }));
 
   return (
-    <MessageScrollerContext.Provider value={ctx}>
+    <MessageScrollerContext value={ctx}>
       {local.children}
-    </MessageScrollerContext.Provider>
+    </MessageScrollerContext>
   );
 }

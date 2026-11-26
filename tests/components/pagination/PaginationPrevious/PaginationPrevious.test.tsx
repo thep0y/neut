@@ -24,7 +24,7 @@ describe("PaginationPrevious", () => {
 
   it("class 与 classList 合并到链接上", () => {
     const { container } = render(() => (
-      <PaginationPrevious class="my-prev" classList={{ "is-head": true }} />
+      <PaginationPrevious class={["my-prev", { "is-head": true }]} />
     ));
     const link = container.querySelector('[data-slot="pagination-link"]')!;
 

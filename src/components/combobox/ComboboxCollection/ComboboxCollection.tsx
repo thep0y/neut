@@ -1,5 +1,6 @@
-import { For, createMemo, type JSX } from "solid-js";
+import { For, createMemo } from "solid-js";
 import { useComboboxContext } from "../Combobox/Combobox.context";
+import type { JSX } from "@solidjs/web";
 
 export function ComboboxCollection(props: {
   items?: any[];

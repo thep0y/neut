@@ -18,8 +18,7 @@ describe("DrawerFooter", () => {
   it("合并外部 class 与 classList，并透传其余属性", () => {
     render(() => (
       <DrawerFooter
-        class="my-footer"
-        classList={{ "is-sticky": true }}
+        class={["my-footer", { "is-sticky": true }]}
         data-testid="footer-extra"
       />
     ));

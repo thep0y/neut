@@ -1,6 +1,6 @@
-import type { JSX } from "solid-js";
 import type { Position, SwipeDirection } from "../Toast/Toast.types";
 import type { Offset } from "./Toaster.types";
+import type { JSX } from "@solidjs/web";
 
 const VIEWPORT_OFFSET = "24px";
 const MOBILE_VIEWPORT_OFFSET = "16px";

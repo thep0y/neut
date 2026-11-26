@@ -1,4 +1,4 @@
-import { createEffect, onCleanup } from "solid-js";
+import { createTrackedEffect, onCleanup } from "solid-js";
 import { createPositioner, flip, hide, offset, shift, size } from "~/lib";
 import { toPlacement } from "./ComboboxContent.utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
@@ -28,11 +28,11 @@ export const useComboboxContent = (
 
   const referenceWidth = () => ctx.reference()?.getBoundingClientRect().width;
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (ctx.open()) pos.update();
   });
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!ctx.open()) return;
 
     const onPointerDown = (e: PointerEvent) => {

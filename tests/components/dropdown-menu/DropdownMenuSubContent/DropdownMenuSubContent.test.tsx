@@ -137,11 +137,11 @@ describe("DropdownMenuSubContent - 关闭后焦点归还的守卫（假子菜单
     } as unknown as ContextMenuSubmenuContextValue;
 
     render(() => (
-      <ContextMenuSubmenuContext.Provider value={submenu}>
+      <ContextMenuSubmenuContext value={submenu}>
         <DropdownMenuSubContent>
           <DropdownMenuItem>子项</DropdownMenuItem>
         </DropdownMenuSubContent>
-      </ContextMenuSubmenuContext.Provider>
+      </ContextMenuSubmenuContext>
     ));
 
     return { setOpen, setRootOpen, setItemId, setActiveId, focus };

@@ -28,7 +28,7 @@ describe("SidebarMenuBadge", () => {
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarMenuBadge classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarMenuBadge class={{ "keep-me": true, "drop-me": false }} />
     ));
 
     expect(badge()).toHaveClass("keep-me");

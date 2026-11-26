@@ -58,9 +58,9 @@ function createFakeRootContext() {
   };
 
   const wrapper = (props: ParentProps) => (
-    <QuestionnaireRootContext.Provider value={ctx}>
+    <QuestionnaireRootContext value={ctx}>
       {props.children}
-    </QuestionnaireRootContext.Provider>
+    </QuestionnaireRootContext>
   );
 
   return {

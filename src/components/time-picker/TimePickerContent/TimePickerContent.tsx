@@ -1,9 +1,10 @@
-import { For, splitProps, type JSX } from "solid-js";
+import { For, omit } from "solid-js";
 import { PopoverContent } from "~/components/popover";
 import { clsx } from "~/utils";
 import { TimePickerColumn } from "../TimePickerColumn";
 import { useTimePickerContext } from "../TimePicker/TimePicker.context";
 import type { TimePickerContentProps } from "./TimePickerContent.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * TimePicker 的浮层:复用 <PopoverContent> 的定位/动画/外部点击与 Esc 关闭,
@@ -11,13 +12,7 @@ import type { TimePickerContentProps } from "./TimePickerContent.types";
  */
 export function TimePickerContent(props: TimePickerContentProps): JSX.Element {
   const ctx = useTimePickerContext("TimePickerContent");
-  const [local, rest] = splitProps(props, [
-    "side",
-    "align",
-    "sideOffset",
-    "class",
-    "children",
-  ]);
+  const rest = omit(props, "side", "align", "sideOffset", "class", "children");
 
   // 列容器只在浮层打开时创建(PopoverContent 内部有 <Show> + Portal),
   // 因此 ref 回调恰好每次打开触发一次,可以安全地把焦点移入第一列。
@@ -32,10 +27,10 @@ export function TimePickerContent(props: TimePickerContentProps): JSX.Element {
 
   return (
     <PopoverContent
-      side={local.side ?? "bottom"}
-      align={local.align ?? "start"}
-      sideOffset={local.sideOffset}
-      class={clsx("w-auto p-2", local.class)}
+      side={props.side ?? "bottom"}
+      align={props.align ?? "start"}
+      sideOffset={props.sideOffset}
+      class={clsx("w-auto p-2", props.class)}
       {...rest}
     >
       <div
@@ -44,7 +39,7 @@ export function TimePickerContent(props: TimePickerContentProps): JSX.Element {
         dir={ctx.dir()}
         class="flex items-start gap-1"
       >
-        {local.children ?? (
+        {props.children ?? (
           <For each={ctx.units()}>
             {(unit) => <TimePickerColumn unit={unit} />}
           </For>

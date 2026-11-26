@@ -64,8 +64,7 @@ describe("Collapsible - 属性透传", () => {
   it("合并 class / classList，并透传其余属性与 children", () => {
     const { container } = render(() => (
       <Collapsible
-        class="my-collapsible"
-        classList={{ "is-nested": true }}
+        class={["my-collapsible", { "is-nested": true }]}
         id="panel"
         data-custom="yes"
         aria-label="详情"

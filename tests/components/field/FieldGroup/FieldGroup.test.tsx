@@ -13,7 +13,7 @@ describe("FieldGroup", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <FieldGroup class="my-class" classList={{ "is-on": true }} />
+      <FieldGroup class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="field-group"]');
 

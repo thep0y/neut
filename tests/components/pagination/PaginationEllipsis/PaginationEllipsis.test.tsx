@@ -19,7 +19,7 @@ describe("PaginationEllipsis", () => {
 
   it("合并类名与 classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <PaginationEllipsis class="my-dots" classList={{ "is-faded": true }} />
+      <PaginationEllipsis class={["my-dots", { "is-faded": true }]} />
     ));
     const element = container.querySelector(
       '[data-slot="pagination-ellipsis"]',

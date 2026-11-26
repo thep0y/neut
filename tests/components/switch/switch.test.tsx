@@ -93,7 +93,7 @@ describe("Switch - 渲染与 ARIA", () => {
     expect(sw()).not.toHaveAttribute("value");
   });
 
-  it("可聚焦（tabIndex=0）", () => {
+  it("可聚焦（tabindex=0）", () => {
     renderSwitch();
 
     expect(sw()).toHaveAttribute("tabindex", "0");
@@ -324,7 +324,7 @@ describe("Switch - 透传与样式", () => {
   });
 
   it("[回归] classList 生效", () => {
-    render(() => <Switch classList={{ extra: true, missing: false }} />);
+    render(() => <Switch class={{ extra: true, missing: false }} />);
 
     expect(sw()).toHaveClass("extra");
     expect(sw()).not.toHaveClass("missing");

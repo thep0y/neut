@@ -75,8 +75,7 @@ describe("SidebarTrigger", () => {
       <SidebarProvider>
         <SidebarTrigger
           aria-label="切换"
-          class="text-red-500"
-          classList={{ "keep-me": true, "drop-me": false }}
+          class={["text-red-500", { "keep-me": true, "drop-me": false }]}
         />
       </SidebarProvider>
     ));

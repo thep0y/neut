@@ -25,8 +25,7 @@ describe("Sheet", () => {
   it("透传 class/classList 与其他属性到根节点", () => {
     render(() => (
       <Sheet
-        class="my-sheet"
-        classList={{ "is-locked": true }}
+        class={["my-sheet", { "is-locked": true }]}
         data-testid="sheet-root"
       >
         内容

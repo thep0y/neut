@@ -48,7 +48,7 @@ describe("Questionnaire - 渲染与 form 属性", () => {
 
   it("class 与 classList 都作用到 form 上", () => {
     render(() => (
-      <Questionnaire class="custom-form" classList={{ "is-compact": true }} />
+      <Questionnaire class={["custom-form", { "is-compact": true }]} />
     ));
 
     expect(form().classList.contains("custom-form")).toBe(true);

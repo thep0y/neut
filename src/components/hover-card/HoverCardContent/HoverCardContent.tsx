@@ -1,5 +1,5 @@
-import { Show, onCleanup, splitProps } from "solid-js";
-import { Portal } from "solid-js/web";
+import { Show, onCleanup, omit } from "solid-js";
+import { Portal } from "@solidjs/web";
 import { getAlignment, getSide, getTransformOrigin } from "~/lib";
 import { callEventHandler, clsx } from "~/utils";
 import { useHoverCardContent } from "./useHoverCardContent";
@@ -13,20 +13,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
   const { ctx, pos, mounted, animationState, setContentElement } =
     useHoverCardContent(() => props);
 
-  const [local, events, rest] = splitProps(
-    props,
-    [
-      "side",
-      "align",
-      "sideOffset",
-      "alignOffset",
-      "collisionPadding",
-      "class",
-      "style",
-      "children",
-    ],
-    ["onMouseEnter", "onMouseLeave"],
-  );
+  const rest = omit(props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "class", "style", "children", "onMouseEnter", "onMouseLeave");;
 
   return (
     <Show when={mounted()}>
@@ -54,25 +41,25 @@ export function HoverCardContent(props: HoverCardContentProps) {
             data-align={getAlignment(pos.placement()) ?? "center"}
             onMouseEnter={(event) => {
               ctx.keepOpen();
-              callEventHandler(events.onMouseEnter, event);
+              callEventHandler(props.onMouseEnter, event);
             }}
             onMouseLeave={(event) => {
               ctx.requestClose();
-              callEventHandler(events.onMouseLeave, event);
+              callEventHandler(props.onMouseLeave, event);
             }}
             style={{
               "transform-origin": getTransformOrigin(pos.placement()),
-              ...(typeof local.style === "object" ? local.style : undefined),
+              ...(typeof props.style === "object" ? props.style : undefined),
             }}
             class={clsx(
               "z-50 w-64 rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-none",
               "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
               "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
               "data-[side=top]:slide-in-from-bottom-2 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2",
-              local.class,
+              props.class,
             )}
           >
-            {local.children}
+            {props.children}
           </div>
         </div>
       </Portal>

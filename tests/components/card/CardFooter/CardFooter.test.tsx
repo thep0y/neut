@@ -13,7 +13,7 @@ describe("CardFooter", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <CardFooter class="my-class" classList={{ "is-on": true }} />
+      <CardFooter class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="card-footer"]');
 

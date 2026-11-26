@@ -37,7 +37,7 @@ describe("Separator", () => {
 
   it("合并 class / classList", () => {
     const { container } = render(() => (
-      <Separator class="my-separator" classList={{ extra: true }} />
+      <Separator class={["my-separator", { extra: true }]} />
     ));
     const separator = container.querySelector(
       '[data-slot="separator"]',

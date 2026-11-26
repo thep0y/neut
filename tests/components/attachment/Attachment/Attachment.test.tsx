@@ -103,7 +103,7 @@ describe("Attachment - size 与 orientation", () => {
 describe("Attachment - 类名与属性透传", () => {
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <Attachment class="my-attachment" classList={{ "is-error": true }} />
+      <Attachment class={["my-attachment", { "is-error": true }]} />
     ));
     const element = attachmentOf(container);
 

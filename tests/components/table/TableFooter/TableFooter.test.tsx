@@ -19,7 +19,7 @@ describe("TableFooter", () => {
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
       <table>
-        <TableFooter class="my-class" classList={{ "is-on": true }} />
+        <TableFooter class={["my-class", { "is-on": true }]} />
       </table>
     ));
     const element = container.querySelector('[data-slot="table-footer"]');

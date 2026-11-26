@@ -1,10 +1,11 @@
-import { Show, createMemo, createSignal, splitProps, type JSX } from "solid-js";
+import { Show, createMemo, createSignal, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { RadioGroupContext } from "./RadioGroup.context";
 import type {
   RadioGroupContextValue,
   RadioGroupProps,
 } from "./RadioGroup.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * RadioGroup 根组件：渲染一个 <div role="radiogroup">，并向下提供选中值、
@@ -19,30 +20,19 @@ import type {
  * ```
  */
 export function RadioGroup(props: RadioGroupProps): JSX.Element {
-  const [local, rest] = splitProps(props, [
-    "value",
-    "defaultValue",
-    "onValueChange",
-    "disabled",
-    "name",
-    "class",
-    "classList",
-    "style",
-    "dir",
-    "children",
-  ]);
+  const rest = omit(props, "value", "defaultValue", "onValueChange", "disabled", "name", "class", "style", "dir", "children");
 
-  const [internalValue, setInternalValue] = createSignal(local.defaultValue);
+  const [internalValue, setInternalValue] = createSignal(props.defaultValue);
   const value = createMemo(() =>
-    local.value !== undefined ? local.value : internalValue(),
+    props.value !== undefined ? props.value : internalValue(),
   );
-  const disabled = createMemo(() => !!local.disabled);
+  const disabled = createMemo(() => !!props.disabled);
 
   const itemElements = new Map<string, HTMLElement>();
 
   const setValue = (next: string) => {
-    if (local.value === undefined) setInternalValue(next);
-    local.onValueChange?.(next);
+    if (props.value === undefined) setInternalValue(next);
+    props.onValueChange?.(next);
   };
 
   const registerItem = (itemValue: string, element: HTMLElement) => {
@@ -62,7 +52,7 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     value,
     setValue,
     disabled,
-    name: local.name,
+    name: props.name,
     registerItem,
     focusItem,
   };
@@ -71,20 +61,19 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     <div
       role="radiogroup"
       data-slot="radio-group"
-      class={clsx("grid w-full gap-2", local.class)}
-      classList={local.classList}
-      style={local.style}
-      dir={local.dir}
+      class={[clsx("grid w-full gap-2", props.class)]}
+      style={props.style}
+      dir={props.dir}
       {...rest}
     >
-      <RadioGroupContext.Provider value={ctx}>
-        {local.children}
-      </RadioGroupContext.Provider>
+      <RadioGroupContext value={ctx}>
+        {props.children}
+      </RadioGroupContext>
       {/* 用单个隐藏 input 把选中值带进原生表单；radio 的 name 属于组而不是项 */}
-      <Show when={local.name !== undefined && value() !== undefined}>
+      <Show when={props.name !== undefined && value() !== undefined}>
         <input
           type="hidden"
-          name={local.name}
+          name={props.name}
           value={value()}
           disabled={disabled()}
         />

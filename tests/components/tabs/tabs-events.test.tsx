@@ -184,8 +184,7 @@ describe("Tabs 用户事件处理器", () => {
     const { container } = render(() => (
       <Tabs
         defaultValue="a"
-        class="my-tabs"
-        classList={{ extra: true, missing: false }}
+        class={["my-tabs", { extra: true, missing: false }]}
       >
         <TabsList>
           <TabsTrigger value="a">a</TabsTrigger>

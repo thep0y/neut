@@ -29,7 +29,7 @@ describe("SidebarInset", () => {
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarInset classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarInset class={{ "keep-me": true, "drop-me": false }} />
     ));
 
     expect(inset()).toHaveClass("keep-me");

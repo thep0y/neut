@@ -1,4 +1,4 @@
-import { createEffect, createMemo, type Accessor } from "solid-js";
+import { createTrackedEffect, createMemo, type Accessor } from "solid-js";
 import type { Column, Row } from "./data-table.types";
 import { includesFilterValue } from "./data-table.utils";
 import type { TableStateAccessors } from "./createTableState";
@@ -63,7 +63,7 @@ export function createRowModel<TData>(options: {
   );
 
   // 过滤后页数变小时把页码收敛回合法范围
-  createEffect(() => {
+  createTrackedEffect(() => {
     const count = pageCount();
     const current = state.pagination();
     if (current.pageIndex > count - 1) {

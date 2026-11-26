@@ -20,8 +20,7 @@ describe("SidebarGroupLabel", () => {
   it("class 与 classList 参与合并", () => {
     render(() => (
       <SidebarGroupLabel
-        class="text-sm"
-        classList={{ "keep-me": true, "drop-me": false }}
+        class={["text-sm", { "keep-me": true, "drop-me": false }]}
       />
     ));
 

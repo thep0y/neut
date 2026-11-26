@@ -1,11 +1,9 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createMemo,
   createSignal,
   createUniqueId,
-  mergeProps,
-  splitProps,
-} from "solid-js";
+  merge, omit } from "solid-js";
 import type { CheckboxProps } from "./Checkbox.types";
 import { callEventHandler, clsx } from "~/utils";
 import { classes } from "./Checkbox.styles";
@@ -13,39 +11,25 @@ import { CheckboxIndicator } from "../CheckboxIndicator";
 
 export const Checkbox = (props: CheckboxProps) => {
   const defaultID = createUniqueId();
-  const merged = mergeProps(
+  const merged = merge(
     { id: defaultID, name: defaultID, defaultChecked: false } as const,
     props,
   );
 
-  const [local, events, others] = splitProps(
-    merged,
-    [
-      "name",
-      "id",
-      "checked",
-      "defaultChecked",
-      "indeterminate",
-      "onChange",
-      "disabled",
-      "class",
-      "classList",
-    ],
-    ["onKeyDown"],
-  );
+  const others = omit(merged, "name", "id", "checked", "defaultChecked", "indeterminate", "onChange", "disabled", "class", "onKeyDown");;
 
   const [internalChecked, setInternalChecked] = createSignal(
-    local.defaultChecked,
+    merged.defaultChecked,
   );
 
-  const checked = createMemo(() => local.checked ?? internalChecked());
+  const checked = createMemo(() => merged.checked ?? internalChecked());
 
   let inputRef: HTMLInputElement | undefined;
 
   // indeterminate 只是 DOM 属性，不是 HTML 特性，必须命令式同步。
-  createEffect(() => {
+  createTrackedEffect(() => {
     // effect 在 ref 赋值之后运行；这里直接写，避免留下不可达的空值分支。
-    inputRef!.indeterminate = !!local.indeterminate;
+    inputRef!.indeterminate = !!merged.indeterminate;
   });
 
   /**
@@ -54,7 +38,7 @@ export const Checkbox = (props: CheckboxProps) => {
    * 两条路径完全一致，不会各改一次状态导致净变化为 0、onChange 触发两次。
    */
   const handleClick = (event: MouseEvent) => {
-    if (local.disabled) return;
+    if (merged.disabled) return;
     // label 有两种关联方式：
     // - <label for> 是兄弟节点：点击 label 由浏览器原生转发，span 的
     //   handleClick 根本不会执行；
@@ -76,7 +60,7 @@ export const Checkbox = (props: CheckboxProps) => {
    * 键盘必须显式转到隐藏 input，才能复用同一条 onChange 路径。
    */
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (local.disabled) return;
+    if (merged.disabled) return;
     if (event.key !== " " && event.key !== "Enter") return;
     event.preventDefault();
     if (event.repeat) return;
@@ -88,25 +72,33 @@ export const Checkbox = (props: CheckboxProps) => {
       <span
         data-slot="checkbox"
         role="checkbox"
-        tabIndex={0}
-        aria-checked={local.indeterminate ? "mixed" : checked()}
-        aria-disabled={local.disabled}
-        data-disabled={local.disabled}
-        data-indeterminate={local.indeterminate ? "" : undefined}
-        data-checked={checked()}
+        tabindex={0}
+        aria-checked={(merged.indeterminate ? "mixed" : checked() === undefined ? undefined : typeof merged.indeterminate ? "mixed" : checked() === "boolean" ? (merged.indeterminate ? "mixed" : checked() ? "true" : "false") : merged.indeterminate ? "mixed" : checked())}
+        aria-disabled={(merged.disabled === undefined ? undefined : typeof merged.disabled === "boolean" ? (merged.disabled ? "true" : "false") : merged.disabled)}
+        data-disabled={(merged.disabled === undefined ? undefined : typeof merged.disabled === "boolean" ? (merged.disabled ? "true" : "false") : merged.disabled)}
+        data-indeterminate={merged.indeterminate ? "" : undefined}
+        data-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
         // 自引用 aria-labelledby 只在调用方没有提供 aria-label/aria-labelledby
         // 时使用；否则它的优先级会让 aria-label 的可访问名变成空字符串。
         aria-labelledby={
-          props["aria-label"] === undefined &&
+          (props["aria-label"] === undefined &&
           props["aria-labelledby"] === undefined
-            ? local.id
-            : undefined
+            ? merged.id
+            : undefined === undefined ? undefined : typeof props["aria-label"] === undefined &&
+          props["aria-labelledby"] === undefined
+            ? merged.id
+            : undefined === "boolean" ? (props["aria-label"] === undefined &&
+          props["aria-labelledby"] === undefined
+            ? merged.id
+            : undefined ? "true" : "false") : props["aria-label"] === undefined &&
+          props["aria-labelledby"] === undefined
+            ? merged.id
+            : undefined)
         }
-        class={clsx(classes, local.class)}
-        classList={local.classList}
+        class={[clsx(classes, merged.class)]}
         onClick={(event) => handleClick(event)}
         onKeyDown={(event) => {
-          callEventHandler(events.onKeyDown, event);
+          callEventHandler(merged.onKeyDown, event);
           if (!event.defaultPrevented) handleKeyDown(event);
         }}
         {...others}
@@ -117,14 +109,14 @@ export const Checkbox = (props: CheckboxProps) => {
         ref={(el) => {
           inputRef = el;
         }}
-        id={local.id}
+        id={merged.id}
         type="checkbox"
         checked={checked()}
-        tabIndex={-1}
+        tabindex={-1}
         aria-hidden="true"
-        name={local.name}
+        name={merged.name}
         class="sr-only"
-        disabled={local.disabled}
+        disabled={merged.disabled}
         // 隐藏 input 是表单语义与 `<label for>` 原生转发的落点，
         // 它的变化必须回写到组件状态，否则会出现
         // 「可见 span 显示已勾选、input.checked 仍是 false」的脱节
@@ -132,10 +124,10 @@ export const Checkbox = (props: CheckboxProps) => {
         // 隐藏 input 是唯一的变更入口：用户点 span 会转发到这里，
         // `<label for>` 的原生转发也落在这里，因此不会双触发
         onChange={(event) => {
-          if (local.disabled) return;
+          if (merged.disabled) return;
           const next = event.currentTarget.checked;
-          if (local.checked === undefined) setInternalChecked(next);
-          local.onChange?.(next);
+          if (merged.checked === undefined) setInternalChecked(next);
+          merged.onChange?.(next);
         }}
       />
     </>

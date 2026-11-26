@@ -52,8 +52,8 @@ describe("Bubble 集成 - 组合结构", () => {
 
   it("class 钩子分别落在分组 / 气泡 / 内容 / 反应行上", () => {
     const { container } = render(() => (
-      <BubbleGroup class="my-thread" classList={{ "is-tight": true }}>
-        <Bubble class="my-bubble" classList={{ "is-mine": true }}>
+      <BubbleGroup class={["my-thread", { "is-tight": true }]}>
+        <Bubble class={["my-bubble", { "is-mine": true }]}>
           <BubbleContent class="my-content" />
           <BubbleReactions class="my-reactions" />
         </Bubble>

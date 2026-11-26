@@ -1,9 +1,8 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createMemo,
   createSignal,
-  createUniqueId,
-  type JSX,
+  createUniqueId
 } from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { createChangeEventDetails } from "~/utils";
@@ -14,6 +13,7 @@ import type {
   ComboboxProps,
   ComboboxValueChangeReason,
 } from "./Combobox.types";
+import type { JSX } from "@solidjs/web";
 
 const DEFAULT_ITEM_TO_STRING = (item: any) => String(item);
 
@@ -144,7 +144,7 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
 
   // 关闭或过滤时不能继续保留上一次的高亮下标，否则 aria-activedescendant
   // 会指向已经不存在的项。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!open()) setActiveIndex(-1);
   });
 
@@ -217,8 +217,8 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
   };
 
   return (
-    <ComboboxContext.Provider value={ctx}>
+    <ComboboxContext value={ctx}>
       {props.children}
-    </ComboboxContext.Provider>
+    </ComboboxContext>
   );
 }

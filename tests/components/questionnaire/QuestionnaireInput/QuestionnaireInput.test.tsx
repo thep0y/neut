@@ -1,9 +1,9 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireInput } from "~/components/questionnaire/QuestionnaireInput";
 import { QuestionnaireItem } from "~/components/questionnaire/QuestionnaireItem";
+import type { JSX } from "@solidjs/web";
 
 /**
  * QuestionnaireInput：自由作答输入。未选中时用 `form=""` 排除在表单之外、
@@ -63,8 +63,7 @@ function renderInput(options: {
           value={options.input?.value}
           disabled={options.input?.disabled}
           onChange={options.input?.onChange}
-          class={options.input?.class}
-          classList={options.input?.classList}
+          class={[options.input?.class, options.input?.classList]}
           placeholder={options.input?.placeholder}
         />
         {options.children}

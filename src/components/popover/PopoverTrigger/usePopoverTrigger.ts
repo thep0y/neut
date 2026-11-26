@@ -1,7 +1,7 @@
 import { onCleanup } from "solid-js";
 import { usePopoverContext } from "../Popover/Popover.context";
 import type { PopoverTriggerProps } from "./PopoverTrigger.types";
-import type { ValidComponent } from "solid-js";
+import type { ValidComponent } from "@solidjs/web";
 
 export interface UsePopoverTriggerResult {
   ctx: ReturnType<typeof usePopoverContext>;

@@ -68,13 +68,13 @@ function setup(
   } as unknown as ContextMenuPopupContextValue;
 
   const rendered = render(() => (
-    <ContextMenuContext.Provider value={root}>
-      <ContextMenuPopupContext.Provider value={parentPopup}>
+    <ContextMenuContext value={root}>
+      <ContextMenuPopupContext value={parentPopup}>
         <ContextMenuSub {...subProps}>
           <Probe />
         </ContextMenuSub>
-      </ContextMenuPopupContext.Provider>
-    </ContextMenuContext.Provider>
+      </ContextMenuPopupContext>
+    </ContextMenuContext>
   ));
 
   return {

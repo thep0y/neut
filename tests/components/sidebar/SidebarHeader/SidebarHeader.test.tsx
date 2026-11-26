@@ -22,7 +22,7 @@ describe("SidebarHeader", () => {
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarHeader classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarHeader class={{ "keep-me": true, "drop-me": false }} />
     ));
 
     expect(header()).toHaveClass("keep-me");

@@ -1,4 +1,4 @@
-import { onCleanup, splitProps } from "solid-js";
+import { onCleanup, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerContentProps } from "../message-scroller.types";
@@ -9,15 +9,7 @@ import type { MessageScrollerContentProps } from "../message-scroller.types";
  */
 export function MessageScrollerContent(props: MessageScrollerContentProps) {
   const ctx = useMessageScrollerContext("MessageScrollerContent");
-  const [local, rest] = splitProps(props, [
-    "class",
-    "classList",
-    "aria-busy",
-    "spacerClassName",
-    "role",
-    "aria-relevant",
-    "children",
-  ]);
+  const rest = omit(props, "class", "aria-busy", "spacerClassName", "role", "aria-relevant", "children");
 
   return (
     <div
@@ -27,13 +19,12 @@ export function MessageScrollerContent(props: MessageScrollerContentProps) {
         onCleanup(() => ctx.setContent(undefined));
       }}
       data-slot="message-scroller-content"
-      role={local.role ?? "log"}
-      aria-relevant={local["aria-relevant"] ?? "additions"}
-      aria-busy={local["aria-busy"]}
-      class={clsx("flex h-max min-h-full flex-col gap-6", local.class)}
-      classList={local.classList}
+      role={props.role ?? "log"}
+      aria-relevant={(props["aria-relevant"] ?? "additions" === undefined ? undefined : typeof props["aria-relevant"] ?? "additions" === "boolean" ? (props["aria-relevant"] ?? "additions" ? "true" : "false") : props["aria-relevant"] ?? "additions")}
+      aria-busy={(props["aria-busy"] === undefined ? undefined : typeof props["aria-busy"] === "boolean" ? (props["aria-busy"] ? "true" : "false") : props["aria-busy"])}
+      class={[clsx("flex h-max min-h-full flex-col gap-6", props.class)]}
     >
-      {local.children}
+      {props.children}
       <div
         ref={(el) => {
           ctx.setSpacer(el);
@@ -42,7 +33,7 @@ export function MessageScrollerContent(props: MessageScrollerContentProps) {
         aria-hidden="true"
         data-message-scroller-spacer=""
         hidden
-        class={local.spacerClassName}
+        class={props.spacerClassName}
       />
     </div>
   );

@@ -59,8 +59,7 @@ describe("AvatarFallback", () => {
     const { container } = render(() => (
       <Avatar>
         <AvatarFallback
-          class="my-fallback"
-          classList={{ "is-small": true }}
+          class={["my-fallback", { "is-small": true }]}
           id="fb"
         >
           AB

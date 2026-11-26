@@ -1,6 +1,7 @@
-import { onCleanup, type ValidComponent } from "solid-js";
+import { onCleanup } from "solid-js";
 import { useDialogContext } from "../Dialog";
 import type { DialogTriggerProps } from "./DialogTrigger.types";
+import type { ValidComponent } from "@solidjs/web";
 
 export interface UseDialogTriggerResult {
   open: () => boolean;

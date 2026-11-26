@@ -1,4 +1,4 @@
-import { Show, mergeProps, splitProps } from "solid-js";
+import { Show, merge, omit } from "solid-js";
 import type { DialogContentProps } from "./DialogContent.types";
 import { clsx } from "~/utils";
 import { classes } from "./DialogContent.styles";
@@ -6,25 +6,19 @@ import { DialogSurface } from "../DialogSurface";
 import { DialogClose } from "../DialogClose";
 
 export const DialogContent = (props: DialogContentProps) => {
-  const merged = mergeProps({ showCloseButton: true } as const, props);
+  const merged = merge({ showCloseButton: true } as const, props);
 
-  const [local, others] = splitProps(merged, [
-    "showCloseButton",
-    "class",
-    "classList",
-    "children",
-  ]);
+  const others = omit(merged, "showCloseButton", "class", "children");
 
   return (
     <DialogSurface
       {...others}
       role="dialog"
       data-slot="dialog-content"
-      class={clsx(classes, local.class)}
-      classList={local.classList}
+      class={[clsx(classes, merged.class)]}
     >
-      {local.children}
-      <Show when={local.showCloseButton}>
+      {merged.children}
+      <Show when={merged.showCloseButton}>
         <DialogClose />
       </Show>
     </DialogSurface>

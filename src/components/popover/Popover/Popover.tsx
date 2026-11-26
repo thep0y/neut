@@ -1,7 +1,8 @@
-import { createMemo, createSignal, createUniqueId, type JSX } from "solid-js";
+import { createMemo, createSignal, createUniqueId } from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { PopoverContext } from "./Popover.context";
 import type { PopoverContextValue, PopoverProps } from "./Popover.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * Popover 根组件：不渲染任何 DOM，只负责状态管理 + 提供 context。
@@ -74,8 +75,8 @@ export function Popover(props: PopoverProps): JSX.Element {
   };
 
   return (
-    <PopoverContext.Provider value={ctx}>
+    <PopoverContext value={ctx}>
       {props.children}
-    </PopoverContext.Provider>
+    </PopoverContext>
   );
 }

@@ -1,5 +1,5 @@
-import { mergeProps, splitProps, type ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { merge, omit } from "solid-js";
+import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { markerVariants } from "./Marker.styles";
 import type { MarkerProps } from "./Marker.types";
@@ -11,25 +11,19 @@ import type { MarkerProps } from "./Marker.types";
 export const Marker = <T extends ValidComponent = "div">(
   props: MarkerProps<T>,
 ) => {
-  const merged = mergeProps(
+  const merged = merge(
     { variant: "default", component: "div" } as const,
     props,
   );
-  const [local, rest] = splitProps(merged, [
-    "variant",
-    "component",
-    "class",
-    "classList",
-  ]);
+  const rest = omit(merged, "variant", "component", "class");
 
   return (
     <Dynamic
       {...rest}
-      component={local.component as ValidComponent}
+      component={merged.component as ValidComponent}
       data-slot="marker"
-      data-variant={local.variant}
-      class={clsx(markerVariants({ variant: local.variant }), local.class)}
-      classList={local.classList}
+      data-variant={merged.variant}
+      class={[clsx(markerVariants({ variant: merged.variant }), merged.class)]}
     />
   );
 };

@@ -1,4 +1,4 @@
-import { createMemo, createSignal, mergeProps, splitProps } from "solid-js";
+import { createMemo, createSignal, merge, omit } from "solid-js";
 import type { ScrollBarProps } from "./ScrollBar.types";
 import { clsx } from "~/utils";
 import { useScrollAreaContext } from "../ScrollArea";
@@ -21,18 +21,14 @@ import { useScrollBarInteraction } from "./useScrollBarInteraction";
 export const ScrollBar = (props: ScrollBarProps) => {
   const ctx = useScrollAreaContext();
 
-  const merged = mergeProps({ orientation: "vertical" } as const, props);
+  const merged = merge({ orientation: "vertical" } as const, props);
 
-  const [local, others] = splitProps(merged, [
-    "orientation",
-    "class",
-    "classList",
-  ]);
+  const others = omit(merged, "orientation", "class");
 
   const [trackEl, setTrackEl] = createSignal<HTMLDivElement>();
   const [active, setActive] = createSignal(false);
 
-  const orientation = () => local.orientation;
+  const orientation = () => merged.orientation;
   const isVerticalAxis = () => isVertical(orientation());
 
   const metrics = createMemo(() =>
@@ -78,13 +74,13 @@ export const ScrollBar = (props: ScrollBarProps) => {
       aria-valuenow={ariaValueNow()}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-hidden={!scrollable()}
-      tabIndex={scrollable() ? 0 : -1}
+      aria-hidden={(!scrollable() === undefined ? undefined : typeof !scrollable() === "boolean" ? (!scrollable() ? "true" : "false") : !scrollable())}
+      tabindex={scrollable() ? 0 : -1}
       onPointerDown={interaction.onTrackPointerDown}
       onKeyDown={interaction.onKeyDown}
       data-orientation={orientation()}
       data-hovering={ctx.hovering() ? "" : undefined}
-      class={clsx(
+      class={[clsx(
         // Layout
         "absolute touch-none select-none transition-opacity duration-150",
         // Opacity — visible on hover/drag, hidden otherwise
@@ -95,10 +91,9 @@ export const ScrollBar = (props: ScrollBarProps) => {
           : "bottom-0 left-0 w-full h-2.5 border-t border-t-transparent p-px flex flex-row",
         // Keyboard focus ring
         "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-neutral-500/70",
-        local.class,
-        local.classList,
-      )}
-      classList={local.classList}
+        merged.class,
+        merged.classList,
+      )]}
       {...others}
     >
       <div

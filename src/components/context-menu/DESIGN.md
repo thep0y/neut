@@ -61,7 +61,7 @@ ContextMenu                 # 不渲染 DOM:开合、虚拟锚点、菜单元素
 - Content：`role="menu"`、`tabindex="-1"`、`aria-activedescendant`。
 - Item：`role="menuitem"` / `menuitemcheckbox` / `menuitemradio`、`aria-disabled`、
   `data-highlighted`；纯图标项需要 `label` 或 `aria-label` 供 typeahead/读屏使用。
-- Trigger：默认 `tabIndex=0`、`data-slot="context-menu-trigger"`、`data-popup-open`、
+- Trigger：默认 `tabindex=0`、`data-slot="context-menu-trigger"`、`data-popup-open`、
   `data-pressed`；**不设置** `aria-haspopup` / `aria-expanded` / `aria-controls`（这是 ContextMenu
   与 DropdownMenu 的一处差异，后者由 Trigger 提供这三项）。
 

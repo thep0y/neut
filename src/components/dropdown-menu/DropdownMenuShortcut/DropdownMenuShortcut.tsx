@@ -1,18 +1,18 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { dropdownMenuShortcutClass } from "../dropdown-menu.styles";
 import type { DropdownMenuShortcutProps } from "./DropdownMenuShortcut.types";
 
 export function DropdownMenuShortcut(props: DropdownMenuShortcutProps) {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+  const rest = omit(props, "class", "children");
 
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      class={clsx(dropdownMenuShortcutClass, local.class)}
+      class={clsx(dropdownMenuShortcutClass, props.class)}
       {...rest}
     >
-      {local.children}
+      {props.children}
     </span>
   );
 }

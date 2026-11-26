@@ -13,7 +13,7 @@ import {
 
 /**
  * 导航按钮：可见性由 Root 的进度/必填状态推导，点击触发上一题/跳过/下一题；
- * 隐藏时 `hidden + inert`、`aria-hidden`、`tabIndex=-1`，可见的 Next/Submit 暴露
+ * 隐藏时 `hidden + inert`、`aria-hidden`、`tabindex=-1`，可见的 Next/Submit 暴露
  * `aria-keyshortcuts="Enter"`。
  */
 function nav(kind: "previous" | "skip" | "next" | "submit") {

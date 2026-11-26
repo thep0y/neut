@@ -1,13 +1,13 @@
-import { splitProps } from "solid-js";
-import type { ComponentProps } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
+import type { ComponentProps } from "@solidjs/web";
 
 export function PopoverTitle(props: ComponentProps<"div">) {
-  const [local, rest] = splitProps(props, ["class"]);
+  const rest = omit(props, "class");
   return (
     <div
       data-slot="popover-title"
-      class={clsx("font-medium", local.class)}
+      class={clsx("font-medium", props.class)}
       {...rest}
     />
   );

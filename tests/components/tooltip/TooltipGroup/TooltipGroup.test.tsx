@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { onMount } from "solid-js";
+import { onSettled } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubRect } from "~tests/components/message-scroller/test-utils";
 import { Tooltip } from "~/components/tooltip/Tooltip/Tooltip";
@@ -33,7 +33,7 @@ function entry(
  */
 function Probe(props: { onReady: (ctx: TooltipGroupContextValue) => void }) {
   const ctx = useTooltipGroupContext();
-  onMount(() => props.onReady(ctx!));
+  onSettled(() => props.onReady(ctx!));
   return null;
 }
 

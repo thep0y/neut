@@ -1,5 +1,5 @@
-import { splitProps, type ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { omit } from "solid-js";
+import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { bubbleContentClasses } from "./BubbleContent.styles";
 import type { BubbleContentProps } from "./BubbleContent.types";
@@ -13,19 +13,14 @@ export const BubbleContent = <T extends ValidComponent = "div">(
 ) => {
   // class / classList 必须显式摘出来并一起传给 Dynamic：
   // `{...props}` 之后再写显式 `class=` 会用 node.className 覆盖掉 classList
-  const [local, others] = splitProps(props as BubbleContentProps, [
-    "component",
-    "class",
-    "classList",
-  ]);
+  const others = omit(props as BubbleContentProps, "component", "class");
 
   return (
     <Dynamic
       {...others}
-      component={(local.component as ValidComponent) ?? "div"}
+      component={((props as BubbleContentProps).component as ValidComponent) ?? "div"}
       data-slot="bubble-content"
-      class={clsx(bubbleContentClasses, local.class)}
-      classList={local.classList}
+      class={[clsx(bubbleContentClasses, (props as BubbleContentProps).class), (props as BubbleContentProps).classList]}
     />
   );
 };

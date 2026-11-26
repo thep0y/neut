@@ -28,7 +28,7 @@ describe("AttachmentGroup", () => {
 
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <AttachmentGroup class="my-row" classList={{ "is-wide": true }} />
+      <AttachmentGroup class={["my-row", { "is-wide": true }]} />
     ));
     const element = groupOf(container);
 

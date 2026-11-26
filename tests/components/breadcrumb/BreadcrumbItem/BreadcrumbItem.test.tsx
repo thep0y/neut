@@ -13,7 +13,7 @@ describe("BreadcrumbItem", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <BreadcrumbItem class="my-class" classList={{ "is-on": true }} />
+      <BreadcrumbItem class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="breadcrumb-item"]');
 

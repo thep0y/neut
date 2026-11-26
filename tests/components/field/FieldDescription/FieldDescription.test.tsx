@@ -13,7 +13,7 @@ describe("FieldDescription", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <FieldDescription class="my-class" classList={{ "is-on": true }} />
+      <FieldDescription class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="field-description"]');
 

@@ -35,8 +35,7 @@ function setup(
       </CarouselContent>
       <CarouselDots />
       <CarouselPrevious
-        class={options.class}
-        classList={options.classList}
+        class={[options.class, options.classList]}
         onClick={options.onClick as never}
         aria-label={options["aria-label"]}
       />

@@ -28,9 +28,9 @@ describe("useImageConfig / ImageConfigContext", () => {
     const custom = { ...imageConfigDefault, path: "/custom/image" };
     let config!: ImageConfigComplete;
     render(() => (
-      <ImageConfigContext.Provider value={custom}>
+      <ImageConfigContext value={custom}>
         <Probe capture={(value) => (config = value)} />
-      </ImageConfigContext.Provider>
+      </ImageConfigContext>
     ));
 
     expect(config.path).toBe("/custom/image");

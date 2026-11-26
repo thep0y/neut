@@ -2,15 +2,15 @@ import {
   createSignal,
   createMemo,
   createUniqueId,
-  createEffect,
-  onCleanup,
-  type JSX,
+  createTrackedEffect,
+  onCleanup
 } from "solid-js";
 import { TooltipContext } from "./Tooltip.context";
 import { useTooltipProviderContext } from "../TooltipProvider/TooltipProvider.context";
 import { useTooltipGroupContext } from "../TooltipGroup/TooltipGroup.context";
 import type { TooltipContextValue, TooltipProps } from "./Tooltip.types";
 import type { Rect } from "~/lib";
+import type { JSX } from "@solidjs/web";
 
 const DEFAULT_OPEN_DELAY = 700;
 const DEFAULT_CLOSE_DELAY = 150;
@@ -137,7 +137,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 
   // 打开期间把自己登记成"组内当前活跃的 tooltip"，供其他 trigger 打开时
   // claim 走（触发平移过渡）。关闭或卸载时自动取消登记。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!group || !open()) return;
     const unregister = group.registerActive({
       rect: () => floating()?.getBoundingClientRect(),
@@ -172,8 +172,8 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   };
 
   return (
-    <TooltipContext.Provider value={ctx}>
+    <TooltipContext value={ctx}>
       {props.children}
-    </TooltipContext.Provider>
+    </TooltipContext>
   );
 }

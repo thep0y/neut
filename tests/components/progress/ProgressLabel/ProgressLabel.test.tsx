@@ -20,7 +20,7 @@ describe("ProgressLabel", () => {
   it("合并类名与 classList 并透传其余属性", () => {
     const { container } = render(() => (
       <Progress value={10}>
-        <ProgressLabel class="my-label" classList={{ muted: true }} id="l" />
+        <ProgressLabel class={["my-label", { muted: true }]} id="l" />
       </Progress>
     ));
     const label = container.querySelector("[data-slot='progress-label']")!;

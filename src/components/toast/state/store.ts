@@ -1,5 +1,6 @@
-import { createUniqueId, type JSXElement } from "solid-js";
-import { createStore, produce } from "solid-js/store";
+import { createUniqueId } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { createStore } from "solid-js";
 import type {
   ExternalToast,
   PromiseT,
@@ -28,9 +29,9 @@ export function getHistory() {
 }
 
 export type CreateToastInput = ExternalToast & {
-  message?: JSXElement;
+  message?: JSX.Element;
   type?: ToastTypes;
-  jsx?: JSXElement;
+  jsx?: JSX.Element;
   promise?: PromiseT;
 };
 
@@ -42,7 +43,7 @@ export function createToast(data: CreateToastInput): string {
   const id = data.id ?? createUniqueId();
 
   setToasts(
-    produce((list) => {
+    ((list) => {
       const existing = list.find((toast) => toast.id === id);
       const next: ToastT = {
         ...data,
@@ -67,7 +68,7 @@ export function createToast(data: CreateToastInput): string {
 /** 标记退场：真正的移除发生在退场动画结束后（由 Toast 调 `removeToast`）。 */
 export function dismissToast(id?: string) {
   setToasts(
-    produce((list) => {
+    ((list) => {
       if (id !== undefined) {
         const toast = list.find((item) => item.id === id);
         if (toast) toast.delete = true;
@@ -82,7 +83,7 @@ export function dismissToast(id?: string) {
 
 export function removeToast(id: string) {
   setToasts(
-    produce((list) => {
+    ((list) => {
       const index = list.findIndex((toast) => toast.id === id);
       if (index !== -1) list.splice(index, 1);
     }),

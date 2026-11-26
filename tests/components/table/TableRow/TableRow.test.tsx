@@ -19,7 +19,7 @@ describe("TableRow", () => {
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
       <table>
-        <TableRow class="my-class" classList={{ "is-on": true }} />
+        <TableRow class={["my-class", { "is-on": true }]} />
       </table>
     ));
     const element = container.querySelector('[data-slot="table-row"]');

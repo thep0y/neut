@@ -24,8 +24,7 @@ describe("AlertDialogPortal", () => {
   it("合并外部 class 与 classList，并透传其余属性", () => {
     render(() => (
       <AlertDialogPortal
-        class="my-portal"
-        classList={{ "is-fixed": true }}
+        class={["my-portal", { "is-fixed": true }]}
         data-testid="portal-extra"
       />
     ));

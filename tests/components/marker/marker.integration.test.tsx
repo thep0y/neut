@@ -83,9 +83,9 @@ describe("Marker 集成 - 多态与样式钩子", () => {
 
   it("class 钩子分别落在 marker / icon / content 上", () => {
     const { container } = render(() => (
-      <Marker class="my-marker" classList={{ "is-muted": true }}>
-        <MarkerIcon class="my-icon" classList={{ "is-spinning": true }} />
-        <MarkerContent class="my-text" classList={{ "is-long": true }} />
+      <Marker class={["my-marker", { "is-muted": true }]}>
+        <MarkerIcon class={["my-icon", { "is-spinning": true }]} />
+        <MarkerContent class={["my-text", { "is-long": true }]} />
       </Marker>
     ));
 

@@ -1,4 +1,4 @@
-import { createStore, produce } from "solid-js/store";
+import { createStore } from "solid-js";
 import { pairConstraintsOf } from "./resizable.constraints";
 import type { PanelRegistry } from "./resizable.registry";
 import { resolvePairSize } from "./resizable.resize";
@@ -52,7 +52,7 @@ export function createPanelSizes(ctx: PanelSizesContext): PanelSizes {
     const list = ctx.metas();
     const before = list.map((meta) => sizeOf(meta.id));
     setStore(
-      produce((draft) => {
+      ((draft) => {
         list.forEach((meta, index) => {
           const value = values[index];
           if (value !== undefined) draft[meta.id] = value;
@@ -84,7 +84,7 @@ export function createPanelSizes(ctx: PanelSizesContext): PanelSizes {
     const nextOld = sizeOf(next.id);
 
     setStore(
-      produce((draft) => {
+      ((draft) => {
         draft[prev.id] = size;
         draft[next.id] = total - size;
       }),
@@ -111,7 +111,7 @@ export function createPanelSizes(ctx: PanelSizesContext): PanelSizes {
 
   const remove = (id: string) => {
     setStore(
-      produce((draft) => {
+      ((draft) => {
         delete draft[id];
       }),
     );

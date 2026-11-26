@@ -1,9 +1,10 @@
-import { Show, children, type JSX, type ParentProps } from "solid-js";
+import { Show, children, type ParentProps } from "solid-js";
 import { Popover } from "~/components/popover";
 import { TimePickerContent } from "../TimePickerContent";
 import { TimePickerTrigger } from "../TimePickerTrigger";
 import { TimePickerContext, createTimePickerState } from "./TimePicker.context";
 import type { TimePickerProps } from "./TimePicker.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * 在 Provider 内部解析 children:必须放在 Provider 的子树里,
@@ -51,7 +52,7 @@ export function TimePicker(props: TimePickerProps): JSX.Element {
   const ctx = createTimePickerState(props);
 
   return (
-    <TimePickerContext.Provider value={ctx}>
+    <TimePickerContext value={ctx}>
       <Popover
         open={props.open}
         defaultOpen={props.defaultOpen}
@@ -60,6 +61,6 @@ export function TimePicker(props: TimePickerProps): JSX.Element {
       >
         <TimePickerSlots>{props.children}</TimePickerSlots>
       </Popover>
-    </TimePickerContext.Provider>
+    </TimePickerContext>
   );
 }

@@ -1,4 +1,4 @@
-import { createEffect, onCleanup } from "solid-js";
+import { createTrackedEffect, onCleanup } from "solid-js";
 
 // ─── 字体配置表 ────────────────────────────────────────────────
 const FONT_MAP = {
@@ -102,12 +102,12 @@ export function useFontLoader(options?: UseFontLoaderOptions) {
   const validLangs = filterValidLangs(langList);
 
   // --- 加载字体资源 ---
-  createEffect(() => {
+  createTrackedEffect(() => {
     loadGoogleFonts(validLangs);
   });
 
   // --- 将 data-lang 写入目标元素 ---
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!apply || validLangs.length === 0) return;
 
     // targetRef 在解构 options 时已默认成 document.documentElement

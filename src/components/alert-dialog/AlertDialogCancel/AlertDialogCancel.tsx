@@ -1,4 +1,4 @@
-import { mergeProps, splitProps } from "solid-js";
+import { merge, omit } from "solid-js";
 import type { AlertDialogCancelProps } from "./AlertDialogCancel.types";
 import { Button } from "~/components/button";
 import { useDialogContext } from "~/components/dialog";
@@ -6,8 +6,8 @@ import { useDialogContext } from "~/components/dialog";
 export const AlertDialogCancel = (props: AlertDialogCancelProps) => {
   const { setOpen } = useDialogContext();
 
-  const merged = mergeProps({ variant: "outline", size: "md" } as const, props);
-  const [local, others] = splitProps(merged, ["onClick"]);
+  const merged = merge({ variant: "outline", size: "md" } as const, props);
+  const others = omit(merged, "onClick");
 
   return (
     <Button
@@ -16,7 +16,7 @@ export const AlertDialogCancel = (props: AlertDialogCancelProps) => {
       onClick={(event) => {
         // 与 AlertDialogAction 一致：先转发调用方回调再关闭，
         // 否则用户的 onClick 会被这一行静默替换掉
-        local.onClick?.(event);
+        merged.onClick?.(event);
         setOpen(false, "close-press", event);
       }}
     />

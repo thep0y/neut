@@ -1,5 +1,5 @@
-import { For, Show, mergeProps, type Component } from "solid-js";
-import { Portal } from "solid-js/web";
+import { For, Show, merge, type Component } from "solid-js";
+import { Portal } from "@solidjs/web";
 import { removeToast, useSonner } from "../state/toast";
 import type { ToasterProps } from "./Toaster.types";
 import { getDocumentDirection } from "./Toaster.utils";
@@ -11,7 +11,7 @@ import { useToaster } from "./useToaster";
  * `ToastViewport`，选择/展开算法交给 `useToaster`。
  */
 export const Toaster: Component<ToasterProps> = (props) => {
-  const merged = mergeProps(
+  const merged = merge(
     {
       position: "bottom-right",
       gap: 14,

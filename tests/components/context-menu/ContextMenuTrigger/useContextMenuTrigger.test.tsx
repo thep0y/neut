@@ -50,9 +50,9 @@ function setup(overrides: Partial<ContextMenuContextValue> = {}): {
 
   // attachListeners 通过 ref 在 owner 内调用，这样 onCleanup 才会真正登记
   const rendered = render(() => (
-    <ContextMenuContext.Provider value={root}>
+    <ContextMenuContext value={root}>
       <Trigger />
-    </ContextMenuContext.Provider>
+    </ContextMenuContext>
   ));
 
   const element = rendered.container.querySelector(

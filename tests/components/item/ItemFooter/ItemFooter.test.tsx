@@ -13,7 +13,7 @@ describe("ItemFooter", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <ItemFooter class="my-class" classList={{ "is-on": true }} />
+      <ItemFooter class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="item-footer"]');
 

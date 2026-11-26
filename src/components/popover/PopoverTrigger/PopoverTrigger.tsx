@@ -1,5 +1,4 @@
-import type { ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
 import { mergeRefs } from "~/utils";
 import { usePopoverTrigger } from "./usePopoverTrigger";
@@ -20,7 +19,7 @@ export const PopoverTrigger = <
       disabled={isDisabled()}
       data-slot="popover-trigger"
       aria-haspopup="dialog"
-      aria-expanded={ctx.open()}
+      aria-expanded={(ctx.open() === undefined ? undefined : typeof ctx.open() === "boolean" ? (ctx.open() ? "true" : "false") : ctx.open())}
       aria-controls={ctx.open() ? ctx.contentId : undefined}
       data-state={ctx.open() ? "open" : "closed"}
     />

@@ -32,8 +32,7 @@ describe("AvatarImage", () => {
         <AvatarImage
           src="/a.png"
           alt="头像"
-          class="my-img"
-          classList={{ "is-square": true }}
+          class={["my-img", { "is-square": true }]}
         />
       </Avatar>
     ));

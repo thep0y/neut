@@ -18,7 +18,7 @@ describe("AlertAction", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <AlertAction class="my-action" classList={{ "is-sticky": true }} />
+      <AlertAction class={["my-action", { "is-sticky": true }]} />
     ));
     const element = actionOf(container);
 

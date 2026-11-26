@@ -1,5 +1,4 @@
 import { render, screen } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Popover } from "~/components/popover/Popover/Popover";
 import { TimePickerContext } from "~/components/time-picker/TimePicker/TimePicker.context";
@@ -9,6 +8,7 @@ import {
   type FakeTimePickerContextOptions,
   smallOptions,
 } from "~tests/components/time-picker/test-utils";
+import type { JSX } from "@solidjs/web";
 
 /**
  * `TimePickerContent` 复用 PopoverContent 的定位/动画/外点关闭，自己只负责
@@ -32,7 +32,7 @@ function renderContent(options: ContentOptions = {}) {
 
   const view = render(() => (
     <Popover defaultOpen>
-      <TimePickerContext.Provider value={fake.ctx}>
+      <TimePickerContext value={fake.ctx}>
         <TimePickerContent
           side={options.side}
           align={options.align}
@@ -40,7 +40,7 @@ function renderContent(options: ContentOptions = {}) {
         >
           {options.children}
         </TimePickerContent>
-      </TimePickerContext.Provider>
+      </TimePickerContext>
     </Popover>
   ));
 

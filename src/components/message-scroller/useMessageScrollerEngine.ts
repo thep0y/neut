@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onCleanup } from "solid-js";
+import { createTrackedEffect, createSignal, onCleanup } from "solid-js";
 import type {
   MessageScrollerContextValue,
   MessageScrollerItemEntry,
@@ -137,7 +137,7 @@ export function useMessageScrollerEngine(
   };
 
   // 内容观察：初次定位 / prepend 保位 / 新回合锚定 / 跟随 / 尺寸
-  createEffect(() => {
+  createTrackedEffect(() => {
     const root = content();
     if (!root) return;
     handleContentChange();
@@ -178,7 +178,7 @@ export function useMessageScrollerEngine(
   });
 
   // 视口：scroll / 用户滚动意图 / 尺寸
-  createEffect(() => {
+  createTrackedEffect(() => {
     const vp = viewport();
     if (!vp) return;
     visibility.ensureObserver();

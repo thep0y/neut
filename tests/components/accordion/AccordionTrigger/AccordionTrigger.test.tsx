@@ -248,8 +248,7 @@ describe("AccordionTrigger - 交互", () => {
       <Accordion>
         <AccordionItem value="a">
           <AccordionTrigger
-            class="my-trigger"
-            classList={{ "is-bold": true }}
+            class={["my-trigger", { "is-bold": true }]}
             id="trig"
           >
             <span data-testid="custom">自定义</span>

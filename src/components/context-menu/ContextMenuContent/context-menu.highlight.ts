@@ -1,5 +1,5 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createMemo,
   createSignal,
   type Accessor,
@@ -70,14 +70,14 @@ export function createHighlight(
   );
 
   // 高亮项变化时滚动到可见区域
-  createEffect(() => {
+  createTrackedEffect(() => {
     const entry = activeEntry();
     if (!entry) return;
     entry.element.scrollIntoView({ block: "nearest" });
   });
 
   // 关闭时清空高亮与子菜单状态
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (options.open()) return;
     setActiveIdInternal(undefined);
     options.closeOpenPopup();

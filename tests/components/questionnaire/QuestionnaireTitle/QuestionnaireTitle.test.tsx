@@ -38,8 +38,7 @@ describe("QuestionnaireTitle - 渲染", () => {
   it("class 与 classList 都作用到元素上", () => {
     render(() => (
       <QuestionnaireTitle
-        class="custom-title"
-        classList={{ "is-on": true, "is-off": false }}
+        class={["custom-title", { "is-on": true, "is-off": false }]}
       />
     ));
 

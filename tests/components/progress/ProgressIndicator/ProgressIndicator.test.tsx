@@ -41,8 +41,7 @@ describe("ProgressIndicator", () => {
     const { container } = render(() => (
       <Progress value={25}>
         <ProgressIndicator
-          class="my-indicator"
-          classList={{ "is-striped": true }}
+          class={["my-indicator", { "is-striped": true }]}
           id="i"
         />
       </Progress>

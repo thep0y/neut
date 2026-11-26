@@ -36,7 +36,7 @@ describe("AttachmentMedia - variant", () => {
 describe("AttachmentMedia - 类名与属性透传", () => {
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <AttachmentMedia class="my-media" classList={{ "is-round": true }} />
+      <AttachmentMedia class={["my-media", { "is-round": true }]} />
     ));
     const element = mediaOf(container);
 

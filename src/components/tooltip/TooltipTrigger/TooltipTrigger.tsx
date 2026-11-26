@@ -1,5 +1,4 @@
-import type { ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { Dynamic, type ValidComponent } from "@solidjs/web";
 
 import { useTooltipTrigger } from "./useTooltipTrigger";
 import type { TooltipTriggerProps } from "./TooltipTrigger.types";

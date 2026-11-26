@@ -13,7 +13,7 @@ describe("ItemTitle", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <ItemTitle class="my-class" classList={{ "is-on": true }} />
+      <ItemTitle class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="item-title"]');
 

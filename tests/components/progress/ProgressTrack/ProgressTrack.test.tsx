@@ -39,8 +39,7 @@ describe("ProgressTrack", () => {
     const { container } = render(() => (
       <Progress value={10}>
         <ProgressTrack
-          class="my-track"
-          classList={{ "is-dashed": true }}
+          class={["my-track", { "is-dashed": true }]}
           id="t"
         />
       </Progress>

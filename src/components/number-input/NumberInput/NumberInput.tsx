@@ -1,4 +1,4 @@
-import { createEffect, createSignal, type JSX } from "solid-js";
+import { createTrackedEffect, createSignal } from "solid-js";
 import { Minus, Plus } from "@lucide/solid";
 import {
   InputGroup,
@@ -18,6 +18,7 @@ import type {
   NumberInputChangeReason,
   NumberInputProps,
 } from "./NumberInput.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * NumberInput:数字输入框,带自定义的减/加按钮,避开原生 `type="number"`
@@ -53,7 +54,7 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
   const [text, setText] = createSignal(format(value()));
 
   // 外部值变化时同步显示文本;正在输入时不要覆盖用户正在敲的内容
-  createEffect(() => {
+  createTrackedEffect(() => {
     const next = value();
     if (focused()) return;
     setText(format(next));

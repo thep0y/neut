@@ -1,14 +1,14 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { LabelProps } from "./Label.types";
 import { clsx } from "~/utils";
 
 export const Label = (props: LabelProps) => {
   let ref: HTMLLabelElement | undefined;
-  const [local, others] = splitProps(props, ["for", "class", "classList"]);
+  const others = omit(props, "for", "class");
 
   const handleClick = (e: MouseEvent) => {
     // 兄弟元素用 for 查找
-    const htmlFor = local.for;
+    const htmlFor = props.for;
     if (htmlFor) {
       const target = document.querySelector<HTMLElement>(
         `[aria-labelledby="${htmlFor}"]`,
@@ -37,13 +37,12 @@ export const Label = (props: LabelProps) => {
     // biome-ignore lint/a11y/noLabelWithoutControl: ignore
     <label
       ref={ref}
-      for={local.for}
+      for={props.for}
       data-slot="label"
-      class={clsx(
+      class={[clsx(
         "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
-        local.class,
-      )}
-      classList={local.classList}
+        props.class,
+      )]}
       onClick={handleClick}
       {...others}
     />

@@ -1,4 +1,3 @@
-import type { ValidComponent } from "solid-js";
 import { Clock } from "@lucide/solid";
 import type { Button } from "~/components/button";
 import { PopoverTrigger } from "~/components/popover";
@@ -6,6 +5,7 @@ import type { PopoverTriggerProps } from "~/components/popover";
 import { clsx } from "~/utils";
 import { useTimePickerContext } from "../TimePicker/TimePicker.context";
 import type { TimePickerTriggerProps } from "./TimePickerTrigger.types";
+import type { ValidComponent } from "@solidjs/web";
 
 /**
  * TimePicker 的触发器:复用 <PopoverTrigger> 的按钮语义与 ARIA

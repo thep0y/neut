@@ -14,7 +14,7 @@ describe("ItemSeparator", () => {
 
   it("合并 class / classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <ItemSeparator class="my-sep" classList={{ "is-thin": true }} />
+      <ItemSeparator class={["my-sep", { "is-thin": true }]} />
     ));
     const element = container.querySelector('[data-slot="item-separator"]')!;
 

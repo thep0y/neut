@@ -24,7 +24,7 @@ describe("SidebarMenuSubItem", () => {
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarMenuSubItem classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarMenuSubItem class={{ "keep-me": true, "drop-me": false }} />
     ));
 
     expect(item()).toHaveClass("keep-me");

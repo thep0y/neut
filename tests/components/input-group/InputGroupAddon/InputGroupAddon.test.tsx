@@ -43,7 +43,7 @@ describe("InputGroupAddon", () => {
 
   it("渲染 role=group 与外部 class / classList", () => {
     const { container } = render(() => (
-      <InputGroupAddon class="my-addon" classList={{ "is-block": true }} />
+      <InputGroupAddon class={["my-addon", { "is-block": true }]} />
     ));
     const addon = container.querySelector('[data-slot="input-group-addon"]');
 

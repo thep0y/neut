@@ -1,5 +1,5 @@
-import { onCleanup, type ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { onCleanup } from "solid-js";
+import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
 import { mergeRefs } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
@@ -32,7 +32,7 @@ export const DrawerTrigger = <
       )}
       data-slot="drawer-trigger"
       aria-haspopup="dialog"
-      aria-expanded={ctx.open()}
+      aria-expanded={(ctx.open() === undefined ? undefined : typeof ctx.open() === "boolean" ? (ctx.open() ? "true" : "false") : ctx.open())}
       aria-controls={ctx.open() ? ctx.contentId : undefined}
       data-state={ctx.open() ? "open" : "closed"}
     />

@@ -54,7 +54,7 @@ describe("ButtonGroup - 方向", () => {
 
   it("[当前行为] 未传 orientation 时只应用横向类名，不输出 data-orientation", () => {
     // 观察项：本仓库的 Bubble / BubbleReactions / ButtonGroupSeparator 都会用
-    // mergeProps 补默认值并落到 data-* 上；ButtonGroup 的默认值只存在于 cva，
+    // merge 补默认值并落到 data-* 上；ButtonGroup 的默认值只存在于 cva，
     // 因此默认状态下 data-orientation 缺失（见报告「未覆盖/观察项」）。
     const { container } = render(() => <ButtonGroup />);
     const element = groupOf(container);
@@ -67,7 +67,7 @@ describe("ButtonGroup - 方向", () => {
 describe("ButtonGroup - 透传", () => {
   it("合并 class 与 classList，且内置类名不被顶掉", () => {
     const { container } = render(() => (
-      <ButtonGroup class="my-group" classList={{ "is-compact": true }} />
+      <ButtonGroup class={["my-group", { "is-compact": true }]} />
     ));
     const element = groupOf(container);
 

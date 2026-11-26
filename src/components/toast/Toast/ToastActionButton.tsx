@@ -1,6 +1,6 @@
-import type { JSX } from "solid-js";
 import { clsx } from "~/utils";
 import type { Action } from "./Toast.types";
+import type { JSX } from "@solidjs/web";
 
 export interface ToastActionButtonProps {
   /** 已经收窄过的操作对象 */

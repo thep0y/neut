@@ -17,7 +17,7 @@ describe("Table", () => {
 
   it("class 与 classList 落在 table 上，容器样式不受影响", () => {
     const { container } = render(() => (
-      <Table class="my-table" classList={{ "is-bordered": true }} />
+      <Table class={["my-table", { "is-bordered": true }]} />
     ));
     const table = container.querySelector('[data-slot="table"]')!;
 

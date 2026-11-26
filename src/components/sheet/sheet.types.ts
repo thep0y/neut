@@ -1,7 +1,7 @@
-import type { ValidComponent } from "solid-js";
 import type { ButtonProps } from "~/components/button";
 import type { DialogProps, DialogSurfaceProps } from "~/components/dialog";
 import type { BaseProps, PolymorphicProps } from "~/types";
+import type { ValidComponent } from "@solidjs/web";
 
 export type SheetSide = "top" | "right" | "bottom" | "left";
 

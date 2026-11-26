@@ -1,4 +1,4 @@
-import { createEffect, Show, splitProps } from "solid-js";
+import { createTrackedEffect, Show, omit } from "solid-js";
 import { useContextMenuContext } from "../ContextMenu/ContextMenu.context";
 import { ContextMenuPopupSurface } from "./ContextMenuPopupSurface";
 import type { ContextMenuContentProps } from "./ContextMenuContent.types";
@@ -13,22 +13,10 @@ import { createContextMenuPopupRuntime } from "./useContextMenuContent";
  */
 export function ContextMenuContent(props: ContextMenuContentProps) {
   const root = useContextMenuContext("ContextMenuContent");
-  const [local, rest] = splitProps(props, [
-    "class",
-    "style",
-    "children",
-    "side",
-    "align",
-    "sideOffset",
-    "alignOffset",
-    "collisionPadding",
-    "dir",
-    "finalFocus",
-    "onKeyDown",
-  ]);
+  const rest = omit(props, "class", "style", "children", "side", "align", "sideOffset", "alignOffset", "collisionPadding", "dir", "finalFocus", "onKeyDown");
 
-  const side = () => local.side ?? "right";
-  const align = () => local.align ?? "start";
+  const side = () => props.side ?? "right";
+  const align = () => props.align ?? "start";
 
   const runtime = createContextMenuPopupRuntime({
     root,
@@ -37,15 +25,15 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
     reference: root.anchor,
     side,
     align,
-    sideOffset: () => local.sideOffset ?? 0,
-    alignOffset: () => local.alignOffset ?? 4,
-    collisionPadding: () => local.collisionPadding ?? 5,
-    dir: () => local.dir,
+    sideOffset: () => props.sideOffset ?? 0,
+    alignOffset: () => props.alignOffset ?? 4,
+    collisionPadding: () => props.collisionPadding ?? 5,
+    dir: () => props.dir,
   });
 
   // Popup 的 finalFocus 是浮层级配置,但焦点回收由根组件统一执行,
   // 因此这里把值同步给根状态。
-  createEffect(() => root.setFinalFocus(local.finalFocus !== false));
+  createTrackedEffect(() => root.setFinalFocus(props.finalFocus !== false));
 
   return (
     <Show when={root.anchor() !== undefined}>
@@ -55,14 +43,14 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
         contentId={root.contentId}
         open={root.open}
         side={side}
-        dir={() => local.dir}
+        dir={() => props.dir}
         registerMenuElement={root.registerMenuElement}
-        class={local.class}
-        style={local.style}
-        onKeyDown={local.onKeyDown}
+        class={props.class}
+        style={props.style}
+        onKeyDown={props.onKeyDown}
         rest={rest}
       >
-        {local.children}
+        {props.children}
       </ContextMenuPopupSurface>
     </Show>
   );

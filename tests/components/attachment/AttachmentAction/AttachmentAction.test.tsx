@@ -53,8 +53,7 @@ describe("AttachmentAction - 覆盖与透传", () => {
     const { container } = render(() => (
       <AttachmentAction
         aria-label="移除 sales.pdf"
-        class="my-action"
-        classList={{ "is-danger": true }}
+        class={["my-action", { "is-danger": true }]}
         onClick={onClick}
       >
         <span data-testid="icon" />

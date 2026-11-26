@@ -28,7 +28,7 @@ describe("ContextMenuTrigger - 渲染与多态", () => {
   it("tabIndex 与 class 可以被调用方覆盖/合并", () => {
     render(() => (
       <ContextMenu>
-        <ContextMenuTrigger tabIndex={-1} class="my-trigger">
+        <ContextMenuTrigger tabindex={-1} class="my-trigger">
           区域
         </ContextMenuTrigger>
       </ContextMenu>

@@ -1,46 +1,31 @@
-import { createMemo, createSignal, mergeProps, splitProps } from "solid-js";
+import { createMemo, createSignal, merge, omit } from "solid-js";
 import type { SwitchProps } from "./Switch.types";
 import { callEventHandler, clsx } from "~/utils";
 import { classes } from "./Switch.styles";
 
 export const Switch = (props: SwitchProps) => {
-  const merged = mergeProps({ size: "md" } as const, props);
+  const merged = merge({ size: "md" } as const, props);
 
-  const [local, events, others] = splitProps(
-    merged,
-    [
-      "id",
-      "checked",
-      "defaultChecked",
-      "onCheckedChange",
-      "size",
-      "disabled",
-      "name",
-      "value",
-      "class",
-      "classList",
-    ],
-    ["onKeyDown"],
-  );
+  const others = omit(merged, "id", "checked", "defaultChecked", "onCheckedChange", "size", "disabled", "name", "value", "class", "onKeyDown");;
 
   const [internalChecked, setInternalChecked] = createSignal(
-    local.defaultChecked ?? false,
+    merged.defaultChecked ?? false,
   );
 
   const toggle = () => {
-    if (local.checked !== undefined) {
-      setInternalChecked(local.checked);
-      local.onCheckedChange?.(!local.checked);
+    if (merged.checked !== undefined) {
+      setInternalChecked(merged.checked);
+      merged.onCheckedChange?.(!merged.checked);
       return;
     }
 
     const newChecked = !internalChecked();
     setInternalChecked(newChecked);
-    local.onCheckedChange?.(newChecked);
+    merged.onCheckedChange?.(newChecked);
   };
 
   const handleClick = () => {
-    if (local.disabled) return;
+    if (merged.disabled) return;
     toggle();
   };
 
@@ -50,8 +35,8 @@ export const Switch = (props: SwitchProps) => {
    * button 实现。先让用户 onKeyDown 跑，用户 preventDefault 表示自行处理。
    */
   const handleKeyDown = (event: KeyboardEvent) => {
-    callEventHandler(events.onKeyDown, event);
-    if (event.defaultPrevented || local.disabled) return;
+    callEventHandler(merged.onKeyDown, event);
+    if (event.defaultPrevented || merged.disabled) return;
     if (event.key !== " " && event.key !== "Enter") return;
 
     event.preventDefault();
@@ -60,21 +45,20 @@ export const Switch = (props: SwitchProps) => {
   };
 
   const checked = createMemo(() =>
-    local.checked !== undefined ? local.checked : internalChecked(),
+    merged.checked !== undefined ? merged.checked : internalChecked(),
   );
 
   return (
     <span
       data-slot="switch"
-      data-size={local.size}
-      data-checked={checked()}
-      data-disabled={local.disabled}
+      data-size={merged.size}
+      data-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
+      data-disabled={(merged.disabled === undefined ? undefined : typeof merged.disabled === "boolean" ? (merged.disabled ? "true" : "false") : merged.disabled)}
       role="switch"
-      tabIndex={0}
-      aria-checked={checked()}
-      aria-disabled={local.disabled}
-      class={clsx(classes.switch, local.class)}
-      classList={local.classList}
+      tabindex={0}
+      aria-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
+      aria-disabled={(merged.disabled === undefined ? undefined : typeof merged.disabled === "boolean" ? (merged.disabled ? "true" : "false") : merged.disabled)}
+      class={[clsx(classes.switch, merged.class)]}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       {...others}
@@ -82,18 +66,18 @@ export const Switch = (props: SwitchProps) => {
       <span
         data-slot="switch-thumb"
         class={classes.thumb}
-        data-checked={checked()}
+        data-checked={(checked() === undefined ? undefined : typeof checked() === "boolean" ? (checked() ? "true" : "false") : checked())}
       />
       <input
-        id={local.id}
-        tabIndex={-1}
+        id={merged.id}
+        tabindex={-1}
         aria-hidden="true"
         type="checkbox"
         checked={checked()}
-        name={local.name}
-        value={local.value}
+        name={merged.name}
+        value={merged.value}
         class="sr-only"
-        disabled={local.disabled}
+        disabled={merged.disabled}
       />
     </span>
   );

@@ -1,4 +1,4 @@
-import { createUniqueId, onCleanup, onMount } from "solid-js";
+import { createUniqueId, onCleanup, onSettled } from "solid-js";
 import { useContextMenuPopup } from "./context-menu.context";
 import type {
   ContextMenuChangeEventReason,
@@ -40,7 +40,7 @@ export function useContextMenuEntry(
   const popup = useContextMenuPopup(options.component);
   const id = `context-menu-item-${createUniqueId()}`;
 
-  onMount(() => {
+  onSettled(() => {
     const element = options.element();
     if (!element) return;
 

@@ -14,7 +14,7 @@ describe("Pagination", () => {
 
   it("合并类名与 classList", () => {
     const { container } = render(() => (
-      <Pagination class="my-pagination" classList={{ "is-centered": true }} />
+      <Pagination class={["my-pagination", { "is-centered": true }]} />
     ));
     const nav = container.querySelector('[data-slot="pagination"]');
 

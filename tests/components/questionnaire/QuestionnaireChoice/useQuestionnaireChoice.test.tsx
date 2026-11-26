@@ -60,9 +60,9 @@ function createFakeItemContext(
   };
 
   const wrapper = (props: ParentProps) => (
-    <QuestionnaireItemContext.Provider value={ctx}>
+    <QuestionnaireItemContext value={ctx}>
       {props.children}
-    </QuestionnaireItemContext.Provider>
+    </QuestionnaireItemContext>
   );
 
   return {

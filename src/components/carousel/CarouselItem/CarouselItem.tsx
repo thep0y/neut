@@ -1,4 +1,4 @@
-import { onCleanup, onMount } from "solid-js";
+import { onCleanup, onSettled } from "solid-js";
 import { clsx } from "~/utils";
 import { useCarouselContext } from "../Carousel";
 import type { CarouselItemProps } from "./CarouselItem.types";
@@ -7,7 +7,7 @@ export const CarouselItem = (props: CarouselItemProps) => {
   const { currentIndex, registerItem, orientation, itemSize, viewportSize } =
     useCarouselContext();
 
-  onMount(() => {
+  onSettled(() => {
     const unregister = registerItem();
     // 记录注册顺序（简化：由父层传入 index）
     onCleanup(unregister);
@@ -41,7 +41,7 @@ export const CarouselItem = (props: CarouselItemProps) => {
       aria-label={
         props.index !== undefined ? `Slide ${props.index + 1}` : "Slide"
       }
-      aria-hidden={!isVisible()}
+      aria-hidden={(!isVisible() === undefined ? undefined : typeof !isVisible() === "boolean" ? (!isVisible() ? "true" : "false") : !isVisible())}
       class={clsx(
         "min-w-0 shrink-0 grow-0 basis-full",
         orientation() === "horizontal" ? "pl-4" : "pt-4",

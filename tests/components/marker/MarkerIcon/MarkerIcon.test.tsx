@@ -24,14 +24,14 @@ describe("MarkerIcon", () => {
   });
 
   it("始终 aria-hidden=true：调用方显式传 false 也不会暴露给辅助技术", () => {
-    const { container } = render(() => <MarkerIcon aria-hidden={false} />);
+    const { container } = render(() => <MarkerIcon aria-hidden={(false === undefined ? undefined : typeof false === "boolean" ? (false ? "true" : "false") : false)} />);
 
     expect(iconOf(container).getAttribute("aria-hidden")).toBe("true");
   });
 
   it("合并 class 与 classList，且内置类名不被顶掉", () => {
     const { container } = render(() => (
-      <MarkerIcon class="my-icon" classList={{ "is-spinning": true }} />
+      <MarkerIcon class={["my-icon", { "is-spinning": true }]} />
     ));
     const element = iconOf(container);
 

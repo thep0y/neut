@@ -61,8 +61,7 @@ describe("Progress - ARIA 与状态", () => {
     const { container } = render(() => (
       <Progress
         value={20}
-        class="my-progress"
-        classList={{ "is-thin": true }}
+        class={["my-progress", { "is-thin": true }]}
         id="p"
       />
     ));

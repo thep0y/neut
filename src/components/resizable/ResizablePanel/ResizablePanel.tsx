@@ -1,4 +1,4 @@
-import { createUniqueId, mergeProps, splitProps } from "solid-js";
+import { createUniqueId, merge, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { buildPanelStyleText, roundPercent } from "../resizable.utils";
@@ -13,45 +13,29 @@ import { useResizablePanel } from "./useResizablePanel";
  */
 export function ResizablePanel(props: ResizablePanelProps) {
   const ctx = useResizablePanelGroupContext("ResizablePanel");
-  const merged = mergeProps(
+  const merged = merge(
     { minSize: 0, maxSize: 100, collapsible: false, collapsedSize: 0 } as const,
     props,
   );
-  const [local, rest] = splitProps(merged, [
-    "id",
-    "defaultSize",
-    "minSize",
-    "maxSize",
-    "collapsible",
-    "collapsedSize",
-    "onResize",
-    "onCollapse",
-    "onExpand",
-    "panelRef",
-    "class",
-    "classList",
-    "style",
-    "children",
-  ]);
+  const rest = omit(merged, "id", "defaultSize", "minSize", "maxSize", "collapsible", "collapsedSize", "onResize", "onCollapse", "onExpand", "panelRef", "class", "style", "children");
 
   // 自动 id 只用于引擎/持久化，不回写到 DOM 的 id 属性（只有显式传入才透传）
-  const id = local.id ?? createUniqueId();
+  const id = merged.id ?? createUniqueId();
   const { size, register } = useResizablePanel({ ctx, id, local });
 
   return (
     <div
       {...rest}
-      id={local.id}
+      id={merged.id}
       ref={register}
       data-slot="resizable-panel"
       data-panel-id={id}
       data-panel-size={roundPercent(size())}
       data-panel-collapsed={ctx.isPanelCollapsed(id) ? "" : undefined}
-      style={buildPanelStyleText(size(), local.style)}
-      class={clsx("relative min-h-0 min-w-0 overflow-hidden", local.class)}
-      classList={local.classList}
+      style={buildPanelStyleText(size(), merged.style)}
+      class={[clsx("relative min-h-0 min-w-0 overflow-hidden", merged.class)]}
     >
-      {local.children}
+      {merged.children}
     </div>
   );
 }

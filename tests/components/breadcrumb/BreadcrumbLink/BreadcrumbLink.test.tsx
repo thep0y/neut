@@ -31,7 +31,7 @@ describe("BreadcrumbLink", () => {
 
   it("合并类名与 classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <BreadcrumbLink class="my-link" classList={{ "is-active": true }} id="l">
+      <BreadcrumbLink class={["my-link", { "is-active": true }]} id="l">
         文档
       </BreadcrumbLink>
     ));

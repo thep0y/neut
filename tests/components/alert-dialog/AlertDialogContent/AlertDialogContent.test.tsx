@@ -1,5 +1,4 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { AlertDialog } from "~/components/alert-dialog/AlertDialog/AlertDialog";
 import { AlertDialogContent } from "~/components/alert-dialog/AlertDialogContent/AlertDialogContent";
@@ -9,6 +8,7 @@ import {
   dialogContextWrapper,
   fakeDialogContext,
 } from "~tests/components/alert-dialog/test-utils";
+import type { JSX } from "@solidjs/web";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -104,7 +104,7 @@ describe("AlertDialogContent - 渲染与 ARIA", () => {
   it("合并外部 class 与 classList", () => {
     renderIn(
       () => (
-        <AlertDialogContent class="my-content" classList={{ "is-tight": true }}>
+        <AlertDialogContent class={["my-content", { "is-tight": true }]}>
           正文
         </AlertDialogContent>
       ),

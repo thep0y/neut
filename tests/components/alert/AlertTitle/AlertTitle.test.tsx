@@ -18,7 +18,7 @@ describe("AlertTitle", () => {
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <AlertTitle class="my-title" classList={{ "is-large": true }} />
+      <AlertTitle class={["my-title", { "is-large": true }]} />
     ));
     const element = titleOf(container);
 

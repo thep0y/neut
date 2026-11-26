@@ -6,7 +6,7 @@ import { InputGroupTextarea } from "~/components/input-group/InputGroupTextarea/
 describe("InputGroupTextarea", () => {
   it("渲染 textarea，带 data-slot=input-group-control 与合并类名", () => {
     const { container } = render(() => (
-      <InputGroupTextarea class="my-area" classList={{ tall: true }} />
+      <InputGroupTextarea class={["my-area", { tall: true }]} />
     ));
     const textarea = container.querySelector("textarea");
 

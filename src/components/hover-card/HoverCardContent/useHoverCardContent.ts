@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { createTrackedEffect, createMemo, createSignal, onCleanup } from "solid-js";
 import {
   containingBlockOffset,
   createPositioner,
@@ -51,7 +51,7 @@ export function useHoverCardContent(props: () => HoverCardContentProps) {
   const [animationState, setAnimationState] = createSignal<"open" | "closed">(
     "closed",
   );
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (isVisible()) {
       const raf = requestAnimationFrame(() => setAnimationState("open"));
       onCleanup(() => cancelAnimationFrame(raf));
@@ -63,7 +63,7 @@ export function useHoverCardContent(props: () => HoverCardContentProps) {
   const [contentElement, setContentElement] = createSignal<HTMLElement>();
   const [mounted, setMounted] = createSignal(isVisible());
 
-  createEffect((wasVisible: boolean) => {
+  createTrackedEffect((wasVisible: boolean) => {
     const visible = isVisible();
     const el = contentElement();
     if (visible) {

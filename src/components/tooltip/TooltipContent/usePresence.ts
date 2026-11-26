@@ -1,4 +1,4 @@
-import { type Accessor, createEffect, createSignal, onCleanup } from "solid-js";
+import { type Accessor, createTrackedEffect, createSignal, onCleanup } from "solid-js";
 
 /** 没有触发任何 CSS animation 时的兜底卸载延迟（ms） */
 export const EXIT_FALLBACK_MS = 300;
@@ -31,7 +31,7 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
   const fallbackMs = options.fallbackMs ?? EXIT_FALLBACK_MS;
   const [mounted, setMounted] = createSignal(options.visible());
 
-  createEffect<boolean>((wasVisible) => {
+  createTrackedEffect<boolean>((wasVisible) => {
     const visible = options.visible();
     const element = options.element();
 

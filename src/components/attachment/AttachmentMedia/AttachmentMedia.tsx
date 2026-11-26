@@ -1,24 +1,23 @@
-import { mergeProps, splitProps } from "solid-js";
+import { merge, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { attachmentMediaVariants } from "./AttachmentMedia.styles";
 import type { AttachmentMediaProps } from "./AttachmentMedia.types";
 
 /** 附件媒体槽：图标或图片预览 */
 export const AttachmentMedia = (props: AttachmentMediaProps) => {
-  const merged = mergeProps({ variant: "icon" } as const, props);
+  const merged = merge({ variant: "icon" } as const, props);
 
-  const [local, rest] = splitProps(merged, ["variant", "class", "classList"]);
+  const rest = omit(merged, "variant", "class");
 
   return (
     <div
       {...rest}
       data-slot="attachment-media"
-      data-variant={local.variant}
-      class={clsx(
-        attachmentMediaVariants({ variant: local.variant }),
-        local.class,
-      )}
-      classList={local.classList}
+      data-variant={merged.variant}
+      class={[clsx(
+        attachmentMediaVariants({ variant: merged.variant }),
+        merged.class,
+      )]}
     />
   );
 };

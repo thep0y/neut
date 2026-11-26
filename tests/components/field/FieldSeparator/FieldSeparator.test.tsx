@@ -28,7 +28,7 @@ describe("FieldSeparator", () => {
 
   it("合并 class / classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <FieldSeparator class="my-sep" classList={{ "is-thin": true }}>
+      <FieldSeparator class={["my-sep", { "is-thin": true }]}>
         或
       </FieldSeparator>
     ));

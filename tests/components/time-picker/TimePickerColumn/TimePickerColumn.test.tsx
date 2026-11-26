@@ -30,13 +30,13 @@ function renderColumn(
   }
 
   const view = render(() => (
-    <TimePickerContext.Provider value={fake.ctx}>
+    <TimePickerContext value={fake.ctx}>
       <TimePickerColumn
         unit={options.unit ?? "hour"}
         label={options.label}
         class={options.class}
       />
-    </TimePickerContext.Provider>
+    </TimePickerContext>
   ));
 
   return { fake, ...view };

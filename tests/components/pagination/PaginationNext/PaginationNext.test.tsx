@@ -24,7 +24,7 @@ describe("PaginationNext", () => {
 
   it("class 与 classList 合并到链接上", () => {
     const { container } = render(() => (
-      <PaginationNext class="my-next" classList={{ "is-tail": true }} />
+      <PaginationNext class={["my-next", { "is-tail": true }]} />
     ));
     const link = container.querySelector('[data-slot="pagination-link"]')!;
 

@@ -35,8 +35,7 @@ describe("SidebarMenuSubButton", () => {
   it("class 与 classList 参与合并", () => {
     render(() => (
       <SidebarMenuSubButton
-        class="px-4"
-        classList={{ "keep-me": true, "drop-me": false }}
+        class={["px-4", { "keep-me": true, "drop-me": false }]}
       />
     ));
 

@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { onMount } from "solid-js";
+import { onSettled } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import type { ContextMenuContextValue } from "~/components/context-menu/context-menu.types";
@@ -28,7 +28,7 @@ interface ProbeValue {
 function Probe(props: { onReady: (value: ProbeValue) => void }) {
   const menu = useDropdownMenuContext("Probe");
   const root = useContextMenuContext("Probe");
-  onMount(() => props.onReady({ menu, root }));
+  onSettled(() => props.onReady({ menu, root }));
   return null;
 }
 

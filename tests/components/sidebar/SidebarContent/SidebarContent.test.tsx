@@ -27,7 +27,7 @@ describe("SidebarContent", () => {
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarContent classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarContent class={{ "keep-me": true, "drop-me": false }} />
     ));
 
     expect(content()).toHaveClass("keep-me");

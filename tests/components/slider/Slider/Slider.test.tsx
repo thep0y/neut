@@ -63,8 +63,7 @@ describe("Slider", () => {
     const { container } = render(() => (
       <Slider
         defaultValue={30}
-        class="my-slider"
-        classList={{ "is-active": true, "is-off": false }}
+        class={["my-slider", { "is-active": true, "is-off": false }]}
         data-testid="volume"
         aria-label="音量"
       />

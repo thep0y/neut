@@ -93,7 +93,7 @@ describe("Marker - 多态", () => {
 describe("Marker - 透传", () => {
   it("合并 class 与 classList，且内置类名不被顶掉", () => {
     const { container } = render(() => (
-      <Marker class="my-marker" classList={{ "is-streaming": true }} />
+      <Marker class={["my-marker", { "is-streaming": true }]} />
     ));
     const element = markerOf(container);
 

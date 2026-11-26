@@ -1,4 +1,4 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import { useDropdownMenuContext } from "../DropdownMenu/DropdownMenu.context";
@@ -13,20 +13,10 @@ import type { DropdownMenuContentProps } from "./DropdownMenuContent.types";
 export function DropdownMenuContent(props: DropdownMenuContentProps) {
   const root = useContextMenuContext("DropdownMenuContent");
   const dropdown = useDropdownMenuContext("DropdownMenuContent");
-  const [local, rest] = splitProps(props, [
-    "side",
-    "align",
-    "sideOffset",
-    "alignOffset",
-    "collisionPadding",
-    "class",
-    "style",
-    "onKeyDown",
-    "children",
-  ]);
+  const rest = omit(props, "side", "align", "sideOffset", "alignOffset", "collisionPadding", "class", "style", "onKeyDown", "children");
 
-  const side = () => local.side ?? "bottom";
-  const align = () => local.align ?? "start";
+  const side = () => props.side ?? "bottom";
+  const align = () => props.align ?? "start";
 
   const runtime = createContextMenuPopupRuntime({
     root,
@@ -36,9 +26,9 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
     initialHighlight: () => dropdown.pendingHighlight(),
     side,
     align,
-    sideOffset: () => local.sideOffset ?? 4,
-    alignOffset: () => local.alignOffset ?? 0,
-    collisionPadding: () => local.collisionPadding ?? 8,
+    sideOffset: () => props.sideOffset ?? 4,
+    alignOffset: () => props.alignOffset ?? 0,
+    collisionPadding: () => props.collisionPadding ?? 8,
     dir: () => undefined,
   });
 
@@ -52,12 +42,12 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
       side={side}
       dir={() => undefined}
       registerMenuElement={root.registerMenuElement}
-      class={clsx("min-w-32", local.class)}
-      style={local.style}
-      onKeyDown={local.onKeyDown}
+      class={clsx("min-w-32", props.class)}
+      style={props.style}
+      onKeyDown={props.onKeyDown}
       rest={rest as Record<string, any>}
     >
-      {local.children}
+      {props.children}
     </ContextMenuPopupSurface>
   );
 }

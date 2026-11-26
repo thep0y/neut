@@ -1,6 +1,6 @@
 import { createContext, type ParentProps, useContext } from "solid-js";
 import type { AccordionValue } from "./Accordion.types";
-import { createStore, produce } from "solid-js/store";
+import { createStore } from "solid-js";
 
 interface AccordionContextValue {
   orientation: "horizontal" | "vertical";
@@ -65,7 +65,7 @@ export function AccordionProvider(
     if (!props.multiple) {
       // 单选：关闭其他，切换自己
       setOpenMap(
-        produce((draft) => {
+        ((draft) => {
           const isCurrentlyOpen = draft[key] !== undefined;
 
           for (const k in draft) {
@@ -102,9 +102,9 @@ export function AccordionProvider(
   };
 
   return (
-    <AccordionContext.Provider value={contextValue}>
+    <AccordionContext value={contextValue}>
       {props.children}
-    </AccordionContext.Provider>
+    </AccordionContext>
   );
 }
 

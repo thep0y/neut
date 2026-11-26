@@ -17,7 +17,7 @@ describe("BreadcrumbPage", () => {
 
   it("合并类名与 classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <BreadcrumbPage class="my-page" classList={{ bold: true }} id="p" />
+      <BreadcrumbPage class={["my-page", { bold: true }]} id="p" />
     ));
     const page = container.querySelector('[data-slot="breadcrumb-page"]')!;
 

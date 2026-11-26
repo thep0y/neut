@@ -20,8 +20,7 @@ describe("AlertDialogFooter", () => {
   it("合并外部 class 与 classList，并透传其余属性", () => {
     render(() => (
       <AlertDialogFooter
-        class="my-footer"
-        classList={{ "is-stacked": true }}
+        class={["my-footer", { "is-stacked": true }]}
         data-testid="footer-extra"
       />
     ));

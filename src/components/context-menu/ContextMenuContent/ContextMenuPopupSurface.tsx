@@ -1,12 +1,11 @@
 import {
-  createEffect,
+  createTrackedEffect,
   createSignal,
   onCleanup,
   Show,
-  type Accessor,
-  type JSX,
+  type Accessor
 } from "solid-js";
-import { Portal } from "solid-js/web";
+import { Portal, type JSX } from "@solidjs/web";
 import { getAlignment } from "~/lib";
 import { clsx } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
@@ -67,7 +66,7 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
     "closed",
   );
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (props.open()) {
       const raf = requestAnimationFrame(() => setAnimationState("open"));
       onCleanup(() => cancelAnimationFrame(raf));
@@ -77,7 +76,7 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
   });
 
   // popup 挂载后聚焦它并高亮第一项(键盘事件依赖 popup 持有焦点)。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (props.open() && runtime.popupEl()) runtime.setupOnOpen();
   });
 
@@ -116,7 +115,7 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
             }}
             id={props.contentId}
             role="menu"
-            tabIndex={-1}
+            tabindex={-1}
             data-slot={props.dataSlot}
             data-open={animationState() === "open" ? "" : undefined}
             data-side={dataSide()}
@@ -144,9 +143,9 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
             onPointerLeave={() => props.onPointerLeave?.()}
             {...props.rest}
           >
-            <ContextMenuPopupContext.Provider value={runtime.popupCtx}>
+            <ContextMenuPopupContext value={runtime.popupCtx}>
               {props.children}
-            </ContextMenuPopupContext.Provider>
+            </ContextMenuPopupContext>
           </div>
           <ScrollArrows
             target={runtime.popupEl}

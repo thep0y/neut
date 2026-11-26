@@ -1,5 +1,4 @@
 import { render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { ComboboxChip } from "~/components/combobox/ComboboxChip/ComboboxChip";
 import { ComboboxChips } from "~/components/combobox/ComboboxChips/ComboboxChips";
@@ -12,6 +11,7 @@ import { ComboboxItem } from "~/components/combobox/ComboboxItem/ComboboxItem";
 import { ComboboxList } from "~/components/combobox/ComboboxList/ComboboxList";
 import { ComboboxTrigger } from "~/components/combobox/ComboboxTrigger/ComboboxTrigger";
 import { ComboboxValue } from "~/components/combobox/ComboboxValue/ComboboxValue";
+import type { JSX } from "@solidjs/web";
 
 /**
  * `useComboboxContext` 的上下文约束：所有消费 Context 的子组件脱离

@@ -1,5 +1,5 @@
-import { onCleanup, splitProps, createMemo, createEffect } from "solid-js";
-import { Portal } from "solid-js/web";
+import { onCleanup, createMemo, createTrackedEffect, omit } from "solid-js";
+import { Portal } from "@solidjs/web";
 import { useSelectContent } from "./useSelectContent";
 import { useEscapeLayer } from "~/hooks";
 import { ScrollArrows } from "~/components/scroll-arrows";
@@ -25,18 +25,7 @@ export function SelectContent(props: SelectContentProps) {
     onEscape: () => ctx.close(),
   });
 
-  const [local, rest] = splitProps(props, [
-    "side",
-    "align",
-    "sideOffset",
-    "alignOffset",
-    "alignItemWithTrigger",
-    "placement",
-    "collisionPadding",
-    "class",
-    "style",
-    "children",
-  ]);
+  const rest = omit(props, "side", "align", "sideOffset", "alignOffset", "alignItemWithTrigger", "placement", "collisionPadding", "class", "style", "children");
 
   /**
    * 对外的定位状态：`data-side` 在“选中项对齐”时是 `none`（对齐 Base UI），
@@ -96,7 +85,7 @@ export function SelectContent(props: SelectContentProps) {
   // 点击外部关闭：捕获阶段监听 + stopPropagation，在事件还没下沉到真正的目标
   // 元素之前就拦截掉，避免点击穿透到浮层下面被盖住的元素（细节见
   // production-tooltip 那边点击穿透问题的排查记录，这里直接复用同一个模式）。
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!ctx.open()) return;
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node;
@@ -117,14 +106,14 @@ export function SelectContent(props: SelectContentProps) {
   });
 
   // 打开时把键盘事件绑到 document，这样不需要抢 focus 也能用方向键
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (!ctx.open()) return;
     document.addEventListener("keydown", onKeyDown);
     onCleanup(() => document.removeEventListener("keydown", onKeyDown));
   });
 
   // 高亮项变化时自动滚动到可见区域
-  createEffect(() => {
+  createTrackedEffect(() => {
     const active = ctx.activeValue();
     const el = contentElement();
     if (!active || !el) return;
@@ -142,7 +131,7 @@ export function SelectContent(props: SelectContentProps) {
         的注释）。
 
         关闭时不再卸载整个 Portal，而是用 visibility/pointer-events 隐藏：
-        SelectItem 通过 onMount 向 ctx 注册 item 元数据，如果关闭时把子节点
+        SelectItem 通过 onSettled 向 ctx 注册 item 元数据，如果关闭时把子节点
         卸载掉，ctx.items 会被清空，SelectValue 就无法再用 item.label 渲染
         已选值。让子节点持续挂载，items 的注册生命周期才和 SelectContent
         本身一致；隐藏只是视觉/交互上的关闭，不影响数据。
@@ -186,7 +175,7 @@ export function SelectContent(props: SelectContentProps) {
               : undefined,
             "max-height": maxHeight() ? `${maxHeight()}px` : undefined,
             overflow: "auto",
-            ...(typeof local.style === "object" ? local.style : undefined),
+            ...(typeof props.style === "object" ? props.style : undefined),
           }}
           class={clsx(
             "min-w-36 max-w-[calc(100vw-1rem)] overscroll-contain",
@@ -198,11 +187,11 @@ export function SelectContent(props: SelectContentProps) {
             // 比默认的 150ms 更短——下拉菜单这种高频交互的组件，动画应该比
             // tooltip 更快、更利落。
             "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-            local.class,
+            props.class,
           )}
           {...rest}
         >
-          {local.children}
+          {props.children}
         </div>
         <ScrollArrows
           target={contentElement}

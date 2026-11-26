@@ -96,7 +96,7 @@ describe("DatePicker - 展示文本", () => {
 describe("DatePicker - trigger 属性", () => {
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <DatePicker class="my-picker" classList={{ "is-wide": true }} />
+      <DatePicker class={["my-picker", { "is-wide": true }]} />
     ));
     const trigger = triggerOf(container);
 

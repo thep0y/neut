@@ -33,7 +33,7 @@ describe("ItemMedia", () => {
 
   it("合并 class / classList 并透传其余属性与 children", () => {
     const { container } = render(() => (
-      <ItemMedia class="my-media" classList={{ "is-round": true }} id="m">
+      <ItemMedia class={["my-media", { "is-round": true }]} id="m">
         <svg data-testid="icon" />
       </ItemMedia>
     ));

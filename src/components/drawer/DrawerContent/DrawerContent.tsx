@@ -1,11 +1,9 @@
 import {
   Show,
-  createEffect,
+  createTrackedEffect,
   createSignal,
-  onCleanup,
-  splitProps,
-} from "solid-js";
-import { Portal } from "solid-js/web";
+  onCleanup, omit } from "solid-js";
+import { Portal } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import { DrawerOverlay } from "../DrawerOverlay";
@@ -25,7 +23,7 @@ import { useDrawerSwipe } from "./useDrawerSwipe";
  */
 export function DrawerContent(props: DrawerContentProps) {
   const ctx = useDrawerContext("DrawerContent");
-  const [local, rest] = splitProps(props, ["class", "classList", "children"]);
+  const rest = omit(props, "class", "children");
   const swipe = useDrawerSwipe(ctx);
   const [entered, setEntered] = createSignal(false);
 
@@ -35,7 +33,7 @@ export function DrawerContent(props: DrawerContentProps) {
   const visible = () => ctx.open() && entered();
 
   // 每次打开：先以"关闭"位置挂载，rAF 后切到打开位置，触发出场过渡
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (ctx.show()) {
       setEntered(false);
       const raf = requestAnimationFrame(() => setEntered(true));
@@ -46,7 +44,7 @@ export function DrawerContent(props: DrawerContentProps) {
   });
 
   // 打开后聚焦面板（键盘事件依赖它）
-  createEffect(() => {
+  createTrackedEffect(() => {
     if (visible()) ctx.popup()?.focus({ preventScroll: true });
   });
 
@@ -91,12 +89,11 @@ export function DrawerContent(props: DrawerContentProps) {
                 ? "none"
                 : "transform 450ms cubic-bezier(0.32, 0.72, 0, 1)",
             }}
-            class={clsx(
+            class={[clsx(
               drawerPopupBase,
               drawerPopupDirectionClass(direction()),
-              local.class,
-            )}
-            classList={local.classList}
+              props.class,
+            )]}
             onTransitionEnd={(event) => {
               if (event.target !== event.currentTarget) return;
               if (!ctx.open()) {
@@ -112,7 +109,7 @@ export function DrawerContent(props: DrawerContentProps) {
               data-slot="drawer-content"
               class="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain"
             >
-              {local.children}
+              {props.children}
             </div>
           </div>
         </div>

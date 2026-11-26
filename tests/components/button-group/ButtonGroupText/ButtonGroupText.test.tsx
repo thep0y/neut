@@ -25,7 +25,7 @@ describe("ButtonGroupText", () => {
 
   it("classList 与内置类名一起生效", () => {
     const { container } = render(() => (
-      <ButtonGroupText classList={{ "is-active": true }} />
+      <ButtonGroupText class={{ "is-active": true }} />
     ));
     const element = textOf(container);
 
@@ -53,7 +53,7 @@ describe("ButtonGroupText", () => {
     // Solid 的 spread 随后用 node.className 重设，内置类名被整体覆盖，
     // 只剩调用方的 class（classList 反而因为后应用而侥幸保留，现象更隐蔽）。
     const { container } = render(() => (
-      <ButtonGroupText class="my-text" classList={{ "is-on": true }} />
+      <ButtonGroupText class={["my-text", { "is-on": true }]} />
     ));
     const element = textOf(container);
 

@@ -1,6 +1,7 @@
-import { onCleanup, type ValidComponent } from "solid-js";
+import { onCleanup } from "solid-js";
 import { useSelectContext } from "../Select/Select.context";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
+import type { ValidComponent } from "@solidjs/web";
 
 export interface UseSelectTriggerResult {
   ctx: ReturnType<typeof useSelectContext>;

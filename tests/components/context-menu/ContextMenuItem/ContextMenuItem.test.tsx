@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe("ContextMenuItem - 渲染与 ARIA", () => {
-  it("渲染 role=menuitem，可聚焦但 tabIndex=-1（焦点留在浮层上）", () => {
+  it("渲染 role=menuitem，可聚焦但 tabindex=-1（焦点留在浮层上）", () => {
     renderOpenMenu(() => <ContextMenuItem>复制</ContextMenuItem>);
 
     expect(item()).toHaveAttribute("role", "menuitem");

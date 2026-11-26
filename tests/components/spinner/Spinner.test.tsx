@@ -24,7 +24,7 @@ describe("Spinner", () => {
 
   it("合并 class 与 classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <Spinner class="my-spinner" classList={{ "is-spinning": true }} id="s" />
+      <Spinner class={["my-spinner", { "is-spinning": true }]} id="s" />
     ));
     const spinner = spinnerOf(container);
 

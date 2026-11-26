@@ -1,35 +1,26 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";
 import { dropdownMenuItemClass } from "../dropdown-menu.styles";
 import type { DropdownMenuItemProps } from "./DropdownMenuItem.types";
 
 export function DropdownMenuItem(props: DropdownMenuItemProps) {
-  const [local, rest] = splitProps(props, [
-    "class",
-    "children",
-    "inset",
-    "variant",
-    "disabled",
-    "label",
-    "closeOnClick",
-    "onClick",
-  ]);
+  const rest = omit(props, "class", "children", "inset", "variant", "disabled", "label", "closeOnClick", "onClick");
 
   let element: HTMLDivElement | undefined;
 
   const entry = useContextMenuEntry({
     component: "DropdownMenuItem",
     element: () => element,
-    disabled: () => !!local.disabled,
-    label: () => local.label,
+    disabled: () => !!props.disabled,
+    label: () => props.label,
   });
 
   const handleClick = (e: MouseEvent) => {
-    if (local.disabled) return;
-    local.onClick?.(e);
+    if (props.disabled) return;
+    props.onClick?.(e);
     if (e.defaultPrevented) return;
-    if (local.closeOnClick !== false) entry.popup.closeAll("item-press", e);
+    if (props.closeOnClick !== false) entry.popup.closeAll("item-press", e);
   };
 
   return (
@@ -39,20 +30,20 @@ export function DropdownMenuItem(props: DropdownMenuItemProps) {
       }}
       id={entry.id}
       role="menuitem"
-      tabIndex={-1}
+      tabindex={-1}
       data-slot="dropdown-menu-item"
-      data-inset={local.inset ? "" : undefined}
-      data-variant={local.variant ?? "default"}
+      data-inset={props.inset ? "" : undefined}
+      data-variant={props.variant ?? "default"}
       data-highlighted={entry.isActive() ? "" : undefined}
-      data-disabled={local.disabled ? "" : undefined}
-      aria-disabled={local.disabled ? "true" : undefined}
+      data-disabled={props.disabled ? "" : undefined}
+      aria-disabled={props.disabled ? "true" : undefined}
       onClick={handleClick}
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
-      class={clsx(dropdownMenuItemClass, local.class)}
+      class={clsx(dropdownMenuItemClass, props.class)}
       {...rest}
     >
-      {local.children}
+      {props.children}
     </div>
   );
 }

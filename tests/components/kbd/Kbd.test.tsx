@@ -14,7 +14,7 @@ describe("Kbd", () => {
 
   it("合并 class 与 classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <Kbd class="my-kbd" classList={{ "is-kbd": true }} id="k">
+      <Kbd class={["my-kbd", { "is-kbd": true }]} id="k">
         K
       </Kbd>
     ));
@@ -44,7 +44,7 @@ describe("KbdGroup", () => {
 
   it("合并 class 与 classList（回归：曾漏传 classList）", () => {
     const { container } = render(() => (
-      <KbdGroup class="my-group" classList={{ "is-group": true }} />
+      <KbdGroup class={["my-group", { "is-group": true }]} />
     ));
     const group = container.querySelector(
       '[data-slot="kbd-group"]',

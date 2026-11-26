@@ -61,8 +61,7 @@ describe("RadioGroup - 结构", () => {
   it("合并类名、classList、style、dir 并透传其余属性", () => {
     const { container } = render(() => (
       <RadioGroup
-        class="my-group"
-        classList={{ "is-inline": true }}
+        class={["my-group", { "is-inline": true }]}
         style={{ "row-gap": "4px" }}
         dir="rtl"
       >

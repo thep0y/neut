@@ -1,5 +1,5 @@
-import type { JSX } from "solid-js";
 import { clamp, toKebabCase } from "~/utils";
+import type { JSX } from "@solidjs/web";
 
 /** 解析尺寸:number/`"25%"`/`"25"` 都按百分比处理(不支持 px,按需再扩展) */
 export function parseSize(

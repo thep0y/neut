@@ -1,4 +1,4 @@
-import { mergeProps, splitProps } from "solid-js";
+import { merge, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { AccordionProvider } from "./Accordion.context";
 import type { AccordionProps } from "./Accordion.types";
@@ -6,7 +6,7 @@ import { useAccordion } from "./useAccordion";
 import s from "./Accordion.styles";
 
 export const Accordion = (props: AccordionProps) => {
-  const merged = mergeProps(
+  const merged = merge(
     {
       hiddenUntilFound: false,
       loopFocus: true,
@@ -19,48 +19,33 @@ export const Accordion = (props: AccordionProps) => {
     props,
   );
 
-  const [local, others] = splitProps(merged, [
-    "defaultValue",
-    "value",
-    "onValueChange",
-    "hiddenUntilFound",
-    "loopFocus",
-    "multiple",
-    "disabled",
-    "orientation",
-    "class",
-    "classList",
-    "keepMounted",
-    "dir",
-    "children",
-  ]);
+  const others = omit(merged, "defaultValue", "value", "onValueChange", "hiddenUntilFound", "loopFocus", "multiple", "disabled", "orientation", "class", "keepMounted", "dir", "children");
 
   const { handleKeyDown } = useAccordion({
-    loopFocus: () => local.loopFocus,
+    loopFocus: () => merged.loopFocus,
   });
 
   return (
     <section
-      class={clsx(s, local.class)}
-      classList={local.classList}
-      data-orientation={local.orientation}
+      class={[clsx(s, merged.class)]}
+      data-orientation={merged.orientation}
       data-slot="accordion"
-      dir={local.dir}
+      dir={merged.dir}
       onKeyDown={handleKeyDown}
       {...others}
     >
       <AccordionProvider
-        orientation={local.orientation}
-        disabled={local.disabled}
-        keepMounted={local.keepMounted}
-        hiddenUntilFound={local.hiddenUntilFound}
+        orientation={merged.orientation}
+        disabled={merged.disabled}
+        keepMounted={merged.keepMounted}
+        hiddenUntilFound={merged.hiddenUntilFound}
         defaultValue={props.defaultValue}
         value={props.value}
         multiple={props.multiple}
         onValueChange={props.onValueChange}
       >
         {/* children 是1个以上 AccordionItem */}
-        {local.children}
+        {merged.children}
       </AccordionProvider>
     </section>
   );

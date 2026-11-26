@@ -1,4 +1,4 @@
-import { Show, createEffect, onCleanup, splitProps } from "solid-js";
+import { Show, createTrackedEffect, onCleanup, omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { AvatarImageProps } from "./AvatarImage.types";
 import { useAvatarContext } from "../Avatar/Avatar.context";
@@ -8,12 +8,12 @@ export const AvatarImage = (props: AvatarImageProps) => {
     useAvatarContext();
 
   // 图片存在期间登记给 Avatar：这样"没有图片"时 AvatarFallback 才知道该顶上
-  createEffect(() => {
+  createTrackedEffect(() => {
     setImagePresent(true);
     onCleanup(() => setImagePresent(false));
   });
 
-  const [local, others] = splitProps(props, ["alt", "class", "classList"]);
+  const others = omit(props, "alt", "class");
 
   const handleError = () => {
     setImageLoadFailed(true);
@@ -23,13 +23,12 @@ export const AvatarImage = (props: AvatarImageProps) => {
     <Show when={!imageLoadFailed()}>
       <img
         data-slot="avatar-image"
-        alt={local.alt ?? "Avatar Image"}
+        alt={props.alt ?? "Avatar Image"}
         onError={handleError}
-        class={clsx(
+        class={[clsx(
           "aspect-square size-full rounded-full object-cover",
-          local.class,
-        )}
-        classList={local.classList}
+          props.class,
+        )]}
         {...others}
       />
     </Show>

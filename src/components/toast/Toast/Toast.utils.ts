@@ -1,10 +1,10 @@
-import type { JSX } from "solid-js";
 import {
   type Action,
   isAction,
   type Position,
   type ToastT,
 } from "./Toast.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * `action` / `cancel` 既可以是"带 label 的操作对象"，也可以是任意自定义元素。

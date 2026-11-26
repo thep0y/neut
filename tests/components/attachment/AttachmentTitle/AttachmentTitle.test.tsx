@@ -38,7 +38,7 @@ describe("AttachmentTitle", () => {
 
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <AttachmentTitle class="my-title" classList={{ "is-long": true }} />
+      <AttachmentTitle class={["my-title", { "is-long": true }]} />
     ));
     const element = titleOf(container);
 

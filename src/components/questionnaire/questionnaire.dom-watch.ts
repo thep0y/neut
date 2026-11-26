@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onCleanup, type Accessor } from "solid-js";
+import { createTrackedEffect, createSignal, onCleanup, type Accessor } from "solid-js";
 
 /**
  * 监视表单子树里的 DOM 增删，返回一个"每次变化都会自增"的版本号。
@@ -12,7 +12,7 @@ export function createDomVersionWatcher(
 ): Accessor<number> {
   const [version, setVersion] = createSignal(0);
 
-  createEffect(() => {
+  createTrackedEffect(() => {
     const element = root();
     if (!element || typeof MutationObserver === "undefined") return;
 

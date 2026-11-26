@@ -22,7 +22,7 @@ describe("BubbleContent - 默认渲染", () => {
 
   it("合并 class 与 classList，且内置类名不被覆盖（回归：classList 曾被 spread 顶掉）", () => {
     const { container } = render(() => (
-      <BubbleContent class="my-content" classList={{ "is-on": true }} />
+      <BubbleContent class={["my-content", { "is-on": true }]} />
     ));
     const element = contentOf(container);
 
@@ -96,8 +96,7 @@ describe("BubbleContent - 多态", () => {
       <BubbleContent
         component="button"
         type="button"
-        class="my-cta"
-        classList={{ "is-cta": true }}
+        class={["my-cta", { "is-cta": true }]}
       />
     ));
     const element = contentOf(container);

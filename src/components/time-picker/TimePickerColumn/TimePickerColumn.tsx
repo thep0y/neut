@@ -1,4 +1,4 @@
-import { For, type JSX } from "solid-js";
+import { For } from "solid-js";
 import { clsx } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import { TimePickerOption } from "../TimePickerOption";
@@ -6,6 +6,7 @@ import { useTimePickerContext } from "../TimePicker/TimePicker.context";
 import type { TimePickerUnitValue } from "../TimePicker/TimePicker.types";
 import type { TimePickerColumnProps } from "./TimePickerColumn.types";
 import { useTimePickerColumn } from "./useTimePickerColumn";
+import type { JSX } from "@solidjs/web";
 
 /**
  * 单个时间列:`role="listbox"` 的可滚动列表,选项是 `role="option"`。
@@ -48,7 +49,7 @@ export function TimePickerColumn(props: TimePickerColumnProps): JSX.Element {
         role="listbox"
         aria-label={props.label ?? ctx.getUnitLabel(props.unit)}
         aria-activedescendant={activeOptionId()}
-        tabIndex={0}
+        tabindex={0}
         class={clsx(
           "h-52 w-12 overflow-y-auto overscroll-contain rounded-md p-1",
           "no-scrollbar [&::-webkit-scrollbar]:hidden",

@@ -1,4 +1,4 @@
-import { createEffect, on, splitProps } from "solid-js";
+import { createTrackedEffect, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { ContextMenuPopupSurface } from "../ContextMenuContent/ContextMenuPopupSurface";
 import { createContextMenuPopupRuntime } from "../ContextMenuContent/useContextMenuContent";
@@ -12,24 +12,10 @@ import type { ContextMenuSubContentProps } from "./ContextMenuSubContent.types";
  */
 export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
   const submenu = useContextMenuSubmenu("ContextMenuSubContent");
-  const [local, rest] = splitProps(props, [
-    "class",
-    "style",
-    "children",
-    "side",
-    "align",
-    "sideOffset",
-    "alignOffset",
-    "collisionPadding",
-    "dir",
-    "finalFocus",
-    "onKeyDown",
-    "onPointerEnter",
-    "onPointerLeave",
-  ]);
+  const rest = omit(props, "class", "style", "children", "side", "align", "sideOffset", "alignOffset", "collisionPadding", "dir", "finalFocus", "onKeyDown", "onPointerEnter", "onPointerLeave");
 
-  const side = () => local.side ?? "right";
-  const align = () => local.align ?? "start";
+  const side = () => props.side ?? "right";
+  const align = () => props.align ?? "start";
 
   const runtime = createContextMenuPopupRuntime({
     root: submenu.root,
@@ -43,28 +29,26 @@ export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
     highlightItemOnHover: submenu.highlightItemOnHover,
     side,
     align,
-    sideOffset: () => local.sideOffset ?? 0,
-    alignOffset: () => local.alignOffset ?? 4,
-    collisionPadding: () => local.collisionPadding ?? 5,
-    dir: () => local.dir,
+    sideOffset: () => props.sideOffset ?? 0,
+    alignOffset: () => props.alignOffset ?? 4,
+    collisionPadding: () => props.collisionPadding ?? 5,
+    dir: () => props.dir,
   });
 
   // 子菜单关闭后把焦点还给父浮层,并重新高亮触发器。
   // (通过鼠标移出/高亮切换关闭时不会走 closeSubmenu 的 focusTrigger 分支)
-  createEffect(
-    on(
-      submenu.open,
-      (isOpen, previous) => {
-        if (!previous || isOpen) return;
-        if (!submenu.root.open()) return;
-        const id = submenu.itemId();
-        if (!id) return;
-        submenu.parentPopup.setActiveId(id);
-        submenu.parentPopup.popup()?.focus({ preventScroll: true });
-      },
-      { defer: true },
-    ),
-  );
+  let previousOpen: boolean | undefined;
+  createTrackedEffect(() => {
+    const isOpen = submenu.open();
+    const previous = previousOpen;
+    previousOpen = isOpen;
+    if (previous === undefined || previous === isOpen || isOpen) return;
+    if (!submenu.root.open()) return;
+    const id = submenu.itemId();
+    if (!id) return;
+    submenu.parentPopup.setActiveId(id);
+    submenu.parentPopup.popup()?.focus({ preventScroll: true });
+  });
 
   return (
     <ContextMenuPopupSurface
@@ -73,22 +57,22 @@ export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
       contentId={runtime.popupCtx.menuId}
       open={submenu.open}
       side={side}
-      dir={() => local.dir}
+      dir={() => props.dir}
       registerMenuElement={submenu.root.registerMenuElement}
-      class={clsx("shadow-lg", local.class)}
-      style={local.style}
-      onKeyDown={local.onKeyDown}
+      class={clsx("shadow-lg", props.class)}
+      style={props.style}
+      onKeyDown={props.onKeyDown}
       onPointerEnter={() => {
         cancelSubmenuCloseChain(submenu);
-        local.onPointerEnter?.();
+        props.onPointerEnter?.();
       }}
       onPointerLeave={() => {
         submenu.scheduleClose();
-        local.onPointerLeave?.();
+        props.onPointerLeave?.();
       }}
       rest={rest}
     >
-      {local.children}
+      {props.children}
     </ContextMenuPopupSurface>
   );
 }

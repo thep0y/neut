@@ -30,9 +30,9 @@ function renderArrow(
   };
 
   const result = render(() => (
-    <TooltipContentContext.Provider value={value}>
+    <TooltipContentContext value={value}>
       <TooltipArrow class={options.class} />
-    </TooltipContentContext.Provider>
+    </TooltipContentContext>
   ));
 
   return { ...result, setArrowElement };
