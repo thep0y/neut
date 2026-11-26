@@ -87,6 +87,8 @@ describe("useDrawerSwipe - 起手判定", () => {
 
     flush();
 
+    flush();
+
     expect(swipe.dragging()).toBe(false);
   });
 
@@ -96,6 +98,8 @@ describe("useDrawerSwipe - 起手判定", () => {
     popup.appendChild(button);
 
     fireEvent.pointerDown(button, { button: 0, clientY: 0 });
+
+    flush();
 
     flush();
 
@@ -116,6 +120,8 @@ describe("useDrawerSwipe - 起手判定", () => {
 
     flush();
 
+    flush();
+
     expect(swipe.dragging()).toBe(false);
   });
 
@@ -133,6 +139,8 @@ describe("useDrawerSwipe - 起手判定", () => {
 
     flush();
 
+    flush();
+
     expect(swipe.dragging()).toBe(true);
   });
 
@@ -140,6 +148,8 @@ describe("useDrawerSwipe - 起手判定", () => {
     const { swipe, popup } = setup();
 
     fireEvent.pointerDown(popup, { button: 0, clientY: 0 });
+
+    flush();
 
     flush();
 
@@ -155,7 +165,10 @@ describe("useDrawerSwipe - 起手判定", () => {
     expect(idle.defaultPrevented).toBe(false);
 
     fireEvent.pointerDown(popup, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 40 });
+    flush();
 
     const during = new Event("touchmove", { cancelable: true, bubbles: true });
     popup.dispatchEvent(during);
@@ -163,6 +176,8 @@ describe("useDrawerSwipe - 起手判定", () => {
     expect(during.defaultPrevented).toBe(true);
 
     fireEvent.pointerUp(window, { clientY: 40 });
+
+    flush();
 
     const after = new Event("touchmove", { cancelable: true, bubbles: true });
     popup.dispatchEvent(after);
@@ -177,7 +192,10 @@ describe("useDrawerSwipe - 起手判定", () => {
     );
 
     fireEvent.pointerDown(popup, { button: 0, clientX: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientX: -40 });
+    flush();
 
     const event = new Event("touchmove", { cancelable: true, bubbles: true });
     popup.dispatchEvent(event);
@@ -185,13 +203,18 @@ describe("useDrawerSwipe - 起手判定", () => {
     expect(event.defaultPrevented).toBe(true);
 
     fireEvent.pointerUp(window, { clientX: -40 });
+
+    flush();
   });
 
   it("反方向拖动不阻止 touchmove，让内容继续滚动", () => {
     const { popup } = setup();
 
     fireEvent.pointerDown(popup, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: -40 });
+    flush();
 
     const event = new Event("touchmove", { cancelable: true, bubbles: true });
     popup.dispatchEvent(event);
@@ -199,6 +222,8 @@ describe("useDrawerSwipe - 起手判定", () => {
     expect(event.defaultPrevented).toBe(false);
 
     fireEvent.pointerUp(window, { clientY: -40 });
+
+    flush();
   });
 });
 
@@ -207,11 +232,16 @@ describe("useDrawerSwipe - 位移与阈值", () => {
     const { swipe, popup, setOpen } = setup(undefined, { offsetHeight: 1000 });
 
     fireEvent.pointerDown(popup, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 350 });
+    flush();
     flush();
     expect(swipe.dragY()).toBe(350);
 
     fireEvent.pointerUp(window, { clientY: 350 });
+
+    flush();
 
     flush();
 
@@ -230,8 +260,12 @@ describe("useDrawerSwipe - 位移与阈值", () => {
     const { swipe, popup, setOpen } = setup(undefined, { offsetHeight: 1000 });
 
     fireEvent.pointerDown(popup, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 299 });
+    flush();
     fireEvent.pointerUp(window, { clientY: 299 });
+    flush();
 
     flush();
 
@@ -246,8 +280,12 @@ describe("useDrawerSwipe - 位移与阈值", () => {
     const { popup, setOpen } = setup(undefined, { offsetHeight: 100 });
 
     fireEvent.pointerDown(popup, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 90 });
+    flush();
     fireEvent.pointerUp(window, { clientY: 90 });
+    flush();
 
     flush();
 
@@ -258,11 +296,16 @@ describe("useDrawerSwipe - 位移与阈值", () => {
     const { swipe, popup, setOpen } = setup(undefined, { offsetHeight: 1000 });
 
     fireEvent.pointerDown(popup, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: -400 });
+    flush();
     flush();
     expect(swipe.dragY()).toBe(0);
 
     fireEvent.pointerUp(window, { clientY: -400 });
+
+    flush();
 
     flush();
 
@@ -282,12 +325,16 @@ describe("useDrawerSwipe - 位移与阈值", () => {
       );
 
       fireEvent.pointerDown(popup, { button: 0, clientX: 0, clientY: 0 });
+
+      flush();
       fireEvent.pointerMove(window, { clientX: delta, clientY: delta });
+      flush();
 
       flush();
 
       expect(axis === "clientX" ? swipe.dragX() : swipe.dragY()).toBe(delta);
       fireEvent.pointerUp(window, { clientX: delta, clientY: delta });
+      flush();
 
       flush();
 
@@ -306,11 +353,16 @@ describe("useDrawerSwipe - 位移与阈值", () => {
     );
 
     fireEvent.pointerDown(popup, { button: 0, clientX: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientX: 400 });
+    flush();
     flush();
     expect(swipe.dragX()).toBe(0);
 
     fireEvent.pointerUp(window, { clientX: 400 });
+
+    flush();
 
     flush();
 
@@ -321,7 +373,10 @@ describe("useDrawerSwipe - 位移与阈值", () => {
     const { popup, setOpen } = setup(undefined, { offsetHeight: 1000 });
 
     fireEvent.pointerDown(popup, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 400 });
+    flush();
     fireEvent.pointerCancel(window, { clientY: 400 });
 
     flush();
@@ -340,6 +395,8 @@ describe("useDrawerSwipe - 位移与阈值", () => {
 
     flush();
 
+    flush();
+
     expect(swipe.dragY()).toBe(0);
     flush();
     expect(swipe.dragging()).toBe(false);
@@ -351,8 +408,12 @@ describe("useDrawerSwipe - 生命周期", () => {
     const { popup, setOpen } = setup(undefined, { offsetHeight: 0 }, 2);
 
     fireEvent.pointerDown(popup, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 100 });
+    flush();
     fireEvent.pointerUp(window, { clientY: 100 });
+    flush();
 
     flush();
 
@@ -364,12 +425,17 @@ describe("useDrawerSwipe - 生命周期", () => {
     // setOpen 回调里再补发一次 move，此时拖拽已复位、旧监听尚未解绑。
     const setOpen = vi.fn(() => {
       fireEvent.pointerMove(window, { clientY: 500 });
+      flush();
     });
     const { swipe, popup } = setup({ setOpen }, { offsetHeight: 1000 }, 2);
 
     fireEvent.pointerDown(popup, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 400 });
+    flush();
     fireEvent.pointerUp(window, { clientY: 400 });
+    flush();
 
     flush();
 
@@ -384,12 +450,16 @@ describe("useDrawerSwipe - 生命周期", () => {
     const { swipe, popup, unmount } = setup(undefined, { offsetHeight: 1000 });
 
     fireEvent.pointerDown(popup, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 300 });
+    flush();
     flush();
     expect(swipe.dragY()).toBe(300);
 
     unmount();
     fireEvent.pointerMove(window, { clientY: 450 });
+    flush();
 
     flush();
 

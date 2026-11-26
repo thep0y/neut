@@ -136,6 +136,7 @@ describe("createScrollState commit 与模式迁移", () => {
   it("没有 viewport 时两侧都不可滚", () => {
     const { result, setViewport } = setup();
     setViewport(undefined);
+    flush();
 
     result.commit();
 
@@ -151,12 +152,15 @@ describe("createScrollState commit 与模式迁移", () => {
       contentBottom: 808,
     });
     scrollViewportTo({ viewport }, 400);
+    flush();
     result.commit();
     // 808 - 400 - 400 = 8，恰好等于阈值 8 → 不算
     flush();
     expect(result.scrollableEnd()).toBe(false);
 
     setContentBottom(809);
+
+    flush();
     result.commit();
     flush();
     expect(result.scrollableEnd()).toBe(true);
@@ -165,11 +169,14 @@ describe("createScrollState commit 与模式迁移", () => {
   it("向上滚出阈值后暴露可向上滚", () => {
     const { result, viewport } = setup({ contentBottom: 900 });
     scrollViewportTo({ viewport }, 0);
+    flush();
     result.commit();
     flush();
     expect(result.scrollableStart()).toBe(false);
 
     scrollViewportTo({ viewport }, 20);
+
+    flush();
     result.commit();
     flush();
     expect(result.scrollableStart()).toBe(true);
@@ -183,6 +190,7 @@ describe("createScrollState commit 与模式迁移", () => {
     result.setFree();
     // 内容底部 1000 - 600 - 400 = 0 → 已在实时边缘（end 为 false）
     scrollViewportTo({ viewport }, 600);
+    flush();
 
     result.commit();
 
@@ -197,6 +205,7 @@ describe("createScrollState commit 与模式迁移", () => {
       contentBottom: 1600,
     });
     scrollViewportTo({ viewport }, 100);
+    flush();
 
     result.settleJump();
     result.commit();
@@ -217,10 +226,13 @@ describe("createScrollState commit 与模式迁移", () => {
       contentBottom: 1600,
     });
     scrollViewportTo({ viewport }, 1200);
+    flush();
     result.setFollowing();
     result.commit();
 
     scrollViewportTo({ viewport }, 600);
+
+    flush();
     result.commit();
 
     flush();
@@ -234,10 +246,13 @@ describe("createScrollState commit 与模式迁移", () => {
       contentBottom: 1600,
     });
     scrollViewportTo({ viewport }, 1200);
+    flush();
     result.setFollowing();
     result.beginAutoScroll();
 
     scrollViewportTo({ viewport }, 600);
+
+    flush();
     result.commit();
 
     flush();
@@ -251,6 +266,7 @@ describe("createScrollState commit 与模式迁移", () => {
       contentBottom: 1600,
     });
     scrollViewportTo({ viewport }, 0);
+    flush();
 
     result.setFollowing();
     result.commit();
@@ -365,6 +381,8 @@ describe("createScrollState schedule 与 dispose", () => {
     expect(raf.mock.calls.length).toBe(1);
 
     scrollViewportTo({ viewport }, 0);
+
+    flush();
     await flushFrames(1);
 
     // 帧回调里提交：内容底部 1600 > 视口 → 还能向下滚
