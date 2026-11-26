@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { DialogOverlayProps } from "./DialogOverlay.types";
 import { clsx, mergeDefaults } from "~/utils";
 import { classes } from "./DialogOverlay.styles";
@@ -7,7 +7,9 @@ import { useDialogContext } from "../Dialog";
 export const DialogOverlay = (props: DialogOverlayProps) => {
   const merged = mergeDefaults({ dismissOnOverlayClick: true } as const, props);
 
-  const others = omit(merged, "class", "dismissOnOverlayClick", "onClick");
+  const others = createMemo(() => ({
+    ...omit(merged, "class", "dismissOnOverlayClick", "onClick"),
+  }));
 
   const { open, setOpen } = useDialogContext();
 
@@ -31,7 +33,7 @@ export const DialogOverlay = (props: DialogOverlayProps) => {
         if (merged.dismissOnOverlayClick)
           setOpen(false, "overlay-press", event);
       }}
-      {...others}
+      {...others()}
     />
   );
 };

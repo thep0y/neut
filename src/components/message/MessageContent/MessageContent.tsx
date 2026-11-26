@@ -1,13 +1,13 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { MessageContentProps } from "./MessageContent.types";
 
 /** 包裹 header、消息主体与 footer；align=end 时让子级贴到末端 */
 export function MessageContent(props: MessageContentProps) {
-  const rest = omit(props, "class");
+  const rest = createMemo(() => ({ ...omit(props, "class") }));
   return (
     <div
-      {...rest}
+      {...rest()}
       data-slot="message-content"
       class={[
         clsx(

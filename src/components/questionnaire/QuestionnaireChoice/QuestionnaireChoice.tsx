@@ -1,4 +1,4 @@
-import { Show, omit } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
@@ -15,16 +15,18 @@ const shortcutClasses =
 /** 固定选项:原生 radio/checkbox(视觉隐藏) + 自绘指示器 + 文字 + 快捷键徽标 */
 export function QuestionnaireChoice(props: QuestionnaireChoiceProps) {
   const item = useQuestionnaireItemContext("QuestionnaireChoice");
-  const rest = omit(
-    props,
-    "value",
-    "checked",
-    "defaultChecked",
-    "disabled",
-    "onChange",
-    "class",
-    "children",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "value",
+      "checked",
+      "defaultChecked",
+      "disabled",
+      "onChange",
+      "class",
+      "children",
+    ),
+  }));
   const choice = useQuestionnaireChoice({
     value: props.value,
     checked: () => props.checked,
@@ -37,7 +39,7 @@ export function QuestionnaireChoice(props: QuestionnaireChoiceProps) {
 
   return (
     <label
-      {...rest}
+      {...rest()}
       data-slot="questionnaire-choice"
       data-checked={checked() ? "" : undefined}
       data-unchecked={checked() ? undefined : ""}

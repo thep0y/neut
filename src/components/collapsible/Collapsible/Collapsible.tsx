@@ -3,7 +3,9 @@ import type { CollapsibleProps } from "./Collapsible.types";
 import { CollapsibleContext } from "./Collapsible.context";
 
 export const Collapsible = (props: CollapsibleProps) => {
-  const others = omit(props, "defaultOpen", "open", "onOpenChange", "children");
+  const others = createMemo(() => ({
+    ...omit(props, "defaultOpen", "open", "onOpenChange", "children"),
+  }));
 
   const [internalOpen, setInternalOpen] = createSignal(
     props.defaultOpen || false,
@@ -17,7 +19,7 @@ export const Collapsible = (props: CollapsibleProps) => {
     <div
       data-slot="collapsible"
       data-open={open() === undefined ? undefined : open() ? "true" : "false"}
-      {...others}
+      {...others()}
     >
       <CollapsibleContext
         value={{

@@ -1,7 +1,7 @@
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
 import { useDialogTrigger } from "~/components/dialog";
-import { mergeRefs } from "~/utils";
+import { createRefEffect, mergeRefs } from "~/utils";
 import type { AlertDialogTriggerProps } from "./AlertDialogTrigger.types";
 
 /**
@@ -14,12 +14,13 @@ export const AlertDialogTrigger = <
   props: AlertDialogTriggerProps<T>,
 ) => {
   const { open, isDisabled, attachListeners } = useDialogTrigger(() => props);
+  const attachRef = createRefEffect(attachListeners);
 
   return (
     <Dynamic
       {...props}
       component={(props.component as ValidComponent) ?? Button<"button">}
-      ref={mergeRefs(props.ref, attachListeners)}
+      ref={mergeRefs(props.ref, attachRef)}
       disabled={isDisabled()}
       data-slot="alert-dialog-trigger"
       aria-haspopup="dialog"

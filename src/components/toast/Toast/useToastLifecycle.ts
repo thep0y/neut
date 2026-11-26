@@ -44,8 +44,13 @@ export function useToastLifecycle(
   );
 
   onSettled(() => {
+    const cleanupFns: (() => void)[] = [];
     const raf = requestAnimationFrame(() => setAnimationState("open"));
-    onCleanup(() => cancelAnimationFrame(raf));
+    cleanupFns.push(() => cancelAnimationFrame(raf));
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   const close = () => {

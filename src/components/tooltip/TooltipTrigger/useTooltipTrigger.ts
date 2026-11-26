@@ -1,4 +1,3 @@
-import { onCleanup } from "solid-js";
 import { useTooltipContext } from "../Tooltip/Tooltip.context";
 
 export interface UseTooltipTriggerResult {
@@ -10,7 +9,7 @@ export interface UseTooltipTriggerResult {
    * 自己的原生事件处理，两者是完全独立的两套机制（一个走 Solid 的事件系统，
    * 一个是原生 addEventListener），互不覆盖、都会正常触发。
    */
-  attachListeners: (el: Element) => void;
+  attachListeners: (el: Element) => () => void;
 }
 
 /**
@@ -81,7 +80,7 @@ export function useTooltipTrigger(): UseTooltipTriggerResult {
     el.addEventListener("mousedown", onMouseDown);
     document.addEventListener("mouseup", onDocumentMouseUp);
 
-    onCleanup(() => {
+    return () => {
       el.removeEventListener("pointerenter", onPointerEnter);
       el.removeEventListener("pointerleave", onPointerLeave);
       el.removeEventListener("focus", onFocus);
@@ -89,7 +88,7 @@ export function useTooltipTrigger(): UseTooltipTriggerResult {
       el.removeEventListener("keydown", onKeyDown);
       el.removeEventListener("mousedown", onMouseDown);
       document.removeEventListener("mouseup", onDocumentMouseUp);
-    });
+    };
   };
 
   return { ctx, attachListeners };

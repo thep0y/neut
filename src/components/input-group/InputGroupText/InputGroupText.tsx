@@ -1,9 +1,9 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { InputGroupTextProps } from "./InputGroupText.types";
 import { clsx } from "~/utils";
 
 export const InputGroupText = (props: InputGroupTextProps) => {
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <span
@@ -13,7 +13,7 @@ export const InputGroupText = (props: InputGroupTextProps) => {
           props.class,
         ),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

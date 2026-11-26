@@ -1,4 +1,4 @@
-import { Show, omit } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { AvatarFallbackProps } from "./AvatarFallback.types";
 import { useAvatarContext } from "../Avatar/Avatar.context";
@@ -6,7 +6,7 @@ import { useAvatarContext } from "../Avatar/Avatar.context";
 export const AvatarFallback = (props: AvatarFallbackProps) => {
   const { imageLoadFailed, imagePresent } = useAvatarContext();
 
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <Show when={!imagePresent() || imageLoadFailed()}>
@@ -18,7 +18,7 @@ export const AvatarFallback = (props: AvatarFallbackProps) => {
             props.class,
           ),
         ]}
-        {...others}
+        {...others()}
       />
     </Show>
   );

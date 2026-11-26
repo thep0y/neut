@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import { TimePickerOption } from "../TimePickerOption";
 import { useTimePickerContext } from "../TimePicker/TimePicker.context";
@@ -45,7 +45,7 @@ export function TimePickerColumn(props: TimePickerColumnProps): JSX.Element {
       class={clsx("relative flex flex-col", props.class)}
     >
       <div
-        ref={attachList}
+        ref={createRefEffect(attachList)}
         role="listbox"
         aria-label={props.label ?? ctx.getUnitLabel(props.unit)}
         aria-activedescendant={activeOptionId()}

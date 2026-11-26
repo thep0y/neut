@@ -8,9 +8,14 @@ export const CarouselItem = (props: CarouselItemProps) => {
     useCarouselContext();
 
   onSettled(() => {
+    const cleanupFns: (() => void)[] = [];
     const unregister = registerItem();
     // 记录注册顺序（简化：由父层传入 index）
-    onCleanup(unregister);
+    cleanupFns.push(unregister);
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   /**

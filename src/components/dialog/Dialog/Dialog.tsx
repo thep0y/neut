@@ -5,15 +5,17 @@ import type { DialogChangeEventReason, DialogProps } from "./Dialog.types";
 import { DialogContext } from "./Dialog.context";
 
 export const Dialog = (props: DialogProps) => {
-  const others = omit(
-    props,
-    "open",
-    "defaultOpen",
-    "onOpenChange",
-    "lockScroll",
-    "dismissOnEscape",
-    "children",
-  );
+  const others = createMemo(() => ({
+    ...omit(
+      props,
+      "open",
+      "defaultOpen",
+      "onOpenChange",
+      "lockScroll",
+      "dismissOnEscape",
+      "children",
+    ),
+  }));
 
   const initialOpen = props.open ?? props.defaultOpen ?? false;
 
@@ -70,7 +72,7 @@ export const Dialog = (props: DialogProps) => {
         setOpen,
       }}
     >
-      <div data-slot="dialog" {...others}>
+      <div data-slot="dialog" {...others()}>
         {props.children}
       </div>
     </DialogContext>

@@ -1,10 +1,10 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { InputGroupTextareaProps } from "./InputGroupTextarea.types";
 import { Textarea } from "~/components/textarea";
 import { clsx } from "~/utils";
 
 export const InputGroupTextarea = (props: InputGroupTextareaProps) => {
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <Textarea
@@ -15,7 +15,7 @@ export const InputGroupTextarea = (props: InputGroupTextareaProps) => {
           props.class,
         ),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

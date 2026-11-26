@@ -32,30 +32,32 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
     props,
   );
 
-  const rest = omit(
-    merged,
-    "value",
-    "defaultValue",
-    "onValueChange",
-    "placeholder",
-    "disabled",
-    "min",
-    "max",
-    "locale",
-    "formatDate",
-    "showOutsideDays",
-    "weekStartsOn",
-    "captionLayout",
-    "buttonVariant",
-    "classNames",
-    "side",
-    "align",
-    "sideOffset",
-    "contentClass",
-    "calendarClass",
-    "class",
-    "style",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      merged,
+      "value",
+      "defaultValue",
+      "onValueChange",
+      "placeholder",
+      "disabled",
+      "min",
+      "max",
+      "locale",
+      "formatDate",
+      "showOutsideDays",
+      "weekStartsOn",
+      "captionLayout",
+      "buttonVariant",
+      "classNames",
+      "side",
+      "align",
+      "sideOffset",
+      "contentClass",
+      "calendarClass",
+      "class",
+      "style",
+    ),
+  }));
 
   const [internalValue, setInternalValue] = createSignal<Date | undefined>(
     merged.defaultValue,
@@ -125,7 +127,7 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
           locale={merged.locale}
           classNames={merged.classNames}
           class={merged.calendarClass}
-          {...rest}
+          {...rest()}
         />
       </PopoverContent>
     </Popover>

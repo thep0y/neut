@@ -23,7 +23,9 @@ export const ScrollBar = (props: ScrollBarProps) => {
 
   const merged = mergeDefaults({ orientation: "vertical" } as const, props);
 
-  const others = omit(merged, "orientation", "class");
+  const others = createMemo(() => ({
+    ...omit(merged, "orientation", "class"),
+  }));
 
   const [trackEl, setTrackEl] = createSignal<HTMLDivElement>();
   const [active, setActive] = createSignal(false);
@@ -101,7 +103,7 @@ export const ScrollBar = (props: ScrollBarProps) => {
           merged.class,
         ),
       ]}
-      {...others}
+      {...others()}
     >
       <div
         data-slot="scroll-area-thumb"

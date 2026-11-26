@@ -1,4 +1,10 @@
-import { Show, createTrackedEffect, omit } from "solid-js";
+import {
+  Show,
+  createSignal,
+  createTrackedEffect,
+  omit,
+  createMemo,
+} from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { ArrowDown } from "@lucide/solid";
 import { clsx, mergeDefaults } from "~/utils";
@@ -22,22 +28,29 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
     },
     props,
   );
-  const rest = omit(
-    merged,
-    "class",
-    "direction",
-    "behavior",
-    "variant",
-    "size",
-    "children",
-    "component",
-    "onClick",
-    "type",
-    "tabindex",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      merged,
+      "class",
+      "direction",
+      "behavior",
+      "variant",
+      "size",
+      "children",
+      "component",
+      "onClick",
+      "type",
+      "tabindex",
+    ),
+  }));
 
   const active = () =>
     merged.direction === "end" ? ctx.scrollableEnd() : ctx.scrollableStart();
+  const [element, setElement] = createSignal<HTMLElement>();
+  createTrackedEffect(() => {
+    const el = element();
+    if (el) el.inert = !active();
+  });
 
   const handleClick = (event: MouseEvent & { currentTarget: Element }) => {
     if (!active()) return;
@@ -59,13 +72,9 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
 
   return (
     <Dynamic
-      {...rest}
+      {...rest()}
       component={merged.component as ValidComponent}
-      ref={(el: HTMLElement) => {
-        createTrackedEffect(() => {
-          el.inert = !active();
-        });
-      }}
+      ref={(el: HTMLElement) => setElement(el)}
       type={merged.type}
       data-slot="message-scroller-button"
       data-direction={merged.direction}

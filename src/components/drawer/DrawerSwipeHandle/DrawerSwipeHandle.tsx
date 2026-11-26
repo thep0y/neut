@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerSwipeHandleProps } from "./DrawerSwipeHandle.types";
@@ -9,11 +9,11 @@ import type { DrawerSwipeHandleProps } from "./DrawerSwipeHandle.types";
  */
 export function DrawerSwipeHandle(props: DrawerSwipeHandleProps) {
   useDrawerContext("DrawerSwipeHandle");
-  const rest = omit(props, "class");
+  const rest = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <div
-      {...rest}
+      {...rest()}
       data-slot="drawer-swipe-handle"
       aria-hidden="true"
       class={[

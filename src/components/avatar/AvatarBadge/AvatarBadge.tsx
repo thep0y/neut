@@ -1,9 +1,9 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { AvatarBadgeProps } from "./AvatarBadge.types";
 
 export const AvatarBadge = (props: AvatarBadgeProps) => {
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <span
@@ -18,7 +18,7 @@ export const AvatarBadge = (props: AvatarBadgeProps) => {
           props.class,
         ),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

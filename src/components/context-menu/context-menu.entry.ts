@@ -41,6 +41,7 @@ export function useContextMenuEntry(
   const id = `context-menu-item-${createUniqueId()}`;
 
   onSettled(() => {
+    const cleanupFns: (() => void)[] = [];
     const element = options.element();
     if (!element) return;
 
@@ -55,7 +56,11 @@ export function useContextMenuEntry(
     };
 
     const unregister = popup.registerItem(entry);
-    onCleanup(unregister);
+    cleanupFns.push(unregister);
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   return {

@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { emptyMediaVariants } from "./EmptyMedia.styles";
 import type { ComponentProps } from "@solidjs/web";
@@ -8,7 +8,7 @@ export function EmptyMedia(
     variant?: "default" | "icon";
   },
 ) {
-  const rest = omit(props, "variant", "class");
+  const rest = createMemo(() => ({ ...omit(props, "variant", "class") }));
   return (
     <div
       data-slot="empty-icon"
@@ -19,7 +19,7 @@ export function EmptyMedia(
           class: props.class,
         }),
       )}
-      {...rest}
+      {...rest()}
     />
   );
 }

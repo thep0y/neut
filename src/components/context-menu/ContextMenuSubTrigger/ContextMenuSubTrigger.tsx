@@ -1,4 +1,10 @@
-import { createTrackedEffect, onCleanup, onSettled, omit } from "solid-js";
+import {
+  createTrackedEffect,
+  onCleanup,
+  onSettled,
+  omit,
+  createMemo,
+} from "solid-js";
 import { ChevronRight } from "@lucide/solid";
 import { clsx, createRefEffect } from "~/utils";
 import { useContextMenuSubmenu } from "../context-menu.context";
@@ -12,18 +18,20 @@ import type { ContextMenuSubTriggerProps } from "./ContextMenuSubTrigger.types";
  */
 export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
   const submenu = useContextMenuSubmenu("ContextMenuSubTrigger");
-  const rest = omit(
-    props,
-    "class",
-    "children",
-    "inset",
-    "disabled",
-    "label",
-    "openOnHover",
-    "delay",
-    "closeDelay",
-    "onClick",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "class",
+      "children",
+      "inset",
+      "disabled",
+      "label",
+      "openOnHover",
+      "delay",
+      "closeDelay",
+      "onClick",
+    ),
+  }));
 
   const disabled = () => !!props.disabled || submenu.disabled();
 
@@ -39,8 +47,13 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
   });
 
   onSettled(() => {
+    const cleanupFns: (() => void)[] = [];
     submenu.setItemId(entry.id);
-    onCleanup(() => submenu.setItemId(undefined));
+    cleanupFns.push(() => submenu.setItemId(undefined));
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   // 父浮层里"当前打开的子菜单"一旦不是自己(比如高亮移到了别的项),
@@ -133,7 +146,7 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
       onPointerLeave={handlePointerLeave}
       onPointerMove={() => entry.highlight()}
       class={clsx(contextMenuSubTriggerClass, props.class)}
-      {...rest}
+      {...rest()}
     >
       {props.children}
       <ChevronRight class="ml-auto" />

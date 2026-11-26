@@ -1,15 +1,15 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { attachmentDescriptionClasses } from "./AttachmentDescription.styles";
 import type { AttachmentDescriptionProps } from "./AttachmentDescription.types";
 
 /** 次要信息：文件类型、大小、上传状态 */
 export const AttachmentDescription = (props: AttachmentDescriptionProps) => {
-  const rest = omit(props, "class");
+  const rest = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <span
-      {...rest}
+      {...rest()}
       data-slot="attachment-description"
       class={[clsx(attachmentDescriptionClasses, props.class)]}
     />

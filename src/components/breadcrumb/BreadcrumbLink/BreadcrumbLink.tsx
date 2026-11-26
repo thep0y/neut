@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import type {
   BreadcrumbLinkProps,
@@ -15,7 +15,9 @@ export const BreadcrumbLink = <T extends ValidComponent = "a">(
     props as ResolvedBreadcrumbLinkProps,
   );
 
-  const others = omit(merged, "component", "href", "class");
+  const others = createMemo(() => ({
+    ...omit(merged, "component", "href", "class"),
+  }));
 
   return (
     <Dynamic
@@ -23,7 +25,7 @@ export const BreadcrumbLink = <T extends ValidComponent = "a">(
       href={merged.href}
       data-slot="breadcrumb-link"
       class={[clsx(classes, merged.class)]}
-      {...others}
+      {...others()}
     />
   );
 };

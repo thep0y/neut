@@ -1,14 +1,14 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { AttachmentContentProps } from "./AttachmentContent.types";
 
 /** 包裹标题与描述的容器 */
 export const AttachmentContent = (props: AttachmentContentProps) => {
-  const rest = omit(props, "class");
+  const rest = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <div
-      {...rest}
+      {...rest()}
       data-slot="attachment-content"
       class={[
         clsx(

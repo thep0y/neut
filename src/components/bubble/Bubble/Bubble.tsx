@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx, mergeDefaults } from "~/utils";
 import { bubbleVariants } from "./Bubble.styles";
 import type { BubbleProps } from "./Bubble.types";
@@ -9,11 +9,13 @@ export function Bubble(props: BubbleProps) {
     { variant: "default", align: "start" } as const,
     props,
   );
-  const rest = omit(merged, "variant", "align", "class");
+  const rest = createMemo(() => ({
+    ...omit(merged, "variant", "align", "class"),
+  }));
 
   return (
     <div
-      {...rest}
+      {...rest()}
       data-slot="bubble"
       data-variant={merged.variant}
       data-align={merged.align}

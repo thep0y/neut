@@ -1,5 +1,5 @@
-import { createTrackedEffect, onCleanup, omit } from "solid-js";
-import { clsx, mergeRefs } from "~/utils";
+import { createTrackedEffect, omit, createMemo } from "solid-js";
+import { clsx, createRefEffect, mergeRefs } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import { scrollableData } from "../message-scroller.utils";
 import type { MessageScrollerViewportProps } from "../message-scroller.types";
@@ -10,29 +10,31 @@ import type { MessageScrollerViewportProps } from "../message-scroller.types";
  */
 export function MessageScrollerViewport(props: MessageScrollerViewportProps) {
   const ctx = useMessageScrollerContext("MessageScrollerViewport");
-  const rest = omit(
-    props,
-    "class",
-    "aria-label",
-    "preserveScrollOnPrepend",
-    "ref",
-    "role",
-    "tabindex",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "class",
+      "aria-label",
+      "preserveScrollOnPrepend",
+      "ref",
+      "role",
+      "tabindex",
+    ),
+  }));
 
-  createTrackedEffect(() =>
-    ctx.setPreserveScrollOnPrepend(props.preserveScrollOnPrepend ?? true),
-  );
+  createTrackedEffect(() => {
+    ctx.setPreserveScrollOnPrepend(props.preserveScrollOnPrepend ?? true);
+  });
 
   return (
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: role 允许被调用方覆盖(对齐上游),静态分析无法确定
     <div
-      {...rest}
+      {...rest()}
       ref={mergeRefs(
-        (el) => {
-          ctx.setViewport(el as HTMLElement);
-          onCleanup(() => ctx.setViewport(undefined));
-        },
+        createRefEffect((el) => {
+          ctx.setViewport(el);
+          return () => ctx.setViewport(undefined);
+        }),
         props.ref as ((el: Element) => void) | undefined,
       )}
       data-slot="message-scroller-viewport"

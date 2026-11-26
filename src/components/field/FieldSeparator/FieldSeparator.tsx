@@ -1,10 +1,10 @@
-import { Show, omit } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { FieldSeparatorProps } from "./FieldSeparator.types";
 import { Separator } from "~/components/separator";
 
 export const FieldSeparator = (props: FieldSeparatorProps) => {
-  const others = omit(props, "class", "children");
+  const others = createMemo(() => ({ ...omit(props, "class", "children") }));
 
   return (
     <div
@@ -22,7 +22,7 @@ export const FieldSeparator = (props: FieldSeparatorProps) => {
           props.class,
         ),
       ]}
-      {...others}
+      {...others()}
     >
       <Separator class="absolute inset-0 top-1/2" />
 

@@ -1,5 +1,5 @@
 import { ChevronDown } from "@lucide/solid";
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { useAccordionItemContext } from "../AccordionItem/AccordionItem.context";
@@ -11,7 +11,9 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
   const { value, open, disabled, onOpenChange, triggerId, contentId } =
     useAccordionItemContext();
 
-  const others = omit(props, "nativeButton", "class", "children");
+  const others = createMemo(() => ({
+    ...omit(props, "nativeButton", "class", "children"),
+  }));
 
   const handleClick = () => {
     if (disabled()) return;
@@ -25,7 +27,7 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
       data-orientation={orientation}
       data-open={open() === undefined ? undefined : open() ? "true" : "false"}
       data-disabled={disabled() ? "" : null}
-      {...others}
+      {...others()}
     >
       <button
         type="button"

@@ -1,9 +1,9 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { ItemHeaderProps } from "./ItemHeader.types";
 
 export const ItemHeader = (props: ItemHeaderProps) => {
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <div
@@ -11,7 +11,7 @@ export const ItemHeader = (props: ItemHeaderProps) => {
       class={[
         clsx("flex basis-full items-center justify-between gap-2", props.class),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

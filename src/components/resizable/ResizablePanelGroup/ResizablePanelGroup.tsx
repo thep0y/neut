@@ -1,4 +1,4 @@
-import { onCleanup, omit } from "solid-js";
+import { onCleanup, omit, createMemo } from "solid-js";
 import { clsx, createRefEffect, mergeDefaults } from "~/utils";
 import { ResizablePanelGroupContext } from "../resizable.context";
 import type { ResizablePanelGroupProps } from "../resizable.types";
@@ -17,17 +17,19 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
     { orientation: "horizontal" as const, keyboardResizeBy: 10 },
     props,
   );
-  const rest = omit(
-    merged,
-    "class",
-    "orientation",
-    "defaultLayout",
-    "onLayoutChange",
-    "autoSaveId",
-    "storage",
-    "keyboardResizeBy",
-    "children",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      merged,
+      "class",
+      "orientation",
+      "defaultLayout",
+      "onLayoutChange",
+      "autoSaveId",
+      "storage",
+      "keyboardResizeBy",
+      "children",
+    ),
+  }));
 
   const ctx = useResizablePanelGroup({
     orientation: () => merged.orientation,
@@ -43,7 +45,7 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
   return (
     <ResizablePanelGroupContext value={ctx}>
       <div
-        {...rest}
+        {...rest()}
         ref={createRefEffect((el) => {
           ctx.setGroupElement(el);
 

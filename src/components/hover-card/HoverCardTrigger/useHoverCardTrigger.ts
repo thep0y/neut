@@ -1,4 +1,3 @@
-import { onCleanup } from "solid-js";
 import { useHoverCardContext } from "../hover-card.context";
 
 interface Options {
@@ -62,7 +61,7 @@ export function useHoverCardTrigger(options: Options) {
     el.addEventListener("mousedown", onMouseDown);
     document.addEventListener("mouseup", onDocumentMouseUp);
 
-    onCleanup(() => {
+    return () => {
       el.removeEventListener("pointerenter", onPointerEnter);
       el.removeEventListener("pointerleave", onPointerLeave);
       el.removeEventListener("focus", onFocus);
@@ -70,7 +69,7 @@ export function useHoverCardTrigger(options: Options) {
       el.removeEventListener("keydown", onKeyDown);
       el.removeEventListener("mousedown", onMouseDown);
       document.removeEventListener("mouseup", onDocumentMouseUp);
-    });
+    };
   };
 
   return { ctx, attachListeners };

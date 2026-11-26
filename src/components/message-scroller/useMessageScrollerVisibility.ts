@@ -11,8 +11,13 @@ export function useMessageScrollerVisibility(): MessageScrollerVisibilityValue {
   const ctx = useMessageScrollerContext("useMessageScrollerVisibility");
 
   onSettled(() => {
+    const cleanupFns: (() => void)[] = [];
     const unsubscribe = ctx.subscribeVisibility();
-    onCleanup(unsubscribe);
+    cleanupFns.push(unsubscribe);
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   return {

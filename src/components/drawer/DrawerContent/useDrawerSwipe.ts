@@ -1,4 +1,4 @@
-import { createSignal, onCleanup } from "solid-js";
+import { createSignal } from "solid-js";
 import { isHorizontal } from "./DrawerContent.styles";
 import {
   canSwipeFrom,
@@ -93,13 +93,13 @@ export function useDrawerSwipe(ctx: DrawerContextValue) {
 
     popup.addEventListener("pointerdown", onPointerDown);
     popup.addEventListener("touchmove", onTouchMove, { passive: false });
-    onCleanup(() => {
+    return () => {
       popup.removeEventListener("pointerdown", onPointerDown);
       popup.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
-    });
+    };
   };
 
   return { dragging, dragX, dragY, attach };

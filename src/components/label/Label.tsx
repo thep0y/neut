@@ -1,10 +1,10 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { LabelProps } from "./Label.types";
 import { clsx } from "~/utils";
 
 export const Label = (props: LabelProps) => {
   let ref: HTMLLabelElement | undefined;
-  const others = omit(props, "for", "class");
+  const others = createMemo(() => ({ ...omit(props, "for", "class") }));
 
   const handleClick = (e: MouseEvent) => {
     // 兄弟元素用 for 查找
@@ -46,7 +46,7 @@ export const Label = (props: LabelProps) => {
         ),
       ]}
       onClick={handleClick}
-      {...others}
+      {...others()}
     />
   );
 };

@@ -1,4 +1,10 @@
-import { Show, createTrackedEffect, onCleanup, omit } from "solid-js";
+import {
+  Show,
+  createTrackedEffect,
+  onCleanup,
+  omit,
+  createMemo,
+} from "solid-js";
 import { clsx } from "~/utils";
 import type { AvatarImageProps } from "./AvatarImage.types";
 import { useAvatarContext } from "../Avatar/Avatar.context";
@@ -18,7 +24,7 @@ export const AvatarImage = (props: AvatarImageProps) => {
     };
   });
 
-  const others = omit(props, "alt", "class");
+  const others = createMemo(() => ({ ...omit(props, "alt", "class") }));
 
   const handleError = () => {
     setImageLoadFailed(true);
@@ -36,7 +42,7 @@ export const AvatarImage = (props: AvatarImageProps) => {
             props.class,
           ),
         ]}
-        {...others}
+        {...others()}
       />
     </Show>
   );

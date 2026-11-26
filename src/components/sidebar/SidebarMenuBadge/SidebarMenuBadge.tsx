@@ -1,9 +1,9 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { SidebarMenuBadgeProps } from "./SidebarMenuBadge.types";
 import { clsx } from "~/utils";
 
 export const SidebarMenuBadge = (props: SidebarMenuBadgeProps) => {
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <div
@@ -15,7 +15,7 @@ export const SidebarMenuBadge = (props: SidebarMenuBadgeProps) => {
           props.class,
         ),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

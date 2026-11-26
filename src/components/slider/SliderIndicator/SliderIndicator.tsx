@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { SliderIndicatorProps } from "./SliderIndicator.types";
 import { clsx } from "~/utils";
 import { classes } from "./SliderIndicator.styles";
@@ -8,7 +8,7 @@ import { useSliderContext } from "../Slider";
 export const SliderIndicator = (props: SliderIndicatorProps) => {
   const ctx = useSliderContext();
 
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   const { indicatorStyle } = useSliderIndicator();
 
@@ -18,7 +18,7 @@ export const SliderIndicator = (props: SliderIndicatorProps) => {
       data-orientation={ctx.orientation()}
       class={[clsx(classes, props.class)]}
       style={indicatorStyle()}
-      {...others}
+      {...others()}
     />
   );
 };

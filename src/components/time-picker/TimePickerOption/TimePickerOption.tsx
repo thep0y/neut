@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { TimePickerOptionProps } from "./TimePickerOption.types";
 import type { JSX } from "@solidjs/web";
@@ -10,20 +10,22 @@ import type { JSX } from "@solidjs/web";
  * 状态通过 data-selected / data-disabled 暴露给样式。
  */
 export function TimePickerOption(props: TimePickerOptionProps): JSX.Element {
-  const rest = omit(
-    props,
-    "value",
-    "id",
-    "selected",
-    "disabled",
-    "class",
-    "children",
-    "onSelect",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "value",
+      "id",
+      "selected",
+      "disabled",
+      "class",
+      "children",
+      "onSelect",
+    ),
+  }));
 
   return (
     <div
-      {...rest}
+      {...rest()}
       id={props.id}
       role="option"
       tabindex={-1}

@@ -1,4 +1,4 @@
-import { Show, omit } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import type { SidebarMenuButtonProps } from "./SidebarMenuButton.types";
 import { clsx, mergeDefaults } from "~/utils";
@@ -21,15 +21,17 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
     props,
   );
 
-  const others = omit(
-    merged,
-    "component",
-    "isActive",
-    "variant",
-    "size",
-    "tooltip",
-    "class",
-  );
+  const others = createMemo(() => ({
+    ...omit(
+      merged,
+      "component",
+      "isActive",
+      "variant",
+      "size",
+      "tooltip",
+      "class",
+    ),
+  }));
 
   return (
     <Show
@@ -56,7 +58,7 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
               merged.class,
             ),
           ]}
-          {...others}
+          {...others()}
         />
       }
     >
@@ -82,7 +84,7 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
               merged.class,
             ),
           ]}
-          {...others}
+          {...others()}
         />
         <TooltipContent
           side="right"

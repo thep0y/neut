@@ -1,9 +1,9 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { ComponentProps } from "@solidjs/web";
 
 export function EmptyContent(props: ComponentProps<"div">) {
-  const rest = omit(props, "class");
+  const rest = createMemo(() => ({ ...omit(props, "class") }));
   return (
     <div
       data-slot="empty-content"
@@ -11,7 +11,7 @@ export function EmptyContent(props: ComponentProps<"div">) {
         "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance",
         props.class,
       )}
-      {...rest}
+      {...rest()}
     />
   );
 }

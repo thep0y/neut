@@ -2,10 +2,10 @@ import {
   Show,
   createTrackedEffect,
   createMemo,
-  onCleanup,
+  createSignal,
   omit,
 } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { useRadioGroupContext } from "../RadioGroup";
 import type { RadioGroupItemProps } from "./RadioGroupItem.types";
 
@@ -16,16 +16,11 @@ import type { RadioGroupItemProps } from "./RadioGroupItem.types";
 export function RadioGroupItem(props: RadioGroupItemProps) {
   const ctx = useRadioGroupContext("RadioGroupItem");
 
-  const rest = omit(
-    props,
-    "value",
-    "disabled",
-    "class",
-    "style",
-    "dir",
-    "children",
-  );
+  const rest = createMemo(() => ({
+    ...omit(props, "value", "disabled", "class", "style", "dir", "children"),
+  }));
 
+  const [element, setElement] = createSignal<HTMLButtonElement>();
   const checked = createMemo(() => ctx.value() === props.value);
   const isDisabled = () => ctx.disabled() || !!props.disabled;
 
@@ -63,12 +58,6 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   };
 
   const attachListeners = (el: HTMLButtonElement) => {
-    const syncTabIndex = () => {
-      el.tabIndex = resolveTabStop(el) ? 0 : -1;
-    };
-    syncTabIndex();
-    // ref 之后才能拿到元素；effect 跟随选中值/禁用状态更新 roving tabindex。
-    createTrackedEffect(syncTabIndex);
     const onClick = () => select();
     const onKeyDown = (e: KeyboardEvent) => {
       if (isDisabled()) return;
@@ -113,16 +102,25 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     el.addEventListener("keydown", onKeyDown);
     unregister = ctx.registerItem(props.value, el);
 
-    onCleanup(() => {
+    return () => {
       el.removeEventListener("click", onClick);
       el.removeEventListener("keydown", onKeyDown);
       unregister?.();
-    });
+    };
   };
+
+  createTrackedEffect(() => {
+    const el = element();
+    if (!el) return;
+    el.tabIndex = resolveTabStop(el) ? 0 : -1;
+  });
 
   return (
     <button
-      ref={attachListeners}
+      ref={createRefEffect((el) => {
+        setElement(el);
+        return attachListeners(el);
+      })}
       type="button"
       role="radio"
       aria-checked={
@@ -145,7 +143,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
           props.class,
         ),
       ]}
-      {...rest}
+      {...rest()}
     >
       <Show when={checked()}>
         <span

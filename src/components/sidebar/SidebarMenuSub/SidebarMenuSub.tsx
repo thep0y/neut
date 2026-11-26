@@ -1,9 +1,9 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { SidebarMenuSubProps } from "./SidebarMenuSub.types";
 import { clsx } from "~/utils";
 
 export const SidebarMenuSub = (props: SidebarMenuSubProps) => {
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <ul
@@ -15,7 +15,7 @@ export const SidebarMenuSub = (props: SidebarMenuSubProps) => {
           props.class,
         ),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

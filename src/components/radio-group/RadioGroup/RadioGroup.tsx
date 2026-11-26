@@ -20,18 +20,20 @@ import type { JSX } from "@solidjs/web";
  * ```
  */
 export function RadioGroup(props: RadioGroupProps): JSX.Element {
-  const rest = omit(
-    props,
-    "value",
-    "defaultValue",
-    "onValueChange",
-    "disabled",
-    "name",
-    "class",
-    "style",
-    "dir",
-    "children",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "value",
+      "defaultValue",
+      "onValueChange",
+      "disabled",
+      "name",
+      "class",
+      "style",
+      "dir",
+      "children",
+    ),
+  }));
 
   const [internalValue, setInternalValue] = createSignal(props.defaultValue);
   const value = createMemo(() =>
@@ -75,7 +77,7 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
       class={[clsx("grid w-full gap-2", props.class)]}
       style={props.style}
       dir={props.dir}
-      {...rest}
+      {...rest()}
     >
       <RadioGroupContext value={ctx}>{props.children}</RadioGroupContext>
       {/* 用单个隐藏 input 把选中值带进原生表单；radio 的 name 属于组而不是项 */}

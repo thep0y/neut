@@ -25,19 +25,21 @@ export function SelectContent(props: SelectContentProps) {
     onEscape: () => ctx.close(),
   });
 
-  const rest = omit(
-    props,
-    "side",
-    "align",
-    "sideOffset",
-    "alignOffset",
-    "alignItemWithTrigger",
-    "placement",
-    "collisionPadding",
-    "class",
-    "style",
-    "children",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "side",
+      "align",
+      "sideOffset",
+      "alignOffset",
+      "alignItemWithTrigger",
+      "placement",
+      "collisionPadding",
+      "class",
+      "style",
+      "children",
+    ),
+  }));
 
   /**
    * 对外的定位状态：`data-side` 在“选中项对齐”时是 `none`（对齐 Base UI），
@@ -212,7 +214,7 @@ export function SelectContent(props: SelectContentProps) {
             "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
             props.class,
           )}
-          {...rest}
+          {...rest()}
         >
           {props.children}
         </div>

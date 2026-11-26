@@ -1,12 +1,12 @@
 import type { InputGroupAddonProps } from "./InputGroupAddon.types";
 import { inputGroupAddonVariants } from "./InputGroupAddon.styles";
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx, mergeDefaults } from "~/utils";
 
 export const InputGroupAddon = (props: InputGroupAddonProps) => {
   const merged = mergeDefaults({ align: "inline-start" } as const, props);
 
-  const others = omit(merged, "align", "class");
+  const others = createMemo(() => ({ ...omit(merged, "align", "class") }));
 
   return (
     <div
@@ -22,7 +22,7 @@ export const InputGroupAddon = (props: InputGroupAddonProps) => {
         }
         e.currentTarget.parentElement?.querySelector("input")?.focus();
       }}
-      {...others}
+      {...others()}
     />
   );
 };

@@ -1,6 +1,6 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx, mergeRefs } from "~/utils";
+import { clsx, createRefEffect, mergeRefs } from "~/utils";
 import { useContextMenuTrigger } from "./useContextMenuTrigger";
 import type { ContextMenuTriggerProps } from "./ContextMenuTrigger.types";
 
@@ -18,20 +18,23 @@ export const ContextMenuTrigger = <T extends ValidComponent = "div">(
   props: ContextMenuTriggerProps<T>,
 ) => {
   const { ctx, attachListeners } = useContextMenuTrigger();
+  const attachRef = createRefEffect(attachListeners);
 
   // class / classList 必须显式摘出来并一起传给 Dynamic：
   // `{...props}` 之后再写显式 `class=` 会用 node.className 覆盖掉 classList
-  const others = omit(
-    props as ContextMenuTriggerProps,
-    "component",
-    "class",
-    "ref",
-    "tabindex",
-  );
+  const others = createMemo(() => ({
+    ...omit(
+      props as ContextMenuTriggerProps,
+      "component",
+      "class",
+      "ref",
+      "tabindex",
+    ),
+  }));
 
   return (
     <Dynamic
-      {...others}
+      {...others()}
       component={
         ((props as ContextMenuTriggerProps).component as ValidComponent) ??
         "div"
@@ -42,7 +45,7 @@ export const ContextMenuTrigger = <T extends ValidComponent = "div">(
           | Element
           | ((el: Element) => void)
           | undefined,
-        attachListeners,
+        attachRef,
       )}
       data-slot="context-menu-trigger"
       data-popup-open={ctx.open() ? "" : undefined}

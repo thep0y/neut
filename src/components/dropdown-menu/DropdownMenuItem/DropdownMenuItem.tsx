@@ -1,21 +1,23 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";
 import { dropdownMenuItemClass } from "../dropdown-menu.styles";
 import type { DropdownMenuItemProps } from "./DropdownMenuItem.types";
 
 export function DropdownMenuItem(props: DropdownMenuItemProps) {
-  const rest = omit(
-    props,
-    "class",
-    "children",
-    "inset",
-    "variant",
-    "disabled",
-    "label",
-    "closeOnClick",
-    "onClick",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "class",
+      "children",
+      "inset",
+      "variant",
+      "disabled",
+      "label",
+      "closeOnClick",
+      "onClick",
+    ),
+  }));
 
   let element: HTMLDivElement | undefined;
 
@@ -51,7 +53,7 @@ export function DropdownMenuItem(props: DropdownMenuItemProps) {
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
       class={clsx(dropdownMenuItemClass, props.class)}
-      {...rest}
+      {...rest()}
     >
       {props.children}
     </div>

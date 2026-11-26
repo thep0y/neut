@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx, mergeDefaults } from "~/utils";
 import { attachmentVariants } from "./Attachment.styles";
 import type { AttachmentProps } from "./Attachment.types";
@@ -17,11 +17,13 @@ export const Attachment = (props: AttachmentProps) => {
     props,
   );
 
-  const rest = omit(merged, "state", "size", "orientation", "class");
+  const rest = createMemo(() => ({
+    ...omit(merged, "state", "size", "orientation", "class"),
+  }));
 
   return (
     <div
-      {...rest}
+      {...rest()}
       data-slot="attachment"
       data-state={merged.state}
       data-size={merged.size}

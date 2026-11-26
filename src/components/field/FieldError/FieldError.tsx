@@ -1,9 +1,11 @@
-import { children, Show, omit } from "solid-js";
+import { children, Show, omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { FieldErrorProps } from "./FieldError.types";
 
 export const FieldError = (props: FieldErrorProps) => {
-  const others = omit(props, "errors", "class", "children");
+  const others = createMemo(() => ({
+    ...omit(props, "errors", "class", "children"),
+  }));
 
   const resolved = children(() => {
     if (props.children) return props.children;
@@ -33,7 +35,7 @@ export const FieldError = (props: FieldErrorProps) => {
         role="alert"
         data-slot="field-error"
         class={[clsx("text-sm font-normal text-destructive", props.class)]}
-        {...others}
+        {...others()}
       >
         {resolved()}
       </div>

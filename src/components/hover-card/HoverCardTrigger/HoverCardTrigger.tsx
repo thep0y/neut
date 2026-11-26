@@ -1,6 +1,6 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
-import { mergeRefs } from "~/utils";
+import { createRefEffect, mergeRefs } from "~/utils";
 import { useHoverCardTrigger } from "./useHoverCardTrigger";
 import type { HoverCardTriggerProps } from "../hover-card.types";
 
@@ -8,22 +8,25 @@ import type { HoverCardTriggerProps } from "../hover-card.types";
 export const HoverCardTrigger = <T extends ValidComponent = "a">(
   props: HoverCardTriggerProps<T>,
 ) => {
-  const rest = omit(props, "delay", "closeDelay", "disabled", "component");
+  const rest = createMemo(() => ({
+    ...omit(props, "delay", "closeDelay", "disabled", "component"),
+  }));
 
   const { ctx, attachListeners } = useHoverCardTrigger({
     delay: () => props.delay,
     closeDelay: () => props.closeDelay,
     disabled: () => props.disabled,
   });
+  const attachRef = createRefEffect(attachListeners);
 
   return (
     <Dynamic
-      {...rest}
+      {...rest()}
       component={(props.component as ValidComponent) ?? "a"}
       ref={mergeRefs(
         ctx.setReference,
         props.ref as ((el: Element) => void) | undefined,
-        attachListeners,
+        attachRef,
       )}
       data-slot="hover-card-trigger"
       data-state={ctx.open() ? "open" : "closed"}

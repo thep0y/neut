@@ -1,7 +1,7 @@
-import { Show, onCleanup, omit } from "solid-js";
+import { Show, onCleanup, omit, createMemo } from "solid-js";
 import { useSelectItem } from "./useSelectItem";
 import type { SelectItemProps } from "./SelectItem.types";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { Check } from "@lucide/solid";
 
 export function SelectItem(props: SelectItemProps) {
@@ -9,24 +9,26 @@ export function SelectItem(props: SelectItemProps) {
     () => props,
   );
 
-  const rest = omit(props, "value", "label", "disabled", "class", "children");
+  const rest = createMemo(() => ({
+    ...omit(props, "value", "label", "disabled", "class", "children"),
+  }));
 
   // click/mouseenter 走 addEventListener（不是 JSX onClick），和 SelectTrigger
   // 是同一套约定，不占用 onXxx prop 名，调用方自己传的 onClick 不会被覆盖。
-  const attachListeners = (el: HTMLDivElement) => {
+  const attachListeners = (el: Element) => {
     const handleClick = () => select();
     const handleMouseEnter = () => onMouseEnter();
     el.addEventListener("click", handleClick);
     el.addEventListener("mouseenter", handleMouseEnter);
-    onCleanup(() => {
+    return () => {
       el.removeEventListener("click", handleClick);
       el.removeEventListener("mouseenter", handleMouseEnter);
-    });
+    };
   };
 
   return (
     <div
-      ref={attachListeners}
+      ref={createRefEffect(attachListeners)}
       role="option"
       tabindex={isSelected() ? 0 : -1}
       data-value={String(props.value)}
@@ -46,7 +48,7 @@ export function SelectItem(props: SelectItemProps) {
         props.disabled && "pointer-events-none opacity-50",
         props.class,
       )}
-      {...rest}
+      {...rest()}
     >
       {props.children ?? props.label ?? props.value}
       <span class="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">

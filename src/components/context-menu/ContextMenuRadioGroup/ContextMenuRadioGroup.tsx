@@ -21,15 +21,17 @@ import type { ContextMenuRadioGroupProps } from "./ContextMenuRadioGroup.types";
  * 会关联到最近的组,行为同样正确。
  */
 export function ContextMenuRadioGroup(props: ContextMenuRadioGroupProps) {
-  const rest = omit(
-    props,
-    "class",
-    "children",
-    "value",
-    "defaultValue",
-    "onValueChange",
-    "disabled",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "class",
+      "children",
+      "value",
+      "defaultValue",
+      "onValueChange",
+      "disabled",
+    ),
+  }));
 
   const [internalValue, setInternalValue] = createSignal(props.defaultValue);
   const value = createMemo(() =>
@@ -59,7 +61,7 @@ export function ContextMenuRadioGroup(props: ContextMenuRadioGroupProps) {
           aria-labelledby={labelId()}
           data-slot="context-menu-radio-group"
           class={props.class}
-          {...rest}
+          {...rest()}
         >
           {props.children}
         </div>

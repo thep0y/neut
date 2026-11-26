@@ -1,12 +1,12 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { TableCellProps } from "./TableCell.types";
 
 export function TableCell(props: TableCellProps) {
-  const rest = omit(props, "class");
+  const rest = createMemo(() => ({ ...omit(props, "class") }));
   return (
     <td
-      {...rest}
+      {...rest()}
       data-slot="table-cell"
       class={[
         clsx(

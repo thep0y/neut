@@ -77,6 +77,7 @@ export function useToaster(options: UseToasterOptions): ToasterState {
   };
 
   onSettled(() => {
+    const cleanupFns: (() => void)[] = [];
     const onKeyDown = (event: KeyboardEvent) => {
       const hotkeyPressed =
         options.hotkey().length > 0 &&
@@ -88,7 +89,11 @@ export function useToaster(options: UseToasterOptions): ToasterState {
     };
 
     document.addEventListener("keydown", onKeyDown);
-    onCleanup(() => document.removeEventListener("keydown", onKeyDown));
+    cleanupFns.push(() => document.removeEventListener("keydown", onKeyDown));
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   return { expanded, setExpanded, possiblePositions, visibleToastsForPosition };

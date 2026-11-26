@@ -4,6 +4,7 @@ import {
   onSettled,
   useContext,
   omit,
+  createMemo,
 } from "solid-js";
 import { clsx } from "~/utils";
 import { ContextMenuGroupContext } from "../context-menu.context";
@@ -17,12 +18,19 @@ import type { ContextMenuLabelProps } from "./ContextMenuLabel.types";
 export function ContextMenuLabel(props: ContextMenuLabelProps) {
   // Label 允许不套 Group；只有存在 Group 时才登记 label id
   const group = useContext(ContextMenuGroupContext);
-  const rest = omit(props, "class", "children", "inset");
+  const rest = createMemo(() => ({
+    ...omit(props, "class", "children", "inset"),
+  }));
   const id = `context-menu-label-${createUniqueId()}`;
 
   onSettled(() => {
+    const cleanupFns: (() => void)[] = [];
     group?.setLabelId(id);
-    onCleanup(() => group?.setLabelId(undefined));
+    cleanupFns.push(() => group?.setLabelId(undefined));
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   return (
@@ -31,7 +39,7 @@ export function ContextMenuLabel(props: ContextMenuLabelProps) {
       data-slot="context-menu-label"
       data-inset={props.inset ? "" : undefined}
       class={clsx(contextMenuLabelClass, props.class)}
-      {...rest}
+      {...rest()}
     >
       {props.children}
     </div>

@@ -1,4 +1,3 @@
-import { onCleanup } from "solid-js";
 import type { ResizablePanelGroupContextValue } from "../resizable.context";
 import type {
   ResizablePanelHandle,
@@ -72,10 +71,10 @@ export function useResizablePanel(options: UseResizablePanelOptions) {
   const register = (element: HTMLElement) => {
     const unregister = ctx.registerPanel(buildMeta(element));
     local.panelRef?.(handle);
-    onCleanup(() => {
+    return () => {
       unregister();
       local.panelRef?.(undefined);
-    });
+    };
   };
 
   return { size, register };

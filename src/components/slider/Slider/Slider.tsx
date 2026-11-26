@@ -1,4 +1,4 @@
-import { For, omit } from "solid-js";
+import { For, omit, createMemo } from "solid-js";
 import type { SliderProps } from "./Slider.types";
 import { clsx, mergeDefaults } from "~/utils";
 import { classes } from "./Slider.styles";
@@ -22,19 +22,21 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
     props,
   );
 
-  const others = omit(
-    merged,
-    "defaultValue",
-    "value",
-    "max",
-    "min",
-    "step",
-    "orientation",
-    "dir",
-    "onValueChange",
-    "disabled",
-    "class",
-  );
+  const others = createMemo(() => ({
+    ...omit(
+      merged,
+      "defaultValue",
+      "value",
+      "max",
+      "min",
+      "step",
+      "orientation",
+      "dir",
+      "onValueChange",
+      "disabled",
+      "class",
+    ),
+  }));
 
   const { context } = useSlider({
     get local() {
@@ -49,7 +51,7 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
         data-orientation={merged.orientation}
         dir={merged.dir}
         class={[clsx(classes, merged.class)]}
-        {...others}
+        {...others()}
       >
         <SliderControl>
           <SliderTrack>

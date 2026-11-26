@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { SliderThumbProps } from "./SliderThumb.types";
 import { clsx } from "~/utils";
 import { classes } from "./SliderThumb.styles";
@@ -8,7 +8,7 @@ import { useSliderContext } from "../Slider";
 export const SliderThumb = (props: SliderThumbProps) => {
   const ctx = useSliderContext();
 
-  const others = omit(props, "index", "class");
+  const others = createMemo(() => ({ ...omit(props, "index", "class") }));
 
   const { positionStyle, handleKeyDown, value } = useSliderThumb(props.index);
 
@@ -43,7 +43,7 @@ export const SliderThumb = (props: SliderThumbProps) => {
       style={positionStyle()}
       onKeyDown={handleKeyDown}
       onFocus={() => ctx.setActiveThumbIndex(props.index)}
-      {...others}
+      {...others()}
     />
   );
 };

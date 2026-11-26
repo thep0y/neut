@@ -6,19 +6,21 @@ import { classes } from "./Switch.styles";
 export const Switch = (props: SwitchProps) => {
   const merged = mergeDefaults({ size: "md" } as const, props);
 
-  const others = omit(
-    merged,
-    "id",
-    "checked",
-    "defaultChecked",
-    "onCheckedChange",
-    "size",
-    "disabled",
-    "name",
-    "value",
-    "class",
-    "onKeyDown",
-  );
+  const others = createMemo(() => ({
+    ...omit(
+      merged,
+      "id",
+      "checked",
+      "defaultChecked",
+      "onCheckedChange",
+      "size",
+      "disabled",
+      "name",
+      "value",
+      "class",
+      "onKeyDown",
+    ),
+  }));
 
   const [internalChecked, setInternalChecked] = createSignal(
     merged.defaultChecked ?? false,
@@ -89,7 +91,7 @@ export const Switch = (props: SwitchProps) => {
       class={[clsx(classes.switch, merged.class)]}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      {...others}
+      {...others()}
     >
       <span
         data-slot="switch-thumb"

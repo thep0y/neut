@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { SliderControlProps } from "./SliderControl.types";
 import { clsx } from "~/utils";
 import { classes } from "./SliderControl.styles";
@@ -8,7 +8,7 @@ import { useSliderContext } from "../Slider";
 export const SliderControl = (props: SliderControlProps) => {
   const ctx = useSliderContext();
 
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   const { handlePointerDown, handlePointerMove, handlePointerUp } =
     useSliderControl();
@@ -28,7 +28,7 @@ export const SliderControl = (props: SliderControlProps) => {
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       class={[clsx(classes, props.class)]}
-      {...others}
+      {...others()}
     />
   );
 };

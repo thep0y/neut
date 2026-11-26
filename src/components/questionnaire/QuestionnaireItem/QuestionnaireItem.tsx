@@ -1,9 +1,57 @@
-import { createTrackedEffect, onCleanup, omit } from "solid-js";
-import { StableChildren, clsx, createRefEffect, mergeDefaults } from "~/utils";
+import {
+  children,
+  createMemo,
+  createTrackedEffect,
+  omit,
+  untrack,
+} from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { clsx, createRefEffect, mergeDefaults } from "~/utils";
 import { QuestionnaireItemContext } from "../questionnaire.context";
 import { useQuestionnaireItem } from "../useQuestionnaireItem";
-import type { QuestionnaireItemStatus } from "../questionnaire.types";
-import type { QuestionnaireItemProps } from "../questionnaire.types";
+import type {
+  QuestionnaireItemProps,
+  QuestionnaireItemStatus,
+} from "../questionnaire.types";
+
+interface ItemFieldsetProps {
+  merged: any;
+  rest: Record<string, unknown>;
+  engine: ReturnType<typeof useQuestionnaireItem>;
+  children: JSX.Element;
+}
+
+/** Provider 内部的 fieldset shell：在 Item owner 下解析 children 一次。 */
+function QuestionnaireItemFieldset(props: ItemFieldsetProps) {
+  const resolved = children(() => untrack(() => props.children));
+
+  return (
+    <fieldset
+      {...props.rest}
+      ref={createRefEffect((el) => props.engine.registerElement(el))}
+      disabled={props.engine.context.disabled()}
+      hidden={!props.engine.context.active()}
+      inert={!props.engine.context.active()}
+      tabindex={-1}
+      aria-describedby={props.engine.describedBy()}
+      aria-invalid={props.engine.context.invalid() ? "true" : undefined}
+      aria-keyshortcuts={props.engine.keyshortcuts()}
+      data-slot="questionnaire-item"
+      data-active={props.engine.context.active() ? "" : undefined}
+      data-status={props.engine.context.status()}
+      data-invalid={props.engine.context.invalid() ? "" : undefined}
+      data-disabled={props.engine.context.disabled() ? "" : undefined}
+      class={[
+        clsx(
+          "flex min-w-0 flex-col gap-4 border-0 p-0 outline-none",
+          props.merged.class,
+        ),
+      ]}
+    >
+      {resolved()}
+    </fieldset>
+  );
+}
 
 /** 单个题目:fieldset,非激活时 hidden + inert,并向 Root 注册命令式句柄 */
 export function QuestionnaireItem(props: QuestionnaireItemProps) {
@@ -11,17 +59,19 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
     { required: false, multiple: false, disabled: false, invalid: false },
     props,
   );
-  const rest = omit(
-    merged,
-    "name",
-    "required",
-    "multiple",
-    "disabled",
-    "invalid",
-    "onStatusChange",
-    "class",
-    "children",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      merged,
+      "name",
+      "required",
+      "multiple",
+      "disabled",
+      "invalid",
+      "onStatusChange",
+      "class",
+      "children",
+    ),
+  }));
   const engine = useQuestionnaireItem({
     name: merged.name,
     required: () => merged.required,
@@ -41,32 +91,9 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
 
   return (
     <QuestionnaireItemContext value={engine.context}>
-      <fieldset
-        {...rest}
-        ref={createRefEffect((el) => {
-          return engine.registerElement(el);
-        })}
-        disabled={engine.context.disabled()}
-        hidden={!engine.context.active()}
-        inert={!engine.context.active()}
-        tabindex={-1}
-        aria-describedby={engine.describedBy()}
-        aria-invalid={engine.context.invalid() ? "true" : undefined}
-        aria-keyshortcuts={engine.keyshortcuts()}
-        data-slot="questionnaire-item"
-        data-active={engine.context.active() ? "" : undefined}
-        data-status={engine.context.status()}
-        data-invalid={engine.context.invalid() ? "" : undefined}
-        data-disabled={engine.context.disabled() ? "" : undefined}
-        class={[
-          clsx(
-            "flex min-w-0 flex-col gap-4 border-0 p-0 outline-none",
-            merged.class,
-          ),
-        ]}
-      >
-        <StableChildren>{merged.children}</StableChildren>
-      </fieldset>
+      <QuestionnaireItemFieldset merged={merged} rest={rest()} engine={engine}>
+        {merged.children}
+      </QuestionnaireItemFieldset>
     </QuestionnaireItemContext>
   );
 }

@@ -4,7 +4,7 @@
  * 上层传入的副作用函数。不包含配置解析、preload 或 blur placeholder 逻辑。
  */
 
-import { type Component, omit } from "solid-js";
+import { type Component, omit, createMemo } from "solid-js";
 import type {
   ImgProps,
   OnLoad,
@@ -36,30 +36,32 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
   const props = mergeDefaults({ decoding: "async" as const }, rawProps);
 
   // 分离内部 props 与透传给 <img> 的 props
-  const imgAttrs = omit(
-    props,
-    "src",
-    "srcSet",
-    "sizes",
-    "height",
-    "width",
-    "decoding",
-    "class",
-    "style",
-    "fetchpriority",
-    "placeholder",
-    "loading",
-    "unoptimized",
-    "fill",
-    "setBlurComplete",
-    "setShowAltText",
-    "sizesInput",
-    "onLoad",
-    "onError",
-    "onLoadingComplete",
-    "ref",
-    "alt",
-  );
+  const imgAttrs = createMemo(() => ({
+    ...omit(
+      props,
+      "src",
+      "srcSet",
+      "sizes",
+      "height",
+      "width",
+      "decoding",
+      "class",
+      "style",
+      "fetchpriority",
+      "placeholder",
+      "loading",
+      "unoptimized",
+      "fill",
+      "setBlurComplete",
+      "setShowAltText",
+      "sizesInput",
+      "onLoad",
+      "onError",
+      "onLoadingComplete",
+      "ref",
+      "alt",
+    ),
+  }));
 
   /**
    * ref 回调：在元素挂载后立即处理"图片在 hydrate 前已加载完成"的情况，
@@ -106,7 +108,7 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
     // 2. sizes / srcSet 在 src 之前，避免 Safari 提前请求错误尺寸
     // 3. src 最后设置
     <img
-      {...imgAttrs}
+      {...imgAttrs()}
       // React 19 使用 camelCase fetchPriority；SolidJS 直接透传 JSX 属性即可
       alt={props.alt}
       loading={props.loading}

@@ -1,4 +1,10 @@
-import { createTrackedEffect, onCleanup, onSettled, omit } from "solid-js";
+import {
+  createTrackedEffect,
+  onCleanup,
+  onSettled,
+  omit,
+  createMemo,
+} from "solid-js";
 import { ChevronRight } from "@lucide/solid";
 import { clsx, createRefEffect } from "~/utils";
 import { useContextMenuSubmenu } from "~/components/context-menu/context-menu.context";
@@ -8,18 +14,20 @@ import type { DropdownMenuSubTriggerProps } from "./DropdownMenuSubTrigger.types
 
 export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
   const submenu = useContextMenuSubmenu("DropdownMenuSubTrigger");
-  const rest = omit(
-    props,
-    "class",
-    "children",
-    "inset",
-    "disabled",
-    "label",
-    "openOnHover",
-    "delay",
-    "closeDelay",
-    "onClick",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "class",
+      "children",
+      "inset",
+      "disabled",
+      "label",
+      "openOnHover",
+      "delay",
+      "closeDelay",
+      "onClick",
+    ),
+  }));
 
   const disabled = () => !!props.disabled || submenu.disabled();
 
@@ -35,8 +43,13 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
   });
 
   onSettled(() => {
+    const cleanupFns: (() => void)[] = [];
     submenu.setItemId(entry.id);
-    onCleanup(() => submenu.setItemId(undefined));
+    cleanupFns.push(() => submenu.setItemId(undefined));
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   let openedViaParent = false;
@@ -120,7 +133,7 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
       onPointerLeave={handlePointerLeave}
       onPointerMove={() => entry.highlight()}
       class={clsx(dropdownMenuSubTriggerClass, props.class)}
-      {...rest}
+      {...rest()}
     >
       {props.children}
       <ChevronRight class="ml-auto" />

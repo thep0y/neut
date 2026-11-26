@@ -1,4 +1,4 @@
-import { createTrackedEffect, Show, omit } from "solid-js";
+import { createTrackedEffect, Show, omit, createMemo } from "solid-js";
 import { useContextMenuContext } from "../ContextMenu/ContextMenu.context";
 import { ContextMenuPopupSurface } from "./ContextMenuPopupSurface";
 import type { ContextMenuContentProps } from "./ContextMenuContent.types";
@@ -13,20 +13,22 @@ import { createContextMenuPopupRuntime } from "./useContextMenuContent";
  */
 export function ContextMenuContent(props: ContextMenuContentProps) {
   const root = useContextMenuContext("ContextMenuContent");
-  const rest = omit(
-    props,
-    "class",
-    "style",
-    "children",
-    "side",
-    "align",
-    "sideOffset",
-    "alignOffset",
-    "collisionPadding",
-    "dir",
-    "finalFocus",
-    "onKeyDown",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "class",
+      "style",
+      "children",
+      "side",
+      "align",
+      "sideOffset",
+      "alignOffset",
+      "collisionPadding",
+      "dir",
+      "finalFocus",
+      "onKeyDown",
+    ),
+  }));
 
   const side = () => props.side ?? "right";
   const align = () => props.align ?? "start";
@@ -46,7 +48,9 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
 
   // Popup 的 finalFocus 是浮层级配置,但焦点回收由根组件统一执行,
   // 因此这里把值同步给根状态。
-  createTrackedEffect(() => root.setFinalFocus(props.finalFocus !== false));
+  createTrackedEffect(() => {
+    root.setFinalFocus(props.finalFocus !== false);
+  });
 
   return (
     <Show when={root.anchor() !== undefined}>
@@ -61,7 +65,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
         class={props.class}
         style={props.style}
         onKeyDown={props.onKeyDown}
-        rest={rest}
+        rest={rest()}
       >
         {props.children}
       </ContextMenuPopupSurface>

@@ -104,11 +104,12 @@ export function useTimePickerColumn(props: () => TimePickerColumnProps) {
 
     element.addEventListener("keydown", onKeyDown);
     element.addEventListener("focus", onFocus);
-    onCleanup(() => {
+    return () => {
       element.removeEventListener("keydown", onKeyDown);
       element.removeEventListener("focus", onFocus);
       unregister();
-    });
+      setListElement(undefined);
+    };
   };
 
   // 选中值变化(含首次挂载)时把对应选项滚入视野

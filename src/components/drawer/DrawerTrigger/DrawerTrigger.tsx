@@ -1,7 +1,6 @@
-import { onCleanup } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
-import { mergeRefs } from "~/utils";
+import { createRefEffect, mergeRefs } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerTriggerProps } from "../Drawer/Drawer.types";
 
@@ -18,8 +17,9 @@ export const DrawerTrigger = <
       if (!ctx.open()) ctx.setOpen(true, "trigger-press");
     };
     el.addEventListener("click", onClick);
-    onCleanup(() => el.removeEventListener("click", onClick));
+    return () => el.removeEventListener("click", onClick);
   };
+  const attachRef = createRefEffect(attach);
 
   return (
     <Dynamic
@@ -28,7 +28,7 @@ export const DrawerTrigger = <
       ref={mergeRefs(
         (el: Element) => ctx.setTrigger(el as HTMLElement),
         props.ref,
-        attach,
+        attachRef,
       )}
       data-slot="drawer-trigger"
       aria-haspopup="dialog"

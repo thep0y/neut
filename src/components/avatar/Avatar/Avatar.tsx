@@ -1,4 +1,4 @@
-import { createSignal, omit } from "solid-js";
+import { createSignal, omit, createMemo } from "solid-js";
 import { clsx, mergeDefaults } from "~/utils";
 import type { AvatarProps } from "./Avatar.types";
 import { AvatarContext } from "./Avatar.context";
@@ -6,7 +6,9 @@ import { AvatarContext } from "./Avatar.context";
 export const Avatar = (props: AvatarProps) => {
   const merged = mergeDefaults({ size: "md" } as const, props);
 
-  const others = omit(merged, "size", "class", "children");
+  const others = createMemo(() => ({
+    ...omit(merged, "size", "class", "children"),
+  }));
 
   const [imageLoadFailed, setImageLoadFailed] = createSignal(false);
   const [imagePresent, setImagePresent] = createSignal(false);
@@ -21,7 +23,7 @@ export const Avatar = (props: AvatarProps) => {
           merged.class,
         ),
       ]}
-      {...others}
+      {...others()}
     >
       <AvatarContext
         value={{

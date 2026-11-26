@@ -1,9 +1,9 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { ItemGroupProps } from "./ItemGroup.types";
 
 export const ItemGroup = (props: ItemGroupProps) => {
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <div
@@ -15,7 +15,7 @@ export const ItemGroup = (props: ItemGroupProps) => {
           props.class,
         ),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

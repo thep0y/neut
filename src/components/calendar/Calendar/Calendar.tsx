@@ -41,30 +41,32 @@ export function Calendar(props: CalendarProps): JSX.Element {
     props,
   );
 
-  const rest = omit(
-    merged,
-    "mode",
-    "selected",
-    "defaultSelected",
-    "onSelect",
-    "month",
-    "defaultMonth",
-    "onMonthChange",
-    "numberOfMonths",
-    "showOutsideDays",
-    "showWeekNumber",
-    "weekStartsOn",
-    "captionLayout",
-    "locale",
-    "buttonVariant",
-    "classNames",
-    "disabled",
-    "min",
-    "max",
-    "class",
-    "style",
-    "dir",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      merged,
+      "mode",
+      "selected",
+      "defaultSelected",
+      "onSelect",
+      "month",
+      "defaultMonth",
+      "onMonthChange",
+      "numberOfMonths",
+      "showOutsideDays",
+      "showWeekNumber",
+      "weekStartsOn",
+      "captionLayout",
+      "locale",
+      "buttonVariant",
+      "classNames",
+      "disabled",
+      "min",
+      "max",
+      "class",
+      "style",
+      "dir",
+    ),
+  }));
 
   const [internalSelected, setInternalSelected] =
     createSignal<CalendarSelected>(merged.defaultSelected);
@@ -137,7 +139,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
       class={[clsx(slotClass("root"), merged.class)]}
       style={merged.style}
       dir={merged.dir}
-      {...rest}
+      {...rest()}
     >
       <div class={slotClass("months")}>
         <For each={monthList()}>

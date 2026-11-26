@@ -1,12 +1,12 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { DrawerHeaderProps } from "./DrawerHeader.types";
 
 export function DrawerHeader(props: DrawerHeaderProps) {
-  const rest = omit(props, "class");
+  const rest = createMemo(() => ({ ...omit(props, "class") }));
   return (
     <div
-      {...rest}
+      {...rest()}
       data-slot="drawer-header"
       class={[
         clsx(

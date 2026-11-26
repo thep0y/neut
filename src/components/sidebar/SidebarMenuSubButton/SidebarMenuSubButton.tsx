@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import type { SidebarMenuSubButtonProps } from "./SidebarMenuSubButton.types";
 import { clsx, mergeDefaults } from "~/utils";
@@ -11,7 +11,9 @@ export const SidebarMenuSubButton = <T extends ValidComponent = "a">(
     props,
   );
 
-  const others = omit(merged, "component", "isActive", "size", "class");
+  const others = createMemo(() => ({
+    ...omit(merged, "component", "isActive", "size", "class"),
+  }));
 
   return (
     <Dynamic
@@ -32,7 +34,7 @@ export const SidebarMenuSubButton = <T extends ValidComponent = "a">(
           merged.class,
         ),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

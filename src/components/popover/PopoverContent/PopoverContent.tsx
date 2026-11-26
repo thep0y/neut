@@ -1,4 +1,4 @@
-import { Show, omit } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { clsx, createRefEffect } from "~/utils";
 import { getAlignment, getSide } from "~/lib";
@@ -13,17 +13,19 @@ import type { PopoverContentProps } from "./PopoverContent.types";
 export function PopoverContent(props: PopoverContentProps) {
   const { ctx, pos, animationState } = usePopoverContent(() => props);
 
-  const rest = omit(
-    props,
-    "side",
-    "align",
-    "sideOffset",
-    "alignOffset",
-    "collisionPadding",
-    "class",
-    "style",
-    "children",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "side",
+      "align",
+      "sideOffset",
+      "alignOffset",
+      "collisionPadding",
+      "class",
+      "style",
+      "children",
+    ),
+  }));
 
   return (
     <Show when={ctx.open()}>
@@ -66,7 +68,7 @@ export function PopoverContent(props: PopoverContentProps) {
                 props.class,
               ),
             ]}
-            {...rest}
+            {...rest()}
           >
             {props.children}
           </div>

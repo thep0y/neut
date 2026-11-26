@@ -1,4 +1,4 @@
-import { Show, omit } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import { clsx, mergeDefaults } from "~/utils";
 import { DialogSurface } from "~/components/dialog";
 import { SheetClose } from "../SheetClose";
@@ -15,11 +15,13 @@ export const SheetContent = (props: SheetContentProps) => {
     props,
   );
 
-  const others = omit(merged, "side", "showCloseButton", "class", "children");
+  const others = createMemo(() => ({
+    ...omit(merged, "side", "showCloseButton", "class", "children"),
+  }));
 
   return (
     <DialogSurface
-      {...others}
+      {...others()}
       role="dialog"
       data-slot="sheet-content"
       data-side={merged.side}

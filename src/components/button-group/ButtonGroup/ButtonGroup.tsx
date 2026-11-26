@@ -1,10 +1,10 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { buttonGroupVariants } from "./ButtonGroup.styles";
 import type { ButtonGroupProps } from "./ButtonGroup.types";
 
 export const ButtonGroup = (props: ButtonGroupProps) => {
-  const others = omit(props, "orientation", "class");
+  const others = createMemo(() => ({ ...omit(props, "orientation", "class") }));
   return (
     <fieldset
       data-slot="button-group"
@@ -15,7 +15,7 @@ export const ButtonGroup = (props: ButtonGroupProps) => {
           props.class,
         ),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

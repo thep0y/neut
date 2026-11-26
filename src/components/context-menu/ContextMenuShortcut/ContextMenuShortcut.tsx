@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { contextMenuShortcutClass } from "../context-menu.styles";
 import type { ContextMenuShortcutProps } from "./ContextMenuShortcut.types";
@@ -8,13 +8,13 @@ import type { ContextMenuShortcutProps } from "./ContextMenuShortcut.types";
  * 本身不参与交互,只是在菜单项被高亮时跟随变色(靠 group-data 选择器)。
  */
 export function ContextMenuShortcut(props: ContextMenuShortcutProps) {
-  const rest = omit(props, "class", "children");
+  const rest = createMemo(() => ({ ...omit(props, "class", "children") }));
 
   return (
     <span
       data-slot="context-menu-shortcut"
       class={clsx(contextMenuShortcutClass, props.class)}
-      {...rest}
+      {...rest()}
     >
       {props.children}
     </span>

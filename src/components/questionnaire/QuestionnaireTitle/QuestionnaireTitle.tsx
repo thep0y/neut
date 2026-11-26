@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import type { QuestionnaireTitleProps } from "../questionnaire.types";
@@ -7,10 +7,10 @@ import type { QuestionnaireTitleProps } from "../questionnaire.types";
 export function QuestionnaireTitle<T extends ValidComponent = "legend">(
   props: QuestionnaireTitleProps<T>,
 ) {
-  const rest = omit(props, "class", "component");
+  const rest = createMemo(() => ({ ...omit(props, "class", "component") }));
   return (
     <Dynamic
-      {...rest}
+      {...rest()}
       component={(props.component as ValidComponent) ?? "legend"}
       data-slot="questionnaire-title"
       class={[

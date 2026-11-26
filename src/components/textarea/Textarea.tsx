@@ -1,9 +1,9 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { TextareaProps } from "./Textarea.types";
 import { clsx } from "~/utils";
 
 export const Textarea = (props: TextareaProps) => {
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <textarea
@@ -14,7 +14,7 @@ export const Textarea = (props: TextareaProps) => {
           props.class,
         ),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

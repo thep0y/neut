@@ -1,4 +1,4 @@
-import { Show, omit } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import type { DialogContentProps } from "./DialogContent.types";
 import { clsx, mergeDefaults } from "~/utils";
 import { classes } from "./DialogContent.styles";
@@ -8,11 +8,13 @@ import { DialogClose } from "../DialogClose";
 export const DialogContent = (props: DialogContentProps) => {
   const merged = mergeDefaults({ showCloseButton: true } as const, props);
 
-  const others = omit(merged, "showCloseButton", "class", "children");
+  const others = createMemo(() => ({
+    ...omit(merged, "showCloseButton", "class", "children"),
+  }));
 
   return (
     <DialogSurface
-      {...others}
+      {...others()}
       role="dialog"
       data-slot="dialog-content"
       class={[clsx(classes, merged.class)]}

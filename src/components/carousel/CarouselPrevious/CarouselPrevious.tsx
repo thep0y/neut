@@ -1,5 +1,5 @@
 import { ChevronLeft } from "@lucide/solid";
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { Button } from "~/components/button";
 import type { MouseEventHandler } from "~/types";
 import { callEventHandler, clsx, mergeDefaults } from "~/utils";
@@ -12,7 +12,9 @@ export const CarouselPrevious = (props: CarouselPreviousProps) => {
     { variant: "outline", size: "sm" } as const,
     props,
   );
-  const others = omit(merged, "class", "onClick", "aria-label");
+  const others = createMemo(() => ({
+    ...omit(merged, "class", "onClick", "aria-label"),
+  }));
 
   /**
    * 先调用调用方的 onClick（支持 Solid 的 [handler, data] 形式），
@@ -45,7 +47,7 @@ export const CarouselPrevious = (props: CarouselPreviousProps) => {
       onClick={handleClick}
       aria-label={merged["aria-label"] ?? "Previous slide"}
       icon={<ChevronLeft class="cn-rtl-flip" />}
-      {...others}
+      {...others()}
     />
   );
 };

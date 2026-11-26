@@ -1,15 +1,15 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { ItemActionsProps } from "./ItemActions.types";
 
 export const ItemActions = (props: ItemActionsProps) => {
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <p
       data-slot="item-actions"
       class={[clsx("flex items-center gap-2", props.class)]}
-      {...others}
+      {...others()}
     />
   );
 };

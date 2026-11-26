@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import { scrollableData } from "../message-scroller.utils";
@@ -7,11 +7,11 @@ import type { MessageScrollerProps } from "../message-scroller.types";
 /** 有样式的框架：在 Provider 内布局 viewport / content / 控件 */
 export function MessageScroller(props: MessageScrollerProps) {
   const ctx = useMessageScrollerContext("MessageScroller");
-  const rest = omit(props, "class");
+  const rest = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <div
-      {...rest}
+      {...rest()}
       data-slot="message-scroller"
       data-scrollable={scrollableData(ctx.scrollableStart, ctx.scrollableEnd)}
       data-autoscrolling={ctx.autoscrolling() ? "" : undefined}

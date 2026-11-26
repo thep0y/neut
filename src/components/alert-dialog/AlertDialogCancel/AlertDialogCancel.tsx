@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { AlertDialogCancelProps } from "./AlertDialogCancel.types";
 import { Button } from "~/components/button";
 import { useDialogContext } from "~/components/dialog";
@@ -11,11 +11,11 @@ export const AlertDialogCancel = (props: AlertDialogCancelProps) => {
     { variant: "outline", size: "md" } as const,
     props,
   );
-  const others = omit(merged, "onClick");
+  const others = createMemo(() => ({ ...omit(merged, "onClick") }));
 
   return (
     <Button
-      {...others}
+      {...others()}
       data-slot="alert-dialog-cancel"
       onClick={(event) => {
         // 与 AlertDialogAction 一致：先转发调用方回调再关闭，

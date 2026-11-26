@@ -1,4 +1,10 @@
-import { Show, createTrackedEffect, createSignal, omit } from "solid-js";
+import {
+  Show,
+  createTrackedEffect,
+  createSignal,
+  omit,
+  createMemo,
+} from "solid-js";
 import type { DialogSurfaceProps } from "./DialogSurface.types";
 import type { JSX } from "@solidjs/web";
 import { DialogPortal } from "../DialogPortal";
@@ -24,15 +30,17 @@ export function DialogSurface(props: DialogSurfaceProps) {
     return cachedChildren;
   };
 
-  const others = omit(
-    props,
-    "role",
-    "dismissOnOverlayClick",
-    "overlayClass",
-    "class",
-    "children",
-    "onKeyDown",
-  );
+  const others = createMemo(() => ({
+    ...omit(
+      props,
+      "role",
+      "dismissOnOverlayClick",
+      "overlayClass",
+      "class",
+      "children",
+      "onKeyDown",
+    ),
+  }));
 
   const { handleKeyDown } = useDialogFocus(open);
 
@@ -121,7 +129,7 @@ export function DialogSurface(props: DialogSurfaceProps) {
               if (open()) return;
               setShow(false);
             }}
-            {...others}
+            {...others()}
           >
             {renderChildren()}
           </div>

@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx, mergeDefaults } from "~/utils";
 import { bubbleReactionsVariants } from "./BubbleReactions.styles";
 import type { BubbleReactionsProps } from "./BubbleReactions.types";
@@ -12,11 +12,13 @@ export function BubbleReactions(props: BubbleReactionsProps) {
     { side: "bottom", align: "end" } as const,
     props,
   );
-  const rest = omit(merged, "side", "align", "class");
+  const rest = createMemo(() => ({
+    ...omit(merged, "side", "align", "class"),
+  }));
 
   return (
     <div
-      {...rest}
+      {...rest()}
       data-slot="bubble-reactions"
       data-align={merged.align}
       data-side={merged.side}

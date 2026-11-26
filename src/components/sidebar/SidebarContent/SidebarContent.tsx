@@ -1,9 +1,9 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { SidebarContentProps } from "./SidebarContent.types";
 import { clsx } from "~/utils";
 
 export const SidebarContent = (props: SidebarContentProps) => {
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <div
@@ -15,7 +15,7 @@ export const SidebarContent = (props: SidebarContentProps) => {
           props.class,
         ),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

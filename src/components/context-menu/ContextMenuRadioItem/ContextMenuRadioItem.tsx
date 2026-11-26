@@ -1,4 +1,4 @@
-import { Show, omit } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useContextMenuRadioGroup } from "../context-menu.context";
@@ -15,17 +15,19 @@ import type { ContextMenuRadioItemProps } from "./ContextMenuRadioItem.types";
  */
 export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
   const group = useContextMenuRadioGroup("ContextMenuRadioItem");
-  const rest = omit(
-    props,
-    "class",
-    "children",
-    "value",
-    "disabled",
-    "inset",
-    "label",
-    "closeOnClick",
-    "onClick",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "class",
+      "children",
+      "value",
+      "disabled",
+      "inset",
+      "label",
+      "closeOnClick",
+      "onClick",
+    ),
+  }));
 
   const disabled = () => !!props.disabled || group.disabled();
   const checked = () => group.value() === props.value;
@@ -71,7 +73,7 @@ export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
       class={clsx(contextMenuCheckableItemClass, props.class)}
-      {...rest}
+      {...rest()}
     >
       <span class={contextMenuIndicatorClass}>
         <Show when={checked()}>

@@ -1,4 +1,4 @@
-import { onCleanup, omit } from "solid-js";
+import { onCleanup, omit, createMemo } from "solid-js";
 import { clsx, createRefEffect } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerContentProps } from "../message-scroller.types";
@@ -9,19 +9,21 @@ import type { MessageScrollerContentProps } from "../message-scroller.types";
  */
 export function MessageScrollerContent(props: MessageScrollerContentProps) {
   const ctx = useMessageScrollerContext("MessageScrollerContent");
-  const rest = omit(
-    props,
-    "class",
-    "aria-busy",
-    "spacerClassName",
-    "role",
-    "aria-relevant",
-    "children",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "class",
+      "aria-busy",
+      "spacerClassName",
+      "role",
+      "aria-relevant",
+      "children",
+    ),
+  }));
 
   return (
     <div
-      {...rest}
+      {...rest()}
       ref={createRefEffect((el) => {
         ctx.setContent(el);
 

@@ -1,11 +1,13 @@
-import { createUniqueId, onSettled, Show, omit } from "solid-js";
+import { createUniqueId, onSettled, Show, omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import type { TabsContentProps } from "./TabsContent.types";
 import type { JSX } from "@solidjs/web";
 
 export const TabsContent = (props: TabsContentProps) => {
-  const others = omit(props, "value", "forceMount", "class", "style");
+  const others = createMemo(() => ({
+    ...omit(props, "value", "forceMount", "class", "style"),
+  }));
   const ctx = useTabsContext();
 
   const id = createUniqueId();
@@ -32,7 +34,7 @@ export const TabsContent = (props: TabsContentProps) => {
         tabindex="0"
         data-active={selected() ? "" : null}
         class={[clsx("flex-1 text-sm outline-none", props.class)]}
-        {...others}
+        {...others()}
         hidden={!selected() && !!props.forceMount}
         style={style()}
       />

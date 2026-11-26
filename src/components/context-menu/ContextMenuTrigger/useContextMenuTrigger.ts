@@ -1,4 +1,3 @@
-import { onCleanup } from "solid-js";
 import { useContextMenuContext } from "../ContextMenu/ContextMenu.context";
 import { createLongPress } from "./context-menu.long-press";
 import {
@@ -17,7 +16,7 @@ export interface UseContextMenuTriggerResult {
    * 调用方可以在触发器上自由传自己的 `onClick` / `onContextMenu`，两者互不覆盖。
    * 这与 TooltipTrigger 是同一套约定。
    */
-  attachListeners: (el: Element) => void;
+  attachListeners: (el: Element) => () => void;
 }
 
 /**
@@ -86,7 +85,7 @@ export function useContextMenuTrigger(): UseContextMenuTriggerResult {
     el.addEventListener("pointercancel", onPointerEnd);
     el.addEventListener("keydown", onKeyDown);
 
-    onCleanup(() => {
+    return () => {
       longPress.cancel();
       el.removeEventListener("contextmenu", onContextMenu);
       el.removeEventListener("pointerdown", onPointerDown);
@@ -94,7 +93,7 @@ export function useContextMenuTrigger(): UseContextMenuTriggerResult {
       el.removeEventListener("pointerup", onPointerEnd);
       el.removeEventListener("pointercancel", onPointerEnd);
       el.removeEventListener("keydown", onKeyDown);
-    });
+    };
   };
 
   return { ctx, attachListeners };

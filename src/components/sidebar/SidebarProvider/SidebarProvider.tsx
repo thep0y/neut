@@ -19,16 +19,18 @@ import { useIsMobile } from "./useIsMobile";
 
 export const SidebarProvider = (props: SidebarProviderProps) => {
   const merged = mergeDefaults({ defaultOpen: true } as const, props);
-  const others = omit(
-    merged,
-    "open",
-    "onOpenChange",
-    "defaultOpen",
-    "onOpenChange",
-    "class",
-    "style",
-    "children",
-  );
+  const others = createMemo(() => ({
+    ...omit(
+      merged,
+      "open",
+      "onOpenChange",
+      "defaultOpen",
+      "onOpenChange",
+      "class",
+      "style",
+      "children",
+    ),
+  }));
 
   const isMobile = useIsMobile();
 
@@ -102,7 +104,7 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
           "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-neutral-50 dark:has-data-[variant=inset]:bg-neutral-900",
           merged.class,
         )}
-        {...others}
+        {...others()}
       >
         {merged.children}
       </div>

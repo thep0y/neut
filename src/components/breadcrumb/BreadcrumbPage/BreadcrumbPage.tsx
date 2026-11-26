@@ -1,10 +1,10 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { BreadcrumbPageProps } from "./BreadcrumbPage.types";
 import { classes } from "./BreadcrumbPage.styles";
 import { clsx } from "~/utils";
 
 export const BreadcrumbPage = (props: BreadcrumbPageProps) => {
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <span
@@ -14,7 +14,7 @@ export const BreadcrumbPage = (props: BreadcrumbPageProps) => {
       aria-disabled="true"
       aria-current="page"
       class={[clsx(classes, props.class)]}
-      {...others}
+      {...others()}
     />
   );
 };

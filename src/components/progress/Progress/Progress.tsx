@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { ProgressProps } from "./Progress.types";
 import { clsx } from "~/utils";
 import { classes } from "./Progress.styles";
@@ -7,7 +7,9 @@ import { ProgressIndicator } from "../ProgressIndicator";
 import { ProgressContext } from "./Progress.context";
 
 export const Progress = (props: ProgressProps) => {
-  const others = omit(props, "value", "class", "children");
+  const others = createMemo(() => ({
+    ...omit(props, "value", "class", "children"),
+  }));
 
   const value = () => props.value;
 
@@ -21,7 +23,7 @@ export const Progress = (props: ProgressProps) => {
       role="progressbar"
       data-progressing={props.value > 0 && props.value < 100 ? "true" : "false"}
       class={[clsx(classes, props.class)]}
-      {...others}
+      {...others()}
     >
       <ProgressContext
         value={{

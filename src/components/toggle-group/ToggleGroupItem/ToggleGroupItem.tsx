@@ -1,4 +1,4 @@
-import { onCleanup, onSettled, omit } from "solid-js";
+import { onCleanup, onSettled, omit, createMemo } from "solid-js";
 import { clsx, mergeDefaults } from "~/utils";
 import { toggleVariants } from "~/components/toggle/Toggle/Toggle.styles";
 import { callEventHandler } from "~/utils";
@@ -23,18 +23,20 @@ export function ToggleGroupItem<
   const ctx = useToggleGroupContext("ToggleGroupItem");
   const merged = mergeDefaults({ type: "button" as const }, props);
 
-  const rest = omit(
-    merged,
-    "value",
-    "variant",
-    "size",
-    "class",
-    "disabled",
-    "type",
-    "onClick",
-    "onFocus",
-    "children",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      merged,
+      "value",
+      "variant",
+      "size",
+      "class",
+      "disabled",
+      "type",
+      "onClick",
+      "onFocus",
+      "children",
+    ),
+  }));
 
   let elementRef: HTMLButtonElement | undefined;
 
@@ -60,13 +62,18 @@ export function ToggleGroupItem<
   };
 
   onSettled(() => {
-    onCleanup(
+    const cleanupFns: (() => void)[] = [];
+    cleanupFns.push(
       ctx.registerItem({
         value: merged.value,
         disabled,
         element: elementRef!,
       }),
     );
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   return (
@@ -106,7 +113,7 @@ export function ToggleGroupItem<
         if (!disabled()) ctx.setHighlightedValue(merged.value);
         callEventHandler(merged.onFocus, e);
       }}
-      {...rest}
+      {...rest()}
     >
       {merged.children}
     </button>

@@ -17,18 +17,20 @@ export const Checkbox = (props: CheckboxProps) => {
     props,
   );
 
-  const others = omit(
-    merged,
-    "name",
-    "id",
-    "checked",
-    "defaultChecked",
-    "indeterminate",
-    "onChange",
-    "disabled",
-    "class",
-    "onKeyDown",
-  );
+  const others = createMemo(() => ({
+    ...omit(
+      merged,
+      "name",
+      "id",
+      "checked",
+      "defaultChecked",
+      "indeterminate",
+      "onChange",
+      "disabled",
+      "class",
+      "onKeyDown",
+    ),
+  }));
 
   const [internalChecked, setInternalChecked] = createSignal(
     merged.defaultChecked,
@@ -106,7 +108,7 @@ export const Checkbox = (props: CheckboxProps) => {
           callEventHandler(merged.onKeyDown, event);
           if (!event.defaultPrevented) handleKeyDown(event);
         }}
-        {...others}
+        {...others()}
       >
         <CheckboxIndicator checked={checked()} />
       </span>

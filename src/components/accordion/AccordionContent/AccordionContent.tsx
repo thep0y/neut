@@ -4,6 +4,7 @@ import {
   Show,
   untrack,
   omit,
+  createMemo,
 } from "solid-js";
 import { clsx } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
@@ -19,14 +20,16 @@ export const AccordionContent = (props: AccordionContentProps) => {
     hiddenUntilFound: rootHiddenUntilFound,
   } = useAccordionContext();
 
-  const others = omit(
-    props,
-    "hiddenUntilFound",
-    "keepMounted",
-    "class",
-    "children",
-    "style",
-  );
+  const others = createMemo(() => ({
+    ...omit(
+      props,
+      "hiddenUntilFound",
+      "keepMounted",
+      "class",
+      "children",
+      "style",
+    ),
+  }));
 
   const keepMounted = () => props.keepMounted ?? rootKeepMounted();
   const hiddenUntilFound = () =>
@@ -101,7 +104,7 @@ export const AccordionContent = (props: AccordionContentProps) => {
             panelHeight() !== null ? `${panelHeight()}px` : "auto",
         }}
         onAnimationEnd={handleAnimationEnd}
-        {...others}
+        {...others()}
       >
         <div ref={contentRef} class={[clsx(s.wrapper, props.class)]}>
           {props.children}

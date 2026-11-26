@@ -1,5 +1,5 @@
-import { createUniqueId, omit } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { createUniqueId, omit, createMemo } from "solid-js";
+import { clsx, createRefEffect, mergeDefaults } from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { buildPanelStyleText, roundPercent } from "../resizable.utils";
 import type { ResizablePanelProps } from "../resizable.types";
@@ -17,22 +17,24 @@ export function ResizablePanel(props: ResizablePanelProps) {
     { minSize: 0, maxSize: 100, collapsible: false, collapsedSize: 0 } as const,
     props,
   );
-  const rest = omit(
-    merged,
-    "id",
-    "defaultSize",
-    "minSize",
-    "maxSize",
-    "collapsible",
-    "collapsedSize",
-    "onResize",
-    "onCollapse",
-    "onExpand",
-    "panelRef",
-    "class",
-    "style",
-    "children",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      merged,
+      "id",
+      "defaultSize",
+      "minSize",
+      "maxSize",
+      "collapsible",
+      "collapsedSize",
+      "onResize",
+      "onCollapse",
+      "onExpand",
+      "panelRef",
+      "class",
+      "style",
+      "children",
+    ),
+  }));
 
   // 自动 id 只用于引擎/持久化，不回写到 DOM 的 id 属性（只有显式传入才透传）
   const id = merged.id ?? createUniqueId();
@@ -40,9 +42,9 @@ export function ResizablePanel(props: ResizablePanelProps) {
 
   return (
     <div
-      {...rest}
+      {...rest()}
       id={merged.id}
-      ref={register}
+      ref={createRefEffect(register)}
       data-slot="resizable-panel"
       data-panel-id={id}
       data-panel-size={roundPercent(size())}

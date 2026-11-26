@@ -4,9 +4,10 @@ import {
   createSignal,
   onCleanup,
   omit,
+  createMemo,
 } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import { DrawerOverlay } from "../DrawerOverlay";
 import { DrawerSwipeHandle } from "../DrawerSwipeHandle";
@@ -25,7 +26,7 @@ import { useDrawerSwipe } from "./useDrawerSwipe";
  */
 export function DrawerContent(props: DrawerContentProps) {
   const ctx = useDrawerContext("DrawerContent");
-  const rest = omit(props, "class", "children");
+  const rest = createMemo(() => ({ ...omit(props, "class", "children") }));
   const swipe = useDrawerSwipe(ctx);
   const [entered, setEntered] = createSignal(false);
 
@@ -74,11 +75,15 @@ export function DrawerContent(props: DrawerContentProps) {
           class="pointer-events-none fixed inset-0 z-50 select-none data-[modal=true]:pointer-events-auto"
         >
           <div
-            {...rest}
-            ref={(el) => {
+            {...rest()}
+            ref={createRefEffect((el) => {
               ctx.setPopup(el);
-              swipe.attach(el);
-            }}
+              const detachSwipe = swipe.attach(el);
+              return () => {
+                detachSwipe();
+                ctx.setPopup(undefined);
+              };
+            })}
             id={ctx.contentId}
             role="dialog"
             aria-modal={ctx.modal() ? "true" : undefined}

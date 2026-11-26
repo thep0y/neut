@@ -1,11 +1,11 @@
-import { Show, omit } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import type { BreadcrumbSeparatorProps } from "./BreadcrumbSeparator.types";
 import { classes } from "./BreadcrumbSeparator.styles";
 import { clsx } from "~/utils";
 import { ChevronRight } from "@lucide/solid";
 
 export const BreadcrumbSeparator = (props: BreadcrumbSeparatorProps) => {
-  const others = omit(props, "class", "children");
+  const others = createMemo(() => ({ ...omit(props, "class", "children") }));
 
   return (
     <li
@@ -13,7 +13,7 @@ export const BreadcrumbSeparator = (props: BreadcrumbSeparatorProps) => {
       role="presentation"
       aria-hidden="true"
       class={[clsx(classes, props.class)]}
-      {...others}
+      {...others()}
     >
       <Show
         when={props.children}

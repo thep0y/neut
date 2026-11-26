@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import type { SidebarRailProps } from "./SidebarRail.types";
 import { clsx } from "~/utils";
 import { useSidebar } from "../SidebarProvider";
@@ -6,7 +6,7 @@ import { useSidebar } from "../SidebarProvider";
 export const SidebarRail = (props: SidebarRailProps) => {
   const { toggleSidebar } = useSidebar();
 
-  const others = omit(props, "class");
+  const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <button
@@ -27,7 +27,7 @@ export const SidebarRail = (props: SidebarRailProps) => {
           props.class,
         ),
       ]}
-      {...others}
+      {...others()}
     />
   );
 };

@@ -7,18 +7,20 @@ import type { JSX } from "@solidjs/web";
 export function Toggle(props: ToggleProps): JSX.Element {
   const merged = mergeDefaults({ type: "button" as const }, props);
 
-  const rest = omit(
-    merged,
-    "pressed",
-    "defaultPressed",
-    "onPressedChange",
-    "variant",
-    "size",
-    "class",
-    "value",
-    "type",
-    "onClick",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      merged,
+      "pressed",
+      "defaultPressed",
+      "onPressedChange",
+      "variant",
+      "size",
+      "class",
+      "value",
+      "type",
+      "onClick",
+    ),
+  }));
 
   const [internalPressed, setInternalPressed] = createSignal(
     merged.defaultPressed ?? false,
@@ -58,7 +60,7 @@ export function Toggle(props: ToggleProps): JSX.Element {
         else handler?.(e);
         if (!e.defaultPrevented) setPressed(!pressed());
       }}
-      {...rest}
+      {...rest()}
     />
   );
 }

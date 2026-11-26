@@ -1,15 +1,15 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { attachmentTitleClasses } from "./AttachmentTitle.styles";
 import type { AttachmentTitleProps } from "./AttachmentTitle.types";
 
 /** 附件名；uploading/processing 时应用 shimmer */
 export const AttachmentTitle = (props: AttachmentTitleProps) => {
-  const rest = omit(props, "class");
+  const rest = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
     <span
-      {...rest}
+      {...rest()}
       data-slot="attachment-title"
       class={[clsx(attachmentTitleClasses, props.class)]}
     />

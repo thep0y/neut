@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { bubbleContentClasses } from "./BubbleContent.styles";
@@ -13,11 +13,13 @@ export const BubbleContent = <T extends ValidComponent = "div">(
 ) => {
   // class / classList 必须显式摘出来并一起传给 Dynamic：
   // `{...props}` 之后再写显式 `class=` 会用 node.className 覆盖掉 classList
-  const others = omit(props as BubbleContentProps, "component", "class");
+  const others = createMemo(() => ({
+    ...omit(props as BubbleContentProps, "component", "class"),
+  }));
 
   return (
     <Dynamic
-      {...others}
+      {...others()}
       component={
         ((props as BubbleContentProps).component as ValidComponent) ?? "div"
       }

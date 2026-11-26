@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { useContextMenuEntry } from "../context-menu.entry";
 import { contextMenuItemClass } from "../context-menu.styles";
@@ -9,17 +9,19 @@ import type { ContextMenuItemProps } from "./ContextMenuItem.types";
  * `event.preventDefault()` 可以阻止关闭(比如需要保持菜单打开的场景)。
  */
 export function ContextMenuItem(props: ContextMenuItemProps) {
-  const rest = omit(
-    props,
-    "class",
-    "children",
-    "inset",
-    "variant",
-    "disabled",
-    "label",
-    "closeOnClick",
-    "onClick",
-  );
+  const rest = createMemo(() => ({
+    ...omit(
+      props,
+      "class",
+      "children",
+      "inset",
+      "variant",
+      "disabled",
+      "label",
+      "closeOnClick",
+      "onClick",
+    ),
+  }));
 
   let element: HTMLDivElement | undefined;
 
@@ -57,7 +59,7 @@ export function ContextMenuItem(props: ContextMenuItemProps) {
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
       class={clsx(contextMenuItemClass, props.class)}
-      {...rest}
+      {...rest()}
     >
       {props.children}
     </div>

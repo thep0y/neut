@@ -1,12 +1,12 @@
-import { omit } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { MarkerContentProps } from "./MarkerContent.types";
 
 export function MarkerContent(props: MarkerContentProps) {
-  const rest = omit(props, "class");
+  const rest = createMemo(() => ({ ...omit(props, "class") }));
   return (
     <span
-      {...rest}
+      {...rest()}
       data-slot="marker-content"
       class={[
         clsx(

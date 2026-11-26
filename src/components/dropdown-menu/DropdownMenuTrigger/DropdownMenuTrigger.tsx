@@ -1,7 +1,7 @@
 // classlist-opt-out: Dynamic 的 component 是 Button（子组件会自己处理 classList），实际不丢
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
-import { clsx, mergeRefs } from "~/utils";
+import { clsx, createRefEffect, mergeRefs } from "~/utils";
 import { useDropdownMenuTrigger } from "./useDropdownMenuTrigger";
 import type { DropdownMenuTriggerProps } from "./DropdownMenuTrigger.types";
 
@@ -13,6 +13,7 @@ export const DropdownMenuTrigger = <
 ) => {
   const ownDisabled = () => Boolean((props as { disabled?: boolean }).disabled);
   const { ctx, attachListeners } = useDropdownMenuTrigger(ownDisabled);
+  const attachRef = createRefEffect(attachListeners);
 
   return (
     <Dynamic
@@ -21,7 +22,7 @@ export const DropdownMenuTrigger = <
       ref={mergeRefs(
         (el: Element) => ctx.setTrigger(el as HTMLElement),
         props.ref,
-        attachListeners,
+        attachRef,
       )}
       disabled={ctx.disabled() || ownDisabled()}
       data-slot="dropdown-menu-trigger"

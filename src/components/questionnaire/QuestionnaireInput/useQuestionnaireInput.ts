@@ -35,7 +35,9 @@ export function useQuestionnaireInput(options: Options) {
     controlled() ? hasText(options.value()) : internalFilled();
 
   onCleanup(item.registerAnswerSelection(id, initialFilled));
-  createTrackedEffect(() => item.setAnswerDefault(id, initialFilled));
+  createTrackedEffect(() => {
+    item.setAnswerDefault(id, initialFilled);
+  });
 
   createTrackedEffect(() => {
     const cleanupFns: (() => void)[] = [];

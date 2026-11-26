@@ -1,4 +1,4 @@
-import { createSignal, createUniqueId, omit } from "solid-js";
+import { createSignal, createUniqueId, omit, createMemo } from "solid-js";
 import type { ScrollAreaProps } from "./ScrollArea.types";
 import { clsx } from "~/utils";
 import { ScrollBar } from "../ScrollBar";
@@ -15,7 +15,9 @@ import { useScrollAreaMetrics } from "./useScrollAreaMetrics";
  * - 本文件只负责：组合 Provider、渲染视口 DOM 与样式
  */
 export const ScrollArea = (props: ScrollAreaProps) => {
-  const others = omit(props, "orientation", "class", "children", "aria-label");
+  const others = createMemo(() => ({
+    ...omit(props, "orientation", "class", "children", "aria-label"),
+  }));
 
   const [hovering, setHovering] = createSignal(false);
   const [dragging, setDragging] = createSignal<
@@ -41,7 +43,7 @@ export const ScrollArea = (props: ScrollAreaProps) => {
       class={[clsx("relative", props.class)]}
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
-      {...others}
+      {...others()}
     >
       <ScrollAreaContext
         value={{
