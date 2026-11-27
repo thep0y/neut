@@ -102,7 +102,9 @@ const Component = dynamic(() => props.component ?? "div");
 
 - `BaseProps` 提供 `class`（`JSX.ClassValue`，支持字符串/对象/数组）/ `dir` / `style`。Solid 2 不再有原生 `classList` prop，旧用法应合并到 `class`。
 - 默认标签：Button = `"button"`，ContextMenuTrigger = `"div"`，其余见类型文件。
-- 需要转发 ref 时用 `mergeRefs`，不要覆盖调用方的 ref。
+- 需要转发 ref 时用 `mergeRefs(内部ref, forwardRef(() => props.ref), ...)`，不要覆盖调用方的 ref。
+  `forwardRef` 在 `untrack` 中读取 ref prop：ref 不是响应式数据，且 ref 回调运行在
+  未跟踪作用域，直接读 merge/props 视图会触发 `STRICT_READ_UNTRACKED`。
 
 ## 6. 样式与状态属性
 

@@ -194,7 +194,9 @@ const Component = dynamic(() => props.component ?? "div");
 <Component {...omit(props, "component")} ref={mergeRefs(...)} />
 ```
 
-- 需要透传 ref 时用 `~/utils` 的 `mergeRefs(内部ref, props.ref, ...)`。
+- 需要透传 ref 时用 `mergeRefs(内部ref, forwardRef(() => props.ref), ...)`：
+  ref 回调运行在未跟踪作用域，直接读 merge/props 视图会触发 `STRICT_READ_UNTRACKED`，
+  `forwardRef` 内部用 `untrack` 声明"只取一次"，并支持 Solid 2 的嵌套 ref 数组。
 - 默认标签：`Button` = `"button"`，`ContextMenuTrigger` = `"div"`。
 - 参考实现：`button/Button`、`tooltip/TooltipTrigger`、`context-menu/ContextMenuTrigger`。
 

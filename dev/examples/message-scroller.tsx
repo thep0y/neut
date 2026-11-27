@@ -1,4 +1,4 @@
-import { For, Show, createSignal, onCleanup, onSettled } from "solid-js";
+import { For, Show, createSignal, onSettled } from "solid-js";
 import {
   ArrowUp,
   Globe,
@@ -65,6 +65,7 @@ import {
   TooltipContent,
   TooltipTrigger,
   clsx,
+  createRefEffect,
   useMessageScroller,
   useMessageScrollerScrollable,
   useMessageScrollerVisibility,
@@ -896,7 +897,7 @@ function OpeningPositionScroller(props: {
         scrollMargin: 64,
       });
     });
-    onCleanup(() => cancelAnimationFrame(frame));
+    return () => cancelAnimationFrame(frame);
   });
 
   return (
@@ -1597,18 +1598,20 @@ function VirtualizedTranscript() {
     setViewportHeight(element.clientHeight);
   };
 
-  const attachRef = (node: Element) => {
+  // ref 回调不能注册 onCleanup：用 createRefEffect 的工厂形式返回解绑函数。
+  const attachRef = createRefEffect((node: Element) => {
     element = node as HTMLElement;
     measure();
-    const onScroll = () => element && setScrollTop(element.scrollTop);
-    element.addEventListener("scroll", onScroll, { passive: true });
+    const scroller = element;
+    const onScroll = () => scroller && setScrollTop(scroller.scrollTop);
+    scroller.addEventListener("scroll", onScroll, { passive: true });
     const resize = new ResizeObserver(measure);
-    resize.observe(element);
-    onCleanup(() => {
-      element?.removeEventListener("scroll", onScroll);
+    resize.observe(scroller);
+    return () => {
+      scroller.removeEventListener("scroll", onScroll);
       resize.disconnect();
-    });
-  };
+    };
+  });
 
   const total = virtualMessages.length;
   const startIndex = () =>
