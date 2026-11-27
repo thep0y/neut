@@ -108,9 +108,6 @@ jobs:
                   exit 1
                 fi
 
-            - name: Guard against dropped classList
-              run: node .github/scripts/check-classlist.mjs
-
             - name: Upload coverage report
               if: always()
               continue-on-error: true

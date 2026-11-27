@@ -1,5 +1,5 @@
 import { For, type Accessor, type Component } from "solid-js";
-import { Dynamic, type JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import { Button, Separator, clsx } from "~/index";
 
 // ---------------------------------------------------------------
@@ -163,12 +163,14 @@ export function SectionBlock(props: {
   description: string;
   component: Component;
 }) {
+  const SectionComponent = dynamic(() => props.component);
+
   return (
     <section id={props.id} class="scroll-mt-24">
       <h2 class="text-xl font-semibold tracking-tight">{props.title}</h2>
       <p class="mt-2 text-sm text-muted-foreground">{props.description}</p>
       <PreviewCard>
-        <Dynamic component={props.component} />
+        <SectionComponent />
       </PreviewCard>
     </section>
   );

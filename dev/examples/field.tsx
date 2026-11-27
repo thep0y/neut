@@ -58,9 +58,9 @@ function FieldWithError() {
   return (
     <FieldSet class="w-full max-w-sm">
       <FieldGroup>
-        <Field data-invalid={(true === undefined ? undefined : typeof true === "boolean" ? (true ? "true" : "false") : true)}>
+        <Field data-invalid="true">
           <FieldLabel for="field-error">Username</FieldLabel>
-          <Input id="field-error" aria-invalid={(true === undefined ? undefined : typeof true === "boolean" ? (true ? "true" : "false") : true)} value="ad" />
+          <Input id="field-error" aria-invalid="true" value="ad" />
           <FieldError
             errors={[{ message: "Username must be at least 3 characters." }]}
           />

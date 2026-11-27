@@ -90,19 +90,19 @@ interface ChangeEventDetails<R extends string = string> {
 用 `PolymorphicProps<T, Extra, EnableAs>`（`~/types`），通过 `component` 指定真实标签/组件：
 
 ```tsx
-import { Dynamic } from "solid-js/web";
+import { dynamic } from "@solidjs/web";
 
-<Dynamic
+const Component = dynamic(() => props.component ?? "div");
+
+<Component
     {...props}
-    component={props.component ?? "div"}
     ref={mergeRefs(internalRef, props.ref)}
 />;
 ```
 
-- `BaseProps` 提供 `class` / `classList` / `dir` / `style`。
+- `BaseProps` 提供 `class`（`JSX.ClassValue`，支持字符串/对象/数组）/ `dir` / `style`。Solid 2 不再有原生 `classList` prop，旧用法应合并到 `class`。
 - 默认标签：Button = `"button"`，ContextMenuTrigger = `"div"`，其余见类型文件。
 - 需要转发 ref 时用 `mergeRefs`，不要覆盖调用方的 ref。
-- `classList` 必须应用到元素；若组件有意不支持，需在该处写 `// classlist-opt-out: <原因>`（CI 会检查）。
 
 ## 6. 样式与状态属性
 
@@ -129,7 +129,7 @@ import { Dynamic } from "solid-js/web";
 
 - 组件**不暴露**同名事件 prop 时：用 `addEventListener` 在 ref 回调里绑定，`onCleanup` 解绑，
   避免覆盖调用方的 `onClick` / `onContextMenu`。
-- 组件**要暴露**事件 prop 时：显式 `splitProps` 出来，先执行内部逻辑，再用 `callEventHandler` 调用户回调
+- 组件**要暴露**事件 prop 时：显式 `omit` 出来，先执行内部逻辑，再用 `callEventHandler` 调用户回调
   （兼容 Solid 的 bound handler `[handler, data]`）。
 
 ## 9. 构建与导出
@@ -140,5 +140,5 @@ import { Dynamic } from "solid-js/web";
 - `bun run build` 同时生成两套产物：`dist/`（客户端，`solidPlugin` 客户端 transform）与
   `dist/server/`（服务端，`vite.config.ssr.ts` 的 `solidPlugin({ ssr: true })`）。
 - `exports` 的 `node` 条件指向 `dist/server/`，避免 Node/SSR 直接 import 时触发
-  solid-js/web 的 “Client-only API called on the server side”；浏览器/打包器仍走 `import` 的客户端产物。
+  @solidjs/web 的 “Client-only API called on the server side”；浏览器/打包器仍走 `import` 的客户端产物。
 - `dist/`、`dist/server/` 都是生成物，不要手改。

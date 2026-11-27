@@ -162,22 +162,25 @@ button/
 
 ### Solid 惯用法
 
-- 用 `createSignal` / `createMemo` / `createEffect` / `onCleanup` / `onMount` / `createUniqueId`；
-  对外类型用 `Accessor<T>`。
+- 用 `createSignal` / `createMemo` / `createEffect` / `onSettled` / `createUniqueId`；
+  对外类型用 `Accessor<T>`。Solid 2 的 `createEffect` 必须是 `(compute, effect)` 两参数：
+  compute 只读依赖，effect 做命令式副作用并返回 cleanup；一次性挂载用 `onSettled` 返回 teardown。
+  `createTrackedEffect` 仅在确实需要单回调同时跟踪+副作用时保留，并写注释说明原因。
 - **受控/非受控双模式**是统一模式：
   `props.value !== undefined` 即受控（只回调、不写内部状态），否则写内部信号并照常回调。
-  根组件状态收敛在一个 Context + Provider 中，子组件通过
+  根组件状态收敛在一个 Context 组件（`<XContext value={...}>`）中，子组件通过
   `useXxxContext("组件名")` 消费；缺失时抛出中文错误（`<X> 必须渲染在 <Y> 内部`）。
-- 属性拆分用 `splitProps`，默认值合并用 `mergeProps`。
+- 属性拆分用 `omit`，默认值合并用 `merge`（Solid 2 中显式 `undefined` 会覆盖默认值，
+  内部包装组件不要透传未定义的 prop）。
 - 事件绑定有两种既定写法，按是否需要暴露同名 prop 选择：
-  - 组件**不**暴露该事件 prop：用 `addEventListener`（在 ref 回调里绑定，`onCleanup` 解绑），
+  - 组件**不**暴露该事件 prop：用 `addEventListener`（在 `createRefEffect` 或 `createEffect` 中绑定并返回解绑函数），
     这样调用方自己的 `onClick`/`onContextMenu` 不会被覆盖。
-  - 组件**要**暴露该事件 prop：显式 `splitProps` 出来并在内部调用用户回调，避免双触发。
+  - 组件**要**暴露该事件 prop：显式 `omit` 出来并在内部调用用户回调，避免双触发。
 
 ### 多态组件
 
 用 `~/types` 的 `PolymorphicProps<T, Extra, EnableAs>`，通过 `component` 指定真实标签/组件，
-用 `<Dynamic component={props.component ?? "默认标签"} />` 渲染：
+在组件体内用 Solid 2 的 `dynamic()` 创建稳定组件后再渲染：
 
 ```ts
 export type ContextMenuTriggerProps<T extends ValidComponent = "div"> =
@@ -185,7 +188,9 @@ export type ContextMenuTriggerProps<T extends ValidComponent = "div"> =
 ```
 
 ```tsx
-<Dynamic {...props} component={props.component ?? "div"} ref={mergeRefs(...)} />
+const Component = dynamic(() => props.component ?? "div");
+
+<Component {...omit(props, "component")} ref={mergeRefs(...)} />
 ```
 
 - 需要透传 ref 时用 `~/utils` 的 `mergeRefs(内部ref, props.ref, ...)`。
@@ -287,9 +292,8 @@ bun run dev           # http://localhost:7789，手动过一遍受影响的交�
 - 不要给根 `tsconfig.json` 加 `dev`/`example` 的包含项来"顺手"检查它们。
 - 不要在 `src/components/*/index.ts` 与 `src/index.ts` 之外额外维护导出清单。
 - 不要只改实现却漏掉同步的 `data-slot`、`data-*` 状态属性或中文注释。
-- 不要把 `classList` 从 `splitProps` 里摘掉却不应用：它是 `BaseProps` 的公开 prop，
-  摘掉等于静默丢弃。要么在元素上写 `classList={local.classList}`，要么写
-  `// classlist-opt-out: <原因>` 显式豁免（CI 有机械守卫，见 `TESTING.md` §9.1）。
+- Solid 2 已无原生 `classList` prop，`BaseProps` 只暴露 `class`（`JSX.ClassValue`）。
+  旧代码里的 `classList` 语义要合并进 `class` 对象/数组，不要静默丢弃。
 - 不要把测试文件、测试脚手架或夹具放进 `src/`（包括"反正只在测试里用"的 helpers）；
   组件测试放 `tests/`，positioner 测试放 `packages/positioner/tests/`，详见 `TESTING.md` §3。
 - 不要新增组件/修 bug 却不写测试；不要用 `it.skip`、`it.only`、快照或空洞断言

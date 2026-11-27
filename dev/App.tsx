@@ -1,8 +1,6 @@
 import { For } from "solid-js";
 import {
-  A,
-  Route,
-  Router,
+  createRouter,
   useLocation,
   type RouteSectionProps,
 } from "@solidjs/router";
@@ -45,7 +43,7 @@ function Navigation(props: { onNavigate?: () => void }) {
           {(route) => (
             <SidebarMenuItem>
               <SidebarMenuButton
-                component={A}
+                component="a"
                 href={route.path}
                 isActive={location.pathname === route.path}
                 onClick={() => {
@@ -88,14 +86,13 @@ function AppLayout(props: RouteSectionProps) {
   );
 }
 
+// Solid Router 2：路由树在模块级 createRouter 中定义，返回的 Router 作为 provider。
+const Router = createRouter({
+  routes: routes.map(({ path, component }) => ({ path, component })),
+});
+
 const App = () => {
-  return (
-    <Router root={AppLayout}>
-      <For each={routes}>
-        {(route) => <Route path={route.path} component={route.component} />}
-      </For>
-    </Router>
-  );
+  return <Router>{(props) => <AppLayout {...props} />}</Router>;
 };
 
 export default App;

@@ -43,7 +43,7 @@ import {
 | `state` | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | `"done"` | 驱动边框、shimmer 与媒体透明度 |
 | `size` | `"default" \| "sm" \| "xs"` | `"default"` | 尺寸 |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 排列方向 |
-| `class` / `classList` | — | — | 样式覆盖 |
+| `class` | — | — | 样式覆盖（Solid 2 起字符串/对象/数组形式都支持，不再有 `classList`） |
 
 根元素带 `data-slot="attachment"` 与 `data-state` / `data-size` / `data-orientation`。
 
