@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TimePickerContext } from "~/components/time-picker/TimePicker/TimePicker.context";
 import type { TimePickerUnit } from "~/components/time-picker/TimePicker/TimePicker.types";
 import { useTimePickerColumn } from "~/components/time-picker/TimePickerColumn/useTimePickerColumn";
+import { createRefEffect } from "~/utils";
 import {
   createFakeTimePickerContext,
   type FakeTimePickerContextOptions,
@@ -24,7 +25,7 @@ function ColumnProbe(props: { unit: TimePickerUnit }) {
 
   return (
     <div
-      ref={hook.attachList}
+      ref={createRefEffect(hook.attachList)}
       role="listbox"
       data-unit={props.unit}
       aria-activedescendant={hook.activeOptionId()}

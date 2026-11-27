@@ -42,10 +42,16 @@ export function useToastLifecycle(
   const [animationState, setAnimationState] = createSignal<"open" | "closed">(
     "closed",
   );
+  // signal 写入是 staged 的；close 幂等必须用同步标记判断，否则同一 tick
+  // 连续 close 会重复回调、重复排队移除。
+  let open = false;
 
   onSettled(() => {
     const cleanupFns: (() => void)[] = [];
-    const raf = requestAnimationFrame(() => setAnimationState("open"));
+    const raf = requestAnimationFrame(() => {
+      open = true;
+      setAnimationState("open");
+    });
     cleanupFns.push(() => cancelAnimationFrame(raf));
 
     return () => {
@@ -54,7 +60,8 @@ export function useToastLifecycle(
   });
 
   const close = () => {
-    if (animationState() !== "open") return;
+    if (!open) return;
+    open = false;
 
     setAnimationState("closed");
     options.toast().onDismiss?.(options.toast());

@@ -47,8 +47,11 @@ describe("useCarousel - 可见数影响 canScrollNext", () => {
     const { api } = createCarousel();
     api.setViewportSize(900);
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
 
     // itemSize 仍为 0：3 个 item、可见 1 个 -> 还能往后
     flush();
@@ -60,8 +63,11 @@ describe("useCarousel - 可见数影响 canScrollNext", () => {
     api.setItemSize(340);
     api.setViewportSize(1000);
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
 
     // 1000 / 340 = 2.94…：round -> 3（3 个 item 刚好占满，不能往后）
     // 若实现用 floor -> 2，则这里会误判为 true
@@ -69,6 +75,8 @@ describe("useCarousel - 可见数影响 canScrollNext", () => {
     expect(api.canScrollNext()).toBe(false);
 
     api.registerItem();
+
+    flush();
     flush();
     expect(api.canScrollNext()).toBe(true);
   });
@@ -78,8 +86,11 @@ describe("useCarousel - canScrollPrev / canScrollNext", () => {
   it("非循环时首项不能上一张、末项不能下一张", () => {
     const { api } = createCarousel();
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
 
     flush();
 
@@ -99,8 +110,11 @@ describe("useCarousel - canScrollPrev / canScrollNext", () => {
   it("循环时首项仍可上一张、末项仍可下一张", () => {
     const { api } = createCarousel({ loop: true });
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
 
     flush();
 
@@ -115,8 +129,11 @@ describe("useCarousel - scrollTo", () => {
   it("非循环时把越界索引夹取到 [0, count - 1]", () => {
     const { api } = createCarousel();
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
 
     api.scrollTo(-5);
     flush();
@@ -134,8 +151,11 @@ describe("useCarousel - scrollTo", () => {
   it("循环时负数与越界都环绕到另一端", () => {
     const { api } = createCarousel({ loop: true });
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
 
     api.scrollTo(3);
     flush();
@@ -165,8 +185,11 @@ describe("useCarousel - scrollPrev / scrollNext", () => {
   it("每调用一次只移动一位", () => {
     const { api } = createCarousel();
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
     api.registerItem();
+    flush();
 
     api.scrollNext();
     flush();

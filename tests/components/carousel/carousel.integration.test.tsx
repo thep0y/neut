@@ -432,6 +432,7 @@ describe("carousel 整机 - 循环", () => {
     const next = screen.getByRole("button", { name: "Next slide" });
 
     fireEvent.click(next);
+    flush();
     fireEvent.click(next);
     flush();
     expect(selected()).toEqual(["false", "false", "true"]);

@@ -99,6 +99,8 @@ export function useScrollAreaMetrics(): ScrollAreaMetrics {
     content = null;
     viewport?.removeEventListener("scroll", measure);
     viewport = undefined;
+    setVertical(EMPTY_METRICS);
+    setHorizontal(EMPTY_METRICS);
   });
 
   onSettled(() => {

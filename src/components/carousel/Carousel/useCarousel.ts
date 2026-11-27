@@ -41,9 +41,19 @@ export function useCarousel(opts: CarouselOptions) {
   const scrollPrev = () => scrollTo(currentIndex() - 1);
   const scrollNext = () => scrollTo(currentIndex() + 1);
 
+  // Solid 2 的 signal 更新是 staged 的：同一 tick 连续注册多个 item 时，
+  // 函数式 setter 的 n 不会包含前一次写入，必须同步维护计数。
+  let count = 0;
   const registerItem = () => {
-    setItemCount((n) => n + 1);
-    return () => setItemCount((n) => n - 1);
+    count += 1;
+    setItemCount(count);
+    let disposed = false;
+    return () => {
+      if (disposed) return;
+      disposed = true;
+      count -= 1;
+      setItemCount(count);
+    };
   };
 
   return {

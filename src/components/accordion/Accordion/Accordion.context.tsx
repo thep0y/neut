@@ -62,11 +62,19 @@ export function AccordionProvider(
     // 非受控模式：细粒度更新，只改动涉及的 key
     const key = String(value);
 
+    const isCurrentlyOpen = openMap[key] !== undefined;
+    const current = Object.values(openMap).filter(
+      (v): v is AccordionValue => v !== undefined,
+    );
+    const next = isCurrentlyOpen
+      ? current.filter((v) => v !== value)
+      : props.multiple
+        ? [...current, value]
+        : [value];
+
     if (!props.multiple) {
       // 单选：关闭其他，切换自己
       setOpenMap((draft) => {
-        const isCurrentlyOpen = draft[key] !== undefined;
-
         for (const k in draft) {
           draft[k] = undefined;
         }
@@ -78,14 +86,11 @@ export function AccordionProvider(
     } else {
       // 多选：切换自己
       setOpenMap((draft) => {
-        draft[key] = draft[key] !== undefined ? undefined : value;
+        draft[key] = isCurrentlyOpen ? undefined : value;
       });
     }
 
     // 通知外部
-    const next = Object.values(openMap).filter(
-      (v): v is AccordionValue => v !== undefined,
-    );
     props.onValueChange?.(next);
   };
 

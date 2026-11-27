@@ -138,6 +138,7 @@ describe("Drawer - 非受控交互", () => {
     renderDrawer({ onOpenChange });
 
     fireEvent.click(testId("open"));
+    flush();
     fireEvent.click(testId("open"));
 
     flush();
