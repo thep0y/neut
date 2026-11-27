@@ -209,6 +209,7 @@ describe("createScrollCommands spacer", () => {
         }) as unknown as CSSStyleDeclaration,
     );
     setSpacer(spacer);
+    flush();
 
     result.commands.scrollToElement(last, { align: "start" });
 
@@ -222,6 +223,7 @@ describe("createScrollCommands spacer", () => {
     flush();
     expect(spacer.style.marginTop).toBe("-16px");
     setContentBottom(1100);
+    flush();
   });
 
   it("同一高度重复设置不会重写 DOM", () => {
@@ -230,6 +232,7 @@ describe("createScrollCommands spacer", () => {
     const spacer = document.createElement("div");
     content.appendChild(spacer);
     setSpacer(spacer);
+    flush();
     result.commands.scrollToElement(last, { align: "start" });
     const height = spacer.style.height;
 
@@ -250,6 +253,7 @@ describe("createScrollCommands spacer", () => {
     // spacer 不挂进 content：读不到父元素的行间距
     const spacer = document.createElement("div");
     setSpacer(spacer);
+    flush();
 
     result.commands.scrollToElement(last, { align: "start" });
 
@@ -325,6 +329,7 @@ describe("createScrollCommands scrollToStart / scrollToEnd", () => {
     const spacer = document.createElement("div");
     content.appendChild(spacer);
     setSpacer(spacer);
+    flush();
     result.commands.scrollToElement(last, { align: "start" });
     flush();
     expect(spacer.hidden).toBe(false);

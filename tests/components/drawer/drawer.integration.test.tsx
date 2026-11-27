@@ -172,6 +172,7 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     fireEvent.click(
       document.querySelector('[data-slot="drawer-close"]') as HTMLElement,
     );
+    flush();
     const focus = vi.spyOn(trigger(), "focus");
     fireEvent.transitionEnd(opened);
 
@@ -206,6 +207,7 @@ describe("drawer 集成 - 打开与关闭流程", () => {
 
     // 真实浏览器一次点击 = pointerdown + click：两条路径曾经各关一次
     fireEvent.pointerDown(overlay()!);
+    flush();
     fireEvent.click(overlay()!);
 
     flush();
@@ -243,6 +245,8 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     ));
 
     fireEvent.pointerDown(document.body);
+
+    flush();
 
     flush();
 
@@ -309,11 +313,16 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const panel = popupEl();
 
     fireEvent.pointerDown(panel, { button: 0, clientX: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 120 });
+    flush();
     flush();
     expect(panel).toHaveAttribute("data-swiping", "");
 
     fireEvent.pointerUp(window, { clientY: 120 });
+
+    flush();
 
     flush();
 
@@ -331,8 +340,12 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const panel = popupEl();
 
     fireEvent.pointerDown(panel, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 40 });
+    flush();
     fireEvent.pointerUp(window, { clientY: 40 });
+    flush();
 
     flush();
 
@@ -349,8 +362,12 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const panel = popupEl();
 
     fireEvent.pointerDown(panel, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: -200 });
+    flush();
     fireEvent.pointerUp(window, { clientY: -200 });
+    flush();
 
     flush();
 
@@ -363,8 +380,12 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const panel = popupEl();
 
     fireEvent.pointerDown(panel, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 30 });
+    flush();
     fireEvent.pointerCancel(window, { clientY: 30 });
+    flush();
 
     flush();
 
@@ -383,8 +404,12 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const panel = popupEl();
 
     fireEvent.pointerDown(panel, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: -120 });
+    flush();
     fireEvent.pointerUp(window, { clientY: -120 });
+    flush();
 
     flush();
 
@@ -408,8 +433,12 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const noSwipe = panel.querySelector("[data-drawer-no-swipe]")!;
 
     fireEvent.pointerDown(noSwipe, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 200 });
+    flush();
     fireEvent.pointerUp(window, { clientY: 200 });
+    flush();
 
     flush();
 
@@ -428,8 +457,12 @@ describe("drawer 集成 - 拖拽关闭", () => {
     ) as HTMLElement;
 
     fireEvent.pointerDown(handle, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 120 });
+    flush();
     fireEvent.pointerUp(window, { clientY: 120 });
+    flush();
 
     flush();
 
