@@ -132,6 +132,8 @@ describe("ComboboxChipsInput - combobox 语义与键盘", () => {
 
     flush();
 
+    flush();
+
     expect(input).toHaveAttribute(
       "aria-activedescendant",
       comboboxOptions()[0].id,
@@ -157,6 +159,8 @@ describe("ComboboxChipsInput - combobox 语义与键盘", () => {
 
     flush();
 
+    flush();
+
     expect(input).not.toHaveAttribute("aria-activedescendant");
   });
 
@@ -170,7 +174,10 @@ describe("ComboboxChipsInput - combobox 语义与键盘", () => {
     const input = comboboxInput();
 
     fireEvent.keyDown(input, { key: "ArrowDown" });
+
+    flush();
     fireEvent.keyDown(input, { key: "Enter" });
+    flush();
 
     flush();
 
@@ -183,6 +190,8 @@ describe("ComboboxChipsInput - combobox 语义与键盘", () => {
     const input = comboboxInput();
 
     fireEvent.keyDown(input, { key: "End" });
+
+    flush();
     flush();
     expect(input).toHaveAttribute(
       "aria-activedescendant",
@@ -190,6 +199,8 @@ describe("ComboboxChipsInput - combobox 语义与键盘", () => {
     );
 
     fireEvent.keyDown(input, { key: "Home" });
+
+    flush();
     flush();
     expect(input).toHaveAttribute(
       "aria-activedescendant",
@@ -197,6 +208,8 @@ describe("ComboboxChipsInput - combobox 语义与键盘", () => {
     );
 
     fireEvent.keyDown(input, { key: "Escape" });
+
+    flush();
     flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
@@ -212,7 +225,9 @@ describe("ComboboxChipsInput - combobox 语义与键盘", () => {
 
     fireEvent.input(input, { target: { value: "cher" } });
     fireEvent.keyDown(input, { key: "ArrowDown" });
+    flush();
     fireEvent.keyDown(input, { key: "Enter" });
+    flush();
 
     flush();
 
@@ -234,6 +249,8 @@ describe("ComboboxChipsInput - Backspace 删除 chip（回归）", () => {
 
     flush();
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith(["apple"], expect.anything());
   });
 
@@ -246,6 +263,7 @@ describe("ComboboxChipsInput - Backspace 删除 chip（回归）", () => {
     });
     const target = bySlot("combobox-chip-input") as HTMLInputElement;
     fireEvent.input(target, { target: { value: "ap" } });
+    flush();
 
     const notCanceled = fireEvent.keyDown(target, { key: "Backspace" });
 
@@ -279,6 +297,8 @@ describe("ComboboxChipsInput - Backspace 删除 chip（回归）", () => {
 
     flush();
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -292,6 +312,8 @@ describe("ComboboxChipsInput - Backspace 删除 chip（回归）", () => {
     const target = bySlot("combobox-chip-input") as HTMLInputElement;
 
     fireEvent.keyDown(target, { key: "a" });
+
+    flush();
 
     flush();
 

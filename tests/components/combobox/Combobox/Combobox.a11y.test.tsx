@@ -82,6 +82,8 @@ describe("Combobox - ARIA 语义（回归）", () => {
 
     fireEvent.keyDown(input(), { key: "ArrowDown" });
 
+    flush();
+
     const activeId = input().getAttribute("aria-activedescendant");
     flush();
     expect(activeId).toBeTruthy();
@@ -98,8 +100,11 @@ describe("Combobox - ARIA 语义（回归）", () => {
     renderCombo();
 
     fireEvent.keyDown(input(), { key: "ArrowDown" });
+
+    flush();
     const first = input().getAttribute("aria-activedescendant");
     fireEvent.keyDown(input(), { key: "ArrowDown" });
+    flush();
 
     flush();
 
@@ -112,7 +117,10 @@ describe("Combobox - ARIA 语义（回归）", () => {
     renderCombo();
 
     fireEvent.keyDown(input(), { key: "ArrowDown" });
+
+    flush();
     fireEvent.keyDown(input(), { key: "ArrowDown" });
+    flush();
 
     const activeId = input().getAttribute("aria-activedescendant");
     const ids = options().map((option) => option.id);
@@ -170,6 +178,8 @@ describe("Combobox - 事件详情（回归）", () => {
     renderCombo({ onOpenChange });
 
     fireEvent.keyDown(input(), { key: "Escape" });
+
+    flush();
 
     flush();
 

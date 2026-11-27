@@ -112,8 +112,11 @@ describe("Combobox - 分组模式的键盘选择", () => {
 
     flush();
 
+    flush();
+
     expect(el.getAttribute("aria-activedescendant")).toBe(options()[0].id);
     fireEvent.keyDown(el, { key: "Enter" });
+    flush();
 
     flush();
 
@@ -147,7 +150,10 @@ describe("Combobox - 分组模式的键盘选择", () => {
     const el = input();
 
     fireEvent.keyDown(el, { key: "ArrowDown" });
+
+    flush();
     fireEvent.keyDown(el, { key: "Enter" });
+    flush();
 
     flush();
 
@@ -163,7 +169,10 @@ describe("Combobox - 分组模式的键盘选择", () => {
     expect(options().map((option) => option.textContent)).toEqual(["banana"]);
 
     fireEvent.keyDown(el, { key: "ArrowDown" });
+
+    flush();
     fireEvent.keyDown(el, { key: "Enter" });
+    flush();
 
     flush();
 
@@ -222,12 +231,16 @@ describe("Combobox - 选项身份与键盘守卫", () => {
     const el = input();
 
     fireEvent.keyDown(el, { key: "ArrowDown" });
+
+    flush();
     fireEvent.keyDown(el, { key: "ArrowDown" });
+    flush();
 
     flush();
 
     expect(el.getAttribute("aria-activedescendant")).toBe(options()[2].id);
     fireEvent.keyDown(el, { key: "Enter" });
+    flush();
 
     flush();
 
@@ -251,6 +264,8 @@ describe("Combobox - 选项身份与键盘守卫", () => {
     const el = input();
 
     fireEvent.keyDown(el, { key: "ArrowDown" });
+
+    flush();
     flush();
     expect(el).toHaveAttribute("aria-activedescendant");
 
@@ -260,6 +275,7 @@ describe("Combobox - 选项身份与键盘守卫", () => {
 
     expect(el).not.toHaveAttribute("aria-activedescendant");
     fireEvent.keyDown(el, { key: "Enter" });
+    flush();
     flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });

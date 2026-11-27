@@ -258,6 +258,8 @@ describe("ComboboxInput - 键盘", () => {
 
     flush();
 
+    flush();
+
     expect(comboboxOptions()[0]).toHaveAttribute("data-highlighted", "");
   });
 
@@ -288,10 +290,14 @@ describe("ComboboxInput - 键盘", () => {
     renderInput({ open: true, items: ["apple", "banana", "cherry"] });
 
     fireEvent.keyDown(comboboxInput(), { key: "End" });
+
+    flush();
     flush();
     expect(comboboxOptions()[2]).toHaveAttribute("data-highlighted", "");
 
     fireEvent.keyDown(comboboxInput(), { key: "Home" });
+
+    flush();
     flush();
     expect(comboboxOptions()[0]).toHaveAttribute("data-highlighted", "");
   });
@@ -303,6 +309,8 @@ describe("ComboboxInput - 键盘", () => {
 
     flush();
 
+    flush();
+
     expect(comboboxOptions()[1]).toHaveAttribute("data-highlighted", "");
   });
 
@@ -310,6 +318,8 @@ describe("ComboboxInput - 键盘", () => {
     renderInput({ items: [] });
 
     fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+
+    flush();
 
     flush();
 
@@ -325,6 +335,8 @@ describe("ComboboxInput - 键盘", () => {
 
     flush();
 
+    flush();
+
     expect(comboboxOptions()).toHaveLength(0);
     flush();
     expect(document.querySelector("[data-highlighted]")).toBeNull();
@@ -335,7 +347,10 @@ describe("ComboboxInput - 键盘", () => {
     renderInput({ open: true, onValueChange });
 
     fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+
+    flush();
     fireEvent.keyDown(comboboxInput(), { key: "Enter" });
+    flush();
 
     flush();
 
@@ -350,6 +365,8 @@ describe("ComboboxInput - 键盘", () => {
 
     flush();
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -358,6 +375,8 @@ describe("ComboboxInput - 键盘", () => {
     renderInput({ open: false, onValueChange });
 
     fireEvent.keyDown(comboboxInput(), { key: "Enter" });
+
+    flush();
 
     flush();
 
@@ -385,6 +404,8 @@ describe("ComboboxInput - 键盘", () => {
 
     flush();
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -393,6 +414,8 @@ describe("ComboboxInput - 键盘", () => {
     renderInput({ open: false, disabled: true, onOpenChange });
 
     fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+
+    flush();
 
     flush();
 
@@ -438,6 +461,7 @@ describe("ComboboxInput - 空列表与边界（回归新增分支）", () => {
     for (const key of ["Home", "End", "ArrowDown", "ArrowUp"]) {
       fireEvent.keyDown(target, { key });
       flush();
+      flush();
       expect(target.getAttribute("aria-activedescendant"), key).toBeNull();
     }
   });
@@ -446,7 +470,10 @@ describe("ComboboxInput - 空列表与边界（回归新增分支）", () => {
     renderInput({ open: true, items: ["apple", "banana", "cherry"] });
 
     fireEvent.keyDown(comboboxInput(), { key: "End" });
+
+    flush();
     fireEvent.keyDown(comboboxInput(), { key: "ArrowUp" });
+    flush();
 
     flush();
 
@@ -457,7 +484,10 @@ describe("ComboboxInput - 空列表与边界（回归新增分支）", () => {
     renderInput({ open: true, items: ["apple", "banana", "cherry"] });
 
     fireEvent.keyDown(comboboxInput(), { key: "Home" });
+
+    flush();
     fireEvent.keyDown(comboboxInput(), { key: "ArrowUp" });
+    flush();
 
     flush();
 
@@ -468,7 +498,10 @@ describe("ComboboxInput - 空列表与边界（回归新增分支）", () => {
     renderInput({ open: true, items: ["apple", "banana", "cherry"] });
 
     fireEvent.keyDown(comboboxInput(), { key: "End" });
+
+    flush();
     fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+    flush();
 
     flush();
 
@@ -479,6 +512,8 @@ describe("ComboboxInput - 空列表与边界（回归新增分支）", () => {
     renderInput({ open: true, items: ["apple", "banana"], disabled: true });
 
     fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+
+    flush();
 
     flush();
 

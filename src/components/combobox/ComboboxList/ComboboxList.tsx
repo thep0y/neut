@@ -1,4 +1,4 @@
-import { For, createTrackedEffect, createSignal } from "solid-js";
+import { For, createMemo, createTrackedEffect, createSignal } from "solid-js";
 import { clsx } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import { useComboboxContext } from "../Combobox/Combobox.context";
@@ -10,7 +10,9 @@ export function ComboboxList(props: {
 }) {
   const ctx = useComboboxContext("ComboboxList");
   const [listElement, setListElement] = createSignal<HTMLElement>();
-  const listItems = () => (ctx.isGrouped() ? ctx.items() : ctx.filteredItems());
+  const listItems = createMemo(() =>
+    ctx.isGrouped() ? ctx.items() : ctx.filteredItems(),
+  );
 
   // 高亮项可能滚出可视区；列表自己负责把当前项带入视野。
   createTrackedEffect(() => {

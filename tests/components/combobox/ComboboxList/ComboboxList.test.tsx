@@ -121,6 +121,8 @@ describe("ComboboxList", () => {
 
       flush();
 
+      flush();
+
       expect(scroll).toHaveBeenCalledWith({ block: "nearest" });
     } finally {
       Element.prototype.scrollIntoView = original;
