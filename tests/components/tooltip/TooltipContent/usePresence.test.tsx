@@ -8,9 +8,12 @@ import {
 
 function setup(
   initial: { visible?: boolean; element?: HTMLElement | undefined } = {},
-  consumeSuppressExitAnimation = vi.fn(() => false),
 ) {
   const [visible, setVisible] = createSignal(initial.visible ?? false);
+  const [suppressExitAnimation, setSuppressExitAnimation] = createSignal(false);
+  const clearSuppressExitAnimation = vi.fn(() =>
+    setSuppressExitAnimation(false),
+  );
   const element =
     "element" in initial ? initial.element : document.createElement("div");
   const [target, setTarget] = createSignal<HTMLElement | undefined>(element);
@@ -19,11 +22,18 @@ function setup(
     usePresence({
       visible,
       element: target,
-      consumeSuppressExitAnimation,
+      suppressExitAnimation,
+      clearSuppressExitAnimation,
     }),
   );
 
-  return { ...hook, setVisible, setTarget, consumeSuppressExitAnimation };
+  return {
+    ...hook,
+    setVisible,
+    setTarget,
+    setSuppressExitAnimation,
+    clearSuppressExitAnimation,
+  };
 }
 
 function animationEnd(element: HTMLElement) {
@@ -121,17 +131,19 @@ describe("usePresence 退场", () => {
 
   it("被抢占时跳过退场动画立即卸载", () => {
     const element = document.createElement("div");
-    const consume = vi.fn(() => true);
-    const { result, setVisible, consumeSuppressExitAnimation } = setup(
-      { visible: true, element },
-      consume,
-    );
+    const {
+      result,
+      setVisible,
+      setSuppressExitAnimation,
+      clearSuppressExitAnimation,
+    } = setup({ visible: true, element });
+    setSuppressExitAnimation(true);
 
     setVisible(false);
 
     flush();
 
-    expect(consumeSuppressExitAnimation).toHaveBeenCalled();
+    expect(clearSuppressExitAnimation).toHaveBeenCalled();
     flush();
     expect(result()).toBe(false);
   });

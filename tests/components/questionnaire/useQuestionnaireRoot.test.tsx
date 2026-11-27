@@ -781,7 +781,7 @@ describe("useQuestionnaireRoot - formProps", () => {
 
     flush();
 
-    expect(result.formProps["data-shortcuts"]).toBe("letters");
+    expect(result.formProps["data-shortcuts"]()).toBe("letters");
 
     cleanup();
   });
@@ -791,7 +791,7 @@ describe("useQuestionnaireRoot - formProps", () => {
 
     flush();
 
-    expect(result.formProps["data-shortcuts"]).toBeUndefined();
+    expect(result.formProps["data-shortcuts"]()).toBeUndefined();
 
     cleanup();
   });
