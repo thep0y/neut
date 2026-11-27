@@ -228,6 +228,7 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
       scrollTop: 400,
     });
     fixture.result.registerItem({ id: "m1", element: tall });
+    flush();
     await scrollTo(fixture, 400);
 
     flush();
@@ -282,6 +283,7 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     const spacer = document.createElement("div");
     fixture.content.appendChild(spacer);
     fixture.result.setSpacer(spacer);
+    flush();
 
     // 第二行放在内容末尾（offset 900、高 200 → 内容底部 1100）
     const last = addRowAtOffset(fixture.content, "m2", {
@@ -290,6 +292,7 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
       scrollTop: 0,
     });
     fixture.result.registerItem({ id: "m2", element: last });
+    flush();
 
     flush();
 
@@ -319,6 +322,7 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     const spacer = document.createElement("div");
     fixture.content.appendChild(spacer);
     fixture.result.setSpacer(spacer);
+    flush();
 
     const last = addRowAtOffset(fixture.content, "m2", {
       offset: 900,
@@ -326,6 +330,7 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
       scrollTop: 0,
     });
     fixture.result.registerItem({ id: "m2", element: last });
+    flush();
     fixture.result.scrollToMessage("m2", { align: "start" });
 
     flush();
@@ -339,12 +344,14 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     const spacer = document.createElement("div");
     fixture.content.appendChild(spacer);
     fixture.result.setSpacer(spacer);
+    flush();
     const last = addRowAtOffset(fixture.content, "m2", {
       offset: 900,
       height: 200,
       scrollTop: 0,
     });
     fixture.result.registerItem({ id: "m2", element: last });
+    flush();
     fixture.result.scrollToMessage("m2", { align: "start" });
     flush();
     expect(spacer.hidden).toBe(false);
@@ -370,6 +377,7 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
 
     expect(fixture.result.scrollToMessage("m1")).toBe(true);
     fixture.result.registerItem({ id: "ghost", element: outsider });
+    flush();
     // 已注册但不在 content 内 → scrollToElement 返回 false → 排队
     flush();
     expect(fixture.result.scrollToMessage("ghost")).toBe(true);
@@ -412,6 +420,7 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     const spacer = document.createElement("div");
     fixture.content.appendChild(spacer);
     fixture.result.setSpacer(spacer);
+    flush();
     const anchor = addRowAtOffset(fixture.content, "m3", {
       offset: 900,
       height: 200,
@@ -419,6 +428,7 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
       anchor: true,
     } as never);
     fixture.result.registerItem({ id: "m3", element: anchor });
+    flush();
 
     fixture.result.scrollToMessage("m3", { align: "start" });
     await flushState();

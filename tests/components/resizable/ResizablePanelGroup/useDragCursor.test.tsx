@@ -74,8 +74,10 @@ describe("useDragCursor", () => {
   it("拖拽中切换方向时用最新方向重建样式（旧样式被回收）", () => {
     const { setDragging, setDir } = setup("horizontal");
     setDragging(true);
+    flush();
 
     setDir("vertical");
+    flush();
 
     const sheets = document.querySelectorAll("[data-resizable-drag]");
     flush();

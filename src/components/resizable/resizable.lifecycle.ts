@@ -14,8 +14,8 @@ export interface PanelLifecycleContext {
   readSaved: () => ResizableLayout | undefined;
   /** props 上传入的初始布局 */
   defaultLayout: () => ResizableLayout | undefined;
-  /** 通知 + 持久化 */
-  commit: () => void;
+  /** 通知 + 持久化；可传入刚算出的布局，避免 staged store 读到旧值 */
+  commit: (layout?: ResizableLayout) => void;
   /** 注册表发生变化（挂载/卸载）时的通知，用于让消费方重算 */
   onRegistryChange: () => void;
 }
@@ -62,8 +62,14 @@ export function createPanelLifecycle(
     if (ctx.metas().length === 0) return;
 
     initialized = true;
-    ctx.sizes.applyAll(normalizeSizes(buildInitial(), bounds()), false);
-    ctx.commit();
+    const values = normalizeSizes(buildInitial(), bounds());
+    ctx.sizes.applyAll(values, false);
+    // store 写入是 staged 的；把刚算出的值直接交给 commit，避免快照读到全 0。
+    const layout: ResizableLayout = {};
+    ctx.metas().forEach((meta, index) => {
+      layout[meta.id] = values[index] ?? 0;
+    });
+    ctx.commit(layout);
   };
 
   const scheduleInitialize = () => {
