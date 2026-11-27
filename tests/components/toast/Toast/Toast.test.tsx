@@ -601,6 +601,7 @@ describe("Toast 关闭按钮", () => {
       '[data-slot="toast-close"]',
     ) as HTMLElement;
     fireEvent.click(button);
+    flush();
     fireEvent.click(button);
 
     flush();

@@ -28,13 +28,14 @@ describe("SheetTitle", () => {
     expect(title().id).not.toBe("");
   });
 
-  it("挂载时把自己的 id 注册给 DialogContentContext（供 aria-labelledby）", () => {
+  it("挂载时把自己的 id 注册给 DialogContentContext（供 aria-labelledby）", async () => {
     const ctx = fakeDialogContentContext();
     render(() => <SheetTitle>标题</SheetTitle>, {
       wrapper: dialogContentWrapper(ctx),
     });
 
     flush();
+    await Promise.resolve();
 
     expect(ctx.titleID()).toBe(title().id);
   });

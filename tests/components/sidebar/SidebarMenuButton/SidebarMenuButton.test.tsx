@@ -72,11 +72,14 @@ describe("SidebarMenuButton - 无 tooltip", () => {
   });
 
   it("size=sm 与 size=lg 分别切换高度与字号", () => {
-    renderButton(() => <SidebarMenuButton size="sm">小</SidebarMenuButton>);
+    const first = renderButton(() => (
+      <SidebarMenuButton size="sm">小</SidebarMenuButton>
+    ));
     flush();
     expect(menuButton()).toHaveAttribute("data-size", "sm");
     flush();
     expect(menuButton()).toHaveClass("h-7", "text-xs");
+    first.unmount();
 
     renderButton(() => <SidebarMenuButton size="lg">大</SidebarMenuButton>);
     flush();

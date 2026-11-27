@@ -170,6 +170,7 @@ describe("Slider 组合行为", () => {
       pointerId: 1,
       clientX: 170,
     });
+    flush();
     fireEvent.pointerMove(slider.control(), { pointerId: 1, clientX: 2 });
 
     flush();

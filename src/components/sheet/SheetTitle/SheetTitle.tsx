@@ -1,4 +1,4 @@
-import { createUniqueId, omit, createMemo } from "solid-js";
+import { createUniqueId, onCleanup, omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { useDialogContentContext } from "~/components/dialog";
 import { classes } from "./SheetTitle.styles";
@@ -11,6 +11,7 @@ export function SheetTitle(props: SheetTitleProps) {
   const id = createUniqueId();
 
   queueMicrotask(() => setTitleID(id));
+  onCleanup(() => queueMicrotask(() => setTitleID(undefined)));
 
   return (
     <h2

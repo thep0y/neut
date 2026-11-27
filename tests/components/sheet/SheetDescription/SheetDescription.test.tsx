@@ -30,13 +30,14 @@ describe("SheetDescription", () => {
     expect(description().id).not.toBe("");
   });
 
-  it("挂载时把自己的 id 注册给 DialogContentContext（供 aria-describedby）", () => {
+  it("挂载时把自己的 id 注册给 DialogContentContext（供 aria-describedby）", async () => {
     const ctx = fakeDialogContentContext();
     render(() => <SheetDescription>描述</SheetDescription>, {
       wrapper: dialogContentWrapper(ctx),
     });
 
     flush();
+    await Promise.resolve();
 
     expect(ctx.descriptionID()).toBe(description().id);
   });

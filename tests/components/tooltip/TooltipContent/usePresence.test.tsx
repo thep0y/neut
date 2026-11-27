@@ -108,6 +108,7 @@ describe("usePresence 退场", () => {
     const { result, setVisible } = setup({ visible: true, element });
 
     setVisible(false);
+    flush();
     vi.advanceTimersByTime(EXIT_FALLBACK_MS - 1);
     flush();
     expect(result()).toBe(true);
