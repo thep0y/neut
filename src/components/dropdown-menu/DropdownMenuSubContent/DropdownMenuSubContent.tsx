@@ -56,7 +56,7 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
     if (!id) return;
     // 兄弟子菜单已经接手时不要抢回高亮：setActiveId 会触发“切项即关子菜单”，
     // 把刚打开的新子菜单又关掉。
-    const openId = submenu.parentPopup.openPopupState()?.id;
+    const openId = submenu.parentPopup.openPopupState?.()?.id;
     if (openId && openId !== id) return;
     submenu.parentPopup.setActiveId(id);
     submenu.parentPopup.popup()?.focus({ preventScroll: true });
