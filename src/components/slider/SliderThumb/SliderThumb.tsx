@@ -10,7 +10,11 @@ export const SliderThumb = (props: SliderThumbProps) => {
 
   const others = createMemo(() => ({ ...omit(props, "index", "class") }));
 
-  const { positionStyle, handleKeyDown, value } = useSliderThumb(props.index);
+  // 传访问器而不是值：thumb 的 index 来自 <For>，在组件体里直接读 props.index
+  // 会被判为未跟踪读取。
+  const { positionStyle, handleKeyDown, value } = useSliderThumb(
+    () => props.index,
+  );
 
   return (
     <div

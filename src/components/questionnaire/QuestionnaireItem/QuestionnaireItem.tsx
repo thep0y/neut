@@ -91,7 +91,8 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
     ),
   }));
   const engine = useQuestionnaireItem({
-    name: merged.name,
+    // name 只作为初始注册读一次；其余字段传 accessor，由使用方在跟踪域内读取。
+    name: untrack(() => merged.name),
     required: () => merged.required,
     multiple: () => merged.multiple,
     disabled: () => merged.disabled,
@@ -100,10 +101,14 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
 
   let lastStatus: QuestionnaireItemStatus | undefined;
   createEffect(
-    () => engine.context.status(),
-    (status) => {
+    () => ({
+      status: engine.context.status(),
+      // 在 compute 阶段读取，避免在 effect 回调里直接读 merge 视图。
+      onStatusChange: merged.onStatusChange,
+    }),
+    ({ status, onStatusChange }) => {
       if (lastStatus !== undefined && lastStatus !== status) {
-        merged.onStatusChange?.(status);
+        onStatusChange?.(status);
       }
       lastStatus = status;
     },

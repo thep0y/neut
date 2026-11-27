@@ -1,4 +1,4 @@
-import { createMemo, createSignal, type Accessor } from "solid-js";
+import { createMemo, createSignal, untrack, type Accessor } from "solid-js";
 import type { QuestionnaireAnswerEntry } from "./questionnaire.context";
 import type { QuestionnaireItemStatus } from "./questionnaire.types";
 import { isAnswerDisabled } from "./questionnaire.utils";
@@ -55,12 +55,20 @@ export function createAnswerBookkeeping(
   const [touched, setTouched] = createSignal(false);
   const [resetVersion, setResetVersion] = createSignal(0);
 
+  /**
+   * 是否多选是题目的静态配置（不支持运行中切换），只取一次快照。
+   *
+   * 这样注册/同步这些会在 effect 回调或信号 updater 里执行的方法不必在
+   * 未跟踪作用域中读取响应式 props，避免 STRICT_READ_UNTRACKED。
+   */
+  const multiple = untrack(() => !!options.multiple());
+
   const applySelection = (id: string, selected: boolean) => {
     setSelections((prev) => {
       if (!selected) {
         return prev.includes(id) ? prev.filter((value) => value !== id) : prev;
       }
-      if (!options.multiple()) {
+      if (!multiple) {
         return prev.length === 1 && prev[0] === id ? prev : [id];
       }
       return prev.includes(id) ? prev : [...prev, id];
@@ -125,7 +133,7 @@ export function createAnswerBookkeeping(
     registerAnswerSelection(id, initialSelected) {
       if (initialSelected) {
         setSelections((prev) => {
-          if (!options.multiple()) return prev.length ? prev : [id];
+          if (!multiple) return prev.length ? prev : [id];
           return prev.includes(id) ? prev : [...prev, id];
         });
       }
@@ -174,9 +182,7 @@ export function createAnswerBookkeeping(
     reset() {
       setTouched(false);
       setSkipped(false);
-      setSelections(
-        options.multiple() ? [...defaults()] : defaults().slice(0, 1),
-      );
+      setSelections(multiple ? [...defaults()] : defaults().slice(0, 1));
       setResetVersion((value) => value + 1);
     },
   };

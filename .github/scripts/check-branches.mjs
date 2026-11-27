@@ -142,7 +142,7 @@ const UNREACHABLE = new Map([
     "重复释放守卫：Solid 的 onCleanup 只触发一次，acquireLock 的释放函数在公开 API 上没有第二次调用入口",
   ],
   [
-    "src/components/checkbox/Checkbox/Checkbox.tsx:48",
+    "src/components/checkbox/Checkbox/Checkbox.tsx:50",
     "inputRef 由 ref 回调在 effect 之前赋值；createEffect 首次执行时元素必然已存在，false 侧不可达",
   ],
 ]);

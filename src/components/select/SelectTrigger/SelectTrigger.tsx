@@ -2,7 +2,13 @@ import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { useSelectTrigger } from "./useSelectTrigger";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
-import { clsx, createRefEffect, mergeRefs, dataBoolean } from "~/utils";
+import {
+  clsx,
+  createRefEffect,
+  mergeRefs,
+  dataBoolean,
+  forwardRef,
+} from "~/utils";
 import { Button } from "~/components/button";
 import { ChevronDown } from "@lucide/solid";
 
@@ -24,7 +30,11 @@ export const SelectTrigger = <
       icon={<ChevronDown />}
       iconPosition="right"
       variant={props.variant ?? "outline"}
-      ref={mergeRefs(ctx.setReference, props.ref, attachRef)}
+      ref={mergeRefs(
+        ctx.setReference,
+        forwardRef(() => props.ref),
+        attachRef,
+      )}
       id={props.id ?? ctx.triggerId}
       role="combobox"
       aria-haspopup="listbox"

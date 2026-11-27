@@ -42,7 +42,7 @@ function QuestionnaireForm(props: QuestionnaireFormProps) {
       })}
       novalidate={props.noValidate()}
       data-slot="questionnaire"
-      data-shortcuts={props.formProps["data-shortcuts"]}
+      data-shortcuts={props.formProps["data-shortcuts"]()}
       onKeyDown={props.formProps.onKeyDown}
       onSubmit={props.formProps.onSubmit}
       onReset={props.formProps.onReset}

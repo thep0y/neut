@@ -3,6 +3,7 @@ export * from "./logger";
 export * from "./ref";
 export { callEventHandler } from "./call-event-handler";
 export { dataBoolean } from "./data-boolean";
+export { forwardRef } from "./forward-ref";
 export { createChangeEventDetails } from "./create-change-event-details";
 export type { ChangeEventDetails } from "./create-change-event-details";
 export { getStyleValue } from "./get-style";

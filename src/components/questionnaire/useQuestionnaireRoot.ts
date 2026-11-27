@@ -1,4 +1,9 @@
-import { createEffect, createSignal, type Accessor } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  type Accessor,
+} from "solid-js";
 import type { QuestionnaireRootContextValue } from "./questionnaire.context";
 import type {
   QuestionnaireItemDefinition,
@@ -30,7 +35,8 @@ interface Options {
 export function useQuestionnaireRoot(options: Options): {
   context: QuestionnaireRootContextValue;
   formProps: {
-    "data-shortcuts": string | undefined;
+    /** shortcuts 属性保持响应式：由 memo 产出，供 form JSX 内读取 */
+    "data-shortcuts": Accessor<string | undefined>;
     onKeyDown: (event: KeyboardEvent) => void;
     onSubmit: (event: SubmitEvent) => void;
     onReset: (event: Event) => void;
@@ -218,7 +224,7 @@ export function useQuestionnaireRoot(options: Options): {
   return {
     context,
     formProps: {
-      "data-shortcuts": options.shortcuts(),
+      "data-shortcuts": createMemo(() => options.shortcuts()),
       onKeyDown: handleKeyDown,
       onSubmit: handleSubmit,
       onReset: handleReset,

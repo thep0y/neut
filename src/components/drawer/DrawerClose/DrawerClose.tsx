@@ -1,7 +1,7 @@
 import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
-import { createRefEffect, mergeRefs } from "~/utils";
+import { createRefEffect, mergeRefs, forwardRef } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerCloseProps } from "../Drawer/Drawer.types";
 
@@ -24,7 +24,10 @@ export const DrawerClose = <T extends ValidComponent = typeof Button<"button">>(
   return (
     <Component
       {...omit(props, "component")}
-      ref={mergeRefs(props.ref, attachRef)}
+      ref={mergeRefs(
+        forwardRef(() => props.ref),
+        attachRef,
+      )}
       data-slot="drawer-close"
     />
   );

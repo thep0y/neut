@@ -2,7 +2,7 @@ import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
 import { useDialogTrigger } from "~/components/dialog";
-import { createRefEffect, mergeRefs, dataBoolean } from "~/utils";
+import { createRefEffect, mergeRefs, dataBoolean, forwardRef } from "~/utils";
 import type { SheetTriggerProps } from "../sheet.types";
 
 /**
@@ -23,7 +23,10 @@ export const SheetTrigger = <
   return (
     <Component
       {...omit(props, "component")}
-      ref={mergeRefs(props.ref, attachRef)}
+      ref={mergeRefs(
+        forwardRef(() => props.ref),
+        attachRef,
+      )}
       disabled={isDisabled()}
       data-slot="sheet-trigger"
       aria-haspopup="dialog"

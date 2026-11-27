@@ -1,7 +1,7 @@
 import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
-import { createRefEffect, mergeRefs, dataBoolean } from "~/utils";
+import { createRefEffect, mergeRefs, dataBoolean, forwardRef } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerTriggerProps } from "../Drawer/Drawer.types";
 
@@ -30,7 +30,7 @@ export const DrawerTrigger = <
       {...omit(props, "component")}
       ref={mergeRefs(
         (el: Element) => ctx.setTrigger(el as HTMLElement),
-        props.ref,
+        forwardRef(() => props.ref),
         attachRef,
       )}
       data-slot="drawer-trigger"

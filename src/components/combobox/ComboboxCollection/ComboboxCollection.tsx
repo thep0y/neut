@@ -17,11 +17,13 @@ export function ComboboxCollection(props: {
   });
   return (
     <For each={filtered()}>
-      {(item, index) =>
-        typeof props.children === "function"
-          ? props.children(item, index())
-          : props.children
-      }
+      {(item, index) => (
+        <>
+          {typeof props.children === "function"
+            ? props.children(item, index())
+            : props.children}
+        </>
+      )}
     </For>
   );
 }

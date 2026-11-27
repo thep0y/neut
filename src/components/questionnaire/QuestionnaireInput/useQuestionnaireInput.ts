@@ -53,9 +53,13 @@ export function useQuestionnaireInput(options: Options) {
   );
 
   createEffect(
-    () => ({ version: item.resetVersion(), controlled: controlled() }),
+    () => ({
+      version: item.resetVersion(),
+      seen: resetSeen(),
+      controlled: controlled(),
+    }),
     (state) => {
-      if (state.version === resetSeen()) return;
+      if (state.version === state.seen) return;
       setResetSeen(state.version);
       if (!state.controlled) setInternalFilled(initialFilled);
     },

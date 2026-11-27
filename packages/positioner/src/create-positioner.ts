@@ -91,11 +91,14 @@ export function createPositioner(
 ): Positioner {
   const [x, setX] = createSignal(0);
   const [y, setY] = createSignal(0);
+  // 初始 placement/strategy 只是首帧种子，随后由下面的 effect 计算覆盖；
+  // options 若是响应式访问器，在组件体里读会被判为 STRICT_READ_UNTRACKED，
+  // 因此这里用 untrack 显式声明“只取一次”。
   const [placement, setPlacement] = createSignal<Placement>(
-    unwrap(options.placement, "bottom"),
+    untrack(() => unwrap(options.placement, "bottom")),
   );
   const [strategy, setStrategy] = createSignal<Strategy>(
-    unwrap(options.strategy, "absolute"),
+    untrack(() => unwrap(options.strategy, "absolute")),
   );
   const [middlewareData, setMiddlewareData] = createSignal<MiddlewareData>({});
   const [isPositioned, setIsPositioned] = createSignal(false);

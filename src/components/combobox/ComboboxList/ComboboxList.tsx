@@ -40,11 +40,13 @@ export function ComboboxList(props: {
         role="listbox"
       >
         <For each={listItems()}>
-          {(item, index) =>
-            typeof props.children === "function"
-              ? props.children(item, index())
-              : props.children
-          }
+          {(item, index) => (
+            <>
+              {typeof props.children === "function"
+                ? props.children(item, index())
+                : props.children}
+            </>
+          )}
         </For>
       </div>
       <ScrollArrows target={listElement} />

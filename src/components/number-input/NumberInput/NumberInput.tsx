@@ -1,4 +1,4 @@
-import { createEffect, createSignal } from "solid-js";
+import { createEffect, createSignal, untrack } from "solid-js";
 import { Minus, Plus } from "@lucide/solid";
 import {
   InputGroup,
@@ -44,14 +44,16 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
     value === null ? "" : (props.format ?? defaultFormatNumber)(value);
 
   const isControlled = () => props.value !== undefined;
+  // defaultValue 只作为初始种子读取一次（后续变化由受控 props 驱动）。
   const [internalValue, setInternalValue] = createSignal<number | null>(
-    props.defaultValue ?? null,
+    untrack(() => props.defaultValue ?? null),
   );
   const value = (): number | null =>
     isControlled() ? (props.value ?? null) : internalValue();
 
   const [focused, setFocused] = createSignal(false);
-  const [text, setText] = createSignal(format(value()));
+  // 初始文本只取一次快照；后续由下面的 effect 跟随 value 同步。
+  const [text, setText] = createSignal(untrack(() => format(value())));
 
   // 失焦解析失败时文本已被清空，但受控 value 还在，下一轮 effect 会把它写回；
   // 用一个短标记跳过这一次同步，让“拒绝输入”的视觉结果保留下来。

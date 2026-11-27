@@ -5,7 +5,7 @@ import { useDialogTrigger } from "./useDialogTrigger";
 import type { DialogTriggerProps } from "./DialogTrigger.types";
 
 import { Button } from "~/components/button";
-import { createRefEffect, mergeRefs, dataBoolean } from "~/utils";
+import { createRefEffect, mergeRefs, dataBoolean, forwardRef } from "~/utils";
 
 export const DialogTrigger = <
   T extends ValidComponent = typeof Button<"button">,
@@ -21,7 +21,10 @@ export const DialogTrigger = <
   return (
     <Component
       {...omit(props, "component")}
-      ref={mergeRefs(props.ref, attachRef)}
+      ref={mergeRefs(
+        forwardRef(() => props.ref),
+        attachRef,
+      )}
       disabled={isDisabled()}
       data-slot="dialog-trigger"
       aria-haspopup="dialog"

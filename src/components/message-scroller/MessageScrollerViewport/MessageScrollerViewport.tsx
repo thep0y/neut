@@ -1,5 +1,5 @@
 import { createEffect, omit, createMemo } from "solid-js";
-import { clsx, createRefEffect, mergeRefs } from "~/utils";
+import { clsx, createRefEffect, mergeRefs, forwardRef } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import { scrollableData } from "../message-scroller.utils";
 import type { MessageScrollerViewportProps } from "../message-scroller.types";
@@ -41,7 +41,7 @@ export function MessageScrollerViewport(props: MessageScrollerViewportProps) {
           ctx.setViewport(el);
           return () => ctx.setViewport(undefined);
         }),
-        props.ref as ((el: Element) => void) | undefined,
+        forwardRef(() => props.ref),
       )}
       data-slot="message-scroller-viewport"
       role={props.role ?? "region"}

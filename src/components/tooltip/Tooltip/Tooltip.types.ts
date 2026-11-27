@@ -52,9 +52,10 @@ export interface TooltipContextValue {
   /**
    * 被 <TooltipGroup> 抢占强制关闭时会置为 true——TooltipContent 的 Presence
    * 逻辑据此判断这次关闭要不要跳过退场动画、立即卸载（避免和正在滑入的新
-   * tooltip 同时出现在屏幕上）。consumeSuppressExitAnimation 读取的同时会
-   * 把它重置为 false，只消费一次，不影响后续正常关闭时的退场动画。
+   * tooltip 同时出现在屏幕上）。clearSuppressExitAnimation 在 Presence 消费后
+   * 把它重置为 false，只生效一次，不影响后续正常关闭时的退场动画。
    */
   suppressExitAnimation: Accessor<boolean>;
-  consumeSuppressExitAnimation: () => boolean;
+  /** 取消「跳过退场动画」标记（Presence 消费后调用，保证只生效一次） */
+  clearSuppressExitAnimation: () => void;
 }

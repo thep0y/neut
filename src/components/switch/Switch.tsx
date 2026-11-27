@@ -1,4 +1,4 @@
-import { createMemo, createSignal, omit, merge } from "solid-js";
+import { createMemo, createSignal, omit, merge, untrack } from "solid-js";
 import type { SwitchProps } from "./Switch.types";
 import { callEventHandler, clsx, dataBoolean } from "~/utils";
 import { classes } from "./Switch.styles";
@@ -22,8 +22,9 @@ export const Switch = (props: SwitchProps) => {
     ),
   }));
 
+  // defaultChecked 只作为初始种子读取一次（非受控模式的初始值）。
   const [internalChecked, setInternalChecked] = createSignal(
-    merged.defaultChecked ?? false,
+    untrack(() => merged.defaultChecked ?? false),
   );
 
   const toggle = () => {

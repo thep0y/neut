@@ -9,10 +9,12 @@ export interface UsePresenceOptions {
   /** 真正承载进出场动画的元素（没有它就无法等 animationend） */
   element: Accessor<HTMLElement | undefined>;
   /**
-   * 一次性询问"这次关闭是否要跳过退场动画"（例如被同组的另一个浮层抢占，
-   * 必须立即卸载以免两个浮层同时出现在屏幕上）。
+   * "这次关闭是否要跳过退场动画"（例如被同组的另一个浮层抢占，必须立即卸载
+   * 以免两个浮层同时出现在屏幕上）。在 compute 阶段读取、apply 阶段消费。
    */
-  consumeSuppressExitAnimation: () => boolean;
+  suppressExitAnimation: Accessor<boolean>;
+  /** Presence 消费后清除标记，保证只生效一次 */
+  clearSuppressExitAnimation: () => void;
   /** 兜底卸载延迟，默认 300ms */
   fallbackMs?: number;
 }
@@ -35,8 +37,12 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
   let wasVisible: boolean | undefined;
   // compute 只读依赖；effect 里落 mounted 状态并接动画/兜底定时器。
   createEffect(
-    () => ({ visible: options.visible(), element: options.element() }),
-    ({ visible, element }) => {
+    () => ({
+      visible: options.visible(),
+      element: options.element(),
+      suppress: options.suppressExitAnimation(),
+    }),
+    ({ visible, element, suppress }) => {
       const previous = wasVisible;
       wasVisible = visible;
 
@@ -50,7 +56,8 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
         setMounted(false);
         return;
       }
-      if (options.consumeSuppressExitAnimation()) {
+      if (suppress) {
+        options.clearSuppressExitAnimation();
         setMounted(false);
         return;
       }

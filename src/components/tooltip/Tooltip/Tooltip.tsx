@@ -166,11 +166,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
     pendingSlideFrom,
     clearPendingSlideFrom: () => setPendingSlideFrom(undefined),
     suppressExitAnimation,
-    consumeSuppressExitAnimation: () => {
-      const value = suppressExitAnimation();
-      if (value) setSuppressExitAnimation(false);
-      return value;
-    },
+    clearSuppressExitAnimation: () => setSuppressExitAnimation(false),
   };
 
   return <TooltipContext value={ctx}>{props.children}</TooltipContext>;

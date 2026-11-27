@@ -5,6 +5,7 @@ import {
   createSignal,
   createUniqueId,
   type Setter,
+  untrack,
 } from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { createChangeEventDetails } from "~/utils";
@@ -25,16 +26,21 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     () => props.itemToStringValue ?? DEFAULT_ITEM_TO_STRING,
   );
 
-  const initialValue =
-    props.value !== undefined ? props.value : props.defaultValue;
+  // 以下都是只当初始种子读取一次的派生值，后续由 value()/open() 等派生逻辑驱动；
+  // 在组件体里直接读响应式 props 会被判为 STRICT_READ_UNTRACKED，用 untrack 声明意图。
+  const initialValue = untrack(() =>
+    props.value !== undefined ? props.value : props.defaultValue,
+  );
   const [inputValue, setInputValue] = createSignal(
-    initialValue == null || Array.isArray(initialValue)
-      ? ""
-      : itemToStringValue()(initialValue as T),
+    untrack(() =>
+      initialValue == null || Array.isArray(initialValue)
+        ? ""
+        : itemToStringValue()(initialValue as T),
+    ),
   );
   const [filterValue, setFilterValue] = createSignal("");
   const [internalValue, setInternalValue] = createSignal(
-    props.defaultValue as any,
+    untrack(() => props.defaultValue as any),
   ) as unknown as [
     Accessor<T | T[] | null | undefined>,
     Setter<T | T[] | null | undefined>,
@@ -57,7 +63,7 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
   };
 
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

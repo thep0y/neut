@@ -1,7 +1,13 @@
 import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
-import { clsx, createRefEffect, mergeRefs, dataBoolean } from "~/utils";
+import {
+  clsx,
+  createRefEffect,
+  mergeRefs,
+  dataBoolean,
+  forwardRef,
+} from "~/utils";
 import { useDropdownMenuTrigger } from "./useDropdownMenuTrigger";
 import type { DropdownMenuTriggerProps } from "./DropdownMenuTrigger.types";
 
@@ -23,7 +29,7 @@ export const DropdownMenuTrigger = <
       {...omit(props, "component")}
       ref={mergeRefs(
         (el: Element) => ctx.setTrigger(el as HTMLElement),
-        props.ref,
+        forwardRef(() => props.ref),
         attachRef,
       )}
       disabled={ctx.disabled() || ownDisabled()}

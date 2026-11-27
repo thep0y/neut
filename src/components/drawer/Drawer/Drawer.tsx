@@ -16,8 +16,9 @@ import type { JSX } from "@solidjs/web";
  * 通过 context 驱动 Trigger/Content 等子部件。
  */
 export function Drawer(props: DrawerProps): JSX.Element {
+  // defaultOpen 只作为初始种子读取一次，后续由 open() 派生。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

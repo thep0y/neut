@@ -1,10 +1,10 @@
-import { createMemo } from "solid-js";
+import { createMemo, type Accessor } from "solid-js";
 import { useSliderContext } from "../Slider";
 
-export const useSliderThumb = (index: number) => {
+export const useSliderThumb = (index: Accessor<number>) => {
   const ctx = useSliderContext();
 
-  const value = createMemo(() => ctx.values()[index] ?? ctx.min());
+  const value = createMemo(() => ctx.values()[index()] ?? ctx.min());
 
   /**
    * thumb 相对于 SliderControl（position: relative）绝对定位。
@@ -39,23 +39,23 @@ export const useSliderThumb = (index: number) => {
 
     if (increaseKeys.includes(e.key)) {
       e.preventDefault();
-      ctx.updateValue(index, value() + step);
+      ctx.updateValue(index(), value() + step);
     } else if (decreaseKeys.includes(e.key)) {
       e.preventDefault();
-      ctx.updateValue(index, value() - step);
+      ctx.updateValue(index(), value() - step);
     } else if (e.key === "PageUp") {
       // 与 Shift+方向键一致：一步 10 个 step
       e.preventDefault();
-      ctx.updateValue(index, value() + ctx.step() * 10);
+      ctx.updateValue(index(), value() + ctx.step() * 10);
     } else if (e.key === "PageDown") {
       e.preventDefault();
-      ctx.updateValue(index, value() - ctx.step() * 10);
+      ctx.updateValue(index(), value() - ctx.step() * 10);
     } else if (e.key === "Home") {
       e.preventDefault();
-      ctx.updateValue(index, ctx.min());
+      ctx.updateValue(index(), ctx.min());
     } else if (e.key === "End") {
       e.preventDefault();
-      ctx.updateValue(index, ctx.max());
+      ctx.updateValue(index(), ctx.max());
     }
   };
 

@@ -106,7 +106,8 @@ export function useTooltipContent(
   const mounted = usePresence({
     visible: isVisible,
     element: contentElement,
-    consumeSuppressExitAnimation: () => ctx.consumeSuppressExitAnimation(),
+    suppressExitAnimation: ctx.suppressExitAnimation,
+    clearSuppressExitAnimation: ctx.clearSuppressExitAnimation,
   });
 
   // compute 只取快照；effect 里做写入与 rAF 调度。

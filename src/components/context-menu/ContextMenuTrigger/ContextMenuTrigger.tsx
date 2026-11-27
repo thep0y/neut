@@ -1,6 +1,6 @@
 import { omit, createMemo } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx, createRefEffect, mergeRefs } from "~/utils";
+import { clsx, createRefEffect, mergeRefs, forwardRef } from "~/utils";
 import { useContextMenuTrigger } from "./useContextMenuTrigger";
 import type { ContextMenuTriggerProps } from "./ContextMenuTrigger.types";
 
@@ -41,10 +41,7 @@ export const ContextMenuTrigger = <T extends ValidComponent = "div">(
       {...others()}
       ref={mergeRefs(
         (el) => ctx.setTrigger(el as HTMLElement),
-        (props as ContextMenuTriggerProps).ref as
-          | Element
-          | ((el: Element) => void)
-          | undefined,
+        forwardRef(() => (props as ContextMenuTriggerProps).ref),
         attachRef,
       )}
       data-slot="context-menu-trigger"

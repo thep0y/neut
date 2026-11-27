@@ -4,9 +4,10 @@ import {
   omit,
   createMemo,
   merge,
+  untrack,
 } from "solid-js";
 import type { InputProps } from "./Input.types";
-import { clsx, mergeRefs } from "~/utils";
+import { clsx, forwardRef, mergeRefs } from "~/utils";
 import type { JSX } from "@solidjs/web";
 
 export const Input = (props: InputProps) => {
@@ -77,15 +78,9 @@ export const Input = (props: InputProps) => {
 
   let inputRef: HTMLInputElement | undefined;
 
-  // defaultValue 是 DOM 属性而不是 JSX attribute；非受控时命令式写入，
-  // 这样原生 form.reset() 能恢复到初始值。
-  const syncDefaultValue = (el: HTMLInputElement) => {
-    const next = merged.defaultValue;
-    if (!isControlled() && next !== undefined) {
-      el.defaultValue = String(next);
-    }
-  };
-
+  // defaultValue 是 DOM 属性而不是 JSX attribute；非受控时由 effect 命令式写入，
+  // 这样原生 form.reset() 能恢复到初始值。读值放在 compute 阶段，避免在
+  // ref 回调（未跟踪作用域）里直接读 merge 视图而触发 STRICT_READ_UNTRACKED。
   createEffect(
     () => (isControlled() ? undefined : merged.defaultValue),
     (next) => {
@@ -94,20 +89,19 @@ export const Input = (props: InputProps) => {
   );
 
   const setInputRef = (el: Element) => {
-    const input = el as HTMLInputElement;
-    inputRef = input;
-    syncDefaultValue(input);
+    inputRef = el as HTMLInputElement;
   };
+
+  // ref 不是响应式数据，只在元素创建时读取一次；用共享的 forwardRef 转发，
+  // 避免在未跟踪的 ref 表达式里直接读 merge 视图。
+  const forwardedRef = forwardRef<HTMLInputElement>(() => props.ref);
 
   return (
     <input
       type={merged.type}
       // 受控只写 value；非受控交给原生 defaultValue，form.reset() 才能生效。
       {...(isControlled() ? { value: merged.value } : {})}
-      ref={mergeRefs(
-        setInputRef,
-        merged.ref as Element | ((el: Element) => void) | undefined,
-      )}
+      ref={mergeRefs(setInputRef, forwardedRef)}
       data-slot="input"
       class={clsx(
         "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",

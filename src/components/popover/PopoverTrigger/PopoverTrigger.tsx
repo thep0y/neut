@@ -1,7 +1,7 @@
 import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
-import { createRefEffect, mergeRefs, dataBoolean } from "~/utils";
+import { createRefEffect, mergeRefs, dataBoolean, forwardRef } from "~/utils";
 import { usePopoverTrigger } from "./usePopoverTrigger";
 import type { PopoverTriggerProps } from "./PopoverTrigger.types";
 
@@ -19,7 +19,11 @@ export const PopoverTrigger = <
   return (
     <Component
       {...omit(props, "component")}
-      ref={mergeRefs(ctx.setReference, props.ref, attachRef)}
+      ref={mergeRefs(
+        ctx.setReference,
+        forwardRef(() => props.ref),
+        attachRef,
+      )}
       disabled={isDisabled()}
       data-slot="popover-trigger"
       aria-haspopup="dialog"

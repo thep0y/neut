@@ -5,6 +5,7 @@ import {
   createUniqueId,
   omit,
   merge,
+  untrack,
 } from "solid-js";
 import type { CheckboxProps } from "./Checkbox.types";
 import { callEventHandler, clsx } from "~/utils";
@@ -33,8 +34,9 @@ export const Checkbox = (props: CheckboxProps) => {
     ),
   }));
 
+  // defaultChecked 只作为初始种子读取一次（非受控模式的初始值）。
   const [internalChecked, setInternalChecked] = createSignal(
-    merged.defaultChecked,
+    untrack(() => merged.defaultChecked),
   );
 
   const checked = createMemo(() => merged.checked ?? internalChecked());

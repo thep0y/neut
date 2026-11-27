@@ -5,7 +5,7 @@ import { useTooltipTrigger } from "./useTooltipTrigger";
 import type { TooltipTriggerProps } from "./TooltipTrigger.types";
 
 import { Button } from "~/components/button";
-import { createRefEffect, mergeRefs } from "~/utils";
+import { createRefEffect, mergeRefs, forwardRef } from "~/utils";
 
 export const TooltipTrigger = <
   T extends ValidComponent = typeof Button<"button">,
@@ -21,7 +21,11 @@ export const TooltipTrigger = <
   return (
     <Component
       {...omit(props, "component")}
-      ref={mergeRefs(ctx.setReference, props.ref, attachRef)}
+      ref={mergeRefs(
+        ctx.setReference,
+        forwardRef(() => props.ref),
+        attachRef,
+      )}
       aria-describedby={ctx.open() ? ctx.contentId : undefined}
       data-state={ctx.open() ? "open" : "closed"}
       // data-disabled={props.disabled ? "" : undefined}
