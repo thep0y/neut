@@ -418,6 +418,7 @@ describe("useMessageScrollerEngine - resize 处理", () => {
     const spacer = document.createElement("div");
     fixture.content.appendChild(spacer);
     fixture.result.setSpacer(spacer);
+    flush();
 
     // 末尾放一个锚点行：contentBottom 1700，target 1400 - 64 = 1336 → spacer 36
     const anchor = addRowAtOffset(

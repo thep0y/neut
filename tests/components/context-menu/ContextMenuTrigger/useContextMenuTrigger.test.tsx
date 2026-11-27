@@ -4,6 +4,7 @@ import { ContextMenuContext } from "~/components/context-menu/ContextMenu/Contex
 import { useContextMenuTrigger } from "~/components/context-menu/ContextMenuTrigger/useContextMenuTrigger";
 import type { ContextMenuContextValue } from "~/components/context-menu/context-menu.types";
 import { flush } from "solid-js";
+import { createRefEffect } from "~/utils";
 
 /**
  * `useContextMenuTrigger` 的事件接线测试。
@@ -37,7 +38,7 @@ function fakeRoot(
 
 function Trigger() {
   const { attachListeners } = useContextMenuTrigger();
-  return <div data-slot="trigger" ref={attachListeners} />;
+  return <div data-slot="trigger" ref={createRefEffect(attachListeners)} />;
 }
 
 function setup(overrides: Partial<ContextMenuContextValue> = {}): {

@@ -127,18 +127,38 @@ describe("ImageElement - ref 桥接", () => {
   });
 
   it("图片在挂载前已加载完成（cached）时补一次 handleLoading", async () => {
-    // jsdom 的 complete 默认 true，等价于 cached 场景
-    const onLoad = vi.fn();
-    const setBlurComplete = vi.fn();
-    renderElement({ onLoad, setBlurComplete, placeholder: "blur" });
+    // 显式模拟 cached：jsdom 不同版本的 complete 默认值不一致，不能依赖它。
+    const descriptor = Object.getOwnPropertyDescriptor(
+      HTMLImageElement.prototype,
+      "complete",
+    );
+    Object.defineProperty(HTMLImageElement.prototype, "complete", {
+      configurable: true,
+      get: () => true,
+    });
+    try {
+      const onLoad = vi.fn();
+      const setBlurComplete = vi.fn();
+      renderElement({ onLoad, setBlurComplete, placeholder: "blur" });
 
-    await flushDecode();
+      await flushDecode();
 
-    flush();
+      flush();
 
-    expect(onLoad).toHaveBeenCalledTimes(1);
-    flush();
-    expect(setBlurComplete).toHaveBeenCalledWith(true);
+      expect(onLoad).toHaveBeenCalledTimes(1);
+      flush();
+      expect(setBlurComplete).toHaveBeenCalledWith(true);
+    } finally {
+      if (descriptor) {
+        Object.defineProperty(
+          HTMLImageElement.prototype,
+          "complete",
+          descriptor,
+        );
+      } else {
+        delete (HTMLImageElement.prototype as { complete?: boolean }).complete;
+      }
+    }
   });
 
   it("没有 onError 时不重置 src（不需要 Safari 的补触发技巧）", () => {

@@ -411,7 +411,9 @@ describe("Select - Trigger 键盘", () => {
     // 注意这是 trigger 的 click/keydown 处理逻辑，defaultOpen 不经过它，
     // 因此这里手动用 click 打开来验证该契约。
     fireEvent.click(trigger()); // 先关闭
+    flush();
     fireEvent.click(trigger()); // 再打开 → 走 openAndHighlightSelected
+    flush();
     await Promise.resolve();
 
     flush();

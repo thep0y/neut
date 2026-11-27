@@ -191,6 +191,8 @@ describe("useQuestionnaireChoice - checked 解析", () => {
 
     flush();
 
+    flush();
+
     expect(result.checkedResolved()).toBe(false);
 
     cleanup();
@@ -200,6 +202,7 @@ describe("useQuestionnaireChoice - checked 解析", () => {
     const { result, cleanup, setSelectedIds, setStatus } = renderChoice();
     setSelectedIds([result.id]);
     setStatus("skipped");
+    flush();
 
     // 非受控分支不看 status，只看选中集合
     flush();
@@ -305,6 +308,8 @@ describe("useQuestionnaireChoice - name", () => {
     const { result, cleanup, setStatus } = renderChoice();
 
     setStatus("skipped");
+
+    flush();
 
     flush();
 
@@ -532,6 +537,7 @@ describe("useQuestionnaireChoice - 交互事件", () => {
     // checkedResolved 在 skipped 下为 false，因此 DOM 上的 target.checked
     // 会与受控值相反（target=true 表示用户想选中）
     setStatus("skipped");
+    flush();
     result.handleChange(changeEvent(true));
 
     flush();
@@ -550,6 +556,8 @@ describe("useQuestionnaireChoice - 交互事件", () => {
     });
 
     setStatus("skipped");
+
+    flush();
     // 用户想选中（true），但受控值是 false => 不一致
     result.handleChange(changeEvent(true));
 

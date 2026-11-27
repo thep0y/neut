@@ -7,6 +7,7 @@ import {
   stubOffsetBox,
 } from "~tests/components/drawer/test-utils";
 import { flush } from "solid-js";
+import { createRefEffect } from "~/utils";
 
 /**
  * useDrawerSwipe 单测：用一个假 context 驱动拖拽状态机。
@@ -30,12 +31,14 @@ function setup(
     return (
       <div
         data-testid="popup"
-        ref={(el) => {
+        ref={createRefEffect((el) => {
           popup = stubOffsetBox(el, box);
+          let dispose: (() => void) | undefined;
           for (let index = 0; index < attachTimes; index += 1) {
-            swipe.attach(el);
+            dispose = swipe.attach(el) ?? dispose;
           }
-        }}
+          return () => dispose?.();
+        })}
       />
     );
   });

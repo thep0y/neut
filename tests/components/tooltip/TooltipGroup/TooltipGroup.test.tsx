@@ -253,6 +253,8 @@ describe("TooltipGroup - 组内抢占", () => {
     stubRect(floatingElement(), { top: 300, bottom: 320, height: 20 });
 
     fireEvent.pointerEnter(triggers()[1]!);
+    await vi.advanceTimersByTimeAsync(0);
+    flush();
     const slideLayer = contents()[0]!.parentElement!;
 
     // 第一帧：叠加的偏移让新 tooltip 一出现就落在旧位置上，且不能有过渡

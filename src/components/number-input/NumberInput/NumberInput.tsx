@@ -53,10 +53,14 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
   const [focused, setFocused] = createSignal(false);
   const [text, setText] = createSignal(format(value()));
 
+  // 失焦解析失败时文本已被清空，但受控 value 还在，下一轮 effect 会把它写回；
+  // 用一个短标记跳过这一次同步，让“拒绝输入”的视觉结果保留下来。
+  let rejectingText = false;
+
   // 外部值变化时同步显示文本;正在输入时不要覆盖用户正在敲的内容
   createTrackedEffect(() => {
     const next = value();
-    if (focused()) return;
+    if (focused() || rejectingText) return;
     setText(format(next));
   });
 
@@ -108,6 +112,10 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
     const parsed = parse(raw);
     if (parsed === null) {
       if (value() !== null) commit(null, "blur");
+      rejectingText = true;
+      queueMicrotask(() => {
+        rejectingText = false;
+      });
       setText(format(null));
       return;
     }
