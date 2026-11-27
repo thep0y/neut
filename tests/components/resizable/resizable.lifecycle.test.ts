@@ -211,6 +211,7 @@ describe("createPanelLifecycle registerPanel", () => {
     metas.push(meta("a"));
     lifecycle.initialize();
     sizes.applyAll([100], false);
+    flush();
 
     const b = meta("b", { defaultSize: 40 });
     metas.push(b);
@@ -228,6 +229,7 @@ describe("createPanelLifecycle registerPanel", () => {
     metas.push(meta("a"));
     lifecycle.initialize();
     sizes.applyAll([100], false);
+    flush();
 
     const b = meta("b");
     metas.push(b);
@@ -244,6 +246,7 @@ describe("createPanelLifecycle registerPanel", () => {
     metas.push(a);
     lifecycle.initialize();
     sizes.applyAll([100], false);
+    flush();
 
     lifecycle.registerPanel(a);
 

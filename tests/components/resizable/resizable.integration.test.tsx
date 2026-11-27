@@ -188,6 +188,7 @@ describe("ResizablePanelGroup", () => {
     expect(document.querySelector("[data-resizable-drag]")).toBeNull();
 
     pointerDown(handle());
+    flush();
 
     const sheet = document.querySelector("[data-resizable-drag]");
     flush();
@@ -427,6 +428,7 @@ describe("ResizablePanel 命令式句柄", () => {
     await flushInit();
 
     handle()?.collapse();
+    flush();
     handle()?.expand();
 
     flush();

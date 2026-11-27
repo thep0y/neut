@@ -111,6 +111,8 @@ describe("createHighlight 高亮与滚动", () => {
 
     flush();
 
+    flush();
+
     expect(result.activeId()).toBe("b");
     flush();
     expect(result.activeEntry()).toBe(b);
@@ -122,6 +124,8 @@ describe("createHighlight 高亮与滚动", () => {
     const { result } = setup({ entries: [a, b] });
 
     result.setActiveId("b");
+
+    flush();
 
     flush();
 
@@ -177,6 +181,7 @@ describe("createHighlight 移动", () => {
       entries: [entry("a"), entry("b", { disabled: true }), entry("c")],
     });
     result.setActiveId("a");
+    flush();
 
     result.moveActive(1);
 
@@ -191,6 +196,7 @@ describe("createHighlight 移动", () => {
       loopFocus: false,
     });
     result.setActiveId("b");
+    flush();
 
     result.moveActive(1);
 
@@ -219,6 +225,8 @@ describe("createHighlight 移动", () => {
     expect(result.activeId()).toBeUndefined();
 
     result.setActiveId("a");
+
+    flush();
     result.focusLast();
     flush();
     expect(result.activeId()).toBeUndefined();
@@ -236,6 +244,8 @@ describe("createHighlight 与子菜单联动", () => {
 
     flush();
 
+    flush();
+
     expect(closeOpenPopup).toHaveBeenCalledTimes(1);
   });
 
@@ -249,6 +259,8 @@ describe("createHighlight 与子菜单联动", () => {
 
     flush();
 
+    flush();
+
     expect(closeOpenPopup).not.toHaveBeenCalled();
   });
 
@@ -256,6 +268,8 @@ describe("createHighlight 与子菜单联动", () => {
     const { result, closeOpenPopup } = setup({ entries: [entry("a")] });
 
     result.setActiveId("a");
+
+    flush();
 
     flush();
 
@@ -268,6 +282,7 @@ describe("createHighlight 与子菜单联动", () => {
       openPopupId: "a",
     });
     result.setActiveId("a");
+    flush();
     closeOpenPopup.mockClear();
 
     setOpen(false);

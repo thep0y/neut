@@ -154,6 +154,7 @@ describe("useKeyboardNavigation - Home / End 与其它按键", () => {
     document.body.appendChild(root);
 
     setRef(root);
+    flush();
     press(root, "ArrowRight");
 
     flush();
@@ -238,6 +239,7 @@ describe("useKeyboardNavigation - 生命周期", () => {
     expect(scrollPrev).toHaveBeenCalledTimes(1);
 
     setOrientation("vertical");
+    flush();
     press(root, "ArrowLeft");
     // 垂直方向下 ArrowLeft 不再映射到上一张
     flush();

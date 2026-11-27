@@ -241,6 +241,8 @@ describe("DropdownMenuSub - 点击与键盘", () => {
     await waitForMount();
 
     fireEvent.click(subTrigger());
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
 
     flush();
@@ -253,11 +255,15 @@ describe("DropdownMenuSub - 点击与键盘", () => {
     await waitForMount();
 
     fireEvent.click(subTrigger());
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
     flush();
     expect(subContent()).toBeInTheDocument();
 
     fireEvent.click(subTrigger());
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
     flush();
     expect(subContent()).toBeNull();
@@ -269,6 +275,8 @@ describe("DropdownMenuSub - 点击与键盘", () => {
     await waitForMount();
 
     fireEvent.click(subTrigger());
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
 
     flush();
@@ -284,6 +292,8 @@ describe("DropdownMenuSub - 点击与键盘", () => {
     await waitForMount();
 
     fireEvent.click(subTrigger());
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
 
     flush();
@@ -298,6 +308,8 @@ describe("DropdownMenuSub - 点击与键盘", () => {
     await waitForMount();
 
     fireEvent.click(subTrigger());
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
 
     flush();
@@ -311,7 +323,9 @@ describe("DropdownMenuSub - 点击与键盘", () => {
 
     // ArrowRight 作用于父浮层的 activeEntry，因此先把触发器高亮为 active
     fireEvent.pointerMove(subTrigger());
+    flush();
     fireEvent.keyDown(subTrigger(), { key: "ArrowRight" });
+    flush();
     await vi.advanceTimersByTimeAsync(0);
 
     flush();
@@ -324,6 +338,8 @@ describe("DropdownMenuSub - 点击与键盘", () => {
     await waitForMount();
 
     fireEvent.click(subTrigger());
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
     flush();
     expect(subContent()).toBeInTheDocument();
@@ -331,6 +347,7 @@ describe("DropdownMenuSub - 点击与键盘", () => {
     // ArrowLeft 由**子浮层**的运行时处理（它有 submenu 上下文）：
     // 关闭自己并把焦点还给父浮层。
     fireEvent.keyDown(subContent()!, { key: "ArrowLeft" });
+    flush();
     await vi.advanceTimersByTimeAsync(0);
 
     flush();
@@ -345,6 +362,8 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
     await waitForMount();
 
     fireEvent.click(subTrigger());
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
     flush();
     expect(subContent()).toBeInTheDocument();
@@ -365,6 +384,8 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
     await waitForMount();
 
     fireEvent.click(subTrigger());
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
 
     fireEvent.pointerLeave(subTrigger());
@@ -408,6 +429,8 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
       document.querySelectorAll('[data-slot="dropdown-menu-sub-content"]');
 
     fireEvent.click(triggers[0] as HTMLElement);
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
     flush();
     expect(contents()).toHaveLength(1);
@@ -415,6 +438,8 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
     expect(triggers[0]).toHaveAttribute("aria-expanded", "true");
 
     fireEvent.click(triggers[1] as HTMLElement);
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
 
     // 仍然只有一个子菜单内容（互斥）
@@ -442,12 +467,15 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
     ));
 
     fireEvent.click(subTrigger());
+
+    flush();
     await vi.advanceTimersByTimeAsync(0);
 
     const subItem = document.querySelector(
       '[data-slot="dropdown-menu-sub-content"] [data-slot="dropdown-menu-item"]',
     )!;
     fireEvent.click(subItem);
+    flush();
     await vi.advanceTimersByTimeAsync(0);
 
     flush();
@@ -462,6 +490,8 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
     await waitForMount();
 
     fireEvent.pointerMove(subTrigger());
+
+    flush();
 
     flush();
 

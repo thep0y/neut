@@ -176,6 +176,7 @@ describe("createTable - 分页命令", () => {
   it("getCanPreviousPage / getCanNextPage 反映边界", () => {
     const result = setup();
     result.table.setPageSize(2);
+    flush();
 
     flush();
 
@@ -199,6 +200,7 @@ describe("createTable - 分页命令", () => {
   it("previousPage 正常回退一页", () => {
     const result = setup();
     result.table.setPageSize(2);
+    flush();
     result.table.nextPage();
     flush();
     expect(result.table.state.pagination.pageIndex).toBe(1);
@@ -213,6 +215,7 @@ describe("createTable - 分页命令", () => {
   it("previousPage / nextPage 到边界后不再越界", () => {
     const result = setup();
     result.table.setPageSize(2);
+    flush();
 
     result.table.previousPage();
     flush();
@@ -227,6 +230,7 @@ describe("createTable - 分页命令", () => {
   it("setPageIndex 会被夹到合法范围", () => {
     const result = setup();
     result.table.setPageSize(2);
+    flush();
 
     result.table.setPageIndex(5);
     flush();
@@ -240,9 +244,12 @@ describe("createTable - 分页命令", () => {
   it("setPageSize 重置回第一页，且至少为 1", () => {
     const result = setup();
     result.table.setPageSize(2);
+    flush();
     result.table.nextPage();
 
     result.table.setPageSize(1);
+
+    flush();
     flush();
     expect(result.table.state.pagination).toEqual({
       pageIndex: 0,
@@ -250,6 +257,8 @@ describe("createTable - 分页命令", () => {
     });
 
     result.table.setPageSize(0);
+
+    flush();
     flush();
     expect(result.table.state.pagination.pageSize).toBe(1);
   });
@@ -259,6 +268,7 @@ describe("createTable - 选择", () => {
   it("全选/半选/取消作用于当前页", () => {
     const result = setup();
     result.table.setPageSize(2);
+    flush();
 
     flush();
 
@@ -335,6 +345,7 @@ describe("createTable - state 与回调", () => {
     result.table.getColumn("age")?.toggleVisibility(false);
     result.table.getRowModel().rows[0]?.toggleSelected();
     result.table.setPageSize(5);
+    flush();
 
     flush();
 

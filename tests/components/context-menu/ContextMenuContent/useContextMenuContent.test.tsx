@@ -192,8 +192,11 @@ describe("createContextMenuPopupRuntime - 菜单项集合", () => {
     const disabled = entry("c", { disabled: true });
     // 注册顺序刻意与 DOM 顺序不同
     result.popupCtx.registerItem(second);
+    flush();
     result.popupCtx.registerItem(first);
+    flush();
     result.popupCtx.registerItem(disabled);
+    flush();
 
     flush();
 
@@ -208,6 +211,7 @@ describe("createContextMenuPopupRuntime - 菜单项集合", () => {
     const { result } = setup();
     const item = entry("a");
     result.popupCtx.registerItem(item);
+    flush();
     result.popupCtx.openPopup("a", "trigger-hover");
     const openState = result.popupCtx.openPopupState;
 
@@ -242,8 +246,11 @@ describe("createContextMenuPopupRuntime - 键盘", () => {
   it("方向键移动高亮，Escape 关闭整棵菜单", () => {
     const { result, closeAll } = setup();
     result.popupCtx.registerItem(entry("a"));
+    flush();
     result.popupCtx.registerItem(entry("b"));
+    flush();
     result.popupCtx.focusFirst();
+    flush();
 
     result.onKeyDown(new KeyboardEvent("keydown", { key: "ArrowDown" }));
     flush();
@@ -260,7 +267,9 @@ describe("createContextMenuPopupRuntime - 键盘", () => {
   it("字符导航把高亮移到匹配项", () => {
     const { result } = setup();
     result.popupCtx.registerItem({ ...entry("a"), label: () => "复制" });
+    flush();
     result.popupCtx.registerItem({ ...entry("b"), label: () => "粘贴" });
+    flush();
 
     result.onKeyDown(new KeyboardEvent("keydown", { key: "粘" }));
 
@@ -276,6 +285,7 @@ describe("createContextMenuPopupRuntime - 打开收尾", () => {
     const popup = document.createElement("div");
     const focus = vi.spyOn(popup, "focus");
     result.popupCtx.registerItem(entry("a"));
+    flush();
     result.setPopupEl(popup);
 
     result.setupOnOpen();
@@ -305,7 +315,9 @@ describe("createContextMenuPopupRuntime - 打开收尾", () => {
   it("已有高亮时 setupOnOpen 不再重置到第一项", async () => {
     const { result } = setup();
     result.popupCtx.registerItem(entry("a"));
+    flush();
     result.popupCtx.registerItem(entry("b"));
+    flush();
     result.popupCtx.setActiveId("b");
     result.setPopupEl(document.createElement("div"));
 
@@ -320,6 +332,7 @@ describe("createContextMenuPopupRuntime - 打开收尾", () => {
   it("popup 元素缺失时跳过着焦但依旧完成首项高亮", async () => {
     const { result } = setup();
     result.popupCtx.registerItem(entry("a"));
+    flush();
 
     result.setupOnOpen();
     await Promise.resolve();
@@ -344,6 +357,7 @@ describe("createContextMenuPopupRuntime - 定位与清理", () => {
   it("卸载时释放 typeahead 资源", async () => {
     const { result, cleanup } = setup();
     result.popupCtx.registerItem(entry("a"));
+    flush();
 
     cleanup();
     await Promise.resolve();
