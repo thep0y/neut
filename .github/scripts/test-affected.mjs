@@ -50,6 +50,7 @@ const GLOBAL_TRIGGERS = [
   "bun.lockb",
   "biome.json",
   ".github/workflows/pr-check.yml",
+  ".github/scripts/check-no-tracked-effect.mjs",
   "TESTING.md",
 ];
 

@@ -108,6 +108,9 @@ jobs:
                   exit 1
                 fi
 
+            - name: Guard against deprecated Solid 1 APIs
+              run: node .github/scripts/check-no-tracked-effect.mjs
+
             - name: Upload coverage report
               if: always()
               continue-on-error: true
