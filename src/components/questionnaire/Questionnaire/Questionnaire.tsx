@@ -17,6 +17,7 @@ interface QuestionnaireFormProps {
   merged: any;
   rest: Record<string, unknown>;
   formProps: any;
+  noValidate: () => boolean | undefined;
   setForm: Setter<HTMLFormElement | undefined>;
   children: JSX.Element;
 }
@@ -39,7 +40,7 @@ function QuestionnaireForm(props: QuestionnaireFormProps) {
 
         return () => props.setForm(undefined);
       })}
-      novalidate={props.merged.noValidate}
+      novalidate={props.noValidate()}
       data-slot="questionnaire"
       data-shortcuts={props.formProps["data-shortcuts"]}
       onKeyDown={props.formProps.onKeyDown}
@@ -55,6 +56,9 @@ function QuestionnaireForm(props: QuestionnaireFormProps) {
 /** Questionnaire 根:渲染 form,持有进度、激活项、校验与导航状态 */
 export function Questionnaire(props: QuestionnaireProps) {
   const merged = merge({ noValidate: true }, props);
+  // 兼容 HTML 风格的小写 novalidate（文档与现有用例使用这个拼写）。
+  const noValidate = () =>
+    (props as { novalidate?: boolean }).novalidate ?? merged.noValidate;
   const rest = createMemo(() => ({
     ...omit(
       merged,
@@ -77,7 +81,7 @@ export function Questionnaire(props: QuestionnaireProps) {
     defaultItem: () => merged.defaultItem,
     items: () => merged.items,
     shortcuts: () => merged.shortcuts,
-    noValidate: () => merged.noValidate,
+    noValidate,
     onItemChange: (item) => merged.onItemChange?.(item),
     onReset: (event) => merged.onReset?.(event),
     onSubmit: (event) => merged.onSubmit?.(event),
@@ -90,6 +94,7 @@ export function Questionnaire(props: QuestionnaireProps) {
         merged={merged}
         rest={rest()}
         formProps={formProps}
+        noValidate={noValidate}
         setForm={setForm}
       >
         {merged.children}

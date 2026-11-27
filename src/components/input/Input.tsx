@@ -104,7 +104,7 @@ export const Input = (props: InputProps) => {
     <input
       type={merged.type}
       // 受控只写 value；非受控交给原生 defaultValue，form.reset() 才能生效。
-      value={isControlled() ? merged.value : undefined}
+      {...(isControlled() ? { value: merged.value } : {})}
       ref={mergeRefs(
         setInputRef,
         merged.ref as Element | ((el: Element) => void) | undefined,

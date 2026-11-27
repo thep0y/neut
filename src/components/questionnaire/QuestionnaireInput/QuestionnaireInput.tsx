@@ -40,17 +40,32 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
           // 非受控时把 defaultValue 写入 DOM(Solid 的 input 没有 defaultValue 绑定)
           if (!engine.controlled() && props.defaultValue !== undefined) {
             el.defaultValue = props.defaultValue;
+            // Solid 2 挂载时可能已写过 value=""，defaultValue 不会再回填 value。
+            if (el.value === "") el.value = props.defaultValue;
           }
         }}
         id={engine.id}
         type={props.type ?? "text"}
         name={engine.name()}
         form={engine.formValue()}
-        value={engine.controlled() ? props.value : undefined}
+        {...(engine.controlled() ? { value: props.value } : {})}
+        defaultValue={engine.controlled() ? undefined : props.defaultValue}
         disabled={engine.isDisabled()}
         aria-invalid={engine.invalid() ? "true" : undefined}
         aria-keyshortcuts={engine.ariaKeyShortcuts()}
-        onChange={(event) => engine.inputProps().onChange(event)}
+        onChange={(value: string | Event) => {
+          // Input 对文本 onChange 回调的是字符串，而 answer engine 需要原生
+          // 事件形状（target.value / defaultPrevented）。
+          const event =
+            typeof value === "string"
+              ? ({
+                  target: { value },
+                  defaultPrevented: false,
+                  preventDefault() {},
+                } as unknown as Event)
+              : value;
+          engine.inputProps().onChange(event);
+        }}
         data-slot="questionnaire-input"
         data-filled={engine.filled() ? "" : undefined}
         data-empty={engine.filled() ? undefined : ""}
