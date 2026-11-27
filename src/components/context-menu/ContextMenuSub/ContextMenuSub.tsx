@@ -91,6 +91,9 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
     cancelClose();
     if (open()) return;
     // 先登记到父浮层,父浮层据此保证"同时只有一个子菜单打开"
+    // 先同步父浮层高亮，否则 highlight 的“切项即关子菜单”会把刚设置的
+    // openPopupState 立刻清掉，导致新子菜单和旧子菜单一起消失。
+    parentPopup.highlight(id);
     parentPopup.openPopup(id, reason, event);
     setOpen(true, reason, event);
   };

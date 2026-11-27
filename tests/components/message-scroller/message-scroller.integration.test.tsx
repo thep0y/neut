@@ -106,6 +106,8 @@ function mountSession(
 
   /** 行按给定偏移排列，矩形与当前 scrollTop 自洽 */
   const layoutRows = (offsets: Record<string, number>) => {
+    // For 创建的新行要等一次 flush 才在 DOM 里；否则 stubRect 找不到节点。
+    flush();
     const element = viewportOf();
     for (const row of rows()) {
       const node = container.querySelector<HTMLElement>(
