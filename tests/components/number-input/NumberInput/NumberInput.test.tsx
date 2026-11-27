@@ -30,6 +30,7 @@ function setup(props: Parameters<typeof NumberInput>[0] = {}) {
     fireEvent.focus(input());
     input().value = text;
     fireEvent.input(input());
+    flush();
   };
 
   return { ...view, input, button, type, onValueChange };
