@@ -2,9 +2,9 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  createTrackedEffect,
   omit,
   onSettled,
+  untrack,
 } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
 import { clsx, createRefEffect } from "~/utils";
@@ -61,21 +61,35 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
   });
 
   let openedViaParent = false;
-  // 保留单阶段 tracked 回调：同一回调里要按条件读 openPopupState / open 并立即
-  // 调 setOpen；setOpen 内部会读 props 与 trigger，搬进 apply 会触发严格读取告警。
-  createTrackedEffect(() => {
-    const state = submenu.parentPopup.openPopupState();
-    if (state?.id === entry.id) {
-      openedViaParent = true;
-      return;
-    }
-    if (openedViaParent && submenu.open()) {
-      openedViaParent = false;
-      submenu.setOpen(false, state ? "sibling-open" : "list-navigation");
-      return;
-    }
-    openedViaParent = submenu.open() ? openedViaParent : false;
-  });
+  // compute 收集父浮层状态与自身 open；apply 只做边沿处理。setOpen 内部读
+  // trigger/props，属于命令式调用，显式 untrack 以保持"只取当前值"语义。
+  createEffect(
+    () => {
+      const state = submenu.parentPopup.openPopupState();
+      return {
+        parentId: state?.id,
+        hasParentState: state !== undefined,
+        open: submenu.open(),
+      };
+    },
+    (state) => {
+      if (state.parentId === entry.id) {
+        openedViaParent = true;
+        return;
+      }
+      if (openedViaParent && state.open) {
+        openedViaParent = false;
+        untrack(() =>
+          submenu.setOpen(
+            false,
+            state.hasParentState ? "sibling-open" : "list-navigation",
+          ),
+        );
+        return;
+      }
+      openedViaParent = state.open ? openedViaParent : false;
+    },
+  );
 
   createEffect(
     () => submenu.open(),

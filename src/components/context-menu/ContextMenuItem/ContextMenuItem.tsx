@@ -1,4 +1,4 @@
-import { omit, createMemo } from "solid-js";
+import { createMemo, createSignal, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useContextMenuEntry } from "../context-menu.entry";
 import { contextMenuItemClass } from "../context-menu.styles";
@@ -23,11 +23,13 @@ export function ContextMenuItem(props: ContextMenuItemProps) {
     ),
   }));
 
-  let element: HTMLDivElement | undefined;
+  // 用信号保存元素：注册 effect 的 compute 需要响应式元素来源，
+  // 纯局部变量在首次 compute 时尚未由 ref 赋值，effect 不会再次运行。
+  const [element, setElement] = createSignal<HTMLDivElement>();
 
   const entry = useContextMenuEntry({
     component: "ContextMenuItem",
-    element: () => element,
+    element,
     disabled: () => !!props.disabled,
     label: () => props.label,
   });
@@ -43,9 +45,7 @@ export function ContextMenuItem(props: ContextMenuItemProps) {
 
   return (
     <div
-      ref={(el) => {
-        element = el;
-      }}
+      ref={setElement}
       id={entry.id}
       role="menuitem"
       tabindex={-1}

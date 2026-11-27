@@ -1,4 +1,4 @@
-import { createTrackedEffect, omit } from "solid-js";
+import { createEffect, omit, untrack } from "solid-js";
 import { clsx } from "~/utils";
 import { ContextMenuPopupSurface } from "~/components/context-menu/ContextMenuContent/ContextMenuPopupSurface";
 import { createContextMenuPopupRuntime } from "~/components/context-menu/ContextMenuContent/useContextMenuContent";
@@ -45,24 +45,30 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
   });
 
   // 子菜单关闭后把焦点还给父浮层，并重新高亮触发器。
-  // 保留单阶段 tracked 回调：只在 open 的 true→false 边沿执行，且动作内部的
-  // setActiveId 会读父浮层 openPopupState，拆到 apply 阶段会触发严格读取告警。
+  // compute 收集边沿判断所需的全部响应式输入；apply 只在 open 的 true→false
+  // 边沿做焦点回收。动作内部的 setActiveId 会读父浮层状态，显式 untrack。
   let previousOpen: boolean | undefined;
-  createTrackedEffect(() => {
-    const isOpen = submenu.open();
-    const previous = previousOpen;
-    previousOpen = isOpen;
-    if (previous === undefined || previous === isOpen || isOpen) return;
-    if (!submenu.root.open()) return;
-    const id = submenu.itemId();
-    if (!id) return;
-    // 兄弟子菜单已经接手时不要抢回高亮：setActiveId 会触发“切项即关子菜单”，
-    // 把刚打开的新子菜单又关掉。
-    const openId = submenu.parentPopup.openPopupState?.()?.id;
-    if (openId && openId !== id) return;
-    submenu.parentPopup.setActiveId(id);
-    submenu.parentPopup.popup()?.focus({ preventScroll: true });
-  });
+  createEffect(
+    () => ({
+      open: submenu.open(),
+      rootOpen: submenu.root.open(),
+      id: submenu.itemId(),
+      // 兄弟子菜单已经接手时不要抢回高亮：setActiveId 会触发“切项即关子菜单”，
+      // 把刚打开的新子菜单又关掉。
+      parentOpenId: submenu.parentPopup.openPopupState?.()?.id,
+    }),
+    ({ open, rootOpen, id, parentOpenId }) => {
+      const previous = previousOpen;
+      previousOpen = open;
+      if (previous === undefined || previous === open || open) return;
+      if (!rootOpen || !id) return;
+      if (parentOpenId && parentOpenId !== id) return;
+      untrack(() => {
+        submenu.parentPopup.setActiveId(id);
+        submenu.parentPopup.popup()?.focus({ preventScroll: true });
+      });
+    },
+  );
 
   return (
     <ContextMenuPopupSurface

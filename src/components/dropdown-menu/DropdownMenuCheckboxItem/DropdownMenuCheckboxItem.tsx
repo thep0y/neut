@@ -33,11 +33,13 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
   const checked = () =>
     props.checked !== undefined ? props.checked : internalChecked();
 
-  let element: HTMLDivElement | undefined;
+  // 用信号保存元素：注册 effect 的 compute 需要响应式元素来源，
+  // 纯局部变量在首次 compute 时尚未由 ref 赋值，effect 不会再次运行。
+  const [element, setElement] = createSignal<HTMLDivElement>();
 
   const entry = useContextMenuEntry({
     component: "DropdownMenuCheckboxItem",
-    element: () => element,
+    element,
     disabled: () => !!props.disabled,
     label: () => props.label,
   });
@@ -48,7 +50,7 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
     if (e.defaultPrevented) return;
 
     const next = !checked();
-    const details = createChangeEventDetails("item-press", e, element);
+    const details = createChangeEventDetails("item-press", e, element());
     props.onCheckedChange?.(next, details);
     if (details.isCanceled) return;
 
@@ -59,9 +61,7 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
 
   return (
     <div
-      ref={(el) => {
-        element = el;
-      }}
+      ref={setElement}
       id={entry.id}
       role="menuitemcheckbox"
       tabindex={-1}

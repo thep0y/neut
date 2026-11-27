@@ -1,4 +1,4 @@
-import { Show, omit, createMemo } from "solid-js";
+import { Show, createMemo, createSignal, omit } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx, dataBoolean } from "~/utils";
 import { useContextMenuRadioGroup } from "~/components/context-menu/context-menu.context";
@@ -28,11 +28,13 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
   const disabled = () => !!props.disabled || group.disabled();
   const checked = () => group.value() === props.value;
 
-  let element: HTMLDivElement | undefined;
+  // 用信号保存元素：注册 effect 的 compute 需要响应式元素来源，
+  // 纯局部变量在首次 compute 时尚未由 ref 赋值，effect 不会再次运行。
+  const [element, setElement] = createSignal<HTMLDivElement>();
 
   const entry = useContextMenuEntry({
     component: "DropdownMenuRadioItem",
-    element: () => element,
+    element,
     disabled,
     label: () => props.label,
   });
@@ -49,9 +51,7 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
 
   return (
     <div
-      ref={(el) => {
-        element = el;
-      }}
+      ref={setElement}
       id={entry.id}
       role="menuitemradio"
       tabindex={-1}

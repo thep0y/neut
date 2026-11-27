@@ -1,4 +1,4 @@
-import { createTrackedEffect, createUniqueId } from "solid-js";
+import { createEffect, createUniqueId } from "solid-js";
 import { useContextMenuPopup } from "./context-menu.context";
 import type {
   ContextMenuChangeEventReason,
@@ -40,25 +40,26 @@ export function useContextMenuEntry(
   const popup = useContextMenuPopup(options.component);
   const id = `context-menu-item-${createUniqueId()}`;
 
-  // 保留单阶段 tracked 回调：注册必须和本次 flush 同步完成，浮层打开后的
-  // queueMicrotask(focusFirst) 依赖在它之前拿到完整注册表；拆成 compute/apply
-  // 会晚一个 effect 队列，首个高亮与 typeahead 都看不到菜单项。
-  createTrackedEffect(() => {
-    const element = options.element();
-    if (!element) return;
+  // 注册必须和本次 flush 同步完成：浮层打开后的 queueMicrotask(focusFirst)
+  // 依赖在此之前拿到完整注册表。compute 只读元素，注册写在 apply 阶段。
+  createEffect(
+    () => options.element(),
+    (element) => {
+      if (!element) return;
 
-    const entry: ContextMenuItemEntry = {
-      id,
-      element,
-      disabled: options.disabled,
-      label: () => options.label() ?? element.textContent?.trim() ?? "",
-      hasPopup: options.hasPopup ?? (() => false),
-      activate: options.activate ?? (() => element.click()),
-      openPopup: options.openPopup,
-    };
+      const entry: ContextMenuItemEntry = {
+        id,
+        element,
+        disabled: options.disabled,
+        label: () => options.label() ?? element.textContent?.trim() ?? "",
+        hasPopup: options.hasPopup ?? (() => false),
+        activate: options.activate ?? (() => element.click()),
+        openPopup: options.openPopup,
+      };
 
-    return popup.registerItem(entry);
-  });
+      return popup.registerItem(entry);
+    },
+  );
 
   return {
     popup,
