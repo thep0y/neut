@@ -103,12 +103,6 @@ export function useQuestionnaireRoot(options: Options): {
 
   const goNext = () => {
     const item = activeItem();
-    console.log(
-      "GO_NEXT",
-      item?.name,
-      enabled().map((i) => i.name),
-      item?.status(),
-    );
     if (!item) return;
     if (!item.validate()) {
       item.focusInvalid();

@@ -78,11 +78,6 @@ export function createAnswerBookkeeping(
   );
 
   const status = createMemo<QuestionnaireItemStatus>(() => {
-    console.log(
-      "STATUS_COMPUTE",
-      selections(),
-      answers().map((a) => a.id),
-    );
     if (skipped()) return "skipped";
     const selected = selections();
     const answered = answers().some(
@@ -103,7 +98,6 @@ export function createAnswerBookkeeping(
     answeredOk: createMemo(() => status() === "answered"),
 
     registerAnswerControl(entry) {
-      console.log("REG_ANSWER", entry.id, entry.element?.isConnected);
       setAnswers((prev) => {
         const existing = prev.find(
           (item) => item.id === entry.id || item.element === entry.element,
@@ -153,13 +147,6 @@ export function createAnswerBookkeeping(
     },
 
     setAnswerSelectionFromInteraction(id, selected) {
-      console.log(
-        "SET_SEL",
-        id,
-        selected,
-        answers().map((a) => a.id),
-        selections(),
-      );
       // 用户重新作答即视为取消"跳过"
       setSkipped(false);
       applySelection(id, selected);

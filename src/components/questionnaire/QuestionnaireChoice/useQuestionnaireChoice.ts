@@ -112,12 +112,6 @@ export function useQuestionnaireChoice(options: Options) {
 
   const handleChange = (event: Event) => {
     const target = event.target as HTMLInputElement;
-    console.log(
-      "CHOICE_CHANGE",
-      target.checked,
-      item.status(),
-      options.checked?.(),
-    );
     options.onChange?.(event);
     const next = decideChoiceSelectionChange({
       canceled: event.defaultPrevented,
