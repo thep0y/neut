@@ -71,6 +71,7 @@ describe("Sidebar - 移动端 Sheet", () => {
     render(() => <MobileSidebar />);
 
     fireEvent.click(document.querySelector('[data-testid="open-mobile"]')!);
+    flush();
 
     const sheet = document.querySelector(
       '[data-slot="sheet-content"]',
@@ -94,6 +95,7 @@ describe("Sidebar - 移动端 Sheet", () => {
     render(() => <MobileSidebar side="right" />);
 
     fireEvent.click(document.querySelector('[data-testid="open-mobile"]')!);
+    flush();
 
     const sheet = document.querySelector(
       '[data-slot="sheet-content"]',

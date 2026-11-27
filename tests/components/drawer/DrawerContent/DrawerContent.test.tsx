@@ -154,6 +154,8 @@ describe("DrawerContent - 出入场过渡", () => {
 
     frames.flush();
 
+    flush();
+
     expect(popup().style.transform).toBe("translate3d(0, 0, 0)");
     expect(popup().style.transition).toBe(
       "transform 450ms cubic-bezier(0.32, 0.72, 0, 1)",
@@ -183,6 +185,7 @@ describe("DrawerContent - 出入场过渡", () => {
 
     setShow(false);
     frames.flush();
+    flush();
 
     // show=false 后组件被 Show 卸载，这里只验证帧已被取消
     expect(frames.pending()).toBe(0);
@@ -193,7 +196,10 @@ describe("DrawerContent - 出入场过渡", () => {
     renderContent();
 
     fireEvent.pointerDown(popup(), { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 40 });
+    flush();
 
     expect(popup()).toHaveAttribute("data-swiping", "");
     expect(popup().style.transform).toBe("translate3d(0px, 40px, 0)");
@@ -246,6 +252,8 @@ describe("DrawerContent - 焦点", () => {
     expect(document.activeElement).not.toBe(popup());
 
     frames.flush();
+
+    flush();
 
     expect(document.activeElement).toBe(popup());
   });

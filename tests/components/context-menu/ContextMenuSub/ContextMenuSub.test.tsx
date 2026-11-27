@@ -199,6 +199,7 @@ describe("ContextMenuSub - openSubmenu", () => {
     const onOpenChange = vi.fn();
     const harness = setup({ onOpenChange });
     harness.ctx().setItemId("item-1");
+    flush();
 
     harness.ctx().openSubmenu("trigger-press");
 
@@ -221,6 +222,7 @@ describe("ContextMenuSub - openSubmenu", () => {
   it("disabled 时不打开", () => {
     const harness = setup({ disabled: true });
     harness.ctx().setItemId("item-1");
+    flush();
 
     harness.ctx().openSubmenu("trigger-press");
 
@@ -245,6 +247,7 @@ describe("ContextMenuSub - openSubmenu", () => {
     const onOpenChange = vi.fn();
     const harness = setup({ defaultOpen: true, onOpenChange });
     harness.ctx().setItemId("item-1");
+    flush();
 
     harness.ctx().openSubmenu("trigger-hover");
 
@@ -263,6 +266,7 @@ describe("ContextMenuSub - cancel 语义", () => {
     });
     const harness = setup({ defaultOpen: true, onOpenChange });
     harness.ctx().setItemId("item-1");
+    flush();
     harness.setOpenPopupState({
       id: "item-1",
       reason: "trigger-press",
@@ -288,6 +292,7 @@ describe("ContextMenuSub - closeSubmenu", () => {
     const onOpenChange = vi.fn();
     const harness = setup({ defaultOpen: true, onOpenChange });
     harness.ctx().setItemId("item-1");
+    flush();
     harness.setOpenPopupState({
       id: "item-1",
       reason: "trigger-press",
@@ -311,6 +316,7 @@ describe("ContextMenuSub - closeSubmenu", () => {
   it("父浮层登记的不是自己时不越权清理", () => {
     const harness = setup({ defaultOpen: true });
     harness.ctx().setItemId("item-1");
+    flush();
     harness.setOpenPopupState({
       id: "other",
       reason: "trigger-press",
@@ -338,6 +344,7 @@ describe("ContextMenuSub - closeSubmenu", () => {
   it("focusTrigger 时把焦点还给父浮层并重新高亮触发器", () => {
     const harness = setup({ defaultOpen: true });
     harness.ctx().setItemId("item-1");
+    flush();
 
     harness.ctx().closeSubmenu("escape-key", undefined, true);
 
@@ -446,6 +453,7 @@ describe("ContextMenuSub - 触发器登记", () => {
 
     harness.ctx().setTrigger(el);
     harness.ctx().setItemId("item-1");
+    flush();
 
     flush();
 

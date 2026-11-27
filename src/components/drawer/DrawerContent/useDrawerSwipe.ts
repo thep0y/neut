@@ -23,7 +23,14 @@ export function useDrawerSwipe(ctx: DrawerContextValue) {
   const direction = () => ctx.swipeDirection();
   const horizontal = () => isHorizontal(direction());
 
+  let attachedElement: HTMLElement | undefined;
+  let detachCurrent: (() => void) | undefined;
+
   const attach = (popup: HTMLElement) => {
+    // 同一个元素重复 attach 时复用现有监听器，避免抬手被处理两次。
+    if (attachedElement === popup && detachCurrent) return detachCurrent;
+    detachCurrent?.();
+
     let startX = 0;
     let startY = 0;
 
@@ -93,13 +100,20 @@ export function useDrawerSwipe(ctx: DrawerContextValue) {
 
     popup.addEventListener("pointerdown", onPointerDown);
     popup.addEventListener("touchmove", onTouchMove, { passive: false });
-    return () => {
+    const dispose = () => {
       popup.removeEventListener("pointerdown", onPointerDown);
       popup.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
+      if (attachedElement === popup) {
+        attachedElement = undefined;
+        detachCurrent = undefined;
+      }
     };
+    attachedElement = popup;
+    detachCurrent = dispose;
+    return dispose;
   };
 
   return { dragging, dragX, dragY, attach };
