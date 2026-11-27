@@ -82,10 +82,7 @@ export const Input = (props: InputProps) => {
   const syncDefaultValue = (el: HTMLInputElement) => {
     const next = merged.defaultValue;
     if (!isControlled() && next !== undefined) {
-      const text = String(next);
-      el.defaultValue = text;
-      // Solid 2 挂载时可能已经写过 value=""，此时 defaultValue 不再回填 value。
-      if (el.value === "") el.value = text;
+      el.defaultValue = String(next);
     }
   };
 

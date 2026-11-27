@@ -1,6 +1,6 @@
 import { omit, createMemo, merge } from "solid-js";
 import type { DialogOverlayProps } from "./DialogOverlay.types";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { classes } from "./DialogOverlay.styles";
 import { useDialogContext } from "../Dialog";
 
@@ -18,7 +18,7 @@ export const DialogOverlay = (props: DialogOverlayProps) => {
       data-slot="dialog-overlay"
       role="presentation"
       aria-hidden="true"
-      data-open={open() === undefined ? undefined : open() ? "true" : "false"}
+      data-open={dataBoolean(open())}
       class={[clsx(classes, merged.class)]}
       onClick={(
         event: MouseEvent & {

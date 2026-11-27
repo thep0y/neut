@@ -1,6 +1,6 @@
 import buttonVariants from "~/components/button/Button.styles";
 import type { ButtonVariant } from "~/components/button/Button.types";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { isDayDisabled } from "./Calendar.options";
 import {
   isDateSelected,
@@ -61,9 +61,7 @@ export function CalendarDay(props: CalendarDayProps) {
 
   return (
     <div
-      aria-disabled={
-        isDisabled() === undefined ? undefined : isDisabled() ? "true" : "false"
-      }
+      aria-disabled={dataBoolean(isDisabled())}
       data-selected={isSelected() ? "true" : undefined}
       class={clsx(
         props.slotClass("day"),

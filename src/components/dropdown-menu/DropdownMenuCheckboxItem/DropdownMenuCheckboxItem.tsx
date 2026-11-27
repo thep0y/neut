@@ -1,6 +1,6 @@
 import { createSignal, Show, omit, createMemo } from "solid-js";
 import { Check } from "@lucide/solid";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";
 import { createChangeEventDetails } from "~/components/context-menu/context-menu.utils";
 import {
@@ -64,9 +64,7 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
       id={entry.id}
       role="menuitemcheckbox"
       tabindex={-1}
-      aria-checked={
-        checked() === undefined ? undefined : checked() ? "true" : "false"
-      }
+      aria-checked={dataBoolean(checked())}
       data-slot="dropdown-menu-checkbox-item"
       data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}

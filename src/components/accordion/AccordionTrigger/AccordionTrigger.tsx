@@ -1,6 +1,6 @@
 import { ChevronDown } from "@lucide/solid";
 import { omit, createMemo } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { useAccordionItemContext } from "../AccordionItem/AccordionItem.context";
 import type { AccordionTriggerProps } from "./AccordionTrigger.types";
@@ -25,7 +25,7 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
     <h3
       class={classes.title}
       data-orientation={orientation}
-      data-open={open() === undefined ? undefined : open() ? "true" : "false"}
+      data-open={dataBoolean(open())}
       data-disabled={disabled() ? "" : null}
       {...others()}
     >
@@ -33,26 +33,20 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
         type="button"
         id={triggerId}
         aria-controls={contentId}
-        aria-expanded={
-          open() === undefined ? undefined : open() ? "true" : "false"
-        }
-        aria-disabled={
-          disabled() === undefined ? undefined : disabled() ? "true" : "false"
-        }
+        aria-expanded={dataBoolean(open())}
+        aria-disabled={dataBoolean(disabled())}
         data-accordion-trigger=""
         class={[clsx(classes.button, props.class)]}
         onClick={handleClick}
         data-orientation={orientation}
-        data-open={open() === undefined ? undefined : open() ? "true" : "false"}
+        data-open={dataBoolean(open())}
         disabled={disabled()}
       >
         {props.children}
         <ChevronDown
           class={classes.chevron}
           data-slot="accordion-trigger-icon"
-          data-open={
-            open() === undefined ? undefined : open() ? "true" : "false"
-          }
+          data-open={dataBoolean(open())}
         />
       </button>
     </h3>

@@ -73,7 +73,7 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
       submenu.setOpen(false, state ? "sibling-open" : "list-navigation");
       return;
     }
-    if (!submenu.open()) openedViaParent = false;
+    openedViaParent = submenu.open() ? openedViaParent : false;
   });
 
   let openTimer: number | undefined;

@@ -1,7 +1,7 @@
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
 import { useDialogTrigger } from "~/components/dialog";
-import { createRefEffect, mergeRefs } from "~/utils";
+import { createRefEffect, mergeRefs, dataBoolean } from "~/utils";
 import type { SheetTriggerProps } from "../sheet.types";
 
 /**
@@ -24,9 +24,7 @@ export const SheetTrigger = <
       disabled={isDisabled()}
       data-slot="sheet-trigger"
       aria-haspopup="dialog"
-      aria-expanded={
-        open() === undefined ? undefined : open() ? "true" : "false"
-      }
+      aria-expanded={dataBoolean(open())}
       data-state={open() ? "open" : "closed"}
     />
   );

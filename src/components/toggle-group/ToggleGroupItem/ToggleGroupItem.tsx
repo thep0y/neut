@@ -1,5 +1,5 @@
 import { onCleanup, onSettled, omit, createMemo, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { toggleVariants } from "~/components/toggle/Toggle/Toggle.styles";
 import { callEventHandler } from "~/utils";
 import { useToggleGroupContext } from "../ToggleGroup/ToggleGroup.context";
@@ -91,9 +91,7 @@ export function ToggleGroupItem<
       data-pressed={pressed() ? "" : null}
       data-disabled={disabled() ? "" : null}
       data-state={pressed() ? "on" : "off"}
-      aria-pressed={
-        pressed() === undefined ? undefined : pressed() ? "true" : "false"
-      }
+      aria-pressed={dataBoolean(pressed())}
       class={[
         clsx(
           toggleVariants({ variant: variant(), size: size() }),

@@ -143,6 +143,21 @@ describe("DropdownMenu context - setOpen / toggle", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it("closeAll 时把焦点还给 trigger", async () => {
+    const { root } = await renderProbe({ defaultOpen: true });
+    flush();
+    const trigger = document.querySelector(
+      '[data-slot="dropdown-menu-trigger"]',
+    ) as HTMLElement;
+    const focus = vi.spyOn(trigger, "focus");
+
+    root.closeAll("escape-key");
+
+    flush();
+
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
   it("没有触发器时 closeAll 仍如实上报关闭（只是无处还焦）", async () => {
     let value: ProbeValue | undefined;
     const onOpenChange = vi.fn();

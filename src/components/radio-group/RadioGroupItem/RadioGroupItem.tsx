@@ -5,7 +5,7 @@ import {
   createSignal,
   omit,
 } from "solid-js";
-import { clsx, createRefEffect } from "~/utils";
+import { clsx, createRefEffect, dataBoolean } from "~/utils";
 import { useRadioGroupContext } from "../RadioGroup";
 import type { RadioGroupItemProps } from "./RadioGroupItem.types";
 
@@ -123,9 +123,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       })}
       type="button"
       role="radio"
-      aria-checked={
-        checked() === undefined ? undefined : checked() ? "true" : "false"
-      }
+      aria-checked={dataBoolean(checked())}
       data-slot="radio-group-item"
       data-value={props.value}
       data-checked={checked() ? "" : undefined}

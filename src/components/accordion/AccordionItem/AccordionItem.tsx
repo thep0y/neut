@@ -1,5 +1,5 @@
 import { createUniqueId, omit, createMemo } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { AccordionItemContext } from "./AccordionItem.context";
 import type { AccordionItemProps } from "./AccordionItem.types";
@@ -26,7 +26,7 @@ export const AccordionItem = (props: AccordionItemProps) => {
       class={[clsx(s, props.class)]}
       data-slot="accordion-item"
       data-orientation={orientation}
-      data-open={open() === undefined ? undefined : open() ? "true" : "false"}
+      data-open={dataBoolean(open())}
       data-disabled={isDisabled() ? "" : null}
       {...others()}
     >

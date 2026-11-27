@@ -1,6 +1,6 @@
 import { createMemo, createSignal, omit, merge } from "solid-js";
 import type { SwitchProps } from "./Switch.types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, clsx, dataBoolean } from "~/utils";
 import { classes } from "./Switch.styles";
 
 export const Switch = (props: SwitchProps) => {
@@ -66,9 +66,7 @@ export const Switch = (props: SwitchProps) => {
     <span
       data-slot="switch"
       data-size={merged.size}
-      data-checked={
-        checked() === undefined ? undefined : checked() ? "true" : "false"
-      }
+      data-checked={dataBoolean(checked())}
       data-disabled={
         merged.disabled === undefined
           ? undefined
@@ -78,9 +76,7 @@ export const Switch = (props: SwitchProps) => {
       }
       role="switch"
       tabindex={0}
-      aria-checked={
-        checked() === undefined ? undefined : checked() ? "true" : "false"
-      }
+      aria-checked={dataBoolean(checked())}
       aria-disabled={
         merged.disabled === undefined
           ? undefined
@@ -96,9 +92,7 @@ export const Switch = (props: SwitchProps) => {
       <span
         data-slot="switch-thumb"
         class={classes.thumb}
-        data-checked={
-          checked() === undefined ? undefined : checked() ? "true" : "false"
-        }
+        data-checked={dataBoolean(checked())}
       />
       {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: 隐藏的原生 checkbox 只用于表单同步，焦点由外层 span 管理 */}
       <input

@@ -1,4 +1,4 @@
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { createComboboxKeyboard } from "../combobox.keyboard";
 
@@ -27,9 +27,7 @@ export function ComboboxChipsInput(props: {
     <input
       data-slot="combobox-chip-input"
       role="combobox"
-      aria-expanded={
-        ctx.open() === undefined ? undefined : ctx.open() ? "true" : "false"
-      }
+      aria-expanded={dataBoolean(ctx.open())}
       aria-controls={ctx.open() ? ctx.listId : undefined}
       aria-autocomplete="list"
       aria-activedescendant={activeOptionId()}

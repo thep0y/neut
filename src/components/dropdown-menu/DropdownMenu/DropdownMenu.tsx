@@ -79,9 +79,9 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
     if (!open()) return;
     const wasOpen = open();
     if (!commit(false, reason, event)) return;
-    // 受控模式下调用方可能不采纳本次变更；菜单实际还开着时不能抢焦点。
-    if (open() === wasOpen) return;
-    if (reason !== "outside-press" && finalFocus()) restoreFocus();
+    // staged signal 下 open() 此时仍是旧值，不能拿它判断受控调用方是否采纳；
+    // commit() 返回 false 已经覆盖 cancel() 的情况。
+    if (wasOpen && reason !== "outside-press" && finalFocus()) restoreFocus();
   };
 
   const setOpen = (next: boolean, event?: Event) => {

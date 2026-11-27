@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asDOMRect, rect } from "~tests/test-utils";
 import { createPositioner } from "@neut/positioner/create-positioner";
@@ -201,6 +201,7 @@ describe("createPositioner", () => {
 
     floating.getBoundingClientRect = () => asDOMRect(rect(0, 0, 200, 200));
     result.update();
+    flush();
 
     // cy - 200/2 = 110 - 100 = 10
     expect(result.y()).toBe(10);
@@ -220,7 +221,10 @@ describe("createPositioner", () => {
     expect(result.isPositioned()).toBe(true);
 
     setReference(undefined);
+
+    flush();
     result.update();
+    flush();
 
     expect(result.isPositioned()).toBe(false);
 
@@ -240,6 +244,8 @@ describe("createPositioner", () => {
     expect(result.placement()).toBe("bottom");
 
     setPlacement("top");
+
+    flush();
 
     // top 时 y = 100 - 80 = 20
     expect(result.placement()).toBe("top");
@@ -264,6 +270,8 @@ describe("createPositioner", () => {
 
     setStrategy("fixed");
 
+    flush();
+
     expect(result.strategy()).toBe("fixed");
 
     cleanup();
@@ -282,6 +290,8 @@ describe("createPositioner", () => {
     expect(result.y()).toBe(120);
 
     setMws([offset(30)]);
+
+    flush();
 
     expect(result.y()).toBe(150);
 

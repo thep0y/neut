@@ -2,7 +2,7 @@
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { useSelectTrigger } from "./useSelectTrigger";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
-import { clsx, createRefEffect, mergeRefs } from "~/utils";
+import { clsx, createRefEffect, mergeRefs, dataBoolean } from "~/utils";
 import { Button } from "~/components/button";
 import { ChevronDown } from "@lucide/solid";
 
@@ -26,9 +26,7 @@ export const SelectTrigger = <
       id={props.id ?? ctx.triggerId}
       role="combobox"
       aria-haspopup="listbox"
-      aria-expanded={
-        ctx.open() === undefined ? undefined : ctx.open() ? "true" : "false"
-      }
+      aria-expanded={dataBoolean(ctx.open())}
       aria-controls={ctx.open() ? ctx.contentId : undefined}
       data-state={ctx.open() ? "open" : "closed"}
       data-disabled={isDisabled() ? "" : undefined}

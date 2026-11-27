@@ -1,5 +1,5 @@
 import { createMemo, createSignal, omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { toggleVariants } from "./Toggle.styles";
 import type { ToggleProps } from "./Toggle.types";
 import type { JSX } from "@solidjs/web";
@@ -39,9 +39,7 @@ export function Toggle(props: ToggleProps): JSX.Element {
       type={merged.type as "button"}
       data-slot="toggle"
       data-state={pressed() ? "on" : "off"}
-      aria-pressed={
-        pressed() === undefined ? undefined : pressed() ? "true" : "false"
-      }
+      aria-pressed={dataBoolean(pressed())}
       class={clsx(
         toggleVariants({
           variant: merged.variant,

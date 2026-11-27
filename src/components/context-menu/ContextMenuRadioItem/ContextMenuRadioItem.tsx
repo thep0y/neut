@@ -1,6 +1,6 @@
 import { Show, omit, createMemo } from "solid-js";
 import { Check } from "@lucide/solid";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { useContextMenuRadioGroup } from "../context-menu.context";
 import { useContextMenuEntry } from "../context-menu.entry";
 import {
@@ -59,9 +59,7 @@ export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
       id={entry.id}
       role="menuitemradio"
       tabindex={-1}
-      aria-checked={
-        checked() === undefined ? undefined : checked() ? "true" : "false"
-      }
+      aria-checked={dataBoolean(checked())}
       data-slot="context-menu-radio-item"
       data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}

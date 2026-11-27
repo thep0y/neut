@@ -106,7 +106,12 @@ export const AccordionContent = (props: AccordionContentProps) => {
         onAnimationEnd={handleAnimationEnd}
         {...others()}
       >
-        <div ref={contentRef} class={[clsx(s.wrapper, props.class)]}>
+        <div
+          ref={(el) => {
+            contentRef = el;
+          }}
+          class={[clsx(s.wrapper, props.class)]}
+        >
           {props.children}
         </div>
       </div>

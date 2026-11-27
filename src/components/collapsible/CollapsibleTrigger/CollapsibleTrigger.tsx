@@ -1,7 +1,7 @@
 import { useCollapsibleContext } from "../Collapsible";
 import type { CollapsibleTriggerProps } from "./CollapsibleTrigger.types";
 import { Button } from "~/components/button";
-import { callEventHandler } from "~/utils";
+import { callEventHandler, dataBoolean } from "~/utils";
 
 export const CollapsibleTrigger = (props: CollapsibleTriggerProps) => {
   const { onOpenChange, open, setInternalOpen } = useCollapsibleContext();
@@ -19,12 +19,8 @@ export const CollapsibleTrigger = (props: CollapsibleTriggerProps) => {
     <Button
       {...props}
       data-slot="collapsible-trigger"
-      data-panel-open={
-        open() === undefined ? undefined : open() ? "true" : "false"
-      }
-      aria-expanded={
-        open() === undefined ? undefined : open() ? "true" : "false"
-      }
+      data-panel-open={dataBoolean(open())}
+      aria-expanded={dataBoolean(open())}
       onClick={handleClick}
     />
   );

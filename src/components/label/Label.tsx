@@ -36,7 +36,9 @@ export const Label = (props: LabelProps) => {
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: ignore
     <label
-      ref={ref}
+      ref={(el) => {
+        ref = el;
+      }}
       for={props.for}
       data-slot="label"
       class={[

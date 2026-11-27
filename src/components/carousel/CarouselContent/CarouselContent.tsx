@@ -59,7 +59,9 @@ export const CarouselContent = (props: CarouselContentProps) => {
       data-slot="carousel-content"
     >
       <div
-        ref={trackRef}
+        ref={(el) => {
+          trackRef = el;
+        }}
         class={[
           clsx(
             "flex transition-transform duration-500 ease-out",

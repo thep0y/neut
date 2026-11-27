@@ -11,7 +11,7 @@ import { DialogPortal } from "../DialogPortal";
 import { DialogOverlay } from "../DialogOverlay";
 import { DialogContentContext } from "../DialogContent/DialogContent.context";
 import { useDialogContext } from "../Dialog";
-import { callEventHandler } from "~/utils";
+import { callEventHandler, dataBoolean } from "~/utils";
 import { useDialogFocus } from "./useDialogFocus";
 
 /** 没有触发 animationend 时的兜底卸载延迟（与 usePresence 保持一致） */
@@ -115,9 +115,7 @@ export function DialogSurface(props: DialogSurfaceProps) {
             aria-modal="true"
             tabindex={-1}
             data-dialog-surface=""
-            data-open={
-              open() === undefined ? undefined : open() ? "true" : "false"
-            }
+            data-open={dataBoolean(open())}
             class={[props.class]}
             aria-labelledby={titleID()}
             aria-describedby={descriptionID()}

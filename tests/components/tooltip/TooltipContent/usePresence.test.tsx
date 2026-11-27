@@ -92,6 +92,7 @@ describe("usePresence 退场", () => {
     const { result, setVisible } = setup({ visible: true, element });
 
     setVisible(false);
+    flush();
     animationEnd(child);
 
     flush();

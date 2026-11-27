@@ -67,7 +67,7 @@ export function createPanelLifecycle(
     // store 写入是 staged 的；把刚算出的值直接交给 commit，避免快照读到全 0。
     const layout: ResizableLayout = {};
     ctx.metas().forEach((meta, index) => {
-      layout[meta.id] = values[index] ?? 0;
+      layout[meta.id] = values[index]!;
     });
     ctx.commit(layout);
   };

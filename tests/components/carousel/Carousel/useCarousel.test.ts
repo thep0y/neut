@@ -181,6 +181,22 @@ describe("useCarousel - scrollTo", () => {
   });
 });
 
+describe("useCarousel - 注册", () => {
+  it("重复调用注销函数只减一次", () => {
+    const { api } = createCarousel();
+    const unregister = api.registerItem();
+    flush();
+    expect(api.itemCount()).toBe(1);
+
+    unregister();
+    flush();
+    unregister();
+    flush();
+
+    expect(api.itemCount()).toBe(0);
+  });
+});
+
 describe("useCarousel - scrollPrev / scrollNext", () => {
   it("每调用一次只移动一位", () => {
     const { api } = createCarousel();

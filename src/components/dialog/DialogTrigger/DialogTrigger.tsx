@@ -4,7 +4,7 @@ import { useDialogTrigger } from "./useDialogTrigger";
 import type { DialogTriggerProps } from "./DialogTrigger.types";
 
 import { Button } from "~/components/button";
-import { createRefEffect, mergeRefs } from "~/utils";
+import { createRefEffect, mergeRefs, dataBoolean } from "~/utils";
 
 export const DialogTrigger = <
   T extends ValidComponent = typeof Button<"button">,
@@ -22,9 +22,7 @@ export const DialogTrigger = <
       disabled={isDisabled()}
       data-slot="dialog-trigger"
       aria-haspopup="dialog"
-      aria-expanded={
-        open() === undefined ? undefined : open() ? "true" : "false"
-      }
+      aria-expanded={dataBoolean(open())}
       data-state={open() ? "open" : "closed"}
     />
   );

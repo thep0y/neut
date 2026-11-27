@@ -5,7 +5,7 @@ import {
   omit,
   createMemo,
 } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import { useTabsListContext } from "../TabsList/TabsList.context";
 import { callEventHandler } from "~/utils";
@@ -70,9 +70,7 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
       data-slot="tabs-trigger"
       data-active={selected() ? "" : null}
       data-highlighted={ctx.highlightedValue() === props.value ? "" : null}
-      aria-selected={
-        selected() === undefined ? undefined : selected() ? "true" : "false"
-      }
+      aria-selected={dataBoolean(selected())}
       aria-controls={ctx.getContentId(props.value)}
       aria-disabled={disabled() ? "true" : undefined}
       tabindex={tabindex()}

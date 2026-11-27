@@ -1,5 +1,5 @@
 import { onCleanup, onSettled } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { useCarouselContext } from "../Carousel";
 import type { CarouselItemProps } from "./CarouselItem.types";
 
@@ -46,9 +46,7 @@ export const CarouselItem = (props: CarouselItemProps) => {
       aria-label={
         props.index !== undefined ? `Slide ${props.index + 1}` : "Slide"
       }
-      aria-hidden={
-        !isVisible() === undefined ? undefined : !isVisible() ? "true" : "false"
-      }
+      aria-hidden={dataBoolean(!isVisible())}
       class={clsx(
         "min-w-0 shrink-0 grow-0 basis-full",
         orientation() === "horizontal" ? "pl-4" : "pt-4",

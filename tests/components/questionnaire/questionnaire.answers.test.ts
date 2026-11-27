@@ -127,6 +127,19 @@ describe("createAnswerBookkeeping hasInputAnswer", () => {
 });
 
 describe("createAnswerBookkeeping 选中解析", () => {
+  it("单选：重复选中当前项保持原数组", () => {
+    const { result } = setup({ multiple: false });
+    const a = control("choice");
+
+    result.setAnswerSelectionFromInteraction(a.id, true);
+    flush();
+    const before = result.selections();
+    result.setAnswerSelectionFromInteraction(a.id, true);
+    flush();
+
+    expect(result.selections()).toBe(before);
+  });
+
   it("单选：选中新项会替换旧项", () => {
     const { result } = setup({ multiple: false });
     const a = control("choice");
@@ -135,6 +148,7 @@ describe("createAnswerBookkeeping 选中解析", () => {
     result.registerAnswerControl(b);
 
     result.setAnswerSelectionFromInteraction(a.id, true);
+    flush();
     result.setAnswerSelectionFromInteraction(b.id, true);
 
     flush();

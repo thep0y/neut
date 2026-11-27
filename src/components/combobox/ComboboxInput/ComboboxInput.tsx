@@ -4,7 +4,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "~/components/input-group";
-import { clsx, createRefEffect } from "~/utils";
+import { clsx, createRefEffect, dataBoolean } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { ComboboxClear } from "../ComboboxClear";
 import { createComboboxKeyboard } from "../combobox.keyboard";
@@ -66,9 +66,7 @@ export function ComboboxInput(props: {
         }}
         // combobox 语义：输入框是 combobox 本体，浮层里的列表是它的 listbox
         role="combobox"
-        aria-expanded={
-          ctx.open() === undefined ? undefined : ctx.open() ? "true" : "false"
-        }
+        aria-expanded={dataBoolean(ctx.open())}
         aria-controls={ctx.open() ? ctx.listId : undefined}
         aria-autocomplete="list"
         // 高亮项通过 aria-activedescendant 表达（焦点始终留在输入框上）

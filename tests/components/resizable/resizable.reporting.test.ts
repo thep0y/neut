@@ -123,6 +123,17 @@ describe("createLayoutReporting notify / commit", () => {
     );
   });
 
+  it("全 0 布局不覆盖已持久化的有效布局", () => {
+    const storage = fakeStorage({ "neut-resizable:g1": '{"a":50,"b":50}' });
+    const { reporting } = setup({ autoSaveId: "g1", storage });
+
+    reporting.commit({ a: 0, b: 0 });
+
+    flush();
+
+    expect(storage.getItem("neut-resizable:g1")).toBe('{"a":50,"b":50}');
+  });
+
   it("没有 autoSaveId 时 commit 只回调", () => {
     const storage = fakeStorage();
     const { reporting, onLayoutChange } = setup({ storage });

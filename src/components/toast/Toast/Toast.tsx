@@ -1,5 +1,5 @@
 import { Show, createMemo } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { toastVariants } from "./Toast.styles";
 import type {
   ToastIcons,
@@ -70,9 +70,7 @@ export function Toast(props: ToastProps) {
       data-type={toastType()}
       data-state={animationState()}
       data-variant={variant()}
-      data-rich-colors={
-        richColors() === undefined ? undefined : richColors() ? "true" : "false"
-      }
+      data-rich-colors={dataBoolean(richColors())}
       data-testid={toast().testId}
       class={clsx(
         toastVariants({

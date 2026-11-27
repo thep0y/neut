@@ -6,7 +6,7 @@ import {
   onCleanup,
 } from "solid-js";
 import { Check } from "@lucide/solid";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import type { JSX } from "@solidjs/web";
 
@@ -40,9 +40,7 @@ export function ComboboxItem(props: {
       data-slot="combobox-item"
       role="option"
       tabindex={-1}
-      aria-selected={
-        selected() === undefined ? undefined : selected() ? "true" : "false"
-      }
+      aria-selected={dataBoolean(selected())}
       data-highlighted={active() || hovered() ? "" : undefined}
       class={clsx(
         "relative flex w-full cursor-default items-center gap-2 rounded-md py-1 pr-8 pl-1.5 text-sm outline-none select-none",

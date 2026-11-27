@@ -222,6 +222,7 @@ describe("createTable - 分页命令", () => {
     expect(result.table.state.pagination.pageIndex).toBe(0);
 
     result.table.nextPage();
+    flush();
     result.table.nextPage();
     flush();
     expect(result.table.state.pagination.pageIndex).toBe(1);

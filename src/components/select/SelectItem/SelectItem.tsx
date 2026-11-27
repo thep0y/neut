@@ -1,7 +1,7 @@
 import { Show, onCleanup, omit, createMemo } from "solid-js";
 import { useSelectItem } from "./useSelectItem";
 import type { SelectItemProps } from "./SelectItem.types";
-import { clsx, createRefEffect } from "~/utils";
+import { clsx, createRefEffect, dataBoolean } from "~/utils";
 import { Check } from "@lucide/solid";
 
 export function SelectItem(props: SelectItemProps) {
@@ -32,9 +32,7 @@ export function SelectItem(props: SelectItemProps) {
       role="option"
       tabindex={isSelected() ? 0 : -1}
       data-value={String(props.value)}
-      aria-selected={
-        isSelected() === undefined ? undefined : isSelected() ? "true" : "false"
-      }
+      aria-selected={dataBoolean(isSelected())}
       aria-disabled={
         props.disabled === undefined
           ? undefined
