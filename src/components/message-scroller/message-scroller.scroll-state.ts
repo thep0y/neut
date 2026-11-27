@@ -75,6 +75,9 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
     : "free-scrolling";
   let lastScrollTop = 0;
   let autoscrollingTimer: number | null = null;
+  // Solid 2 的 signal 写入是 staged 的；同一 tick 内 begin/end 必须用同步标记判断，
+  // 否则 endAutoScroll 会读到尚未落盘的 false，留下一个不会结束的“自动滚动中”。
+  let autoscrollingFlag = false;
   let stateFrame: number | null = null;
 
   const computeScrollable = () => {
@@ -109,7 +112,7 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
       mode === "following-bottom" &&
       state.end &&
       movedUp &&
-      !autoscrolling()
+      !autoscrollingFlag
     ) {
       // 读者主动往回滚：交出控制权
       mode = "free-scrolling";
@@ -140,7 +143,8 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
       autoscrollingTimer = null;
     }
     // 与 beginAutoScroll 对称：值真的变了才提交一次状态
-    if (autoscrolling()) {
+    if (autoscrollingFlag) {
+      autoscrollingFlag = false;
       setAutoscrolling(false);
       commit();
     }
@@ -151,12 +155,14 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
       window.clearTimeout(autoscrollingTimer);
       autoscrollingTimer = null;
     }
-    if (!autoscrolling()) {
+    if (!autoscrollingFlag) {
+      autoscrollingFlag = true;
       setAutoscrolling(true);
       commit();
     }
     autoscrollingTimer = window.setTimeout(() => {
       autoscrollingTimer = null;
+      autoscrollingFlag = false;
       setAutoscrolling(false);
       commit();
     }, AUTO_SCROLLING_TIMEOUT_MS);

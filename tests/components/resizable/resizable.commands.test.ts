@@ -62,6 +62,7 @@ function setup(options: {
     false,
   );
 
+  flush();
   const commands = createPanelCommands({
     metas: () => options.metas,
     registry,

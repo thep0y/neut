@@ -67,6 +67,8 @@ describe("createPanelSizes applyAll", () => {
 
     flush();
 
+    flush();
+
     expect(result.store).toEqual({ a: 30, b: 70 });
   });
 
@@ -74,6 +76,8 @@ describe("createPanelSizes applyAll", () => {
     const { result, reportSizeChange } = setup();
 
     result.applyAll([30, 70]);
+
+    flush();
 
     flush();
 
@@ -101,6 +105,8 @@ describe("createPanelSizes applyAll", () => {
 
     flush();
 
+    flush();
+
     expect(result.store).toEqual({ a: 30, b: 70 });
     flush();
     expect(reportSizeChange).not.toHaveBeenCalled();
@@ -113,6 +119,8 @@ describe("createPanelSizes applyAll", () => {
 
     flush();
 
+    flush();
+
     expect(result.store).toEqual({ a: 30 });
     flush();
     expect(reportSizeChange).toHaveBeenCalledTimes(1);
@@ -121,8 +129,11 @@ describe("createPanelSizes applyAll", () => {
   it("undefined 位置不会覆盖已有尺寸", () => {
     const { result } = setup();
     result.applyAll([30, 70], false);
+    flush();
 
     result.applyAll([undefined as unknown as number, 60], false);
+
+    flush();
 
     flush();
 
@@ -132,9 +143,12 @@ describe("createPanelSizes applyAll", () => {
   it("再次 applyAll 时上报的旧值来自上一次写入", () => {
     const { result, reportSizeChange } = setup();
     result.applyAll([30, 70], false);
+    flush();
     reportSizeChange.mockClear();
 
     result.applyAll([40, 60]);
+
+    flush();
 
     flush();
 
@@ -155,6 +169,8 @@ describe("createPanelSizes applyPair", () => {
 
     flush();
 
+    flush();
+
     expect(result.store.a).toBe(30);
     flush();
     expect(result.store.b).toBe(70);
@@ -164,6 +180,8 @@ describe("createPanelSizes applyPair", () => {
     const { result, reportSizeChange } = setup();
 
     result.applyPair(meta("a"), meta("b"), 30, 100);
+
+    flush();
 
     flush();
 
@@ -185,6 +203,8 @@ describe("createPanelSizes applyPair", () => {
 
     flush();
 
+    flush();
+
     expect(result.store.a).toBe(40);
     flush();
     expect(result.store.b).toBe(60);
@@ -197,6 +217,7 @@ describe("createPanelSizes applyPanelTarget", () => {
     const b = meta("b");
     const { result } = setup({ neighbors: { prev: undefined, next: b } });
     result.applyAll([30, 70], false);
+    flush();
 
     result.applyPanelTarget(a, 50);
 
@@ -212,6 +233,7 @@ describe("createPanelSizes applyPanelTarget", () => {
     const b = meta("b");
     const { result } = setup({ neighbors: { prev: a, next: undefined } });
     result.applyAll([30, 70], false);
+    flush();
 
     result.applyPanelTarget(b, 40);
 
@@ -243,6 +265,7 @@ describe("createPanelSizes remove", () => {
   it("删除指定面板的尺寸", () => {
     const { result } = setup();
     result.applyAll([30, 70], false);
+    flush();
 
     result.remove("a");
 
