@@ -55,14 +55,20 @@ describe("SelectContent - 文档级键盘", () => {
     await renderOpen();
 
     fireEvent.keyDown(document, { key: "ArrowDown" });
+
+    flush();
     flush();
     expect(highlighted()).toBe(items()[0]);
 
     fireEvent.keyDown(document, { key: "ArrowDown" });
+
+    flush();
     flush();
     expect(highlighted()).toBe(items()[1]);
 
     fireEvent.keyDown(document, { key: "ArrowUp" });
+
+    flush();
     flush();
     expect(highlighted()).toBe(items()[0]);
   });
@@ -71,6 +77,8 @@ describe("SelectContent - 文档级键盘", () => {
     await renderOpen();
 
     fireEvent.keyDown(document, { key: "ArrowUp" });
+
+    flush();
 
     // cherry 是 disabled，最后一个可用项是 banana
     flush();
@@ -81,8 +89,12 @@ describe("SelectContent - 文档级键盘", () => {
     await renderOpen();
 
     fireEvent.keyDown(document, { key: "ArrowDown" });
+
+    flush();
     fireEvent.keyDown(document, { key: "ArrowDown" });
+    flush();
     fireEvent.keyDown(document, { key: "ArrowDown" });
+    flush();
 
     // 第三项 disabled，应环绕回第一项
     flush();
@@ -94,7 +106,10 @@ describe("SelectContent - 文档级键盘", () => {
     await renderOpen({ onValueChange });
 
     fireEvent.keyDown(document, { key: "ArrowDown" });
+
+    flush();
     fireEvent.keyDown(document, { key: "Enter" });
+    flush();
 
     flush();
 
@@ -106,7 +121,10 @@ describe("SelectContent - 文档级键盘", () => {
     await renderOpen({ onValueChange });
 
     fireEvent.keyDown(document, { key: "ArrowDown" });
+
+    flush();
     fireEvent.keyDown(document, { key: " " });
+    flush();
 
     flush();
 
@@ -121,6 +139,8 @@ describe("SelectContent - 文档级键盘", () => {
 
     flush();
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -129,6 +149,8 @@ describe("SelectContent - 文档级键盘", () => {
     await renderOpen({ onOpenChange });
 
     fireEvent.keyDown(document, { key: "Escape" });
+
+    flush();
 
     flush();
 
@@ -156,6 +178,8 @@ describe("SelectContent - 文档级键盘", () => {
 
     flush();
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -163,9 +187,12 @@ describe("SelectContent - 文档级键盘", () => {
     const onOpenChange = vi.fn();
     await renderOpen({ onOpenChange });
     fireEvent.keyDown(document, { key: "Escape" });
+    flush();
     onOpenChange.mockClear();
 
     fireEvent.keyDown(document, { key: "ArrowDown" });
+
+    flush();
 
     flush();
 

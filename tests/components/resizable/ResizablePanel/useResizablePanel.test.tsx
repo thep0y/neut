@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { runWithOwner, flush } from "solid-js";
+import { onCleanup, runWithOwner, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import type { ResizablePanelGroupContextValue } from "~/components/resizable/resizable.context";
 import {
@@ -67,8 +67,13 @@ function setup(
 
   // 真实组件里 register 由 Solid 在挂载期调用（处于 owner 内）；
   // 测试里手动调用，必须 runWithOwner，onCleanup 才会随 cleanup() 触发
-  const register = (element: HTMLElement) =>
-    runWithOwner(hook.owner, () => hook.result.register(element));
+  const register = (element: HTMLElement) => {
+    const dispose = runWithOwner(hook.owner, () =>
+      hook.result.register(element),
+    );
+    runWithOwner(hook.owner, () => onCleanup(dispose));
+    return dispose;
+  };
 
   return { ctx, panelRef, register, ...hook };
 }

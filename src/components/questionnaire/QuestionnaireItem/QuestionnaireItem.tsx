@@ -1,6 +1,7 @@
 import {
   children,
   createMemo,
+  createSignal,
   createTrackedEffect,
   omit,
   untrack,
@@ -24,11 +25,25 @@ interface ItemFieldsetProps {
 /** Provider 内部的 fieldset shell：在 Item owner 下解析 children 一次。 */
 function QuestionnaireItemFieldset(props: ItemFieldsetProps) {
   const resolved = children(() => untrack(() => props.children));
+  const [element, setElement] = createSignal<HTMLElement>();
+
+  // jsdom 不实现 inert 的 attribute 反射，直接写 DOM 属性。
+  createTrackedEffect(() => {
+    const node = element();
+    if (node) node.inert = !props.engine.context.active();
+  });
 
   return (
     <fieldset
       {...props.rest}
-      ref={createRefEffect((el) => props.engine.registerElement(el))}
+      ref={createRefEffect((el) => {
+        setElement(el);
+        const unregister = props.engine.registerElement(el);
+        return () => {
+          setElement(undefined);
+          unregister?.();
+        };
+      })}
       disabled={props.engine.context.disabled()}
       hidden={!props.engine.context.active()}
       inert={!props.engine.context.active()}

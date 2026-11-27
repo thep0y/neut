@@ -216,6 +216,7 @@ describe("Select - 选项交互", () => {
     // 用 fireEvent.click：jsdom 下浮层是 visibility:hidden（依赖真实布局），
     // userEvent 会因 element 不可见而拒绝点击。
     fireEvent.click(items()[1]);
+    flush();
 
     flush();
 
@@ -231,6 +232,8 @@ describe("Select - 选项交互", () => {
     await waitForMount();
 
     fireEvent.click(items()[1]);
+
+    flush();
 
     flush();
 
@@ -250,6 +253,8 @@ describe("Select - 选项交互", () => {
     await waitForMount();
 
     fireEvent.click(items()[1]);
+
+    flush();
 
     flush();
 
@@ -419,7 +424,9 @@ describe("Select - Trigger 键盘", () => {
     await waitForMount();
     // 先让高亮落在选中项上
     fireEvent.click(trigger());
+    flush();
     fireEvent.click(trigger());
+    flush();
     await Promise.resolve();
     flush();
     expect(highlightedItem()).toBe(items()[1]);
@@ -436,6 +443,8 @@ describe("Select - Trigger 键盘", () => {
     await waitForMount();
 
     fireEvent.click(trigger());
+
+    flush();
     await Promise.resolve();
 
     flush();
@@ -453,6 +462,8 @@ describe("Select - Trigger 键盘", () => {
     await waitForMount();
 
     fireEvent.click(trigger());
+
+    flush();
     await Promise.resolve();
 
     flush();
@@ -499,6 +510,8 @@ describe("Select - 受控模式", () => {
     await waitForMount();
 
     fireEvent.click(items()[1]);
+
+    flush();
 
     flush();
 
@@ -578,6 +591,7 @@ describe("select - disabled 守卫（回归）", () => {
       '[data-slot="select-trigger"], button',
     ) as HTMLElement;
     fireEvent.click(trigger);
+    flush();
 
     flush();
 

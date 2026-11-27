@@ -1,4 +1,4 @@
-import { createSignal, createTrackedEffect } from "solid-js";
+import { createSignal, createTrackedEffect, onCleanup } from "solid-js";
 
 /**
  * 把一个"给元素挂监听器并返回清理函数"的 setup 函数适配成 ref 回调。
@@ -11,11 +11,23 @@ export function createRefEffect<T extends HTMLElement = HTMLElement>(
   setup: (el: T) => () => void,
 ) {
   const [element, setElement] = createSignal<T | undefined>(undefined);
+  let cleanup: (() => void) | undefined;
+  const dispose = () => {
+    const fn = cleanup;
+    cleanup = undefined;
+    fn?.();
+  };
+
   createTrackedEffect(() => {
     const el = element();
     if (!el) return;
-    return setup(el);
+    cleanup = setup(el);
+    return dispose;
   });
+  // owner 销毁时 Solid 会先跑 onCleanup；显式再兜一层，保证 ref setup 的
+  // 注销函数一定被调用（Solid 2 不保证 ref 回调会收到 undefined）。
+  onCleanup(dispose);
+
   return (el: T) => setElement(() => el);
 }
 
