@@ -1,5 +1,5 @@
 import { Show, omit, createMemo, merge } from "solid-js";
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import type { SidebarMenuButtonProps } from "./SidebarMenuButton.types";
 import { clsx } from "~/utils";
 import { useSidebar } from "../SidebarProvider";
@@ -32,13 +32,13 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
       "class",
     ),
   }));
+  const Component = dynamic(() => merged.component as ValidComponent);
 
   return (
     <Show
       when={merged.tooltip}
       fallback={
-        <Dynamic
-          component={merged.component as ValidComponent}
+        <Component
           data-slot="sidebar-menu-button"
           data-sidebar="menu-button"
           data-size={merged.size}

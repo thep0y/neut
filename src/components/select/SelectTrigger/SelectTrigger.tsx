@@ -1,5 +1,5 @@
-// classlist-opt-out: Dynamic 的 component 是 Button（子组件会自己处理 classList），实际不丢
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { omit } from "solid-js";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { useSelectTrigger } from "./useSelectTrigger";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
 import { clsx, createRefEffect, mergeRefs, dataBoolean } from "~/utils";
@@ -13,14 +13,16 @@ export const SelectTrigger = <
 ) => {
   const { ctx, isDisabled, attachListeners } = useSelectTrigger(() => props);
   const attachRef = createRefEffect(attachListeners);
+  const Component = dynamic(
+    () => (props.component as ValidComponent) ?? Button<"button">,
+  );
 
   return (
-    <Dynamic
-      {...props}
+    <Component
+      {...omit(props, "component")}
       disabled={isDisabled()}
       icon={<ChevronDown />}
       iconPosition="right"
-      component={(props.component as ValidComponent) ?? Button<"button">}
       variant={props.variant ?? "outline"}
       ref={mergeRefs(ctx.setReference, props.ref, attachRef)}
       id={props.id ?? ctx.triggerId}

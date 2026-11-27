@@ -1,9 +1,4 @@
-import {
-  createTrackedEffect,
-  createSignal,
-  onCleanup,
-  type Accessor,
-} from "solid-js";
+import { createEffect, createSignal, type Accessor } from "solid-js";
 
 export interface ScrollEdges {
   /** 上方是否还有未显示的内容 */
@@ -50,31 +45,28 @@ export function useScrollEdges(
     );
   };
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    const el = target();
-    if (!el) return;
+  createEffect(
+    () => target(),
+    (el) => {
+      if (!el) return;
 
-    refresh();
+      refresh();
 
-    const resizeObserver = new ResizeObserver(refresh);
-    resizeObserver.observe(el);
-    if (el.firstElementChild) resizeObserver.observe(el.firstElementChild);
+      const resizeObserver = new ResizeObserver(refresh);
+      resizeObserver.observe(el);
+      if (el.firstElementChild) resizeObserver.observe(el.firstElementChild);
 
-    const mutationObserver = new MutationObserver(refresh);
-    mutationObserver.observe(el, { childList: true, subtree: true });
+      const mutationObserver = new MutationObserver(refresh);
+      mutationObserver.observe(el, { childList: true, subtree: true });
 
-    el.addEventListener("scroll", refresh, { passive: true });
-    cleanupFns.push(() => {
-      resizeObserver.disconnect();
-      mutationObserver.disconnect();
-      el.removeEventListener("scroll", refresh);
-    });
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      el.addEventListener("scroll", refresh, { passive: true });
+      return () => {
+        resizeObserver.disconnect();
+        mutationObserver.disconnect();
+        el.removeEventListener("scroll", refresh);
+      };
+    },
+  );
 
   return { canScrollUp, canScrollDown, refresh };
 }

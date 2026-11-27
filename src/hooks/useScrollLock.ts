@@ -1,4 +1,4 @@
-import { createTrackedEffect, onCleanup, type Accessor } from "solid-js";
+import { createEffect, type Accessor } from "solid-js";
 import { isOverflowElement } from "~/lib";
 
 export interface UseScrollLockOptions {
@@ -131,14 +131,11 @@ export function useScrollLock(
   locked: Accessor<boolean>,
   options?: UseScrollLockOptions,
 ) {
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!locked()) return;
-    const unlock = acquireLock(options?.allowedSelector);
-    cleanupFns.push(unlock);
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+  createEffect(
+    () => locked(),
+    (isLocked) => {
+      if (!isLocked) return;
+      return acquireLock(options?.allowedSelector);
+    },
+  );
 }

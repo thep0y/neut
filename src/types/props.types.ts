@@ -1,9 +1,4 @@
-import type {
-  ComponentProps,
-  DynamicProps,
-  JSX,
-  ValidComponent,
-} from "@solidjs/web";
+import type { ComponentProps, JSX, ValidComponent } from "@solidjs/web";
 
 export type EmptyObject = Record<never, never>;
 
@@ -64,5 +59,5 @@ export type PolymorphicProps<
   O = EmptyObject,
   EnableAs extends boolean = true,
 > = O &
-  Omit<DynamicProps<T>, keyof O | "component"> &
+  Omit<ComponentProps<T>, keyof O | "component"> &
   PolymorphicProp<T, EnableAs>;

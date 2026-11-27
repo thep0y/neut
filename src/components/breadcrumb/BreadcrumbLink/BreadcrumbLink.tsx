@@ -1,5 +1,5 @@
 import { omit, createMemo, merge } from "solid-js";
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import type {
   BreadcrumbLinkProps,
   ResolvedBreadcrumbLinkProps,
@@ -18,10 +18,10 @@ export const BreadcrumbLink = <T extends ValidComponent = "a">(
   const others = createMemo(() => ({
     ...omit(merged, "component", "href", "class"),
   }));
+  const Component = dynamic(() => merged.component as ValidComponent);
 
   return (
-    <Dynamic
-      component={merged.component}
+    <Component
       href={merged.href}
       data-slot="breadcrumb-link"
       class={[clsx(classes, merged.class)]}

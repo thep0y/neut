@@ -1,4 +1,4 @@
-import { createTrackedEffect, onCleanup } from "solid-js";
+import { onSettled } from "solid-js";
 
 // ─── 字体配置表 ────────────────────────────────────────────────
 const FONT_MAP = {
@@ -101,35 +101,20 @@ export function useFontLoader(options?: UseFontLoaderOptions) {
   const langList = Array.isArray(langs) ? langs : [langs];
   const validLangs = filterValidLangs(langList);
 
-  // --- 加载字体资源 ---
-  createTrackedEffect(() => {
+  // 这两项只依赖调用时传入的静态 options（langs / targetRef / apply），
+  // 不是响应式来源，因此用一次性的 setup + teardown，而不是 effect。
+  onSettled(() => {
     loadGoogleFonts(validLangs);
-  });
 
-  // --- 将 data-lang 写入目标元素 ---
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
     if (!apply || validLangs.length === 0) return;
-
     // targetRef 在解构 options 时已默认成 document.documentElement
-    // （显式传 undefined 也会走默认值），因此这里不再需要二次兜底。
     const el = targetRef;
-    const lang = validLangs[0];
     const prev = el.getAttribute("data-lang");
-
-    el.setAttribute("data-lang", lang);
-
-    cleanupFns.push(() => {
-      // 卸载时恢复：原本有值则还原，原本无则移除
-      if (prev === null) {
-        el.removeAttribute("data-lang");
-      } else {
-        el.setAttribute("data-lang", prev);
-      }
-    });
+    el.setAttribute("data-lang", validLangs[0]!);
 
     return () => {
-      for (const cleanup of cleanupFns) cleanup();
+      if (prev === null) el.removeAttribute("data-lang");
+      else el.setAttribute("data-lang", prev);
     };
   });
 }

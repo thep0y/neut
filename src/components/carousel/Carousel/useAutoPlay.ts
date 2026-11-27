@@ -1,4 +1,4 @@
-import { onCleanup, onSettled } from "solid-js";
+import { onSettled } from "solid-js";
 
 export const useAutoPlay = (
   enabled: boolean,
@@ -14,8 +14,10 @@ export const useAutoPlay = (
   };
   const stop = () => clearInterval(timer);
 
-  onSettled(start);
-  onCleanup(stop);
+  onSettled(() => {
+    start();
+    return stop;
+  });
 
   return { start, stop };
 };

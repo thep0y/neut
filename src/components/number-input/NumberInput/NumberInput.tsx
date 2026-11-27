@@ -1,4 +1,4 @@
-import { createTrackedEffect, createSignal } from "solid-js";
+import { createEffect, createSignal } from "solid-js";
 import { Minus, Plus } from "@lucide/solid";
 import {
   InputGroup,
@@ -58,11 +58,13 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
   let rejectingText = false;
 
   // 外部值变化时同步显示文本;正在输入时不要覆盖用户正在敲的内容
-  createTrackedEffect(() => {
-    const next = value();
-    if (focused() || rejectingText) return;
-    setText(format(next));
-  });
+  createEffect(
+    () => ({ value: value(), focused: focused() }),
+    (state) => {
+      if (state.focused || rejectingText) return;
+      setText(format(state.value));
+    },
+  );
 
   const commit = (
     next: number | null,

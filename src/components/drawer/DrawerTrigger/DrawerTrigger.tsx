@@ -1,4 +1,5 @@
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { omit } from "solid-js";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
 import { createRefEffect, mergeRefs, dataBoolean } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
@@ -20,11 +21,13 @@ export const DrawerTrigger = <
     return () => el.removeEventListener("click", onClick);
   };
   const attachRef = createRefEffect(attach);
+  const Component = dynamic(
+    () => (props.component as ValidComponent) ?? Button<"button">,
+  );
 
   return (
-    <Dynamic
-      {...props}
-      component={(props.component as ValidComponent) ?? Button<"button">}
+    <Component
+      {...omit(props, "component")}
       ref={mergeRefs(
         (el: Element) => ctx.setTrigger(el as HTMLElement),
         props.ref,

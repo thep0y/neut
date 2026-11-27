@@ -1,5 +1,5 @@
 import {
-  createTrackedEffect,
+  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -42,10 +42,12 @@ export const Checkbox = (props: CheckboxProps) => {
   let inputRef: HTMLInputElement | undefined;
 
   // indeterminate 只是 DOM 属性，不是 HTML 特性，必须命令式同步。
-  createTrackedEffect(() => {
-    // effect 在 ref 赋值之后运行；这里直接写，避免留下不可达的空值分支。
-    inputRef!.indeterminate = !!merged.indeterminate;
-  });
+  createEffect(
+    () => !!merged.indeterminate,
+    (indeterminate) => {
+      if (inputRef) inputRef.indeterminate = indeterminate;
+    },
+  );
 
   /**
    * 可见控件（span）的点击只是"代理"：真正承载状态的是隐藏 input。

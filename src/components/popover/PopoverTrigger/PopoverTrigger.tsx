@@ -1,4 +1,5 @@
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { omit } from "solid-js";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
 import { createRefEffect, mergeRefs, dataBoolean } from "~/utils";
 import { usePopoverTrigger } from "./usePopoverTrigger";
@@ -11,11 +12,13 @@ export const PopoverTrigger = <
 ) => {
   const { ctx, isDisabled, attachListeners } = usePopoverTrigger(() => props);
   const attachRef = createRefEffect(attachListeners);
+  const Component = dynamic(
+    () => (props.component as ValidComponent) ?? Button<"button">,
+  );
 
   return (
-    <Dynamic
-      {...props}
-      component={(props.component as ValidComponent) ?? Button<"button">}
+    <Component
+      {...omit(props, "component")}
       ref={mergeRefs(ctx.setReference, props.ref, attachRef)}
       disabled={isDisabled()}
       data-slot="popover-trigger"

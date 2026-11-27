@@ -1,5 +1,5 @@
 import { omit, createMemo } from "solid-js";
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx, createRefEffect, mergeRefs } from "~/utils";
 import { useContextMenuTrigger } from "./useContextMenuTrigger";
 import type { ContextMenuTriggerProps } from "./ContextMenuTrigger.types";
@@ -20,7 +20,7 @@ export const ContextMenuTrigger = <T extends ValidComponent = "div">(
   const { ctx, attachListeners } = useContextMenuTrigger();
   const attachRef = createRefEffect(attachListeners);
 
-  // class / classList 必须显式摘出来并一起传给 Dynamic：
+  // class / classList 必须显式摘出来并一起传给 Component：
   // `{...props}` 之后再写显式 `class=` 会用 node.className 覆盖掉 classList
   const others = createMemo(() => ({
     ...omit(
@@ -31,14 +31,14 @@ export const ContextMenuTrigger = <T extends ValidComponent = "div">(
       "tabindex",
     ),
   }));
+  const Component = dynamic(
+    () =>
+      ((props as ContextMenuTriggerProps).component as ValidComponent) ?? "div",
+  );
 
   return (
-    <Dynamic
+    <Component
       {...others()}
-      component={
-        ((props as ContextMenuTriggerProps).component as ValidComponent) ??
-        "div"
-      }
       ref={mergeRefs(
         (el) => ctx.setTrigger(el as HTMLElement),
         (props as ContextMenuTriggerProps).ref as

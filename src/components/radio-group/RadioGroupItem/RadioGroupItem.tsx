@@ -1,10 +1,4 @@
-import {
-  Show,
-  createTrackedEffect,
-  createMemo,
-  createSignal,
-  omit,
-} from "solid-js";
+import { Show, createEffect, createMemo, createSignal, omit } from "solid-js";
 import { clsx, createRefEffect, dataBoolean } from "~/utils";
 import { useRadioGroupContext } from "../RadioGroup";
 import type { RadioGroupItemProps } from "./RadioGroupItem.types";
@@ -109,11 +103,13 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     };
   };
 
-  createTrackedEffect(() => {
-    const el = element();
-    if (!el) return;
-    el.tabIndex = resolveTabStop(el) ? 0 : -1;
-  });
+  createEffect(
+    () => ({ el: element(), value: ctx.value(), disabled: isDisabled() }),
+    ({ el }) => {
+      if (!el) return;
+      el.tabIndex = resolveTabStop(el) ? 0 : -1;
+    },
+  );
 
   return (
     <button

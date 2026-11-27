@@ -1,4 +1,4 @@
-import { For, createMemo, createTrackedEffect, createSignal } from "solid-js";
+import { For, createEffect, createMemo, createSignal } from "solid-js";
 import { clsx } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import { useComboboxContext } from "../Combobox/Combobox.context";
@@ -15,13 +15,15 @@ export function ComboboxList(props: {
   );
 
   // 高亮项可能滚出可视区；列表自己负责把当前项带入视野。
-  createTrackedEffect(() => {
-    const index = ctx.activeIndex();
-    const list = listElement();
-    if (index < 0 || !list) return;
-    const option = list.querySelectorAll<HTMLElement>('[role="option"]')[index];
-    option?.scrollIntoView?.({ block: "nearest" });
-  });
+  createEffect(
+    () => ({ index: ctx.activeIndex(), list: listElement() }),
+    ({ index, list }) => {
+      if (index < 0 || !list) return;
+      const option =
+        list.querySelectorAll<HTMLElement>('[role="option"]')[index];
+      option?.scrollIntoView?.({ block: "nearest" });
+    },
+  );
 
   return (
     // 外层只做相对定位，供滚动箭头贴住列表上下沿；自身不滚动

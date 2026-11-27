@@ -1,5 +1,5 @@
 import {
-  createTrackedEffect,
+  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -113,14 +113,17 @@ export function useTimePickerColumn(props: () => TimePickerColumnProps) {
   };
 
   // 选中值变化(含首次挂载)时把对应选项滚入视野
-  createTrackedEffect(() => {
-    const value = selected();
-    const element = listElement();
-    if (value === undefined || !element) return;
-    element
-      .querySelector<HTMLElement>(`[data-value="${CSS.escape(String(value))}"]`)
-      ?.scrollIntoView({ block: "nearest" });
-  });
+  createEffect(
+    () => ({ value: selected(), element: listElement() }),
+    ({ value, element }) => {
+      if (value === undefined || !element) return;
+      element
+        .querySelector<HTMLElement>(
+          `[data-value="${CSS.escape(String(value))}"]`,
+        )
+        ?.scrollIntoView({ block: "nearest" });
+    },
+  );
 
   return {
     options,

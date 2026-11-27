@@ -5,7 +5,7 @@ import {
   omit,
   createMemo,
 } from "solid-js";
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
 import type { QuestionnaireErrorProps } from "../questionnaire.types";
@@ -20,11 +20,11 @@ export function QuestionnaireError<T extends ValidComponent = "p">(
   }));
   const id = props.id ?? createUniqueId();
   onSettled(() => item.registerError(id));
+  const Component = dynamic(() => (props.component as ValidComponent) ?? "p");
 
   return (
-    <Dynamic
+    <Component
       {...rest()}
-      component={(props.component as ValidComponent) ?? "p"}
       id={id}
       role={item.invalid() ? "alert" : undefined}
       hidden={!item.invalid()}
@@ -36,6 +36,6 @@ export function QuestionnaireError<T extends ValidComponent = "p">(
         (item.required()
           ? "Choose an answer to continue."
           : "Choose an answer or skip this question.")}
-    </Dynamic>
+    </Component>
   );
 }

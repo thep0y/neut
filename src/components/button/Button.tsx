@@ -1,6 +1,6 @@
 import { children, createMemo, createUniqueId, omit, merge } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx, logger } from "~/utils";
 import s from "./Button.styles";
 import type { ButtonProps, ButtonValidElement } from "./Button.types";
@@ -32,6 +32,7 @@ export const Button = <T extends ButtonValidElement = "button">(
     "onClick",
   );
 
+  const Component = dynamic(() => merged.component as ValidComponent);
   const iconOnly = createMemo(() => !!merged.icon && !merged.children);
 
   const iconWithAttr = (
@@ -65,10 +66,9 @@ export const Button = <T extends ButtonValidElement = "button">(
   });
 
   return (
-    <Dynamic
+    <Component
       data-slot="button"
       data-size={merged.size}
-      component={merged.component as ValidComponent}
       type={
         merged.component === "button" ? (others.type ?? "button") : undefined
       }
@@ -86,6 +86,6 @@ export const Button = <T extends ButtonValidElement = "button">(
       {...others}
     >
       {resolved()}
-    </Dynamic>
+    </Component>
   );
 };

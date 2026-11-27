@@ -1,5 +1,5 @@
 import { omit, createMemo } from "solid-js";
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import type { AttachmentTriggerProps } from "./AttachmentTrigger.types";
 
@@ -21,11 +21,11 @@ export const AttachmentTrigger = <T extends ValidComponent = "button">(
     component === "button"
       ? ((props as { type?: "button" | "submit" | "reset" }).type ?? "button")
       : undefined;
+  const Component = dynamic(() => component);
 
   return (
-    <Dynamic
+    <Component
       {...others()}
-      component={component}
       type={type}
       data-slot="attachment-trigger"
       class={[

@@ -1,6 +1,6 @@
 import {
   createContext,
-  createTrackedEffect,
+  createEffect,
   createSignal,
   type Accessor,
   type ParentProps,
@@ -87,14 +87,16 @@ export function TabsProvider(
 
   // 对齐 base-ui:激活值变化时,若焦点不在 tab 上,将高亮同步到激活 tab
   // (键盘 roving focus 过程中不覆盖,保持相对当前位置导航)
-  createTrackedEffect(() => {
-    const current = value();
-    if (current === undefined) return;
-    const active = document.activeElement as HTMLElement | null;
-    if (active?.getAttribute("role") !== "tab") {
-      setHighlightedValue(current);
-    }
-  });
+  createEffect(
+    () => value(),
+    (current) => {
+      if (current === undefined) return;
+      const active = document.activeElement as HTMLElement | null;
+      if (active?.getAttribute("role") !== "tab") {
+        setHighlightedValue(current);
+      }
+    },
+  );
 
   const registerTrigger = (entry: TriggerEntry) => {
     setTriggerOrder((prev) => [...prev, entry]);

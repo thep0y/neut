@@ -1,5 +1,5 @@
 import {
-  createTrackedEffect,
+  createEffect,
   createUniqueId,
   omit,
   createMemo,
@@ -86,10 +86,12 @@ export const Input = (props: InputProps) => {
     }
   };
 
-  createTrackedEffect(() => {
-    // effect 在 ref 赋值之后运行；直接写，避免留下不可达的空值分支。
-    syncDefaultValue(inputRef!);
-  });
+  createEffect(
+    () => (isControlled() ? undefined : merged.defaultValue),
+    (next) => {
+      if (next !== undefined && inputRef) inputRef.defaultValue = String(next);
+    },
+  );
 
   const setInputRef = (el: Element) => {
     const input = el as HTMLInputElement;

@@ -1,12 +1,12 @@
 import {
   Show,
   createSignal,
-  createTrackedEffect,
+  createEffect,
   omit,
   createMemo,
   merge,
 } from "solid-js";
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { ArrowDown } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
@@ -47,11 +47,14 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
 
   const active = () =>
     merged.direction === "end" ? ctx.scrollableEnd() : ctx.scrollableStart();
+  const Component = dynamic(() => merged.component as ValidComponent);
   const [element, setElement] = createSignal<HTMLElement>();
-  createTrackedEffect(() => {
-    const el = element();
-    if (el) el.inert = !active();
-  });
+  createEffect(
+    () => ({ element: element(), active: active() }),
+    ({ element: el, active: isActive }) => {
+      if (el) el.inert = !isActive;
+    },
+  );
 
   const handleClick = (event: MouseEvent & { currentTarget: Element }) => {
     if (!active()) return;
@@ -72,9 +75,8 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
   };
 
   return (
-    <Dynamic
+    <Component
       {...rest()}
-      component={merged.component as ValidComponent}
       ref={(el: HTMLElement) => setElement(el)}
       type={merged.type}
       data-slot="message-scroller-button"
@@ -112,6 +114,6 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
       >
         {(children) => children()}
       </Show>
-    </Dynamic>
+    </Component>
   );
 }

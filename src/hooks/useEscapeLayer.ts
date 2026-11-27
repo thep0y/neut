@@ -1,4 +1,4 @@
-import { createTrackedEffect, type Accessor } from "solid-js";
+import { createEffect, type Accessor } from "solid-js";
 
 interface EscapeLayer {
   id: symbol;
@@ -45,18 +45,21 @@ export interface UseEscapeLayerOptions {
 export function useEscapeLayer(options: UseEscapeLayerOptions): void {
   const id = Symbol("escape-layer");
 
-  createTrackedEffect(() => {
-    if (!options.enabled()) return;
+  createEffect(
+    () => options.enabled(),
+    (enabled) => {
+      if (!enabled) return;
 
-    const layer: EscapeLayer = { id, onEscape: options.onEscape };
-    layers.push(layer);
-    syncListener();
-
-    return () => {
-      const index = layers.findIndex((item) => item.id === id);
-      // 每个层只 cleanup 一次，id 必然还在栈里。
-      layers.splice(index, 1);
+      const layer: EscapeLayer = { id, onEscape: options.onEscape };
+      layers.push(layer);
       syncListener();
-    };
-  });
+
+      return () => {
+        const index = layers.findIndex((item) => item.id === id);
+        // 每个层只 cleanup 一次，id 必然还在栈里。
+        layers.splice(index, 1);
+        syncListener();
+      };
+    },
+  );
 }

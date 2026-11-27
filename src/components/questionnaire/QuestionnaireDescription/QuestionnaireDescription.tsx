@@ -5,7 +5,7 @@ import {
   omit,
   createMemo,
 } from "solid-js";
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
 import type { QuestionnaireDescriptionProps } from "../questionnaire.types";
@@ -20,11 +20,11 @@ export function QuestionnaireDescription<T extends ValidComponent = "p">(
   }));
   const id = props.id ?? createUniqueId();
   onSettled(() => item.registerDescription(id));
+  const Component = dynamic(() => (props.component as ValidComponent) ?? "p");
 
   return (
-    <Dynamic
+    <Component
       {...rest()}
-      component={(props.component as ValidComponent) ?? "p"}
       id={id}
       data-slot="questionnaire-description"
       class={[clsx("text-sm text-muted-foreground text-pretty", props.class)]}

@@ -1,10 +1,4 @@
-import {
-  Show,
-  createTrackedEffect,
-  onCleanup,
-  omit,
-  createMemo,
-} from "solid-js";
+import { Show, onSettled, omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import type { AvatarImageProps } from "./AvatarImage.types";
 import { useAvatarContext } from "../Avatar/Avatar.context";
@@ -14,14 +8,9 @@ export const AvatarImage = (props: AvatarImageProps) => {
     useAvatarContext();
 
   // 图片存在期间登记给 Avatar：这样"没有图片"时 AvatarFallback 才知道该顶上
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
+  onSettled(() => {
     setImagePresent(true);
-    cleanupFns.push(() => setImagePresent(false));
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
+    return () => setImagePresent(false);
   });
 
   const others = createMemo(() => ({ ...omit(props, "alt", "class") }));

@@ -1,5 +1,5 @@
 import { omit, createMemo, merge } from "solid-js";
-import { Dynamic, type ValidComponent } from "@solidjs/web";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { markerVariants } from "./Marker.styles";
 import type { MarkerProps } from "./Marker.types";
@@ -18,11 +18,11 @@ export const Marker = <T extends ValidComponent = "div">(
   const rest = createMemo(() => ({
     ...omit(merged, "variant", "component", "class"),
   }));
+  const Component = dynamic(() => merged.component as ValidComponent);
 
   return (
-    <Dynamic
+    <Component
       {...rest()}
-      component={merged.component as ValidComponent}
       data-slot="marker"
       data-variant={merged.variant}
       class={[clsx(markerVariants({ variant: merged.variant }), merged.class)]}
