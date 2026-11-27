@@ -1,11 +1,11 @@
-import { Show, onCleanup, omit, createMemo } from "solid-js";
+import { Show, onCleanup, omit, createMemo, merge } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { clsx, createRefEffect, mergeDefaults } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import type { ComboboxContentProps } from "./ComboboxContent.types";
 import { useComboboxContent } from "./useComboboxContent";
 
 export function ComboboxContent(props: ComboboxContentProps) {
-  const merged = mergeDefaults(
+  const merged = merge(
     { side: "bottom", align: "start", sideOffset: 6, alignOffset: 0 } as const,
     props,
   );

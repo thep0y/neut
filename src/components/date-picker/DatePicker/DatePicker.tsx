@@ -1,8 +1,8 @@
-import { createMemo, createSignal, omit } from "solid-js";
+import { createMemo, createSignal, omit, merge } from "solid-js";
 import { ChevronDown } from "@lucide/solid";
 import { Calendar } from "~/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/popover";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import type { DatePickerProps } from "./DatePicker.types";
 import type { JSX } from "@solidjs/web";
 
@@ -23,7 +23,7 @@ function defaultFormatDate(date: Date, locale?: string): string {
  * 绕过这个封装，自己写 Popover + Calendar。
  */
 export function DatePicker(props: DatePickerProps): JSX.Element {
-  const merged = mergeDefaults(
+  const merged = merge(
     {
       placeholder: "Pick a date",
       align: "start" as const,

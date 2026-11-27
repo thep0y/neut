@@ -31,6 +31,12 @@ import { PopoverTrigger } from "~/components/popover/PopoverTrigger/PopoverTrigg
  * 需要手动派发 `animationend`。
  */
 
+function defined<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => entry !== undefined),
+  ) as Partial<T>;
+}
+
 function renderDialog(
   props: {
     defaultOpen?: boolean;
@@ -43,11 +49,13 @@ function renderDialog(
 ) {
   return render(() => (
     <Dialog
-      defaultOpen={props.defaultOpen}
-      open={props.open}
-      onOpenChange={props.onOpenChange}
-      lockScroll={props.lockScroll}
-      dismissOnEscape={props.dismissOnEscape}
+      {...defined({
+        defaultOpen: props.defaultOpen,
+        open: props.open,
+        onOpenChange: props.onOpenChange,
+        lockScroll: props.lockScroll,
+        dismissOnEscape: props.dismissOnEscape,
+      })}
     >
       <DialogTrigger>打开</DialogTrigger>
       <DialogContent {...props.contentProps}>

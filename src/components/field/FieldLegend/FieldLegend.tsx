@@ -1,9 +1,9 @@
-import { omit, createMemo } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { omit, createMemo, merge } from "solid-js";
+import { clsx } from "~/utils";
 import type { FieldLegendProps } from "./FieldLegend.types";
 
 export const FieldLegend = (props: FieldLegendProps) => {
-  const merged = mergeDefaults({ variant: "legend" } as const, props);
+  const merged = merge({ variant: "legend" } as const, props);
 
   const others = createMemo(() => ({ ...omit(merged, "variant", "class") }));
 

@@ -1,17 +1,14 @@
 import { ChevronRight } from "@lucide/solid";
-import { omit, createMemo } from "solid-js";
+import { omit, createMemo, merge } from "solid-js";
 import { Button } from "~/components/button";
 import type { MouseEventHandler } from "~/types";
-import { callEventHandler, clsx, mergeDefaults } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 import { useCarouselContext } from "../Carousel";
 import type { CarouselNextProps } from "./CarouselNext.types";
 
 export const CarouselNext = (props: CarouselNextProps) => {
   const { scrollNext, canScrollNext, orientation } = useCarouselContext();
-  const merged = mergeDefaults(
-    { variant: "outline", size: "sm" } as const,
-    props,
-  );
+  const merged = merge({ variant: "outline", size: "sm" } as const, props);
   const others = createMemo(() => ({
     ...omit(merged, "class", "onClick", "aria-label"),
   }));

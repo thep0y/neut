@@ -1,11 +1,11 @@
 import { Button } from "~/components/button/Button";
 import type { InputGroupButtonProps } from "./InputGroupButton.types";
-import { createMemo, omit } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { createMemo, omit, merge } from "solid-js";
+import { clsx } from "~/utils";
 import { inputGroupButtonVariants } from "./InputGroupButton.styles";
 
 export const InputGroupButton = (props: InputGroupButtonProps) => {
-  const merged = mergeDefaults(
+  const merged = merge(
     { type: "button", variant: "ghost", size: "xs" } as const,
     props,
   );

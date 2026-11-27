@@ -1,10 +1,10 @@
-import { omit, createMemo } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { omit, createMemo, merge } from "solid-js";
+import { clsx } from "~/utils";
 import type { ItemMediaProps } from "./ItemMedia.types";
 import { itemMediaVariants } from "./ItemMedia.styles";
 
 export const ItemMedia = (props: ItemMediaProps) => {
-  const merged = mergeDefaults({ variant: "ghost" } as const, props);
+  const merged = merge({ variant: "ghost" } as const, props);
 
   const others = createMemo(() => ({ ...omit(merged, "variant", "class") }));
 

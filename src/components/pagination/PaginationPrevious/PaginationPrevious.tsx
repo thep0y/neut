@@ -1,11 +1,11 @@
-import { omit, createMemo } from "solid-js";
+import { omit, createMemo, merge } from "solid-js";
 import type { PaginationPreviousProps } from "./PaginationPrevious.types";
 import { PaginationLink } from "../PaginationLink";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { ChevronLeft } from "@lucide/solid";
 
 export const PaginationPrevious = (props: PaginationPreviousProps) => {
-  const merged = mergeDefaults({ text: "Previous" }, props);
+  const merged = merge({ text: "Previous" }, props);
 
   const others = createMemo(() => ({ ...omit(merged, "text", "class") }));
 

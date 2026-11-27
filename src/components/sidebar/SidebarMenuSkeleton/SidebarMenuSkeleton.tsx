@@ -1,10 +1,10 @@
-import { Show, omit, createMemo } from "solid-js";
+import { Show, omit, createMemo, merge } from "solid-js";
 import type { SidebarMenuSkeletonProps } from "./SidebarMenuSkeleton.types";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { Skeleton } from "~/components/skeleton";
 
 export const SidebarMenuSkeleton = (props: SidebarMenuSkeletonProps) => {
-  const merged = mergeDefaults({ showIcon: false } as const, props);
+  const merged = merge({ showIcon: false } as const, props);
 
   const others = createMemo(() => ({ ...omit(merged, "showIcon", "class") }));
 

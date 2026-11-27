@@ -1,10 +1,10 @@
-import { createSignal, omit, createMemo } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { createSignal, omit, createMemo, merge } from "solid-js";
+import { clsx } from "~/utils";
 import type { AvatarProps } from "./Avatar.types";
 import { AvatarContext } from "./Avatar.context";
 
 export const Avatar = (props: AvatarProps) => {
-  const merged = mergeDefaults({ size: "md" } as const, props);
+  const merged = merge({ size: "md" } as const, props);
 
   const others = createMemo(() => ({
     ...omit(merged, "size", "class", "children"),

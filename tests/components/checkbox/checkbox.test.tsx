@@ -12,6 +12,12 @@ import { Checkbox } from "~/components/checkbox/Checkbox/Checkbox";
  * - `onChange` 是**自研回调**：收到的是新的 `boolean`，不是原生事件；
  * - `data-checked` / `data-disabled` 驱动样式。
  */
+function defined<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => entry !== undefined),
+  ) as Partial<T>;
+}
+
 function renderCheckbox(
   props: {
     defaultChecked?: boolean;
@@ -26,14 +32,16 @@ function renderCheckbox(
 ) {
   return render(() => (
     <Checkbox
-      defaultChecked={props.defaultChecked}
-      checked={props.checked}
-      indeterminate={props.indeterminate}
-      onChange={props.onChange}
-      disabled={props.disabled}
-      id={props.id}
-      name={props.name}
-      onKeyDown={props.onKeyDown}
+      {...defined({
+        defaultChecked: props.defaultChecked,
+        checked: props.checked,
+        indeterminate: props.indeterminate,
+        onChange: props.onChange,
+        disabled: props.disabled,
+        id: props.id,
+        name: props.name,
+        onKeyDown: props.onKeyDown,
+      })}
     />
   ));
 }

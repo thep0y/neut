@@ -1,11 +1,11 @@
-import { omit, createMemo } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { omit, createMemo, merge } from "solid-js";
+import { clsx } from "~/utils";
 import type { ItemProps } from "./Item.types";
 import { itemVariants } from "./Item.styles";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 
 export const Item = <T extends ValidComponent = "div">(props: ItemProps<T>) => {
-  const merged = mergeDefaults(
+  const merged = merge(
     { variant: "ghost", size: "sm", component: "div" } as const,
     props,
   );

@@ -64,19 +64,29 @@ interface LayoutOptions {
 }
 
 /** 两面板 + 一分隔条的最小组合 */
+function defined<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => entry !== undefined),
+  ) as Partial<T>;
+}
+
 function renderLayout(options: LayoutOptions = {}) {
   const result = render(() => (
     <ResizablePanelGroup
-      orientation={options.orientation}
-      onLayoutChange={options.onLayoutChange}
+      {...defined({
+        orientation: options.orientation,
+        onLayoutChange: options.onLayoutChange,
+      })}
     >
       <ResizablePanel id="a" defaultSize={50}>
         面板 A
       </ResizablePanel>
       <ResizableHandle
-        disabled={options.disabled}
-        withHandle={options.withHandle}
-        onDragging={options.onDragging}
+        {...defined({
+          disabled: options.disabled,
+          withHandle: options.withHandle,
+          onDragging: options.onDragging,
+        })}
         aria-label="调整"
       />
       <ResizablePanel id="b" defaultSize={50}>

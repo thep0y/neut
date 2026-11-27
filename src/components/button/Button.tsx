@@ -1,7 +1,7 @@
-import { children, createMemo, createUniqueId, omit } from "solid-js";
+import { children, createMemo, createUniqueId, omit, merge } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx, logger, mergeDefaults } from "~/utils";
+import { clsx, logger } from "~/utils";
 import s from "./Button.styles";
 import type { ButtonProps, ButtonValidElement } from "./Button.types";
 
@@ -10,7 +10,7 @@ const log = logger.child("Button");
 export const Button = <T extends ButtonValidElement = "button">(
   props: ButtonProps<T>,
 ) => {
-  const merged = mergeDefaults(
+  const merged = merge(
     {
       variant: "primary",
       size: "md",

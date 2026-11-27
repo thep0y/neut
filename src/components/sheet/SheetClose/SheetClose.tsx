@@ -1,7 +1,7 @@
-import { Show } from "solid-js";
+import { Show, merge } from "solid-js";
 import { X } from "@lucide/solid";
 import { Button } from "~/components/button";
-import { callEventHandler, mergeDefaults } from "~/utils";
+import { callEventHandler } from "~/utils";
 import { useDialogContext } from "~/components/dialog";
 import type { SheetCloseProps } from "../sheet.types";
 
@@ -12,10 +12,7 @@ import type { SheetCloseProps } from "../sheet.types";
 export const SheetClose = (props: SheetCloseProps) => {
   const { setOpen } = useDialogContext();
 
-  const merged = mergeDefaults(
-    { variant: "ghost", size: "sm" } as const,
-    props,
-  );
+  const merged = merge({ variant: "ghost", size: "sm" } as const, props);
 
   const handleClick = (event: MouseEvent) => {
     setOpen(false, "close-press", event);

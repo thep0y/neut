@@ -74,7 +74,11 @@ export const ScrollArea = (props: ScrollAreaProps) => {
         >
           {props.children}
         </div>
-        <ScrollBar orientation={props.orientation} />
+        <ScrollBar
+          {...(props.orientation === undefined
+            ? {}
+            : { orientation: props.orientation })}
+        />
       </ScrollAreaContext>
     </div>
   );

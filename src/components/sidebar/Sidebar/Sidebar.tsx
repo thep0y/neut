@@ -1,6 +1,6 @@
-import { Show, omit, createMemo } from "solid-js";
+import { Show, omit, createMemo, merge } from "solid-js";
 import type { SidebarProps } from "./Sidebar.types";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import {
   Sheet,
   SheetContent,
@@ -13,7 +13,7 @@ import { useSidebar } from "../SidebarProvider";
 export const Sidebar = (props: SidebarProps) => {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 
-  const merged = mergeDefaults(
+  const merged = merge(
     { side: "left", variant: "sidebar", collapsible: "offcanvas" } as const,
     props,
   );

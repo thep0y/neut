@@ -1,12 +1,12 @@
-import { omit, createMemo } from "solid-js";
+import { omit, createMemo, merge } from "solid-js";
 import type { SidebarGroupLabelProps } from "./SidebarGroupLabel.types";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 
 export const SidebarGroupLabel = <T extends ValidComponent = "div">(
   props: SidebarGroupLabelProps<T>,
 ) => {
-  const merged = mergeDefaults({ component: "div" } as const, props);
+  const merged = merge({ component: "div" } as const, props);
 
   const others = createMemo(() => ({ ...omit(merged, "component", "class") }));
 

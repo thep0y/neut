@@ -170,6 +170,7 @@ describe("sheet 集成 - 打开与关闭流程", () => {
     const mounted = content()!;
 
     fireEvent.click(overlay() as HTMLElement);
+    flush();
     fireEvent.animationEnd(mounted);
 
     flush();

@@ -1,10 +1,10 @@
 import type { InputGroupAddonProps } from "./InputGroupAddon.types";
 import { inputGroupAddonVariants } from "./InputGroupAddon.styles";
-import { omit, createMemo } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { omit, createMemo, merge } from "solid-js";
+import { clsx } from "~/utils";
 
 export const InputGroupAddon = (props: InputGroupAddonProps) => {
-  const merged = mergeDefaults({ align: "inline-start" } as const, props);
+  const merged = merge({ align: "inline-start" } as const, props);
 
   const others = createMemo(() => ({ ...omit(merged, "align", "class") }));
 

@@ -1,7 +1,7 @@
-import { Show, omit, createMemo } from "solid-js";
+import { Show, omit, createMemo, merge } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import type { SidebarMenuButtonProps } from "./SidebarMenuButton.types";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { useSidebar } from "../SidebarProvider";
 import { sidebarMenuButtonVariants } from "./SidebarMenuButton.styles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
@@ -11,7 +11,7 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
 ) => {
   const { isMobile, state } = useSidebar();
 
-  const merged = mergeDefaults(
+  const merged = merge(
     {
       isActive: false,
       variant: "ghost",

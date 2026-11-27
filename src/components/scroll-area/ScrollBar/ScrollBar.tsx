@@ -1,6 +1,6 @@
-import { createMemo, createSignal, omit } from "solid-js";
+import { createMemo, createSignal, omit, merge } from "solid-js";
 import type { ScrollBarProps } from "./ScrollBar.types";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { useScrollAreaContext } from "../ScrollArea";
 import {
   computeAriaValueNow,
@@ -21,7 +21,7 @@ import { useScrollBarInteraction } from "./useScrollBarInteraction";
 export const ScrollBar = (props: ScrollBarProps) => {
   const ctx = useScrollAreaContext();
 
-  const merged = mergeDefaults({ orientation: "vertical" } as const, props);
+  const merged = merge({ orientation: "vertical" } as const, props);
 
   const others = createMemo(() => ({
     ...omit(merged, "orientation", "class"),

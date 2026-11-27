@@ -1,11 +1,11 @@
-import { createMemo, createSignal, omit } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { createMemo, createSignal, omit, merge } from "solid-js";
+import { clsx } from "~/utils";
 import { toggleVariants } from "./Toggle.styles";
 import type { ToggleProps } from "./Toggle.types";
 import type { JSX } from "@solidjs/web";
 
 export function Toggle(props: ToggleProps): JSX.Element {
-  const merged = mergeDefaults({ type: "button" as const }, props);
+  const merged = merge({ type: "button" as const }, props);
 
   const rest = createMemo(() => ({
     ...omit(

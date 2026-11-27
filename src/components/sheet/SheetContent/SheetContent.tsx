@@ -1,5 +1,5 @@
-import { Show, omit, createMemo } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { Show, omit, createMemo, merge } from "solid-js";
+import { clsx } from "~/utils";
 import { DialogSurface } from "~/components/dialog";
 import { SheetClose } from "../SheetClose";
 import { closeClasses, contentBase, sideClasses } from "./SheetContent.styles";
@@ -10,7 +10,7 @@ import type { SheetContentProps } from "../sheet.types";
  * 通过 `data-side` + 方向类实现贴边与滑入滑出。
  */
 export const SheetContent = (props: SheetContentProps) => {
-  const merged = mergeDefaults(
+  const merged = merge(
     { side: "right" as const, showCloseButton: true },
     props,
   );

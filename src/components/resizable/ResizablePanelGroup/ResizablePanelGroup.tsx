@@ -1,5 +1,5 @@
-import { onCleanup, omit, createMemo } from "solid-js";
-import { clsx, createRefEffect, mergeDefaults } from "~/utils";
+import { onCleanup, omit, createMemo, merge } from "solid-js";
+import { clsx, createRefEffect } from "~/utils";
 import { ResizablePanelGroupContext } from "../resizable.context";
 import type { ResizablePanelGroupProps } from "../resizable.types";
 import { useResizablePanelGroup } from "../useResizablePanelGroup";
@@ -13,7 +13,7 @@ import { useDragCursor } from "./useDragCursor";
  * 本文件只负责默认值合并与框架渲染。
  */
 export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
-  const merged = mergeDefaults(
+  const merged = merge(
     { orientation: "horizontal" as const, keyboardResizeBy: 10 },
     props,
   );

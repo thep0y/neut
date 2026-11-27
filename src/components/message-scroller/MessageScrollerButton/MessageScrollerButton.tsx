@@ -4,10 +4,11 @@ import {
   createTrackedEffect,
   omit,
   createMemo,
+  merge,
 } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 import { ArrowDown } from "@lucide/solid";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerButtonProps } from "../message-scroller.types";
 
@@ -17,7 +18,7 @@ import type { MessageScrollerButtonProps } from "../message-scroller.types";
  */
 export function MessageScrollerButton(props: MessageScrollerButtonProps) {
   const ctx = useMessageScrollerContext("MessageScrollerButton");
-  const merged = mergeDefaults(
+  const merged = merge(
     {
       direction: "end" as const,
       behavior: "smooth" as ScrollBehavior,

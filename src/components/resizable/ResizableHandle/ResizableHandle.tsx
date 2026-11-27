@@ -1,5 +1,12 @@
-import { Show, createSignal, onCleanup, omit, createMemo } from "solid-js";
-import { clsx, createRefEffect, mergeDefaults } from "~/utils";
+import {
+  Show,
+  createSignal,
+  onCleanup,
+  omit,
+  createMemo,
+  merge,
+} from "solid-js";
+import { clsx, createRefEffect } from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { gripClasses, handleClasses } from "./ResizableHandle.styles";
 import { useResizableHandle } from "./useResizableHandle";
@@ -11,7 +18,7 @@ import type { ResizableHandleProps } from "../resizable.types";
  */
 export function ResizableHandle(props: ResizableHandleProps) {
   const ctx = useResizablePanelGroupContext("ResizableHandle");
-  const merged = mergeDefaults({ disabled: false, withHandle: false }, props);
+  const merged = merge({ disabled: false, withHandle: false }, props);
   const rest = createMemo(() => ({
     ...omit(
       merged,

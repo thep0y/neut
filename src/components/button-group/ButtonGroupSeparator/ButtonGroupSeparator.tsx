@@ -1,11 +1,11 @@
-import {} from "solid-js";
+import { merge } from "solid-js";
 import { Separator } from "~/components/separator";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import classes from "./ButtonGroupSeparator.styles";
 import type { ButtonGroupSeparatorProps } from "./ButtonGroupSeparator.types";
 
 export const ButtonGroupSeparator = (props: ButtonGroupSeparatorProps) => {
-  const merged = mergeDefaults({ orientation: "vertical" } as const, props);
+  const merged = merge({ orientation: "vertical" } as const, props);
 
   return (
     <Separator

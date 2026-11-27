@@ -3,16 +3,14 @@ import {
   createUniqueId,
   omit,
   createMemo,
+  merge,
 } from "solid-js";
 import type { InputProps } from "./Input.types";
-import { clsx, mergeRefs, mergeDefaults } from "~/utils";
+import { clsx, mergeRefs } from "~/utils";
 import type { JSX } from "@solidjs/web";
 
 export const Input = (props: InputProps) => {
-  const merged = mergeDefaults(
-    { id: createUniqueId(), type: "text" } as const,
-    props,
-  );
+  const merged = merge({ id: createUniqueId(), type: "text" } as const, props);
 
   const others = createMemo(() => ({
     ...omit(
@@ -83,7 +81,12 @@ export const Input = (props: InputProps) => {
   // 这样原生 form.reset() 能恢复到初始值。
   const syncDefaultValue = (el: HTMLInputElement) => {
     const next = merged.defaultValue;
-    if (!isControlled() && next !== undefined) el.defaultValue = String(next);
+    if (!isControlled() && next !== undefined) {
+      const text = String(next);
+      el.defaultValue = text;
+      // Solid 2 挂载时可能已经写过 value=""，此时 defaultValue 不再回填 value。
+      if (el.value === "") el.value = text;
+    }
   };
 
   createTrackedEffect(() => {

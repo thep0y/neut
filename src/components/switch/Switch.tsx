@@ -1,10 +1,10 @@
-import { createMemo, createSignal, omit } from "solid-js";
+import { createMemo, createSignal, omit, merge } from "solid-js";
 import type { SwitchProps } from "./Switch.types";
-import { callEventHandler, clsx, mergeDefaults } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 import { classes } from "./Switch.styles";
 
 export const Switch = (props: SwitchProps) => {
-  const merged = mergeDefaults({ size: "md" } as const, props);
+  const merged = merge({ size: "md" } as const, props);
 
   const others = createMemo(() => ({
     ...omit(

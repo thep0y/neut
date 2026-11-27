@@ -4,15 +4,16 @@ import {
   createSignal,
   createUniqueId,
   omit,
+  merge,
 } from "solid-js";
 import type { CheckboxProps } from "./Checkbox.types";
-import { callEventHandler, clsx, mergeDefaults } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 import { classes } from "./Checkbox.styles";
 import { CheckboxIndicator } from "../CheckboxIndicator";
 
 export const Checkbox = (props: CheckboxProps) => {
   const defaultID = createUniqueId();
-  const merged = mergeDefaults(
+  const merged = merge(
     { id: defaultID, name: defaultID, defaultChecked: false } as const,
     props,
   );

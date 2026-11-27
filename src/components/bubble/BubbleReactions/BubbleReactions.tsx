@@ -1,5 +1,5 @@
-import { omit, createMemo } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { omit, createMemo, merge } from "solid-js";
+import { clsx } from "~/utils";
 import { bubbleReactionsVariants } from "./BubbleReactions.styles";
 import type { BubbleReactionsProps } from "./BubbleReactions.types";
 
@@ -8,10 +8,7 @@ import type { BubbleReactionsProps } from "./BubbleReactions.types";
  * 交互型则渲染 Button 并给纯图标按钮 aria-label。
  */
 export function BubbleReactions(props: BubbleReactionsProps) {
-  const merged = mergeDefaults(
-    { side: "bottom", align: "end" } as const,
-    props,
-  );
+  const merged = merge({ side: "bottom", align: "end" } as const, props);
   const rest = createMemo(() => ({
     ...omit(merged, "side", "align", "class"),
   }));

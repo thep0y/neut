@@ -1,6 +1,6 @@
-import { For, omit, createMemo } from "solid-js";
+import { For, omit, createMemo, merge } from "solid-js";
 import type { SliderProps } from "./Slider.types";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { classes } from "./Slider.styles";
 import { SliderControl } from "../SliderControl";
 import { SliderTrack } from "../SliderTrack";
@@ -10,7 +10,7 @@ import { useSlider } from "./useSlider";
 import { SliderContext } from "./Slider.context";
 
 export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
-  const merged = mergeDefaults(
+  const merged = merge(
     {
       orientation: "horizontal",
       dir: "ltr",

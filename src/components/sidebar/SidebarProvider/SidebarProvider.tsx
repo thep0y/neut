@@ -4,6 +4,7 @@ import {
   createSignal,
   onCleanup,
   omit,
+  merge,
 } from "solid-js";
 import type { SidebarProviderProps } from "./SidebarProvider.types";
 import {
@@ -14,11 +15,11 @@ import {
   SIDEBAR_WIDTH_ICON,
 } from "./SidebarProvider.consts";
 import { SidebarContext } from "./SidebarProvider.context";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { useIsMobile } from "./useIsMobile";
 
 export const SidebarProvider = (props: SidebarProviderProps) => {
-  const merged = mergeDefaults({ defaultOpen: true } as const, props);
+  const merged = merge({ defaultOpen: true } as const, props);
   const others = createMemo(() => ({
     ...omit(
       merged,

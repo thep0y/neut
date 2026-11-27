@@ -5,9 +5,10 @@ import {
   createTrackedEffect,
   omit,
   untrack,
+  merge,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { clsx, createRefEffect, mergeDefaults } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { QuestionnaireItemContext } from "../questionnaire.context";
 import { useQuestionnaireItem } from "../useQuestionnaireItem";
 import type {
@@ -70,7 +71,7 @@ function QuestionnaireItemFieldset(props: ItemFieldsetProps) {
 
 /** 单个题目:fieldset,非激活时 hidden + inert,并向 Root 注册命令式句柄 */
 export function QuestionnaireItem(props: QuestionnaireItemProps) {
-  const merged = mergeDefaults(
+  const merged = merge(
     { required: false, multiple: false, disabled: false, invalid: false },
     props,
   );

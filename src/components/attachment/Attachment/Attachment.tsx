@@ -1,5 +1,5 @@
-import { omit, createMemo } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { omit, createMemo, merge } from "solid-js";
+import { clsx } from "~/utils";
 import { attachmentVariants } from "./Attachment.styles";
 import type { AttachmentProps } from "./Attachment.types";
 
@@ -8,7 +8,7 @@ import type { AttachmentProps } from "./Attachment.types";
  * 移植自 shadcn Base UI 版 Attachment。
  */
 export const Attachment = (props: AttachmentProps) => {
-  const merged = mergeDefaults(
+  const merged = merge(
     {
       state: "done",
       size: "default",

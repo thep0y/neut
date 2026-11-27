@@ -99,7 +99,9 @@ export function DialogSurface(props: DialogSurfaceProps) {
             aria-hidden="true"
           />
           <DialogOverlay
-            dismissOnOverlayClick={props.dismissOnOverlayClick}
+            {...(props.dismissOnOverlayClick === undefined
+              ? {}
+              : { dismissOnOverlayClick: props.dismissOnOverlayClick })}
             class={props.overlayClass}
           />
           <span data-type="inside" class="sr-only" aria-hidden="true" />

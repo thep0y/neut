@@ -5,9 +5,10 @@ import {
   omit,
   untrack,
   createMemo,
+  merge,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { clsx, createRefEffect, mergeDefaults } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { QuestionnaireRootContext } from "../questionnaire.context";
 import { useQuestionnaireRoot } from "../useQuestionnaireRoot";
 import type { QuestionnaireProps } from "../questionnaire.types";
@@ -53,7 +54,7 @@ function QuestionnaireForm(props: QuestionnaireFormProps) {
 
 /** Questionnaire 根:渲染 form,持有进度、激活项、校验与导航状态 */
 export function Questionnaire(props: QuestionnaireProps) {
-  const merged = mergeDefaults({ noValidate: true }, props);
+  const merged = merge({ noValidate: true }, props);
   const rest = createMemo(() => ({
     ...omit(
       merged,

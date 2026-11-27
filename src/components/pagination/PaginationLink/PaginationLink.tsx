@@ -1,10 +1,10 @@
-import { omit } from "solid-js";
+import { omit, merge } from "solid-js";
 import type { PaginationLinkProps } from "./PaginationLink.types";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { Button } from "~/components/button";
 
 export const PaginationLink = (props: PaginationLinkProps) => {
-  const merged = mergeDefaults({ size: "md" } as const, props);
+  const merged = merge({ size: "md" } as const, props);
 
   const others = omit(merged, "size", "isActive", "class", "page", "children");
 

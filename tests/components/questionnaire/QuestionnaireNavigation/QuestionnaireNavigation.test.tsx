@@ -36,12 +36,22 @@ async function renderNav(
 ) {
   render(() => (
     <Questionnaire defaultItem={options.defaultItem ?? "q1"}>
-      <QuestionnaireItem name="q1" required={options.required}>
+      <QuestionnaireItem
+        name="q1"
+        {...(options.required === undefined
+          ? {}
+          : { required: options.required })}
+      >
         <QuestionnaireChoice value="a" defaultChecked>
           A1
         </QuestionnaireChoice>
       </QuestionnaireItem>
-      <QuestionnaireItem name="q2" required={options.required}>
+      <QuestionnaireItem
+        name="q2"
+        {...(options.required === undefined
+          ? {}
+          : { required: options.required })}
+      >
         <QuestionnaireChoice value="a" defaultChecked>
           A2
         </QuestionnaireChoice>

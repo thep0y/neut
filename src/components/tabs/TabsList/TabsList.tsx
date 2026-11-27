@@ -1,6 +1,6 @@
-import { omit, createMemo } from "solid-js";
+import { omit, createMemo, merge } from "solid-js";
 import type { TabsListProps } from "./TabsList.types";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { tabsListVariants } from "./TabsList.styles";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import { useTabsKeyboard } from "../Tabs/useTabsKeyboard";
@@ -8,7 +8,7 @@ import { callEventHandler } from "~/utils";
 import { TabsListContext } from "./TabsList.context";
 
 export const TabsList = (props: TabsListProps) => {
-  const merged = mergeDefaults(
+  const merged = merge(
     { variant: "secondary", activateOnFocus: false } as const,
     props,
   );

@@ -1,6 +1,6 @@
-import { omit } from "solid-js";
+import { omit, merge } from "solid-js";
 import { Button } from "~/components/button";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import type { MouseEventHandler } from "~/types";
 import { useQuestionnaireRootContext } from "../questionnaire.context";
 import type { QuestionnaireNavigationProps } from "../questionnaire.types";
@@ -26,7 +26,7 @@ function defaultLabel(kind: NavigationKind) {
 
 function NavButton(props: NavButtonProps) {
   const root = useQuestionnaireRootContext("QuestionnaireNavigation");
-  const merged = mergeDefaults(
+  const merged = merge(
     {
       variant: undefined,
       size: "md" as const,

@@ -9,6 +9,12 @@ import { Switch } from "~/components/switch/Switch";
  * 与 Checkbox 同族：可见 `role="switch"` 的 `<span>` + sr-only `<input type="checkbox">` 镜像，
  * `data-checked` 驱动滑块位移。差异是回调名为 `onCheckedChange`、且有 `size` 变体。
  */
+function defined<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => entry !== undefined),
+  ) as Partial<T>;
+}
+
 function renderSwitch(
   props: {
     defaultChecked?: boolean;
@@ -24,15 +30,17 @@ function renderSwitch(
 ) {
   return render(() => (
     <Switch
-      defaultChecked={props.defaultChecked}
-      checked={props.checked}
-      onCheckedChange={props.onCheckedChange}
-      disabled={props.disabled}
-      size={props.size}
-      id={props.id}
-      name={props.name}
-      value={props.value}
-      onKeyDown={props.onKeyDown}
+      {...defined({
+        defaultChecked: props.defaultChecked,
+        checked: props.checked,
+        onCheckedChange: props.onCheckedChange,
+        disabled: props.disabled,
+        size: props.size,
+        id: props.id,
+        name: props.name,
+        value: props.value,
+        onKeyDown: props.onKeyDown,
+      })}
     />
   ));
 }

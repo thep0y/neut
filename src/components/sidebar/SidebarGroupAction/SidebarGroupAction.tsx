@@ -1,12 +1,12 @@
-import { omit, createMemo } from "solid-js";
+import { omit, createMemo, merge } from "solid-js";
 import type { SidebarGroupActionProps } from "./SidebarGroupAction.types";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
 
 export const SidebarGroupAction = <T extends ValidComponent = "button">(
   props: SidebarGroupActionProps<T>,
 ) => {
-  const merged = mergeDefaults({ component: "button" } as const, props);
+  const merged = merge({ component: "button" } as const, props);
 
   const others = createMemo(() => ({ ...omit(merged, "component", "class") }));
 

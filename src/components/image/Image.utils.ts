@@ -11,7 +11,7 @@
  * 本文件不再自己实现上述任何一项，只负责顺序、默认值与最终 `props` / `meta` 组装。
  */
 
-import { omit } from "solid-js";
+import { omit, merge } from "solid-js";
 import { imageConfigDefault } from "./Image.config";
 import type {
   ImageConfig,
@@ -31,7 +31,6 @@ import {
 } from "./lib/dev-checks";
 import { defaultLoader, generateImgAttrs } from "./lib/loader";
 import { getInt, isStaticRequire, isStaticImport } from "./lib/static-import";
-import { mergeDefaults } from "~/utils";
 
 // 保持既有导入路径可用：`ImageElement` 从本模块拿 `handleLoading`，
 // `Image.types` 从本模块拿 `VALID_LOADING_VALUES` 的类型。
@@ -58,7 +57,7 @@ export function getImgProps(
   // 先解析配置：下面合并 props 默认值时要读 config.unoptimized
   const config = normalizeConfig(imgConf ?? imageConfigDefault);
 
-  const merged = mergeDefaults(
+  const merged = merge(
     {
       fill: false,
       priority: false,

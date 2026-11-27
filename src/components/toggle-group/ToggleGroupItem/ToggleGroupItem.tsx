@@ -1,5 +1,5 @@
-import { onCleanup, onSettled, omit, createMemo } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { onCleanup, onSettled, omit, createMemo, merge } from "solid-js";
+import { clsx } from "~/utils";
 import { toggleVariants } from "~/components/toggle/Toggle/Toggle.styles";
 import { callEventHandler } from "~/utils";
 import { useToggleGroupContext } from "../ToggleGroup/ToggleGroup.context";
@@ -21,7 +21,7 @@ export function ToggleGroupItem<
   // context 用宽值类型读取:item 无法从父级推导 group 的值类型,
   // 自己的 TValue 始终可以传给宽类型参数
   const ctx = useToggleGroupContext("ToggleGroupItem");
-  const merged = mergeDefaults({ type: "button" as const }, props);
+  const merged = merge({ type: "button" as const }, props);
 
   const rest = createMemo(() => ({
     ...omit(

@@ -41,7 +41,10 @@ function MobileSidebar(props: {
   return (
     <SidebarProvider>
       <OpenButton />
-      <Sidebar side={props.side} collapsible={props.collapsible ?? "offcanvas"}>
+      <Sidebar
+        {...(props.side === undefined ? {} : { side: props.side })}
+        collapsible={props.collapsible ?? "offcanvas"}
+      >
         <SidebarContent>
           <span data-testid="sidebar-child">导航内容</span>
         </SidebarContent>

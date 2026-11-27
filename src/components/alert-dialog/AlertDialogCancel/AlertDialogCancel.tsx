@@ -1,16 +1,12 @@
-import { omit, createMemo } from "solid-js";
+import { omit, createMemo, merge } from "solid-js";
 import type { AlertDialogCancelProps } from "./AlertDialogCancel.types";
 import { Button } from "~/components/button";
 import { useDialogContext } from "~/components/dialog";
-import { mergeDefaults } from "~/utils";
 
 export const AlertDialogCancel = (props: AlertDialogCancelProps) => {
   const { setOpen } = useDialogContext();
 
-  const merged = mergeDefaults(
-    { variant: "outline", size: "md" } as const,
-    props,
-  );
+  const merged = merge({ variant: "outline", size: "md" } as const, props);
   const others = createMemo(() => ({ ...omit(merged, "onClick") }));
 
   return (

@@ -1,10 +1,10 @@
-import { omit, createMemo } from "solid-js";
+import { omit, createMemo, merge } from "solid-js";
 import type { TabsProps } from "./Tabs.types";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { TabsProvider } from "./Tabs.context";
 
 export const Tabs = (props: TabsProps) => {
-  const merged = mergeDefaults(
+  const merged = merge(
     {
       orientation: "horizontal",
       loop: true,

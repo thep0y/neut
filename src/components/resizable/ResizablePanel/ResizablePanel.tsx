@@ -1,5 +1,5 @@
-import { createUniqueId, omit, createMemo } from "solid-js";
-import { clsx, createRefEffect, mergeDefaults } from "~/utils";
+import { createUniqueId, omit, createMemo, merge } from "solid-js";
+import { clsx, createRefEffect } from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { buildPanelStyleText, roundPercent } from "../resizable.utils";
 import type { ResizablePanelProps } from "../resizable.types";
@@ -13,7 +13,7 @@ import { useResizablePanel } from "./useResizablePanel";
  */
 export function ResizablePanel(props: ResizablePanelProps) {
   const ctx = useResizablePanelGroupContext("ResizablePanel");
-  const merged = mergeDefaults(
+  const merged = merge(
     { minSize: 0, maxSize: 100, collapsible: false, collapsedSize: 0 } as const,
     props,
   );

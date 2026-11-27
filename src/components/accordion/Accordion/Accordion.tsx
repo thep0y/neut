@@ -1,12 +1,12 @@
-import { omit, createMemo } from "solid-js";
-import { clsx, mergeDefaults } from "~/utils";
+import { omit, createMemo, merge } from "solid-js";
+import { clsx } from "~/utils";
 import { AccordionProvider } from "./Accordion.context";
 import type { AccordionProps } from "./Accordion.types";
 import { useAccordion } from "./useAccordion";
 import s from "./Accordion.styles";
 
 export const Accordion = (props: AccordionProps) => {
-  const merged = mergeDefaults(
+  const merged = merge(
     {
       hiddenUntilFound: false,
       loopFocus: true,

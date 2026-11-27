@@ -1,6 +1,6 @@
-import { omit, createMemo } from "solid-js";
+import { omit, createMemo, merge } from "solid-js";
 import { Dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx, mergeDefaults } from "~/utils";
+import { clsx } from "~/utils";
 import { markerVariants } from "./Marker.styles";
 import type { MarkerProps } from "./Marker.types";
 
@@ -11,7 +11,7 @@ import type { MarkerProps } from "./Marker.types";
 export const Marker = <T extends ValidComponent = "div">(
   props: MarkerProps<T>,
 ) => {
-  const merged = mergeDefaults(
+  const merged = merge(
     { variant: "default", component: "div" } as const,
     props,
   );
