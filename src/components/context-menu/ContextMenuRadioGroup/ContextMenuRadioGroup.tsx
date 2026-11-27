@@ -1,4 +1,4 @@
-import { createMemo, createSignal, omit } from "solid-js";
+import { createMemo, createSignal, omit, untrack } from "solid-js";
 import {
   ContextMenuGroupContext,
   ContextMenuRadioGroupContext,
@@ -33,7 +33,10 @@ export function ContextMenuRadioGroup(props: ContextMenuRadioGroupProps) {
     ),
   }));
 
-  const [internalValue, setInternalValue] = createSignal(props.defaultValue);
+  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
+  const [internalValue, setInternalValue] = createSignal(
+    untrack(() => props.defaultValue),
+  );
   const value = createMemo(() =>
     props.value !== undefined ? props.value : internalValue(),
   );

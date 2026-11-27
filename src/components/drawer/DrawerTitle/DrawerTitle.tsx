@@ -1,10 +1,4 @@
-import {
-  createUniqueId,
-  onCleanup,
-  onSettled,
-  omit,
-  createMemo,
-} from "solid-js";
+import { createUniqueId, onSettled, omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerTitleProps } from "./DrawerTitle.types";
@@ -15,13 +9,8 @@ export function DrawerTitle(props: DrawerTitleProps) {
   const id = `drawer-title-${createUniqueId()}`;
 
   onSettled(() => {
-    const cleanupFns: (() => void)[] = [];
     ctx.setTitleId(id);
-    cleanupFns.push(() => ctx.setTitleId(undefined));
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
+    return () => ctx.setTitleId(undefined);
   });
 
   return (

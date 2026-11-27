@@ -1,10 +1,4 @@
-import {
-  Show,
-  createTrackedEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from "solid-js";
+import { Show, createEffect, createMemo, createSignal } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx, dataBoolean } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
@@ -23,16 +17,15 @@ export function ComboboxItem(props: {
   );
   const [hovered, setHovered] = createSignal(false);
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!props.disabled) return;
-    const unregister = ctx.registerItemDisabled(props.value);
-    cleanupFns.push(unregister);
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+  // 禁用项注册到 context 的禁用集合；value 或 disabled 变化时重新登记，
+  // 由 effect 返回的注销函数清掉旧值。
+  createEffect(
+    () => ({ value: props.value, disabled: !!props.disabled }),
+    ({ value, disabled }) => {
+      if (!disabled) return;
+      return ctx.registerItemDisabled(value);
+    },
+  );
 
   return (
     <div

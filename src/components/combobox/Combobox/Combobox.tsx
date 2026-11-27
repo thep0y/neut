@@ -1,6 +1,6 @@
 import {
   type Accessor,
-  createTrackedEffect,
+  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -149,9 +149,12 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
 
   // 关闭或过滤时不能继续保留上一次的高亮下标，否则 aria-activedescendant
   // 会指向已经不存在的项。
-  createTrackedEffect(() => {
-    if (!open()) setActiveIndex(-1);
-  });
+  createEffect(
+    () => open(),
+    (open) => {
+      if (!open) setActiveIndex(-1);
+    },
+  );
 
   const selectedItems = createMemo(() => {
     const current = value();

@@ -1,7 +1,7 @@
 import { Show, omit, createMemo, merge } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import type { SidebarMenuButtonProps } from "./SidebarMenuButton.types";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { useSidebar } from "../SidebarProvider";
 import { sidebarMenuButtonVariants } from "./SidebarMenuButton.styles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
@@ -42,13 +42,7 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
           data-slot="sidebar-menu-button"
           data-sidebar="menu-button"
           data-size={merged.size}
-          data-active={
-            merged.isActive === undefined
-              ? undefined
-              : merged.isActive
-                ? "true"
-                : "false"
-          }
+          data-active={dataBoolean(merged.isActive)}
           class={[
             clsx(
               sidebarMenuButtonVariants({
@@ -68,13 +62,7 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
           data-slot="sidebar-menu-button"
           data-sidebar="menu-button"
           data-size={merged.size}
-          data-active={
-            merged.isActive === undefined
-              ? undefined
-              : merged.isActive
-                ? "true"
-                : "false"
-          }
+          data-active={dataBoolean(merged.isActive)}
           class={[
             clsx(
               sidebarMenuButtonVariants({

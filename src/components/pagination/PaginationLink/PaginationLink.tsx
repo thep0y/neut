@@ -1,11 +1,14 @@
 import { omit, merge } from "solid-js";
 import type { PaginationLinkProps } from "./PaginationLink.types";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { Button } from "~/components/button";
 
 export const PaginationLink = (props: PaginationLinkProps) => {
   const merged = merge({ size: "md" } as const, props);
 
+  // props 是 page/children 的判别联合，merge 后省略出来的类型与 Button 的
+  // 多态 props 无法直接对齐（id 等属性含 RemoveAttribute），这里沿用原有的
+  // 类型断言；运行期只是把剩余属性透传给 <Button>。
   const others = omit(merged, "size", "isActive", "class", "page", "children");
 
   return (
@@ -15,13 +18,7 @@ export const PaginationLink = (props: PaginationLinkProps) => {
       size={merged.size}
       aria-current={merged.isActive ? "page" : undefined}
       data-slot="pagination-link"
-      data-active={
-        merged.isActive === undefined
-          ? undefined
-          : merged.isActive
-            ? "true"
-            : "false"
-      }
+      data-active={dataBoolean(merged.isActive)}
       class={[clsx(merged.class)]}
       icon={merged.page}
       aria-label={

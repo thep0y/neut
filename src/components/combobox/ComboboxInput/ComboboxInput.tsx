@@ -1,4 +1,4 @@
-import { Show, createTrackedEffect, onCleanup, merge, untrack } from "solid-js";
+import { Show, createEffect, merge, untrack } from "solid-js";
 import {
   InputGroup,
   InputGroupAddon,
@@ -26,12 +26,14 @@ export function ComboboxInput(props: {
 
   // 只有 reference 是真正的“外部锚点”（Trigger）时才抢焦点；
   // 无 Trigger 时 reference 会回退成输入组自身，不能据此自动聚焦。
-  createTrackedEffect(() => {
-    const reference = ctx.reference();
-    if (ctx.open() && reference && reference !== groupEl && inputEl) {
-      inputEl.focus();
-    }
-  });
+  createEffect(
+    () => ({ open: ctx.open(), reference: ctx.reference() }),
+    ({ open, reference }) => {
+      if (open && reference && reference !== groupEl && inputEl) {
+        inputEl.focus();
+      }
+    },
+  );
 
   const { activeOptionId, onKeyDown } = createComboboxKeyboard(ctx);
 

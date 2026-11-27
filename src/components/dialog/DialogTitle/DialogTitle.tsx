@@ -1,4 +1,4 @@
-import { createUniqueId, onCleanup, omit, createMemo } from "solid-js";
+import { createUniqueId, onSettled, omit, createMemo } from "solid-js";
 import type { DialogTitleProps } from "./DialogTitle.types";
 import { clsx } from "~/utils";
 import { classes } from "./DialogTitle.styles";
@@ -11,8 +11,12 @@ export const DialogTitle = (props: DialogTitleProps) => {
 
   const id = createUniqueId();
 
-  queueMicrotask(() => setTitleID(id));
-  onCleanup(() => queueMicrotask(() => setTitleID(undefined)));
+  // 挂载后把 id 注册给 DialogSurface（Solid 2 不允许在组件 body 里直接写信号，
+  // 用 onSettled 作为一次性的 setup/teardown）。
+  onSettled(() => {
+    setTitleID(id);
+    return () => setTitleID(undefined);
+  });
 
   return (
     <h2

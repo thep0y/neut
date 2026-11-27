@@ -95,6 +95,9 @@ export function useCarouselTouchDrag(
     };
   };
 
+  // pointerdown 监听是在 ref 回调（attach）里懒绑定的，而 Solid 的 ref 回调
+  // 不能返回 cleanup，所以这里在组件 owner 上登记解绑；不能用 onSettled
+  // 代替（它只能在 setup 时登记，覆盖不到 ref 的生命周期）。
   onCleanup(() => detach());
 
   return { dragOffset, dragging, attach };

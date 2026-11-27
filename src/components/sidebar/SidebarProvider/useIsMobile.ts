@@ -1,4 +1,4 @@
-import { createSignal, onCleanup } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 /** 与 Tailwind 的 md 断点一致：小于 768px 视为移动端 */
 export const MOBILE_BREAKPOINT = 768;
@@ -18,11 +18,15 @@ export function useIsMobile(): () => boolean {
       : undefined;
 
   const [isMobile, setIsMobile] = createSignal(list?.matches ?? false);
+
+  // matchMedia 订阅是组件级 setup：在首个 settle 后注册，并返回解绑函数。
   if (list) {
-    const handleChange = (event: MediaQueryListEvent) =>
-      setIsMobile(event.matches);
-    list.addEventListener("change", handleChange);
-    onCleanup(() => list.removeEventListener("change", handleChange));
+    onSettled(() => {
+      const handleChange = (event: MediaQueryListEvent) =>
+        setIsMobile(event.matches);
+      list.addEventListener("change", handleChange);
+      return () => list.removeEventListener("change", handleChange);
+    });
   }
 
   return isMobile;

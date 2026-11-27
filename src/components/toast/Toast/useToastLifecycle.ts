@@ -1,10 +1,4 @@
-import {
-  type Accessor,
-  createTrackedEffect,
-  createSignal,
-  onCleanup,
-  onSettled,
-} from "solid-js";
+import { type Accessor, createEffect, createSignal, onSettled } from "solid-js";
 import type { ToastT } from "./Toast.types";
 
 /** 未指定 duration 时的存活时间 */
@@ -27,6 +21,18 @@ export interface ToastLifecycle {
   close: () => void;
 }
 
+/** 退场所需的一份已提交快照；effect 回调只消费它，避免在 untracked 阶段读 store */
+interface ToastSnapshot {
+  toast: ToastT;
+  id: string;
+  deleted: boolean;
+  loading: boolean;
+  duration: number | undefined;
+  fallbackDuration: number | undefined;
+  onDismiss: ToastT["onDismiss"];
+  onAutoClose: ToastT["onAutoClose"];
+}
+
 /**
  * Toast 的进出场生命周期：只关心"什么时候 open、什么时候 closed、什么时候移除"，
  * 不关心长什么样。渲染层订阅 `animationState` 决定 data-state 与动画。
@@ -47,58 +53,68 @@ export function useToastLifecycle(
   let open = false;
 
   onSettled(() => {
-    const cleanupFns: (() => void)[] = [];
     const raf = requestAnimationFrame(() => {
       open = true;
       setAnimationState("open");
     });
-    cleanupFns.push(() => cancelAnimationFrame(raf));
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
+    return () => cancelAnimationFrame(raf);
   });
 
-  const close = () => {
+  // 退场需要的所有数据在 compute 阶段一次性取出：Solid 2 的 effect 回调是
+  // untracked 的，直接读 store 会触发 STRICT_READ_UNTRACKED 警告，也拿不到更新。
+  const snapshotToast = (): ToastSnapshot => {
+    const toast = options.toast();
+    return {
+      toast,
+      id: toast.id,
+      deleted: toast.delete === true,
+      loading: toast.type === "loading",
+      duration: toast.duration,
+      fallbackDuration: options.duration(),
+      onDismiss: toast.onDismiss,
+      onAutoClose: toast.onAutoClose,
+    };
+  };
+
+  const finishClose = (snapshot: ToastSnapshot) => {
     if (!open) return;
     open = false;
 
     setAnimationState("closed");
-    options.toast().onDismiss?.(options.toast());
-    setTimeout(() => options.onRemove(options.toast().id), EXIT_ANIMATION_MS);
+    snapshot.onDismiss?.(snapshot.toast);
+    setTimeout(() => options.onRemove(snapshot.id), EXIT_ANIMATION_MS);
   };
 
-  // 外部 dismiss：把 delete 标记转换成退场动画
-  createTrackedEffect(() => {
-    if (options.toast().delete && animationState() === "open") {
-      close();
-    }
-  });
+  const close = () => finishClose(snapshotToast());
 
-  // 自动关闭计时器
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    const current = options.toast();
+  // 外部 dismiss：把 delete 标记转换成退场动画（effect 只消费快照，不读 store）。
+  createEffect(
+    () => ({ snapshot: snapshotToast(), state: animationState() }),
+    ({ snapshot, state }) => {
+      if (snapshot.deleted && state === "open") finishClose(snapshot);
+    },
+  );
+
+  // 自动关闭计时器：compute 订阅 delete/type/duration 与 Toaster 级兜底 duration，
+  // effect 只负责排定时器并返回清理函数。
+  createEffect(snapshotToast, (snapshot) => {
     if (
-      current.delete ||
-      current.type === "loading" ||
-      current.duration === Infinity ||
-      current.duration === 0
+      snapshot.deleted ||
+      snapshot.loading ||
+      snapshot.duration === Infinity ||
+      snapshot.duration === 0
     ) {
       return;
     }
 
-    const delay = current.duration ?? options.duration() ?? TOAST_LIFETIME;
+    const delay =
+      snapshot.duration ?? snapshot.fallbackDuration ?? TOAST_LIFETIME;
     const timer = setTimeout(() => {
-      current.onAutoClose?.(current);
-      close();
+      snapshot.onAutoClose?.(snapshot.toast);
+      finishClose(snapshot);
     }, delay);
 
-    cleanupFns.push(() => clearTimeout(timer));
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
+    return () => clearTimeout(timer);
   });
 
   return { animationState, close };

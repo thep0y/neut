@@ -1,4 +1,4 @@
-import { createSignal, omit, createMemo } from "solid-js";
+import { createSignal, omit, createMemo, untrack } from "solid-js";
 import { clsx } from "~/utils";
 import { CarouselContext } from "./Carousel.context";
 import type { CarouselProps } from "./Carousel.types";
@@ -26,9 +26,11 @@ export const Carousel = (props: CarouselProps) => {
   // 键盘监听会拿到 undefined 且永不补挂（键盘导航曾因此完全失效）
   const [rootRef, setRootRef] = createSignal<HTMLElement | undefined>();
 
+  // autoPlay 是挂载期配置（Solid 1 时代同样只读一次）：untrack 明确这是
+  // 一次性快照，避免在组件 body 顶层直接读响应式 props。
   useAutoPlay(
-    props.autoPlay ?? false,
-    props.autoPlayInterval ?? 3000,
+    untrack(() => props.autoPlay ?? false),
+    untrack(() => props.autoPlayInterval ?? 3000),
     state.scrollNext,
   );
 

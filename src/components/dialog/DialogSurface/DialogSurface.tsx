@@ -1,10 +1,4 @@
-import {
-  Show,
-  createTrackedEffect,
-  createSignal,
-  omit,
-  createMemo,
-} from "solid-js";
+import { Show, createEffect, createSignal, omit, createMemo } from "solid-js";
 import type { DialogSurfaceProps } from "./DialogSurface.types";
 import type { JSX } from "@solidjs/web";
 import { DialogPortal } from "../DialogPortal";
@@ -48,46 +42,30 @@ export function DialogSurface(props: DialogSurfaceProps) {
   const [descriptionID, setDescriptionID] = createSignal<string>();
   const contentContext = { setTitleID, setDescriptionID };
   let surfaceRef: HTMLElement | undefined;
-  let exitTimer: ReturnType<typeof setTimeout> | undefined;
 
   // 打开时把焦点移进浮层，否则键盘/读屏用户仍停在触发按钮上，
   // 拿不到"对话框已打开"的上下文（Drawer 同样处理）。
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!open()) return;
-    const frame = requestAnimationFrame(() => {
-      surfaceRef?.focus({ preventScroll: true });
-    });
-    cleanupFns.push(() => cancelAnimationFrame(frame));
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) return;
+      const frame = requestAnimationFrame(() => {
+        surfaceRef?.focus({ preventScroll: true });
+      });
+      return () => cancelAnimationFrame(frame);
+    },
+  );
 
   // 不能只依赖 animationend：motion-reduce:animate-none、自定义 class 覆盖动画、
   // 或忘记引入 keyframes 时，close 后节点会永久挂载，overlay 一直拦截点击。
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    // 重开/已打开时直接返回：上一次 effect 的 onCleanup 已经清掉旧定时器，
-    // 这里不再重复判断，避免出现一条永远走不到的防御分支。
-    if (open() || !show()) return;
-
-    exitTimer = setTimeout(() => {
-      exitTimer = undefined;
-      setShow(false);
-    }, EXIT_FALLBACK_MS);
-    cleanupFns.push(() => {
-      if (exitTimer !== undefined) {
-        clearTimeout(exitTimer);
-        exitTimer = undefined;
-      }
-    });
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+  createEffect(
+    () => ({ open: open(), show: show() }),
+    (state) => {
+      if (state.open || !state.show) return;
+      const timer = setTimeout(() => setShow(false), EXIT_FALLBACK_MS);
+      return () => clearTimeout(timer);
+    },
+  );
 
   return (
     <Show when={show()}>

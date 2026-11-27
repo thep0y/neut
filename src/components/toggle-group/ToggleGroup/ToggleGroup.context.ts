@@ -48,7 +48,7 @@ export interface ToggleGroupStateProps<
  * ToggleGroup 的唯一状态源:选中值(受控/非受控)、焦点高亮、item 注册表。
  *
  * 返回的 context 值里所有字段都是 accessor,因此传入的 `props` 可以是
- * splitProps 得到的响应式代理,读取始终是最新值。
+ * `omit` / `merge` 得到的响应式视图,读取始终是最新值。
  * 组件根只负责输出 DOM 与 data-* 样式钩子,状态与交互算法收敛在这里。
  *
  * 值类型由泛型参数决定;内部只用 `===` / `includes` 做同一性比较,

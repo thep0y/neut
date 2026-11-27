@@ -1,4 +1,4 @@
-import { createMemo, createSignal, createUniqueId } from "solid-js";
+import { createMemo, createSignal, createUniqueId, untrack } from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { PopoverContext } from "./Popover.context";
 import type { PopoverContextValue, PopoverProps } from "./Popover.types";
@@ -20,8 +20,9 @@ import type { JSX } from "@solidjs/web";
  * ```
  */
 export function Popover(props: PopoverProps): JSX.Element {
+  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

@@ -1,4 +1,4 @@
-import { onCleanup, createMemo, createTrackedEffect, omit } from "solid-js";
+import { createEffect, createMemo, omit } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { useSelectContent } from "./useSelectContent";
 import { useEscapeLayer } from "~/hooks";
@@ -99,52 +99,51 @@ export function SelectContent(props: SelectContentProps) {
   // 点击外部关闭：捕获阶段监听 + stopPropagation，在事件还没下沉到真正的目标
   // 元素之前就拦截掉，避免点击穿透到浮层下面被盖住的元素（细节见
   // production-tooltip 那边点击穿透问题的排查记录，这里直接复用同一个模式）。
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!ctx.open()) return;
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (
-        !ctx.reference()?.contains(target) &&
-        !ctx.floating()?.contains(target)
-      ) {
-        ctx.setOpen(false);
-        e.stopPropagation();
-      }
-    };
-    document.addEventListener("pointerdown", onPointerDown, { capture: true });
-    cleanupFns.push(() =>
-      document.removeEventListener("pointerdown", onPointerDown, {
+  createEffect(
+    () => ctx.open(),
+    (open) => {
+      if (!open) return;
+      const onPointerDown = (e: PointerEvent) => {
+        const target = e.target as Node;
+        if (
+          !ctx.reference()?.contains(target) &&
+          !ctx.floating()?.contains(target)
+        ) {
+          ctx.setOpen(false);
+          e.stopPropagation();
+        }
+      };
+      document.addEventListener("pointerdown", onPointerDown, {
         capture: true,
-      }),
-    );
+      });
 
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      return () =>
+        document.removeEventListener("pointerdown", onPointerDown, {
+          capture: true,
+        });
+    },
+  );
 
   // 打开时把键盘事件绑到 document，这样不需要抢 focus 也能用方向键
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!ctx.open()) return;
-    document.addEventListener("keydown", onKeyDown);
-    cleanupFns.push(() => document.removeEventListener("keydown", onKeyDown));
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+  createEffect(
+    () => ctx.open(),
+    (open) => {
+      if (!open) return;
+      document.addEventListener("keydown", onKeyDown);
+      return () => document.removeEventListener("keydown", onKeyDown);
+    },
+  );
 
   // 高亮项变化时自动滚动到可见区域
-  createTrackedEffect(() => {
-    const active = ctx.activeValue();
-    const el = contentElement();
-    if (!active || !el) return;
-    el.querySelector<HTMLElement>(
-      `[data-value="${CSS.escape(String(active))}"]`,
-    )?.scrollIntoView({ block: "nearest" });
-  });
+  createEffect(
+    () => ({ active: ctx.activeValue(), el: contentElement() }),
+    ({ active, el }) => {
+      if (!active || !el) return;
+      el.querySelector<HTMLElement>(
+        `[data-value="${CSS.escape(String(active))}"]`,
+      )?.scrollIntoView({ block: "nearest" });
+    },
+  );
 
   return (
     <Portal>

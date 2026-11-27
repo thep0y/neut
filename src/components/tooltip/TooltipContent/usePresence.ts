@@ -1,4 +1,4 @@
-import { type Accessor, createTrackedEffect, createSignal } from "solid-js";
+import { type Accessor, createEffect, createSignal, untrack } from "solid-js";
 
 /** 没有触发任何 CSS animation 时的兜底卸载延迟（ms） */
 export const EXIT_FALLBACK_MS = 300;
@@ -25,42 +25,49 @@ export interface UsePresenceOptions {
  * 置 false，交给 `<Show>` 卸载。若动画永远不会触发（没装动画库、只用了
  * transition 而自定义样式里没有 @keyframes），则由兜底定时器收尾。
  *
- * 单次关闭只会卸载一次：animationend 与兜底定时器都会在 `onCleanup` 里回收。
+ * 单次关闭只会卸载一次：animationend 与兜底定时器都由 effect 返回的 cleanup 回收。
  */
 export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
   const fallbackMs = options.fallbackMs ?? EXIT_FALLBACK_MS;
-  const [mounted, setMounted] = createSignal(options.visible());
+  // 初值只取一次快照（body 顶层读取不会被追踪），用 untrack 显式表达。
+  const [mounted, setMounted] = createSignal(untrack(options.visible));
 
   let wasVisible: boolean | undefined;
-  createTrackedEffect(() => {
-    const visible = options.visible();
-    const element = options.element();
-    const previous = wasVisible;
-    wasVisible = visible;
+  // compute 只读依赖；effect 里落 mounted 状态并接动画/兜底定时器。
+  createEffect(
+    () => ({ visible: options.visible(), element: options.element() }),
+    ({ visible, element }) => {
+      const previous = wasVisible;
+      wasVisible = visible;
 
-    if (visible) {
-      setMounted(true);
-    } else if (previous && element) {
+      if (visible) {
+        setMounted(true);
+        return;
+      }
+      // 走到这里必然 !visible，无需再判一次；首次运行（previous === undefined）
+      // 或元素还没挂载时直接卸载。
+      if (!previous || !element) {
+        setMounted(false);
+        return;
+      }
       if (options.consumeSuppressExitAnimation()) {
         setMounted(false);
-      } else {
-        const handleAnimationEnd = (event: AnimationEvent) => {
-          // 忽略从子元素冒泡上来的 animationend，只认元素自己播放的那个动画
-          if (event.target !== element) return;
-          setMounted(false);
-        };
-        element.addEventListener("animationend", handleAnimationEnd);
-        const fallback = window.setTimeout(() => setMounted(false), fallbackMs);
-        return () => {
-          element.removeEventListener("animationend", handleAnimationEnd);
-          window.clearTimeout(fallback);
-        };
+        return;
       }
-    } else {
-      // 走到这里必然 !visible（上面的 if 已排除 visible 分支），无需再判一次
-      setMounted(false);
-    }
-  });
+
+      const handleAnimationEnd = (event: AnimationEvent) => {
+        // 忽略从子元素冒泡上来的 animationend，只认元素自己播放的那个动画
+        if (event.target !== element) return;
+        setMounted(false);
+      };
+      element.addEventListener("animationend", handleAnimationEnd);
+      const fallback = window.setTimeout(() => setMounted(false), fallbackMs);
+      return () => {
+        element.removeEventListener("animationend", handleAnimationEnd);
+        window.clearTimeout(fallback);
+      };
+    },
+  );
 
   return mounted;
 }

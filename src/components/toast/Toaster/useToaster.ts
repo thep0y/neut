@@ -3,7 +3,6 @@ import {
   type Setter,
   createMemo,
   createSignal,
-  onCleanup,
   onSettled,
 } from "solid-js";
 import type { Position, ToastT } from "../Toast/Toast.types";
@@ -77,23 +76,21 @@ export function useToaster(options: UseToasterOptions): ToasterState {
   };
 
   onSettled(() => {
-    const cleanupFns: (() => void)[] = [];
     const onKeyDown = (event: KeyboardEvent) => {
       const hotkeyPressed =
         options.hotkey().length > 0 &&
         options
           .hotkey()
-          .every((key) => (event as any)[key] || event.code === key);
+          .every(
+            (key) =>
+              Boolean(event[key as keyof KeyboardEvent]) || event.code === key,
+          );
       if (hotkeyPressed) setExpanded((value) => !value);
       if (event.code === "Escape") setExpanded(false);
     };
 
     document.addEventListener("keydown", onKeyDown);
-    cleanupFns.push(() => document.removeEventListener("keydown", onKeyDown));
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
+    return () => document.removeEventListener("keydown", onKeyDown);
   });
 
   return { expanded, setExpanded, possiblePositions, visibleToastsForPosition };

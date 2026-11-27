@@ -6,7 +6,7 @@ import type {
 } from "../resizable.types";
 import { parseSize } from "../resizable.utils";
 
-/** 面板自己的配置（由 splitProps 得到，属性保持响应式读取） */
+/** 面板自己的配置（由 merge 合并默认值后得到，属性保持响应式读取） */
 export interface ResizablePanelLocal {
   defaultSize?: ResizableSize;
   minSize: ResizableSize;

@@ -54,7 +54,7 @@ const UNREACHABLE = new Map([
     "禁用守卫：AccordionTrigger 只渲染 <button disabled>，Solid 的事件委托对 disabled 元素直接跳过，click 不会进入该处理器",
   ],
   [
-    "src/components/context-menu/ContextMenuSubTrigger/ContextMenuSubTrigger.tsx:76",
+    "src/components/context-menu/ContextMenuSubTrigger/ContextMenuSubTrigger.tsx:85",
     "openedViaParent 的 false 侧：只有父浮层状态变化而子菜单尚未 open 时才走到，属防御性归一化",
   ],
   [
@@ -62,7 +62,7 @@ const UNREACHABLE = new Map([
     "长按竞态守卫：press 只在 pointerdown 写入，pointerup/pointercancel 会先清空它并取消定时器，onTrigger 触发时 press 必非空",
   ],
   [
-    "src/components/dialog/DialogSurface/DialogSurface.tsx:24",
+    "src/components/dialog/DialogSurface/DialogSurface.tsx:18",
     "cachedChildren 初始化分支：children 只在首次渲染解析并缓存，缓存后不会回到 undefined；false 侧仅用于 SSR/hydration 首帧",
   ],
   [
@@ -78,12 +78,8 @@ const UNREACHABLE = new Map([
     "dispose 只由当前元素对应的 ref cleanup 调用，attachedElement 必等于 popup；旧 cleanup 已先把引用清空",
   ],
   [
-    "src/components/dropdown-menu/DropdownMenuSubTrigger/DropdownMenuSubTrigger.tsx:68",
+    "src/components/dropdown-menu/DropdownMenuSubTrigger/DropdownMenuSubTrigger.tsx:77",
     "openedViaParent 的 false 侧：同 ContextMenuSubTrigger，只有父浮层状态变化而子菜单尚未 open 时才走到",
-  ],
-  [
-    "src/components/hover-card/HoverCardContent/useHoverCardContent.ts:98",
-    "else if (!visible)：进入 else 时 visible 必为假，条件恒真，false 侧不可达；保留是为了让隐藏语义显式",
   ],
   [
     "src/components/image/ImageElement.tsx:71",
@@ -98,11 +94,11 @@ const UNREACHABLE = new Map([
     "effect 首次执行时 element 尚未由 ref 写入，if (el) 的 false 侧属于挂载前的一次性路径，之后 element 恒存在",
   ],
   [
-    "src/components/popover/Popover/Popover.tsx:48",
+    "src/components/popover/Popover/Popover.tsx:49",
     "纵深防御：Popover 作为状态所有者在 openPopover 上自守 disabled，不依赖调用方先检查；触发器侧同名守卫已被用例覆盖",
   ],
   [
-    "src/components/popover/Popover/Popover.tsx:57",
+    "src/components/popover/Popover/Popover.tsx:58",
     "同上（togglePopover）",
   ],
   [
@@ -118,11 +114,11 @@ const UNREACHABLE = new Map([
     "注销闭包只在对应 item 已注册时调用，list 必含该 value；此前用变异测试确认",
   ],
   [
-    "src/components/tabs/TabsTrigger/TabsTrigger.tsx:83",
-    "禁用 tab 的 keydown 不会进入该处理器：Solid 事件委托跳过 disabled 元素；禁用行为另有用例断言",
+    "src/components/tabs/TabsTrigger/TabsTrigger.tsx:78",
+    "禁用 tab 的 click 不会进入该处理器：Solid 事件委托跳过 disabled 元素；禁用行为另有用例断言",
   ],
   [
-    "src/components/message-scroller/message-scroller.anchoring.ts:207",
+    "src/components/message-scroller/message-scroller.anchoring.ts:210",
     "if (applied) 的 false 侧不可达：函数入口已排除 !viewport，applied 的来源在同步执行内必为 true",
   ],
   [
@@ -148,10 +144,6 @@ const UNREACHABLE = new Map([
   [
     "src/components/checkbox/Checkbox/Checkbox.tsx:48",
     "inputRef 由 ref 回调在 effect 之前赋值；createEffect 首次执行时元素必然已存在，false 侧不可达",
-  ],
-  [
-    "src/utils/ref.ts:19",
-    "createRefEffect 的 effect 只在 ref 回调写入元素后执行；首次未赋值时 effect 尚未运行，!el 仅为防御性早退",
   ],
 ]);
 

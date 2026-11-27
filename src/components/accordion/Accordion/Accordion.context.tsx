@@ -1,6 +1,11 @@
-import { createContext, type ParentProps, useContext } from "solid-js";
+import {
+  createContext,
+  createStore,
+  type ParentProps,
+  untrack,
+  useContext,
+} from "solid-js";
 import type { AccordionValue } from "./Accordion.types";
-import { createStore } from "solid-js";
 
 interface AccordionContextValue {
   orientation: "horizontal" | "vertical";
@@ -25,15 +30,19 @@ export function AccordionProvider(
     onValueChange?: (value: (string | number)[]) => void;
   },
 ) {
+  // defaultValue 只是初始值：untrack 表示这是一次性快照，
+  // 之后 props.defaultValue 变化不应重置用户已经切换过的展开项。
   const [openMap, setOpenMap] = createStore<
     Record<string, AccordionValue | undefined>
   >(
-    (props.defaultValue ?? []).reduce(
-      (acc, val) => {
-        acc[String(val)] = val;
-        return acc;
-      },
-      {} as Record<string, AccordionValue | undefined>,
+    untrack(() =>
+      (props.defaultValue ?? []).reduce(
+        (acc, val) => {
+          acc[String(val)] = val;
+          return acc;
+        },
+        {} as Record<string, AccordionValue | undefined>,
+      ),
     ),
   );
 

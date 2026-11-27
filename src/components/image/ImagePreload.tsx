@@ -4,7 +4,7 @@
  * 以提升 LCP 图片的加载优先级。不包含任何 <img> 渲染逻辑。
  */
 
-import type { Component } from "solid-js";
+import { type Component, createMemo, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
 import type { ImgProps } from "./Image.types";
 
@@ -41,31 +41,39 @@ const ImagePreload: Component<ImagePreloadProps> = (props) => {
   const head = getImagePreloadHead();
   if (!head) return null;
 
-  const { imgAttributes: a } = props;
+  // 在 memo / JSX 里读 props，而不是在组件体里裸读：组件体不是追踪域，
+  // 裸读会触发 STRICT_READ_UNTRACKED；放进 memo 后 src 变化也能重算 key，
+  // head 里不会残留旧图的 preload。
+  const attrs = () => props.imgAttributes;
 
   // 唯一 key 避免重复插入相同的 preload
-  const linkKey = `__img-preload-${a.src}-${a.srcSet ?? ""}-${a.sizes ?? ""}`;
+  const linkKey = createMemo(() => {
+    const a = attrs();
+    return `__img-preload-${a.src}-${a.srcSet ?? ""}-${a.sizes ?? ""}`;
+  });
 
   // 若已存在相同 key 的 link，则跳过（SSR hydrate 场景）
-  if (head.querySelector(`link[data-img-key="${linkKey}"]`)) {
-    return null;
-  }
+  const alreadyInjected = createMemo(() =>
+    head.querySelector(`link[data-img-key="${linkKey()}"]`),
+  );
 
   return (
-    <Portal mount={head}>
-      <link
-        rel="preload"
-        as="image"
-        data-img-key={linkKey}
-        // 当存在 srcset 时不设置 href，遵从 spec
-        href={a.srcSet ? undefined : a.src}
-        imagesrcset={a.srcSet}
-        imagesizes={a.sizes}
-        crossorigin={a.crossorigin}
-        referrerpolicy={a.referrerpolicy}
-        fetchpriority={a.fetchpriority}
-      />
-    </Portal>
+    <Show when={!alreadyInjected()}>
+      <Portal mount={head}>
+        <link
+          rel="preload"
+          as="image"
+          data-img-key={linkKey()}
+          // 当存在 srcset 时不设置 href，遵从 spec
+          href={attrs().srcSet ? undefined : attrs().src}
+          imagesrcset={attrs().srcSet}
+          imagesizes={attrs().sizes}
+          crossorigin={attrs().crossorigin}
+          referrerpolicy={attrs().referrerpolicy}
+          fetchpriority={attrs().fetchpriority}
+        />
+      </Portal>
+    </Show>
   );
 };
 

@@ -1,4 +1,4 @@
-import { createMemo, createSignal, onCleanup } from "solid-js";
+import { createMemo, createSignal, onSettled, untrack } from "solid-js";
 import { useContextMenuContext } from "../ContextMenu/ContextMenu.context";
 import {
   ContextMenuSubmenuContext,
@@ -23,8 +23,9 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
   const root = useContextMenuContext("ContextMenuSub");
   const parentPopup = useContextMenuPopup("ContextMenuSub");
 
+  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
@@ -47,7 +48,8 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
       closeTimer = undefined;
     }
   };
-  onCleanup(cancelClose);
+  // 关闭定时器属于组件生命周期，onSettled 的返回值在 owner 释放时执行。
+  onSettled(() => cancelClose);
 
   const setOpen = (
     next: boolean,

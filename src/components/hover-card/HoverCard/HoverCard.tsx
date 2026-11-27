@@ -1,4 +1,10 @@
-import { createMemo, createSignal, createUniqueId, onCleanup } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  createUniqueId,
+  onSettled,
+  untrack,
+} from "solid-js";
 import { HoverCardContext } from "../hover-card.context";
 import type {
   HoverCardContextValue,
@@ -15,7 +21,7 @@ const DEFAULT_CLOSE_DELAY = 300;
  */
 export function HoverCard(props: HoverCardProps): JSX.Element {
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
@@ -81,7 +87,8 @@ export function HoverCard(props: HoverCardProps): JSX.Element {
     }
   };
 
-  onCleanup(clearTimers);
+  // 组件级 teardown：定时器随 owner 释放，交给 onSettled 的返回值统一回收。
+  onSettled(() => clearTimers);
 
   const ctx: HoverCardContextValue = {
     open,

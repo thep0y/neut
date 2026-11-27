@@ -1,8 +1,8 @@
 import {
-  createTrackedEffect,
+  createEffect,
   createMemo,
   createSignal,
-  onCleanup,
+  untrack,
   type Accessor,
 } from "solid-js";
 import type {
@@ -100,65 +100,62 @@ export function createPositioner(
   const [middlewareData, setMiddlewareData] = createSignal<MiddlewareData>({});
   const [isPositioned, setIsPositioned] = createSignal(false);
 
-  const update = () => {
-    const refEl = reference();
-    const floatEl = floating();
-    if (!refEl || !floatEl) {
-      setIsPositioned(false);
-      // 元素卸载后不能保留上一轮的 middlewareData：Tooltip/HoverCard 会把
-      // hide.referenceHidden 当作挂载门，残留 true 会让浮层永久无法重新挂载。
-      setMiddlewareData({});
-      return;
-    }
+  const update = () =>
+    untrack(() => {
+      const refEl = reference();
+      const floatEl = floating();
+      if (!refEl || !floatEl) {
+        setIsPositioned(false);
+        // 元素卸载后不能保留上一轮的 middlewareData：Tooltip/HoverCard 会把
+        // hide.referenceHidden 当作挂载门，残留 true 会让浮层永久无法重新挂载。
+        setMiddlewareData({});
+        return;
+      }
 
-    const result = computePosition(refEl, floatEl, {
+      const result = computePosition(refEl, floatEl, {
+        placement: unwrap(options.placement, "bottom"),
+        strategy: unwrap(options.strategy, "absolute"),
+        middleware: unwrap(options.middleware, []),
+      });
+
+      // 每个 setter 只有在值真正变化时才会触发下游更新（Solid 信号默认行为），
+      // 这就是“细粒度”的关键：只订阅 x 的节点不会因为 middlewareData 变化而重跑。
+      setX(result.x);
+      setY(result.y);
+      setPlacement(result.placement);
+      setStrategy(result.strategy);
+      setMiddlewareData(result.middlewareData);
+      setIsPositioned(true);
+    });
+
+  createEffect(
+    () => ({
+      refEl: reference(),
+      floatEl: floating(),
+      // 主动读取，建立依赖：placement/strategy/middleware 若是响应式访问器，
+      // 变化时也会重新进入 compute 并重新计算 + 重新挂 autoUpdate。
       placement: unwrap(options.placement, "bottom"),
       strategy: unwrap(options.strategy, "absolute"),
       middleware: unwrap(options.middleware, []),
-    });
+    }),
+    ({ refEl, floatEl }) => {
+      if (!refEl || !floatEl) {
+        setIsPositioned(false);
+        setMiddlewareData({});
+        return;
+      }
 
-    // 每个 setter 只有在值真正变化时才会触发下游更新（Solid 信号默认行为），
-    // 这就是“细粒度”的关键：只订阅 x 的节点不会因为 middlewareData 变化而重跑。
-    setX(result.x);
-    setY(result.y);
-    setPlacement(result.placement);
-    setStrategy(result.strategy);
-    setMiddlewareData(result.middlewareData);
-    setIsPositioned(true);
-  };
+      update();
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    const refEl = reference();
-    const floatEl = floating();
-    // 主动读取，建立依赖：placement/strategy/middleware 若是响应式访问器，
-    // 变化时也会重新进入这个 effect 并重新计算 + 重新挂 autoUpdate。
-    unwrap(options.placement, "bottom");
-    unwrap(options.strategy, "absolute");
-    unwrap(options.middleware, []);
-
-    if (!refEl || !floatEl) {
-      setIsPositioned(false);
-      setMiddlewareData({});
-      return;
-    }
-
-    update();
-
-    if (options.autoUpdate !== false) {
-      const cleanup = attachAutoUpdate(
+      if (options.autoUpdate === false) return;
+      return attachAutoUpdate(
         refEl,
         floatEl,
         update,
         typeof options.autoUpdate === "object" ? options.autoUpdate : {},
       );
-      cleanupFns.push(cleanup);
-    }
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+    },
+  );
 
   const floatingStyles = createMemo(() => ({
     position: strategy(),

@@ -1,8 +1,8 @@
 import {
-  createTrackedEffect,
+  createEffect,
   createSignal,
   createUniqueId,
-  onCleanup,
+  onSettled,
   type Accessor,
 } from "solid-js";
 import type { Placement, Positioner, ReferenceElement } from "~/lib";
@@ -128,11 +128,15 @@ export function createContextMenuPopupRuntime(
   });
 
   // 关闭时清空前缀缓冲：500ms 内重新打开不能继续吃旧输入。
-  createTrackedEffect(() => {
-    if (!options.open()) typeahead.reset();
-  });
+  createEffect(
+    () => options.open(),
+    (open) => {
+      if (!open) typeahead.reset();
+    },
+  );
 
-  onCleanup(() => typeahead.dispose());
+  // 卸载时清理未到期的定时器；onSettled 的返回值就是 owner 释放时的 teardown。
+  onSettled(() => typeahead.dispose);
 
   const onKeyDown = (event: KeyboardEvent) =>
     handleMenuKeyDown(event, {

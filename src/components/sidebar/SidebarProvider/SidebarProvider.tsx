@@ -1,8 +1,8 @@
 import {
-  createTrackedEffect,
   createMemo,
   createSignal,
-  onCleanup,
+  onSettled,
+  untrack,
   omit,
   merge,
 } from "solid-js";
@@ -26,7 +26,6 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
       "open",
       "onOpenChange",
       "defaultOpen",
-      "onOpenChange",
       "class",
       "style",
       "children",
@@ -37,9 +36,10 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
 
   const [openMobile, setOpenMobile] = createSignal(false);
 
-  // This is the internal state of the sidebar.
-  // We use openProp and setOpenProp for control from outside the component.
-  const [_open, _setOpen] = createSignal(merged.defaultOpen);
+  // 内部状态；是否受控只看 merged.open 是否存在（见 setOpen）。
+  // defaultOpen 只是初始值：用 untrack 明确这是"只读一次"的快照，
+  // 后续 props.defaultOpen 变化不应重置用户已经切换过的状态。
+  const [_open, _setOpen] = createSignal(untrack(() => merged.defaultOpen));
   const open = createMemo(() => merged.open ?? _open());
 
   const setOpen = (value: boolean | ((value: boolean) => boolean)) => {
@@ -57,8 +57,8 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
   const toggleSidebar = () =>
     isMobile() ? setOpenMobile((open) => !open) : setOpen((open) => !open);
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
+  // 全局快捷键是一次性组件级 setup：放在 onSettled 里注册并返回解绑函数。
+  onSettled(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
         event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
@@ -70,12 +70,7 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
     };
 
     window.addEventListener("keydown", handleKeyDown);
-
-    cleanupFns.push(() => window.removeEventListener("keydown", handleKeyDown));
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   });
 
   // We add a state so that we can do data-state="expanded" or "collapsed".

@@ -1,10 +1,4 @@
-import {
-  createTrackedEffect,
-  createMemo,
-  createSignal,
-  createUniqueId,
-  onCleanup,
-} from "solid-js";
+import { createEffect, createSignal, createUniqueId, untrack } from "solid-js";
 import { createVirtualElement, type VirtualElement } from "~/lib";
 import { useEscapeLayer, useScrollLock } from "~/hooks";
 import { ContextMenuContext } from "./ContextMenu.context";
@@ -41,8 +35,9 @@ const MENU_POPUP_SELECTOR =
  * ```
  */
 export function ContextMenu(props: ContextMenuProps): JSX.Element {
+  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = () => (props.open !== undefined ? props.open : internalOpen());
   const disabled = () => !!props.disabled;
@@ -58,19 +53,21 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
 
   // defaultOpen / 受控 open 没有鼠标坐标时，退回到触发器中心作为锚点；
   // 连触发器都没有才真正不渲染菜单。
-  createTrackedEffect(() => {
-    if (!open() || anchor() !== undefined) return;
-    const el = trigger();
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    setAnchor(
-      createVirtualElement({
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-        contextElement: el,
-      }),
-    );
-  });
+  createEffect(
+    () => ({ open: open(), anchor: anchor(), trigger: trigger() }),
+    ({ open: isOpen, anchor: currentAnchor, trigger: el }) => {
+      if (!isOpen || currentAnchor !== undefined) return;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      setAnchor(
+        createVirtualElement({
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+          contextElement: el,
+        }),
+      );
+    },
+  );
 
   // 打开期间锁定页面滚动(Base UI menu 的 modal 默认行为),关闭时恢复。
   // 菜单自身(含子菜单)允许继续滚动。没有锚点时菜单无法定位，也不应该锁滚动。
@@ -154,39 +151,37 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   });
 
   // 打开期间绑定 document 级监听:点击外部/再次右键外部关闭。
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!open()) return;
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) return;
 
-    const onPointerDown = (e: PointerEvent) => {
-      // 右键交给 contextmenu 处理:否则会先被这里关掉、又被触发器重新打开,
-      // 中间闪一帧。
-      if (e.button === 2) return;
-      // 注意这里不把触发器算作"内部":菜单打开时左键点触发器应当关闭菜单。
-      if (!isInsideMenu(e.target as Node | null)) {
-        closeAll("outside-press", e);
-      }
-    };
+      const onPointerDown = (e: PointerEvent) => {
+        // 右键交给 contextmenu 处理:否则会先被这里关掉、又被触发器重新打开,
+        // 中间闪一帧。
+        if (e.button === 2) return;
+        // 注意这里不把触发器算作"内部":菜单打开时左键点触发器应当关闭菜单。
+        if (!isInsideMenu(e.target as Node | null)) {
+          closeAll("outside-press", e);
+        }
+      };
 
-    const onContextMenu = (e: MouseEvent) => {
-      const target = e.target as Node | null;
-      // 在触发器上再次右键只更新锚点,由触发器自己的 contextmenu 处理。
-      if (!isInsideMenu(target) && !isInsideTrigger(target)) {
-        closeAll("outside-press", e);
-      }
-    };
+      const onContextMenu = (e: MouseEvent) => {
+        const target = e.target as Node | null;
+        // 在触发器上再次右键只更新锚点,由触发器自己的 contextmenu 处理。
+        if (!isInsideMenu(target) && !isInsideTrigger(target)) {
+          closeAll("outside-press", e);
+        }
+      };
 
-    document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("contextmenu", onContextMenu, true);
-    cleanupFns.push(() => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("contextmenu", onContextMenu, true);
-    });
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      document.addEventListener("pointerdown", onPointerDown, true);
+      document.addEventListener("contextmenu", onContextMenu, true);
+      return () => {
+        document.removeEventListener("pointerdown", onPointerDown, true);
+        document.removeEventListener("contextmenu", onContextMenu, true);
+      };
+    },
+  );
 
   const ctx: ContextMenuContextValue = {
     open,

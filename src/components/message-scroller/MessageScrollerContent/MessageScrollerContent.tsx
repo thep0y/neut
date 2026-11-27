@@ -1,4 +1,4 @@
-import { onCleanup, omit, createMemo } from "solid-js";
+import { omit, createMemo } from "solid-js";
 import { clsx, createRefEffect } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerContentProps } from "../message-scroller.types";

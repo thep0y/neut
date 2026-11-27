@@ -77,13 +77,7 @@ export function CalendarDay(props: CalendarDayProps) {
       <button
         type="button"
         disabled={isDisabled()}
-        aria-pressed={
-          isSelected() === undefined
-            ? undefined
-            : isSelected()
-              ? "true"
-              : "false"
-        }
+        aria-pressed={dataBoolean(isSelected())}
         data-day={props.day.toLocaleDateString(props.localeCode)}
         data-selected-single={isSingleSelected() ? "true" : undefined}
         data-range-start={isRangeStartDay() ? "true" : undefined}

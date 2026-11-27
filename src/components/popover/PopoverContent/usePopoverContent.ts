@@ -1,9 +1,4 @@
-import {
-  createSignal,
-  createMemo,
-  createTrackedEffect,
-  onCleanup,
-} from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
 import { useEscapeLayer } from "~/hooks";
 import { createPositioner, type Positioner } from "~/lib";
 import { usePopoverContext } from "../Popover/Popover.context";
@@ -52,19 +47,17 @@ export function usePopoverContent(
     "closed",
   );
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (isVisible()) {
+  createEffect(
+    () => isVisible(),
+    (visible) => {
+      if (!visible) {
+        setAnimationState("closed");
+        return;
+      }
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      cleanupFns.push(() => cancelAnimationFrame(raf));
-    } else {
-      setAnimationState("closed");
-    }
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   /**
    * 二级浮层（Select/Combobox/菜单/嵌套 Popover）都 Portal 到 body，
@@ -82,40 +75,39 @@ export function usePopoverContent(
     '[data-slot="tooltip-content"]',
   ].join(",");
 
-  // 打开期间绑定 document 级监听：点击外部关闭 + Escape 关闭。
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!ctx.open()) return;
+  // 打开期间绑定 document 级监听：点击外部关闭（Escape 走 useEscapeLayer 的层栈）。
+  createEffect(
+    () => ctx.open(),
+    (isOpen) => {
+      if (!isOpen) return;
 
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      const targetElement =
-        target instanceof Element ? target : target?.parentElement;
-      const insideNestedFloating = !!targetElement?.closest(
-        NESTED_FLOATING_SELECTOR,
-      );
-      if (
-        !insideNestedFloating &&
-        !ctx.reference()?.contains(target) &&
-        !ctx.floating()?.contains(target)
-      ) {
-        // 不能 stopPropagation：document capture 阶段拦截会让页面其他元素
-        // 收不到 pointerdown（Slider/Resizable/第三方拖拽全部失效）。
-        ctx.closePopover();
-      }
-    };
+      const onPointerDown = (e: PointerEvent) => {
+        const target = e.target as Node;
+        const targetElement =
+          target instanceof Element ? target : target?.parentElement;
+        const insideNestedFloating = !!targetElement?.closest(
+          NESTED_FLOATING_SELECTOR,
+        );
+        if (
+          !insideNestedFloating &&
+          !ctx.reference()?.contains(target) &&
+          !ctx.floating()?.contains(target)
+        ) {
+          // 不能 stopPropagation：document capture 阶段拦截会让页面其他元素
+          // 收不到 pointerdown（Slider/Resizable/第三方拖拽全部失效）。
+          ctx.closePopover();
+        }
+      };
 
-    document.addEventListener("pointerdown", onPointerDown, { capture: true });
-    cleanupFns.push(() => {
-      document.removeEventListener("pointerdown", onPointerDown, {
+      document.addEventListener("pointerdown", onPointerDown, {
         capture: true,
       });
-    });
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      return () =>
+        document.removeEventListener("pointerdown", onPointerDown, {
+          capture: true,
+        });
+    },
+  );
 
   return { ctx, pos, isVisible, animationState };
 }

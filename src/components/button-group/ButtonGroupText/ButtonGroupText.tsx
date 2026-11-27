@@ -4,8 +4,8 @@ import classes from "./ButtonGroupText.styles";
 import type { ButtonGroupTextProps } from "./ButtonGroupText.types";
 
 export const ButtonGroupText = (props: ButtonGroupTextProps) => {
-  // class / classList 必须摘出来：`class=` 写在 `{...props}` 之前时，
-  // Solid 的 spread 会用 node.className 重设类名，把内置样式整体覆盖掉
+  // class 必须摘出来：`class=` 写在 `{...props}` 之前时，
+  // Solid 的 spread 会用 class 重设类名，把内置样式整体覆盖掉
   const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (

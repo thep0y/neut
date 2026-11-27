@@ -1,5 +1,5 @@
 import {
-  createTrackedEffect,
+  createEffect,
   createMemo,
   createSignal,
   type Accessor,
@@ -69,19 +69,24 @@ export function createHighlight(
     options.orderedItems().find((item) => item.id === activeId()),
   );
 
-  // 高亮项变化时滚动到可见区域
-  createTrackedEffect(() => {
-    const entry = activeEntry();
-    if (!entry) return;
-    entry.element.scrollIntoView({ block: "nearest" });
-  });
+  // 高亮项变化时滚动到可见区域：compute 跟踪高亮项，滚动是命令式副作用。
+  createEffect(
+    () => activeEntry(),
+    (entry) => {
+      if (!entry) return;
+      entry.element.scrollIntoView({ block: "nearest" });
+    },
+  );
 
   // 关闭时清空高亮与子菜单状态
-  createTrackedEffect(() => {
-    if (options.open()) return;
-    setActiveIdInternal(undefined);
-    options.closeOpenPopup();
-  });
+  createEffect(
+    () => options.open(),
+    (open) => {
+      if (open) return;
+      setActiveIdInternal(undefined);
+      options.closeOpenPopup();
+    },
+  );
 
   return {
     activeId,

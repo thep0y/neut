@@ -1,4 +1,4 @@
-import { createTrackedEffect, createMemo, type Accessor } from "solid-js";
+import { createEffect, createMemo, type Accessor } from "solid-js";
 import type { Column, Row } from "./data-table.types";
 import { includesFilterValue } from "./data-table.utils";
 import type { TableStateAccessors } from "./createTableState";
@@ -62,14 +62,17 @@ export function createRowModel<TData>(options: {
     Math.max(1, Math.ceil(filteredRows().length / state.pagination().pageSize)),
   );
 
-  // 过滤后页数变小时把页码收敛回合法范围
-  createTrackedEffect(() => {
-    const count = pageCount();
-    const current = state.pagination();
-    if (current.pageIndex > count - 1) {
-      state.setPagination({ ...current, pageIndex: count - 1 });
-    }
-  });
+  // 过滤后页数变小时把页码收敛回合法范围。
+  // compute 只取快照（页数 + 当前分页），写回放在未跟踪的 effect 阶段——
+  // Solid 2 不允许在 effect compute / memo 这类受追踪作用域里写状态。
+  createEffect(
+    () => ({ count: pageCount(), current: state.pagination() }),
+    ({ count, current }) => {
+      if (current.pageIndex > count - 1) {
+        state.setPagination({ ...current, pageIndex: count - 1 });
+      }
+    },
+  );
 
   const pageRows = createMemo(() => {
     const { pageIndex, pageSize } = state.pagination();

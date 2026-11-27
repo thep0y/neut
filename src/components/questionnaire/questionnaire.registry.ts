@@ -36,7 +36,6 @@ export function createItemRegistry(): ItemRegistry {
   return {
     items,
     register(handle) {
-      console.log("REG", handle.name, "before", current.length);
       const exists = current.some((item) => item.element === handle.element);
       current = exists
         ? current.map((item) =>

@@ -45,6 +45,8 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
   });
 
   // 子菜单关闭后把焦点还给父浮层，并重新高亮触发器。
+  // 保留单阶段 tracked 回调：只在 open 的 true→false 边沿执行，且动作内部的
+  // setActiveId 会读父浮层 openPopupState，拆到 apply 阶段会触发严格读取告警。
   let previousOpen: boolean | undefined;
   createTrackedEffect(() => {
     const isOpen = submenu.open();

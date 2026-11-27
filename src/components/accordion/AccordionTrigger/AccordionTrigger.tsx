@@ -7,9 +7,9 @@ import type { AccordionTriggerProps } from "./AccordionTrigger.types";
 import classes from "./AccordionTrigger.styles";
 
 export const AccordionTrigger = (props: AccordionTriggerProps) => {
-  const { orientation, toggle } = useAccordionContext();
-  const { value, open, disabled, onOpenChange, triggerId, contentId } =
-    useAccordionItemContext();
+  const ctx = useAccordionContext();
+  const item = useAccordionItemContext();
+  const { open, disabled, onOpenChange, triggerId, contentId } = item;
 
   const others = createMemo(() => ({
     ...omit(props, "nativeButton", "class", "children"),
@@ -18,13 +18,13 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
   const handleClick = () => {
     if (disabled()) return;
     onOpenChange?.(!open());
-    toggle(value);
+    ctx.toggle(item.value);
   };
 
   return (
     <h3
       class={classes.title}
-      data-orientation={orientation}
+      data-orientation={ctx.orientation}
       data-open={dataBoolean(open())}
       data-disabled={disabled() ? "" : null}
       {...others()}
@@ -38,7 +38,7 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
         data-accordion-trigger=""
         class={[clsx(classes.button, props.class)]}
         onClick={handleClick}
-        data-orientation={orientation}
+        data-orientation={ctx.orientation}
         data-open={dataBoolean(open())}
         disabled={disabled()}
       >

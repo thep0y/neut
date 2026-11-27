@@ -1,4 +1,4 @@
-import { onCleanup, onSettled } from "solid-js";
+import { onSettled } from "solid-js";
 import { clsx, dataBoolean } from "~/utils";
 import { useCarouselContext } from "../Carousel";
 import type { CarouselItemProps } from "./CarouselItem.types";
@@ -7,16 +7,8 @@ export const CarouselItem = (props: CarouselItemProps) => {
   const { currentIndex, registerItem, orientation, itemSize, viewportSize } =
     useCarouselContext();
 
-  onSettled(() => {
-    const cleanupFns: (() => void)[] = [];
-    const unregister = registerItem();
-    // 记录注册顺序（简化：由父层传入 index）
-    cleanupFns.push(unregister);
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+  // 把 slide 注册进上下文（顺序即挂载顺序），返回的注销函数交给 onSettled 管理。
+  onSettled(() => registerItem());
 
   /**
    * 一屏可见的 slide 数量；未测量时保守按 1 个算。

@@ -20,8 +20,8 @@ export const ContextMenuTrigger = <T extends ValidComponent = "div">(
   const { ctx, attachListeners } = useContextMenuTrigger();
   const attachRef = createRefEffect(attachListeners);
 
-  // class / classList 必须显式摘出来并一起传给 Component：
-  // `{...props}` 之后再写显式 `class=` 会用 node.className 覆盖掉 classList
+  // class 必须显式摘出来再传给 Component：
+  // `{...props}` 之后再写显式 `class=` 会用 node.className 覆盖掉 props 里的 class。
   const others = createMemo(() => ({
     ...omit(
       props as ContextMenuTriggerProps,

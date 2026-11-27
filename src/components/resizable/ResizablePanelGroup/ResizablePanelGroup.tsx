@@ -1,4 +1,4 @@
-import { onCleanup, omit, createMemo, merge } from "solid-js";
+import { omit, createMemo, merge } from "solid-js";
 import { clsx, createRefEffect } from "~/utils";
 import { ResizablePanelGroupContext } from "../resizable.context";
 import type { ResizablePanelGroupProps } from "../resizable.types";

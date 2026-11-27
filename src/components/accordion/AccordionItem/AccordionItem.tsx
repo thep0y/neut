@@ -6,7 +6,7 @@ import type { AccordionItemProps } from "./AccordionItem.types";
 import s from "./AccordionItem.styles";
 
 export const AccordionItem = (props: AccordionItemProps) => {
-  const { orientation, isOpen, disabled } = useAccordionContext();
+  const ctx = useAccordionContext();
 
   const others = createMemo(() => ({
     ...omit(props, "value", "onOpenChange", "disabled", "class", "children"),
@@ -18,26 +18,31 @@ export const AccordionItem = (props: AccordionItemProps) => {
 
   const value = () => props.value ?? id;
 
-  const open = () => isOpen(value());
-  const isDisabled = () => disabled() || !!props.disabled;
+  const open = () => ctx.isOpen(value());
+  const isDisabled = () => ctx.disabled() || !!props.disabled;
 
   return (
     <div
       class={[clsx(s, props.class)]}
       data-slot="accordion-item"
-      data-orientation={orientation}
+      data-orientation={ctx.orientation}
       data-open={dataBoolean(open())}
       data-disabled={isDisabled() ? "" : null}
       {...others()}
     >
       <AccordionItemContext
         value={{
-          value: value(),
+          // value / onOpenChange 都用 getter 读取，props 变化时消费者能拿到最新值
+          get value() {
+            return value();
+          },
           triggerId,
           contentId,
           open,
           disabled: isDisabled,
-          onOpenChange: props.onOpenChange,
+          get onOpenChange() {
+            return props.onOpenChange;
+          },
         }}
       >
         {props.children}

@@ -3,7 +3,6 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup,
 } from "solid-js";
 import { useTimePickerContext } from "../TimePicker/TimePicker.context";
 import type {

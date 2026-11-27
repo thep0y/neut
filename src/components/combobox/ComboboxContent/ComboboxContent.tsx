@@ -1,4 +1,4 @@
-import { Show, onCleanup, omit, createMemo, merge } from "solid-js";
+import { Show, omit, createMemo, merge } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { clsx, createRefEffect } from "~/utils";
 import type { ComboboxContentProps } from "./ComboboxContent.types";

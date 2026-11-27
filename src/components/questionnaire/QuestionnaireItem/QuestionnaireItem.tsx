@@ -1,11 +1,11 @@
 import {
   children,
+  createEffect,
   createMemo,
   createSignal,
-  createTrackedEffect,
+  merge,
   omit,
   untrack,
-  merge,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { clsx, createRefEffect } from "~/utils";
@@ -29,10 +29,12 @@ function QuestionnaireItemFieldset(props: ItemFieldsetProps) {
   const [element, setElement] = createSignal<HTMLElement>();
 
   // jsdom 不实现 inert 的 attribute 反射，直接写 DOM 属性。
-  createTrackedEffect(() => {
-    const node = element();
-    if (node) node.inert = !props.engine.context.active();
-  });
+  createEffect(
+    () => ({ node: element(), active: props.engine.context.active() }),
+    ({ node, active }) => {
+      if (node) node.inert = !active;
+    },
+  );
 
   return (
     <fieldset
@@ -97,13 +99,15 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
   });
 
   let lastStatus: QuestionnaireItemStatus | undefined;
-  createTrackedEffect(() => {
-    const status = engine.context.status();
-    if (lastStatus !== undefined && lastStatus !== status) {
-      merged.onStatusChange?.(status);
-    }
-    lastStatus = status;
-  });
+  createEffect(
+    () => engine.context.status(),
+    (status) => {
+      if (lastStatus !== undefined && lastStatus !== status) {
+        merged.onStatusChange?.(status);
+      }
+      lastStatus = status;
+    },
+  );
 
   return (
     <QuestionnaireItemContext value={engine.context}>

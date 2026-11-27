@@ -28,13 +28,9 @@ export function useScrollEdges(
   const [canScrollUp, setCanScrollUp] = createSignal(false);
   const [canScrollDown, setCanScrollDown] = createSignal(false);
 
-  const refresh = () => {
-    const el = target();
-    if (!el) {
-      setCanScrollUp(false);
-      setCanScrollDown(false);
-      return;
-    }
+  /** 只接收已解析出的元素：effect 的 apply 阶段不能再读 target()，否则会触发
+   * Solid 2 的 STRICT_READ_UNTRACKED 诊断（跟踪应由 compute 阶段完成）。 */
+  const refreshElement = (el: HTMLElement) => {
     const top = el.scrollTop;
     const remaining = el.scrollHeight - el.clientHeight - top;
     setCanScrollUp((prev) =>
@@ -45,12 +41,22 @@ export function useScrollEdges(
     );
   };
 
+  const refresh = () => {
+    const el = target();
+    if (!el) {
+      setCanScrollUp(false);
+      setCanScrollDown(false);
+      return;
+    }
+    refreshElement(el);
+  };
+
   createEffect(
     () => target(),
     (el) => {
       if (!el) return;
 
-      refresh();
+      refreshElement(el);
 
       const resizeObserver = new ResizeObserver(refresh);
       resizeObserver.observe(el);

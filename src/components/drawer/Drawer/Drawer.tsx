@@ -1,9 +1,9 @@
 import {
-  createTrackedEffect,
+  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup,
+  untrack,
 } from "solid-js";
 import { useEscapeLayer, useScrollLock } from "~/hooks";
 import { DrawerContext } from "./Drawer.context";
@@ -22,7 +22,8 @@ export function Drawer(props: DrawerProps): JSX.Element {
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
   );
-  const [show, setShow] = createSignal(open());
+  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
+  const [show, setShow] = createSignal(untrack(open));
 
   const modal = createMemo(() => props.modal ?? true);
   const swipeDirection = createMemo(() => props.swipeDirection ?? "down");
@@ -38,9 +39,12 @@ export function Drawer(props: DrawerProps): JSX.Element {
   const contentId = `drawer-content-${createUniqueId()}`;
 
   // 打开时立刻挂载；关闭时保留到退场动画结束（由 Content 的 transitionend 收尾）
-  createTrackedEffect(() => {
-    if (open()) setShow(true);
-  });
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (isOpen) setShow(true);
+    },
+  );
 
   const restoreFocus = () => {
     const el = trigger();
@@ -94,30 +98,27 @@ export function Drawer(props: DrawerProps): JSX.Element {
   });
 
   // （非 disablePointerDismissal）点击外部关闭
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!open()) return;
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) return;
 
-    const onPointerDown = (e: PointerEvent) => {
-      if (disablePointerDismissal()) return;
-      const target = e.target as Node | null;
-      if (popup()?.contains(target)) return;
-      if (trigger()?.contains(target)) return;
-      const targetElement =
-        target instanceof Element ? target : target?.parentElement;
-      if (targetElement?.closest(NESTED_FLOATING_SELECTOR)) return;
-      setOpen(false, "outside-press", e);
-    };
+      const onPointerDown = (e: PointerEvent) => {
+        if (disablePointerDismissal()) return;
+        const target = e.target as Node | null;
+        if (popup()?.contains(target)) return;
+        if (trigger()?.contains(target)) return;
+        const targetElement =
+          target instanceof Element ? target : target?.parentElement;
+        if (targetElement?.closest(NESTED_FLOATING_SELECTOR)) return;
+        setOpen(false, "outside-press", e);
+      };
 
-    document.addEventListener("pointerdown", onPointerDown, true);
-    cleanupFns.push(() => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-    });
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      document.addEventListener("pointerdown", onPointerDown, true);
+      return () =>
+        document.removeEventListener("pointerdown", onPointerDown, true);
+    },
+  );
 
   const ctx = {
     open,

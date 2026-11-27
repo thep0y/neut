@@ -1,4 +1,4 @@
-import { onCleanup, onSettled, omit, createMemo, merge } from "solid-js";
+import { onSettled, omit, createMemo, merge } from "solid-js";
 import { clsx, dataBoolean } from "~/utils";
 import { toggleVariants } from "~/components/toggle/Toggle/Toggle.styles";
 import { callEventHandler } from "~/utils";

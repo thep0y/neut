@@ -17,7 +17,7 @@ export default defineConfig({
       fileName: "index",
     },
     rolldownOptions: {
-      external: ["solid-js", "solid-js/web"],
+      external: ["solid-js"],
       output: {
         preserveModules: true,
         preserveModulesRoot: "src",

@@ -1,4 +1,4 @@
-import { type Accessor, createSignal, onCleanup, onSettled } from "solid-js";
+import { type Accessor, createSignal, onSettled } from "solid-js";
 import type { ScrollMetrics } from "./ScrollArea.types";
 import { computeMetrics } from "./ScrollArea.utils";
 
@@ -88,24 +88,25 @@ export function useScrollAreaMetrics(): ScrollAreaMetrics {
     }
   };
 
-  // 注意：cleanup 必须注册在 hook 作用域，不能写进 ref 回调里——
-  // ref 回调执行时 owner 已经脱离，`onCleanup` 注册的清理函数永远不会被调用，
+  // 内容元素要等挂载完成才拿得到（ref 回调执行时子节点还没插入），
+  // 所以 setup 放在 onSettled；teardown 由同一次 onSettled 返回，随组件销毁执行。
+  // 不能写进 ref 回调里——ref 回调不拥有 owner，在那里注册的清理永远不会被调用，
   // 结果就是 ResizeObserver 与 scroll 监听泄漏。
-  onCleanup(() => {
-    observer?.disconnect();
-    observer = null;
-    mutations?.disconnect();
-    mutations = null;
-    content = null;
-    viewport?.removeEventListener("scroll", measure);
-    viewport = undefined;
-    setVertical(EMPTY_METRICS);
-    setHorizontal(EMPTY_METRICS);
-  });
-
   onSettled(() => {
     observeContent();
     measure();
+
+    return () => {
+      observer?.disconnect();
+      observer = null;
+      mutations?.disconnect();
+      mutations = null;
+      content = null;
+      viewport?.removeEventListener("scroll", measure);
+      viewport = undefined;
+      setVertical(EMPTY_METRICS);
+      setHorizontal(EMPTY_METRICS);
+    };
   });
 
   return { vertical, horizontal, viewportRef: () => viewport, setup };

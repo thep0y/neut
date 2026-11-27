@@ -1,4 +1,4 @@
-import { createTrackedEffect, onCleanup } from "solid-js";
+import { createEffect } from "solid-js";
 import { createPositioner, flip, hide, offset, shift, size } from "~/lib";
 import { toPlacement } from "./ComboboxContent.utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
@@ -28,35 +28,37 @@ export const useComboboxContent = (
 
   const referenceWidth = () => ctx.reference()?.getBoundingClientRect().width;
 
-  createTrackedEffect(() => {
-    if (ctx.open()) pos.update();
-  });
+  createEffect(
+    () => ctx.open(),
+    (open) => {
+      if (open) pos.update();
+    },
+  );
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!ctx.open()) return;
+  createEffect(
+    () => ctx.open(),
+    (open) => {
+      if (!open) return;
 
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (
-        !ctx.reference()?.contains(target) &&
-        !ctx.floating()?.contains(target)
-      ) {
-        ctx.close();
-      }
-    };
+      const onPointerDown = (e: PointerEvent) => {
+        const target = e.target as Node;
+        if (
+          !ctx.reference()?.contains(target) &&
+          !ctx.floating()?.contains(target)
+        ) {
+          ctx.close();
+        }
+      };
 
-    document.addEventListener("pointerdown", onPointerDown, { capture: true });
-    cleanupFns.push(() =>
-      document.removeEventListener("pointerdown", onPointerDown, {
+      document.addEventListener("pointerdown", onPointerDown, {
         capture: true,
-      }),
-    );
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      });
+      return () =>
+        document.removeEventListener("pointerdown", onPointerDown, {
+          capture: true,
+        });
+    },
+  );
 
   const style = () => ({
     ...pos.floatingStyles(),

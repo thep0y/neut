@@ -112,7 +112,9 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
           </>
         }
       >
-        {(children) => children()}
+        {/* 直接渲染既有元素，而不是在 Show 的 untrack 回调里立即调用条件 accessor——
+            那样会读到 Show 内部的 condition memo，触发 STRICT_READ_UNTRACKED。 */}
+        {merged.children}
       </Show>
     </Component>
   );

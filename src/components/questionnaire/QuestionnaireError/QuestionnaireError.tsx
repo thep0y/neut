@@ -1,10 +1,4 @@
-import {
-  createUniqueId,
-  onCleanup,
-  onSettled,
-  omit,
-  createMemo,
-} from "solid-js";
+import { createUniqueId, onSettled, omit, createMemo } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";

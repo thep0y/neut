@@ -1,9 +1,9 @@
 import {
-  createTrackedEffect,
+  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup,
+  untrack,
 } from "solid-js";
 import { useEscapeLayer, useScrollLock } from "~/hooks";
 import { ContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
@@ -27,8 +27,9 @@ const MENU_POPUP_SELECTOR =
  * 与 ContextMenu 的区别：锚点是触发器元素（不是鼠标坐标），通过点击/键盘打开。
  */
 export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
+  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
@@ -97,9 +98,12 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   };
 
   // 关闭后清掉待消费的高亮，避免下一次点击打开沿用上次的 ArrowUp。
-  createTrackedEffect(() => {
-    if (!open()) setPendingHighlight(undefined);
-  });
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) setPendingHighlight(undefined);
+    },
+  );
 
   const toggle = (event?: Event) => {
     if (disabled()) return;
@@ -133,25 +137,22 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   });
 
   // 打开期间：点击菜单与触发器之外关闭。
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!open()) return;
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) return;
 
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node | null;
-      if (isInsideMenu(target) || isInsideTrigger(target)) return;
-      closeAll("outside-press", e);
-    };
+      const onPointerDown = (e: PointerEvent) => {
+        const target = e.target as Node | null;
+        if (isInsideMenu(target) || isInsideTrigger(target)) return;
+        closeAll("outside-press", e);
+      };
 
-    document.addEventListener("pointerdown", onPointerDown, true);
-    cleanupFns.push(() => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-    });
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      document.addEventListener("pointerdown", onPointerDown, true);
+      return () =>
+        document.removeEventListener("pointerdown", onPointerDown, true);
+    },
+  );
 
   // 复用 context-menu 运行时的 root 契约；dropdown 不使用坐标锚点。
   const rootCtx: ContextMenuContextValue = {

@@ -1,9 +1,7 @@
 import {
   createEffect,
-  createTrackedEffect,
   createSignal,
   createUniqueId,
-  onCleanup,
   type Accessor,
 } from "solid-js";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
@@ -53,8 +51,9 @@ export function useQuestionnaireChoice(options: Options) {
 
   const name = () => resolveChoiceName(item.status(), item.name);
 
-  createTrackedEffect(() =>
-    item.registerAnswerSelection(id, !!options.defaultChecked?.()),
+  createEffect(
+    () => !!options.defaultChecked?.(),
+    (selected) => item.registerAnswerSelection(id, selected),
   );
   createEffect(
     () => !!options.defaultChecked?.(),

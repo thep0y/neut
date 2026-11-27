@@ -1,4 +1,4 @@
-import { createTrackedEffect, omit, createMemo } from "solid-js";
+import { createEffect, omit, createMemo } from "solid-js";
 import { clsx, createRefEffect, mergeRefs } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import { scrollableData } from "../message-scroller.utils";
@@ -22,9 +22,15 @@ export function MessageScrollerViewport(props: MessageScrollerViewportProps) {
     ),
   }));
 
-  createTrackedEffect(() => {
-    ctx.setPreserveScrollOnPrepend(props.preserveScrollOnPrepend ?? true);
-  });
+  // 把 preserveScrollOnPrepend 同步给引擎：compute 只取布尔快照，
+  // 写状态放在未跟踪的 effect 阶段（Solid 2 禁止在追踪域里写）。
+  createEffect(
+    () => props.preserveScrollOnPrepend ?? true,
+    (preserve) => {
+      // effect 回调的返回值会被当作 cleanup，因此这里显式写成语句块
+      ctx.setPreserveScrollOnPrepend(preserve);
+    },
+  );
 
   return (
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: role 允许被调用方覆盖(对齐上游),静态分析无法确定

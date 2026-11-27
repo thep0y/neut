@@ -1,10 +1,10 @@
 import {
+  createEffect,
+  createMemo,
   createSignal,
   createTrackedEffect,
-  onCleanup,
-  onSettled,
   omit,
-  createMemo,
+  onSettled,
 } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
 import { clsx, createRefEffect } from "~/utils";
@@ -47,13 +47,20 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
     openPopup: (reason, event) => submenu.openSubmenu(reason, event),
   });
 
-  onSettled(() => {
-    const cleanupFns: (() => void)[] = [];
-    submenu.setItemId(entry.id);
-    cleanupFns.push(() => submenu.setItemId(undefined));
+  let openTimer: number | undefined;
+  const clearOpenTimer = () => {
+    if (openTimer !== undefined) {
+      window.clearTimeout(openTimer);
+      openTimer = undefined;
+    }
+  };
 
+  // 注册自身的 item id；卸载时同时清掉未到期的悬停打开定时器。
+  onSettled(() => {
+    submenu.setItemId(entry.id);
     return () => {
-      for (const cleanup of cleanupFns) cleanup();
+      clearOpenTimer();
+      submenu.setItemId(undefined);
     };
   });
 
@@ -62,6 +69,8 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
   // `openedViaParent` 用来区分"由本触发器经父浮层打开的"与"受控模式直接打开的",
   // 后者不会被这里的同步逻辑误关。
   let openedViaParent = false;
+  // 保留单阶段 tracked 回调：同一回调里要按条件读 openPopupState / open 并立即
+  // 调 setOpen；setOpen 内部会读 props 与 trigger，搬进 apply 会触发严格读取告警。
   createTrackedEffect(() => {
     const state = submenu.parentPopup.openPopupState();
     if (state?.id === entry.id) {
@@ -76,20 +85,14 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
     openedViaParent = submenu.open() ? openedViaParent : false;
   });
 
-  let openTimer: number | undefined;
-  const clearOpenTimer = () => {
-    if (openTimer !== undefined) {
-      window.clearTimeout(openTimer);
-      openTimer = undefined;
-    }
-  };
-  onCleanup(clearOpenTimer);
-
   // 子菜单一旦（以任何方式）打开就撤销还在等待的悬停定时器，
   // 否则它会在之后触发 openSubmenu，把刚关掉的子菜单又打开。
-  createTrackedEffect(() => {
-    if (submenu.open()) clearOpenTimer();
-  });
+  createEffect(
+    () => submenu.open(),
+    (isOpen) => {
+      if (isOpen) clearOpenTimer();
+    },
+  );
 
   const handlePointerEnter = () => {
     entry.highlight();

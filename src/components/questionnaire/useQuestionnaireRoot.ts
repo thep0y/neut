@@ -1,4 +1,4 @@
-import { createTrackedEffect, createSignal, type Accessor } from "solid-js";
+import { createEffect, createSignal, type Accessor } from "solid-js";
 import type { QuestionnaireRootContextValue } from "./questionnaire.context";
 import type {
   QuestionnaireItemDefinition,
@@ -58,30 +58,37 @@ export function useQuestionnaireRoot(options: Options): {
       defaultItem: options.defaultItem(),
     });
 
-  // 激活项不可用时回退到定义/第一个可用项
-  createTrackedEffect(() => {
-    if (options.item() !== undefined) return;
-    const list = enabled();
-    const name = activeName();
-    if (name && list.some((entry) => entry.name === name)) return;
-    // 无受控值/defaultItem 时，激活项取首个注册的题目（注册顺序），
-    // 而不是 DOM 排序后的第一项：首次挂载时题目可能倒序注册，用户不应被拽走。
-    if (
-      options.item() === undefined &&
-      options.defaultItem() === undefined &&
-      name === null
-    ) {
-      const firstRegistered = registry
-        .items()
-        .find((entry) => !entry.disabled())?.name;
-      if (firstRegistered) {
-        setInternalName(firstRegistered);
+  // 激活项不可用时回退到定义/第一个可用项。
+  // compute 收集判定所需的快照（含已解析的候选名），effect 只负责写内部信号。
+  createEffect(
+    () => ({
+      controlled: options.item(),
+      defaultItem: options.defaultItem(),
+      name: activeName(),
+      list: enabled(),
+      firstRegistered: registry.items().find((entry) => !entry.disabled())
+        ?.name,
+      resolved: resolveName(),
+    }),
+    (state) => {
+      if (state.controlled !== undefined) return;
+      if (state.name && state.list.some((entry) => entry.name === state.name)) {
         return;
       }
-    }
-    const next = resolveName();
-    if (next !== name) setInternalName(next);
-  });
+      // 无受控值/defaultItem 时，激活项取首个注册的题目（注册顺序），
+      // 而不是 DOM 排序后的第一项：首次挂载时题目可能倒序注册，用户不应被拽走。
+      if (
+        state.controlled === undefined &&
+        state.defaultItem === undefined &&
+        state.name === null &&
+        state.firstRegistered
+      ) {
+        setInternalName(state.firstRegistered);
+        return;
+      }
+      if (state.resolved !== state.name) setInternalName(state.resolved);
+    },
+  );
 
   const registerItem = registry.register;
 
@@ -173,18 +180,20 @@ export function useQuestionnaireRoot(options: Options): {
   };
 
   // 导航后聚焦新激活项(或它的首个答案控件)
-  createTrackedEffect(() => {
-    const name = activeName();
-    if (!pendingFocus || pendingFocus.name !== name) return;
-    const target = pendingFocus.target;
-    pendingFocus = null;
-    const handle = enabled().find((item) => item.name === name);
-    if (!handle) return;
-    queueMicrotask(() => {
-      if (target === "invalid") handle.focusInvalid();
-      else handle.focus();
-    });
-  });
+  createEffect(
+    () => ({ name: activeName(), list: enabled() }),
+    (state) => {
+      if (!pendingFocus || pendingFocus.name !== state.name) return;
+      const target = pendingFocus.target;
+      pendingFocus = null;
+      const handle = state.list.find((item) => item.name === state.name);
+      if (!handle) return;
+      queueMicrotask(() => {
+        if (target === "invalid") handle.focusInvalid();
+        else handle.focus();
+      });
+    },
+  );
 
   const context: QuestionnaireRootContextValue = {
     state: () => ({

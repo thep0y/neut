@@ -1,4 +1,10 @@
-import { createTrackedEffect, createMemo, createSignal, omit } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  omit,
+  untrack,
+} from "solid-js";
 import { useEscapeLayer, useScrollLock } from "~/hooks";
 import { createChangeEventDetails } from "~/utils";
 import type { DialogChangeEventReason, DialogProps } from "./Dialog.types";
@@ -17,14 +23,15 @@ export const Dialog = (props: DialogProps) => {
     ),
   }));
 
-  const initialOpen = props.open ?? props.defaultOpen ?? false;
+  // 初始状态只取一次快照：组件 body 顶层的响应式读取在 Solid 2 里不会被追踪，
+  // 用 untrack 明确表达"这是一次性初始值"而不是漏掉的依赖。
+  const initialDefaultOpen = untrack(() => props.defaultOpen ?? false);
+  const initialOpen = untrack(() => props.open ?? initialDefaultOpen);
 
   // 实际显示或卸载信号
   const [show, setShow] = createSignal(initialOpen);
   // 内部动画控制信号（非受控模式）
-  const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
-  );
+  const [internalOpen, setInternalOpen] = createSignal(initialDefaultOpen);
   // 实际动画控制状态：优先取受控 open，否则取内部状态
   const open = createMemo(() =>
     props.open === undefined ? internalOpen() : props.open,
@@ -57,11 +64,12 @@ export const Dialog = (props: DialogProps) => {
 
   // 打开时立刻挂载；关闭时保留挂载直到动画结束，由 Content/Overlay 的
   // onAnimationEnd 负责卸载，保证退场动画能完整播放。
-  createTrackedEffect(() => {
-    if (open()) {
-      setShow(true);
-    }
-  });
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (isOpen) setShow(true);
+    },
+  );
 
   return (
     <DialogContext

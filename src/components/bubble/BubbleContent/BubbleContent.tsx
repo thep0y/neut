@@ -11,8 +11,8 @@ import type { BubbleContentProps } from "./BubbleContent.types";
 export const BubbleContent = <T extends ValidComponent = "div">(
   props: BubbleContentProps<T>,
 ) => {
-  // class / classList 必须显式摘出来并一起传给 Component：
-  // `{...props}` 之后再写显式 `class=` 会用 node.className 覆盖掉 classList
+  // class 必须显式摘出来并最后合并：`{...props}` 之后再写显式 `class=`，
+  // 内置类名会被后者整体覆盖掉（Solid 2 的 class 数组/对象形式同理）。
   const others = createMemo(() => ({
     ...omit(props as BubbleContentProps, "component", "class"),
   }));

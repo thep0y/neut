@@ -1,4 +1,4 @@
-import { createMemo, createSignal, omit, merge } from "solid-js";
+import { createMemo, createSignal, omit, untrack } from "solid-js";
 import { ChevronDown } from "@lucide/solid";
 import { Calendar } from "~/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/popover";
@@ -23,18 +23,9 @@ function defaultFormatDate(date: Date, locale?: string): string {
  * 绕过这个封装，自己写 Popover + Calendar。
  */
 export function DatePicker(props: DatePickerProps): JSX.Element {
-  const merged = merge(
-    {
-      placeholder: "Pick a date",
-      align: "start" as const,
-      side: "bottom" as const,
-    },
-    props,
-  );
-
   const rest = createMemo(() => ({
     ...omit(
-      merged,
+      props,
       "value",
       "defaultValue",
       "onValueChange",
@@ -59,54 +50,61 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
     ),
   }));
 
+  // defaultValue 是非受控初始值：只取首帧快照（default* 契约）。组件体顶层
+  // 直接读响应式 prop 会触发 Solid 2 的 STRICT_READ_UNTRACKED，用 untrack
+  // 明确表达"一次性快照"而不是漏掉依赖。
   const [internalValue, setInternalValue] = createSignal<Date | undefined>(
-    merged.defaultValue,
+    untrack(() => props.defaultValue),
   );
   const [open, setOpen] = createSignal(false);
   const value = createMemo(() =>
-    merged.value !== undefined ? merged.value : internalValue(),
+    props.value !== undefined ? props.value : internalValue(),
   );
 
   const setValue = (date: Date | undefined) => {
-    if (merged.value === undefined) setInternalValue(date);
-    merged.onValueChange?.(date);
+    if (props.value === undefined) setInternalValue(date);
+    props.onValueChange?.(date);
   };
 
   const localeCode = createMemo(() =>
-    typeof merged.locale === "string" ? merged.locale : merged.locale?.code,
+    typeof props.locale === "string" ? props.locale : props.locale?.code,
   );
+
+  // 文档默认值：调用方原样透传可选 prop（`placeholder={props.placeholder}`）时
+  // 可能是显式 undefined，这里统一归一
+  const placeholder = () => props.placeholder ?? "Pick a date";
 
   const displayText = createMemo(() => {
     const date = value();
-    if (!date) return merged.placeholder;
-    return (merged.formatDate ?? defaultFormatDate)(date, localeCode());
+    if (!date) return placeholder();
+    return (props.formatDate ?? defaultFormatDate)(date, localeCode());
   });
 
   return (
     <Popover open={open()} onOpenChange={setOpen}>
       <PopoverTrigger
         variant="outline"
-        disabled={merged.disabled}
+        disabled={props.disabled}
         data-empty={value() === undefined ? "true" : undefined}
         class={[
           clsx(
             "w-53 justify-between text-left font-normal",
             "data-[empty=true]:text-muted-foreground",
-            merged.class,
+            props.class,
           ),
         ]}
-        // style 是 BaseProps 的公开 prop：class / classList 都落在 trigger 上，
+        // style 是 BaseProps 的公开 prop：class（含数组/对象形式）落在 trigger 上，
         // style 也必须一起应用，否则会被静默丢弃
-        style={merged.style}
+        style={props.style}
       >
         <span class="truncate">{displayText()}</span>
         <ChevronDown data-icon="inline-end" />
       </PopoverTrigger>
       <PopoverContent
-        side={merged.side}
-        align={merged.align}
-        sideOffset={merged.sideOffset}
-        class={clsx("w-auto p-0", merged.contentClass)}
+        side={props.side ?? "bottom"}
+        align={props.align ?? "start"}
+        sideOffset={props.sideOffset}
+        class={clsx("w-auto p-0", props.contentClass)}
       >
         <Calendar
           mode="single"
@@ -118,15 +116,15 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
             setOpen(false);
           }}
           defaultMonth={value()}
-          min={merged.min}
-          max={merged.max}
-          showOutsideDays={merged.showOutsideDays}
-          weekStartsOn={merged.weekStartsOn}
-          captionLayout={merged.captionLayout}
-          buttonVariant={merged.buttonVariant}
-          locale={merged.locale}
-          classNames={merged.classNames}
-          class={merged.calendarClass}
+          min={props.min}
+          max={props.max}
+          showOutsideDays={props.showOutsideDays}
+          weekStartsOn={props.weekStartsOn}
+          captionLayout={props.captionLayout}
+          buttonVariant={props.buttonVariant}
+          locale={props.locale}
+          classNames={props.classNames}
+          class={props.calendarClass}
           {...rest()}
         />
       </PopoverContent>

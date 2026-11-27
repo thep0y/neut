@@ -1,4 +1,4 @@
-import { createSignal, Show, omit, createMemo } from "solid-js";
+import { createMemo, createSignal, omit, Show, untrack } from "solid-js";
 import { clsx, dataBoolean } from "~/utils";
 import { Check } from "@lucide/solid";
 import { useContextMenuEntry } from "../context-menu.entry";
@@ -30,8 +30,9 @@ export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
     ),
   }));
 
+  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
   const [internalChecked, setInternalChecked] = createSignal(
-    props.defaultChecked ?? false,
+    untrack(() => props.defaultChecked ?? false),
   );
   const checked = () =>
     props.checked !== undefined ? props.checked : internalChecked();

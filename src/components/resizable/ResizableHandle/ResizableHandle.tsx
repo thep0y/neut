@@ -1,11 +1,4 @@
-import {
-  Show,
-  createSignal,
-  onCleanup,
-  omit,
-  createMemo,
-  merge,
-} from "solid-js";
+import { Show, createSignal, omit, createMemo, merge } from "solid-js";
 import { clsx, createRefEffect } from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { gripClasses, handleClasses } from "./ResizableHandle.styles";

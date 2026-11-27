@@ -1,9 +1,4 @@
-import {
-  createSignal,
-  createMemo,
-  createTrackedEffect,
-  onCleanup,
-} from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
 import { createPositioner, type Positioner } from "~/lib";
 import { useTooltipContext } from "../Tooltip/Tooltip.context";
 import { createTooltipMiddleware, toPlacement } from "./TooltipContent.utils";
@@ -88,21 +83,19 @@ export function useTooltipContent(
     "closed",
   );
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (isVisible()) {
+  createEffect(
+    () => isVisible(),
+    (visible) => {
+      if (!visible) {
+        // 关闭不需要等——退场动画本来就是从"当前已经落定的位置"往外淡出/缩小，
+        // 不存在箭头位置还没算好这个问题，没理由延迟。
+        setAnimationState("closed");
+        return;
+      }
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      cleanupFns.push(() => cancelAnimationFrame(raf));
-    } else {
-      // 关闭不需要等——退场动画本来就是从"当前已经落定的位置"往外淡出/缩小，
-      // 不存在箭头位置还没算好这个问题，没理由延迟。
-      setAnimationState("closed");
-    }
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   // --- TooltipGroup 抢占时的"滑入"过渡（FLIP 技术） ---
   const [slideOffset, setSlideOffset] = createSignal<{
@@ -116,29 +109,39 @@ export function useTooltipContent(
     consumeSuppressExitAnimation: () => ctx.consumeSuppressExitAnimation(),
   });
 
-  createTrackedEffect(() => {
-    if (!mounted()) return;
-    const from = ctx.pendingSlideFrom();
-    if (!from) return;
-    // 必须等真正定位完成（知道自己算出来的最终坐标）才能算出"要从哪滑过来"的差值。
-    if (!pos.isPositioned()) return;
+  // compute 只取快照；effect 里做写入与 rAF 调度。
+  createEffect(
+    () => {
+      if (!mounted()) return;
+      const from = ctx.pendingSlideFrom();
+      if (!from) return;
+      // 必须等真正定位完成（知道自己算出来的最终坐标）才能算出"要从哪滑过来"的差值。
+      if (!pos.isPositioned()) return;
+      return { from, x: pos.x(), y: pos.y() };
+    },
+    (state) => {
+      if (!state) return;
 
-    const dx = from.x - pos.x();
-    const dy = from.y - pos.y();
-    // 第一步：把偏移设成非零值——这一步和 floatingStyles() 的最终坐标叠加后，
-    // 视觉上让新 tooltip 一出现就恰好在旧 tooltip 原来的位置，没有任何跳动。
-    setSlideOffset({ x: dx, y: dy });
-    // 消费一次立刻清空，避免后续 autoUpdate（滚动/resize 触发的重新定位）
-    // 又把这次的偏移重新套用一遍。
-    ctx.clearPendingSlideFrom();
+      const dx = state.from.x - state.x;
+      const dy = state.from.y - state.y;
+      // 第一步：把偏移设成非零值——这一步和 floatingStyles() 的最终坐标叠加后，
+      // 视觉上让新 tooltip 一出现就恰好在旧 tooltip 原来的位置，没有任何跳动。
+      setSlideOffset({ x: dx, y: dy });
+      // 消费一次立刻清空，避免后续 autoUpdate（滚动/resize 触发的重新定位）
+      // 又把这次的偏移重新套用一遍。
+      ctx.clearPendingSlideFrom();
 
-    // 第二步：下一帧再把偏移量归零。因为这次更新带上了 transition（见下面
-    // slideStyle 的实现），浏览器会把"从非零偏移回到 0"这个变化平滑动画出来，
-    // 效果就是从旧位置滑到新位置。用 requestAnimationFrame 而不是同步归零，
-    // 是为了确保浏览器先真正画出第一帧（非零偏移、无 transition），
-    // 下一帧的变化才有"起点"可以过渡，不会被浏览器合并成一次跳变。
-    requestAnimationFrame(() => setSlideOffset({ x: 0, y: 0 }));
-  });
+      // 第二步：下一帧再把偏移量归零。因为这次更新带上了 transition（见下面
+      // slideStyle 的实现），浏览器会把"从非零偏移回到 0"这个变化平滑动画出来，
+      // 效果就是从旧位置滑到新位置。用 requestAnimationFrame 而不是同步归零，
+      // 是为了确保浏览器先真正画出第一帧（非零偏移、无 transition），
+      // 下一帧的变化才有"起点"可以过渡，不会被浏览器合并成一次跳变。
+      //
+      // 这个 rAF 故意没有作为 cleanup 返回：上面 clearPendingSlideFrom() 引起的
+      // 重算会先执行上一轮 cleanup，如果把 rAF cancel 掉，滑入动画就永远不归零。
+      requestAnimationFrame(() => setSlideOffset({ x: 0, y: 0 }));
+    },
+  );
 
   const slideStyle = createMemo(() => {
     const offset = slideOffset();

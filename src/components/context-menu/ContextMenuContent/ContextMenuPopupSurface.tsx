@@ -1,10 +1,4 @@
-import {
-  createTrackedEffect,
-  createSignal,
-  onCleanup,
-  Show,
-  type Accessor,
-} from "solid-js";
+import { createEffect, createSignal, Show, type Accessor } from "solid-js";
 import { Portal, type JSX } from "@solidjs/web";
 import { getAlignment } from "~/lib";
 import { clsx, createRefEffect } from "~/utils";
@@ -66,24 +60,26 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
     "closed",
   );
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (props.open()) {
-      const raf = requestAnimationFrame(() => setAnimationState("open"));
-      cleanupFns.push(() => cancelAnimationFrame(raf));
-    } else {
-      setAnimationState("closed");
-    }
+  createEffect(
+    () => props.open(),
+    (open) => {
+      if (!open) {
+        setAnimationState("closed");
+        return;
+      }
 
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      const raf = requestAnimationFrame(() => setAnimationState("open"));
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   // popup 挂载后聚焦它并高亮第一项(键盘事件依赖 popup 持有焦点)。
-  createTrackedEffect(() => {
-    if (props.open() && runtime.popupEl()) runtime.setupOnOpen();
-  });
+  createEffect(
+    () => ({ open: props.open(), popup: runtime.popupEl() }),
+    ({ open, popup }) => {
+      if (open && popup) runtime.setupOnOpen();
+    },
+  );
 
   const placement = () => runtime.placement();
   const dataSide = () =>

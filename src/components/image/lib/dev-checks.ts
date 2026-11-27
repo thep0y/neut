@@ -305,7 +305,7 @@ function warnLoaderMissingWidth({
   }
 }
 
-/** 判断 `others` 里是否存在某个 key（`splitProps` 后剩下的属性集） */
+/** 判断 `others` 里是否存在某个 key（`omit` 后剩下的属性集） */
 function hasOther(otherKeys: string[], key: string): boolean {
   return otherKeys.includes(key);
 }

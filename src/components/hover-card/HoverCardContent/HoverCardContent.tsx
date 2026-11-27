@@ -1,4 +1,4 @@
-import { Show, onCleanup, omit, createMemo } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { getAlignment, getSide, getTransformOrigin } from "~/lib";
 import { callEventHandler, clsx, createRefEffect } from "~/utils";

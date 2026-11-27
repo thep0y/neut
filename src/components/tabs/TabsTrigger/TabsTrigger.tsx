@@ -1,10 +1,4 @@
-import {
-  createUniqueId,
-  onCleanup,
-  onSettled,
-  omit,
-  createMemo,
-} from "solid-js";
+import { createUniqueId, onSettled, omit, createMemo } from "solid-js";
 import { clsx, dataBoolean } from "~/utils";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import { useTabsListContext } from "../TabsList/TabsList.context";
@@ -52,6 +46,7 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
         disabled,
         element: elementRef!,
       }),
+      () => ctx.setTriggerId(props.value, undefined),
     );
 
     return () => {

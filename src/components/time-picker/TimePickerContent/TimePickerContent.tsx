@@ -1,6 +1,6 @@
 import { For, omit, createMemo } from "solid-js";
 import { PopoverContent } from "~/components/popover";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { TimePickerColumn } from "../TimePickerColumn";
 import { useTimePickerContext } from "../TimePicker/TimePicker.context";
 import type { TimePickerContentProps } from "./TimePickerContent.types";
@@ -17,15 +17,18 @@ export function TimePickerContent(props: TimePickerContentProps): JSX.Element {
   }));
 
   // 列容器只在浮层打开时创建(PopoverContent 内部有 <Show> + Portal),
-  // 因此 ref 回调恰好每次打开触发一次,可以安全地把焦点移入第一列。
-  const focusFirstColumn = () => {
-    requestAnimationFrame(() => {
+  // 因此 ref 恰好每次打开触发一次,可以安全地把焦点移入第一列。
+  // 用 createRefEffect 拿到 effect 清理:浮层在下一帧之前就被关闭时,
+  // 取消这次延迟聚焦,避免对已卸载的列调用 focus()。
+  const attachColumns = createRefEffect<HTMLDivElement>(() => {
+    const raf = requestAnimationFrame(() => {
       const first = ctx.units()[0];
       if (!first) return;
       ctx.setActiveUnit(first);
       ctx.getColumnElement(first)?.focus();
     });
-  };
+    return () => cancelAnimationFrame(raf);
+  });
 
   return (
     <PopoverContent
@@ -36,7 +39,7 @@ export function TimePickerContent(props: TimePickerContentProps): JSX.Element {
       {...rest()}
     >
       <div
-        ref={focusFirstColumn}
+        ref={attachColumns}
         data-slot="time-picker-columns"
         dir={ctx.dir()}
         class="flex items-start gap-1"

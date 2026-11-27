@@ -1,4 +1,4 @@
-import { createSignal, type Accessor } from "solid-js";
+import { createSignal, untrack, type Accessor } from "solid-js";
 import type { MessageScrollerProviderProps } from "./message-scroller.types";
 import { AT_EDGE_TOLERANCE } from "./message-scroller.utils";
 
@@ -70,7 +70,9 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
   const [scrollableEnd, setScrollableEnd] = createSignal(false);
   const [autoscrolling, setAutoscrolling] = createSignal(false);
 
-  let mode: ScrollMode = options.options().autoScroll
+  // 初始模式同理：只读一次 autoScroll 作为起点，之后模式迁移一律走语义化方法
+  // （untrack 显式声明"这不是需要跟随的响应式读"，避免 STRICT_READ_UNTRACKED）。
+  let mode: ScrollMode = untrack(() => options.options().autoScroll)
     ? "following-bottom"
     : "free-scrolling";
   let lastScrollTop = 0;

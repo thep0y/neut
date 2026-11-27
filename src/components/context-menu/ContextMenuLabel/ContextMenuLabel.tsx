@@ -1,10 +1,9 @@
 import {
+  createMemo,
   createUniqueId,
-  onCleanup,
+  omit,
   onSettled,
   useContext,
-  omit,
-  createMemo,
 } from "solid-js";
 import { clsx } from "~/utils";
 import { ContextMenuGroupContext } from "../context-menu.context";

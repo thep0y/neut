@@ -1,4 +1,4 @@
-import { For, createMemo, createSignal, omit, merge } from "solid-js";
+import { For, createMemo, createSignal, omit, merge, untrack } from "solid-js";
 import { clsx } from "~/utils";
 import { CalendarMonth } from "./CalendarMonth";
 import { calendarClassNames } from "./Calendar.styles";
@@ -29,14 +29,15 @@ import type { JSX } from "@solidjs/web";
  * 支持 single、multiple、range 三种模式，以及 label/dropdown 两种标题布局。
  */
 export function Calendar(props: CalendarProps): JSX.Element {
+  // Solid 2 的 merge 会把显式 undefined 当作"覆盖"而不是"没传"，所以
+  // mode / numberOfMonths 这类"调用方常原样透传"的 prop 不放进默认值对象，
+  // 统一由下面的 accessor 用 ?? 归一（等价于原来的 mergeDefaults 语义）。
   const merged = merge(
     {
-      mode: "single" as CalendarMode,
       showOutsideDays: true,
       captionLayout: "label" as CalendarProps["captionLayout"],
       buttonVariant: "ghost" as CalendarProps["buttonVariant"],
       weekStartsOn: 0 as 0 | 1 | 2 | 3 | 4 | 5 | 6,
-      numberOfMonths: 1,
     },
     props,
   );
@@ -68,8 +69,14 @@ export function Calendar(props: CalendarProps): JSX.Element {
     ),
   }));
 
+  const mode = (): CalendarMode => merged.mode ?? "single";
+  const numberOfMonths = (): number => merged.numberOfMonths ?? 1;
+
+  // defaultSelected 是非受控初始值：只取首帧快照，之后一律由内部状态接管。
+  // 在组件体顶层直接读响应式 prop 会触发 Solid 2 的 STRICT_READ_UNTRACKED，
+  // 用 untrack 明确表达"这个值就是一次性快照"（default* 契约如此）。
   const [internalSelected, setInternalSelected] =
-    createSignal<CalendarSelected>(merged.defaultSelected);
+    createSignal<CalendarSelected>(untrack(() => merged.defaultSelected));
   const selected = createMemo(() =>
     merged.selected !== undefined ? merged.selected : internalSelected(),
   );
@@ -79,8 +86,10 @@ export function Calendar(props: CalendarProps): JSX.Element {
     merged.onSelect?.(next);
   };
 
+  // 首屏月份的推导同样是一次性快照：month 受控时由 currentMonth 接管，
+  // 非受控时由 setMonth 接管，不会跟随 defaultMonth/selected 的变化。
   const [internalMonth, setInternalMonth] = createSignal<Date>(
-    startOfMonth(resolveInitialMonth(merged)),
+    untrack(() => startOfMonth(resolveInitialMonth(merged))),
   );
   const currentMonth = createMemo(() =>
     startOfMonth(merged.month ?? internalMonth()),
@@ -100,8 +109,8 @@ export function Calendar(props: CalendarProps): JSX.Element {
   const canNext = () => canMoveNext(currentMonth(), merged.max);
 
   const monthList = createMemo(() => {
-    // merge 已把 numberOfMonths 默认成 1，这里只负责夹取下界
-    const count = Math.max(1, merged.numberOfMonths);
+    // 默认值由 numberOfMonths() 归一，这里只负责夹取下界
+    const count = Math.max(1, numberOfMonths());
     return Array.from({ length: count }, (_, i) =>
       addMonths(currentMonth(), i),
     );
@@ -130,7 +139,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
   // 禁用判定由 CalendarDay 负责（它同时决定按钮 disabled 与点击是否生效），
   // 这里不再重复守卫：唯一调用方只会在可选的日期上回调。
   const selectDay = (day: Date) => {
-    commitSelected(nextSelected(merged.mode, selected(), day));
+    commitSelected(nextSelected(mode(), selected(), day));
   };
 
   return (
@@ -156,7 +165,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
               onSelectMonth={setMonth}
               showWeekNumber={merged.showWeekNumber}
               weekStartsOn={merged.weekStartsOn}
-              mode={merged.mode}
+              mode={mode()}
               selected={selected()}
               showOutsideDays={merged.showOutsideDays}
               buttonVariant={merged.buttonVariant}

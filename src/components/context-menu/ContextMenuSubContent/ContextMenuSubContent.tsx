@@ -1,4 +1,4 @@
-import { createTrackedEffect, omit, createMemo } from "solid-js";
+import { createTrackedEffect, createMemo, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { ContextMenuPopupSurface } from "../ContextMenuContent/ContextMenuPopupSurface";
 import { createContextMenuPopupRuntime } from "../ContextMenuContent/useContextMenuContent";
@@ -54,6 +54,8 @@ export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
 
   // 子菜单关闭后把焦点还给父浮层,并重新高亮触发器。
   // (通过鼠标移出/高亮切换关闭时不会走 closeSubmenu 的 focusTrigger 分支)
+  // 保留单阶段 tracked 回调：只在 open 的 true→false 边沿执行，且动作内部的
+  // setActiveId 会读父浮层 openPopupState，拆到 apply 阶段会触发严格读取告警。
   let previousOpen: boolean | undefined;
   createTrackedEffect(() => {
     const isOpen = submenu.open();

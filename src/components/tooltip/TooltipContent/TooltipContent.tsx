@@ -1,4 +1,4 @@
-import { Show, onCleanup, omit, createMemo } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { useTooltipContent } from "./useTooltipContent";
 import { TooltipContentContext } from "./TooltipContent.context";

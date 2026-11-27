@@ -1,4 +1,4 @@
-import { createTrackedEffect, createSignal, onCleanup } from "solid-js";
+import { createTrackedEffect, createSignal, onSettled } from "solid-js";
 import type {
   MessageScrollerContextValue,
   MessageScrollerItemEntry,
@@ -136,11 +136,16 @@ export function useMessageScrollerEngine(
     setSpacerSignal(element);
   };
 
-  // 内容观察：初次定位 / prepend 保位 / 新回合锚定 / 跟随 / 尺寸
+  // 内容观察：初次定位 / prepend 保位 / 新回合锚定 / 跟随 / 尺寸。
+  // 这里**必须**保留 createTrackedEffect：整段是命令式接线，但被调用的 helper
+  // （handleContentChange → options()/measure.items()/preserveScrollOnPrepend）会在
+  // 同一轮里读取响应式状态，这些读取必须一起成为重跑依赖；拆成
+  // createEffect(compute, effect) 会把它们挪进未跟踪的 apply 阶段而失效。
+  // cleanup 由回调返回（Solid 2 不在 effect 内注册 onCleanup）。
   createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
     const root = content();
     if (!root) return;
+
     handleContentChange();
 
     const mutation =
@@ -170,21 +175,18 @@ export function useMessageScrollerEngine(
         : null;
     resize?.observe(root);
 
-    cleanupFns.push(() => {
+    return () => {
       mutation?.disconnect();
       anchorMutation?.disconnect();
       resize?.disconnect();
       window.cancelAnimationFrame(frame);
-    });
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
     };
   });
 
-  // 视口：scroll / 用户滚动意图 / 尺寸
+  // 视口：scroll / 用户滚动意图 / 尺寸。原因同上——监听器回调会读取引擎状态
+  // （syncAfterScroll / releaseFollow → options()/state），这些读取与 viewport()
+  // 一起构成重跑依赖，因此同样保留单回调的 createTrackedEffect。
   createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
     const vp = viewport();
     if (!vp) return;
     visibility.ensureObserver();
@@ -209,21 +211,18 @@ export function useMessageScrollerEngine(
         : null;
     resize?.observe(vp);
 
-    cleanupFns.push(() => {
+    return () => {
       vp.removeEventListener("scroll", onScroll);
       vp.removeEventListener("wheel", onIntent);
       vp.removeEventListener("touchmove", onIntent);
       vp.removeEventListener("keydown", onKeyDown);
       resize?.disconnect();
       window.cancelAnimationFrame(frame);
-    });
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
     };
   });
 
-  onCleanup(() => {
+  // 引擎级清理：组件卸载时撤销排队帧、计时器与观察器（setup 只有 teardown，故直接返回）
+  onSettled(() => () => {
     anchoring.dispose();
     scrollState.dispose();
     visibility.dispose();

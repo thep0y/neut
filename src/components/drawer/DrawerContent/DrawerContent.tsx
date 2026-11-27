@@ -1,11 +1,4 @@
-import {
-  Show,
-  createTrackedEffect,
-  createSignal,
-  onCleanup,
-  omit,
-  createMemo,
-} from "solid-js";
+import { Show, createEffect, createSignal, omit, createMemo } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { clsx, createRefEffect } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
@@ -36,25 +29,23 @@ export function DrawerContent(props: DrawerContentProps) {
   const visible = () => ctx.open() && entered();
 
   // 每次打开：先以"关闭"位置挂载，rAF 后切到打开位置，触发出场过渡
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (ctx.show()) {
+  createEffect(
+    () => ctx.show(),
+    (isShown) => {
       setEntered(false);
+      if (!isShown) return;
       const raf = requestAnimationFrame(() => setEntered(true));
-      cleanupFns.push(() => cancelAnimationFrame(raf));
-    } else {
-      setEntered(false);
-    }
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   // 打开后聚焦面板（键盘事件依赖它）
-  createTrackedEffect(() => {
-    if (visible()) ctx.popup()?.focus({ preventScroll: true });
-  });
+  createEffect(
+    () => (visible() ? ctx.popup() : undefined),
+    (popup) => {
+      popup?.focus({ preventScroll: true });
+    },
+  );
 
   const transform = () => {
     if (swipe.dragging()) {

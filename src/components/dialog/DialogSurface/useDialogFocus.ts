@@ -1,4 +1,4 @@
-import { type Accessor, createTrackedEffect, onCleanup } from "solid-js";
+import { type Accessor, createEffect } from "solid-js";
 
 /** 只在浮层内部参与 Tab 循环的可聚焦元素。 */
 const FOCUSABLE_SELECTOR = [
@@ -39,18 +39,16 @@ export function useDialogFocus(open: Accessor<boolean>) {
     }
   };
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!open()) return;
-    // 打开前的焦点可能落在 body（例如通过受控 open 直接打开）；
-    // 关闭时不要主动把焦点抢回 body。
-    previousFocus = (document.activeElement ?? document.body) as HTMLElement;
-    cleanupFns.push(restoreFocus);
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) return;
+      // 打开前的焦点可能落在 body（例如通过受控 open 直接打开）；
+      // 关闭时不要主动把焦点抢回 body。
+      previousFocus = (document.activeElement ?? document.body) as HTMLElement;
+      return restoreFocus;
+    },
+  );
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key !== "Tab") return;

@@ -1,9 +1,10 @@
 import {
-  createSignal,
+  createEffect,
   createMemo,
+  createSignal,
   createUniqueId,
-  createTrackedEffect,
-  onCleanup,
+  onSettled,
+  untrack,
 } from "solid-js";
 import { TooltipContext } from "./Tooltip.context";
 import { useTooltipProviderContext } from "../TooltipProvider/TooltipProvider.context";
@@ -38,7 +39,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   const provider = useTooltipProviderContext();
 
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
@@ -133,23 +134,19 @@ export function Tooltip(props: TooltipProps): JSX.Element {
     }
   };
 
-  onCleanup(clearTimers);
+  // 组件级 teardown：定时器必须随 owner 释放，交给 onSettled 的返回值统一回收。
+  onSettled(() => clearTimers);
 
   // 打开期间把自己登记成"组内当前活跃的 tooltip"，供其他 trigger 打开时
-  // claim 走（触发平移过渡）。关闭或卸载时自动取消登记。
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (!group || !open()) return;
-    const unregister = group.registerActive({
-      rect: () => floating()?.getBoundingClientRect(),
-      forceClose: forceCloseForGroup,
-    });
-    cleanupFns.push(unregister);
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+  // claim 走（触发平移过渡）。关闭或卸载时由 effect cleanup 自动取消登记。
+  createEffect(
+    () => (group && open() ? group : undefined),
+    (activeGroup) =>
+      activeGroup?.registerActive({
+        rect: () => floating()?.getBoundingClientRect(),
+        forceClose: forceCloseForGroup,
+      }),
+  );
 
   const contentId = `tooltip-${createUniqueId()}`;
 

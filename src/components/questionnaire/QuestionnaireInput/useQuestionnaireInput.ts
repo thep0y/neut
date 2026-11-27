@@ -1,8 +1,8 @@
 import {
-  createTrackedEffect,
+  createEffect,
   createSignal,
   createUniqueId,
-  onCleanup,
+  onSettled,
   type Accessor,
 } from "solid-js";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
@@ -34,47 +34,48 @@ export function useQuestionnaireInput(options: Options) {
   const filled = () =>
     controlled() ? hasText(options.value()) : internalFilled();
 
-  createTrackedEffect(() => item.registerAnswerSelection(id, initialFilled));
-  createTrackedEffect(() => {
-    item.setAnswerDefault(id, initialFilled);
-  });
+  // 初始选中与默认值都是"挂载时登记一次、卸载时注销"的生命周期工作：
+  // 用 onSettled 的 setup + 返回清理函数表达（registerAnswerSelection 返回注销函数）。
+  onSettled(() => item.registerAnswerSelection(id, initialFilled));
+  onSettled(() => item.setAnswerDefault(id, initialFilled));
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    const element = input();
-    if (!element) return;
-    const unregister = item.registerAnswerControl({
-      id,
-      element,
-      type: "input",
-      disabled: isDisabled(),
-    });
-    cleanupFns.push(unregister);
+  createEffect(
+    () => ({ element: input(), disabled: isDisabled() }),
+    ({ element, disabled }) => {
+      if (!element) return;
+      return item.registerAnswerControl({
+        id,
+        element,
+        type: "input",
+        disabled,
+      });
+    },
+  );
 
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+  createEffect(
+    () => ({ version: item.resetVersion(), controlled: controlled() }),
+    (state) => {
+      if (state.version === resetSeen()) return;
+      setResetSeen(state.version);
+      if (!state.controlled) setInternalFilled(initialFilled);
+    },
+  );
 
-  createTrackedEffect(() => {
-    const version = item.resetVersion();
-    if (version === resetSeen()) return;
-    setResetSeen(version);
-    if (!controlled()) setInternalFilled(initialFilled);
-  });
-
-  createTrackedEffect(() => {
-    const element = input();
-    const value = options.value();
-    if (!element) return;
-    if (controlled()) {
-      item.syncControlledAnswerSelection(id, hasText(value));
-      return;
-    }
-    // 非受控：value 恒为 undefined（受控/非受控由同一个 accessor 判定），
-    // 因此这里没有"按 value 写 defaultValue"的分支——之前那句
-    // `else if (value !== undefined)` 永远不成立，已删除。
-  });
+  // 受控同步：value 变化时把 hasText(value) 写回 Item 的选中集合。
+  // 非受控：value 恒为 undefined（受控/非受控由同一个 accessor 判定），
+  // 因此这里没有"按 value 写 defaultValue"的分支——之前那句
+  // `else if (value !== undefined)` 永远不成立，已删除。
+  createEffect(
+    () => ({
+      element: input(),
+      value: options.value(),
+      controlled: controlled(),
+    }),
+    (state) => {
+      if (!state.element || !state.controlled) return;
+      item.syncControlledAnswerSelection(id, hasText(state.value));
+    },
+  );
 
   const handleChange = (event: Event) => {
     const target = event.target as HTMLInputElement;

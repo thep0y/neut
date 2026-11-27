@@ -1,4 +1,4 @@
-import { type Accessor, onCleanup, onSettled } from "solid-js";
+import { type Accessor, onSettled } from "solid-js";
 import type { Orientation } from "../Carousel/Carousel.types";
 
 export function useItemSizeMeasure(
@@ -9,7 +9,6 @@ export function useItemSizeMeasure(
   setViewportSize: (size: number) => void,
 ) {
   onSettled(() => {
-    const cleanupFns: (() => void)[] = [];
     const viewport = getViewport();
     const track = getTrack();
     if (!viewport || !track) return;
@@ -38,10 +37,6 @@ export function useItemSizeMeasure(
     const ro = new ResizeObserver(measure);
     ro.observe(viewport);
     ro.observe(track);
-    cleanupFns.push(() => ro.disconnect());
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
+    return () => ro.disconnect();
   });
 }

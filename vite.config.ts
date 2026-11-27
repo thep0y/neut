@@ -87,7 +87,9 @@ export default defineConfig({
         return true;
       },
       output: {
-        dir: "dist",
+        // 绝对路径：rolldown 的 output.dir 按 process.cwd() 解析，不能假设
+        // 构建总是从仓库根启动（positioner 曾因此把 JS 写进根 dist）。
+        dir: path.resolve(import.meta.dirname, "dist"),
         entryFileNames: "[name].js",
         preserveModules: true,
         preserveModulesRoot: "src",

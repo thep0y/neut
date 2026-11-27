@@ -40,8 +40,9 @@ export function useContextMenuEntry(
   const popup = useContextMenuPopup(options.component);
   const id = `context-menu-item-${createUniqueId()}`;
 
-  // 元素可能在 mount 之后才由 ref effect 写入 signal；必须响应式注册，
-  // 否则 onSettled 时元素仍为空，菜单项的键盘/高亮注册会永久缺失。
+  // 保留单阶段 tracked 回调：注册必须和本次 flush 同步完成，浮层打开后的
+  // queueMicrotask(focusFirst) 依赖在它之前拿到完整注册表；拆成 compute/apply
+  // 会晚一个 effect 队列，首个高亮与 typeahead 都看不到菜单项。
   createTrackedEffect(() => {
     const element = options.element();
     if (!element) return;

@@ -38,7 +38,7 @@ export { handleLoading } from "./lib/handle-loading";
 export { VALID_LOADING_VALUES } from "./lib/dev-checks";
 
 export interface GetImgPropsOptions {
-  /** 省略时使用内置默认配置（与 ImageConfigProvider 的默认值一致） */
+  /** 省略时使用内置默认配置（与 ImageConfigContext 的默认值一致） */
   imgConf?: ImageConfigComplete;
   blurComplete: boolean;
   showAltText: boolean;

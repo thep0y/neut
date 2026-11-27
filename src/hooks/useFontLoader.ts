@@ -92,23 +92,20 @@ function loadGoogleFonts(langs: Lang[]): void {
 
 // ─── Hook ─────────────────────────────────────────────────────
 export function useFontLoader(options?: UseFontLoaderOptions) {
-  const {
-    langs = "en",
-    targetRef = document.documentElement,
-    apply = true,
-  } = options ?? {};
+  const { langs = "en", targetRef, apply = true } = options ?? {};
 
   const langList = Array.isArray(langs) ? langs : [langs];
   const validLangs = filterValidLangs(langList);
 
   // 这两项只依赖调用时传入的静态 options（langs / targetRef / apply），
   // 不是响应式来源，因此用一次性的 setup + teardown，而不是 effect。
+  // targetRef 的 documentElement 兜底必须放到 settle 阶段：默认参数会在
+  // SSR 调用 hook 时立即求值，而服务端没有 document。
   onSettled(() => {
     loadGoogleFonts(validLangs);
 
     if (!apply || validLangs.length === 0) return;
-    // targetRef 在解构 options 时已默认成 document.documentElement
-    const el = targetRef;
+    const el = targetRef ?? document.documentElement;
     const prev = el.getAttribute("data-lang");
     el.setAttribute("data-lang", validLangs[0]!);
 

@@ -30,10 +30,11 @@ export const imageConfigDefault: ImageConfigComplete = {
 
 /**
  * 向子树提供自定义图片配置。
- * 用法：
- *   <ImageConfigProvider value={myConfig}>
+ * Solid 2 里 Context 本身就是 Provider 组件，用法：
+ *   <ImageConfigContext value={myConfig}>
  *     <App />
- *   </ImageConfigProvider>
+ *   </ImageConfigContext>
+ * （本组件包暂未导出开箱可用的 Provider，需要时按此结构自行包一层。）
  */
 export const ImageConfigContext =
   createContext<ImageConfigComplete>(imageConfigDefault);

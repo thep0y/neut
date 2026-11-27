@@ -1,4 +1,4 @@
-import { Show, onCleanup, omit, createMemo } from "solid-js";
+import { Show, omit, createMemo } from "solid-js";
 import { useSelectItem } from "./useSelectItem";
 import type { SelectItemProps } from "./SelectItem.types";
 import { clsx, createRefEffect, dataBoolean } from "~/utils";

@@ -4,6 +4,7 @@ import {
   createSignal,
   type Accessor,
   type ParentProps,
+  untrack,
   useContext,
 } from "solid-js";
 import { createStore } from "solid-js";
@@ -40,9 +41,9 @@ export interface TabsContextValue {
   /** 该 value 对应的 trigger 当前是否可用(已注册且未 disabled) */
   isUsable: (value: TabsValue) => boolean;
   /** value -> triggerId / contentId 交叉注册,供 aria-controls / aria-labelledby 使用 */
-  setTriggerId: (value: TabsValue, id: string) => void;
+  setTriggerId: (value: TabsValue, id: string | undefined) => void;
   getTriggerId: (value: TabsValue) => string | undefined;
-  setContentId: (value: TabsValue, id: string) => void;
+  setContentId: (value: TabsValue, id: string | undefined) => void;
   getContentId: (value: TabsValue) => string | undefined;
 }
 
@@ -58,8 +59,10 @@ export function TabsProvider(
     loop: boolean;
   },
 ) {
+  // defaultValue 只是初始值：untrack 明确这是一次性快照，
+  // 之后 props.defaultValue 变化不应重置用户已经切换过的激活项。
   const [internalValue, setInternalValue] = createSignal<TabsValue | undefined>(
-    props.defaultValue,
+    untrack(() => props.defaultValue),
   );
   const [highlightedValue, setHighlightedValue] = createSignal<
     TabsValue | undefined
@@ -112,14 +115,16 @@ export function TabsProvider(
   const isUsable = (v: TabsValue) =>
     triggerOrder().some((t) => t.value === v && !t.disabled());
 
-  const setTriggerId = (v: TabsValue, id: string) =>
+  const setTriggerId = (v: TabsValue, id: string | undefined) =>
     setIds((draft) => {
-      draft.trigger[String(v)] = id;
+      if (id === undefined) delete draft.trigger[String(v)];
+      else draft.trigger[String(v)] = id;
     });
   const getTriggerId = (v: TabsValue) => ids.trigger[String(v)];
-  const setContentId = (v: TabsValue, id: string) =>
+  const setContentId = (v: TabsValue, id: string | undefined) =>
     setIds((draft) => {
-      draft.content[String(v)] = id;
+      if (id === undefined) delete draft.content[String(v)];
+      else draft.content[String(v)] = id;
     });
   const getContentId = (v: TabsValue) => ids.content[String(v)];
 

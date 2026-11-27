@@ -1,4 +1,4 @@
-import { createContext, createSignal, useContext } from "solid-js";
+import { createContext, createSignal, untrack, useContext } from "solid-js";
 import { createTimePickerChangeEventDetails } from "./create-change-event-details";
 import {
   formatTime as formatTimeValue,
@@ -40,15 +40,18 @@ export interface TimePickerStateProps {
 /**
  * TimePicker 的唯一状态源:选中时间(受控/非受控)与列交互所需的派生数据。
  *
- * 传入的 `props` 是响应式代理(直接传根组件的 props 或 splitProps 结果),
- * 所有 accessor 读取到的都是最新值。组件根只负责组装 Provider,
+ * 传入的 `props` 是响应式代理(直接传根组件的 props),所有 accessor 读取到
+ * 的都是最新值。组件根只负责组装 Provider,
  * 时间换算等纯逻辑收敛在 time-picker.utils.ts。
  */
 export function createTimePickerState(
   props: TimePickerStateProps,
 ): TimePickerContextValue {
+  // defaultValue 是非受控初始值：只取首帧快照（default* 契约）。组件体顶层
+  // 直接读响应式 prop 会触发 Solid 2 的 STRICT_READ_UNTRACKED，这里用 untrack
+  // 明确表达"一次性快照"。
   const [internalValue, setInternalValue] = createSignal<Date | undefined>(
-    props.defaultValue,
+    untrack(() => props.defaultValue),
   );
   const isControlled = () => props.value !== undefined;
   const value = () => (isControlled() ? props.value : internalValue());

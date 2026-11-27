@@ -15,6 +15,7 @@ export const TabsContent = (props: TabsContentProps) => {
 
   onSettled(() => {
     ctx.setContentId(props.value, contentId);
+    return () => ctx.setContentId(props.value, undefined);
   });
 
   const selected = () => ctx.isSelected(props.value);

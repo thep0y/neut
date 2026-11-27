@@ -1,9 +1,4 @@
-import {
-  createTrackedEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
 import {
   createPositioner,
   toPlacement,
@@ -107,11 +102,12 @@ export function useSelectContent(
   // createPositioner 不会像 Tooltip/Popover 那样在每次打开时重新创建并自动
   // 算一次位置。这里在每次打开时显式重新计算一次，修复“触发器第一次打开后
   // 因外部布局变化移动了位置，第二次打开时面板还停留在旧坐标”的问题。
-  createTrackedEffect(() => {
-    if (ctx.open()) {
-      pos.update();
-    }
-  });
+  createEffect(
+    () => ctx.open(),
+    (open) => {
+      if (open) pos.update();
+    },
+  );
 
   // --- 打开时延迟一帧再触发动画 class ---
   // "选中项对齐"策略要读子元素（SelectItem 渲染出来的 <li data-value>）才能
@@ -122,19 +118,17 @@ export function useSelectContent(
     "closed",
   );
 
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (isVisible()) {
+  createEffect(
+    () => isVisible(),
+    (visible) => {
+      if (!visible) {
+        setAnimationState("closed");
+        return;
+      }
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      cleanupFns.push(() => cancelAnimationFrame(raf));
-    } else {
-      setAnimationState("closed");
-    }
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   // SelectContent 关闭时不再卸载子节点（否则 ctx.items 会被清空，SelectValue
   // 读不到 label），因此 mounted 已经没有"延迟卸载/立即卸载"的语义，直接跟

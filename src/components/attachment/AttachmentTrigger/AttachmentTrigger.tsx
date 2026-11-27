@@ -10,8 +10,8 @@ import type { AttachmentTriggerProps } from "./AttachmentTrigger.types";
 export const AttachmentTrigger = <T extends ValidComponent = "button">(
   props: AttachmentTriggerProps<T>,
 ) => {
-  // class / classList 必须先摘出来：若直接 `{...props}` 再写 to显式 class，
-  // Solid 会用 node.className = value 把 classList 加上的类整体覆盖掉。
+  // class 必须最后合并：若直接 `{...props}` 再写显式 class，
+  // 后者会用 node.className 把内置类名整体覆盖掉。
   const others = createMemo(() => ({
     ...omit(props as AttachmentTriggerProps, "component", "class"),
   }));

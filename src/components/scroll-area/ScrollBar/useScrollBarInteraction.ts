@@ -5,7 +5,7 @@
  * 计算部分委托给 `ScrollBar.utils.ts`；不关心样式、ARIA 与可见性。
  */
 
-import { type Accessor, onCleanup } from "solid-js";
+import { type Accessor, onSettled } from "solid-js";
 import {
   applyScrollPos,
   isVertical,
@@ -49,7 +49,8 @@ export function useScrollBarInteraction({
     onDragChange,
   });
 
-  onCleanup(thumbDrag.dispose);
+  // 组件级 teardown：用 onSettled 返回值注册，拖拽会话随组件销毁一起解绑
+  onSettled(() => () => thumbDrag.dispose());
 
   const onThumbPointerDown = (event: PointerEvent) => thumbDrag.start(event);
 

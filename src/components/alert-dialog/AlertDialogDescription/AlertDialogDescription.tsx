@@ -13,6 +13,7 @@ export const AlertDialogDescription = (props: AlertDialogDescriptionProps) => {
 
   onSettled(() => {
     setDescriptionID(id);
+    return () => setDescriptionID(undefined);
   });
 
   return (

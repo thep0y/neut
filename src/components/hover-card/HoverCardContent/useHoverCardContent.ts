@@ -1,9 +1,4 @@
-import {
-  createTrackedEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, untrack } from "solid-js";
 import {
   containingBlockOffset,
   createPositioner,
@@ -56,49 +51,54 @@ export function useHoverCardContent(props: () => HoverCardContentProps) {
   const [animationState, setAnimationState] = createSignal<"open" | "closed">(
     "closed",
   );
-  createTrackedEffect(() => {
-    const cleanupFns: (() => void)[] = [];
-    if (isVisible()) {
+  createEffect(
+    () => isVisible(),
+    (visible) => {
+      if (!visible) {
+        setAnimationState("closed");
+        return;
+      }
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      cleanupFns.push(() => cancelAnimationFrame(raf));
-    } else {
-      setAnimationState("closed");
-    }
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   const [contentElement, setContentElement] = createSignal<HTMLElement>();
-  const [mounted, setMounted] = createSignal(isVisible());
+  // 初值只取一次快照（body 顶层读取不会被追踪），用 untrack 显式表达。
+  const [mounted, setMounted] = createSignal(untrack(isVisible));
 
   let wasVisible: boolean | undefined;
-  createTrackedEffect(() => {
-    const visible = isVisible();
-    const el = contentElement();
-    const previous = wasVisible;
-    wasVisible = visible;
-    if (visible) {
-      setMounted(true);
-    } else if (previous && el) {
+  // compute 只读依赖；effect 里落 mounted 状态并接动画/兜底定时器。
+  createEffect(
+    () => ({ visible: isVisible(), element: contentElement() }),
+    ({ visible, element }) => {
+      const previous = wasVisible;
+      wasVisible = visible;
+
+      if (visible) {
+        setMounted(true);
+        return;
+      }
+      if (!previous || !element) {
+        setMounted(false);
+        return;
+      }
+
       const handleAnimationEnd = (event: AnimationEvent) => {
-        if (event.target !== el) return;
+        if (event.target !== element) return;
         setMounted(false);
       };
-      el.addEventListener("animationend", handleAnimationEnd);
+      element.addEventListener("animationend", handleAnimationEnd);
       const fallback = window.setTimeout(
         () => setMounted(false),
         EXIT_FALLBACK_MS,
       );
       return () => {
-        el.removeEventListener("animationend", handleAnimationEnd);
+        element.removeEventListener("animationend", handleAnimationEnd);
         window.clearTimeout(fallback);
       };
-    } else if (!visible) {
-      setMounted(false);
-    }
-  });
+    },
+  );
 
   return {
     ctx,
