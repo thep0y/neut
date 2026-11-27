@@ -95,6 +95,7 @@ describe("Tooltip context - openImmediate", () => {
     const { ctx, onOpenChange } = await renderConsumer({});
 
     ctx.openImmediate();
+    flush();
     ctx.openImmediate();
 
     flush();

@@ -50,11 +50,15 @@ describe("useEscapeLayer", () => {
     expect(onEscape).not.toHaveBeenCalled();
 
     setEnabled(true);
+
+    flush();
     fireEvent.keyDown(document, { key: "Escape" });
     flush();
     expect(onEscape).toHaveBeenCalledTimes(1);
 
     setEnabled(false);
+
+    flush();
     fireEvent.keyDown(document, { key: "Escape" });
     flush();
     expect(onEscape).toHaveBeenCalledTimes(1);

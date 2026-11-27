@@ -98,6 +98,8 @@ describe("AccordionContent - 挂载与卸载", () => {
     )!;
 
     fireEvent.click(trigger);
+
+    flush();
     flush();
     expect(panel()).toHaveAttribute("data-open", "false");
 
@@ -113,12 +115,16 @@ describe("AccordionContent - 挂载与卸载", () => {
     )!;
 
     fireEvent.click(trigger);
+
+    flush();
     flush();
     expect(panel()).not.toBeNull();
     flush();
     expect(panel()?.getAttribute("data-open")).toBe("true");
 
     fireEvent.click(trigger);
+
+    flush();
     // 收起时 data-open 已是 false，但仍挂在 DOM 上等待动画
     flush();
     expect(panel()?.getAttribute("data-open")).toBe("false");
@@ -134,7 +140,9 @@ describe("AccordionContent - 挂载与卸载", () => {
       "[data-accordion-trigger]",
     )!;
     fireEvent.click(trigger);
+    flush();
     fireEvent.click(trigger);
+    flush();
 
     const event = new Event("animationend", { bubbles: true });
     Object.defineProperty(event, "animationName", { value: "fade-out" });
@@ -152,10 +160,14 @@ describe("AccordionContent - 挂载与卸载", () => {
     )!;
 
     fireEvent.click(trigger);
+
+    flush();
     const first = panel()!.style.getPropertyValue("--accordion-panel-height");
     fireEvent.click(trigger);
+    flush();
     endCollapseAnimation(panel()!);
     fireEvent.click(trigger);
+    flush();
 
     flush();
 

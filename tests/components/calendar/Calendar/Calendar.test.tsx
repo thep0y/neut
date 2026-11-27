@@ -117,6 +117,8 @@ describe("Calendar - single 模式", () => {
 
     flush();
 
+    flush();
+
     expect(onSelect).toHaveBeenCalledTimes(1);
     flush();
     expect(onSelect.mock.calls[0][0]).toEqual(new Date(2024, 5, 15));
@@ -133,7 +135,10 @@ describe("Calendar - single 模式", () => {
     const day = dayButton(new Date(2024, 5, 15))!;
 
     fireEvent.click(day);
+
+    flush();
     fireEvent.click(dayButton(new Date(2024, 5, 15))!);
+    flush();
 
     flush();
 
@@ -150,6 +155,8 @@ describe("Calendar - single 模式", () => {
     renderCalendar({ selected: new Date(2024, 5, 15), onSelect });
 
     fireEvent.click(dayButton(new Date(2024, 5, 16))!);
+
+    flush();
 
     flush();
 
@@ -227,7 +234,10 @@ describe("Calendar - multiple 模式", () => {
     renderCalendar({ mode: "multiple", onSelect });
 
     fireEvent.click(dayButton(new Date(2024, 5, 10))!);
+
+    flush();
     fireEvent.click(dayButton(new Date(2024, 5, 12))!);
+    flush();
 
     flush();
 
@@ -254,6 +264,8 @@ describe("Calendar - multiple 模式", () => {
 
     flush();
 
+    flush();
+
     expect(onSelect).toHaveBeenLastCalledWith([]);
   });
 });
@@ -264,10 +276,14 @@ describe("Calendar - range 模式", () => {
     renderCalendar({ mode: "range", onSelect });
 
     fireEvent.click(dayButton(new Date(2024, 5, 10))!);
+
+    flush();
     flush();
     expect(onSelect).toHaveBeenLastCalledWith({ from: new Date(2024, 5, 10) });
 
     fireEvent.click(dayButton(new Date(2024, 5, 15))!);
+
+    flush();
     flush();
     expect(onSelect).toHaveBeenLastCalledWith({
       from: new Date(2024, 5, 10),
@@ -348,6 +364,8 @@ describe("Calendar - 禁用与边界", () => {
     expect(btn).toBeDisabled();
 
     fireEvent.click(btn);
+
+    flush();
     flush();
     expect(onSelect).not.toHaveBeenCalled();
   });
@@ -421,6 +439,8 @@ describe("Calendar - 月份导航", () => {
 
     flush();
 
+    flush();
+
     expect(onMonthChange).toHaveBeenCalledWith(new Date(2024, 6, 1));
     flush();
     expect(document.body.textContent).toContain("July 2024");
@@ -443,6 +463,8 @@ describe("Calendar - 月份导航", () => {
     renderCalendar({ month: JUNE_2024, onMonthChange });
 
     fireEvent.click(document.querySelector('button[aria-label="Next month"]')!);
+
+    flush();
 
     flush();
 
@@ -515,9 +537,11 @@ describe("Calendar - captionLayout", () => {
 
     const [monthSelect] = selectTriggers();
     fireEvent.click(monthSelect);
+    flush();
     // 月份下拉是第一个 listbox，选项按 0-11 排列
     const january = optionsOf(0)[0];
     fireEvent.click(january);
+    flush();
 
     flush();
 
@@ -538,10 +562,12 @@ describe("Calendar - captionLayout", () => {
 
     const [, yearSelect] = selectTriggers();
     fireEvent.click(yearSelect);
+    flush();
     const option2020 = optionsOf(1).find(
       (option) => option.textContent?.trim() === "2020",
     )!;
     fireEvent.click(option2020);
+    flush();
 
     flush();
 

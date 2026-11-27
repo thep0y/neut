@@ -62,6 +62,7 @@ describe("CarouselPrevious - 语义与方向类名", () => {
   it("水平方向使用左侧居中定位与 active 位移修正", () => {
     setup({ orientation: "horizontal" });
     fireEvent.click(screen.getByRole("tab", { name: "Go to slide 2" }));
+    flush();
 
     flush();
 
@@ -77,6 +78,7 @@ describe("CarouselPrevious - 语义与方向类名", () => {
   it("垂直方向使用顶部居中定位并旋转图标", () => {
     setup({ orientation: "vertical" });
     fireEvent.click(screen.getByRole("tab", { name: "Go to slide 2" }));
+    flush();
 
     flush();
 
@@ -111,8 +113,11 @@ describe("CarouselPrevious - 行为与边界", () => {
   it("点击后后退一项", () => {
     setup({ count: 3 });
     fireEvent.click(screen.getByRole("tab", { name: "Go to slide 3" }));
+    flush();
 
     fireEvent.click(previous());
+
+    flush();
 
     flush();
 
@@ -135,6 +140,8 @@ describe("CarouselPrevious - 行为与边界", () => {
     expect(previous()).toBeEnabled();
 
     fireEvent.click(previous());
+
+    flush();
     flush();
     expect(selected()).toEqual(["false", "false", "true"]);
   });
@@ -147,9 +154,12 @@ describe("CarouselPrevious - 用户 onClick（回归）", () => {
     // 第一张时"上一张"是禁用的，先让根元素的键盘导航把它挪到第二张
     fireEvent.keyDown(root(), { key: "ArrowRight" });
     flush();
+    flush();
     expect(selected()).toEqual(["false", "true", "false"]);
 
     fireEvent.click(previous());
+
+    flush();
 
     flush();
 
@@ -164,8 +174,11 @@ describe("CarouselPrevious - 用户 onClick（回归）", () => {
       onClick: [(data: unknown) => seen.push(data), { reason: "previous" }],
     });
     fireEvent.keyDown(root(), { key: "ArrowRight" });
+    flush();
 
     fireEvent.click(previous());
+
+    flush();
 
     flush();
 
@@ -178,9 +191,12 @@ describe("CarouselPrevious - 用户 onClick（回归）", () => {
     setup({ onClick: (event: MouseEvent) => event.preventDefault() });
     fireEvent.keyDown(root(), { key: "ArrowRight" });
     flush();
+    flush();
     expect(selected()).toEqual(["false", "true", "false"]);
 
     fireEvent.click(previous());
+
+    flush();
 
     // preventDefault 之后内部 scrollPrev 不应执行，仍停在第二张
     flush();
