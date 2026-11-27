@@ -1,4 +1,4 @@
-import { createUniqueId, onCleanup, onSettled } from "solid-js";
+import { createTrackedEffect, createUniqueId } from "solid-js";
 import { useContextMenuPopup } from "./context-menu.context";
 import type {
   ContextMenuChangeEventReason,
@@ -40,8 +40,9 @@ export function useContextMenuEntry(
   const popup = useContextMenuPopup(options.component);
   const id = `context-menu-item-${createUniqueId()}`;
 
-  onSettled(() => {
-    const cleanupFns: (() => void)[] = [];
+  // 元素可能在 mount 之后才由 ref effect 写入 signal；必须响应式注册，
+  // 否则 onSettled 时元素仍为空，菜单项的键盘/高亮注册会永久缺失。
+  createTrackedEffect(() => {
     const element = options.element();
     if (!element) return;
 
@@ -55,12 +56,7 @@ export function useContextMenuEntry(
       openPopup: options.openPopup,
     };
 
-    const unregister = popup.registerItem(entry);
-    cleanupFns.push(unregister);
-
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
+    return popup.registerItem(entry);
   });
 
   return {

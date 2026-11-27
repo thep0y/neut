@@ -1,4 +1,5 @@
 import {
+  createSignal,
   createTrackedEffect,
   onCleanup,
   onSettled,
@@ -31,11 +32,11 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
 
   const disabled = () => !!props.disabled || submenu.disabled();
 
-  let element: HTMLDivElement | undefined;
+  const [element, setElement] = createSignal<HTMLDivElement>();
 
   const entry = useContextMenuEntry({
     component: "DropdownMenuSubTrigger",
-    element: () => element,
+    element,
     disabled,
     label: () => props.label,
     hasPopup: () => true,
@@ -112,10 +113,13 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
   return (
     <div
       ref={createRefEffect((el) => {
-        element = el;
+        setElement(el);
         submenu.setTrigger(el);
 
-        return () => submenu.setTrigger(undefined);
+        return () => {
+          setElement(undefined);
+          submenu.setTrigger(undefined);
+        };
       })}
       id={entry.id}
       role="menuitem"

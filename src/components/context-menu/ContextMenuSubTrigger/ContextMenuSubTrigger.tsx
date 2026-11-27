@@ -1,4 +1,5 @@
 import {
+  createSignal,
   createTrackedEffect,
   onCleanup,
   onSettled,
@@ -35,11 +36,11 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
 
   const disabled = () => !!props.disabled || submenu.disabled();
 
-  let element: HTMLDivElement | undefined;
+  const [element, setElement] = createSignal<HTMLDivElement>();
 
   const entry = useContextMenuEntry({
     component: "ContextMenuSubTrigger",
-    element: () => element,
+    element,
     disabled,
     label: () => props.label,
     hasPopup: () => true,
@@ -122,13 +123,16 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
   return (
     <div
       ref={createRefEffect((el) => {
-        element = el;
+        setElement(el);
         // 子菜单以触发器元素为定位锚点,必须登记到 SubmenuContext,
         // 否则 SubContent 的 positioner 拿不到 reference,浮层会停在
         // 未定位状态(opacity:0)或落到错误坐标。
         submenu.setTrigger(el);
 
-        return () => submenu.setTrigger(undefined);
+        return () => {
+          setElement(undefined);
+          submenu.setTrigger(undefined);
+        };
       })}
       id={entry.id}
       role="menuitem"
