@@ -321,6 +321,8 @@ describe("ContextMenuSubContent - 关闭后焦点归还的守卫（假子菜单�
     const h = fakeHarness();
 
     h.setOpen(true);
+
+    flush();
     h.setRootOpen(false);
     h.setOpen(false);
 
@@ -335,6 +337,8 @@ describe("ContextMenuSubContent - 关闭后焦点归还的守卫（假子菜单�
     const h = fakeHarness();
 
     h.setOpen(true);
+
+    flush();
     h.setOpen(false);
 
     flush();
@@ -347,6 +351,7 @@ describe("ContextMenuSubContent - 关闭后焦点归还的守卫（假子菜单�
 
     h.setItemId("item-1");
     h.setOpen(true);
+    flush();
     h.setOpen(false);
 
     flush();

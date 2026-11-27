@@ -298,6 +298,7 @@ describe("ContextMenuSub - closeSubmenu", () => {
       reason: "trigger-press",
       event: undefined,
     });
+    flush();
 
     harness.ctx().closeSubmenu("list-navigation");
 

@@ -136,6 +136,7 @@ describe("DatePicker - 选择日期", () => {
 
     openPicker(container);
     fireEvent.click(dayButton(new Date(2025, 3, 15))!);
+    flush();
     openPicker(container);
 
     flush();

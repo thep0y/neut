@@ -259,6 +259,7 @@ describe("ContextMenuSubTrigger - 悬停开关", () => {
     renderSubMenu();
     await waitForMount();
     fireEvent.click(subTrigger());
+    flush();
 
     fireEvent.pointerEnter(subTrigger());
     fireEvent.pointerLeave(subTrigger());
