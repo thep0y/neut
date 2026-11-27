@@ -165,7 +165,8 @@ button/
 - 用 `createSignal` / `createMemo` / `createEffect` / `onSettled` / `createUniqueId`；
   对外类型用 `Accessor<T>`。Solid 2 的 `createEffect` 必须是 `(compute, effect)` 两参数：
   compute 只读依赖，effect 做命令式副作用并返回 cleanup；一次性挂载用 `onSettled` 返回 teardown。
-  `createTrackedEffect` 仅在确实需要单回调同时跟踪+副作用时保留，并写注释说明原因。
+  `createTrackedEffect` 是 Solid 1 迁移辅助、Solid 2 已标记 deprecated，本仓库**禁止使用**
+  （CI 有机械守卫）；确需"跟踪 + 副作用同域"时，把读取写进 compute、副作用写进 apply。
 - **受控/非受控双模式**是统一模式：
   `props.value !== undefined` 即受控（只回调、不写内部状态），否则写内部信号并照常回调。
   根组件状态收敛在一个 Context 组件（`<XContext value={...}>`）中，子组件通过
