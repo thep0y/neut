@@ -114,8 +114,8 @@ const UNREACHABLE = new Map([
     "导航聚焦的兜底：pendingFocus 只在 navigate(name) 且 name 与当前激活项不同时设置，随后 activeName 由派生逻辑跟随到该名字；所有内部导航源（enabled 列表、resolveName）都只产出 enabled 中的名字，因此 state.list 必含该 handle",
   ],
   [
-    "src/components/select/Select/Select.tsx:95",
-    "注销闭包只在对应 item 已注册时调用，list 必含该 value；此前用变异测试确认",
+    "src/components/select/SelectItem/useSelectItem.ts:46",
+    "onSettled 的 teardown 只可能在组件挂载完成后触发；挂载阶段 createEffect 必然先执行一次并把 registeredValue 置为实际 value，因此 teardown 时不可能仍为 undefined",
   ],
   [
     "src/components/tabs/TabsTrigger/TabsTrigger.tsx:78",

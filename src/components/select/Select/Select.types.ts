@@ -59,8 +59,14 @@ export interface SelectContextValue<
    * 再次最近一次注册过的缓存（选项卸载后仍保留，供 SelectValue 使用）。
    */
   labelOf: (value: T) => string | undefined;
-  /** SelectItem 挂载时注册自己，返回取消注册函数（卸载时调用） */
-  registerItem: (item: SelectItemMeta<T>) => () => void;
+  /**
+   * 登记/更新一个选项：同 value 已存在时就地更新 label/disabled（不替换容器），
+   * 否则追加。就地更新避免 store 里出现"字段等价的新对象"，那会让所有读取该
+   * 选项的部件重跑（Solid 2 报 IMMUTABLE_UPDATE_IN_STORE）。
+   */
+  upsertItem: (item: SelectItemMeta<T>) => void;
+  /** 按 value 注销选项（组件卸载时调用） */
+  unregisterItem: (value: T) => void;
   /** 键盘/鼠标悬停高亮的项 */
   activeValue: Accessor<T | undefined>;
   setActiveValue: (v: T | undefined) => void;

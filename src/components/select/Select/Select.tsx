@@ -84,16 +84,28 @@ export function Select<T extends SelectOptionValue = string>(
   const labelCache = new Map<SelectOptionValue, string>();
   const providedItems = () => props.items;
 
-  const registerItem = (item: SelectItemMeta<SelectOptionValue>) => {
+  const upsertItem = (item: SelectItemMeta<SelectOptionValue>) => {
     labelCache.set(item.value, item.label);
     setItems((list) => {
-      list.push(item);
+      const idx = list.findIndex((it) => it.value === item.value);
+      if (idx === -1) {
+        list.push(item);
+        return;
+      }
+      // 就地写叶子：不要 remove + push，等价字段的新对象会被诊断成
+      // IMMUTABLE_UPDATE_IN_STORE（store 容器被整体替换）。
+      const existing = list[idx]!;
+      if (existing.label !== item.label) existing.label = item.label;
+      if (existing.disabled !== item.disabled)
+        existing.disabled = item.disabled;
     });
-    return () =>
-      setItems((list) => {
-        const idx = list.findIndex((it) => it.value === item.value);
-        if (idx !== -1) list.splice(idx, 1);
-      });
+  };
+
+  const unregisterItem = (value: SelectOptionValue) => {
+    setItems((list) => {
+      const idx = list.findIndex((it) => it.value === value);
+      if (idx !== -1) list.splice(idx, 1);
+    });
   };
 
   const close = () => setOpen(false);
@@ -130,7 +142,8 @@ export function Select<T extends SelectOptionValue = string>(
       if (provided !== undefined) return provided;
       return labelCache.get(value);
     },
-    registerItem,
+    upsertItem,
+    unregisterItem,
     activeValue: activeValue as SelectContextValue["activeValue"],
     setActiveValue: setActiveValue as SelectContextValue["setActiveValue"],
     selectValue,

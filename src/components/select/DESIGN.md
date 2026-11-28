@@ -30,8 +30,11 @@ Select                 # 根:value/open/disabled + 选项注册表 + context
 ## 3. 值模型
 
 - `value === undefined` = 非受控；`null` = 受控清空。
-- 每个 `SelectItem` 在 `onSettled` 注册 `{ value, label, disabled }`，卸载注销；
-  注册时同时写入 label 缓存（卸载后仍保留最近一次 label）。
+- 每个 `SelectItem` 在首帧 effect 里登记 `{ value, label, disabled }`，卸载时在
+  `onSettled` 的 teardown 里注销；注册时同时写入 label 缓存（卸载后仍保留最近一次 label）。
+- 登记/更新走 `upsertItem`：同 value 已存在时**就地写 label/disabled 叶子**，不
+  remove+push。后者会让 store 里出现"字段等价的新对象"，读取该选项的部件全部重跑
+  （Solid 2 报 `IMMUTABLE_UPDATE_IN_STORE`）。只有 value 变化才注销旧项、登记新项。
   `SelectValue` 取 label 的顺序：已注册项 → 根组件的 `items` 表 → label 缓存，
   都取不到才回退 value。
 - `SelectContent` 外层 Portal 常驻挂载，关闭时用 `visibility/pointer-events` 隐藏，
