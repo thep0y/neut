@@ -102,12 +102,16 @@ const UNREACHABLE = new Map([
     "同上（togglePopover）",
   ],
   [
-    "src/components/questionnaire/questionnaire.item-view.ts:56",
+    "src/components/questionnaire/questionnaire.item-view.ts:58",
     "compareDocumentOrder 返回 0 只可能发生在两个节点相同或都未连接；注册表按元素去重且真实渲染使用已连接节点",
   ],
   [
-    "src/components/questionnaire/questionnaire.item-view.ts:57",
+    "src/components/questionnaire/questionnaire.item-view.ts:59",
     "DOM 顺序相等时按注册顺序兜底；生产路径中不同节点已由 compareDocumentOrder 分出先后",
+  ],
+  [
+    "src/components/questionnaire/useQuestionnaireRoot.ts:165",
+    "导航聚焦的兜底：pendingFocus 只在 navigate(name) 且 name 与当前激活项不同时设置，随后 activeName 由派生逻辑跟随到该名字；所有内部导航源（enabled 列表、resolveName）都只产出 enabled 中的名字，因此 state.list 必含该 handle",
   ],
   [
     "src/components/select/Select/Select.tsx:89",

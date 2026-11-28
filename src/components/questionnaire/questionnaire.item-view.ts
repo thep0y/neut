@@ -12,6 +12,8 @@ export interface ItemViewOptions {
   controlledItem: Accessor<string | undefined>;
   /** 非受控模式下内部记录的激活项名字 */
   internalName: Accessor<string | null>;
+  /** 初始激活项；未设置时按首个注册/首个可用项回退 */
+  defaultItem?: Accessor<string | undefined>;
   /** 声明式题目定义（用于快捷键与校验元数据） */
   definitions: Accessor<readonly QuestionnaireItemDefinition[] | undefined>;
 }
@@ -62,9 +64,35 @@ export function createItemView(options: ItemViewOptions): ItemView {
     ordered().filter((item) => !item.disabled()),
   );
 
-  const activeName = createMemo(
-    () => options.controlledItem() ?? options.internalName(),
-  );
+  /**
+   * 当前激活项名字：受控值优先；否则用内部名，内部名无效时按
+   * "defaultItem → 首个注册项（注册顺序）→ 首个可用项（DOM 顺序）"回退。
+   *
+   * 回退在这里完成派生，而不是由 root 的 effect 把结果写回信号：
+   * 否则注册表变化时下游 memo 会先看到"新注册表 + 旧名字"，effect 再补写名字，
+   * 触发 Solid 2 的 EFFECT_RELAY_TEAR。
+   */
+  const activeName = createMemo((): string | null => {
+    const controlled = options.controlledItem();
+    if (controlled !== undefined) return controlled;
+    const name = options.internalName();
+    const list = enabled();
+    if (name !== null && list.some((entry) => entry.name === name)) {
+      return name;
+    }
+    const defaultItem = options.defaultItem?.();
+    if (name === null && defaultItem === undefined) {
+      const firstRegistered = options
+        .registered()
+        .find((entry) => !entry.disabled())?.name;
+      if (firstRegistered !== undefined) return firstRegistered;
+    }
+    return resolveActiveName({
+      enabled: list,
+      controlledItem: undefined,
+      defaultItem,
+    });
+  });
 
   const activeItem = createMemo(
     () => enabled().find((item) => item.name === activeName()) ?? null,
