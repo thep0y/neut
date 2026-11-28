@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { For, Loading } from "solid-js";
 import {
   createRouter,
   useLocation,
@@ -16,6 +16,7 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
+  Skeleton,
 } from "~/index";
 import { useSidebar } from "~/components/sidebar/SidebarProvider";
 import { routes, sidebarRoutes } from "./routes";
@@ -61,7 +62,31 @@ function Navigation(props: { onNavigate?: () => void }) {
   );
 }
 
+/**
+ * 路由页面是 `lazy()` 加载的。首次进入或切换页面时，模块下载/编译期间
+ * 页面子树是 pending 的：没有 `<Loading>` 边界时，渲染写入会被 hold 住，
+ * 而屏幕上什么反馈都没有（Solid 2 dev 会报 SILENT_HOLD）。
+ * 这里给内容槽加一个骨架屏边界，让等待可见；`on` 用路由路径，
+ * 切换页面时重新展示骨架，而不是一直保留上一页。
+ */
+function PageFallback() {
+  return (
+    <div
+      data-slot="page-fallback"
+      class="flex flex-col gap-3"
+      aria-busy="true"
+      aria-live="polite"
+    >
+      <Skeleton class="h-7 w-48" />
+      <Skeleton class="h-4 w-80" />
+      <Skeleton class="mt-4 h-40 w-full" />
+    </div>
+  );
+}
+
 function AppLayout(props: RouteSectionProps) {
+  const location = useLocation();
+
   return (
     <SidebarProvider>
       <Sidebar collapsible="offcanvas" class="border-r">
@@ -79,7 +104,9 @@ function AppLayout(props: RouteSectionProps) {
           <span class="text-sm font-semibold">neut/ui</span>
         </header>
         <div class="mx-auto w-full max-w-5xl px-4 py-6 md:px-8 lg:px-12">
-          {props.children}
+          <Loading fallback={<PageFallback />} on={location.pathname}>
+            {props.children}
+          </Loading>
         </div>
       </SidebarInset>
     </SidebarProvider>
