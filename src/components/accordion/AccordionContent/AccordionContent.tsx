@@ -33,10 +33,22 @@ export const AccordionContent = (props: AccordionContentProps) => {
   // hidden=until-found 需要内容留在 DOM 里，关闭时由浏览器隐藏。
   const keepContent = () => keepMounted() || hiddenUntilFound();
 
-  // 控制 DOM 是否存在，用untrack避免追踪open变化
-  const [mounted, setMounted] = createSignal(
-    untrack(() => open() || keepContent()),
-  );
+  /**
+   * 控制 DOM 是否存在的"在场"状态。
+   *
+   * 用 memo 派生而不是用 effect 回写信号：open 变化时若由 effect 补写 mounted，
+   * 下游会先看到"新 open + 旧 mounted"（Solid 2 报 EFFECT_RELAY_TEAR）。
+   *
+   * 语义：
+   * - open / keepContent 为真时立即在场；
+   * - 关闭后保留上一帧的在场态，直到退场动画结束（animationDone 置真）；
+   * - 再次打开时由下面的小 effect 复位 animationDone，供下一次关闭使用。
+   */
+  const [animationDone, setAnimationDone] = createSignal(false);
+  const mounted = createMemo<boolean>((previous) => {
+    if (open() || keepContent()) return true;
+    return !!previous && !animationDone();
+  });
   // 记录测量到的真实高度
   const [panelHeight, setPanelHeight] = createSignal<number | null>(null);
 
@@ -73,19 +85,11 @@ export const AccordionContent = (props: AccordionContentProps) => {
     },
   );
 
-  // 打开时把内容留在 DOM 里，收起动画才有时间播放。
+  // 每次打开都复位"退场动画已结束"标记，下一次关闭才能再次保留内容。
   createEffect(
-    () => open(),
-    (isOpen) => {
-      if (isOpen) setMounted(true);
-    },
-  );
-
-  // keepMounted 可能在挂载后才变为 true，同样需要把内容留在 DOM 里。
-  createEffect(
-    () => keepContent(),
-    (keep) => {
-      if (keep) setMounted(true);
+    () => open() || keepContent(),
+    (visible) => {
+      if (visible) setAnimationDone(false);
     },
   );
 
@@ -99,8 +103,10 @@ export const AccordionContent = (props: AccordionContentProps) => {
 
   const handleAnimationEnd = (e: AnimationEvent) => {
     if (!open() && e.animationName === "accordion-up" && !keepContent()) {
-      setMounted(false);
-      setPanelHeight(null);
+      // 只标记退场结束，mounted memo 会据此把内容卸载。
+      // 已测量高度保留下来：再次打开时若面板没有真正卸载（同一批次内重新打开），
+      // 可以直接沿用该值，避免回落到 auto 再触发一次测量。
+      setAnimationDone(true);
     }
   };
 

@@ -64,8 +64,15 @@ export function useHoverCardContent(props: () => HoverCardContentProps) {
   );
 
   const [contentElement, setContentElement] = createSignal<HTMLElement>();
-  // 初值只取一次快照（body 顶层读取不会被追踪），用 untrack 显式表达。
-  const [mounted, setMounted] = createSignal(untrack(isVisible));
+  /**
+   * 退场动画是否已经结束。mounted 用 memo 派生（visible 变化必须同帧一致），
+   * effect 只接动画/兜底定时器；回写 mounted 信号会触发 EFFECT_RELAY_TEAR。
+   */
+  const [exitDone, setExitDone] = createSignal(untrack(() => !isVisible()));
+  const mounted = createMemo<boolean>((previous) => {
+    if (isVisible()) return true;
+    return !!previous && !exitDone();
+  });
 
   let wasVisible: boolean | undefined;
   // compute 只读依赖；effect 里落 mounted 状态并接动画/兜底定时器。
@@ -76,21 +83,21 @@ export function useHoverCardContent(props: () => HoverCardContentProps) {
       wasVisible = visible;
 
       if (visible) {
-        setMounted(true);
+        setExitDone(false);
         return;
       }
       if (!previous || !element) {
-        setMounted(false);
+        setExitDone(true);
         return;
       }
 
       const handleAnimationEnd = (event: AnimationEvent) => {
         if (event.target !== element) return;
-        setMounted(false);
+        setExitDone(true);
       };
       element.addEventListener("animationend", handleAnimationEnd);
       const fallback = window.setTimeout(
-        () => setMounted(false),
+        () => setExitDone(true),
         EXIT_FALLBACK_MS,
       );
       return () => {

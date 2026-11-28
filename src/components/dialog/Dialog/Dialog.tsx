@@ -28,14 +28,25 @@ export const Dialog = (props: DialogProps) => {
   const initialDefaultOpen = untrack(() => props.defaultOpen ?? false);
   const initialOpen = untrack(() => props.open ?? initialDefaultOpen);
 
-  // 实际显示或卸载信号
-  const [show, setShow] = createSignal(initialOpen);
+  /**
+   * 退出动画是否已经结束（控制"关闭后保留挂载到退场动画结束"）。
+   *
+   * show 用 memo 派生而不是用 effect 回写信号：open 变化时由 effect 补写 show，
+   * 下游会先看到"新 open + 旧 show"（Solid 2 报 EFFECT_RELAY_TEAR）。
+   */
+  const [animationDone, setAnimationDone] = createSignal(!initialOpen);
   // 内部动画控制信号（非受控模式）
   const [internalOpen, setInternalOpen] = createSignal(initialDefaultOpen);
   // 实际动画控制状态：优先取受控 open，否则取内部状态
   const open = createMemo(() =>
     props.open === undefined ? internalOpen() : props.open,
   );
+  const show = createMemo<boolean>((previous) => {
+    if (open()) return true;
+    return !!previous && !animationDone();
+  });
+  /** 退场动画结束 / 兜底超时：mounted memo 据此卸载 */
+  const setShow = (next: boolean) => setAnimationDone(!next);
   const lockScroll = createMemo(() => props.lockScroll ?? true);
 
   // 打开期间默认锁定页面滚动：锁住文档滚动并拦截浮层之外的滚轮/触摸，
@@ -62,12 +73,11 @@ export const Dialog = (props: DialogProps) => {
     onEscape: (event) => setOpen(false, "escape-key", event),
   });
 
-  // 打开时立刻挂载；关闭时保留挂载直到动画结束，由 Content/Overlay 的
-  // onAnimationEnd 负责卸载，保证退场动画能完整播放。
+  // 每次打开都复位"退场已结束"标记，下一次关闭才能保留内容播放退场动画。
   createEffect(
     () => open(),
     (isOpen) => {
-      if (isOpen) setShow(true);
+      if (isOpen) setAnimationDone(false);
     },
   );
 

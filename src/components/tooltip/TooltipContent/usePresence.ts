@@ -1,4 +1,10 @@
-import { type Accessor, createEffect, createSignal, untrack } from "solid-js";
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  untrack,
+} from "solid-js";
 
 /** 没有触发任何 CSS animation 时的兜底卸载延迟（ms） */
 export const EXIT_FALLBACK_MS = 300;
@@ -31,8 +37,18 @@ export interface UsePresenceOptions {
  */
 export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
   const fallbackMs = options.fallbackMs ?? EXIT_FALLBACK_MS;
-  // 初值只取一次快照（body 顶层读取不会被追踪），用 untrack 显式表达。
-  const [mounted, setMounted] = createSignal(untrack(options.visible));
+  /**
+   * 退场动画是否已经结束。mounted 用 memo 派生（visible 变化时必须同帧一致），
+   * effect 只负责接动画/兜底定时器并把 exitDone 置真；不要再回写 mounted
+   * 信号，否则会触发 EFFECT_RELAY_TEAR。
+   */
+  const [exitDone, setExitDone] = createSignal(
+    untrack(() => !options.visible()),
+  );
+  const mounted = createMemo<boolean>((previous) => {
+    if (options.visible()) return true;
+    return !!previous && !exitDone();
+  });
 
   let wasVisible: boolean | undefined;
   // compute 只读依赖；effect 里落 mounted 状态并接动画/兜底定时器。
@@ -47,28 +63,28 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
       wasVisible = visible;
 
       if (visible) {
-        setMounted(true);
+        setExitDone(false);
         return;
       }
-      // 走到这里必然 !visible，无需再判一次；首次运行（previous === undefined）
-      // 或元素还没挂载时直接卸载。
+      // 走到这里必然 !visible；首次运行（previous === undefined）或元素还没
+      // 挂载时视为立即退出。
       if (!previous || !element) {
-        setMounted(false);
+        setExitDone(true);
         return;
       }
       if (suppress) {
         options.clearSuppressExitAnimation();
-        setMounted(false);
+        setExitDone(true);
         return;
       }
 
       const handleAnimationEnd = (event: AnimationEvent) => {
         // 忽略从子元素冒泡上来的 animationend，只认元素自己播放的那个动画
         if (event.target !== element) return;
-        setMounted(false);
+        setExitDone(true);
       };
       element.addEventListener("animationend", handleAnimationEnd);
-      const fallback = window.setTimeout(() => setMounted(false), fallbackMs);
+      const fallback = window.setTimeout(() => setExitDone(true), fallbackMs);
       return () => {
         element.removeEventListener("animationend", handleAnimationEnd);
         window.clearTimeout(fallback);

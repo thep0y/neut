@@ -23,8 +23,17 @@ export function Drawer(props: DrawerProps): JSX.Element {
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
   );
-  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
-  const [show, setShow] = createSignal(untrack(open));
+  const show = createMemo<boolean>((previous) => {
+    if (open()) return true;
+    return !!previous && !animationDone();
+  });
+  /** 退场动画结束：memo 据此卸载 */
+  const setShow = (next: boolean) => setAnimationDone(!next);
+  /**
+   * 退出动画是否已经结束。show 用 memo 派生（见下方），避免 effect 回写信号
+   * 造成 EFFECT_RELAY_TEAR。
+   */
+  const [animationDone, setAnimationDone] = createSignal(!untrack(open));
 
   const modal = createMemo(() => props.modal ?? true);
   const swipeDirection = createMemo(() => props.swipeDirection ?? "down");
@@ -39,11 +48,11 @@ export function Drawer(props: DrawerProps): JSX.Element {
   const [descriptionId, setDescriptionId] = createSignal<string>();
   const contentId = `drawer-content-${createUniqueId()}`;
 
-  // 打开时立刻挂载；关闭时保留到退场动画结束（由 Content 的 transitionend 收尾）
+  // 每次打开都复位"退场已结束"标记，下一次关闭才能保留内容播放退场动画。
   createEffect(
     () => open(),
     (isOpen) => {
-      if (isOpen) setShow(true);
+      if (isOpen) setAnimationDone(false);
     },
   );
 

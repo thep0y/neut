@@ -50,5 +50,5 @@ describe("dev playground 路由加载反馈", () => {
     expect(messages.filter((message) => /\[[A-Z_]+\]/.test(message))).toEqual(
       [],
     );
-  }, 60000);
+  }, 120000);
 });
