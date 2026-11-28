@@ -77,7 +77,6 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
       return {
         parentId: state?.id,
         hasParentState: state !== undefined,
-        open: submenu.open(),
       };
     },
     (state) => {
@@ -85,17 +84,18 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
         openedViaParent = true;
         return;
       }
-      if (openedViaParent && state.open) {
-        openedViaParent = false;
-        untrack(() =>
-          submenu.setOpen(
-            false,
-            state.hasParentState ? "sibling-open" : "list-navigation",
-          ),
-        );
-        return;
-      }
-      openedViaParent = state.open ? openedViaParent : false;
+      if (!openedViaParent) return;
+      openedViaParent = false;
+      // `open` 只在 apply 阶段读一次：若把它放进 compute，effect 就会在
+      // 自己写 internalOpen 后又因 open memo 变化重跑（EFFECT_WRITES_OWN_SOURCE，
+      // 中间还会渲染一帧旧状态）。这里只做"当前值"判断，用 untrack 明确语义。
+      if (!untrack(() => submenu.open())) return;
+      untrack(() =>
+        submenu.setOpen(
+          false,
+          state.hasParentState ? "sibling-open" : "list-navigation",
+        ),
+      );
     },
   );
 

@@ -54,10 +54,6 @@ const UNREACHABLE = new Map([
     "禁用守卫：AccordionTrigger 只渲染 <button disabled>，Solid 的事件委托对 disabled 元素直接跳过，click 不会进入该处理器",
   ],
   [
-    "src/components/context-menu/ContextMenuSubTrigger/ContextMenuSubTrigger.tsx:98",
-    "openedViaParent 的 false 侧：只有父浮层状态变化而子菜单尚未 open 时才走到，属防御性归一化",
-  ],
-  [
     "src/components/context-menu/ContextMenuTrigger/useContextMenuTrigger.ts:42",
     "长按竞态守卫：press 只在 pointerdown 写入，pointerup/pointercancel 会先清空它并取消定时器，onTrigger 触发时 press 必非空",
   ],
@@ -76,10 +72,6 @@ const UNREACHABLE = new Map([
   [
     "src/components/drawer/DrawerContent/useDrawerSwipe.ts:109",
     "dispose 只由当前元素对应的 ref cleanup 调用，attachedElement 必等于 popup；旧 cleanup 已先把引用清空",
-  ],
-  [
-    "src/components/dropdown-menu/DropdownMenuSubTrigger/DropdownMenuSubTrigger.tsx:90",
-    "openedViaParent 的 false 侧：同 ContextMenuSubTrigger，只有父浮层状态变化而子菜单尚未 open 时才走到",
   ],
   [
     "src/components/image/ImageElement.tsx:71",
