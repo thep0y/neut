@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
+import { createSignal } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { CalendarMonthCaption } from "~/components/calendar/Calendar/CalendarMonthCaption";
 import type { CalendarClassNames } from "~/components/calendar/Calendar/Calendar.types";
@@ -109,5 +110,80 @@ describe("CalendarMonthCaption", () => {
     expect(onSelectMonth).toHaveBeenCalledTimes(1);
     flush();
     expect(onSelectMonth).toHaveBeenCalledWith(new Date(2020, 5, 1));
+  });
+
+  it("月份选项数组重建时复用同一批 DOM（按 value 键控）", () => {
+    const [monthOptions, setMonthOptions] = createSignal(MONTH_OPTIONS);
+    const result = render(() => (
+      <CalendarMonthCaption
+        monthDate={() => JUNE_2024}
+        captionLayout="dropdown"
+        localeCode="en-US"
+        monthOptions={monthOptions()}
+        yearOptions={YEAR_OPTIONS}
+        onSelectMonth={() => {}}
+        slotClass={slotClass}
+      />
+    ));
+
+    const triggers = () =>
+      Array.from(
+        result.container.querySelectorAll<HTMLElement>('[role="combobox"]'),
+      );
+    const monthOptionsEls = () =>
+      Array.from(
+        document
+          .querySelectorAll<HTMLElement>('[role="listbox"]')[0]
+          .querySelectorAll<HTMLElement>('[role="option"]'),
+      );
+
+    fireEvent.click(triggers()[0]);
+    flush();
+    const first = monthOptionsEls()[0];
+
+    // 新的对象数组，但字段与旧项完全等价
+    setMonthOptions([
+      { value: "0", label: "January" },
+      { value: "5", label: "June" },
+    ]);
+    flush();
+
+    expect(monthOptionsEls()[0]).toBe(first);
+  });
+
+  it("年份选项数组重建时复用同一批 DOM（按 value 键控）", () => {
+    const [yearOptions, setYearOptions] = createSignal(YEAR_OPTIONS);
+    const result = render(() => (
+      <CalendarMonthCaption
+        monthDate={() => JUNE_2024}
+        captionLayout="dropdown"
+        localeCode="en-US"
+        monthOptions={MONTH_OPTIONS}
+        yearOptions={yearOptions()}
+        onSelectMonth={() => {}}
+        slotClass={slotClass}
+      />
+    ));
+
+    const triggers = () =>
+      Array.from(
+        result.container.querySelectorAll<HTMLElement>('[role="combobox"]'),
+      );
+    const yearOptionEls = () =>
+      Array.from(
+        document
+          .querySelectorAll<HTMLElement>('[role="listbox"]')[1]
+          .querySelectorAll<HTMLElement>('[role="option"]'),
+      );
+
+    fireEvent.click(triggers()[1]);
+    flush();
+    const first = yearOptionEls()[0];
+
+    // 新的对象数组，但年份与旧项完全等价
+    setYearOptions([...YEAR_OPTIONS]);
+    flush();
+
+    expect(yearOptionEls()[0]).toBe(first);
   });
 });

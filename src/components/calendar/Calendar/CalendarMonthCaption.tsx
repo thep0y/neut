@@ -85,9 +85,11 @@ export function CalendarMonthCaption(props: CalendarMonthCaptionProps) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent deferItems class="max-h-56">
-              <For each={monthItems()}>
+              <For each={monthItems()} keyed={(option) => option.value}>
                 {(option) => (
-                  <SelectItem value={option.value}>{option.label}</SelectItem>
+                  <SelectItem value={option().value}>
+                    {option().label}
+                  </SelectItem>
                 )}
               </For>
             </SelectContent>
@@ -112,9 +114,11 @@ export function CalendarMonthCaption(props: CalendarMonthCaptionProps) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent deferItems class="max-h-56">
-              <For each={yearItems()}>
+              <For each={yearItems()} keyed={(option) => option.value}>
                 {(option) => (
-                  <SelectItem value={option.value}>{option.label}</SelectItem>
+                  <SelectItem value={option().value}>
+                    {option().label}
+                  </SelectItem>
                 )}
               </For>
             </SelectContent>
