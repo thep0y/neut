@@ -30,6 +30,11 @@ export interface SelectProps<T extends SelectOptionValue = string>
    * 滚轮/触摸滚动，面板自身仍可滚动。
    */
   lockScroll?: boolean;
+  /**
+   * 已选项的标签表。选项延迟挂载（`SelectContent deferItems`）或选项尚未
+   * 挂载时，`SelectValue` 仍能据此显示 label，而不是退回原始 value。
+   */
+  items?: SelectItemMeta<T>[];
 }
 
 export interface SelectContextValue<
@@ -49,6 +54,11 @@ export interface SelectContextValue<
   setFloating: (el: HTMLElement | undefined) => void;
   /** 已注册的选项列表（响应式 store），SelectContent/SelectValue 都要读 */
   items: SelectItemMeta<T>[];
+  /**
+   * 取某个 value 的展示 label：已注册项优先，其次 `items` prop，
+   * 再次最近一次注册过的缓存（选项卸载后仍保留，供 SelectValue 使用）。
+   */
+  labelOf: (value: T) => string | undefined;
   /** SelectItem 挂载时注册自己，返回取消注册函数（卸载时调用） */
   registerItem: (item: SelectItemMeta<T>) => () => void;
   /** 键盘/鼠标悬停高亮的项 */

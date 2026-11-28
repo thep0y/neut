@@ -79,7 +79,13 @@ export function Select<T extends SelectOptionValue = string>(
   const contentId = `select-content-${createUniqueId()}`;
   const triggerId = `select-trigger-${createUniqueId()}`;
 
+  // 最近一次注册过的 label：选项卸载后仍保留，供 deferItems 模式的
+  // SelectValue 在选项未挂载时也能显示正确文本。
+  const labelCache = new Map<SelectOptionValue, string>();
+  const providedItems = () => props.items;
+
   const registerItem = (item: SelectItemMeta<SelectOptionValue>) => {
+    labelCache.set(item.value, item.label);
     setItems((list) => {
       list.push(item);
     });
@@ -116,6 +122,13 @@ export function Select<T extends SelectOptionValue = string>(
     setFloating,
     get items() {
       return items;
+    },
+    labelOf(value) {
+      const registered = items.find((it) => it.value === value)?.label;
+      if (registered !== undefined) return registered;
+      const provided = providedItems()?.find((it) => it.value === value)?.label;
+      if (provided !== undefined) return provided;
+      return labelCache.get(value);
     },
     registerItem,
     activeValue: activeValue as SelectContextValue["activeValue"],

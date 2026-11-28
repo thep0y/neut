@@ -1,4 +1,4 @@
-import { Show, omit, createMemo } from "solid-js";
+import { Show, omit } from "solid-js";
 import { useSelectItem } from "./useSelectItem";
 import type { SelectItemProps } from "./SelectItem.types";
 import { clsx, createRefEffect, dataBoolean } from "~/utils";
@@ -9,9 +9,11 @@ export function SelectItem(props: SelectItemProps) {
     () => props,
   );
 
-  const rest = createMemo(() => ({
+  // 不用 memo：选项一次挂载后很少更新，省掉每个选项一个响应式节点
+  // （年份下拉一次会挂载 200+ 个选项）。
+  const rest = () => ({
     ...omit(props, "value", "label", "disabled", "class", "children"),
-  }));
+  });
 
   // click/mouseenter 走 addEventListener（不是 JSX onClick），和 SelectTrigger
   // 是同一套约定，不占用 onXxx prop 名，调用方自己传的 onClick 不会被覆盖。

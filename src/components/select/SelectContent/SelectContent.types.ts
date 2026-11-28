@@ -48,6 +48,13 @@ export interface SelectContentProps extends ParentProps {
   placement?: Placement;
   class?: string;
   /**
+   * 延迟挂载选项：首次打开时才渲染 `children`（选项），之后保持挂载。
+   * 年份这类上百项的选项在多个实例下常驻会拖慢初始渲染与测量；配合
+   * `Select.items` 提供的 label 表，`SelectValue` 在选项未挂载时仍能显示
+   * 正确文本。默认 false（保持原有"常驻挂载"行为）。
+   */
+  deferItems?: boolean;
+  /**
    * 其余任意原生 div 属性都会原样透传到最终渲染的元素上——和 SelectTrigger
    * 是同一套约定。
    */

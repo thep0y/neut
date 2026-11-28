@@ -31,9 +31,15 @@ Select                 # 根:value/open/disabled + 选项注册表 + context
 
 - `value === undefined` = 非受控；`null` = 受控清空。
 - 每个 `SelectItem` 在 `onSettled` 注册 `{ value, label, disabled }`，卸载注销；
-  `SelectValue` 从注册表里取 label（取不到时回退 value）。
-- `SelectContent` 关闭时**不卸载子节点**，只用 `visibility/pointer-events` 隐藏：
-  否则 item 注销会让已选值失去 label。
+  注册时同时写入 label 缓存（卸载后仍保留最近一次 label）。
+  `SelectValue` 取 label 的顺序：已注册项 → 根组件的 `items` 表 → label 缓存，
+  都取不到才回退 value。
+- `SelectContent` 外层 Portal 常驻挂载，关闭时用 `visibility/pointer-events` 隐藏，
+  保证 `aria-controls` 指向的 listbox 一直存在。
+- 选项本身可选延迟挂载：`<SelectContent deferItems>` 首次打开时才渲染 `children`，
+  并在空闲帧（`requestIdleCallback`，无则 `setTimeout 0`）预热；之后保持挂载。
+  用于年份这类上百项、且页面上会同时存在多个实例的场景，避免初始渲染与每次
+  开合都重建/测量大量节点。
 - `onValueChange` 只回调值，没有事件详情（与 Combobox 不同）。
 
 ## 4. 定位：side/align + 选中项对齐

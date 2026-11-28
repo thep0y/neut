@@ -108,12 +108,12 @@ export function Calendar(props: CalendarProps): JSX.Element {
 
   const canNext = () => canMoveNext(currentMonth(), merged.max);
 
-  const monthList = createMemo(() => {
-    // 默认值由 numberOfMonths() 归一，这里只负责夹取下界
+  // 槽位对象只在 numberOfMonths 变化时重建：翻月时 <For> 的键不变，
+  // CalendarMonth 实例保持挂载，月/年下拉与选项不必重建
+  // （重建 200+ 个年份选项会造成明显卡顿）。月份本身通过访问器传入。
+  const monthSlots = createMemo(() => {
     const count = Math.max(1, numberOfMonths());
-    return Array.from({ length: count }, (_, i) =>
-      addMonths(currentMonth(), i),
-    );
+    return Array.from({ length: count }, (_, i) => ({ index: i }));
   });
 
   const localeCode = createMemo(() => resolveLocaleCode(merged.locale));
@@ -151,10 +151,10 @@ export function Calendar(props: CalendarProps): JSX.Element {
       {...rest()}
     >
       <div class={slotClass("months")}>
-        <For each={monthList()}>
-          {(monthDate) => (
+        <For each={monthSlots()}>
+          {(slot) => (
             <CalendarMonth
-              monthDate={monthDate}
+              monthDate={() => addMonths(currentMonth(), slot.index)}
               canPrev={canPrev()}
               canNext={canNext()}
               onMoveMonth={moveMonth}

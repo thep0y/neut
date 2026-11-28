@@ -114,7 +114,7 @@ const UNREACHABLE = new Map([
     "导航聚焦的兜底：pendingFocus 只在 navigate(name) 且 name 与当前激活项不同时设置，随后 activeName 由派生逻辑跟随到该名字；所有内部导航源（enabled 列表、resolveName）都只产出 enabled 中的名字，因此 state.list 必含该 handle",
   ],
   [
-    "src/components/select/Select/Select.tsx:89",
+    "src/components/select/Select/Select.tsx:95",
     "注销闭包只在对应 item 已注册时调用，list 必含该 value；此前用变异测试确认",
   ],
   [

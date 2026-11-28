@@ -45,6 +45,13 @@ Calendar                  # 受控/非受控 selected 与 month;多月份并排
 - `showOutsideDays=false` 时非本月日期加 hidden 类（仍渲染以保持网格对齐）。
 - `showWeekNumber` 显示 ISO 周数。
 - `captionLayout="dropdown"` 时标题变成月份/年份下拉，选项受 `min`/`max` 限制。
+- 下拉仍用组件库 **`Select`**（跨浏览器一致，Safari 对原生 `<select>` 的样式/交互
+  适配很差），但用两项措施避免 200+ 年份选项拖慢渲染：
+  1. `<SelectContent deferItems>`：选项首次打开时才挂载，并在空闲帧预热；
+     之后保持挂载，不随开合反复重建。
+  2. 月份槽位用稳定对象 + `monthDate` 访问器（见 `<For each={monthSlots()}>`），
+     翻月/选年时不重建 `CalendarMonth` 与下拉，选项实例复用。
+- `Select` 通过 `items` 提供 label 表，选项未挂载时 `SelectValue` 仍能显示月份/年份文本。
 - `classNames` 的键与 react-day-picker 对齐（见 [Calendar 用法](../../../docs/components/calendar.md)）；
   默认值在 `Calendar.styles.ts`。
 

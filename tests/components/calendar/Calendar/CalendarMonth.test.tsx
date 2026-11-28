@@ -16,7 +16,7 @@ function renderMonth(props: Partial<Parameters<typeof CalendarMonth>[0]> = {}) {
   const onSelectDay = vi.fn();
   const result = render(() => (
     <CalendarMonth
-      monthDate={JUNE_2024}
+      monthDate={() => JUNE_2024}
       canPrev
       canNext
       onMoveMonth={onMoveMonth}

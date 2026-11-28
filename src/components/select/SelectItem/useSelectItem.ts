@@ -1,4 +1,4 @@
-import { createEffect, createMemo } from "solid-js";
+import { createEffect } from "solid-js";
 import { useSelectContext } from "../Select/Select.context";
 import type { SelectItemProps } from "./SelectItem.types";
 import type { SelectOptionValue } from "../Select/Select.types";
@@ -35,8 +35,10 @@ export function useSelectItem<T extends SelectOptionValue = SelectOptionValue>(
     (item) => ctx.registerItem(item),
   );
 
-  const isSelected = createMemo(() => ctx.value() === props().value);
-  const isActive = createMemo(() => ctx.activeValue() === props().value);
+  // 这两个值只在 JSX 里读取（本身就在跟踪作用域内），不必各建一个 memo：
+  // 年份下拉一次挂载 200+ 个选项，每个选项少两个响应式节点能明显降低开合成本。
+  const isSelected = () => ctx.value() === props().value;
+  const isActive = () => ctx.activeValue() === props().value;
 
   const select = () => {
     if (props().disabled) return;

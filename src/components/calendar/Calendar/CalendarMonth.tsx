@@ -1,4 +1,4 @@
-import { For, Show, createMemo } from "solid-js";
+import { For, Show, createMemo, type Accessor } from "solid-js";
 import { ChevronLeft, ChevronRight } from "@lucide/solid";
 import buttonVariants from "~/components/button/Button.styles";
 import type { ButtonVariant } from "~/components/button/Button.types";
@@ -24,7 +24,8 @@ import {
 } from "./Calendar.utils";
 
 export interface CalendarMonthProps {
-  monthDate: Date;
+  /** 当前展示月份；用访问器传入，翻月时实例保持挂载（Index 槽位复用） */
+  monthDate: Accessor<Date>;
   /** 是否还能往前/往后翻月（由 Calendar 按 min/max 判定） */
   canPrev: boolean;
   canNext: boolean;
@@ -58,12 +59,15 @@ export interface CalendarMonthProps {
 export function CalendarMonth(props: CalendarMonthProps) {
   // 网格区间与周切分只依赖 monthDate / weekStartsOn，做一次记忆化即可
   const gridStart = createMemo(() =>
-    startOfWeek(startOfMonth(props.monthDate), props.weekStartsOn),
+    startOfWeek(startOfMonth(props.monthDate()), props.weekStartsOn),
   );
   const days = createMemo(() =>
     eachDayOfInterval(
       gridStart(),
-      endOfWeek(addDays(addMonths(props.monthDate, 1), -1), props.weekStartsOn),
+      endOfWeek(
+        addDays(addMonths(props.monthDate(), 1), -1),
+        props.weekStartsOn,
+      ),
     ),
   );
   const weeks = createMemo(() => chunkIntoWeeks(days()));
@@ -106,7 +110,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
         monthDate={props.monthDate}
         captionLayout={props.captionLayout}
         localeCode={props.localeCode}
-        monthOptions={props.monthOptions(props.monthDate.getFullYear())}
+        monthOptions={props.monthOptions(props.monthDate().getFullYear())}
         yearOptions={props.yearOptions}
         onSelectMonth={props.onSelectMonth}
         slotClass={props.slotClass}
@@ -134,7 +138,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
                 {(day) => (
                   <CalendarDay
                     day={day}
-                    monthDate={props.monthDate}
+                    monthDate={props.monthDate()}
                     mode={props.mode}
                     selected={props.selected}
                     showOutsideDays={props.showOutsideDays}

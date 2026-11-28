@@ -21,7 +21,7 @@ function renderCaption(
   const onSelectMonth = vi.fn();
   const result = render(() => (
     <CalendarMonthCaption
-      monthDate={JUNE_2024}
+      monthDate={() => JUNE_2024}
       captionLayout="label"
       localeCode="en-US"
       monthOptions={MONTH_OPTIONS}
@@ -84,6 +84,7 @@ describe("CalendarMonthCaption", () => {
     await waitForMount();
 
     fireEvent.click(triggers()[0]);
+    flush();
     fireEvent.click(optionsOf(0)[0]);
 
     flush();
@@ -100,6 +101,7 @@ describe("CalendarMonthCaption", () => {
     await waitForMount();
 
     fireEvent.click(triggers()[1]);
+    flush();
     fireEvent.click(optionsOf(1)[0]);
 
     flush();

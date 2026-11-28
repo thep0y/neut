@@ -33,6 +33,7 @@ import {
 | `open` / `defaultOpen` / `onOpenChange` | — | 受控开合 |
 | `disabled` | `boolean` | 禁用 |
 | `lockScroll` | `boolean`（默认 true） | 打开时锁页面滚动 |
+| `items` | `SelectItemMeta<T>[]` | 已选项 label 表；选项未挂载（`deferItems`）时 `SelectValue` 仍能显示 label |
 
 ## 子部件
 
@@ -40,7 +41,7 @@ import {
 | :--- | :--- |
 | `SelectTrigger` | 默认渲染 `Button`（`variant="outline"`）；`role="combobox"`，带 ChevronDown |
 | `SelectValue` | 展示当前 label；`placeholder` |
-| `SelectContent` | `side`/`align`（默认 `"bottom"`/`"start"`）、`sideOffset`/`alignOffset`、`alignItemWithTrigger`（默认 `true`）、`collisionPadding`；`role="listbox"` |
+| `SelectContent` | `side`/`align`（默认 `"bottom"`/`"start"`）、`sideOffset`/`alignOffset`、`alignItemWithTrigger`（默认 `true`）、`collisionPadding`、`deferItems`（首次打开才挂载选项，适合上百项的场景）；`role="listbox"` |
 | `SelectItem` | `value`、`label`、`disabled`；`role="option"` |
 | `SelectGroup` / `SelectLabel` / `SelectSeparator` | 分组与分隔 |
 

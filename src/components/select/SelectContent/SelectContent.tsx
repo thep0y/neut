@@ -1,4 +1,10 @@
-import { createEffect, createMemo, omit } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  omit,
+  untrack,
+} from "solid-js";
 import { Portal } from "@solidjs/web";
 import { useSelectContent } from "./useSelectContent";
 import { useEscapeLayer } from "~/hooks";
@@ -35,6 +41,7 @@ export function SelectContent(props: SelectContentProps) {
       "alignItemWithTrigger",
       "placement",
       "collisionPadding",
+      "deferItems",
       "class",
       "style",
       "children",
@@ -52,6 +59,39 @@ export function SelectContent(props: SelectContentProps) {
       ? undefined
       : (getAlignment(placement()) ?? "center"),
   }));
+
+  /**
+   * 选项是否挂载。
+   *
+   * `deferItems` 模式下首次打开才挂载（挂载后保持）：日历这类场景会在页面上
+   * 同时存在多个下拉，年份各 200+ 项，若一开始就全部挂载，初始渲染与后续
+   * 打开下拉时的布局/测量都会被大量节点拖慢。首次打开的一次性成本可接受，
+   * 之后复用同一批节点，翻月/选年都不会重建。
+   */
+  const [itemsMounted, setItemsMounted] = createSignal(
+    !props.deferItems || untrack(ctx.open),
+  );
+  createEffect(
+    () => ctx.open(),
+    (open) => {
+      if (open) setItemsMounted(true);
+    },
+  );
+
+  // 延后到下一个任务预挂载选项：把首次打开的一次性挂载成本挪出首帧/点击
+  // handler，用户真正点开下拉时只剩定位与动画。
+  createEffect(
+    () => ({
+      defer: !!props.deferItems,
+      mounted: itemsMounted(),
+      open: ctx.open(),
+    }),
+    ({ defer, mounted, open }) => {
+      if (!defer || mounted || open) return;
+      const timer = window.setTimeout(() => setItemsMounted(true), 0);
+      return () => window.clearTimeout(timer);
+    },
+  );
 
   const enabledItems = createMemo(() => ctx.items.filter((it) => !it.disabled));
 
@@ -215,7 +255,8 @@ export function SelectContent(props: SelectContentProps) {
           )}
           {...rest()}
         >
-          {props.children}
+          {/* deferItems 模式下选项在首次打开后挂载并保持。 */}
+          {props.deferItems && !itemsMounted() ? null : props.children}
         </div>
         <ScrollArrows
           target={contentElement}
