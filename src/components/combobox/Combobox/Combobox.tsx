@@ -89,7 +89,18 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     if (props.open === undefined) setInternalOpen(next);
   };
 
-  const [activeIndex, setActiveIndex] = createSignal(-1);
+  /**
+   * 高亮下标分两层：
+   * - `internalActiveIndex` 只在打开期间真正被写入（键盘/过滤/悬停）；
+   * - 对外的 `activeIndex` 用 memo 派生：关闭时同帧就是 -1。
+   *
+   * 之前关闭时用 effect 回写 `activeIndex = -1`：`aria-activedescendant` 是
+   * Input 的 props 之一，effect 的补写会让它先带着旧下标渲染一帧再改 -1
+   * （Solid 2 报 EFFECT_RELAY_TEAR）。派生后同一 flush 内即是一致值。
+   */
+  const [internalActiveIndex, setInternalActiveIndex] = createSignal(-1);
+  const activeIndex = createMemo(() => (open() ? internalActiveIndex() : -1));
+  const setActiveIndex = (index: number) => setInternalActiveIndex(index);
   const [reference, setReference] = createSignal<HTMLElement>();
   const [floating, setFloating] = createSignal<HTMLElement>();
   const contentId = `combobox-content-${createUniqueId()}`;
@@ -153,12 +164,13 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     };
   };
 
-  // 关闭或过滤时不能继续保留上一次的高亮下标，否则 aria-activedescendant
-  // 会指向已经不存在的项。
+  // 关闭时复位内部下标，下一次打开和以前一样从 -1 开始；
+  // 对外 activeIndex 已由 memo 在关闭时直接给出 -1，这里不需要、也不能再
+  // 回写对外值（否则又是 effect 中转的撕裂）。
   createEffect(
     () => open(),
     (open) => {
-      if (!open) setActiveIndex(-1);
+      if (!open) setInternalActiveIndex(-1);
     },
   );
 
