@@ -1509,13 +1509,13 @@ function StatusBar() {
   ];
   return (
     <div class="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-wrap gap-1.5">
-      <For each={states()}>
+      <For each={states()} keyed={(state) => state.label}>
         {(state) => (
           <span
-            data-on={state.on === undefined ? undefined : state.on ? "true" : "false"}
+            data-on={state().on === undefined ? undefined : state().on ? "true" : "false"}
             class="rounded-full border bg-background px-2 py-0.5 text-xs text-muted-foreground data-[on=true]:border-transparent data-[on=true]:bg-primary data-[on=true]:text-primary-foreground"
           >
-            {state.label}
+            {state().label}
           </span>
         )}
       </For>
