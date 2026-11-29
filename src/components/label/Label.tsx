@@ -10,8 +10,9 @@ export const Label = (props: LabelProps) => {
     // 兄弟元素用 for 查找
     const htmlFor = props.for;
     if (htmlFor) {
+      // id 可能含引号/反斜杠，直接拼选择器会抛 DOMException 或选错元素。
       const target = document.querySelector<HTMLElement>(
-        `[aria-labelledby="${htmlFor}"]`,
+        `[aria-labelledby="${CSS.escape(htmlFor)}"]`,
       );
       if (!target) return;
       // 这里点的是 `for` 指向的自定义控件（可见的那个），

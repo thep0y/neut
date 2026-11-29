@@ -123,6 +123,29 @@ describe("Label - for 关联的点击转发", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it("for 含引号/反斜杠时仍能正确定位关联控件", () => {
+    const onClick = vi.fn();
+    const weirdId = 'a"b\\c';
+    render(() => (
+      <>
+        <Label for={weirdId}>同意</Label>
+        <div
+          role="checkbox"
+          aria-checked="false"
+          tabindex="0"
+          aria-labelledby={weirdId}
+          onClick={onClick}
+        />
+      </>
+    ));
+
+    fireEvent.click(label());
+
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it("for 指向的关联控件不存在时点击静默返回", () => {
     const onClick = vi.fn();
     render(() => (

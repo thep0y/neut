@@ -5,15 +5,13 @@ import type { ButtonGroupProps } from "./ButtonGroup.types";
 
 export const ButtonGroup = (props: ButtonGroupProps) => {
   const others = createMemo(() => ({ ...omit(props, "orientation", "class") }));
+  const orientation = () => props.orientation ?? "horizontal";
   return (
     <fieldset
       data-slot="button-group"
-      data-orientation={props.orientation}
+      data-orientation={orientation()}
       class={[
-        clsx(
-          buttonGroupVariants({ orientation: props.orientation }),
-          props.class,
-        ),
+        clsx(buttonGroupVariants({ orientation: orientation() }), props.class),
       ]}
       {...others()}
     />

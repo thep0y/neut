@@ -20,6 +20,14 @@ describe("Spinner", () => {
     expect(spinner.getAttribute("aria-label")).toBe("Loading");
   });
 
+  it("带 data-slot=spinner（供 AttachmentMedia 等样式选择器命中）", () => {
+    const { container } = render(() => <Spinner />);
+
+    flush();
+
+    expect(spinnerOf(container).getAttribute("data-slot")).toBe("spinner");
+  });
+
   it("允许用 aria-label 覆盖默认文案", () => {
     const { container } = render(() => <Spinner aria-label="加载中" />);
 

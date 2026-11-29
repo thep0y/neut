@@ -16,6 +16,17 @@ describe("compareValues", () => {
     expect(compareValues(2, 2)).toBe(0);
   });
 
+  it("两个 Date 按时间戳比较（不按星期名）", () => {
+    flush();
+    const earlier = new Date(2024, 0, 1);
+    const later = new Date(2024, 5, 1);
+    expect(compareValues(earlier, later)).toBeLessThan(0);
+    flush();
+    expect(compareValues(later, earlier)).toBeGreaterThan(0);
+    flush();
+    expect(compareValues(earlier, new Date(earlier.getTime()))).toBe(0);
+  });
+
   it("其它类型按本地化字符串比较", () => {
     flush();
     expect(compareValues("a", "b")).toBeLessThan(0);

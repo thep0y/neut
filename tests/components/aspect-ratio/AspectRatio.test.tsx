@@ -28,6 +28,19 @@ describe("AspectRatio", () => {
     expect(ratioOf(container).style.getPropertyValue("--ratio")).toBe("1");
   });
 
+  it("用户 style 与 --ratio 合并，不被兼容覆盖", () => {
+    const { container } = render(() => (
+      <AspectRatio ratio={16 / 9} style={{ "max-width": "320px" }} />
+    ));
+    const el = ratioOf(container);
+
+    flush();
+
+    expect(el.style.getPropertyValue("--ratio")).toBe(String(16 / 9));
+    flush();
+    expect(el.style.getPropertyValue("max-width")).toBe("320px");
+  });
+
   it("渲染 children", () => {
     const { container } = render(() => (
       <AspectRatio ratio={4 / 3}>

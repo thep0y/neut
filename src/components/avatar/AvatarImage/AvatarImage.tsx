@@ -1,4 +1,4 @@
-import { Show, onSettled, omit, createMemo } from "solid-js";
+import { Show, onSettled, omit, createMemo, createEffect } from "solid-js";
 import { clsx } from "~/utils";
 import type { AvatarImageProps } from "./AvatarImage.types";
 import { useAvatarContext } from "../Avatar/Avatar.context";
@@ -18,6 +18,14 @@ export const AvatarImage = (props: AvatarImageProps) => {
   const handleError = () => {
     setImageLoadFailed(true);
   };
+
+  // 同一 Avatar 内换一张好图时，必须复位失败态；否则 fallback 会永久占位。
+  createEffect(
+    () => props.src,
+    () => {
+      setImageLoadFailed(false);
+    },
+  );
 
   return (
     <Show when={!imageLoadFailed()}>

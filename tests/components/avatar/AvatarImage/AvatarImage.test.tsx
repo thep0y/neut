@@ -1,4 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
+import { createSignal } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Avatar } from "~/components/avatar/Avatar/Avatar";
 import { AvatarFallback } from "~/components/avatar/AvatarFallback/AvatarFallback";
@@ -73,6 +74,28 @@ describe("AvatarImage", () => {
     expect(
       container.querySelector('[data-slot="avatar-fallback"]')?.textContent,
     ).toBe("AB");
+  });
+
+  it("失败后 src 换成好图会复位失败态并重新显示图片", () => {
+    const [src, setSrc] = createSignal("/broken.png");
+    const { container } = render(() => (
+      <Avatar>
+        <AvatarImage src={src()} alt="头像" />
+        <AvatarFallback>AB</AvatarFallback>
+      </Avatar>
+    ));
+
+    flush();
+    fireEvent.error(imageOf(container)!);
+    flush();
+    expect(imageOf(container)).toBeNull();
+
+    setSrc("/fixed.png");
+    flush();
+
+    expect(imageOf(container)).not.toBeNull();
+    flush();
+    expect(imageOf(container)?.getAttribute("src")).toBe("/fixed.png");
   });
 
   it("图片存在期间 fallback 让位（不渲染）", () => {

@@ -6,7 +6,7 @@ export const ItemActions = (props: ItemActionsProps) => {
   const others = createMemo(() => ({ ...omit(props, "class") }));
 
   return (
-    <p
+    <div
       data-slot="item-actions"
       class={[clsx("flex items-center gap-2", props.class)]}
       {...others()}

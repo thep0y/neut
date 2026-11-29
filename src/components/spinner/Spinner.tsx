@@ -12,6 +12,7 @@ export const Spinner = (props: SpinnerProps) => {
 
   return (
     <LoaderCircle
+      data-slot="spinner"
       class={clsx(classes, props.class)}
       role="status"
       aria-label="Loading"
