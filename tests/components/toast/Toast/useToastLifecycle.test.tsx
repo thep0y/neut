@@ -216,6 +216,106 @@ describe("useToastLifecycle 自动关闭", () => {
     expect(result.animationState()).toBe("open");
   });
 
+  it.each([
+    ["Toaster duration 为 Infinity", Infinity],
+    ["Toaster duration 为 0", 0],
+  ])("%s 时同样视为常驻", (_name, duration) => {
+    const onAutoClose = vi.fn();
+    const { result } = setup({ onAutoClose }, duration);
+
+    flush();
+    vi.advanceTimersByTime(10_000);
+
+    flush();
+
+    expect(onAutoClose).not.toHaveBeenCalled();
+    flush();
+    expect(result.animationState()).toBe("open");
+  });
+
+  it("pause 保存剩余时间，resume 从剩余时间继续", () => {
+    const onAutoClose = vi.fn();
+    const { result } = setup({ onAutoClose }, 1000);
+    flush();
+
+    vi.advanceTimersByTime(400);
+    result.pause();
+    vi.advanceTimersByTime(5000);
+    flush();
+    expect(onAutoClose).not.toHaveBeenCalled();
+
+    result.resume();
+    vi.advanceTimersByTime(599);
+    flush();
+    expect(onAutoClose).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    flush();
+    expect(onAutoClose).toHaveBeenCalledTimes(1);
+    flush();
+    expect(result.animationState()).toBe("closed");
+  });
+
+  it("没有自动关闭计时器时 pause 是空操作", () => {
+    const { result } = setup({ type: "loading" });
+    flush();
+
+    expect(() => result.pause()).not.toThrow();
+  });
+
+  it("重复 pause 不会重复扣减，未暂停时 resume 是空操作", () => {
+    const onAutoClose = vi.fn();
+    const { result } = setup({ onAutoClose }, 1000);
+    flush();
+
+    result.pause();
+    result.pause();
+    result.resume();
+    result.resume();
+    vi.advanceTimersByTime(1000);
+    flush();
+
+    expect(onAutoClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("页面隐藏时暂停，恢复可见后继续", () => {
+    const onAutoClose = vi.fn();
+    setup({ onAutoClose }, 1000);
+    flush();
+
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      value: true,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+    vi.advanceTimersByTime(3000);
+    flush();
+    expect(onAutoClose).not.toHaveBeenCalled();
+
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      value: false,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+    vi.advanceTimersByTime(1000);
+    flush();
+    expect(onAutoClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("退场计时器在卸载时被清理", () => {
+    const onDismiss = vi.fn();
+    const { result, cleanup, onRemove } = setup({ onDismiss });
+
+    result.close();
+    flush();
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+
+    cleanup();
+    vi.advanceTimersByTime(1000);
+    flush();
+
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+
   it("卸载时清理自动关闭计时器", () => {
     const onAutoClose = vi.fn();
     const { cleanup, onRemove } = setup({ onAutoClose }, 1000);

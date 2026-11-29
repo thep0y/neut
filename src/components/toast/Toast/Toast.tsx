@@ -41,7 +41,7 @@ export function Toast(props: ToastProps) {
       (richColors() ? "semantic" : "popover"),
   );
 
-  const { animationState, close } = useToastLifecycle({
+  const { animationState, close, pause, resume } = useToastLifecycle({
     toast,
     duration: () => local.duration,
     onRemove: (id) => local.onRemove(id),
@@ -72,6 +72,10 @@ export function Toast(props: ToastProps) {
       data-variant={variant()}
       data-rich-colors={dataBoolean(richColors())}
       data-testid={toast().testId}
+      onPointerEnter={pause}
+      onPointerLeave={resume}
+      onFocusIn={pause}
+      onFocusOut={resume}
       class={clsx(
         toastVariants({
           type: toastType(),

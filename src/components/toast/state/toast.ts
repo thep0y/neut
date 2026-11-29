@@ -45,7 +45,7 @@ export const toast = Object.assign(toastFunction, {
     createPromiseToast(promise, data, {
       show: createToast,
       dismiss: dismissToast,
-    }) as string,
+    }),
   getToasts,
   getHistory,
   remove: removeToast,

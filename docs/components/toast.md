@@ -28,7 +28,7 @@ toast.promise(save(), {
 | Prop | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `position` | `"top-left" \| "top-right" \| "top-center" \| "bottom-left" \| "bottom-right" \| "bottom-center"` | `"bottom-right"` | 视口位置 |
-| `duration` | `number` | — | 自动关闭时间（ms） |
+| `duration` | `number` | — | 自动关闭时间（ms）；`Infinity` 或 `0` 表示常驻 |
 | `visibleToasts` | `number` | `3` | 同时可见条数 |
 | `gap` | `number` | `14` | 间距（px） |
 | `expand` | `boolean` | — | 默认展开 |
@@ -66,6 +66,8 @@ toast.getToasts() / toast.getHistory()
 - 同 id 再次调用会**原地更新**，不会新增一条。
 - 新 toast 插到队首（列表顺序为新 → 旧；内部追加 + 派生反转，已有 toast 身份稳定）。
 - `dismiss(id)` 只是标记退场，真正移除发生在退场动画结束后。
+- 自动关闭会在 hover / focus / 页面隐藏时暂停，离开后从剩余时间继续。
+- `toast.promise()` 返回 loading toast 的 id；没有传 `loading` 时返回 `undefined`。
 - `useSonner()` 返回响应式 `{ toasts }`，可用于自定义渲染或测试。
 - 单条的 `options.variant` 优先级最高：单条 > `toastOptions.variant` > `Toaster.variant` >
   已弃用的 `richColors`（`true` → `semantic`）> 默认 `popover`。
