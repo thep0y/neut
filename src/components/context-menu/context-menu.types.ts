@@ -86,6 +86,8 @@ export interface ContextMenuContextValue {
   /** 右键菜单的虚拟锚点(鼠标坐标) */
   anchor: Accessor<VirtualElement | undefined>;
   contentId: string;
+  /** 触发器的稳定 id，供 popup 的 aria-labelledby 使用 */
+  triggerId?: string;
   /** 关闭后是否把焦点还给触发器(Base UI Popup.finalFocus 的布尔子集) */
   finalFocus: Accessor<boolean>;
   setFinalFocus: (value: boolean) => void;

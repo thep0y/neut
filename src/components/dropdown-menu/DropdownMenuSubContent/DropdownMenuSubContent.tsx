@@ -23,7 +23,7 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
     "onPointerLeave",
   );
 
-  const side = () => props.side ?? "right";
+  const side = () => props.side ?? "inline-end";
   const align = () => props.align ?? "start";
 
   const runtime = createContextMenuPopupRuntime({
@@ -41,7 +41,7 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
     sideOffset: () => props.sideOffset ?? 0,
     alignOffset: () => props.alignOffset ?? -3,
     collisionPadding: () => props.collisionPadding ?? 5,
-    dir: () => undefined,
+    dir: () => props.dir,
   });
 
   // 子菜单关闭后把焦点还给父浮层，并重新高亮触发器。
@@ -76,9 +76,12 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
       positionerSlot="dropdown-menu-sub-positioner"
       dataSlot="dropdown-menu-sub-content"
       contentId={runtime.popupCtx.menuId}
+      labelledBy={submenu.root.triggerId}
+      orientation={submenu.orientation}
+      disabled={submenu.root.disabled}
       open={submenu.open}
       side={side}
-      dir={() => undefined}
+      dir={() => props.dir}
       registerMenuElement={submenu.root.registerMenuElement}
       class={clsx("w-auto min-w-[96px] shadow-lg", props.class)}
       style={props.style}

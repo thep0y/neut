@@ -39,6 +39,7 @@ export const ContextMenuTrigger = <T extends ValidComponent = "div">(
   return (
     <Component
       {...others()}
+      id={(others() as { id?: string }).id ?? ctx.triggerId}
       ref={mergeRefs(
         (el) => ctx.setTrigger(el as HTMLElement),
         forwardRef(() => (props as ContextMenuTriggerProps).ref),

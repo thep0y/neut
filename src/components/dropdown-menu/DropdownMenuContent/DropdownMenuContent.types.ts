@@ -14,5 +14,7 @@ export interface DropdownMenuContentProps extends BaseProps, ParentProps {
   collisionPadding?: number;
   onKeyDown?: (e: KeyboardEvent) => void;
   style?: JSX.CSSProperties;
+  /** 关闭后是否把焦点还给触发器，默认 true */
+  finalFocus?: boolean;
   [key: string]: any;
 }

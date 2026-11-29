@@ -35,4 +35,6 @@ export interface DropdownMenuContextValue {
   trigger: Accessor<HTMLElement | undefined>;
   setTrigger: (el: HTMLElement | undefined) => void;
   contentId: string;
+  /** 触发器的稳定 id，供 popup 的 aria-labelledby 使用 */
+  triggerId?: string;
 }

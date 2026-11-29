@@ -28,7 +28,11 @@ export function usePopoverContent(
 
   const pos = createPositioner(ctx.reference, ctx.floating, {
     placement: () =>
-      toPopoverPlacement(props().side ?? "bottom", props().align ?? "center"),
+      toPopoverPlacement(
+        props().side ?? "bottom",
+        props().align ?? "center",
+        props().dir,
+      ),
     strategy: "fixed",
     middleware: () =>
       createPopoverMiddleware({

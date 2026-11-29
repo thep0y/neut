@@ -52,6 +52,7 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   >();
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const contentId = `dropdown-menu-content-${createUniqueId()}`;
+  const triggerId = `dropdown-menu-trigger-${createUniqueId()}`;
 
   const menuElements = new Set<HTMLElement>();
 
@@ -76,10 +77,30 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
     return true;
   };
 
+  let previousOpen: boolean | undefined;
+  let closedInternally = false;
+  createEffect(
+    () => ({ open: open(), finalFocus: finalFocus(), trigger: trigger() }),
+    ({ open: isOpen, finalFocus: shouldFocus, trigger: triggerEl }) => {
+      const wasOpen = previousOpen;
+      previousOpen = isOpen;
+      if (!wasOpen || isOpen) return;
+      if (closedInternally) {
+        closedInternally = false;
+        return;
+      }
+      if (!shouldFocus) return;
+      if (document.activeElement !== document.body) return;
+      const el = triggerEl?.isConnected ? triggerEl : undefined;
+      el?.focus({ preventScroll: true });
+    },
+  );
+
   const closeAll = (reason: ContextMenuChangeEventReason, event?: Event) => {
     if (!open()) return;
     const wasOpen = open();
     if (!commit(false, reason, event)) return;
+    closedInternally = true;
     // staged signal 下 open() 此时仍是旧值，不能拿它判断受控调用方是否采纳；
     // commit() 返回 false 已经覆盖 cancel() 的情况。
     if (wasOpen && reason !== "outside-press" && finalFocus()) restoreFocus();
@@ -165,6 +186,7 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
     setTrigger,
     anchor: () => undefined,
     contentId,
+    triggerId,
     finalFocus,
     setFinalFocus,
     openAt: () => {},
@@ -186,6 +208,7 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
           trigger,
           setTrigger,
           contentId,
+          triggerId,
         }}
       >
         {props.children}

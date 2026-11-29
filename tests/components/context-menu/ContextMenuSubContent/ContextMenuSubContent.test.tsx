@@ -75,7 +75,7 @@ describe("ContextMenuSubContent - 渲染与 ARIA", () => {
       "context-menu-sub-content",
     );
     flush();
-    expect(subContent()).toHaveAttribute("data-side", "right");
+    expect(subContent()).toHaveAttribute("data-side", "inline-end");
     flush();
     expect(subContent()).toHaveAttribute("data-align", "start");
   });

@@ -33,6 +33,7 @@ export const DropdownMenuTrigger = <
         attachRef,
       )}
       disabled={ctx.disabled() || ownDisabled()}
+      id={(props as { id?: string }).id ?? ctx.triggerId}
       data-slot="dropdown-menu-trigger"
       aria-haspopup="menu"
       aria-expanded={dataBoolean(ctx.open())}

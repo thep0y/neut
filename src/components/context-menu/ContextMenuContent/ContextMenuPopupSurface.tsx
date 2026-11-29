@@ -3,7 +3,10 @@ import { Portal, type JSX } from "@solidjs/web";
 import { getAlignment } from "~/lib";
 import { clsx, createRefEffect } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
-import type { ContextMenuSide } from "../context-menu.types";
+import type {
+  ContextMenuOrientation,
+  ContextMenuSide,
+} from "../context-menu.types";
 import { ContextMenuPopupContext } from "../context-menu.context";
 import {
   getContextMenuTransformOrigin,
@@ -30,6 +33,10 @@ export interface ContextMenuPopupSurfaceProps {
   /** positioner 上的 data-slot 值,默认 context-menu-positioner */
   positionerSlot?: string;
   contentId: string;
+  /** 触发器的稳定 id，用于 aria-labelledby */
+  labelledBy?: string;
+  orientation?: Accessor<ContextMenuOrientation>;
+  disabled?: Accessor<boolean>;
   open: Accessor<boolean>;
   side: Accessor<ContextMenuSide>;
   dir: Accessor<"ltr" | "rtl" | "auto" | undefined>;
@@ -118,6 +125,10 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
             })}
             id={props.contentId}
             role="menu"
+            aria-labelledby={props.labelledBy}
+            aria-orientation={props.orientation?.() ?? "vertical"}
+            aria-disabled={props.disabled?.() ? "true" : undefined}
+            dir={props.dir()}
             tabindex={-1}
             data-slot={props.dataSlot}
             data-open={animationState() === "open" ? "" : undefined}

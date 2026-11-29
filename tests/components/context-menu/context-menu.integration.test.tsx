@@ -99,6 +99,37 @@ describe("ContextMenu 集成 - 无锚点", () => {
   });
 });
 
+describe("ContextMenu 集成 - ARIA", () => {
+  it("menu 通过 aria-labelledby 关联触发器，并带 orientation", async () => {
+    renderFullMenu({ defaultOpen: true });
+    await waitForMount();
+    flush();
+
+    const menu = content()!;
+    expect(menu).toHaveAttribute("role", "menu");
+    expect(menu).toHaveAttribute("aria-labelledby", trigger().id);
+    expect(trigger().id).toMatch(/^context-menu-trigger-/);
+    flush();
+    expect(menu).toHaveAttribute("aria-orientation", "vertical");
+  });
+
+  it("horizontal 菜单输出 aria-orientation=horizontal", async () => {
+    renderFullMenu({ defaultOpen: true, orientation: "horizontal" });
+    await waitForMount();
+    flush();
+
+    expect(content()).toHaveAttribute("aria-orientation", "horizontal");
+  });
+
+  it("禁用菜单输出 aria-disabled", async () => {
+    renderFullMenu({ defaultOpen: true, disabled: true });
+    await waitForMount();
+    flush();
+
+    expect(content()).toHaveAttribute("aria-disabled", "true");
+  });
+});
+
 describe("ContextMenu 集成 - 打开、导航与关闭", () => {
   it("右键打开、方向键导航、Enter 激活后关闭并把焦点还给触发器", async () => {
     renderFullMenu();
@@ -362,6 +393,97 @@ describe("ContextMenu 集成 - 子菜单", () => {
       false,
       expect.objectContaining({ reason: "sibling-open" }),
     );
+  });
+
+  it("受控根外部关闭后，焦点从 body 还给触发器", async () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <ContextMenu open={open()}>
+        <ContextMenuTrigger>右键区域</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>复制</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    ));
+    await waitForMount();
+    flush();
+
+    const menu = content()!;
+    menu.focus();
+
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).toBe(trigger());
+  });
+
+  it("受控外部关闭且 finalFocus=false 时不抢焦点", async () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <ContextMenu open={open()}>
+        <ContextMenuTrigger>右键区域</ContextMenuTrigger>
+        <ContextMenuContent finalFocus={false}>
+          <ContextMenuItem>复制</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    ));
+    await waitForMount();
+    flush();
+    content()!.focus();
+
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).not.toBe(trigger());
+  });
+
+  it("受控外部关闭时若焦点已在别处，不抢回触发器", async () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <>
+        <button type="button" data-testid="outside">
+          外部
+        </button>
+        <ContextMenu open={open()}>
+          <ContextMenuTrigger>右键区域</ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuItem>复制</ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
+      </>
+    ));
+    await waitForMount();
+    flush();
+
+    const outside = document.querySelector<HTMLElement>(
+      '[data-testid="outside"]',
+    )!;
+    outside.focus();
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("触发器在外部关闭前被移除时不抛错", async () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <ContextMenu open={open()}>
+        <ContextMenuTrigger>右键区域</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>复制</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    ));
+    await waitForMount();
+    flush();
+    content()!.focus();
+    trigger().remove();
+
+    expect(() => {
+      setOpen(false);
+      flush();
+    }).not.toThrow();
   });
 
   it("受控子菜单：点击只回调，外部信号回写驱动 UI", async () => {

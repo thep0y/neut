@@ -50,6 +50,7 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const [anchor, setAnchor] = createSignal<VirtualElement>();
   const contentId = `context-menu-content-${createUniqueId()}`;
+  const triggerId = `context-menu-trigger-${createUniqueId()}`;
 
   // defaultOpen / 受控 open 没有鼠标坐标时，退回到触发器中心作为锚点；
   // 连触发器都没有才真正不渲染菜单。
@@ -116,11 +117,35 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     if (!open()) commit(true, reason, event);
   };
 
+  // 受控 open 由外部置 false 时 closeAll 不会执行；若焦点已掉到 body，
+  // 仍要把焦点还给触发器，避免键盘用户失去落点。
+  let previousOpen: boolean | undefined;
+  // closeAll 已经按 reason 处理过焦点（outside-press 还刻意不抢焦）；
+  // 这里只兜底"受控 open 被外部置 false"这一条路径。
+  let closedInternally = false;
+  createEffect(
+    () => ({ open: open(), finalFocus: finalFocus(), trigger: trigger() }),
+    ({ open: isOpen, finalFocus: shouldFocus, trigger: triggerEl }) => {
+      const wasOpen = previousOpen;
+      previousOpen = isOpen;
+      if (!wasOpen || isOpen) return;
+      if (closedInternally) {
+        closedInternally = false;
+        return;
+      }
+      if (!shouldFocus) return;
+      if (document.activeElement !== document.body) return;
+      const el = triggerEl?.isConnected ? triggerEl : undefined;
+      el?.focus({ preventScroll: true });
+    },
+  );
+
   const closeAll = (reason: ContextMenuChangeEventReason, event?: Event) => {
     if (!open()) return;
     const changed = commit(false, reason, event);
     // cancel() 之后菜单并没有真的关闭，因此也不该动焦点
     if (!changed) return;
+    closedInternally = true;
     // 点击菜单外部时焦点应该留在用户刚点的目标上,不能把焦点抢回触发器。
     if (reason !== "outside-press" && finalFocus()) restoreFocus();
   };
@@ -193,6 +218,7 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     setTrigger,
     anchor,
     contentId,
+    triggerId,
     finalFocus,
     setFinalFocus,
     openAt,

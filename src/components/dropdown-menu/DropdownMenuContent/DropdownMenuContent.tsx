@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { createEffect, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import { useDropdownMenuContext } from "../DropdownMenu/DropdownMenu.context";
@@ -23,11 +23,19 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
     "class",
     "style",
     "onKeyDown",
+    "finalFocus",
     "children",
   );
 
   const side = () => props.side ?? "bottom";
   const align = () => props.align ?? "start";
+
+  createEffect(
+    () => props.finalFocus !== false,
+    (finalFocus) => {
+      root.setFinalFocus(finalFocus);
+    },
+  );
 
   const runtime = createContextMenuPopupRuntime({
     root,
@@ -40,7 +48,7 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
     sideOffset: () => props.sideOffset ?? 4,
     alignOffset: () => props.alignOffset ?? 0,
     collisionPadding: () => props.collisionPadding ?? 8,
-    dir: () => undefined,
+    dir: () => props.dir,
   });
 
   return (
@@ -49,9 +57,12 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
       positionerSlot="dropdown-menu-positioner"
       dataSlot="dropdown-menu-content"
       contentId={root.contentId}
+      labelledBy={root.triggerId}
+      orientation={root.orientation}
+      disabled={root.disabled}
       open={root.open}
       side={side}
-      dir={() => undefined}
+      dir={() => props.dir}
       registerMenuElement={root.registerMenuElement}
       class={clsx("min-w-32", props.class)}
       style={props.style}

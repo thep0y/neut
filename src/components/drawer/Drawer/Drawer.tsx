@@ -67,12 +67,40 @@ export function Drawer(props: DrawerProps): JSX.Element {
     },
   );
 
+  // 受控打开/外部置 false 时没有 trigger 可还；记录打开前的焦点作为兜底。
+  let previouslyFocused: HTMLElement = document.activeElement as HTMLElement;
   const restoreFocus = () => {
-    const el = trigger();
-    if (el && typeof el.focus === "function") {
-      el.focus({ preventScroll: true });
-    }
+    const triggerEl = trigger();
+    const el = triggerEl?.isConnected
+      ? triggerEl
+      : previouslyFocused.isConnected
+        ? previouslyFocused
+        : undefined;
+    el?.focus({ preventScroll: true });
   };
+
+  let previousOpen: boolean | undefined;
+  createEffect(
+    () => ({ open: open(), trigger: trigger() }),
+    ({ open: isOpen, trigger: triggerEl }) => {
+      const wasOpen = previousOpen;
+      previousOpen = isOpen;
+      if (isOpen) {
+        previouslyFocused = document.activeElement as HTMLElement;
+        return;
+      }
+      if (wasOpen !== true) return;
+      // 外部点击时焦点已经落在用户点击的目标上，不能抢回来；
+      // 只有焦点掉到 body（受控关闭/程序化关闭）才执行兜底。
+      if (document.activeElement !== document.body) return;
+      const el = triggerEl?.isConnected
+        ? triggerEl
+        : previouslyFocused.isConnected
+          ? previouslyFocused
+          : undefined;
+      el?.focus({ preventScroll: true });
+    },
+  );
 
   const setOpen = (
     next: boolean,

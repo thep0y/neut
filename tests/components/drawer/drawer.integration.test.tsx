@@ -165,6 +165,65 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     expect(popup()).not.toBeNull();
   });
 
+  it("触发器已移除时把焦点还给打开前的元素", async () => {
+    const [open, setOpen] = createSignal(false);
+    render(() => (
+      <>
+        <button type="button" data-testid="outside">
+          外部按钮
+        </button>
+        <Drawer open={open()}>
+          <DrawerContent>
+            <p>正文</p>
+          </DrawerContent>
+        </Drawer>
+      </>
+    ));
+    const outside = document.querySelector<HTMLElement>(
+      '[data-testid="outside"]',
+    )!;
+    outside.focus();
+    setOpen(true);
+    await nextFrame();
+    flush();
+    (document.activeElement as HTMLElement).blur();
+    trigger()?.remove();
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("触发器与打开前元素都已移除时焦点留在 body", async () => {
+    const [open, setOpen] = createSignal(false);
+    render(() => (
+      <>
+        <button type="button" data-testid="outside">
+          外部按钮
+        </button>
+        <Drawer open={open()}>
+          <DrawerContent>
+            <p>正文</p>
+          </DrawerContent>
+        </Drawer>
+      </>
+    ));
+    const outside = document.querySelector<HTMLElement>(
+      '[data-testid="outside"]',
+    )!;
+    outside.focus();
+    setOpen(true);
+    await nextFrame();
+    flush();
+    (document.activeElement as HTMLElement).blur();
+    trigger()?.remove();
+    outside.remove();
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it("退场 transitionend 后卸载面板并把焦点还给 trigger", () => {
     render(() => <Composed drawer={{ defaultOpen: true }} />);
     const opened = popupEl();

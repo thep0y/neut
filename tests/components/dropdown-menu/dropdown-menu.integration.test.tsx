@@ -535,6 +535,92 @@ describe("DropdownMenu - 关闭行为", () => {
   });
 });
 
+describe("DropdownMenu - 外部关闭焦点", () => {
+  it("受控外部关闭后，焦点从 body 还给触发器", () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <DropdownMenu open={open()}>
+        <DropdownMenuTrigger>打开菜单</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>菜单项</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ));
+    flush();
+    content()!.focus();
+
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).toBe(trigger());
+  });
+
+  it("受控外部关闭且 finalFocus=false 时不抢焦点", () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <DropdownMenu open={open()}>
+        <DropdownMenuTrigger>打开菜单</DropdownMenuTrigger>
+        <DropdownMenuContent finalFocus={false}>
+          <DropdownMenuItem>菜单项</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ));
+    flush();
+    content()!.focus();
+
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).not.toBe(trigger());
+  });
+
+  it("受控外部关闭时若焦点已在别处，不抢回触发器", () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <>
+        <button type="button" data-testid="outside">
+          外部
+        </button>
+        <DropdownMenu open={open()}>
+          <DropdownMenuTrigger>打开菜单</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem>菜单项</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </>
+    ));
+    flush();
+    const outside = document.querySelector<HTMLElement>(
+      '[data-testid="outside"]',
+    )!;
+    outside.focus();
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("触发器在外部关闭前被移除时不抛错", () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <DropdownMenu open={open()}>
+        <DropdownMenuTrigger>打开菜单</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>菜单项</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ));
+    flush();
+    content()!.focus();
+    trigger().remove();
+
+    expect(() => {
+      setOpen(false);
+      flush();
+    }).not.toThrow();
+  });
+});
+
 describe("DropdownMenu - 受控模式", () => {
   it("受控 open=false 时点击只回调，UI 不变", async () => {
     const onOpenChange = vi.fn();
