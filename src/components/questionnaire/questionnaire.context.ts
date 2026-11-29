@@ -72,6 +72,11 @@ export interface QuestionnaireItemContextValue {
     id: string,
     checked: Accessor<boolean | undefined>,
   ) => () => void;
+  /** 登记答案控件的当前禁用态取值器（由 status memo 直接读取） */
+  registerAnswerDisabled: (
+    id: string,
+    disabled: Accessor<boolean>,
+  ) => () => void;
 }
 
 export const QuestionnaireRootContext =

@@ -3,6 +3,7 @@ import {
   createSignal,
   createUniqueId,
   onSettled,
+  untrack,
   type Accessor,
 } from "solid-js";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
@@ -62,12 +63,7 @@ export function useQuestionnaireChoice(options: Options) {
   );
 
   createEffect(
-    () => ({
-      element: input(),
-      type: type(),
-      disabled: isDisabled(),
-      ownDisabled: !!options.disabled?.(),
-    }),
+    () => ({ element: input(), type: type() }),
     (state) => {
       if (!state.element) return;
       return item.registerAnswerControl({
@@ -75,11 +71,17 @@ export function useQuestionnaireChoice(options: Options) {
         element: state.element,
         type: "choice",
         value: options.value,
-        disabled: state.disabled,
-        ownDisabled: state.ownDisabled,
+        // 禁用态由 status memo 直接读取值器；这里的快照只给命令式路径
+        // （焦点/原生校验）兜底，读当前值用 untrack 声明"不进依赖图"。
+        disabled: untrack(() => isDisabled()),
+        ownDisabled: untrack(() => !!options.disabled?.()),
       });
     },
   );
+
+  // 受控 disabled 变化时不再回写 answers（否则 runtime 变化会先按旧
+  // answers 渲染一帧再补写，触发 EFFECT_RELAY_TEAR）。
+  onSettled(() => item.registerAnswerDisabled(id, isDisabled));
 
   const checkedResolved = () =>
     resolveChoiceChecked({

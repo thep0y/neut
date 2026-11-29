@@ -40,6 +40,16 @@ export interface AnswerBookkeeping {
     id: string,
     checked: Accessor<boolean | undefined>,
   ) => () => void;
+  /**
+   * 登记答案控件的"当前是否禁用"取值器。禁用态来自调用方 props（如
+   * `disabled={runtime() !== "cloud"}`），由 status memo 直接读取，
+   * 不再通过 effect 回写 answers 快照（否则 runtime 变化时会出现
+   * EFFECT_RELAY_TEAR：先按新 runtime + 旧 answers 渲染再补写）。
+   */
+  registerAnswerDisabled: (
+    id: string,
+    disabled: Accessor<boolean>,
+  ) => () => void;
   getAnswerByElement: (target: Element) => QuestionnaireAnswerEntry | null;
 
   /** 标记已交互（首次校验失败后才显示错误） */
@@ -67,6 +77,9 @@ export function createAnswerBookkeeping(
   /** 受控选项的选中态取值器；只登记，不写选中集合 */
   const [controlledAnswers, setControlledAnswers] = createSignal<
     Array<{ id: string; checked: Accessor<boolean | undefined> }>
+  >([]);
+  const [disabledAnswers, setDisabledAnswers] = createSignal<
+    Array<{ id: string; disabled: Accessor<boolean> }>
   >([]);
   const [defaults, setDefaults] = createSignal<string[]>([]);
   const [skipped, setSkipped] = createSignal(false);
@@ -126,11 +139,17 @@ export function createAnswerBookkeeping(
     ),
   );
 
+  /** 已登记的答案控件按 id 取"当前禁用态"；未登记者退回注册快照 + DOM */
+  const isDisabledEntry = (entry: QuestionnaireAnswerEntry): boolean => {
+    const registered = disabledAnswers().find((item) => item.id === entry.id);
+    return registered ? registered.disabled() : isAnswerDisabled(entry);
+  };
+
   const status = createMemo<QuestionnaireItemStatus>(() => {
     if (skipped()) return "skipped";
     const selected = selections();
     const answered = answers().some(
-      (entry) => selected.includes(entry.id) && !isAnswerDisabled(entry),
+      (entry) => selected.includes(entry.id) && !isDisabledEntry(entry),
     );
     return answered ? "answered" : "unanswered";
   });
@@ -210,6 +229,16 @@ export function createAnswerBookkeeping(
       return () =>
         setControlledAnswers((prev) =>
           prev.filter((entry) => entry.id !== id || entry.checked !== checked),
+        );
+    },
+
+    registerAnswerDisabled(id, disabled) {
+      setDisabledAnswers((prev) => [...prev, { id, disabled }]);
+      return () =>
+        setDisabledAnswers((prev) =>
+          prev.filter(
+            (entry) => entry.id !== id || entry.disabled !== disabled,
+          ),
         );
     },
 

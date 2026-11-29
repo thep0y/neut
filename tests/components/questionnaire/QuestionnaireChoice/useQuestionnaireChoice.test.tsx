@@ -36,6 +36,9 @@ function createFakeItemContext(
     registerControlledAnswer: vi.fn(
       (_id: string, _checked: () => boolean | undefined) => () => {},
     ),
+    registerAnswerDisabled: vi.fn(
+      (_id: string, _disabled: () => boolean) => () => {},
+    ),
   };
 
   const ctx: QuestionnaireItemContextValue = {
@@ -60,6 +63,7 @@ function createFakeItemContext(
     setAnswerSelectionFromInteraction: calls.setAnswerSelectionFromInteraction,
     syncControlledAnswerSelection: calls.syncControlledAnswerSelection,
     registerControlledAnswer: calls.registerControlledAnswer,
+    registerAnswerDisabled: calls.registerAnswerDisabled,
     ...overrides,
   };
 
@@ -326,6 +330,25 @@ describe("useQuestionnaireChoice - name", () => {
 });
 
 describe("useQuestionnaireChoice - 注册与同步", () => {
+  it("item.disabled 变化只更新取值器，不重新登记答案控件", () => {
+    const { calls, cleanup, setDisabled } = renderChoice();
+
+    flush();
+
+    expect(calls.registerAnswerControl).toHaveBeenCalledTimes(1);
+    expect(calls.registerAnswerDisabled).toHaveBeenCalledTimes(1);
+
+    setDisabled(true);
+    flush();
+
+    // 若 disabled 进入 registration effect 的 compute，这里会再次注册，
+    // 并让答案账目的 answers 在 runtime 变化后被 effect 回写（撕裂）。
+    expect(calls.registerAnswerControl).toHaveBeenCalledTimes(1);
+    expect(calls.registerAnswerDisabled.mock.calls[0]?.[1]?.()).toBe(true);
+
+    cleanup();
+  });
+
   it("挂载时注册 initial defaultChecked", () => {
     const { calls, cleanup } = renderChoice({ defaultChecked: true });
 

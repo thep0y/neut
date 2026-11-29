@@ -43,17 +43,21 @@ export function useQuestionnaireInput(options: Options) {
   onSettled(() => item.setAnswerDefault(id, initialFilled));
 
   createEffect(
-    () => ({ element: input(), disabled: isDisabled() }),
-    ({ element, disabled }) => {
+    () => input(),
+    (element) => {
       if (!element) return;
       return item.registerAnswerControl({
         id,
         element,
         type: "input",
-        disabled,
+        // 同 Choice：禁用态由 status memo 读取值器，这里只存命令式兜底快照
+        disabled: untrack(isDisabled),
       });
     },
   );
+
+  // 受控 disabled 变化不再回写 answers，避免 EFFECT_RELAY_TEAR
+  onSettled(() => item.registerAnswerDisabled(id, isDisabled));
 
   createEffect(
     () => ({
