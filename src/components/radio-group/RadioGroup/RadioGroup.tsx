@@ -1,5 +1,5 @@
 import { Show, createMemo, createSignal, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { clsx, createChangeEventDetails } from "~/utils";
 import { RadioGroupContext } from "./RadioGroup.context";
 import type {
   RadioGroupContextValue,
@@ -43,9 +43,19 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
 
   const itemElements = new Map<string, HTMLElement>();
 
-  const setValue = (next: string) => {
+  const setValue = (
+    next: string,
+    event?: Event,
+    reason: "item-press" | "keyboard" = "item-press",
+  ) => {
+    const details = createChangeEventDetails(
+      reason,
+      event,
+      event?.currentTarget as Element | undefined,
+    );
+    props.onValueChange?.(next, details);
+    if (details.isCanceled) return;
     if (props.value === undefined) setInternalValue(next);
-    props.onValueChange?.(next);
   };
 
   const registerItem = (itemValue: string, element: HTMLElement) => {

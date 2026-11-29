@@ -58,19 +58,39 @@ describe("useSliderThumb", () => {
 
     result.handleKeyDown(keyEvent("ArrowRight"));
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 41);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      41,
+      expect.anything(),
+      "keyboard",
+    );
 
     result.handleKeyDown(keyEvent("ArrowUp"));
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 41);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      41,
+      expect.anything(),
+      "keyboard",
+    );
 
     result.handleKeyDown(keyEvent("ArrowLeft"));
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 39);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      39,
+      expect.anything(),
+      "keyboard",
+    );
 
     result.handleKeyDown(keyEvent("ArrowDown"));
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 39);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      39,
+      expect.anything(),
+      "keyboard",
+    );
   });
 
   it("RTL 横向：ArrowLeft 增大、ArrowRight 减小", () => {
@@ -83,11 +103,21 @@ describe("useSliderThumb", () => {
 
     result.handleKeyDown(keyEvent("ArrowLeft"));
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 41);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      41,
+      expect.anything(),
+      "keyboard",
+    );
 
     result.handleKeyDown(keyEvent("ArrowRight"));
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 39);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      39,
+      expect.anything(),
+      "keyboard",
+    );
   });
 
   it("按住 Shift 时步长放大 10 倍", () => {
@@ -102,7 +132,12 @@ describe("useSliderThumb", () => {
 
     flush();
 
-    expect(updateValue).toHaveBeenCalledWith(0, 60);
+    expect(updateValue).toHaveBeenCalledWith(
+      0,
+      60,
+      expect.anything(),
+      "keyboard",
+    );
   });
 
   it("纵向：ArrowUp 增大、ArrowDown 减小，左右方向键不响应", () => {
@@ -119,11 +154,21 @@ describe("useSliderThumb", () => {
 
     result.handleKeyDown(keyEvent("ArrowUp"));
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 41);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      41,
+      expect.anything(),
+      "keyboard",
+    );
 
     result.handleKeyDown(keyEvent("ArrowDown"));
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 39);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      39,
+      expect.anything(),
+      "keyboard",
+    );
 
     updateValue.mockClear();
     result.handleKeyDown(keyEvent("ArrowLeft"));
@@ -147,11 +192,21 @@ describe("useSliderThumb", () => {
 
     result.handleKeyDown(keyEvent("Home"));
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 10);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      10,
+      expect.anything(),
+      "keyboard",
+    );
 
     result.handleKeyDown(keyEvent("End"));
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 90);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      90,
+      expect.anything(),
+      "keyboard",
+    );
   });
 
   it("方向键 / Home / End 都会阻止默认滚动行为", () => {
@@ -178,14 +233,24 @@ describe("useSliderThumb", () => {
     const up = keyEvent("PageUp");
     result.handleKeyDown(up);
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 60);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      60,
+      expect.anything(),
+      "keyboard",
+    );
     flush();
     expect(up.defaultPrevented).toBe(true);
 
     const down = keyEvent("PageDown");
     result.handleKeyDown(down);
     flush();
-    expect(updateValue).toHaveBeenLastCalledWith(0, 20);
+    expect(updateValue).toHaveBeenLastCalledWith(
+      0,
+      20,
+      expect.anything(),
+      "keyboard",
+    );
     flush();
     expect(down.defaultPrevented).toBe(true);
   });

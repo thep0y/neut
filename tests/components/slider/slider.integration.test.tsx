@@ -48,7 +48,7 @@ describe("Slider 组合行为", () => {
 
     expect(positionOf(slider.thumbs()[0])).toBe("25%");
     flush();
-    expect(onValueChange).toHaveBeenCalledWith(25);
+    expect(onValueChange).toHaveBeenCalledWith(25, expect.anything());
   });
 
   it("RTL：根节点带 dir，指针从右往左递增", () => {
@@ -70,7 +70,7 @@ describe("Slider 组合行为", () => {
 
     flush();
 
-    expect(onValueChange).toHaveBeenCalledWith(75);
+    expect(onValueChange).toHaveBeenCalledWith(75, expect.anything());
     flush();
     expect(positionOf(slider.thumbs()[0])).toBe("75%");
   });
@@ -91,7 +91,7 @@ describe("Slider 组合行为", () => {
 
     expect(positionOf(slider.thumbs()[0])).toBe("75%");
     flush();
-    expect(onValueChange).toHaveBeenLastCalledWith(75);
+    expect(onValueChange).toHaveBeenLastCalledWith(75, expect.anything());
   });
 
   it("没有先 pointerdown（未捕获）时 pointermove 不改变值", () => {
@@ -157,7 +157,7 @@ describe("Slider 组合行为", () => {
     flush();
     expect(positionOf(slider.thumbs()[1])).toBe("85%");
     flush();
-    expect(onValueChange).toHaveBeenCalledWith([20, 85]);
+    expect(onValueChange).toHaveBeenCalledWith([20, 85], expect.anything());
   });
 
   it("多 thumb：两个 thumb 不允许交叉，被夹在相邻 thumb 旁边一步", () => {
@@ -194,7 +194,7 @@ describe("Slider 组合行为", () => {
 
     flush();
 
-    expect(onValueChange).toHaveBeenCalledWith([25, 60]);
+    expect(onValueChange).toHaveBeenCalledWith([25, 60], expect.anything());
     flush();
     expect(positionOf(slider.thumbs()[0])).toBe("25%");
     flush();
@@ -220,7 +220,7 @@ describe("Slider 组合行为", () => {
 
     expect(positionOf(slider.thumbs()[0])).toBe("75%");
     flush();
-    expect(onValueChange).toHaveBeenCalledWith(75);
+    expect(onValueChange).toHaveBeenCalledWith(75, expect.anything());
     flush();
     expect(slider.thumbs()[0]).toHaveAttribute("data-orientation", "vertical");
   });
@@ -263,9 +263,39 @@ describe("Slider 组合行为", () => {
 
     flush();
 
-    expect(onValueChange).toHaveBeenNthCalledWith(1, 41);
+    expect(onValueChange).toHaveBeenNthCalledWith(1, 41, expect.anything());
     flush();
-    expect(onValueChange).toHaveBeenLastCalledWith(100);
+    expect(onValueChange).toHaveBeenLastCalledWith(100, expect.anything());
+  });
+
+  it("onValueChange cancel 时拖动不更新值，且 reason=drag", () => {
+    const onValueChange = vi.fn((_v: number | number[], details: any) =>
+      details.cancel(),
+    );
+    const slider = setup({ defaultValue: 40, onValueChange });
+    slider.layout();
+
+    fireEvent.pointerDown(slider.control(), {
+      button: 0,
+      pointerId: 1,
+      clientX: 80,
+    });
+    flush();
+
+    expect(positionOf(slider.thumbs()[0])).toBe("40%");
+    flush();
+    expect(onValueChange.mock.calls[0][1].reason).toBe("drag");
+  });
+
+  it("键盘更新 reason=keyboard", () => {
+    const onValueChange = vi.fn();
+    const slider = setup({ defaultValue: 40, onValueChange });
+    const thumb = slider.thumbs()[0];
+
+    fireEvent.keyDown(thumb, { key: "ArrowRight" });
+    flush();
+
+    expect(onValueChange.mock.calls[0][1].reason).toBe("keyboard");
   });
 
   it("键盘：Shift + 方向键走 10 倍步长", () => {
@@ -347,7 +377,7 @@ describe("Slider 组合行为", () => {
 
     flush();
 
-    expect(onValueChange).toHaveBeenCalledWith(50);
+    expect(onValueChange).toHaveBeenCalledWith(50, expect.anything());
     flush();
     expect(positionOf(slider.thumbs()[0])).toBe("20%");
   });

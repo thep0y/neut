@@ -1,4 +1,4 @@
-import { render } from "@solidjs/testing-library";
+import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { RadioGroup } from "~/components/radio-group/RadioGroup/RadioGroup";
 import { useRadioGroupContext } from "~/components/radio-group/RadioGroup/RadioGroup.context";
@@ -123,6 +123,27 @@ describe("RadioGroup - 受控与非受控", () => {
     expect(getByTestId("value").textContent).toBe("null");
   });
 
+  it("onValueChange cancel 时不改值，且 reason=item-press", () => {
+    const onValueChange = vi.fn((_value: string, details: any) =>
+      details.cancel(),
+    );
+    render(() => (
+      <RadioGroup onValueChange={onValueChange}>
+        <Probe />
+      </RadioGroup>
+    ));
+    flush();
+
+    fireEvent.click(document.querySelector('[data-testid="set"]')!);
+    flush();
+
+    expect(document.querySelector('[data-testid="value"]')).toHaveTextContent(
+      "null",
+    );
+    flush();
+    expect(onValueChange.mock.calls[0][1].reason).toBe("item-press");
+  });
+
   it("受控：只回调不改自身，外部回写后才变", () => {
     const onValueChange = vi.fn();
     const { getByTestId } = render(() => (
@@ -135,7 +156,7 @@ describe("RadioGroup - 受控与非受控", () => {
 
     flush();
 
-    expect(onValueChange).toHaveBeenCalledWith("b");
+    expect(onValueChange).toHaveBeenCalledWith("b", expect.anything());
     flush();
     expect(getByTestId("value").textContent).toBe("a");
   });

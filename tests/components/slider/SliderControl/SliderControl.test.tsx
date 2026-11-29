@@ -97,7 +97,7 @@ describe("SliderControl", () => {
 
     flush();
 
-    expect(updateValue).toHaveBeenCalledWith(0, 50);
+    expect(updateValue).toHaveBeenCalledWith(0, 50, expect.anything(), "drag");
   });
 
   it("disabled 时 pointerdown 不更新值", () => {

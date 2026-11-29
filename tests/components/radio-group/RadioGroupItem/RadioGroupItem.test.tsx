@@ -146,7 +146,7 @@ describe("RadioGroupItem - 点击选中", () => {
 
     flush();
 
-    expect(onValueChange).toHaveBeenCalledWith("b");
+    expect(onValueChange).toHaveBeenCalledWith("b", expect.anything());
   });
 
   it("禁用项不响应点击", () => {

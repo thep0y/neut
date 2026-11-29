@@ -135,7 +135,12 @@ describe("SliderThumb", () => {
 
     flush();
 
-    expect(updateValue).toHaveBeenCalledWith(0, 41);
+    expect(updateValue).toHaveBeenCalledWith(
+      0,
+      41,
+      expect.anything(),
+      "keyboard",
+    );
   });
 
   it("用户 style 与 --position 合并，不被覆盖", () => {

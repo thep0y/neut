@@ -66,7 +66,7 @@ describe("useSlider", () => {
     flush();
     expect(onValueChange).toHaveBeenCalledTimes(1);
     flush();
-    expect(onValueChange).toHaveBeenCalledWith(55);
+    expect(onValueChange).toHaveBeenCalledWith(55, expect.anything());
   });
 
   it("非受控数组：updateValue 写内部状态，并以数组形式回调", () => {
@@ -83,7 +83,7 @@ describe("useSlider", () => {
 
     expect(result.context.values()).toEqual([10, 35]);
     flush();
-    expect(onValueChange).toHaveBeenCalledWith([10, 35]);
+    expect(onValueChange).toHaveBeenCalledWith([10, 35], expect.anything());
   });
 
   it("受控模式下 updateValue 只回调，不改内部状态", () => {
@@ -98,7 +98,7 @@ describe("useSlider", () => {
 
     expect(result.context.values()).toEqual([20]);
     flush();
-    expect(onValueChange).toHaveBeenCalledWith(50);
+    expect(onValueChange).toHaveBeenCalledWith(50, expect.anything());
   });
 
   it("受控数组模式下 updateValue 只回调，不改内部状态", () => {
@@ -115,7 +115,7 @@ describe("useSlider", () => {
 
     expect(result.context.values()).toEqual([10, 80]);
     flush();
-    expect(onValueChange).toHaveBeenCalledWith([40, 80]);
+    expect(onValueChange).toHaveBeenCalledWith([40, 80], expect.anything());
   });
 
   it("没有 onValueChange 时更新值不报错", () => {
@@ -174,7 +174,7 @@ describe("useSlider", () => {
 
     expect(result.context.values()).toEqual([20, 21]);
     flush();
-    expect(onValueChange).toHaveBeenCalledWith([20, 21]);
+    expect(onValueChange).toHaveBeenCalledWith([20, 21], expect.anything());
   });
 
   it("多 thumb：前面的 thumb 不允许越过后一个（夹到后值 - 一步）", () => {

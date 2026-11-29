@@ -39,23 +39,23 @@ export const useSliderThumb = (index: Accessor<number>) => {
 
     if (increaseKeys.includes(e.key)) {
       e.preventDefault();
-      ctx.updateValue(index(), value() + step);
+      ctx.updateValue(index(), value() + step, e, "keyboard");
     } else if (decreaseKeys.includes(e.key)) {
       e.preventDefault();
-      ctx.updateValue(index(), value() - step);
+      ctx.updateValue(index(), value() - step, e, "keyboard");
     } else if (e.key === "PageUp") {
       // 与 Shift+方向键一致：一步 10 个 step
       e.preventDefault();
-      ctx.updateValue(index(), value() + ctx.step() * 10);
+      ctx.updateValue(index(), value() + ctx.step() * 10, e, "keyboard");
     } else if (e.key === "PageDown") {
       e.preventDefault();
-      ctx.updateValue(index(), value() - ctx.step() * 10);
+      ctx.updateValue(index(), value() - ctx.step() * 10, e, "keyboard");
     } else if (e.key === "Home") {
       e.preventDefault();
-      ctx.updateValue(index(), ctx.min());
+      ctx.updateValue(index(), ctx.min(), e, "keyboard");
     } else if (e.key === "End") {
       e.preventDefault();
-      ctx.updateValue(index(), ctx.max());
+      ctx.updateValue(index(), ctx.max(), e, "keyboard");
     }
   };
 

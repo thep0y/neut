@@ -10,7 +10,12 @@ interface SliderContextValue {
   disabled: Accessor<boolean>;
   activeThumbIndex: Accessor<number>;
   setActiveThumbIndex: (index: number) => void;
-  updateValue: (index: number, value: number) => void;
+  updateValue: (
+    index: number,
+    value: number,
+    event?: Event,
+    reason?: "drag" | "keyboard",
+  ) => void;
   trackRef: Accessor<HTMLDivElement | undefined>;
   setTrackRef: (el: HTMLDivElement) => void;
 }

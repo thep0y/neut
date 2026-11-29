@@ -1,5 +1,6 @@
 import { createMemo, createSignal, untrack } from "solid-js";
 import type { SliderProps } from "./Slider.types";
+import { createChangeEventDetails } from "~/utils";
 import type { NonNullableProps } from "~/types";
 
 export const useSlider = <T extends number | number[]>({
@@ -72,7 +73,12 @@ export const useSlider = <T extends number | number[]>({
     return Math.min(max, Math.max(min, fixed));
   };
 
-  const updateValue = (index: number, rawValue: number) => {
+  const updateValue = (
+    index: number,
+    rawValue: number,
+    event?: Event,
+    reason: "drag" | "keyboard" = "drag",
+  ) => {
     const next = values().slice();
     let snapped = snapValue(rawValue);
 
@@ -86,8 +92,13 @@ export const useSlider = <T extends number | number[]>({
 
     next[index] = snapped;
 
-    if (!isControlled()) setInternalValues(next);
-    local.onValueChange?.(toExternal(next));
+    const details = createChangeEventDetails(
+      reason,
+      event,
+      event?.currentTarget as Element | undefined,
+    );
+    local.onValueChange?.(toExternal(next), details);
+    if (!details.isCanceled && !isControlled()) setInternalValues(next);
   };
 
   const context = {

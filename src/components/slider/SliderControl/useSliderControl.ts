@@ -46,7 +46,7 @@ export const useSliderControl = () => {
     const index = closestThumbIndex(value);
 
     ctx.setActiveThumbIndex(index);
-    ctx.updateValue(index, value);
+    ctx.updateValue(index, value, e, "drag");
 
     const el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
@@ -59,7 +59,7 @@ export const useSliderControl = () => {
       return;
 
     const value = coordToValue(e.clientX, e.clientY);
-    ctx.updateValue(ctx.activeThumbIndex(), value);
+    ctx.updateValue(ctx.activeThumbIndex(), value, e, "drag");
   };
 
   const handlePointerUp = (e: PointerEvent) => {

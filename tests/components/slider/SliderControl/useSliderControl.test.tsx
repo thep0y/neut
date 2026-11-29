@@ -54,7 +54,7 @@ describe("useSliderControl", () => {
 
     flush();
 
-    expect(updateValue).toHaveBeenCalledWith(0, 25);
+    expect(updateValue).toHaveBeenCalledWith(0, 25, expect.anything(), "drag");
     flush();
     expect(setActiveThumbIndex).toHaveBeenCalledWith(0);
   });
@@ -79,7 +79,7 @@ describe("useSliderControl", () => {
 
     flush();
 
-    expect(updateValue).toHaveBeenCalledWith(0, 75);
+    expect(updateValue).toHaveBeenCalledWith(0, 75, expect.anything(), "drag");
   });
 
   it("横向：clientX 超出右边界时换算值大于 max（由 updateValue 负责夹取）", () => {
@@ -100,7 +100,7 @@ describe("useSliderControl", () => {
 
     flush();
 
-    expect(updateValue).toHaveBeenCalledWith(0, 150);
+    expect(updateValue).toHaveBeenCalledWith(0, 150, expect.anything(), "drag");
   });
 
   it("纵向：底部为 min、顶部为 max，按 clientY 换算", () => {
@@ -127,7 +127,7 @@ describe("useSliderControl", () => {
 
     flush();
 
-    expect(updateValue).toHaveBeenCalledWith(0, 75);
+    expect(updateValue).toHaveBeenCalledWith(0, 75, expect.anything(), "drag");
   });
 
   it("track 尚未注册时退回到 min", () => {
@@ -144,7 +144,7 @@ describe("useSliderControl", () => {
 
     flush();
 
-    expect(updateValue).toHaveBeenCalledWith(0, 10);
+    expect(updateValue).toHaveBeenCalledWith(0, 10, expect.anything(), "drag");
   });
 
   it("多 thumb：点击位置离哪个 thumb 的值更近就更新哪一个", () => {
@@ -176,7 +176,7 @@ describe("useSliderControl", () => {
 
     expect(setActiveThumbIndex).toHaveBeenCalledWith(1);
     flush();
-    expect(updateValue).toHaveBeenCalledWith(1, 85);
+    expect(updateValue).toHaveBeenCalledWith(1, 85, expect.anything(), "drag");
   });
 
   it("disabled 时 pointerdown 不换算、不选中、不捕获指针", () => {
@@ -285,7 +285,7 @@ describe("useSliderControl", () => {
 
     flush();
 
-    expect(updateValue).toHaveBeenCalledWith(1, 20);
+    expect(updateValue).toHaveBeenCalledWith(1, 20, expect.anything(), "drag");
   });
 
   it("disabled 时 pointermove 即使已捕获也不更新", () => {

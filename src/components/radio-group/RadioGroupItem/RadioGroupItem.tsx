@@ -18,9 +18,9 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   const checked = createMemo(() => ctx.value() === props.value);
   const isDisabled = () => ctx.disabled() || !!props.disabled;
 
-  const select = () => {
+  const select = (event: Event) => {
     if (isDisabled()) return;
-    ctx.setValue(props.value);
+    ctx.setValue(props.value, event, "item-press");
   };
 
   let unregister: (() => void) | undefined;
@@ -60,7 +60,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   };
 
   const attachListeners = (el: HTMLButtonElement) => {
-    const onClick = () => select();
+    const onClick = (event: Event) => select(event);
     const onKeyDown = (e: KeyboardEvent) => {
       if (isDisabled()) return;
       if (e.key === "Enter" || e.key === " ") {
@@ -95,7 +95,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
             : (currentIndex + (forward ? 1 : -1) + values.length) %
               values.length;
         const nextValue = values[nextIndex];
-        ctx.setValue(nextValue);
+        ctx.setValue(nextValue, e, "keyboard");
         ctx.focusItem(nextValue);
       }
     };
