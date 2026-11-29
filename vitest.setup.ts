@@ -1,3 +1,4 @@
+import "~tests/utils/diagnostics";
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@solidjs/testing-library";
 import { afterEach, beforeEach, vi } from "vitest";

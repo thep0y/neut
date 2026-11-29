@@ -3,6 +3,7 @@ import {
   createSignal,
   createUniqueId,
   onSettled,
+  untrack,
   type Accessor,
 } from "solid-js";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
@@ -24,7 +25,9 @@ export function useQuestionnaireInput(options: Options) {
   const item = useQuestionnaireItemContext("QuestionnaireInput");
   const id = createUniqueId();
   const [input, setInput] = createSignal<HTMLInputElement>();
-  const initialFilled = hasText(options.defaultValue());
+  // 初始填充是一次性快照（default* 契约）：显式 untrack 声明意图，
+  // 避免组件体里的未跟踪读取被诊断成 STRICT_READ_UNTRACKED。
+  const initialFilled = untrack(() => hasText(options.defaultValue()));
   const [internalFilled, setInternalFilled] = createSignal(initialFilled);
   const [resetSeen, setResetSeen] = createSignal(0);
 
