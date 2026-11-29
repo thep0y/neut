@@ -4,8 +4,7 @@
  * 以提升 LCP 图片的加载优先级。不包含任何 <img> 渲染逻辑。
  */
 
-import { type Component, createMemo, Show } from "solid-js";
-import { Portal } from "@solidjs/web";
+import { type Component, createEffect } from "solid-js";
 import type { ImgProps } from "./Image.types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -37,44 +36,70 @@ export function getImagePreloadHead(): HTMLHeadElement | undefined {
   return typeof document === "undefined" ? undefined : document.head;
 }
 
+function linkKey(attrs: ImagePreloadProps["imgAttributes"]): string {
+  return `__img-preload-${attrs.src}-${attrs.srcSet ?? ""}-${attrs.sizes ?? ""}`;
+}
+
+function findLink(
+  head: HTMLHeadElement,
+  key: string,
+): HTMLLinkElement | undefined {
+  // data-img-key 可能包含引号/空格，不能拼进选择器；按属性精确比对。
+  return Array.from(
+    head.querySelectorAll<HTMLLinkElement>("link[data-img-key]"),
+  ).find((link) => link.dataset.imgKey === key);
+}
+
+function syncLink(
+  head: HTMLHeadElement,
+  attrs: ImagePreloadProps["imgAttributes"],
+): HTMLLinkElement {
+  const key = linkKey(attrs);
+  const existing = findLink(head, key);
+  if (existing) return existing;
+
+  const link = document.createElement("link");
+  link.setAttribute("rel", "preload");
+  link.setAttribute("as", "image");
+  link.dataset.imgKey = key;
+  // 有 srcset 时不写 href，遵从 HTML spec §attr-link-imagesrcset。
+  if (attrs.srcSet) {
+    link.setAttribute("imagesrcset", attrs.srcSet);
+    if (attrs.sizes) link.setAttribute("imagesizes", attrs.sizes);
+  } else {
+    link.href = attrs.src;
+  }
+  if (attrs.crossorigin) {
+    link.setAttribute("crossorigin", String(attrs.crossorigin));
+  }
+  if (attrs.referrerpolicy) {
+    link.setAttribute("referrerpolicy", attrs.referrerpolicy);
+  }
+  if (attrs.fetchpriority) {
+    link.setAttribute("fetchpriority", attrs.fetchpriority);
+  }
+  head.appendChild(link);
+  return link;
+}
+
 const ImagePreload: Component<ImagePreloadProps> = (props) => {
   const head = getImagePreloadHead();
   if (!head) return null;
 
-  // 在 memo / JSX 里读 props，而不是在组件体里裸读：组件体不是追踪域，
-  // 裸读会触发 STRICT_READ_UNTRACKED；放进 memo 后 src 变化也能重算 key，
-  // head 里不会残留旧图的 preload。
-  const attrs = () => props.imgAttributes;
-
-  // 唯一 key 避免重复插入相同的 preload
-  const linkKey = createMemo(() => {
-    const a = attrs();
-    return `__img-preload-${a.src}-${a.srcSet ?? ""}-${a.sizes ?? ""}`;
-  });
-
-  // 若已存在相同 key 的 link，则跳过（SSR hydrate 场景）
-  const alreadyInjected = createMemo(() =>
-    head.querySelector(`link[data-img-key="${linkKey()}"]`),
+  // 用 effect 而不是 Portal：src/srcSet 变化时先移除旧 link 再注入新 link，
+  // 不会在 head 里残留上一张图的 preload。effect 只在客户端运行。
+  createEffect(
+    () => props.imgAttributes,
+    (attrs) => {
+      const existed = findLink(head, linkKey(attrs)) !== undefined;
+      const link = syncLink(head, attrs);
+      // 已存在的 link（另一实例/SSR hydrate）不归本实例清理。
+      if (existed) return;
+      return () => link.remove();
+    },
   );
 
-  return (
-    <Show when={!alreadyInjected()}>
-      <Portal mount={head}>
-        <link
-          rel="preload"
-          as="image"
-          data-img-key={linkKey()}
-          // 当存在 srcset 时不设置 href，遵从 spec
-          href={attrs().srcSet ? undefined : attrs().src}
-          imagesrcset={attrs().srcSet}
-          imagesizes={attrs().sizes}
-          crossorigin={attrs().crossorigin}
-          referrerpolicy={attrs().referrerpolicy}
-          fetchpriority={attrs().fetchpriority}
-        />
-      </Portal>
-    </Show>
-  );
+  return null;
 };
 
 export default ImagePreload;

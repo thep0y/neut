@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createRoot, flush } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import ImagePreload, {
   getImagePreloadHead,
@@ -31,9 +31,8 @@ describe("ImagePreload", () => {
         }}
       />
     ));
-    const link = links()[links().length - 1]!;
-
     flush();
+    const link = links()[links().length - 1]!;
 
     expect(link.getAttribute("as")).toBe("image");
     flush();
@@ -65,13 +64,44 @@ describe("ImagePreload", () => {
         }}
       />
     ));
-    const link = links()[links().length - 1]!;
-
     flush();
+    const link = links()[links().length - 1]!;
 
     expect(link.getAttribute("href")).toBe("https://example.com/b.png");
     flush();
     expect(link.hasAttribute("imagesrcset")).toBe(false);
+  });
+
+  it("src 变化时移除旧 link，head 不残留旧图 preload", () => {
+    const [src, setSrc] = createSignal("https://example.com/old.png");
+
+    render(() => (
+      <ImagePreload
+        imgAttributes={{
+          src: src(),
+          srcSet: undefined,
+          sizes: undefined,
+          crossorigin: undefined,
+          referrerpolicy: undefined,
+          fetchpriority: undefined,
+        }}
+      />
+    ));
+    flush();
+
+    expect(
+      document.head.querySelector('link[data-img-key*="old.png"]'),
+    ).not.toBeNull();
+
+    setSrc("https://example.com/new.png");
+    flush();
+
+    expect(
+      document.head.querySelector('link[data-img-key*="old.png"]'),
+    ).toBeNull();
+    expect(
+      document.head.querySelector('link[data-img-key*="new.png"]'),
+    ).not.toBeNull();
   });
 
   it("SSR 没有 document 时返回 null 而不是抛 ReferenceError", () => {
