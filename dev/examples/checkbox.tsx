@@ -19,7 +19,7 @@ function CheckboxControlled() {
       <Checkbox
         id="checkbox-controlled"
         checked={checked()}
-        onChange={setChecked}
+        onCheckedChange={setChecked}
       />
       <Label for="checkbox-controlled">
         Notifications: {checked() ? "on" : "off"}

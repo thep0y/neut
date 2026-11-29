@@ -38,7 +38,7 @@ import { Button } from "@neut/ui/components/button";
 | **Button** | `Button` | `variant="primary" \| "outline" \| "secondary" \| "ghost" \| "destructive" \| "link"`；`size="md" \| "xs" \| "sm" \| "lg"`；`icon`、`iconPosition`；默认 `"button"`，可 `component="a"` |
 | **ButtonGroup** | `ButtonGroup`、`ButtonGroupText`、`ButtonGroupSeparator` | 根为 `fieldset`，用 `data-slot="button-group"` 让子按钮拼接圆角 |
 | **Calendar** | `Calendar`、`calendarClassNames` | `mode="single" \| "multiple" \| "range"`；`selected`/`defaultSelected`、`month`、`numberOfMonths`、`showOutsideDays`、`showWeekNumber`、`weekStartsOn`、`captionLayout`、`locale`、`min`/`max`、`disabled`、`classNames` |
-| **Checkbox** | `Checkbox`、`CheckboxIndicator` | `checked`/`defaultChecked`、`onChange(checked: boolean)`、`name`、`disabled`；原生 input 在内部，点击 Label 可勾选；键盘 Space/Enter 切换；传 `aria-label`/`aria-labelledby` 时不再输出自引用关联 |
+| **Checkbox** | `Checkbox`、`CheckboxIndicator` | `checked`/`defaultChecked`、`onCheckedChange(checked: boolean, details)`、`name`、`disabled`；原生 input 在内部，点击 Label 可勾选；键盘 Space/Enter 切换；传 `aria-label`/`aria-labelledby` 时不再输出自引用关联 |
 | **Combobox** | `Combobox`、`ComboboxInput`、`ComboboxTrigger`、`ComboboxValue`、`ComboboxClear`、`ComboboxContent`、`ComboboxList`、`ComboboxItem`、`ComboboxEmpty`、`ComboboxGroup`、`ComboboxLabel`、`ComboboxCollection`、`ComboboxSeparator`、`ComboboxChips`、`ComboboxChip`、`ComboboxChipsInput`、`useComboboxAnchor` | `items`、`value`/`defaultValue`、`multiple`、`open`/`defaultOpen`、`onOpenChange(open, details)`、`onValueChange(value, details)`、`itemToStringValue`、`lockScroll`、`autoHighlight`；窄屏最大宽度 `100vw - 1rem`、最大高度 `min(24rem, 100dvh - 1rem)`。详见 [Combobox](./components/combobox.md) |
 | **DatePicker** | `DatePicker` | `value`/`defaultValue`、`onValueChange`、`min`/`max`、`locale`、`formatDate`、`showOutsideDays`、`weekStartsOn`、`captionLayout`、`side`/`align`、`contentClass`、`calendarClass` |
 | **Field** | `FieldSet`、`FieldLegend`、`FieldGroup`、`Field`、`FieldContent`、`FieldLabel`、`FieldTitle`、`FieldError`、`FieldDescription`、`FieldSeparator` | 根 `Field` 支持 `orientation="vertical" \| "horizontal" \| "responsive"`；`FieldError` 接收 `errors?: Array<{ message?: string } \| undefined>` |
@@ -50,10 +50,10 @@ import { Button } from "@neut/ui/components/button";
 | **RadioGroup** | `RadioGroup`、`RadioGroupItem` | `value`/`defaultValue`、`onValueChange(value: string)`、`name`、`disabled`；item 的 `value` 必填 |
 | **Select** | `Select`、`SelectTrigger`、`SelectValue`、`SelectContent`、`SelectItem`、`SelectGroup`、`SelectLabel`、`SelectSeparator` | `value`/`defaultValue`、`onValueChange`、`open`/`defaultOpen`、`onOpenChange`、`disabled`、`lockScroll`；`SelectContent` 用 `side`/`align`（默认 `bottom`/`start`）与 `alignItemWithTrigger`；`placement` 已弃用；窄屏最大宽度 `100vw - 1rem`，选项区可滚动。详见 [Select](./components/select.md) |
 | **Slider** | `Slider`、`SliderControl`、`SliderTrack`、`SliderIndicator`、`SliderThumb` | `value`/`defaultValue`：单值为 `number`、范围为 `number[]`；`min`、`max`、`step`、`orientation`、`dir`（RTL 下从右往左递增）、`disabled`、`onValueChange` |
-| **Switch** | `Switch` | `checked`/`defaultChecked`、`onCheckedChange(checked: boolean)`（注意不是 `onChange`）、`size="sm" \| "md"`、`disabled`；支持 Space / Enter 切换 |
+| **Switch** | `Switch` | `checked`/`defaultChecked`、`onCheckedChange(checked: boolean, details)`（注意不是 `onChange`）、`size="sm" \| "md"`、`disabled`；支持 Space / Enter 切换 |
 | **Textarea** | `Textarea` | 原生 textarea 属性；多态 |
 | **TimePicker** | `TimePicker`、`TimePickerTrigger`、`TimePickerContent`、`TimePickerColumn`、`TimePickerOption`、`useTimePickerContext` | `value`/`defaultValue`、`onValueChange(value, details)`、`hourCycle`、`showSeconds`、`hourStep`/`minuteStep`/`secondStep`、`locale`、`formatTime`、`open`/`defaultOpen`、`onOpenChange`。详见 [TimePicker](./components/time-picker.md) |
-| **Toggle** | `Toggle`、`toggleVariants` | `pressed`/`defaultPressed`、`onPressedChange`、`variant`/`size`、`value`（在 ToggleGroup 内使用） |
+| **Toggle** | `Toggle`、`toggleVariants` | `pressed`/`defaultPressed`、`onPressedChange(pressed: boolean, details)`、`variant`/`size`、`value`（在 ToggleGroup 内使用） |
 | **ToggleGroup** | `ToggleGroup`、`ToggleGroupItem` | 单选：`value`/`defaultValue` 为标量；`multiple` 时为数组；`onValueChange(value, details)`、`orientation`、`loopFocus`、`spacing`、`variant`/`size` |
 
 ## 浮层

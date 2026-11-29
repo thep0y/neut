@@ -140,14 +140,14 @@ const columns: ColumnDef<Payment>[] = [
     header: ({ table }) => (
       <Checkbox
         checked={table.getIsAllPageRowsSelected()}
-        onChange={(checked) => table.toggleAllPageRowsSelected(checked)}
+        onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked)}
         aria-label="Select all"
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
-        onChange={(checked) => row.toggleSelected(checked)}
+        onCheckedChange={(checked) => row.toggleSelected(checked)}
         aria-label="Select row"
       />
     ),

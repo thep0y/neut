@@ -19,6 +19,26 @@ function renderToggle(props: Record<string, unknown> = {}) {
   return { ...view, toggle: toggleOf(view.container) };
 }
 
+describe("Toggle - 事件详情", () => {
+  it("cancel() 阻止状态翻转", () => {
+    const onPressedChange = vi.fn((_pressed: boolean, details: any) =>
+      details.cancel(),
+    );
+    const { toggle } = renderToggle({ onPressedChange });
+    fireEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("回调收到 reason=press", () => {
+    const onPressedChange = vi.fn();
+    const { toggle } = renderToggle({ onPressedChange });
+    fireEvent.click(toggle);
+    flush();
+    expect(onPressedChange.mock.calls[0][1].reason).toBe("press");
+  });
+});
+
 describe("Toggle - 结构与初始状态", () => {
   it("渲染 button[data-slot=toggle]，默认关闭、type=button", () => {
     const { toggle } = renderToggle();
@@ -75,7 +95,7 @@ describe("Toggle - 非受控交互", () => {
     flush();
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     flush();
-    expect(onPressedChange).toHaveBeenLastCalledWith(true);
+    expect(onPressedChange).toHaveBeenLastCalledWith(true, expect.anything());
 
     fireEvent.click(toggle);
     flush();
@@ -83,7 +103,7 @@ describe("Toggle - 非受控交互", () => {
     flush();
     expect(toggle.getAttribute("aria-pressed")).toBe("false");
     flush();
-    expect(onPressedChange).toHaveBeenLastCalledWith(false);
+    expect(onPressedChange).toHaveBeenLastCalledWith(false, expect.anything());
   });
 
   it("从 defaultPressed=true 开始点一下回到 off", () => {
@@ -107,7 +127,7 @@ describe("Toggle - 受控模式", () => {
 
     flush();
 
-    expect(onPressedChange).toHaveBeenLastCalledWith(true);
+    expect(onPressedChange).toHaveBeenLastCalledWith(true, expect.anything());
     flush();
     expect(toggle.getAttribute("data-state")).toBe("off");
   });
@@ -120,7 +140,7 @@ describe("Toggle - 受控模式", () => {
 
     flush();
 
-    expect(onPressedChange).toHaveBeenLastCalledWith(false);
+    expect(onPressedChange).toHaveBeenLastCalledWith(false, expect.anything());
     flush();
     expect(toggle.getAttribute("data-state")).toBe("on");
   });

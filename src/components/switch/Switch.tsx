@@ -1,6 +1,11 @@
 import { createMemo, createSignal, omit, merge, untrack } from "solid-js";
 import type { SwitchProps } from "./Switch.types";
-import { callEventHandler, clsx, dataBoolean } from "~/utils";
+import {
+  callEventHandler,
+  clsx,
+  createChangeEventDetails,
+  dataBoolean,
+} from "~/utils";
 import { classes } from "./Switch.styles";
 
 export const Switch = (props: SwitchProps) => {
@@ -28,22 +33,22 @@ export const Switch = (props: SwitchProps) => {
     untrack(() => merged.defaultChecked ?? false),
   );
 
-  const toggle = () => {
-    if (merged.checked !== undefined) {
-      setInternalChecked(merged.checked);
-      merged.onCheckedChange?.(!merged.checked);
-      return;
-    }
-
-    const newChecked = !internalChecked();
-    setInternalChecked(newChecked);
-    merged.onCheckedChange?.(newChecked);
+  const toggle = (event: Event | undefined, reason: "press" | "keyboard") => {
+    const next = !checked();
+    const details = createChangeEventDetails(
+      reason,
+      event,
+      event?.currentTarget as Element | undefined,
+    );
+    merged.onCheckedChange?.(next, details);
+    if (details.isCanceled) return;
+    if (merged.checked === undefined) setInternalChecked(next);
   };
 
   const handleClick = (event: MouseEvent) => {
     callEventHandler(merged.onClick, event);
     if (event.defaultPrevented || merged.disabled) return;
-    toggle();
+    toggle(event, "press");
   };
 
   /**
@@ -58,7 +63,7 @@ export const Switch = (props: SwitchProps) => {
 
     event.preventDefault();
     if (event.repeat) return;
-    toggle();
+    toggle(event, "keyboard");
   };
 
   const checked = createMemo(() =>

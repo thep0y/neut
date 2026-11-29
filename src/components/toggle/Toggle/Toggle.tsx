@@ -1,5 +1,5 @@
 import { createMemo, createSignal, omit, merge } from "solid-js";
-import { clsx, dataBoolean } from "~/utils";
+import { clsx, createChangeEventDetails, dataBoolean } from "~/utils";
 import { toggleVariants } from "./Toggle.styles";
 import type { ToggleProps } from "./Toggle.types";
 import type { JSX } from "@solidjs/web";
@@ -28,9 +28,15 @@ export function Toggle(props: ToggleProps): JSX.Element {
     merged.pressed !== undefined ? merged.pressed : internalPressed(),
   );
 
-  const setPressed = (next: boolean) => {
+  const setPressed = (next: boolean, event: Event) => {
+    const details = createChangeEventDetails(
+      "press",
+      event,
+      event.currentTarget as Element,
+    );
+    merged.onPressedChange?.(next, details);
+    if (details.isCanceled) return;
     if (merged.pressed === undefined) setInternalPressed(next);
-    merged.onPressedChange?.(next);
   };
 
   return (
@@ -56,7 +62,7 @@ export function Toggle(props: ToggleProps): JSX.Element {
           | undefined;
         if (Array.isArray(handler)) handler[0](handler[1], e);
         else handler?.(e);
-        if (!e.defaultPrevented) setPressed(!pressed());
+        if (!e.defaultPrevented) setPressed(!pressed(), e);
       }}
       {...rest()}
     />

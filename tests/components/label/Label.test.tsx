@@ -259,13 +259,13 @@ describe("Label - 与自定义控件的双重激活（回归）", () => {
   it("点 label 一次只勾选一次，且可见状态与表单值一致", () => {
     // 此前 Label 的 for 分支会手动 target.click()，而浏览器对 <label for>
     // 本来就会转发一次原生点击到 for 指向的控件；两者叠加会让隐藏 input
-    // 被点两次（状态翻回原值、onChange 触发两次），
+    // 被点两次（状态翻回原值、onCheckedChange 触发两次），
     // 出现"可见 span 显示已勾选、input.checked 仍是 false"的脱节。
-    const onChange = vi.fn();
+    const onCheckedChange = vi.fn();
     render(() => (
       <>
         <Label for="cb-consent">同意</Label>
-        <Checkbox id="cb-consent" onChange={onChange} />
+        <Checkbox id="cb-consent" onCheckedChange={onCheckedChange} />
       </>
     ));
 
@@ -283,7 +283,7 @@ describe("Label - 与自定义控件的双重激活（回归）", () => {
         ?.getAttribute("aria-checked"),
     ).toBe("true");
     flush();
-    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onCheckedChange).toHaveBeenCalledTimes(1);
   });
 
   it("标准 label for + 原生 checkbox 仍能正常转发一次", () => {

@@ -8,7 +8,7 @@ import {
   untrack,
 } from "solid-js";
 import type { CheckboxProps } from "./Checkbox.types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, clsx, createChangeEventDetails } from "~/utils";
 import { classes } from "./Checkbox.styles";
 import { CheckboxIndicator } from "../CheckboxIndicator";
 
@@ -140,12 +140,18 @@ export const Checkbox = (props: CheckboxProps) => {
         onChange={(event) => {
           if (merged.disabled) return;
           const next = event.currentTarget.checked;
-          if (merged.checked === undefined) setInternalChecked(next);
-          merged.onChange?.(next);
-          // 受控且父级不采纳时，原生 click 已经把 DOM 翻成 next 了；memo 不变就
-          // 不会重跑，导致可见 UI 未勾选、FormData 却提交 "on"。这里把 DOM
-          // 复位到当前受控值（父级若同步采纳了，checked() 已是 next，不会误复位）。
-          if (merged.checked !== undefined) {
+          const details = createChangeEventDetails(
+            "input-change",
+            event,
+            event.currentTarget,
+          );
+          merged.onCheckedChange?.(next, details);
+          // cancel 或父级不采纳：原生 click 已把 DOM 翻成 next，memo 不变就不会
+          // 重跑，导致可见 UI 未勾选、FormData 却提交 "on"。把 DOM 复位到当前值。
+          if (!details.isCanceled && merged.checked === undefined) {
+            setInternalChecked(next);
+          }
+          if (details.isCanceled || merged.checked !== undefined) {
             event.currentTarget.checked = checked();
           }
         }}

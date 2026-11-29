@@ -19,7 +19,7 @@ function renderSwitch(
   props: {
     defaultChecked?: boolean;
     checked?: boolean;
-    onCheckedChange?: (checked: boolean) => void;
+    onCheckedChange?: (checked: boolean, details: any) => void;
     disabled?: boolean;
     size?: "sm" | "md";
     id?: string;
@@ -192,7 +192,7 @@ describe("Switch - 点击交互", () => {
 
     expect(sw()).toHaveAttribute("aria-checked", "true");
     flush();
-    expect(onCheckedChange).toHaveBeenCalledWith(true);
+    expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
   it("非受控：再次点击关闭并回调 false", () => {
@@ -205,7 +205,7 @@ describe("Switch - 点击交互", () => {
 
     expect(sw()).toHaveAttribute("aria-checked", "false");
     flush();
-    expect(onCheckedChange).toHaveBeenCalledWith(false);
+    expect(onCheckedChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
   it("点击后滑块镜像状态", () => {
@@ -236,7 +236,7 @@ describe("Switch - 点击交互", () => {
 
     // 回调收到取反后的新值
     flush();
-    expect(onCheckedChange).toHaveBeenCalledWith(true);
+    expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
     // UI 仍由 props.checked 决定
     flush();
     expect(sw()).toHaveAttribute("aria-checked", "false");
@@ -351,6 +351,32 @@ describe("Switch - 用户事件串联", () => {
   });
 });
 
+describe("Switch - 事件详情", () => {
+  it("cancel() 阻止状态翻转", () => {
+    const onCheckedChange = vi.fn((_checked: boolean, details: any) =>
+      details.cancel(),
+    );
+    renderSwitch({ onCheckedChange });
+    fireEvent.click(sw());
+    flush();
+
+    expect(sw()).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("点击 reason=press，键盘 reason=keyboard", () => {
+    const onCheckedChange = vi.fn();
+    renderSwitch({ onCheckedChange });
+    fireEvent.click(sw());
+    flush();
+    expect(onCheckedChange.mock.calls[0][1].reason).toBe("press");
+
+    onCheckedChange.mockClear();
+    fireEvent.keyDown(sw(), { key: " " });
+    flush();
+    expect(onCheckedChange.mock.calls[0][1].reason).toBe("keyboard");
+  });
+});
+
 describe("Switch - 键盘", () => {
   it("Space 切换并回调", () => {
     const onCheckedChange = vi.fn();
@@ -362,7 +388,7 @@ describe("Switch - 键盘", () => {
 
     expect(sw()).toHaveAttribute("aria-checked", "true");
     flush();
-    expect(onCheckedChange).toHaveBeenCalledWith(true);
+    expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
   it("Enter 切换并回调", () => {
@@ -375,7 +401,7 @@ describe("Switch - 键盘", () => {
 
     expect(sw()).toHaveAttribute("aria-checked", "true");
     flush();
-    expect(onCheckedChange).toHaveBeenCalledWith(true);
+    expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
   it("其他按键不切换", () => {
