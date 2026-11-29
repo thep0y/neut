@@ -1,4 +1,10 @@
-import { createMemo, createSignal, onSettled, untrack } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onSettled,
+  untrack,
+} from "solid-js";
 import { useContextMenuContext } from "../ContextMenu/ContextMenu.context";
 import {
   ContextMenuSubmenuContext,
@@ -61,6 +67,7 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
     props.onOpenChange?.(next, details);
     if (details.isCanceled) return false;
     if (props.open === undefined) setInternalOpen(next);
+
     return true;
   };
 
@@ -99,6 +106,20 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
     parentPopup.openPopup(id, reason, event);
     setOpen(true, reason, event);
   };
+
+  // 受控 open / defaultOpen 不经过 openSubmenu，也要登记到父浮层，
+  // 否则兄弟子菜单互斥逻辑看不到它，会出现两个子菜单同时展开。
+  createEffect(
+    () => ({
+      open: open(),
+      id: itemId(),
+      parentId: parentPopup.openPopupState()?.id,
+    }),
+    ({ open: isOpen, id, parentId }) => {
+      if (!isOpen || !id || parentId !== undefined) return;
+      parentPopup.openPopup(id, "imperative-action");
+    },
+  );
 
   const scheduleClose = (delay = HOVER_CLOSE_GRACE) => {
     cancelClose();

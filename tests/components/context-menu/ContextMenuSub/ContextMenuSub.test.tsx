@@ -243,7 +243,7 @@ describe("ContextMenuSub - openSubmenu", () => {
     expect(harness.openPopup).not.toHaveBeenCalled();
   });
 
-  it("已经打开时不重复登记与回调", () => {
+  it("defaultOpen 只自动登记一次，不重复回调", () => {
     const onOpenChange = vi.fn();
     const harness = setup({ defaultOpen: true, onOpenChange });
     harness.ctx().setItemId("item-1");
@@ -253,7 +253,13 @@ describe("ContextMenuSub - openSubmenu", () => {
 
     flush();
 
-    expect(harness.openPopup).not.toHaveBeenCalled();
+    // defaultOpen 属于"外部打开"，挂载后自动向父浮层登记一次；再次 openSubmenu
+    // 因为已经打开而直接返回，不会重复登记/回调。
+    expect(harness.openPopup).toHaveBeenCalledTimes(1);
+    expect(harness.openPopup).toHaveBeenCalledWith(
+      "item-1",
+      "imperative-action",
+    );
     flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -323,6 +329,7 @@ describe("ContextMenuSub - closeSubmenu", () => {
       reason: "trigger-press",
       event: undefined,
     });
+    flush();
 
     harness.ctx().closeSubmenu("sibling-open");
 

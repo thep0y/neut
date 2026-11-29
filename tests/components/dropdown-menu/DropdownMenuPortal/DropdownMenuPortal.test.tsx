@@ -1,41 +1,68 @@
 import { render } from "@solidjs/testing-library";
-import { describe, expect, it } from "vitest";
-import { DropdownMenuPortal } from "~/components/dropdown-menu/DropdownMenuPortal/DropdownMenuPortal";
 import { flush } from "solid-js";
+import { describe, expect, it } from "vitest";
+import { DropdownMenu } from "~/components/dropdown-menu/DropdownMenu/DropdownMenu";
+import { DropdownMenuContent } from "~/components/dropdown-menu/DropdownMenuContent/DropdownMenuContent";
+import { DropdownMenuItem } from "~/components/dropdown-menu/DropdownMenuItem/DropdownMenuItem";
+import { DropdownMenuPortal } from "~/components/dropdown-menu/DropdownMenuPortal/DropdownMenuPortal";
+import { DropdownMenuTrigger } from "~/components/dropdown-menu/DropdownMenuTrigger/DropdownMenuTrigger";
 
+/**
+ * Portal 现在只负责把 container 传给 Content，自身不渲染 wrapper DOM。
+ * 这样 body 下不会多一层 div，也支持自定义挂载容器。
+ */
 describe("DropdownMenuPortal", () => {
-  it("默认把子节点挂到 body，并带自己的 data-slot", () => {
-    const { container } = render(() => (
+  it("自身不渲染额外 wrapper", () => {
+    render(() => (
       <DropdownMenuPortal>
-        <span data-x="portaled">浮层内容</span>
+        <span data-x="marker">内容</span>
       </DropdownMenuPortal>
     ));
+    flush();
 
-    const portal = document.querySelector<HTMLElement>(
-      '[data-slot="dropdown-menu-portal"]',
-    )!;
-    const portaled = document.querySelector('[data-x="portaled"]')!;
-    flush();
-    expect(portal.contains(portaled)).toBe(true);
-    flush();
-    expect(portaled).toHaveTextContent("浮层内容");
-    flush();
-    expect(container.contains(portal)).toBe(false);
+    expect(
+      document.querySelector('[data-slot="dropdown-menu-portal"]'),
+    ).toBeNull();
+    expect(document.querySelector('[data-x="marker"]')).toHaveTextContent(
+      "内容",
+    );
   });
 
-  it("class 与其余原生属性透传到容器上", () => {
+  it("container 传给 DropdownMenuContent，浮层挂到指定容器", () => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
     render(() => (
-      <DropdownMenuPortal class="my-portal" data-x="1">
-        <span>内容</span>
-      </DropdownMenuPortal>
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>打开菜单</DropdownMenuTrigger>
+        <DropdownMenuPortal container={host}>
+          <DropdownMenuContent>
+            <DropdownMenuItem>菜单项</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenuPortal>
+      </DropdownMenu>
     ));
+    flush();
 
-    const portal = document.querySelector<HTMLElement>(
-      '[data-slot="dropdown-menu-portal"]',
+    const content = document.querySelector(
+      '[data-slot="dropdown-menu-content"]',
     )!;
+    expect(host.contains(content)).toBe(true);
+  });
+
+  it("未包 Portal 时仍默认挂到 body", () => {
+    render(() => (
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>打开菜单</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>菜单项</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ));
     flush();
-    expect(portal.className).toContain("my-portal");
-    flush();
-    expect(portal).toHaveAttribute("data-x", "1");
+
+    const content = document.querySelector(
+      '[data-slot="dropdown-menu-content"]',
+    )!;
+    expect(content.parentElement?.parentElement).toBe(document.body);
   });
 });

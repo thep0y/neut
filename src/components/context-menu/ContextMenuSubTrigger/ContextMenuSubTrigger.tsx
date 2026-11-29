@@ -84,18 +84,23 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
         openedViaParent = true;
         return;
       }
+      // 受控 open / defaultOpen 不经过父浮层打开，起初没有被登记；
+      // 一旦父浮层已经有了别的子菜单，这个仍开着的子菜单必须让位。
+      if (state.hasParentState) {
+        openedViaParent = false;
+        if (!untrack(() => submenu.open())) return;
+        untrack(() => submenu.setOpen(false, "sibling-open"));
+        return;
+      }
       if (!openedViaParent) return;
       openedViaParent = false;
       // `open` 只在 apply 阶段读一次：若把它放进 compute，effect 就会在
       // 自己写 internalOpen 后又因 open memo 变化重跑（EFFECT_WRITES_OWN_SOURCE，
       // 中间还会渲染一帧旧状态）。这里只做"当前值"判断，用 untrack 明确语义。
       if (!untrack(() => submenu.open())) return;
-      untrack(() =>
-        submenu.setOpen(
-          false,
-          state.hasParentState ? "sibling-open" : "list-navigation",
-        ),
-      );
+      // 走到这里 parent state 已被清空（上面的 hasParentState 分支已提前返回），
+      // 因此关闭原因固定为 list-navigation。
+      untrack(() => submenu.setOpen(false, "list-navigation"));
     },
   );
 

@@ -4,6 +4,7 @@ import { useContextMenuContext } from "~/components/context-menu/ContextMenu/Con
 import { useDropdownMenuContext } from "../DropdownMenu/DropdownMenu.context";
 import { ContextMenuPopupSurface } from "~/components/context-menu/ContextMenuContent/ContextMenuPopupSurface";
 import { createContextMenuPopupRuntime } from "~/components/context-menu/ContextMenuContent/useContextMenuContent";
+import { useDropdownMenuPortal } from "../DropdownMenuPortal/DropdownMenuPortal.context";
 import type { DropdownMenuContentProps } from "./DropdownMenuContent.types";
 
 /**
@@ -13,6 +14,7 @@ import type { DropdownMenuContentProps } from "./DropdownMenuContent.types";
 export function DropdownMenuContent(props: DropdownMenuContentProps) {
   const root = useContextMenuContext("DropdownMenuContent");
   const dropdown = useDropdownMenuContext("DropdownMenuContent");
+  const container = useDropdownMenuPortal();
   const rest = omit(
     props,
     "side",
@@ -54,6 +56,7 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
   return (
     <ContextMenuPopupSurface
       runtime={runtime}
+      container={container}
       positionerSlot="dropdown-menu-positioner"
       dataSlot="dropdown-menu-content"
       consumeHide

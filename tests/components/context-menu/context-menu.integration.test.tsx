@@ -312,19 +312,27 @@ describe("ContextMenu 集成 - 子菜单", () => {
     options: {
       onOpenA?: (open: boolean, details?: unknown) => void;
       onOpenB?: (open: boolean, details?: unknown) => void;
+      defaultOpenA?: boolean;
+      defaultOpenB?: boolean;
     } = {},
   ) {
     render(() => (
       <ContextMenu defaultOpen>
         <ContextMenuTrigger>区域</ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuSub onOpenChange={options.onOpenA}>
+          <ContextMenuSub
+            defaultOpen={options.defaultOpenA}
+            onOpenChange={options.onOpenA}
+          >
             <ContextMenuSubTrigger>A 更多</ContextMenuSubTrigger>
             <ContextMenuSubContent>
               <ContextMenuItem>A-1</ContextMenuItem>
             </ContextMenuSubContent>
           </ContextMenuSub>
-          <ContextMenuSub onOpenChange={options.onOpenB}>
+          <ContextMenuSub
+            defaultOpen={options.defaultOpenB}
+            onOpenChange={options.onOpenB}
+          >
             <ContextMenuSubTrigger>B 更多</ContextMenuSubTrigger>
             <ContextMenuSubContent>
               <ContextMenuItem>B-1</ContextMenuItem>
@@ -393,6 +401,27 @@ describe("ContextMenu 集成 - 子菜单", () => {
       false,
       expect.objectContaining({ reason: "sibling-open" }),
     );
+  });
+
+  it("defaultOpen 的子菜单被后续打开的兄弟以 sibling-open 关闭", async () => {
+    const onOpenA = vi.fn();
+    renderSubs({ defaultOpenA: true, onOpenA });
+    await waitForMount();
+    flush();
+
+    expect(subContents()).toHaveLength(1);
+
+    fireEvent.click(subTriggers()[1]!);
+    flush();
+
+    expect(subContents()).toHaveLength(1);
+    flush();
+    expect(onOpenA).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "sibling-open" }),
+    );
+    flush();
+    expect(subTriggers()[1]).toHaveAttribute("aria-expanded", "true");
   });
 
   it("受控根外部关闭后，焦点从 body 还给触发器", async () => {

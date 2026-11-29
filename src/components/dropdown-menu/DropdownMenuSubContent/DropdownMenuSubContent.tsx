@@ -4,10 +4,12 @@ import { ContextMenuPopupSurface } from "~/components/context-menu/ContextMenuCo
 import { createContextMenuPopupRuntime } from "~/components/context-menu/ContextMenuContent/useContextMenuContent";
 import { useContextMenuSubmenu } from "~/components/context-menu/context-menu.context";
 import { cancelSubmenuCloseChain } from "~/components/context-menu/context-menu.utils";
+import { useDropdownMenuPortal } from "../DropdownMenuPortal/DropdownMenuPortal.context";
 import type { DropdownMenuSubContentProps } from "./DropdownMenuSubContent.types";
 
 export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
   const submenu = useContextMenuSubmenu("DropdownMenuSubContent");
+  const container = useDropdownMenuPortal();
   const rest = omit(
     props,
     "class",
@@ -73,6 +75,7 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
   return (
     <ContextMenuPopupSurface
       runtime={runtime}
+      container={container}
       positionerSlot="dropdown-menu-sub-positioner"
       dataSlot="dropdown-menu-sub-content"
       contentId={runtime.popupCtx.menuId}

@@ -58,6 +58,8 @@ export interface ContextMenuPopupSurfaceProps {
   rest: Record<string, any>;
   /** 是否把 hide 中间件的 referenceHidden 用于隐藏定位层（Dropdown 使用） */
   consumeHide?: boolean;
+  /** Portal 挂载容器，默认 body */
+  container?: HTMLElement;
 }
 
 /**
@@ -117,7 +119,7 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
 
   return (
     <Show when={mounted()}>
-      <Portal>
+      <Portal mount={props.container}>
         <div
           ref={createRefEffect((el) => {
             runtime.setPositionerEl(el);
