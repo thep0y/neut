@@ -1,14 +1,11 @@
-import {
-  type Accessor,
-  createContext,
-  type Setter,
-  useContext,
-} from "solid-js";
+import { type Accessor, createContext, useContext } from "solid-js";
 
 interface CollapsibleContextValue {
   open: Accessor<boolean>;
-  setInternalOpen: Setter<boolean>;
-  onOpenChange?: (open: boolean) => void;
+  /** 切换开合：受控时只回调，非受控才写内部状态 */
+  setOpen: (next: boolean) => void;
+  /** trigger 的 aria-controls 与 content 的 id 共用 */
+  contentId: string;
 }
 
 export const CollapsibleContext = createContext<CollapsibleContextValue | null>(

@@ -1,5 +1,11 @@
 import { dataBoolean } from "~/utils";
-import { createMemo, createSignal, omit, untrack } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  createUniqueId,
+  omit,
+  untrack,
+} from "solid-js";
 import type { CollapsibleProps } from "./Collapsible.types";
 import { CollapsibleContext } from "./Collapsible.context";
 
@@ -17,19 +23,17 @@ export const Collapsible = (props: CollapsibleProps) => {
   const open = createMemo(() =>
     props.open === undefined ? internalOpen() : props.open,
   );
+  const contentId = `collapsible-content-${createUniqueId()}`;
+
+  // 受控判定与仓库统一约定一致：open !== undefined 即受控，只回调不写内部状态。
+  const setOpen = (next: boolean) => {
+    if (props.open === undefined) setInternalOpen(next);
+    props.onOpenChange?.(next);
+  };
 
   return (
     <div data-slot="collapsible" data-open={dataBoolean(open())} {...others()}>
-      <CollapsibleContext
-        value={{
-          open,
-          setInternalOpen,
-          // 用 getter 读取，父组件替换回调时消费者能拿到最新函数
-          get onOpenChange() {
-            return props.onOpenChange;
-          },
-        }}
-      >
+      <CollapsibleContext value={{ open, setOpen, contentId }}>
         {props.children}
       </CollapsibleContext>
     </div>

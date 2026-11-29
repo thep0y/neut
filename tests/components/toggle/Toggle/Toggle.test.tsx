@@ -224,7 +224,7 @@ describe("Toggle - 样式与属性透传", () => {
     expect(toggle.className).toContain("is-active");
   });
 
-  it("透传其余属性，且 value 不落到 DOM 上", () => {
+  it("透传其余属性，value 落到原生 button 上", () => {
     const { toggle } = renderToggle({
       id: "bold",
       "aria-label": "加粗",
@@ -244,7 +244,7 @@ describe("Toggle - 样式与属性透传", () => {
     flush();
     expect(toggle.disabled).toBe(true);
     flush();
-    expect(toggle.hasAttribute("value")).toBe(false);
+    expect(toggle.getAttribute("value")).toBe("bold");
     flush();
     expect(toggle.style.color).toBe("red");
   });

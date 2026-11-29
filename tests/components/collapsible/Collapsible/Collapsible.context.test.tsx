@@ -10,13 +10,14 @@ function Probe() {
   return (
     <>
       <span data-testid="open">{String(ctx.open())}</span>
-      <span data-testid="handler-type">{typeof ctx.onOpenChange}</span>
+      <span data-testid="set-open-type">{typeof ctx.setOpen}</span>
+      <span data-testid="content-id">{ctx.contentId}</span>
     </>
   );
 }
 
 describe("useCollapsibleContext", () => {
-  it("在 Collapsible 内部返回根状态与 onOpenChange", () => {
+  it("在 Collapsible 内部返回根状态、setOpen 与稳定 contentId", () => {
     const onOpenChange = vi.fn();
     const { getByTestId } = render(() => (
       <Collapsible defaultOpen onOpenChange={onOpenChange}>
@@ -28,10 +29,14 @@ describe("useCollapsibleContext", () => {
 
     expect(getByTestId("open").textContent).toBe("true");
     flush();
-    expect(getByTestId("handler-type").textContent).toBe("function");
+    expect(getByTestId("set-open-type").textContent).toBe("function");
+    flush();
+    expect(getByTestId("content-id").textContent).toMatch(
+      /^collapsible-content-/,
+    );
   });
 
-  it("没有 onOpenChange 时 context 里是 undefined", () => {
+  it("没有 onOpenChange 时 context 仍可用", () => {
     const { getByTestId } = render(() => (
       <Collapsible>
         <Probe />
@@ -42,7 +47,7 @@ describe("useCollapsibleContext", () => {
 
     expect(getByTestId("open").textContent).toBe("false");
     flush();
-    expect(getByTestId("handler-type").textContent).toBe("undefined");
+    expect(getByTestId("set-open-type").textContent).toBe("function");
   });
 
   it("脱离 Collapsible 使用时抛中文错误", () => {

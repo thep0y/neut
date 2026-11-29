@@ -60,6 +60,18 @@ describe("Collapsible - 组合行为", () => {
     expect(root().getAttribute("data-open")).toBe("false");
   });
 
+  it("trigger 的 aria-controls 指向 content 的 id", () => {
+    const { trigger } = renderCollapsible({ defaultOpen: true });
+
+    flush();
+
+    const content = document.querySelector<HTMLElement>(
+      '[data-slot="collapsible-content"]',
+    )!;
+    expect(trigger()).toHaveAttribute("aria-controls", content.id);
+    expect(content.id).toMatch(/^collapsible-content-/);
+  });
+
   it("onOpenChange 与内容挂载同步，并在展开/收起两向都回调", () => {
     const onOpenChange = vi.fn();
     const { trigger, queryByTestId } = renderCollapsible({ onOpenChange });

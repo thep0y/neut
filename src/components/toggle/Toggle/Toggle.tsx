@@ -16,7 +16,6 @@ export function Toggle(props: ToggleProps): JSX.Element {
       "variant",
       "size",
       "class",
-      "value",
       "type",
       "onClick",
     ),
@@ -37,6 +36,7 @@ export function Toggle(props: ToggleProps): JSX.Element {
   return (
     <button
       type={merged.type as "button"}
+      value={merged.value}
       data-slot="toggle"
       data-state={pressed() ? "on" : "off"}
       aria-pressed={dataBoolean(pressed())}
