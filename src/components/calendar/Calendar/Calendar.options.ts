@@ -17,16 +17,17 @@ export interface DateBounds {
 
 /**
  * 某天是否不可选。
- * 优先级：`disabled === true` > `disabled(day)` 函数 > `min` / `max` 区间。
+ * 优先级：`disabled === true` > `min` / `max` 区间 > `disabled(day)` 函数。
  */
 export function isDayDisabled(
   day: Date,
   { disabled, min, max }: DateBounds & { disabled?: CalendarDisabled },
 ): boolean {
   if (disabled === true) return true;
-  if (typeof disabled === "function") return disabled(day);
+  // min/max 是硬边界：disabled 函数只能额外禁用，不能把边界外的日期放回来。
   if (min && isBefore(day, min)) return true;
   if (max && isAfter(day, max)) return true;
+  if (typeof disabled === "function") return disabled(day);
   return false;
 }
 

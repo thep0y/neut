@@ -8,7 +8,7 @@ import {
   merge,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { clsx, createRefEffect } from "~/utils";
+import { callEventHandler, clsx, createRefEffect } from "~/utils";
 import { QuestionnaireRootContext } from "../questionnaire.context";
 import { useQuestionnaireRoot } from "../useQuestionnaireRoot";
 import type { QuestionnaireProps } from "../questionnaire.types";
@@ -43,7 +43,15 @@ function QuestionnaireForm(props: QuestionnaireFormProps) {
       novalidate={props.noValidate()}
       data-slot="questionnaire"
       data-shortcuts={props.formProps["data-shortcuts"]()}
-      onKeyDown={props.formProps.onKeyDown}
+      onKeyDown={(event) => {
+        // 用户自己的 onKeyDown 必须先执行；它 preventDefault 后不再跑内部导航，
+        // 与 Checkbox/Toggle 等组件的"先用户后内部"约定一致。
+        callEventHandler(
+          (props.merged as { onKeyDown?: unknown }).onKeyDown,
+          event,
+        );
+        if (!event.defaultPrevented) props.formProps.onKeyDown(event);
+      }}
       onSubmit={props.formProps.onSubmit}
       onReset={props.formProps.onReset}
       class={[clsx("flex w-full min-w-0 flex-col gap-4", props.merged.class)]}

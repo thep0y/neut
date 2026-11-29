@@ -3,7 +3,7 @@ import type {
   QuestionnaireItemDefinition,
   QuestionnaireShortcutMode,
 } from "./questionnaire.types";
-import { shortcutAlphabet } from "./questionnaire.utils";
+import { isAnswerDisabled, shortcutAlphabet } from "./questionnaire.utils";
 
 /**
  * 题目的快捷键推导。
@@ -47,7 +47,9 @@ export function buildShortcutByAnswerId(
   if (hasChoiceValueMap) return new Map();
 
   const alphabet = shortcutAlphabet(mode);
-  const choices = answers.filter((entry) => entry.type === "choice");
+  const choices = answers.filter(
+    (entry) => entry.type === "choice" && !isAnswerDisabled(entry),
+  );
   return new Map(
     choices
       .slice(0, alphabet.length)

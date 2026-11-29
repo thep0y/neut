@@ -86,7 +86,8 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
       data-active={active() ? "true" : "false"}
       tabindex={active() ? (merged.tabindex ?? 0) : -1}
       aria-label={
-        merged.direction === "end" ? "Scroll to end" : "Scroll to start"
+        merged["aria-label"] ??
+        (merged.direction === "end" ? "Scroll to end" : "Scroll to start")
       }
       onClick={handleClick}
       class={[

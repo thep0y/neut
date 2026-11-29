@@ -150,6 +150,19 @@ describe("buildShortcutByAnswerId", () => {
   });
 });
 
+it("已禁用的答案不参与 id 映射（避免透明控件拿到快捷键）", () => {
+  flush();
+  const map = buildShortcutByAnswerId(
+    [answer("a"), answer("b", { disabled: true }), answer("c")],
+    false,
+    "letters",
+  );
+
+  expect(map.get("a")).toBe("A");
+  expect(map.get("b")).toBeUndefined();
+  expect(map.get("c")).toBe("B");
+});
+
 describe("findAnswerByShortcut", () => {
   it("有声明式映射时按 value 反查", () => {
     const answers = [

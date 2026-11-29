@@ -56,6 +56,7 @@ async function renderTwoItems(
     defaultItem?: string;
     onSubmit?: (event: SubmitEvent) => void;
     onReset?: (event: Event) => void;
+    onKeyDown?: (event: KeyboardEvent) => void;
   } = {},
 ) {
   render(() => (
@@ -63,6 +64,7 @@ async function renderTwoItems(
       defaultItem={options.defaultItem ?? "q1"}
       onSubmit={options.onSubmit}
       onReset={options.onReset}
+      onKeyDown={options.onKeyDown}
     >
       <QuestionnaireProgress />
       <QuestionnaireItem name="q1" required>
@@ -202,6 +204,34 @@ describe("Questionnaire 整机 - 键盘导航", () => {
     await flush();
 
     expect(activeIndex()).toBe(1);
+  });
+
+  it("用户 onKeyDown 先执行，且可 preventDefault 阻止内部导航", () => {
+    const onKeyDown = vi.fn((event: KeyboardEvent) => event.preventDefault());
+    render(() => (
+      <Questionnaire defaultItem="q1" onKeyDown={onKeyDown}>
+        <QuestionnaireItem name="q1">
+          <QuestionnaireTitle>第一题</QuestionnaireTitle>
+          <QuestionnaireChoices>
+            <QuestionnaireChoice value="a">A</QuestionnaireChoice>
+            <QuestionnaireChoice value="b">B</QuestionnaireChoice>
+          </QuestionnaireChoices>
+        </QuestionnaireItem>
+        <QuestionnaireItem name="q2">
+          <QuestionnaireTitle>第二题</QuestionnaireTitle>
+          <QuestionnaireChoices>
+            <QuestionnaireChoice value="x">X</QuestionnaireChoice>
+          </QuestionnaireChoices>
+        </QuestionnaireItem>
+      </Questionnaire>
+    ));
+    flush();
+
+    fireEvent.keyDown(form(), { key: "ArrowRight" });
+
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    flush();
+    expect(activeIndex()).toBe(0);
   });
 
   it("已作答时右箭头前进、左箭头回退（含导航后聚焦）", async () => {

@@ -54,6 +54,21 @@ describe("isDayDisabled", () => {
     expect(isDayDisabled(D(15), { min: D(10), max: D(20) })).toBe(false);
   });
 
+  it("disabled 函数不能绕过 min/max 边界", () => {
+    flush();
+    expect(isDayDisabled(D(9), { min: D(10), disabled: () => false })).toBe(
+      true,
+    );
+    flush();
+    expect(isDayDisabled(D(21), { max: D(20), disabled: () => false })).toBe(
+      true,
+    );
+    flush();
+    expect(isDayDisabled(D(11), { min: D(10), disabled: () => true })).toBe(
+      true,
+    );
+  });
+
   it("没有任何限制时可选", () => {
     flush();
     expect(isDayDisabled(D(15), {})).toBe(false);

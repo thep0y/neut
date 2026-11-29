@@ -80,6 +80,16 @@ describe("MessageScrollerButton - 结构与默认值", () => {
     );
   });
 
+  it("用户 aria-label 覆盖默认文案", () => {
+    const { container } = renderButton({ "aria-label": "跳到最新消息" });
+
+    flush();
+
+    expect(buttonOf(container)?.getAttribute("aria-label")).toBe(
+      "跳到最新消息",
+    );
+  });
+
   it("direction=start 时 sr-only 文案与 aria-label 指向起点", () => {
     const { container } = renderButton({ direction: "start" });
 
