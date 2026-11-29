@@ -14,6 +14,15 @@ function progressOf(container: HTMLElement): HTMLElement {
 }
 
 describe("Progress - ARIA 与状态", () => {
+  it("不再输出带字面量 x 的隐藏播报 span", () => {
+    const { container } = render(() => <Progress value={40} />);
+
+    flush();
+
+    expect(container.querySelector('[role="presentation"]')).toBeNull();
+    expect(container.textContent).not.toContain("x");
+  });
+
   it("渲染 role=progressbar 并带上 min/max/now/valuetext", () => {
     const { container } = render(() => <Progress value={40} />);
     const element = progressOf(container);
@@ -115,15 +124,12 @@ describe("Progress - ARIA 与状态", () => {
     expect(container.querySelector('[data-testid="custom"]')).not.toBeNull();
   });
 
-  it("包含一个仅供屏幕阅读器的呈现元素", () => {
+  it("不再包含额外的呈现元素", () => {
     const { container } = render(() => <Progress value={30} />);
-    const presentation = container.querySelector('[role="presentation"]');
 
     flush();
 
-    expect(presentation).not.toBeNull();
-    flush();
-    expect(presentation?.getAttribute("role")).toBe("presentation");
+    expect(container.querySelector('[role="presentation"]')).toBeNull();
   });
 });
 

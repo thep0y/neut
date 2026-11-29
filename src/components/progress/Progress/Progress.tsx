@@ -35,12 +35,6 @@ export const Progress = (props: ProgressProps) => {
           <ProgressIndicator />
         </ProgressTrack>
       </ProgressContext>
-      <span
-        role="presentation"
-        class="[clip-path:inset(50%)] overflow-hidden whitespace-nowrap border-0 p-0 size-px -m-px fixed top-0 left-0"
-      >
-        x
-      </span>
     </div>
   );
 };
