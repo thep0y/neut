@@ -47,10 +47,14 @@ export function useSelectContent(
   const [fallbackMaxHeight, setFallbackMaxHeight] = createSignal<number>();
 
   const alignItemWithTrigger = () => props().alignItemWithTrigger ?? true;
-  /** “选中项对齐”只在有选中值时启用；没有值时退回普通贴边下拉 */
-  const useItemAlign = createMemo(
-    () => alignItemWithTrigger() && ctx.value() != null,
-  );
+  /** “选中项对齐”只在选中值确实有对应选项时启用；值可能来自 URL/异步数据，
+   * 此时 registry 里还没有该项，继续按选中项对齐会让面板溢出且无法滚动。 */
+  const useItemAlign = createMemo(() => {
+    if (!alignItemWithTrigger()) return false;
+    const selected = ctx.value();
+    if (selected == null) return false;
+    return ctx.items.some((item) => item.value === selected);
+  });
 
   const placement = createMemo<Placement>(() => {
     // 兼容旧参数：placement 优先于 side/align，1.0 删除

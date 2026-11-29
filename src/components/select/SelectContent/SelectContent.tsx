@@ -27,7 +27,7 @@ export function SelectContent(props: SelectContentProps) {
   } = useSelectContent(() => props);
 
   useEscapeLayer({
-    enabled: ctx.open,
+    enabled: () => ctx.open() && !ctx.disabled(),
     onEscape: () => ctx.close(),
   });
 
@@ -166,9 +166,9 @@ export function SelectContent(props: SelectContentProps) {
 
   // 打开时把键盘事件绑到 document，这样不需要抢 focus 也能用方向键
   createEffect(
-    () => ctx.open(),
-    (open) => {
-      if (!open) return;
+    () => ({ open: ctx.open(), disabled: ctx.disabled() }),
+    ({ open: openState, disabled }) => {
+      if (!openState || disabled) return;
       document.addEventListener("keydown", onKeyDown);
       return () => document.removeEventListener("keydown", onKeyDown);
     },

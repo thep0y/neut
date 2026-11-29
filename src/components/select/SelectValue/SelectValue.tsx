@@ -13,7 +13,10 @@ export function SelectValue(props: SelectValueProps) {
   });
 
   return (
-    <span class={clsx(!label() && "text-neutral-500", props.class)}>
+    <span
+      data-slot="select-value"
+      class={clsx(!label() && "text-neutral-500", props.class)}
+    >
       {label() ?? props.placeholder ?? ""}
     </span>
   );

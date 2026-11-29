@@ -7,7 +7,7 @@ import { SelectItem } from "~/components/select/SelectItem/SelectItem";
 import { flush } from "solid-js";
 
 /**
- * `SelectGroup`：把若干 `SelectItem` 包成 `role="group"` 的 `<li>`。
+ * `SelectGroup`：把若干 `SelectItem` 包成 `role="group"` 的 `<div>`。
  *
  * `SelectContent` 通过 Portal 挂到 body，且子节点要等挂载后的微任务才落地
  * （见 TESTING.md §5.6），因此断言用 document 查询并先 flush 一次。
@@ -30,12 +30,12 @@ async function renderGroup() {
 const group = () => document.querySelector('[role="group"]') as HTMLElement;
 
 describe("SelectGroup", () => {
-  it("渲染为 role=group 的 li", async () => {
+  it("渲染为 role=group 的 div（listbox 合法子节点）", async () => {
     await renderGroup();
 
     flush();
 
-    expect(group().tagName).toBe("LI");
+    expect(group().tagName).toBe("DIV");
   });
 
   it("渲染 children（组内的选项）", async () => {

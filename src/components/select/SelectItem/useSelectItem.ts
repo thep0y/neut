@@ -52,12 +52,14 @@ export function useSelectItem<T extends SelectOptionValue = SelectOptionValue>(
   const isActive = () => ctx.activeValue() === props().value;
 
   const select = () => {
-    if (props().disabled) return;
+    if (ctx.disabled() || props().disabled) return;
     ctx.selectValue(props().value);
   };
 
   const onMouseEnter = () => {
-    if (!props().disabled) ctx.setActiveValue(props().value);
+    if (!ctx.disabled() && !props().disabled) {
+      ctx.setActiveValue(props().value);
+    }
   };
 
   return { ctx, label, isSelected, isActive, select, onMouseEnter };

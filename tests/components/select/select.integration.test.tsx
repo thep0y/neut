@@ -239,6 +239,30 @@ describe("Select - 选项交互", () => {
     expect(document.activeElement).toBe(trigger());
   });
 
+  it("根 disabled + 受控 open 时点击选项与键盘都不改值", async () => {
+    const onValueChange = vi.fn();
+    const [open] = createSignal(true);
+    render(() => (
+      <Select disabled open={open()} onValueChange={onValueChange}>
+        <SelectTrigger>
+          <SelectValue placeholder="请选择" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">A</SelectItem>
+          <SelectItem value="b">B</SelectItem>
+        </SelectContent>
+      </Select>
+    ));
+    await waitForMount();
+
+    fireEvent.click(items()[0]!);
+    fireEvent.keyDown(document, { key: "ArrowDown" });
+    fireEvent.keyDown(document, { key: "Enter" });
+    flush();
+
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it("选中后 trigger 展示新的 label", async () => {
     renderSelect({ defaultOpen: true });
     await waitForMount();
