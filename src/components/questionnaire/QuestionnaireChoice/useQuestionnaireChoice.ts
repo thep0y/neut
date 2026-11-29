@@ -8,7 +8,10 @@ import {
 } from "solid-js";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
 
-import { keyShortcutText } from "../questionnaire.utils";
+import {
+  createQuestionnaireChangeDetails,
+  keyShortcutText,
+} from "../questionnaire.utils";
 import {
   decideChoiceSelectionChange,
   isChoiceRequired,
@@ -22,7 +25,10 @@ interface Options {
   checked?: Accessor<boolean | undefined>;
   defaultChecked?: Accessor<boolean>;
   disabled?: Accessor<boolean>;
-  onChange?: (event: Event) => void;
+  onChange?: (
+    event: Event,
+    details: { cancel: () => void; readonly isCanceled: boolean },
+  ) => void;
 }
 
 /**
@@ -105,9 +111,10 @@ export function useQuestionnaireChoice(options: Options) {
 
   const handleChange = (event: Event) => {
     const target = event.target as HTMLInputElement;
-    options.onChange?.(event);
+    const details = createQuestionnaireChangeDetails();
+    options.onChange?.(event, details);
     const next = decideChoiceSelectionChange({
-      canceled: event.defaultPrevented,
+      canceled: event.defaultPrevented || details.isCanceled,
       controlled: options.checked?.(),
       status: item.status(),
       checked: target.checked,

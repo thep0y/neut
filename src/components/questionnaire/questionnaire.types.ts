@@ -4,6 +4,12 @@ import type { BaseProps, PolymorphicProps } from "~/types";
 import type { JSX, ValidComponent } from "@solidjs/web";
 
 export type QuestionnaireItemStatus = "unanswered" | "answered" | "skipped";
+
+/** onChange 第二参：显式取消本次作答同步（原生 change 不可取消） */
+export interface QuestionnaireChangeEventDetails {
+  cancel: () => void;
+  readonly isCanceled: boolean;
+}
 export type QuestionnaireShortcutMode = "letters" | "numbers";
 
 export interface QuestionnaireChoiceDefinition {
@@ -86,7 +92,7 @@ export type QuestionnaireChoiceProps = PolymorphicProps<
     checked?: boolean;
     defaultChecked?: boolean;
     disabled?: boolean;
-    onChange?: (event: Event) => void;
+    onChange?: (event: Event, details: QuestionnaireChangeEventDetails) => void;
   },
   false
 >;
@@ -112,7 +118,7 @@ export type QuestionnaireInputProps = PolymorphicProps<
     defaultValue?: string;
     value?: string;
     disabled?: boolean;
-    onChange?: (event: Event) => void;
+    onChange?: (event: Event, details: QuestionnaireChangeEventDetails) => void;
   },
   false
 >;

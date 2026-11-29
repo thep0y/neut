@@ -94,7 +94,7 @@ function renderChoice(
     checked?: boolean;
     defaultChecked?: boolean;
     disabled?: boolean;
-    onChange?: (event: Event) => void;
+    onChange?: (event: Event, details: { cancel: () => void }) => void;
   } = {},
   ctxOverrides: Partial<QuestionnaireItemContextValue> = {},
 ) {
@@ -528,6 +528,22 @@ describe("useQuestionnaireChoice - 交互事件", () => {
 
     expect(onChange).toHaveBeenCalledTimes(1);
 
+    cleanup();
+  });
+
+  it("用户 onChange 调 details.cancel() 后不再同步", () => {
+    const onChange = vi.fn((_event: Event, details: { cancel: () => void }) =>
+      details.cancel(),
+    );
+    const { result, cleanup, calls } = renderChoice({ onChange });
+
+    result.handleChange(changeEvent(true));
+
+    flush();
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    flush();
+    expect(calls.setAnswerSelectionFromInteraction).not.toHaveBeenCalled();
     cleanup();
   });
 

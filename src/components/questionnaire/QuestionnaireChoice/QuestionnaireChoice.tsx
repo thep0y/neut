@@ -32,7 +32,7 @@ export function QuestionnaireChoice(props: QuestionnaireChoiceProps) {
     checked: () => props.checked,
     defaultChecked: () => props.defaultChecked ?? false,
     disabled: () => !!props.disabled,
-    onChange: (event) => props.onChange?.(event),
+    onChange: (event, details) => props.onChange?.(event, details),
   });
 
   const checked = () => choice.checkedResolved();

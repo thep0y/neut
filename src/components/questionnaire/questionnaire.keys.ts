@@ -67,6 +67,13 @@ export function handleQuestionnaireKeyDown(
   }
   if (event.metaKey || event.ctrlKey || event.altKey) return;
 
+  // Esc 退出输入焦点：文档承诺的行为，输入框内按 Esc 不应该触发其它导航。
+  if (event.key === "Escape" && isTypingElement(target)) {
+    event.preventDefault();
+    (target as HTMLElement).blur();
+    return;
+  }
+
   if (
     (event.key === "ArrowUp" || event.key === "ArrowDown") &&
     item.moveAnswerFocus(

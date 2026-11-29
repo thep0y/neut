@@ -7,14 +7,21 @@ import {
   type Accessor,
 } from "solid-js";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
-import { hasText, keyShortcutText } from "../questionnaire.utils";
+import {
+  createQuestionnaireChangeDetails,
+  hasText,
+  keyShortcutText,
+} from "../questionnaire.utils";
 
 interface Options {
   type: Accessor<string>;
   defaultValue: Accessor<string | undefined>;
   value: Accessor<string | undefined>;
   disabled: Accessor<boolean | undefined>;
-  onChange?: (event: Event) => void;
+  onChange?: (
+    event: Event,
+    details: { cancel: () => void; readonly isCanceled: boolean },
+  ) => void;
 }
 
 /**
@@ -64,11 +71,19 @@ export function useQuestionnaireInput(options: Options) {
       version: item.resetVersion(),
       seen: resetSeen(),
       controlled: controlled(),
+      element: input(),
+      value: options.value(),
     }),
     (state) => {
       if (state.version === state.seen) return;
       setResetSeen(state.version);
-      if (!state.controlled) setInternalFilled(initialFilled);
+      if (!state.controlled) {
+        setInternalFilled(initialFilled);
+        return;
+      }
+      // 受控值在 reset 后通常没变，JSX 不会重新赋值；显式把 DOM 拉回
+      // 受控值，避免「输入框显示旧文字、FormData 却为空」。
+      if (state.element) state.element.value = state.value!;
     },
   );
 
@@ -80,8 +95,9 @@ export function useQuestionnaireInput(options: Options) {
 
   const handleChange = (event: Event) => {
     const target = event.target as HTMLInputElement;
-    options.onChange?.(event);
-    if (event.defaultPrevented) return;
+    const details = createQuestionnaireChangeDetails();
+    options.onChange?.(event, details);
+    if (event.defaultPrevented || details.isCanceled) return;
     const nextFilled = hasText(target.value);
     if (!controlled()) setInternalFilled(nextFilled);
     item.setAnswerSelectionFromInteraction(id, nextFilled);

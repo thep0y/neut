@@ -102,6 +102,30 @@ const neutralTarget = () => {
   return el;
 };
 
+describe("handleQuestionnaireKeyDown - Escape", () => {
+  it("输入框内 Esc 退出焦点并阻止默认行为", () => {
+    const { ctx } = setup();
+    const field = textField();
+    const blur = vi.spyOn(field, "blur");
+    const event = keyOnTarget(field, "Escape");
+
+    handleQuestionnaireKeyDown(event, ctx);
+
+    expect(blur).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it("非输入目标上的 Esc 不处理", () => {
+    const { ctx } = setup();
+    const target = neutralTarget();
+    const event = keyOnTarget(target, "Escape");
+
+    handleQuestionnaireKeyDown(event, ctx);
+
+    expect(event.defaultPrevented).toBe(false);
+  });
+});
+
 describe("handleQuestionnaireKeyDown 前置放行", () => {
   it("已被处理的事件直接放行", () => {
     const { ctx, submitOrNext } = setup();

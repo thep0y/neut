@@ -112,3 +112,19 @@ export function isAnswerDisabled(entry: {
 }): boolean {
   return entry.disabled || entry.element.disabled;
 }
+
+/** 创建一次 onChange 的取消句柄；原生 change 无法 preventDefault，用显式 cancel。 */
+export function createQuestionnaireChangeDetails(): {
+  cancel: () => void;
+  readonly isCanceled: boolean;
+} {
+  let canceled = false;
+  return {
+    cancel: () => {
+      canceled = true;
+    },
+    get isCanceled() {
+      return canceled;
+    },
+  };
+}

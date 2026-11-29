@@ -403,6 +403,40 @@ describe("useQuestionnaireInput - aria-keyshortcuts", () => {
   });
 });
 
+describe("useQuestionnaireInput - reset 边界", () => {
+  it("input 尚未注册时 reset 不抛错", () => {
+    const fake = createFakeItemContext();
+    renderHook(
+      () =>
+        useQuestionnaireInput({
+          type: () => "text",
+          defaultValue: () => "initial",
+          value: () => "hello",
+          disabled: () => false,
+        }),
+      { wrapper: fake.wrapper },
+    );
+    flush();
+
+    expect(() => fake.setResetVersion(1)).not.toThrow();
+    flush();
+  });
+});
+
+describe("useQuestionnaireInput - reset", () => {
+  it("受控输入在 form.reset 后把 DOM 拉回受控值", () => {
+    const { result, setResetVersion, input } = renderInput({ value: "hello" });
+    flush();
+
+    input.value = "browser-reset-value";
+    setResetVersion(1);
+    flush();
+
+    expect(input.value).toBe("hello");
+    expect(result.filled()).toBe(true);
+  });
+});
+
 describe("useQuestionnaireInput - 输入事件", () => {
   /** 造一个带 value 的 change 事件（cancelable，preventDefault 才生效） */
   function changeEvent(value: string): Event {

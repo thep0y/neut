@@ -25,7 +25,7 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
     defaultValue: () => props.defaultValue,
     value: () => props.value,
     disabled: () => props.disabled,
-    onChange: (event) => props.onChange?.(event),
+    onChange: (event, details) => props.onChange?.(event, details),
   });
 
   return (
