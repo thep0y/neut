@@ -66,6 +66,20 @@ describe("useTooltipContext", () => {
   });
 });
 
+describe("Tooltip context - pendingSlideFrom", () => {
+  it("clearPendingSlideFrom 可安全清空（未设置/已消费后）", async () => {
+    const { ctx } = await renderConsumer({});
+
+    expect(ctx.pendingSlideFrom()).toBeUndefined();
+
+    ctx.clearPendingSlideFrom();
+
+    flush();
+
+    expect(ctx.pendingSlideFrom()).toBeUndefined();
+  });
+});
+
 describe("Tooltip context - openImmediate", () => {
   it("disabled 时 openImmediate 是空操作，不回调也不打开", async () => {
     const { ctx, onOpenChange } = await renderConsumer({ disabled: true });

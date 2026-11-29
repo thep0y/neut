@@ -44,7 +44,8 @@ export interface TooltipContextValue {
   /**
    * 命中 <TooltipGroup> 的"抢占"时，记录被抢占的旧 tooltip 此刻的矩形——
    * TooltipContent 用它计算出一个初始偏移量，做"从旧位置滑到新位置"的过渡，
-   * 消费一次之后应该调用 clearPendingSlideFrom 清空，避免后续 autoUpdate
+   * 消费一次后 TooltipContent 用 WeakSet 记住它（不再回写信号，避免
+   * EFFECT_WRITES_OWN_SOURCE），后续 autoUpdate
    * 重新定位（比如滚动、窗口 resize）时又误触发一次滑入动画。
    */
   pendingSlideFrom: Accessor<Rect | undefined>;

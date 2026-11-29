@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal } from "solid-js";
-import { createPositioner, type Positioner } from "~/lib";
+import { createPositioner, type Positioner, type Rect } from "~/lib";
 import { useTooltipContext } from "../Tooltip/Tooltip.context";
 import { createTooltipMiddleware, toPlacement } from "./TooltipContent.utils";
 import { usePresence } from "./usePresence";
@@ -110,6 +110,11 @@ export function useTooltipContent(
     clearSuppressExitAnimation: ctx.clearSuppressExitAnimation,
   });
 
+  // pendingSlideFrom 是"消费一次"的标记：不能在 effect 里 clear（clear 会写回
+  // 自己的依赖，导致 effect 多跑一轮、中间渲染旧状态：EFFECT_WRITES_OWN_SOURCE）。
+  // 用 WeakSet 记录已消费的矩形对象：Group 每次抢占都会给出新的矩形，后续
+  // autoUpdate（滚动/resize）重算时直接跳过。
+  const consumedSlideFrom = new WeakSet<Rect>();
   // compute 只取快照；effect 里做写入与 rAF 调度。
   createEffect(
     () => {
@@ -121,25 +126,20 @@ export function useTooltipContent(
       return { from, x: pos.x(), y: pos.y() };
     },
     (state) => {
-      if (!state) return;
+      if (!state || consumedSlideFrom.has(state.from)) return;
+      consumedSlideFrom.add(state.from);
 
       const dx = state.from.x - state.x;
       const dy = state.from.y - state.y;
       // 第一步：把偏移设成非零值——这一步和 floatingStyles() 的最终坐标叠加后，
       // 视觉上让新 tooltip 一出现就恰好在旧 tooltip 原来的位置，没有任何跳动。
       setSlideOffset({ x: dx, y: dy });
-      // 消费一次立刻清空，避免后续 autoUpdate（滚动/resize 触发的重新定位）
-      // 又把这次的偏移重新套用一遍。
-      ctx.clearPendingSlideFrom();
 
       // 第二步：下一帧再把偏移量归零。因为这次更新带上了 transition（见下面
       // slideStyle 的实现），浏览器会把"从非零偏移回到 0"这个变化平滑动画出来，
       // 效果就是从旧位置滑到新位置。用 requestAnimationFrame 而不是同步归零，
       // 是为了确保浏览器先真正画出第一帧（非零偏移、无 transition），
       // 下一帧的变化才有"起点"可以过渡，不会被浏览器合并成一次跳变。
-      //
-      // 这个 rAF 故意没有作为 cleanup 返回：上面 clearPendingSlideFrom() 引起的
-      // 重算会先执行上一轮 cleanup，如果把 rAF cancel 掉，滑入动画就永远不归零。
       requestAnimationFrame(() => setSlideOffset({ x: 0, y: 0 }));
     },
   );
