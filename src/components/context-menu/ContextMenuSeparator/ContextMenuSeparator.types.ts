@@ -1,9 +1,10 @@
-import type { ParentProps } from "solid-js";
-import type { BaseProps } from "~/types";
+import type { JSX } from "@solidjs/web";
+import type { HTMLAttributes } from "~/types";
 
-/** ContextMenuSeparator props,对齐 Base UI `ContextMenu.Separator` */
-export interface ContextMenuSeparatorProps extends BaseProps, ParentProps {
-  /** 分隔线方向,默认 'horizontal'(shadcn 仅内置横向样式) */
+export type ContextMenuSeparatorProps = Omit<
+  HTMLAttributes<"div">,
+  "children"
+> & {
+  children?: JSX.Element;
   orientation?: "horizontal" | "vertical";
-  [key: string]: any;
-}
+};

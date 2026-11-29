@@ -1,12 +1,15 @@
-import type { ParentProps } from "solid-js";
-import type { BaseProps } from "~/types";
+import type { JSX } from "@solidjs/web";
+import type { HTMLAttributes } from "~/types";
 
-export interface DropdownMenuRadioItemProps extends BaseProps, ParentProps {
-  value: any;
+export type DropdownMenuRadioItemProps = Omit<
+  HTMLAttributes<"div">,
+  "onClick" | "children"
+> & {
+  children?: JSX.Element;
+  value: string;
   disabled?: boolean;
   inset?: boolean;
   label?: string;
   closeOnClick?: boolean;
   onClick?: (event: MouseEvent) => void;
-  [key: string]: any;
-}
+};

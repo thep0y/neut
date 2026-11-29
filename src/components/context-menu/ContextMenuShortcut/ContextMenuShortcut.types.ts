@@ -1,7 +1,7 @@
-import type { ParentProps } from "solid-js";
-import type { BaseProps } from "~/types";
+import type { JSX } from "@solidjs/web";
+import type { HTMLAttributes } from "~/types";
 
-/** ContextMenuShortcut props;本质是一个带样式的 `<span>` */
-export interface ContextMenuShortcutProps extends BaseProps, ParentProps {
-  [key: string]: any;
-}
+export type ContextMenuShortcutProps = Omit<
+  HTMLAttributes<"span">,
+  "children"
+> & { children?: JSX.Element };

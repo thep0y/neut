@@ -1,14 +1,17 @@
-import type { ParentProps } from "solid-js";
-import type { BaseProps } from "~/types";
+import type { JSX } from "@solidjs/web";
+import type { HTMLAttributes } from "~/types";
 import type { ContextMenuChangeEventDetails } from "~/components/context-menu/context-menu.types";
 
-export interface DropdownMenuRadioGroupProps extends BaseProps, ParentProps {
-  value?: any;
-  defaultValue?: any;
+export type DropdownMenuRadioGroupProps = Omit<
+  HTMLAttributes<"div">,
+  "children" | "value" | "defaultValue"
+> & {
+  children?: JSX.Element;
+  value?: string;
+  defaultValue?: string;
   onValueChange?: (
-    value: any,
+    value: string,
     eventDetails: ContextMenuChangeEventDetails,
   ) => void;
   disabled?: boolean;
-  [key: string]: any;
-}
+};

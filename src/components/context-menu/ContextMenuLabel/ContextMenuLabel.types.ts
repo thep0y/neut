@@ -1,9 +1,7 @@
-import type { ParentProps } from "solid-js";
-import type { BaseProps } from "~/types";
+import type { JSX } from "@solidjs/web";
+import type { HTMLAttributes } from "~/types";
 
-/** ContextMenuLabel props,对齐 Base UI `ContextMenu.GroupLabel` + shadcn 的 inset */
-export interface ContextMenuLabelProps extends BaseProps, ParentProps {
-  /** 左侧对齐到带图标项的文字位置 */
+export type ContextMenuLabelProps = Omit<HTMLAttributes<"div">, "children"> & {
+  children?: JSX.Element;
   inset?: boolean;
-  [key: string]: any;
-}
+};

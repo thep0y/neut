@@ -1,7 +1,11 @@
-import type { ParentProps } from "solid-js";
-import type { BaseProps } from "~/types";
+import type { JSX } from "@solidjs/web";
+import type { HTMLAttributes } from "~/types";
 
-export interface DropdownMenuSubTriggerProps extends BaseProps, ParentProps {
+export type DropdownMenuSubTriggerProps = Omit<
+  HTMLAttributes<"div">,
+  "onClick" | "children"
+> & {
+  children?: JSX.Element;
   inset?: boolean;
   disabled?: boolean;
   label?: string;
@@ -9,5 +13,4 @@ export interface DropdownMenuSubTriggerProps extends BaseProps, ParentProps {
   delay?: number;
   closeDelay?: number;
   onClick?: (event: MouseEvent) => void;
-  [key: string]: any;
-}
+};
