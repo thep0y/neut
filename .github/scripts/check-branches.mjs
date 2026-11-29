@@ -122,7 +122,7 @@ const UNREACHABLE = new Map([
     "onSettled 的 teardown 只可能在组件挂载完成后触发；挂载阶段 createEffect 必然先执行一次并把 registeredValue 置为实际 value，因此 teardown 时不可能仍为 undefined",
   ],
   [
-    "src/components/tabs/TabsTrigger/TabsTrigger.tsx:78",
+    "src/components/tabs/TabsTrigger/TabsTrigger.tsx:84",
     "禁用 tab 的 click 不会进入该处理器：Solid 事件委托跳过 disabled 元素；禁用行为另有用例断言",
   ],
   [

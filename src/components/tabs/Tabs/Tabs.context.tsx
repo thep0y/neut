@@ -11,8 +11,14 @@ import { createStore } from "solid-js";
 import type { TabsValue } from "./Tabs.types";
 
 interface TriggerEntry {
+  /** accessor,支持运行时 value / disabled 翻转 */
+  value: () => TabsValue;
+  disabled: () => boolean;
+  element: HTMLElement;
+}
+
+interface TriggerView {
   value: TabsValue;
-  /** accessor,支持运行时 disabled 翻转 */
   disabled: () => boolean;
   element: HTMLElement;
 }
@@ -35,7 +41,7 @@ export interface TabsContextValue {
   /** 按挂载顺序注册 trigger,返回注销函数;仅用于渲染期推导与键盘导航 */
   registerTrigger: (entry: TriggerEntry) => () => void;
   /** 已注册的 trigger 列表(挂载顺序) */
-  getTriggers: () => TriggerEntry[];
+  getTriggers: () => TriggerView[];
   /** 无高亮时,该 value 是否为第一个可用 trigger(键盘 tabindex 起点) */
   isFirstEnabled: (value: TabsValue) => boolean;
   /** 该 value 对应的 trigger 当前是否可用(已注册且未 disabled) */
@@ -103,17 +109,24 @@ export function TabsProvider(
 
   const registerTrigger = (entry: TriggerEntry) => {
     setTriggerOrder((prev) => [...prev, entry]);
-    return () =>
-      setTriggerOrder((prev) => prev.filter((t) => t.value !== entry.value));
+    // 按 entry 身份注销：value 是 accessor，运行时变化不能拿旧值匹配。
+    return () => setTriggerOrder((prev) => prev.filter((t) => t !== entry));
   };
+
+  const triggers = () =>
+    triggerOrder().map((entry) => ({
+      value: entry.value(),
+      disabled: entry.disabled,
+      element: entry.element,
+    }));
 
   const isFirstEnabled = (v: TabsValue) => {
     const first = triggerOrder().find((t) => !t.disabled());
-    return first?.value === v;
+    return first?.value() === v;
   };
 
   const isUsable = (v: TabsValue) =>
-    triggerOrder().some((t) => t.value === v && !t.disabled());
+    triggerOrder().some((t) => t.value() === v && !t.disabled());
 
   const setTriggerId = (v: TabsValue, id: string | undefined) =>
     setIds((draft) => {
@@ -138,7 +151,7 @@ export function TabsProvider(
     highlightedValue,
     setHighlightedValue,
     registerTrigger,
-    getTriggers: () => triggerOrder(),
+    getTriggers: triggers,
     isFirstEnabled,
     isUsable,
     setTriggerId,

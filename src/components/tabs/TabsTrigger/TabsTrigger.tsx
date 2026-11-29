@@ -1,4 +1,10 @@
-import { createUniqueId, onSettled, omit, createMemo } from "solid-js";
+import {
+  createEffect,
+  createUniqueId,
+  onSettled,
+  omit,
+  createMemo,
+} from "solid-js";
 import { clsx, dataBoolean } from "~/utils";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import { useTabsListContext } from "../TabsList/TabsList.context";
@@ -37,22 +43,22 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
     return -1;
   };
 
-  onSettled(() => {
-    const cleanupFns: (() => void)[] = [];
-    ctx.setTriggerId(props.value, triggerId);
-    cleanupFns.push(
-      ctx.registerTrigger({
-        value: props.value,
-        disabled,
-        element: elementRef!,
-      }),
-      () => ctx.setTriggerId(props.value, undefined),
-    );
+  // value 运行时可改：id 注册跟着最新值走，旧值在 cleanup 里注销。
+  createEffect(
+    () => props.value,
+    (value) => {
+      ctx.setTriggerId(value, triggerId);
+      return () => ctx.setTriggerId(value, undefined);
+    },
+  );
 
-    return () => {
-      for (const cleanup of cleanupFns) cleanup();
-    };
-  });
+  onSettled(() =>
+    ctx.registerTrigger({
+      value: () => props.value,
+      disabled,
+      element: elementRef!,
+    }),
+  );
 
   return (
     <button

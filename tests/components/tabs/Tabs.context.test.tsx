@@ -6,7 +6,7 @@ import { TabsList } from "~/components/tabs/TabsList/TabsList";
 import { TabsTrigger } from "~/components/tabs/TabsTrigger/TabsTrigger";
 import { useTabsContext } from "~/components/tabs/Tabs/Tabs.context";
 import { useTabsListContext } from "~/components/tabs/TabsList/TabsList.context";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * 上下文约束:子组件脱离父组件渲染时必须抛出中文错误,
@@ -72,6 +72,45 @@ describe("Tabs 上下文约束", () => {
     useTabsListContext();
     return <div />;
   }
+});
+
+describe("Tabs - 触发项注册表", () => {
+  it("运行时修改 trigger.value 后注册表同步更新", () => {
+    function Probe() {
+      const ctx = useTabsContext();
+      return (
+        <span data-testid="values">
+          {ctx
+            .getTriggers()
+            .map((item) => item.value)
+            .join(",")}
+        </span>
+      );
+    }
+    const [value, setValue] = createSignal("account");
+
+    render(() => (
+      <Tabs defaultValue="account">
+        <TabsList>
+          <TabsTrigger value={value()}>first</TabsTrigger>
+          <TabsTrigger value="password">second</TabsTrigger>
+        </TabsList>
+        <Probe />
+      </Tabs>
+    ));
+    flush();
+
+    expect(document.querySelector('[data-testid="values"]')).toHaveTextContent(
+      "account,password",
+    );
+
+    setValue("account-2");
+    flush();
+
+    expect(document.querySelector('[data-testid="values"]')).toHaveTextContent(
+      "account-2,password",
+    );
+  });
 });
 
 describe("TabsContent 渲染语义", () => {
