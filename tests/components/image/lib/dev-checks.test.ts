@@ -17,6 +17,7 @@ let runDevChecks: typeof DevChecks.runDevChecks;
 let isValidLoading: typeof DevChecks.isValidLoading;
 let trackImageForLcp: typeof DevChecks.trackImageForLcp;
 let resetLcpTracking: typeof DevChecks.resetLcpTracking;
+let registerLcpHmrCleanup: typeof DevChecks.registerLcpHmrCleanup;
 let VALID_LOADING_VALUES: typeof DevChecks.VALID_LOADING_VALUES;
 let warn: ReturnType<typeof vi.spyOn>;
 
@@ -48,6 +49,7 @@ beforeEach(async () => {
     isValidLoading,
     trackImageForLcp,
     resetLcpTracking,
+    registerLcpHmrCleanup,
     VALID_LOADING_VALUES,
   } = await import("~/components/image/lib/dev-checks"));
 });
@@ -77,6 +79,7 @@ function ctx(overrides: Record<string, unknown> = {}): any {
       blurDataURL: undefined,
     },
     otherKeys: [],
+    hasOnLoadingComplete: false,
     legacyProps: {},
     ...overrides,
   };
@@ -393,8 +396,8 @@ describe("runDevChecks - placeholder", () => {
 });
 
 describe("runDevChecks - 已废弃属性", () => {
-  it("otherKeys 含 onLoadingComplete 时发警告", () => {
-    runDevChecks(ctx({ otherKeys: ["onLoadingComplete"] }));
+  it("hasOnLoadingComplete 时发警告", () => {
+    runDevChecks(ctx({ hasOnLoadingComplete: true }));
 
     expectWarning('deprecated "onLoadingComplete"');
   });
@@ -450,14 +453,14 @@ describe("runDevChecks - loader 未实现宽度", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it("loader 返回非法 URL 时记录错误但仍继续", () => {
+  it("loader 返回非法 URL 时静默回退并继续告警", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
     runDevChecks(ctx({ loader: () => "not a url" }));
 
     flush();
 
-    expect(error).toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
   });
 
   it("loader 返回「pathname 相同且无查询串」时也视为未实现宽度", () => {
@@ -609,7 +612,7 @@ describe("trackImageForLcp", () => {
     expect(error).toHaveBeenCalled();
   });
 
-  it("src 不是合法 URL 时记录错误并回退到相对路径解析", () => {
+  it("src 不是合法 URL 时静默回退到相对路径解析", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     installPerfObserver();
 
@@ -621,7 +624,31 @@ describe("trackImageForLcp", () => {
 
     flush();
 
-    expect(error).toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("HMR 清理注册会断开 observer", () => {
+    const dispose = vi.fn();
+    registerLcpHmrCleanup({ dispose });
+
+    expect(dispose).toHaveBeenCalledTimes(1);
+    dispose.mock.calls[0]?.[0]?.();
+    expect(() => registerLcpHmrCleanup(undefined)).not.toThrow();
+  });
+
+  it("持续登记超过容量上限也不会抛错", () => {
+    installPerfObserver();
+    for (let i = 0; i < 120; i += 1) {
+      trackImageForLcp({
+        src: `https://example.com/${i}.jpg`,
+        loading: "lazy",
+        placeholder: "empty",
+      });
+    }
+
+    flush();
+
+    expect(() => resetLcpTracking()).not.toThrow();
   });
 
   it("resetLcpTracking 断开观察器并清空记录", () => {

@@ -58,6 +58,8 @@ interface DevCheckContext {
   };
   /** 未被子组件消费的剩余属性名（用于探测 `ref` 之类不支持的用法） */
   otherKeys: string[];
+  /** onLoadingComplete 已被 splitProps 消费，不能靠 otherKeys 判断 */
+  hasOnLoadingComplete: boolean;
   /** next 13 之前的旧属性（有值就发 codemod 提示） */
   legacyProps: Record<string, unknown>;
 }
@@ -255,10 +257,10 @@ function assertPlaceholder({
 /** 已废弃属性的提示（`onLoadingComplete` 与 next 13 之前的写法） */
 function warnDeprecatedProps({
   src,
-  otherKeys,
+  hasOnLoadingComplete,
   legacyProps,
 }: DevCheckContext): void {
-  if (hasOther(otherKeys, "onLoadingComplete")) {
+  if (hasOnLoadingComplete) {
     warnDev(
       `Image with src "${src}" is using deprecated "onLoadingComplete" property. Please use the "onLoad" property instead.`,
     );
@@ -294,8 +296,8 @@ function warnLoaderMissingWidth({
   let url: URL | undefined;
   try {
     url = new URL(urlStr);
-  } catch (err) {
-    console.error(err);
+  } catch {
+    // 相对路径（"/hero.jpg"）在这里是常态，不是错误；静默回退即可。
   }
   if (urlStr === src || (url && url.pathname === src && !url.search)) {
     warnDev(
@@ -305,16 +307,13 @@ function warnLoaderMissingWidth({
   }
 }
 
-/** 判断 `others` 里是否存在某个 key（`omit` 后剩下的属性集） */
-function hasOther(otherKeys: string[], key: string): boolean {
-  return otherKeys.includes(key);
-}
-
 /** 已上报过的图片信息，供 LCP 观察器查表 */
 const allImgs = new Map<
   string,
   { src: string; loading: ValidLoadingValue; placeholder: string }
 >();
+/** 长列表/虚拟滚动会持续登记图片，限制缓存规模避免内存无限增长。 */
+const MAX_TRACKED_IMAGES = 100;
 let perfObserver: PerformanceObserver | undefined;
 
 /**
@@ -331,11 +330,18 @@ export function trackImageForLcp(entry: {
   let fullUrl: URL;
   try {
     fullUrl = new URL(entry.src);
-  } catch (e) {
-    console.error(e);
+  } catch {
+    // 相对 src 是常见用法，不是错误；用当前位置补齐后继续。
     fullUrl = new URL(entry.src, window.location.href);
   }
   allImgs.set(fullUrl.href, entry);
+  if (allImgs.size > MAX_TRACKED_IMAGES) {
+    // Map 按插入顺序迭代，删掉最早的一条即可。
+    for (const oldest of allImgs.keys()) {
+      allImgs.delete(oldest);
+      break;
+    }
+  }
 
   if (perfObserver || !window.PerformanceObserver) return;
 
@@ -367,9 +373,20 @@ export function trackImageForLcp(entry: {
   }
 }
 
-/** 仅供测试：重置模块级状态（观察器与已记录图片） */
+/** 重置模块级状态（观察器与已记录图片）；HMR 卸载时也复用。 */
 export function resetLcpTracking(): void {
   perfObserver?.disconnect();
   perfObserver = undefined;
   allImgs.clear();
 }
+
+type HotContext = { dispose(callback: () => void): void };
+
+/** 注册 HMR 清理（HMR 时断开旧 observer，避免残留监听）。 */
+export function registerLcpHmrCleanup(
+  hot: HotContext | undefined = import.meta.hot,
+): void {
+  if (hot) hot.dispose(() => resetLcpTracking());
+}
+
+registerLcpHmrCleanup();

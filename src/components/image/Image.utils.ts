@@ -135,6 +135,7 @@ export function getImgProps(
         blurDataURL,
       },
       otherKeys: Object.keys(others),
+      hasOnLoadingComplete: Boolean(merged.onLoadingComplete),
       legacyProps: {
         layout: merged.layout,
         objectFit: merged.objectFit,

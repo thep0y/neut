@@ -50,6 +50,10 @@ const listOnly = process.argv.includes("--list");
  */
 const UNREACHABLE = new Map([
   [
+    "src/components/image/lib/dev-checks.ts:389",
+    "import.meta.hot 在 Vite/Vitest 环境恒为对象，if (hot) 的 false 侧只在无 HMR 的生产/测试外运行时可出现；模块顶层已调用并传入 undefined，但默认参数仍回落到 import.meta.hot",
+  ],
+  [
     "src/components/carousel/Carousel/useAutoPlay.ts:22",
     "SSR 守卫：typeof document === undefined 只在服务端渲染时成立，jsdom 测试恒有 document",
   ],
