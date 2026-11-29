@@ -23,8 +23,13 @@
   --animation-fill-mode-backwards: backwards;
   --animation-fill-mode-both: both;
 
-  --animate-in: var(--tw-duration, 150ms) var(--tw-ease, ease) enter;
-  --animate-out: var(--tw-duration, 150ms) var(--tw-ease, ease) exit;
+  /*
+   * fill-mode 必须是 both：退场动画结束后、动画帧被卸载前，元素要保持
+   * 动画末帧（opacity 0 / 已移出）；默认 none 会在动画结束的瞬间回到
+   * 原始样式，出现"关闭时闪一下"（遮罩比面板先结束，尤其明显）。
+   */
+  --animate-in: var(--tw-duration, 150ms) var(--tw-ease, ease) both enter;
+  --animate-out: var(--tw-duration, 150ms) var(--tw-ease, ease) both exit;
 
   --percentage-0: 0;
   --percentage-5: 0.05;
