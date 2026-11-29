@@ -304,9 +304,9 @@ describe("createRowModel - 排序", () => {
 });
 
 describe("createRowModel - 分页", () => {
-  it("pageCount 至少为 1，且按过滤后的行数计算", () => {
+  it("pageCount 按过滤后的行数计算，空表为 0", () => {
     flush();
-    expect(setup({ rows: [], pageSize: 2 }).model.pageCount()).toBe(1);
+    expect(setup({ rows: [], pageSize: 2 }).model.pageCount()).toBe(0);
     flush();
     expect(setup({ rows: people, pageSize: 2 }).model.pageCount()).toBe(2);
     flush();

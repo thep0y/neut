@@ -58,8 +58,9 @@ export function createRowModel<TData>(options: {
     return list;
   });
 
+  // 空表 pageCount 必须是 0：消费方常用 pageCount === 0 判断空态。
   const pageCount = createMemo(() =>
-    Math.max(1, Math.ceil(filteredRows().length / state.pagination().pageSize)),
+    Math.ceil(filteredRows().length / state.pagination().pageSize),
   );
 
   // 过滤后页数变小时把页码收敛回合法范围。
@@ -68,8 +69,9 @@ export function createRowModel<TData>(options: {
   createEffect(
     () => ({ count: pageCount(), current: state.pagination() }),
     ({ count, current }) => {
-      if (current.pageIndex > count - 1) {
-        state.setPagination({ ...current, pageIndex: count - 1 });
+      const maxIndex = Math.max(0, count - 1);
+      if (current.pageIndex > maxIndex) {
+        state.setPagination({ ...current, pageIndex: maxIndex });
       }
     },
   );

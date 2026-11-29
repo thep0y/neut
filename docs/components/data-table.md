@@ -72,7 +72,7 @@ const table = createTable({
 - `getHeaderGroups()` / `getRowModel()` / `getFilteredRowModel()` / `getFilteredSelectedRowModel()`
 - `getColumn(id)` / `getAllColumns()`
 - 选择：`getIsAllPageRowsSelected()`、`getIsSomePageRowsSelected()`、`toggleAllPageRowsSelected(value?)`
-- 分页：`getCanPreviousPage()`、`getCanNextPage()`、`getPageCount()`、`previousPage()`、`nextPage()`、
+- 分页：`getCanPreviousPage()`、`getCanNextPage()`、`getPageCount()`（空表为 0）、`previousPage()`、`nextPage()`、
   `setPageIndex(index)`、`setPageSize(size)`
 - `state`：`sorting`、`columnFilters`、`columnVisibility`、`rowSelection`、`pagination`
 
