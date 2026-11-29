@@ -98,7 +98,8 @@ export interface TimePickerContextValue {
   units: Accessor<TimePickerUnit[]>;
   disabled: Accessor<boolean>;
   readOnly: Accessor<boolean>;
-  placeholder: Accessor<string | undefined>;
+  /** 触发器占位文案；根会根据 locale 给出默认值 */
+  placeholder: Accessor<string>;
   dir: Accessor<"ltr" | "rtl" | "auto" | undefined>;
   /** 格式化当前值供触发器展示 */
   formatTime: (date: Date) => string;

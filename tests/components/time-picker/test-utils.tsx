@@ -70,7 +70,7 @@ export function createFakeTimePickerContext(
     units: () => options.units ?? ["hour", "minute"],
     disabled: () => options.disabled === true,
     readOnly: () => options.readOnly === true,
-    placeholder: () => options.placeholder,
+    placeholder: () => options.placeholder ?? "Pick a time",
     dir: () => options.dir,
     formatTime: (date) =>
       options.formatTime ? options.formatTime(date) : String(date),

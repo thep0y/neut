@@ -259,9 +259,9 @@ describe("createTimePickerState - 派生配置", () => {
     expect(mountState({ readOnly: true }).state.readOnly()).toBe(true);
   });
 
-  it("placeholder / dir 直接透传（缺省为 undefined）", () => {
+  it("placeholder / dir 透传，placeholder 缺省按 locale 取默认文案", () => {
     flush();
-    expect(mountState().state.placeholder()).toBeUndefined();
+    expect(mountState().state.placeholder()).toBe("Pick a time");
     flush();
     expect(mountState({ placeholder: "HH:mm" }).state.placeholder()).toBe(
       "HH:mm",
@@ -392,6 +392,32 @@ describe("createTimePickerState - 派生配置", () => {
     expect(mountState().state.getUnitLabel("hour")).toBe("Hour");
     flush();
     expect(mountState().state.getUnitLabel("meridiem")).toBe("AM/PM");
+  });
+
+  it("getUnitLabel 随 locale 本地化，非法 locale 回退英文", () => {
+    flush();
+    expect(mountState({ locale: "zh" }).state.getUnitLabel("hour")).toBe(
+      "小时",
+    );
+    flush();
+    expect(mountState({ locale: "zh" }).state.getUnitLabel("meridiem")).toBe(
+      "AM/PM",
+    );
+    flush();
+    expect(
+      mountState({ locale: "not a locale" }).state.getUnitLabel("hour"),
+    ).toBe("Hour");
+  });
+
+  it("placeholder 随 locale 本地化", () => {
+    flush();
+    expect(mountState({ locale: "zh" }).state.placeholder()).toBe("选择时间");
+    flush();
+    expect(mountState({ locale: "ja" }).state.placeholder()).toBe("時刻を選択");
+    flush();
+    expect(mountState({ locale: "xx" }).state.placeholder()).toBe(
+      "Pick a time",
+    );
   });
 
   it("activeUnit 可读写", () => {

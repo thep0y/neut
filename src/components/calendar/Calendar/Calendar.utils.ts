@@ -76,19 +76,47 @@ export function getFirstDate(selected: CalendarSelected): Date | undefined {
   return undefined;
 }
 
+/**
+ * Intl.DateTimeFormat 构造很贵（两个月视图有 84 个日期按钮，每次渲染都 new
+ * 会明显拖慢选择/翻月）。按 "locale + options" 缓存，locale 种类有限。
+ */
+const dateTimeFormatCache = new Map<string, Intl.DateTimeFormat>();
+
+function getDateTimeFormat(
+  locale: string | undefined,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormat {
+  const key = `${locale ?? ""}|${JSON.stringify(options)}`;
+  const cached = dateTimeFormatCache.get(key);
+  if (cached) return cached;
+  const formatter = new Intl.DateTimeFormat(locale, options);
+  dateTimeFormatCache.set(key, formatter);
+  return formatter;
+}
+
 export function formatWeekday(date: Date, locale?: string): string {
-  return new Intl.DateTimeFormat(locale, { weekday: "short" }).format(date);
+  return getDateTimeFormat(locale, { weekday: "short" }).format(date);
 }
 
 export function formatMonthYear(date: Date, locale?: string): string {
-  return new Intl.DateTimeFormat(locale, {
+  return getDateTimeFormat(locale, {
     month: "long",
     year: "numeric",
   }).format(date);
 }
 
 export function formatMonthShort(date: Date, locale?: string): string {
-  return new Intl.DateTimeFormat(locale, { month: "short" }).format(date);
+  return getDateTimeFormat(locale, { month: "short" }).format(date);
+}
+
+/** 月份下拉只需要月份名，单独缓存避免和月/年标题共用 options。 */
+export function formatMonthLong(date: Date, locale?: string): string {
+  return getDateTimeFormat(locale, { month: "long" }).format(date);
+}
+
+/** 日期按钮的 data-day 文案；默认 locale 由 Intl 决定。 */
+export function formatDay(date: Date, locale?: string): string {
+  return getDateTimeFormat(locale, {}).format(date);
 }
 
 export function getISOWeekNumber(date: Date): number {

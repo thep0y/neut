@@ -485,6 +485,18 @@ describe("formatMonthShort", () => {
   });
 });
 
+describe("Intl 格式化缓存", () => {
+  it("同一 locale/options 重复格式化返回一致结果（命中缓存）", () => {
+    const date = new Date(2024, 0, 1);
+    const first = formatWeekday(date, "en-GB");
+    const second = formatWeekday(date, "en-GB");
+    flush();
+
+    expect(first).toBe(second);
+    expect(first).not.toBe("");
+  });
+});
+
 describe("getISOWeekNumber", () => {
   it("每年 1 月 4 日总在第 1 周（ISO 定义）", () => {
     flush();

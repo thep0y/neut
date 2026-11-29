@@ -15,6 +15,7 @@ import {
   canMovePrev,
 } from "./Calendar.options";
 import { nextSelected } from "./Calendar.selection";
+import { formatMonthLong } from "./Calendar.utils";
 import {
   addMonths,
   resolveInitialMonth,
@@ -121,9 +122,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
   /** 月份下拉项：按 locale 格式化月份名 */
   const monthOptions = (year: number) =>
     buildMonthOptions(year, { min: merged.min, max: merged.max }, (index) =>
-      new Intl.DateTimeFormat(localeCode(), { month: "long" }).format(
-        new Date(2024, index, 1),
-      ),
+      formatMonthLong(new Date(2024, index, 1), localeCode()),
     );
 
   const yearOptions = createMemo(() =>

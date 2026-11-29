@@ -1,6 +1,7 @@
 import buttonVariants from "~/components/button/Button.styles";
 import type { ButtonVariant } from "~/components/button/Button.types";
 import { clsx, dataBoolean } from "~/utils";
+import { formatDay } from "./Calendar.utils";
 import { isDayDisabled } from "./Calendar.options";
 import {
   isDateSelected,
@@ -78,7 +79,7 @@ export function CalendarDay(props: CalendarDayProps) {
         type="button"
         disabled={isDisabled()}
         aria-pressed={dataBoolean(isSelected())}
-        data-day={props.day.toLocaleDateString(props.localeCode)}
+        data-day={formatDay(props.day, props.localeCode)}
         data-selected-single={isSingleSelected() ? "true" : undefined}
         data-range-start={isRangeStartDay() ? "true" : undefined}
         data-range-end={isRangeEndDay() ? "true" : undefined}

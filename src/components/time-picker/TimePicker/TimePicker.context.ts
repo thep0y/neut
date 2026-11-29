@@ -2,6 +2,7 @@ import { createContext, createSignal, untrack, useContext } from "solid-js";
 import { createTimePickerChangeEventDetails } from "./create-change-event-details";
 import {
   formatTime as formatTimeValue,
+  getTimePickerPlaceholder,
   getUnitLabel,
   getUnitOptions,
   getUnitValue as getUnitValueFromDate,
@@ -107,7 +108,8 @@ export function createTimePickerState(
     units,
     disabled: () => props.disabled === true,
     readOnly: () => props.readOnly === true,
-    placeholder: () => props.placeholder,
+    placeholder: () =>
+      props.placeholder ?? getTimePickerPlaceholder(props.locale),
     dir: () => props.dir,
     formatTime: (date) =>
       props.formatTime
@@ -115,7 +117,7 @@ export function createTimePickerState(
         : formatTimeValue(date, config()),
     getOptions: (unit) => getUnitOptions(unit, config()),
     getUnitValue: (unit) => getUnitValueFromDate(value(), unit, hourCycle()),
-    getUnitLabel,
+    getUnitLabel: (unit) => getUnitLabel(unit, props.locale),
     activeUnit,
     setActiveUnit,
     registerColumn: (unit, element) => {

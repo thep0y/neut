@@ -23,9 +23,36 @@ const UNIT_LABELS: Record<TimePickerUnit, string> = {
   meridiem: "AM/PM",
 };
 
-/** 列的无障碍名称(也是 aria-label 的默认值) */
-export function getUnitLabel(unit: TimePickerUnit): string {
-  return UNIT_LABELS[unit];
+/** 列的无障碍名称(也是 aria-label 的默认值)，locale 存在时走 Intl.DisplayNames。 */
+export function getUnitLabel(unit: TimePickerUnit, locale?: string): string {
+  const fallback = UNIT_LABELS[unit];
+  if (!locale) return fallback;
+  if (unit === "meridiem") return fallback;
+  try {
+    const display = new Intl.DisplayNames(locale, { type: "dateTimeField" });
+    const label = display.of(unit);
+    if (!label || label === unit) return fallback;
+    // en 的 DisplayNames 返回小写 hour/minute/second；界面沿用首字母大写。
+    return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
+  } catch {
+    return fallback;
+  }
+}
+
+const PLACEHOLDERS: Record<string, string> = {
+  en: "Pick a time",
+  zh: "选择时间",
+  ja: "時刻を選択",
+  ko: "시간 선택",
+  fr: "Choisir une heure",
+  de: "Zeit auswählen",
+  es: "Elegir una hora",
+};
+
+/** 默认占位符随 locale 变化；支持常见语言，其余回退英文。 */
+export function getTimePickerPlaceholder(locale?: string): string {
+  const language = locale?.toLowerCase().split(/[-_]/)[0] ?? "en";
+  return PLACEHOLDERS[language] ?? PLACEHOLDERS.en!;
 }
 
 export function pad2(value: number): string {

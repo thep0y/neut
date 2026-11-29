@@ -20,7 +20,7 @@ export function TimePickerTrigger<
   const displayText = () => {
     const value = ctx.value();
     if (value) return ctx.formatTime(value);
-    return ctx.placeholder() ?? "Pick a time";
+    return ctx.placeholder();
   };
 
   return (

@@ -127,6 +127,19 @@ describe("TimePicker 集成 - 打开与关闭", () => {
   });
 });
 
+describe("TimePicker 集成 - locale", () => {
+  it("locale=zh 时占位符与列名本地化", () => {
+    renderTimePicker({ locale: "zh", defaultOpen: true });
+    flush();
+
+    expect(trigger()).toHaveTextContent("选择时间");
+    flush();
+    expect(listbox("小时")).toBeInTheDocument();
+    flush();
+    expect(listbox("分钟")).toBeInTheDocument();
+  });
+});
+
 describe("TimePicker 集成 - 默认 24 小时制", () => {
   it("渲染 Hour / Minute 两列，选项数量与 aria-label 正确", () => {
     renderTimePicker({ defaultOpen: true });
