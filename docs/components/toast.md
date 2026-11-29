@@ -64,7 +64,7 @@ toast.getToasts() / toast.getHistory()
 ```
 
 - 同 id 再次调用会**原地更新**，不会新增一条。
-- 新 toast 插到队首（列表顺序为新 → 旧）。
+- 新 toast 插到队首（列表顺序为新 → 旧；内部追加 + 派生反转，已有 toast 身份稳定）。
 - `dismiss(id)` 只是标记退场，真正移除发生在退场动画结束后。
 - `useSonner()` 返回响应式 `{ toasts }`，可用于自定义渲染或测试。
 - 单条的 `options.variant` 优先级最高：单条 > `toastOptions.variant` > `Toaster.variant` >

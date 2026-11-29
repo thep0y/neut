@@ -1,4 +1,4 @@
-import { createUniqueId } from "solid-js";
+import { createMemo, createUniqueId } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { createStore } from "solid-js";
 import type {
@@ -14,18 +14,33 @@ import type {
  * 只在本模块内写入：外部通过 `useSonner()` 读取、通过下面三个原语修改，
  * 保证"列表怎么变"只有一处实现（更新同 id、标记删除、真正移除）。
  */
-const [toasts, setToasts] = createStore<ToastT[]>([]);
+/**
+ * 内部按"旧 → 新"追加存储。
+ *
+ * 不能在前端直接 `unshift`：数组 store 的插入会让 index 0 换成新对象，
+ * 新 toast 与旧队首字段大多相同（默认 type/dismissible 等），Solid 会误判成
+ * "spread-copy 替换容器"（IMMUTABLE_UPDATE_IN_STORE）。追加只新增 index，
+ * 已有对象身份不变。
+ */
+const [storedToasts, setToasts] = createStore<ToastT[]>([]);
+
+/** 对外仍是"新 → 旧"：由 memo 反转，已有 toast 的对象身份保持不变 */
+const publicToasts = createMemo(() => [...storedToasts].reverse());
 
 export function useSonner() {
-  return { toasts };
+  return {
+    get toasts() {
+      return publicToasts();
+    },
+  };
 }
 
 export function getToasts() {
-  return toasts;
+  return publicToasts();
 }
 
 export function getHistory() {
-  return toasts;
+  return publicToasts();
 }
 
 export type CreateToastInput = ExternalToast & {
@@ -56,7 +71,7 @@ export function createToast(data: CreateToastInput): string {
         title: data.message ?? existing.title,
       });
     } else {
-      list.unshift(next);
+      list.push(next);
     }
   });
 

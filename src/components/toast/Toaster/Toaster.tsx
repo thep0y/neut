@@ -23,11 +23,11 @@ export const Toaster: Component<ToasterProps> = (props) => {
     props,
   );
 
-  const { toasts } = useSonner();
+  const sonner = useSonner();
 
   const { expanded, setExpanded, possiblePositions, visibleToastsForPosition } =
     useToaster({
-      toasts: () => toasts,
+      toasts: () => sonner.toasts,
       toasterId: () => merged.id,
       position: () => merged.position,
       visibleToasts: () => merged.visibleToasts,

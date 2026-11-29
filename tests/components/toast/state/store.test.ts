@@ -51,6 +51,20 @@ describe("createToast", () => {
     expect(ids()).toEqual(["fixed"]);
   });
 
+  it("新增 toast 只追加内部数组，已有 toast 对象身份不变", () => {
+    createToast({ id: "a", message: "一" });
+    flush();
+    const first = getToasts()[0]!;
+
+    createToast({ id: "b", message: "二" });
+    flush();
+
+    // 对外仍是"新在前"；但内部是追加，旧对象仍是同一个 store 代理，
+    // 不会被 index 0 的新对象替换（IMMUTABLE_UPDATE_IN_STORE 的来源）。
+    expect(ids()).toEqual(["b", "a"]);
+    expect(getToasts()[1]).toBe(first);
+  });
+
   it("新 toast 插到队首（新的在前）", () => {
     createToast({ id: "a", message: "一" });
     createToast({ id: "b", message: "二" });
