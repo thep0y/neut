@@ -347,6 +347,33 @@ jsdom 无法构造的场景（真实布局、滚动尺寸、`ResizeObserver` 回
   必要时 `vi.resetModules()` 重新 import 模块，避免测试互相污染。
   这类**模块级可变状态**是最容易产生"顺序相关失败"的地方，必须显式重置。
 
+### 5.8 Solid 诊断守卫与示例交互冒烟
+
+Solid 2 的 dev 诊断（`[EFFECT_RELAY_TEAR]` / `[UNSTABLE_LIST_IDENTITY]` /
+`[IMMUTABLE_UPDATE_IN_STORE]` / `[EFFECT_WRITES_OWN_SOURCE]` /
+`[STRICT_READ_UNTRACKED]` 等）是**非功能契约**，功能断言全绿并不代表没有告警。
+本仓库用两层守卫：
+
+1. **每个用例的诊断守卫**：`tests/utils/diagnostics.ts` 由 `vitest.setup.ts`
+   自动安装，捕获用例执行期间的 `console.warn` / `console.error`，用例结束后
+   任何 `[CODE]` 诊断都会让用例失败。
+   - 默认只豁免 `REACTIVITY_HALTED`（专门的错误边界用例会主动让它抛错）。
+   - 确属**测试替身/夹具自身缺陷**（不是组件库源码问题）的，才可在
+     `tests/diagnostics.allowlist.ts` 按测试文件登记 `code` 与原因；
+     禁止用豁免表掩盖组件库告警（与 `check:branches` 的 UNREACHABLE 同理，
+     条目失效会被要求清理）。
+2. **dev 示例两侧冒烟**：
+   - 静态：`tests/dev-examples.test.tsx` —— 全部 Section 挂载即断言零诊断；
+   - 交互：`tests/dev-interactions.test.tsx` —— 对每个 Section 通用驱动
+     触发器/下拉选项/日历翻页/选项勾选/消息滚动，再断言零诊断。
+     本轮修过的告警多数只在交互中出现（展开、关闭、切换受控 props），
+     静态渲染查不到。
+
+注意：jsdom 没有真实布局与动画帧，一部分布局/时序类诊断（如定位测量、
+`UNSTABLE_MEMO_OUTPUT`）在 jsdom 不触发；这些仍需浏览器端验证（见 §9）。
+但**不要**因为"交互冒烟暂时没抓到"就删掉它——它是静态渲染与浏览器之间
+唯一能自动化的反馈层。
+
 ### 5.7 测试名用中文，描述行为与场景
 
 ```ts

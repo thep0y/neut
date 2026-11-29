@@ -287,6 +287,12 @@ bun run dev           # http://localhost:7789，手动过一遍受影响的交�
 
 涉及 dev 的改动额外用 `vite build ./dev` 确认能构建。
 
+- 每个测试用例都受 `tests/utils/diagnostics.ts` 守卫：控制台出现未登记的
+  `[CODE]` 诊断即失败（默认只放行 `REACTIVITY_HALTED`）。测试替身自身缺陷
+  才可登记到 `tests/diagnostics.allowlist.ts` 并写明原因（见 TESTING.md §5.8）。
+- dev 示例改动同时跑静态冒烟 `tests/dev-examples.test.tsx` 与交互冒烟
+  `tests/dev-interactions.test.tsx`（后者会点击触发器/选项、翻月、勾选、滚动）。
+
 ## 不要做
 
 - 不要新增 `@radix-ui` / `@base-ui` / `kobalte` 等组件库依赖。
