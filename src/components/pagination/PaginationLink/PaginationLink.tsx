@@ -20,7 +20,7 @@ export const PaginationLink = (props: PaginationLinkProps) => {
       data-slot="pagination-link"
       data-active={dataBoolean(merged.isActive)}
       class={[clsx(merged.class)]}
-      icon={merged.page}
+      icon={merged.page === undefined ? undefined : String(merged.page)}
       aria-label={
         merged.page !== undefined && !merged.children
           ? `Page ${merged.page}`

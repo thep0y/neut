@@ -8,7 +8,6 @@ export const Tabs = (props: TabsProps) => {
     {
       orientation: "horizontal",
       loop: true,
-      dir: "ltr",
     } as const,
     props,
   );
@@ -50,7 +49,7 @@ export const Tabs = (props: TabsProps) => {
         value={merged.value}
         onValueChange={merged.onValueChange}
         orientation={merged.orientation}
-        dir={merged.dir}
+        dir={merged.dir ?? "auto"}
         loop={merged.loop}
       >
         {merged.children}

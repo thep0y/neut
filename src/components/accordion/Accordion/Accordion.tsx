@@ -14,7 +14,6 @@ export const Accordion = (props: AccordionProps) => {
       disabled: false,
       orientation: "vertical",
       keepMounted: false,
-      dir: "ltr",
     } as const,
     props,
   );

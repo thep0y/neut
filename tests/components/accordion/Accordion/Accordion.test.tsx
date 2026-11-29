@@ -20,7 +20,7 @@ function rootOf(container: HTMLElement): HTMLElement | null {
 }
 
 describe("Accordion - 结构与属性", () => {
-  it("渲染 section[data-slot=accordion]，默认竖向、ltr", () => {
+  it("渲染 section[data-slot=accordion]，默认竖向、dir 继承外层", () => {
     const { container } = render(() => (
       <Accordion>
         <Probe />
@@ -34,7 +34,7 @@ describe("Accordion - 结构与属性", () => {
     flush();
     expect(root.getAttribute("data-orientation")).toBe("vertical");
     flush();
-    expect(root.getAttribute("dir")).toBe("ltr");
+    expect(root).not.toHaveAttribute("dir");
     flush();
     expect(
       container.querySelector('[data-testid="orientation"]')?.textContent,

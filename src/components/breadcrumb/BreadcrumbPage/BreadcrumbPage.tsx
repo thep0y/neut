@@ -10,7 +10,6 @@ export const BreadcrumbPage = (props: BreadcrumbPageProps) => {
     <span
       role="link"
       data-slot="breadcrumb-page"
-      tabindex={0}
       aria-disabled="true"
       aria-current="page"
       class={[clsx(classes, props.class)]}
