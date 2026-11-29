@@ -148,6 +148,35 @@ describe("usePresence 退场", () => {
     expect(result()).toBe(false);
   });
 
+  it("抢占标记只消费一次，下一次关闭仍播退场动画", () => {
+    const element = document.createElement("div");
+    const {
+      result,
+      setVisible,
+      setSuppressExitAnimation,
+      clearSuppressExitAnimation,
+    } = setup({ visible: true, element });
+    setSuppressExitAnimation(true);
+
+    setVisible(false);
+    flush();
+    expect(result()).toBe(false);
+    expect(clearSuppressExitAnimation).toHaveBeenCalledTimes(1);
+
+    // 重新打开再正常关闭：suppress 已被消费，不应再跳过退场
+    setVisible(true);
+    flush();
+    expect(result()).toBe(true);
+
+    setVisible(false);
+    flush();
+    expect(result()).toBe(true);
+
+    animationEnd(element);
+    flush();
+    expect(result()).toBe(false);
+  });
+
   it("之前就不可见且没有元素时保持卸载", () => {
     const { result } = setup({ element: undefined });
 

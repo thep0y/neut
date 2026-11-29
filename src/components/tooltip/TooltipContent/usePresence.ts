@@ -53,12 +53,11 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
   let wasVisible: boolean | undefined;
   // compute 只读依赖；effect 里落 mounted 状态并接动画/兜底定时器。
   createEffect(
-    () => ({
-      visible: options.visible(),
-      element: options.element(),
-      suppress: options.suppressExitAnimation(),
-    }),
-    ({ visible, element, suppress }) => {
+    // suppress 只标记"这次关闭要立即卸载"，不要在 compute 里读：apply 里
+    // clear 它等于让 effect 写自己的依赖，会多跑一轮（EFFECT_WRITES_OWN_SOURCE，
+    // 中间还会渲染一帧旧状态）。apply 阶段用 untrack 取当前值，只消费一次。
+    () => ({ visible: options.visible(), element: options.element() }),
+    ({ visible, element }) => {
       const previous = wasVisible;
       wasVisible = visible;
 
@@ -72,7 +71,7 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
         setExitDone(true);
         return;
       }
-      if (suppress) {
+      if (untrack(options.suppressExitAnimation)) {
         options.clearSuppressExitAnimation();
         setExitDone(true);
         return;
