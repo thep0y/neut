@@ -8,7 +8,7 @@ import {
 } from "~/components/carousel";
 import { flush } from "solid-js";
 
-/** `CarouselDots`：按 itemCount 生成 tab，点击跳转，当前项用 aria-selected 表达 */
+/** `CarouselDots`：按 itemCount 生成 tab，点击跳转，当前项用 aria-current 表达 */
 
 function setup(options: { count?: number; class?: any } = {}) {
   const count = options.count ?? 3;
@@ -25,26 +25,32 @@ function setup(options: { count?: number; class?: any } = {}) {
 }
 
 const selected = () =>
-  screen.getAllByRole("tab").map((tab) => tab.getAttribute("aria-selected"));
+  screen
+    .getAllByRole("button", { name: /^Go to slide/ })
+    .map((tab) =>
+      tab.getAttribute("aria-current") === "true" ? "true" : "false",
+    );
 
 describe("CarouselDots - 渲染", () => {
-  it("渲染 tablist，每个 item 一个 tab 并带编号 aria-label", () => {
+  it("渲染 group，每个 item 一个按钮并带编号 aria-label", () => {
     setup({ count: 3 });
 
     flush();
 
     expect(
-      screen.getByRole("tablist", { name: "Slide navigation" }),
-    ).toBeInTheDocument();
-    flush();
-    expect(screen.getAllByRole("tab")).toHaveLength(3);
-    flush();
-    expect(
-      screen.getByRole("tab", { name: "Go to slide 2" }),
+      screen.getByRole("group", { name: "Slide navigation" }),
     ).toBeInTheDocument();
     flush();
     expect(
-      screen.getByRole("tab", { name: "Go to slide 3" }),
+      screen.getAllByRole("button", { name: /^Go to slide/ }),
+    ).toHaveLength(3);
+    flush();
+    expect(
+      screen.getByRole("button", { name: "Go to slide 2" }),
+    ).toBeInTheDocument();
+    flush();
+    expect(
+      screen.getByRole("button", { name: "Go to slide 3" }),
     ).toBeInTheDocument();
   });
 
@@ -53,13 +59,15 @@ describe("CarouselDots - 渲染", () => {
 
     flush();
 
-    expect(screen.queryAllByRole("tab")).toHaveLength(0);
+    expect(
+      screen.queryAllByRole("button", { name: /^Go to slide/ }),
+    ).toHaveLength(0);
   });
 
   it("自定义 class 追加到内置类名之后", () => {
     setup({ count: 1, class: "gap-4" });
 
-    const tablist = screen.getByRole("tablist");
+    const tablist = screen.getByRole("group", { name: "Slide navigation" });
     flush();
     expect(tablist).toHaveClass(
       "flex",
@@ -79,10 +87,10 @@ describe("CarouselDots - 当前态与跳转", () => {
     expect(selected()).toEqual(["true", "false", "false"]);
   });
 
-  it("点击某个 tab 跳转到对应项，并同步 aria-selected", () => {
+  it("点击某个 tab 跳转到对应项，并同步 aria-current", () => {
     setup({ count: 3 });
 
-    fireEvent.click(screen.getByRole("tab", { name: "Go to slide 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 3" }));
 
     flush();
 

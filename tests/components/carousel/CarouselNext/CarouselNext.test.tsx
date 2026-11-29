@@ -47,13 +47,17 @@ function setup(
 const next = () =>
   document.querySelector('[data-slot="carousel-next"]') as HTMLButtonElement;
 
-/** 当前选中的 dot 下标（-1 表示没有）；dots 用 role="tab" 表达 */
+/** 当前选中的 dot 下标（-1 表示没有）；dots 用带 aria-current 的按钮表达 */
 const activeDot = () =>
-  Array.from(document.querySelectorAll('[role="tab"]')).findIndex(
-    (dot) => dot.getAttribute("aria-selected") === "true",
-  );
+  Array.from(
+    document.querySelectorAll('[aria-label^="Go to slide"]'),
+  ).findIndex((dot) => dot.getAttribute("aria-current") === "true");
 const selected = () =>
-  screen.getAllByRole("tab").map((tab) => tab.getAttribute("aria-selected"));
+  screen
+    .getAllByRole("button", { name: /^Go to slide/ })
+    .map((tab) =>
+      tab.getAttribute("aria-current") === "true" ? "true" : "false",
+    );
 
 describe("CarouselNext - 语义与方向类名", () => {
   it("是名为 Next slide 的 carousel-next 按钮", () => {
@@ -125,7 +129,7 @@ describe("CarouselNext - 行为与边界", () => {
 
   it("非循环时最后一项禁用", () => {
     setup({ count: 3 });
-    fireEvent.click(screen.getByRole("tab", { name: "Go to slide 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 3" }));
 
     flush();
 
@@ -134,7 +138,7 @@ describe("CarouselNext - 行为与边界", () => {
 
   it("循环时最后一项仍可用，点击回到第一项", () => {
     setup({ count: 3, loop: true });
-    fireEvent.click(screen.getByRole("tab", { name: "Go to slide 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 3" }));
 
     flush();
 

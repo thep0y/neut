@@ -7,7 +7,7 @@ export const CarouselDots = (props: CarouselDotsProps) => {
 
   return (
     <div
-      role="tablist"
+      role="group"
       aria-label="Slide navigation"
       class={[
         clsx("flex items-center justify-center gap-1.5 pt-3", props.class),
@@ -16,8 +16,7 @@ export const CarouselDots = (props: CarouselDotsProps) => {
       {Array.from({ length: itemCount() }).map((_, i) => (
         <button
           type="button"
-          role="tab"
-          aria-selected={i === currentIndex() ? "true" : "false"}
+          aria-current={i === currentIndex() ? "true" : undefined}
           aria-label={`Go to slide ${i + 1}`}
           onClick={() => scrollTo(i)}
           class={clsx(

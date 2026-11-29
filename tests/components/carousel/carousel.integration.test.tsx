@@ -22,7 +22,11 @@ import {
  */
 
 const selected = () =>
-  screen.getAllByRole("tab").map((tab) => tab.getAttribute("aria-selected"));
+  screen
+    .getAllByRole("button", { name: /^Go to slide/ })
+    .map((tab) =>
+      tab.getAttribute("aria-current") === "true" ? "true" : "false",
+    );
 
 /**
  * slide 用 aria-hidden 表达非当前项，被 aria-hidden 的元素不在无障碍树里，
@@ -494,15 +498,21 @@ describe("carousel 整机 - 动态 item", () => {
 
     flush();
 
-    expect(screen.getAllByRole("tab")).toHaveLength(2);
+    expect(
+      screen.getAllByRole("button", { name: /^Go to slide/ }),
+    ).toHaveLength(2);
 
     setCount(3);
     flush();
-    expect(screen.getAllByRole("tab")).toHaveLength(3);
+    expect(
+      screen.getAllByRole("button", { name: /^Go to slide/ }),
+    ).toHaveLength(3);
 
     setCount(1);
     flush();
-    expect(screen.getAllByRole("tab")).toHaveLength(1);
+    expect(
+      screen.getAllByRole("button", { name: /^Go to slide/ }),
+    ).toHaveLength(1);
     flush();
     expect(screen.getByRole("button", { name: "Next slide" })).toBeDisabled();
 

@@ -95,7 +95,7 @@ describe("CarouselItem - 当前项标记", () => {
   it("切换索引后 aria-hidden 双向更新", () => {
     const { container } = setup({ count: 2 });
 
-    fireEvent.click(screen.getByRole("tab", { name: "Go to slide 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 2" }));
 
     flush();
 

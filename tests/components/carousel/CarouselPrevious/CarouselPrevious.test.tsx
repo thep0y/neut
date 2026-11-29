@@ -46,7 +46,11 @@ function setup(
 
 const previous = () => screen.getByRole("button", { name: "Previous slide" });
 const selected = () =>
-  screen.getAllByRole("tab").map((tab) => tab.getAttribute("aria-selected"));
+  screen
+    .getAllByRole("button", { name: /^Go to slide/ })
+    .map((tab) =>
+      tab.getAttribute("aria-current") === "true" ? "true" : "false",
+    );
 const root = () =>
   document.querySelector('[data-slot="carousel"]') as HTMLElement;
 
@@ -61,7 +65,7 @@ describe("CarouselPrevious - 语义与方向类名", () => {
 
   it("水平方向使用左侧居中定位与 active 位移修正", () => {
     setup({ orientation: "horizontal" });
-    fireEvent.click(screen.getByRole("tab", { name: "Go to slide 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 2" }));
     flush();
 
     flush();
@@ -77,7 +81,7 @@ describe("CarouselPrevious - 语义与方向类名", () => {
 
   it("垂直方向使用顶部居中定位并旋转图标", () => {
     setup({ orientation: "vertical" });
-    fireEvent.click(screen.getByRole("tab", { name: "Go to slide 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 2" }));
     flush();
 
     flush();
@@ -112,7 +116,7 @@ describe("CarouselPrevious - 语义与方向类名", () => {
 describe("CarouselPrevious - 行为与边界", () => {
   it("点击后后退一项", () => {
     setup({ count: 3 });
-    fireEvent.click(screen.getByRole("tab", { name: "Go to slide 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 3" }));
     flush();
 
     fireEvent.click(previous());

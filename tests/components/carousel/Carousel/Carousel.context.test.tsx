@@ -59,9 +59,8 @@ describe("useCarouselContext - 在 Carousel 内部", () => {
 
     flush();
 
-    expect(screen.getByRole("tab", { name: "Go to slide 1" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
+    expect(
+      screen.getByRole("button", { name: "Go to slide 1" }),
+    ).toHaveAttribute("aria-current", "true");
   });
 });
