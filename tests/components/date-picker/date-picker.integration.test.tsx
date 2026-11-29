@@ -22,6 +22,13 @@ function content(): HTMLElement | null {
   return document.querySelector('[data-slot="popover-content"]');
 }
 
+/** jsdom 不触发 CSS animation；派发 animationend 走完 Presence 退场。 */
+function finishExit() {
+  const el = content();
+  if (el) fireEvent.animationEnd(el);
+  flush();
+}
+
 function calendarRoot(): HTMLElement | null {
   return document.querySelector('[data-slot="calendar"]');
 }
@@ -93,6 +100,7 @@ describe("DatePicker - 浮层开关", () => {
 
     fireEvent.keyDown(triggerOf(container), { key: "Escape" });
     flush();
+    finishExit();
     expect(content()).toBeNull();
 
     fireEvent.keyDown(triggerOf(container), { key: "ArrowDown" });
@@ -122,6 +130,7 @@ describe("DatePicker - 选择日期", () => {
     flush();
     expect(onValueChange.mock.calls[0][0]).toEqual(target);
     flush();
+    finishExit();
     expect(content()).toBeNull();
     flush();
     expect(triggerOf(container).textContent).toContain("April 15, 2025");

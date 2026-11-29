@@ -21,6 +21,13 @@ const trigger = (): HTMLElement =>
   document.querySelector('[data-slot="popover-trigger"]') as HTMLElement;
 const content = (): HTMLElement | null =>
   document.querySelector('[data-slot="popover-content"]');
+
+/** jsdom 不触发 CSS animation；派发 animationend 走完 Presence 退场。 */
+function finishExit(): void {
+  const el = content();
+  if (el) fireEvent.animationEnd(el);
+  flush();
+}
 const listbox = (name: string): HTMLElement =>
   screen.getByRole("listbox", { name });
 const optionAt = (name: string, label: string): HTMLElement =>
@@ -90,6 +97,7 @@ describe("TimePicker 集成 - 打开与关闭", () => {
     fireEvent.keyDown(listbox("Hour"), { key: "Escape" });
 
     flush();
+    finishExit();
 
     expect(content()).toBeNull();
     flush();
@@ -102,6 +110,7 @@ describe("TimePicker 集成 - 打开与关闭", () => {
     fireEvent.pointerDown(document.body);
 
     flush();
+    finishExit();
 
     expect(content()).toBeNull();
   });
@@ -112,6 +121,7 @@ describe("TimePicker 集成 - 打开与关闭", () => {
     fireEvent.click(trigger());
 
     flush();
+    finishExit();
 
     expect(content()).toBeNull();
   });

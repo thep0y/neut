@@ -109,6 +109,10 @@ describe("Dialog - Escape 层栈", () => {
 
     flush();
 
+    const popoverEl = document.querySelector('[data-slot="popover-content"]');
+    expect(popoverEl).not.toBeNull();
+    if (popoverEl) fireEvent.animationEnd(popoverEl);
+    flush();
     expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
     flush();
     expect(trigger()).toHaveAttribute("data-state", "open");

@@ -52,7 +52,9 @@ export function usePopoverContent(
   );
 
   createEffect(
-    () => isVisible(),
+    // 动画状态跟 open 走，而不是 middlewareData.hide：referenceHidden 只影响
+    // 可见性/定位，不应让 Presence 无法进入 open 状态。
+    () => ctx.open(),
     (visible) => {
       if (!visible) {
         setAnimationState("closed");

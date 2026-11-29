@@ -1,8 +1,10 @@
-import { Show, omit, createMemo } from "solid-js";
+import { Show, omit, createMemo, createSignal, createEffect } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { clsx, createRefEffect } from "~/utils";
+import { callEventHandler, clsx, createRefEffect } from "~/utils";
+import { usePresence } from "~/hooks";
 import { getAlignment, getSide } from "~/lib";
 import { usePopoverContent } from "./usePopoverContent";
+import { useDialogFocus } from "~/components/dialog/DialogSurface/useDialogFocus";
 import { getPopoverTransformOrigin } from "./PopoverContent.utils";
 import type { PopoverContentProps } from "./PopoverContent.types";
 
@@ -12,6 +14,28 @@ import type { PopoverContentProps } from "./PopoverContent.types";
  */
 export function PopoverContent(props: PopoverContentProps) {
   const { ctx, pos, animationState } = usePopoverContent(() => props);
+  const [contentEl, setContentEl] = createSignal<HTMLElement>();
+  // 关闭时先保留挂载播退场动画，animationend 或 300ms 兜底后才卸载。
+  const mounted = usePresence({
+    visible: () => ctx.open(),
+    element: () => contentEl(),
+  });
+  const { handleKeyDown } = useDialogFocus(() => ctx.open() && ctx.modal());
+
+  // modal Popover 打开后把焦点移进内容；与 Dialog 一致，已在内容内则不抢。
+  createEffect(
+    () => ({ open: ctx.open(), modal: ctx.modal() }),
+    ({ open, modal }) => {
+      if (!open || !modal) return;
+      const raf = requestAnimationFrame(() => {
+        const el = contentEl();
+        if (el && !el.contains(document.activeElement)) {
+          el.focus({ preventScroll: true });
+        }
+      });
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   const rest = createMemo(() => ({
     ...omit(
@@ -28,7 +52,7 @@ export function PopoverContent(props: PopoverContentProps) {
   }));
 
   return (
-    <Show when={ctx.open()}>
+    <Show when={mounted()}>
       <Portal>
         {/*
           外层：只负责定位（position:fixed 来自 floatingStyles），不参与动画。
@@ -49,7 +73,16 @@ export function PopoverContent(props: PopoverContentProps) {
         >
           <div
             id={ctx.contentId}
+            ref={(el) => setContentEl(el)}
             role="dialog"
+            tabindex={ctx.modal() ? -1 : undefined}
+            onKeyDown={(event) => {
+              callEventHandler(
+                (props as { onKeyDown?: unknown }).onKeyDown,
+                event,
+              );
+              if (ctx.modal() && !event.defaultPrevented) handleKeyDown(event);
+            }}
             data-slot="popover-content"
             data-open={animationState() === "open" ? "" : undefined}
             data-closed={animationState() === "closed" ? "" : undefined}

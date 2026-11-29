@@ -59,6 +59,17 @@ function content(): HTMLElement | null {
   return document.querySelector('[data-slot="popover-content"]');
 }
 
+/** jsdom 不触发 CSS animation；手动派发 animationend 走完 Presence 退场。 */
+function finishExit() {
+  const el = content();
+  if (el) fireEvent.animationEnd(el);
+  flush();
+}
+
+function nextFrame() {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+}
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -106,6 +117,7 @@ describe("Popover - 基础状态", () => {
     await user.click(trigger());
 
     flush();
+    finishExit();
 
     expect(content()).toBeNull();
     flush();
@@ -380,6 +392,7 @@ describe("Popover - 受控模式", () => {
     await Promise.resolve();
 
     flush();
+    finishExit();
 
     expect(content()).toBeNull();
   });
@@ -624,5 +637,82 @@ describe("popover - 打开状态下按其它按键（回归）", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
     flush();
     expect(content()).toBeInTheDocument();
+  });
+});
+
+describe("Popover - Presence 与 modal 焦点", () => {
+  it("关闭后保留挂载，animationend 后才卸载", async () => {
+    renderPopover({ defaultOpen: true });
+
+    await nextFrame();
+    flush();
+
+    const el = content()!;
+    expect(el).toHaveAttribute("data-open");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+
+    expect(content()).toBe(el);
+    expect(el).toHaveAttribute("data-closed");
+
+    fireEvent.animationEnd(el);
+    flush();
+
+    expect(content()).toBeNull();
+  });
+
+  it("modal 时 content 可聚焦且打开后焦点进入", async () => {
+    renderPopover({ defaultOpen: true, modal: true });
+
+    await nextFrame();
+    flush();
+
+    expect(content()).toHaveAttribute("tabindex", "-1");
+    expect(content()).toHaveFocus();
+  });
+
+  it("非 modal 时 content 不可聚焦也不抢焦点", async () => {
+    renderPopover({ defaultOpen: true });
+
+    await nextFrame();
+    flush();
+
+    expect(content()).not.toHaveAttribute("tabindex");
+    expect(content()).not.toHaveFocus();
+  });
+
+  it("modal 内已有焦点时不抢焦点", async () => {
+    render(() => (
+      <Popover defaultOpen modal>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent>
+          <button type="button" data-testid="inner">
+            内部按钮
+          </button>
+        </PopoverContent>
+      </Popover>
+    ));
+    const inner = document.querySelector<HTMLElement>('[data-testid="inner"]')!;
+    inner.focus();
+
+    await nextFrame();
+    flush();
+
+    expect(document.activeElement).toBe(inner);
+  });
+
+  it("modal 打开时 Tab 在浮层内循环", async () => {
+    renderPopover({ defaultOpen: true, modal: true });
+
+    await nextFrame();
+    flush();
+
+    const el = content()!;
+    el.focus();
+    fireEvent.keyDown(el, { key: "Tab" });
+
+    // 内容里没有可聚焦元素时，Tab 被拦截并让焦点留在浮层本身。
+    expect(document.activeElement).toBe(el);
   });
 });
