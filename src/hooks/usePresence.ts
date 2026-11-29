@@ -26,6 +26,12 @@ export interface UsePresenceOptions {
   clearSuppressExitAnimation?: () => void;
   /** 兜底卸载延迟，默认 300ms */
   fallbackMs?: number;
+  /**
+   * 元素没有实际运行的 CSS animation 时立即卸载，不为不存在的动画白等兜底。
+   * jsdom 永远没有 CSS，测试里关闭即卸载；真实浏览器有 data-closed 动画时才等
+   * animationend。菜单类浮层用 true，Tooltip 保持 false。
+   */
+  skipWhenNoAnimation?: boolean;
 }
 
 /**
@@ -80,6 +86,14 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
         options.clearSuppressExitAnimation!();
         setExitDone(true);
         return;
+      }
+
+      if (options.skipWhenNoAnimation) {
+        const name = getComputedStyle(element).animationName;
+        if (name === "none" || name === "") {
+          setExitDone(true);
+          return;
+        }
       }
 
       const handleAnimationEnd = (event: AnimationEvent) => {

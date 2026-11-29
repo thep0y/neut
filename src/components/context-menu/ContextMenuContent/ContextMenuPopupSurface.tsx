@@ -1,8 +1,15 @@
-import { createEffect, createSignal, Show, type Accessor } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+  type Accessor,
+} from "solid-js";
 import { Portal, type JSX } from "@solidjs/web";
 import { getAlignment } from "~/lib";
 import { clsx, createRefEffect } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
+import { usePresence } from "~/hooks";
 import type {
   ContextMenuOrientation,
   ContextMenuSide,
@@ -49,6 +56,8 @@ export interface ContextMenuPopupSurfaceProps {
   children: JSX.Element;
   /** 其余透传到 popup 元素的属性 */
   rest: Record<string, any>;
+  /** 是否把 hide 中间件的 referenceHidden 用于隐藏定位层（Dropdown 使用） */
+  consumeHide?: boolean;
 }
 
 /**
@@ -60,6 +69,18 @@ export interface ContextMenuPopupSurfaceProps {
  */
 export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
   const runtime = props.runtime;
+  // 菜单类浮层：有 data-closed 动画时等 animationend，没有动画（jsdom、
+  // 用户禁用动画）就立即卸载，避免为不存在的动画白等 300ms。
+  const mounted = usePresence({
+    visible: props.open,
+    element: runtime.popupEl,
+    skipWhenNoAnimation: true,
+  });
+  const referenceHidden = createMemo(
+    () =>
+      props.consumeHide &&
+      (runtime.pos.middlewareData?.().hide?.referenceHidden ?? false),
+  );
 
   // 打开时延迟一帧再触发进场动画,给首次定位计算留出时间,避免"先出现在
   // 旧位置再跳过去"。
@@ -95,7 +116,7 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
   const transformOrigin = () => getContextMenuTransformOrigin(placement());
 
   return (
-    <Show when={props.open()}>
+    <Show when={mounted()}>
       <Portal>
         <div
           ref={createRefEffect((el) => {
@@ -110,11 +131,12 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
           data-slot={props.positionerSlot ?? "context-menu-positioner"}
           data-side={dataSide()}
           data-align={dataAlign()}
+          data-hidden={referenceHidden() ? "" : undefined}
           class="isolate z-50 outline-none"
           style={{
             ...runtime.pos.floatingStyles(),
             "z-index": 50,
-            opacity: runtime.pos.isPositioned() ? 1 : 0,
+            opacity: runtime.pos.isPositioned() && !referenceHidden() ? 1 : 0,
           }}
         >
           <div
@@ -132,6 +154,7 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
             tabindex={-1}
             data-slot={props.dataSlot}
             data-open={animationState() === "open" ? "" : undefined}
+            data-closed={animationState() === "closed" ? "" : undefined}
             data-side={dataSide()}
             data-align={dataAlign()}
             aria-activedescendant={runtime.popupCtx.activeId()}

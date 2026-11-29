@@ -90,7 +90,13 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
         return;
       }
       if (!shouldFocus) return;
-      if (document.activeElement !== document.body) return;
+      const active = document.activeElement;
+      const insideClosingContent =
+        active instanceof Element &&
+        active.closest('[data-slot$="-content"]') !== null;
+      // 外部点击时焦点已落在用户点中的目标上，不能抢；关闭中的菜单内容
+      // 不算"用户目标"，它马上会被卸载，仍应把焦点还给触发器。
+      if (active !== document.body && !insideClosingContent) return;
       const el = triggerEl?.isConnected ? triggerEl : undefined;
       el?.focus({ preventScroll: true });
     },

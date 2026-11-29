@@ -56,6 +56,7 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
       runtime={runtime}
       positionerSlot="dropdown-menu-positioner"
       dataSlot="dropdown-menu-content"
+      consumeHide
       contentId={root.contentId}
       labelledBy={root.triggerId}
       orientation={root.orientation}

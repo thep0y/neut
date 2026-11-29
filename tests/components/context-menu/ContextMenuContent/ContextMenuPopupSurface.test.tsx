@@ -14,6 +14,7 @@ interface RuntimeHarness {
   setPositionerEl: (el: HTMLElement | undefined) => void;
   setAvailableHeight: (value: number | undefined) => void;
   setPositioned: (value: boolean) => void;
+  setReferenceHidden: (value: boolean) => void;
   setActiveId: (id: string | undefined) => void;
   setupOnOpen: ReturnType<typeof vi.fn>;
   setPopup: ReturnType<typeof vi.fn>;
@@ -25,6 +26,7 @@ function fakeRuntime(): RuntimeHarness {
   const [positionerEl, setPositionerEl] = createSignal<HTMLElement>();
   const [availableHeight, setAvailableHeight] = createSignal<number>();
   const [positioned, setPositioned] = createSignal(false);
+  const [referenceHidden, setReferenceHidden] = createSignal(false);
   const [activeId, setActiveId] = createSignal<string | undefined>();
 
   const setupOnOpen = vi.fn();
@@ -43,6 +45,9 @@ function fakeRuntime(): RuntimeHarness {
         transform: "translate(0px, 0px)",
       }),
       isPositioned: positioned,
+      middlewareData: () => ({
+        hide: { referenceHidden: referenceHidden() },
+      }),
     },
     popupEl,
     setPopupEl,
@@ -61,6 +66,7 @@ function fakeRuntime(): RuntimeHarness {
     setPositionerEl,
     setAvailableHeight,
     setPositioned,
+    setReferenceHidden,
     setActiveId,
     setupOnOpen,
     setPopup,
@@ -80,11 +86,12 @@ function renderSurface(
     onPointerEnter?: () => void;
     onPointerLeave?: () => void;
     rest?: Record<string, unknown>;
+    consumeHide?: boolean;
     children?: unknown;
   } = {},
   harness = fakeRuntime(),
 ) {
-  const [open] = createSignal(options.open ?? true);
+  const [open, setOpen] = createSignal(options.open ?? true);
   const [side] = createSignal<ContextMenuSide>(options.side ?? "right");
   const [dir] = createSignal<"ltr" | "rtl" | undefined>(options.dir);
 
@@ -94,6 +101,7 @@ function renderSurface(
       dataSlot="context-menu-content"
       positionerSlot={options.positionerSlot}
       contentId="content-1"
+      consumeHide={options.consumeHide}
       open={open}
       side={side}
       dir={dir}
@@ -109,7 +117,7 @@ function renderSurface(
     </ContextMenuPopupSurface>
   ));
 
-  return { ...result, harness };
+  return { ...result, harness, setOpen };
 }
 
 function popup(): HTMLElement {
@@ -347,5 +355,68 @@ describe("ContextMenuPopupSurface - 卸载", () => {
     flush();
 
     expect(unregister).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ContextMenuPopupSurface - Presence 与 hide", () => {
+  it("有 CSS 动画时关闭保留挂载，animationend 后才卸载", async () => {
+    const spy = vi
+      .spyOn(window, "getComputedStyle")
+      .mockReturnValue({ animationName: "fade-out" } as CSSStyleDeclaration);
+    const { setOpen } = renderSurface();
+
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    flush();
+    const content = document.querySelector(
+      '[data-slot="context-menu-content"]',
+    )!;
+    expect(content).toHaveAttribute("data-open");
+
+    setOpen(false);
+    flush();
+
+    expect(document.querySelector('[data-slot="context-menu-content"]')).toBe(
+      content,
+    );
+    expect(content).toHaveAttribute("data-closed");
+
+    fireEvent.animationEnd(content);
+    flush();
+
+    expect(
+      document.querySelector('[data-slot="context-menu-content"]'),
+    ).toBeNull();
+    spy.mockRestore();
+  });
+
+  it("没有 CSS 动画时关闭立即卸载（不等兜底）", () => {
+    const { setOpen } = renderSurface();
+
+    flush();
+    setOpen(false);
+    flush();
+
+    expect(
+      document.querySelector('[data-slot="context-menu-content"]'),
+    ).toBeNull();
+  });
+
+  it("consumeHide 时 referenceHidden 会隐藏定位层", () => {
+    const harness = fakeRuntime();
+    renderSurface({ consumeHide: true }, harness);
+    flush();
+
+    const positioner = document.querySelector(
+      '[data-slot="context-menu-positioner"]',
+    ) as HTMLElement;
+    harness.setReferenceHidden(true);
+    flush();
+
+    expect(positioner).toHaveAttribute("data-hidden");
+    expect(positioner.style.opacity).toBe("0");
+
+    harness.setReferenceHidden(false);
+    flush();
+    expect(positioner).not.toHaveAttribute("data-hidden");
   });
 });
