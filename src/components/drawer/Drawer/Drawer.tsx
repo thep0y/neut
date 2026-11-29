@@ -56,6 +56,17 @@ export function Drawer(props: DrawerProps): JSX.Element {
     },
   );
 
+  // 退场兜底：自定义样式覆盖 transition、motion-reduce 或忘写 transition 时，
+  // transitionend 不会触发；没有兜底会让 show 永久为 true（滚动锁定也永不释放）。
+  createEffect(
+    () => ({ open: open(), show: show() }),
+    (state) => {
+      if (state.open || !state.show) return;
+      const timer = window.setTimeout(() => setShow(false), 300);
+      return () => window.clearTimeout(timer);
+    },
+  );
+
   const restoreFocus = () => {
     const el = trigger();
     if (el && typeof el.focus === "function") {
@@ -77,8 +88,10 @@ export function Drawer(props: DrawerProps): JSX.Element {
     if (props.open === undefined) setInternalOpen(next);
   };
 
-  // Modal 打开时锁定页面滚动，浮层内部仍可滚动
-  useScrollLock(() => open() && modal(), {
+  // Modal 打开时锁定页面滚动，浮层内部仍可滚动。
+  // 用 `show` 而不是 `open`：退场动画期间保持锁滚动，否则正文滚动条会在
+  // 面板还在滑出时出现，页面位移看起来像"闪一下"。
+  useScrollLock(() => show() && modal(), {
     allowedSelector: '[data-slot="drawer-popup"]',
   });
 

@@ -329,6 +329,24 @@ describe("sheet 集成 - 根节点与滚动锁定", () => {
     expect(document.querySelector('[data-slot="dialog"]')).toBeNull();
   });
 
+  it("关闭时保持滚动锁定，退场动画结束后才释放", () => {
+    render(() => <Composed sheet={{ defaultOpen: true }} />);
+
+    flush();
+    expect(document.body.style.overflowY).toBe("hidden");
+
+    fireEvent.click(overlay() as HTMLElement);
+    flush();
+
+    // 退场动画期间正文滚动条不能提前出现（否则关闭瞬间会闪一下/页面位移）
+    expect(document.body.style.overflowY).toBe("hidden");
+
+    fireEvent.animationEnd(content()!);
+    flush();
+
+    expect(document.body.style.overflowY).toBe("");
+  });
+
   it("lockScroll=false 时不锁文档滚动，默认锁住", () => {
     const { unmount } = render(() => (
       <Composed sheet={{ defaultOpen: true, lockScroll: false }} />

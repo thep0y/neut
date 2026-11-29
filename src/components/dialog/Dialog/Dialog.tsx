@@ -51,7 +51,9 @@ export const Dialog = (props: DialogProps) => {
 
   // 打开期间默认锁定页面滚动：锁住文档滚动并拦截浮层之外的滚轮/触摸，
   // 内容区自身仍可滚动。传 lockScroll={false} 可关闭该行为。
-  useScrollLock(() => open() && lockScroll(), {
+  // 锁到 `show` 变 false（退场动画结束）为止：若关闭一开始就解锁，正文滚动条
+  // 会在遮罩还在退场时立刻出现，页面横向位移，看起来像"关闭时闪一下"。
+  useScrollLock(() => show() && lockScroll(), {
     allowedSelector: "[data-dialog-surface]",
   });
 

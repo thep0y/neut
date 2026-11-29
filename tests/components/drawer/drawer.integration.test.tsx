@@ -185,6 +185,50 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
+  it("关闭时保持滚动锁定，退场 transition 结束后才释放", () => {
+    render(() => <Composed drawer={{ defaultOpen: true }} />);
+
+    flush();
+    expect(document.body.style.overflowY).toBe("hidden");
+
+    fireEvent.click(
+      document.querySelector('[data-slot="drawer-close"]') as HTMLElement,
+    );
+    flush();
+
+    // 退场过程中不能提前解锁，否则正文滚动条会在面板滑出时出现（闪一下）
+    expect(document.body.style.overflowY).toBe("hidden");
+
+    fireEvent.transitionEnd(popupEl());
+    flush();
+
+    expect(document.body.style.overflowY).toBe("");
+  });
+
+  it("退场 transition 不触发时，300ms 兜底卸载并释放滚动锁定", () => {
+    vi.useFakeTimers();
+    render(() => <Composed drawer={{ defaultOpen: true }} />);
+
+    flush();
+    expect(document.body.style.overflowY).toBe("hidden");
+
+    fireEvent.click(
+      document.querySelector('[data-slot="drawer-close"]') as HTMLElement,
+    );
+    flush();
+
+    const mounted = popupEl();
+    expect(mounted).not.toBeNull();
+    expect(document.body.style.overflowY).toBe("hidden");
+
+    vi.advanceTimersByTime(300);
+    flush();
+
+    expect(popup()).toBeNull();
+    expect(document.body.style.overflowY).toBe("");
+    vi.useRealTimers();
+  });
+
   it("Esc 关闭抽屉，reason=escape-key", async () => {
     const onOpenChange = vi.fn();
     render(() => <Composed drawer={{ defaultOpen: true, onOpenChange }} />);
