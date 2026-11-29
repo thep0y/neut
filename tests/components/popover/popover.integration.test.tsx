@@ -640,6 +640,34 @@ describe("popover - 打开状态下按其它按键（回归）", () => {
   });
 });
 
+describe("Popover - 关闭还焦", () => {
+  it("Escape 关闭后焦点还给 trigger", () => {
+    renderPopover({ defaultOpen: true });
+    flush();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+
+    expect(document.activeElement).toBe(trigger());
+  });
+});
+
+describe("Popover - 无 trigger 的受控关闭", () => {
+  it("没有 reference 时关闭不抛错也不聚焦", () => {
+    render(() => (
+      <Popover defaultOpen>
+        <PopoverContent>内容</PopoverContent>
+      </Popover>
+    ));
+    flush();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+
+    expect(content()).not.toBeNull();
+  });
+});
+
 describe("Popover - Presence 与 modal 焦点", () => {
   it("关闭后保留挂载，animationend 后才卸载", async () => {
     renderPopover({ defaultOpen: true });

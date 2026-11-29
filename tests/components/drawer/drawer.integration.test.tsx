@@ -132,6 +132,58 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     expect(popupEl()).toHaveAttribute("tabindex", "-1");
   });
 
+  it("用户 onKeyDown preventDefault 时不再执行内部 Tab 循环", async () => {
+    const onKeyDown = vi.fn((event: KeyboardEvent) => event.preventDefault());
+    render(() => (
+      <Drawer defaultOpen modal>
+        <DrawerContent onKeyDown={onKeyDown}>
+          <button type="button" data-testid="first">
+            第一个
+          </button>
+          <button type="button" data-testid="last">
+            第二个
+          </button>
+        </DrawerContent>
+      </Drawer>
+    ));
+    await nextFrame();
+    flush();
+
+    const last = document.querySelector<HTMLElement>('[data-testid="last"]')!;
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(last);
+  });
+
+  it("modal 抽屉 Tab 在面板内首尾循环", async () => {
+    render(() => (
+      <Drawer defaultOpen modal>
+        <DrawerContent>
+          <button type="button" data-testid="first">
+            第一个
+          </button>
+          <button type="button" data-testid="last">
+            第二个
+          </button>
+        </DrawerContent>
+      </Drawer>
+    ));
+    await nextFrame();
+    flush();
+
+    const first = document.querySelector<HTMLElement>('[data-testid="first"]')!;
+    const last = document.querySelector<HTMLElement>('[data-testid="last"]')!;
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(document.activeElement).toBe(first);
+
+    first.focus();
+    fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(last);
+  });
+
   it("打开后焦点落在面板上", async () => {
     render(() => <Composed />);
 

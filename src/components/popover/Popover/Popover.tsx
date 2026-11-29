@@ -1,4 +1,10 @@
-import { createMemo, createSignal, createUniqueId, untrack } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  untrack,
+} from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { PopoverContext } from "./Popover.context";
 import type { PopoverContextValue, PopoverProps } from "./Popover.types";
@@ -39,6 +45,24 @@ export function Popover(props: PopoverProps): JSX.Element {
 
   const [reference, setReference] = createSignal<Element>();
   const [floating, setFloating] = createSignal<HTMLElement>();
+
+  // 非 modal Popover 关闭时若焦点掉回 body（Escape/程序化关闭），还给触发器；
+  // 外部点击的目标不算"丢焦点"，不抢。
+  let previousOpen: boolean | undefined;
+  createEffect(
+    () => ({ open: open(), reference: reference() }),
+    ({ open: isOpen, reference: el }) => {
+      const wasOpen = previousOpen;
+      previousOpen = isOpen;
+      if (!wasOpen || isOpen) return;
+      const active = document.activeElement;
+      const insideClosingContent =
+        active instanceof Element &&
+        active.closest('[data-slot="popover-content"]') !== null;
+      if (active !== document.body && !insideClosingContent) return;
+      if (el instanceof HTMLElement) el.focus({ preventScroll: true });
+    },
+  );
 
   const commit = (next: boolean) => {
     if (props.open === undefined) setInternalOpen(next);

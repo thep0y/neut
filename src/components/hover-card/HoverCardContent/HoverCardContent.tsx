@@ -50,6 +50,14 @@ export function HoverCardContent(props: HoverCardContentProps) {
             ref={setContentElement}
             id={ctx.contentId}
             role="dialog"
+            tabindex={-1}
+            // 没有标题部件时给一个默认可访问名；调用方可用 aria-label /
+            // aria-labelledby 覆盖。
+            aria-label={
+              props["aria-label"] ??
+              (props["aria-labelledby"] ? undefined : "Hover card")
+            }
+            onFocusIn={() => ctx.keepOpen()}
             data-slot="hover-card-content"
             data-state={animationState()}
             data-side={getSide(pos.placement())}

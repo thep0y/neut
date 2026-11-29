@@ -1,6 +1,7 @@
 import { Show, createEffect, createSignal, omit, createMemo } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { clsx, createRefEffect } from "~/utils";
+import { callEventHandler, clsx, createRefEffect } from "~/utils";
+import { useFocusTrap } from "~/hooks";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import { DrawerOverlay } from "../DrawerOverlay";
 import { DrawerSwipeHandle } from "../DrawerSwipeHandle";
@@ -22,6 +23,9 @@ export function DrawerContent(props: DrawerContentProps) {
   const rest = createMemo(() => ({ ...omit(props, "class", "children") }));
   const swipe = useDrawerSwipe(ctx);
   const [entered, setEntered] = createSignal(false);
+  const { handleKeyDown } = useFocusTrap(() => ctx.show() && ctx.modal(), {
+    restoreFocus: false,
+  });
 
   const direction = () => ctx.swipeDirection();
   const horizontal = () => isHorizontal(direction());
@@ -83,6 +87,13 @@ export function DrawerContent(props: DrawerContentProps) {
             tabindex={-1}
             data-slot="drawer-popup"
             data-state={ctx.open() ? "open" : "closed"}
+            onKeyDown={(event) => {
+              callEventHandler(
+                (rest() as { onKeyDown?: unknown }).onKeyDown,
+                event,
+              );
+              if (!event.defaultPrevented) handleKeyDown(event);
+            }}
             data-swipe-axis={axis()}
             data-swipe-direction={direction()}
             data-swiping={swipe.dragging() ? "" : undefined}

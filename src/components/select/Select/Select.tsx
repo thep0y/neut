@@ -1,5 +1,6 @@
 import {
   type Accessor,
+  createEffect,
   createMemo,
   createSignal,
   createStore,
@@ -107,6 +108,24 @@ export function Select<T extends SelectOptionValue = string>(
       if (idx !== -1) list.splice(idx, 1);
     });
   };
+
+  // Escape/外部关闭时若焦点掉回 body，把焦点还给触发器（选项点选路径
+  // 由 selectValue 自己处理）。
+  let previousOpen: boolean | undefined;
+  createEffect(
+    () => ({ open: open(), reference: reference() }),
+    ({ open: isOpen, reference: el }) => {
+      const wasOpen = previousOpen;
+      previousOpen = isOpen;
+      if (!wasOpen || isOpen) return;
+      const active = document.activeElement;
+      const insideClosingContent =
+        active instanceof Element &&
+        active.closest('[data-slot="select-content"]') !== null;
+      if (active !== document.body && !insideClosingContent) return;
+      if (el instanceof HTMLElement) el.focus({ preventScroll: true });
+    },
+  );
 
   const close = () => setOpen(false);
 

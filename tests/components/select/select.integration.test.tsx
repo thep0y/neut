@@ -227,6 +227,18 @@ describe("Select - 选项交互", () => {
     expect(document.activeElement).toBe(trigger());
   });
 
+  it("Escape 关闭后焦点还给 trigger", async () => {
+    renderSelect({ defaultOpen: true });
+    await waitForMount();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+
+    expect(isOpen()).toBe(false);
+    flush();
+    expect(document.activeElement).toBe(trigger());
+  });
+
   it("选中后 trigger 展示新的 label", async () => {
     renderSelect({ defaultOpen: true });
     await waitForMount();

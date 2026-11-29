@@ -36,7 +36,13 @@ export function useHoverCardTrigger(options: Options) {
       if (pointerDown || isDisabled()) return;
       ctx.openImmediate();
     };
-    const onBlur = () => {
+    const onBlur = (event: Event) => {
+      // 焦点从 trigger 移到卡片内的链接时不能关闭，否则键盘用户无法使用内容。
+      const related = (event as FocusEvent).relatedTarget as Node | null;
+      if (related && ctx.floating()?.contains(related)) {
+        ctx.keepOpen();
+        return;
+      }
       ctx.closeImmediate();
     };
     const onKeyDown = (event: Event) => {

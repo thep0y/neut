@@ -335,6 +335,44 @@ describe("HoverCard - 键盘与焦点（跳过延时）", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it("content 可聚焦、有默认可访问名", () => {
+    renderCard({ defaultOpen: true });
+    flush();
+
+    expect(content()).toHaveAttribute("tabindex", "-1");
+    expect(content()).toHaveAttribute("aria-label", "Hover card");
+  });
+
+  it("传 aria-labelledby 时不再输出默认 aria-label", () => {
+    renderCard({
+      defaultOpen: true,
+      contentProps: { "aria-labelledby": "hover-title" },
+    });
+    flush();
+
+    expect(content()).toHaveAttribute("aria-labelledby", "hover-title");
+    expect(content()).not.toHaveAttribute("aria-label");
+  });
+
+  it("blur 到卡片内链接时保持打开", () => {
+    render(() => (
+      <HoverCard defaultOpen>
+        <HoverCardTrigger>悬停我</HoverCardTrigger>
+        <HoverCardContent>
+          <a href="#detail">详情</a>
+        </HoverCardContent>
+      </HoverCard>
+    ));
+    flush();
+
+    const link = content()!.querySelector("a")!;
+    link.focus();
+    fireEvent.blur(trigger(), { relatedTarget: link });
+    flush();
+
+    expect(content()).not.toBeNull();
+  });
+
   it("disabled 时 focus 不打开", async () => {
     renderCard({ disabled: true });
 

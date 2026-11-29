@@ -86,11 +86,11 @@ const UNREACHABLE = new Map([
     "effect 首次执行时 element 尚未由 ref 写入，if (el) 的 false 侧属于挂载前的一次性路径，之后 element 恒存在",
   ],
   [
-    "src/components/popover/Popover/Popover.tsx:49",
+    "src/components/popover/Popover/Popover.tsx:73",
     "纵深防御：Popover 作为状态所有者在 openPopover 上自守 disabled，不依赖调用方先检查；触发器侧同名守卫已被用例覆盖",
   ],
   [
-    "src/components/popover/Popover/Popover.tsx:58",
+    "src/components/popover/Popover/Popover.tsx:82",
     "同上（togglePopover）",
   ],
   [
