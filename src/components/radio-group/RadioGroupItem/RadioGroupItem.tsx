@@ -131,6 +131,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       data-slot="radio-group-item"
       data-value={props.value}
       data-checked={checked() ? "" : undefined}
+      data-unchecked={checked() ? undefined : ""}
       disabled={isDisabled()}
       style={props.style}
       dir={props.dir}

@@ -69,7 +69,8 @@ export const Switch = (props: SwitchProps) => {
     <span
       data-slot="switch"
       data-size={merged.size}
-      data-checked={dataBoolean(checked())}
+      data-checked={checked() ? "" : undefined}
+      data-unchecked={checked() ? undefined : ""}
       data-disabled={
         merged.disabled === undefined
           ? undefined
@@ -95,7 +96,8 @@ export const Switch = (props: SwitchProps) => {
       <span
         data-slot="switch-thumb"
         class={classes.thumb}
-        data-checked={dataBoolean(checked())}
+        data-checked={checked() ? "" : undefined}
+        data-unchecked={checked() ? undefined : ""}
       />
       {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: 隐藏的原生 checkbox 只用于表单同步，焦点由外层 span 管理 */}
       <input

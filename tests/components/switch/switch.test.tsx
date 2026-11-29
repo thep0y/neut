@@ -129,7 +129,9 @@ describe("Switch - 渲染与 ARIA", () => {
 
     expect(sw()).toHaveAttribute("aria-checked", "false");
     flush();
-    expect(sw()).toHaveAttribute("data-checked", "false");
+    expect(sw()).not.toHaveAttribute("data-checked");
+    flush();
+    expect(sw()).toHaveAttribute("data-unchecked");
   });
 
   it("defaultChecked 时初始打开", () => {
@@ -139,7 +141,7 @@ describe("Switch - 渲染与 ARIA", () => {
 
     expect(sw()).toHaveAttribute("aria-checked", "true");
     flush();
-    expect(sw()).toHaveAttribute("data-checked", "true");
+    expect(sw()).toHaveAttribute("data-checked");
   });
 
   it("滑块也镜像 data-checked（驱动位移动画）", () => {
@@ -147,7 +149,7 @@ describe("Switch - 渲染与 ARIA", () => {
 
     flush();
 
-    expect(thumb()).toHaveAttribute("data-checked", "true");
+    expect(thumb()).toHaveAttribute("data-checked");
   });
 
   it("渲染 sr-only 的原生 checkbox", () => {
@@ -213,7 +215,7 @@ describe("Switch - 点击交互", () => {
 
     flush();
 
-    expect(thumb()).toHaveAttribute("data-checked", "true");
+    expect(thumb()).toHaveAttribute("data-checked");
   });
 
   it("点击后原生 input 同步", () => {

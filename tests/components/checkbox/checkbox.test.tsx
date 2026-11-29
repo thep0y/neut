@@ -101,9 +101,11 @@ describe("Checkbox - 渲染与 ARIA", () => {
     flush();
 
     expect(box()).toHaveAttribute("aria-checked", "false");
-    // 注意：data-checked 是 "false"/"true" 字符串，未选中时**仍然存在**
+    // data-checked 现在是 presence 语义：未选中输出 data-unchecked。
     flush();
-    expect(box()).toHaveAttribute("data-checked", "false");
+    expect(box()).not.toHaveAttribute("data-checked");
+    flush();
+    expect(box()).toHaveAttribute("data-unchecked");
   });
 
   it("defaultChecked 时初始选中", () => {
@@ -113,7 +115,9 @@ describe("Checkbox - 渲染与 ARIA", () => {
 
     expect(box()).toHaveAttribute("aria-checked", "true");
     flush();
-    expect(box()).toHaveAttribute("data-checked", "true");
+    expect(box()).toHaveAttribute("data-checked");
+    flush();
+    expect(box()).not.toHaveAttribute("data-unchecked");
   });
 
   it("indeterminate 映射为 aria-checked=mixed 与 input.indeterminate", () => {

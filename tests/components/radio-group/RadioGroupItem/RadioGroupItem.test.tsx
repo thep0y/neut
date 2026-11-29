@@ -63,6 +63,8 @@ describe("RadioGroupItem - 渲染", () => {
     flush();
     expect(item("a").hasAttribute("data-checked")).toBe(false);
     flush();
+    expect(item("a")).toHaveAttribute("data-unchecked");
+    flush();
     expect(
       item("a").querySelector('[data-slot="radio-group-indicator"]'),
     ).toBeNull();

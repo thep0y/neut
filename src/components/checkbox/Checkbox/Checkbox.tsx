@@ -98,7 +98,8 @@ export const Checkbox = (props: CheckboxProps) => {
         aria-disabled={merged.disabled ? "true" : undefined}
         data-disabled={merged.disabled ? "true" : undefined}
         data-indeterminate={merged.indeterminate ? "" : undefined}
-        data-checked={checked() ? "true" : "false"}
+        data-checked={checked() ? "" : undefined}
+        data-unchecked={checked() ? undefined : ""}
         // 自引用 aria-labelledby 只在调用方没有提供 aria-label/aria-labelledby
         // 时使用；否则它的优先级会让 aria-label 的可访问名变成空字符串。
         aria-labelledby={
