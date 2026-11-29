@@ -29,6 +29,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
           <div
             id={ctx.contentId}
             data-slot="combobox-content"
+            data-chips={ctx.multiple() ? "" : undefined}
             data-side={merged.side}
             data-align={merged.align}
             class={clsx(

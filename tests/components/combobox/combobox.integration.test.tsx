@@ -31,6 +31,7 @@ function renderCombobox(
     onValueChange?: (v: unknown) => void;
     onOpenChange?: (open: boolean) => void;
     itemToStringValue?: (item: string) => string;
+    autoHighlight?: boolean;
   } = {},
 ) {
   const items = props.items ?? ["apple", "banana", "cherry"];
@@ -46,6 +47,7 @@ function renderCombobox(
       onValueChange={props.onValueChange}
       onOpenChange={props.onOpenChange}
       itemToStringValue={props.itemToStringValue}
+      autoHighlight={props.autoHighlight}
     >
       <ComboboxInput placeholder="搜索" />
       <ComboboxContent>
@@ -766,5 +768,50 @@ describe("Combobox - 受控模式", () => {
     expect(options()).toHaveLength(0);
     flush();
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("Combobox - autoHighlight 与浮层接线", () => {
+  it("autoHighlight 打开时高亮第一个可用项", () => {
+    renderCombobox({ autoHighlight: true });
+    flush();
+
+    expect(input().getAttribute("aria-activedescendant")).toBe(options()[0].id);
+  });
+
+  it("autoHighlight 过滤结果为空时保持无高亮", () => {
+    renderCombobox({ autoHighlight: true });
+    flush();
+
+    input().value = "zzz";
+    fireEvent.input(input());
+    flush();
+
+    expect(input()).not.toHaveAttribute("aria-activedescendant");
+  });
+
+  it("不传 autoHighlight 时保持无高亮", () => {
+    renderCombobox();
+    flush();
+
+    expect(input()).not.toHaveAttribute("aria-activedescendant");
+  });
+
+  it("multiple 时 content 带 data-chips", () => {
+    renderCombobox({ multiple: true });
+    flush();
+
+    expect(
+      document.querySelector('[data-slot="combobox-content"]'),
+    ).toHaveAttribute("data-chips");
+  });
+
+  it("content 写出 --transform-origin", () => {
+    renderCombobox();
+    flush();
+
+    const outer = document.querySelector('[data-slot="combobox-content"]')!
+      .parentElement as HTMLElement;
+    expect(outer.style.getPropertyValue("--transform-origin")).not.toBe("");
   });
 });

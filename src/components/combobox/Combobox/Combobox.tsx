@@ -69,6 +69,7 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     props.open !== undefined ? props.open : internalOpen(),
   );
   const disabled = createMemo(() => !!props.disabled);
+  const autoHighlight = createMemo(() => !!props.autoHighlight);
   const lockScroll = createMemo(() => props.lockScroll ?? true);
 
   // 打开期间默认锁定页面滚动：锁住文档滚动并拦截浮层之外的滚轮/触摸，
@@ -174,6 +175,22 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     },
   );
 
+  // autoHighlight：打开或过滤结果变化时把高亮落到第一个可用项。
+  // compute 只读依赖，apply 写 activeIndex；写入不会反过来触发本 effect。
+  createEffect(
+    () => ({
+      open: open(),
+      auto: autoHighlight(),
+      filtered: filteredItems(),
+      disabledItems: disabledItems(),
+    }),
+    ({ open: isOpen, auto, filtered, disabledItems: disabledSet }) => {
+      if (!isOpen || !auto) return;
+      const index = filtered.findIndex((item) => !disabledSet.has(item));
+      if (index !== -1) setInternalActiveIndex(index);
+    },
+  );
+
   const selectedItems = createMemo(() => {
     const current = value();
     if (current == null) return [] as T[];
@@ -232,6 +249,7 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     itemToStringValue: (item) => itemToStringValue()(item),
     activeIndex,
     setActiveIndex,
+    autoHighlight,
     reference,
     setReference,
     floating,

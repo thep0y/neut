@@ -80,6 +80,8 @@ export interface ComboboxContextValue<T = any> {
   itemToStringValue: (item: T) => string;
   activeIndex: Accessor<number>;
   setActiveIndex: (index: number) => void;
+  /** 打开/过滤时是否自动高亮第一个可用项 */
+  autoHighlight: Accessor<boolean>;
   reference: Accessor<HTMLElement | undefined>;
   setReference: (el: HTMLElement | undefined) => void;
   floating: Accessor<HTMLElement | undefined>;

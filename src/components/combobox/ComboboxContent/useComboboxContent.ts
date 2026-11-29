@@ -1,5 +1,13 @@
 import { createEffect } from "solid-js";
-import { createPositioner, flip, hide, offset, shift, size } from "~/lib";
+import {
+  createPositioner,
+  flip,
+  getTransformOrigin,
+  hide,
+  offset,
+  shift,
+  size,
+} from "~/lib";
 import { toPlacement } from "./ComboboxContent.utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import type { ComboboxContentProps } from "./ComboboxContent.types";
@@ -60,12 +68,18 @@ export const useComboboxContent = (
     },
   );
 
-  const style = () => ({
-    ...pos.floatingStyles(),
-    "z-index": 1000,
-    opacity: pos.isPositioned() ? 1 : 0,
-    width: referenceWidth() ? `${referenceWidth()}px` : undefined,
-  });
+  const style = () => {
+    const width = referenceWidth();
+    return {
+      ...pos.floatingStyles(),
+      "z-index": 1000,
+      opacity: pos.isPositioned() ? 1 : 0,
+      width: width ? `${width}px` : undefined,
+      // 内层样式用这两个变量控制宽度与缩放原点；之前只声明了类名没赋值。
+      "--anchor-width": width ? `${width}px` : undefined,
+      "--transform-origin": getTransformOrigin(pos.placement()),
+    };
+  };
 
   return { ctx, style };
 };
