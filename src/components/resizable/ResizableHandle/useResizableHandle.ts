@@ -52,6 +52,8 @@ export function useResizableHandle(options: Options) {
     onPointerDown: drag.onPointerDown,
     onPointerMove: drag.onPointerMove,
     onPointerUp: drag.onPointerUp,
+    onPointerCancel: drag.onPointerCancel,
+    onLostPointerCapture: drag.onLostPointerCapture,
     onKeyDown,
   };
 }

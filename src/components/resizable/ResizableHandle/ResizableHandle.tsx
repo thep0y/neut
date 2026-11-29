@@ -61,6 +61,8 @@ export function ResizableHandle(props: ResizableHandleProps) {
       onPointerDown={handlers.onPointerDown}
       onPointerMove={handlers.onPointerMove}
       onPointerUp={handlers.onPointerUp}
+      onPointerCancel={handlers.onPointerCancel}
+      onLostPointerCapture={handlers.onLostPointerCapture}
       onKeyDown={handlers.onKeyDown}
       class={[clsx(handleClasses, merged.class)]}
     >

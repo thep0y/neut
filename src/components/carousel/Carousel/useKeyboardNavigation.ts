@@ -15,7 +15,17 @@ export interface KeyboardNavigationOptions {
 export function useKeyboardNavigation(options: KeyboardNavigationOptions) {
   const { orientation, scrollPrev, scrollNext } = options;
 
+  const isEditableTarget = (target: EventTarget | null): boolean => {
+    if (!(target instanceof HTMLElement)) return false;
+    return (
+      target.isContentEditable ||
+      target.closest("input, textarea, select, [contenteditable=true]") !== null
+    );
+  };
+
   const handleKeyDown = (e: KeyboardEvent) => {
+    // 轮播内的输入框/可编辑区域自己处理方向键与 Home/End，不能当成翻页。
+    if (e.defaultPrevented || isEditableTarget(e.target)) return;
     const isH = orientation() === "horizontal";
     if ((isH && e.key === "ArrowLeft") || (!isH && e.key === "ArrowUp")) {
       e.preventDefault();

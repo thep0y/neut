@@ -50,6 +50,18 @@ const listOnly = process.argv.includes("--list");
  */
 const UNREACHABLE = new Map([
   [
+    "src/components/carousel/Carousel/useAutoPlay.ts:22",
+    "SSR 守卫：typeof document === undefined 只在服务端渲染时成立，jsdom 测试恒有 document",
+  ],
+  [
+    "src/components/carousel/Carousel/useAutoPlay.ts:48",
+    "同上：document 在测试环境恒存在，服务端分支不可达",
+  ],
+  [
+    "src/components/resizable/ResizableHandle/resizable.handle-drag.ts:115",
+    "finish 只由 pointerup/pointercancel/lostpointercapture 三个入口调用，入口已先校验 drag 存在，因此 !drag 这一侧不可达",
+  ],
+  [
     "src/components/accordion/AccordionTrigger/AccordionTrigger.tsx:19",
     "禁用守卫：AccordionTrigger 只渲染 <button disabled>，Solid 的事件委托对 disabled 元素直接跳过，click 不会进入该处理器",
   ],
@@ -124,14 +136,6 @@ const UNREACHABLE = new Map([
   [
     "src/components/questionnaire/questionnaire.utils.ts:102",
     "末尾 return 0：a===b 与任一方未连接已在上方返回；连接且不同的节点必置 FOLLOWING 或 PRECEDING",
-  ],
-  [
-    "src/components/resizable/ResizableHandle/resizable.handle-drag.ts:67",
-    "flush 只作为 onPointerMove 排的 rAF 回调执行，而 pending 在同一函数里先于排帧写入，执行时必非空",
-  ],
-  [
-    "src/components/resizable/ResizableHandle/resizable.handle-drag.ts:114",
-    "位于 if (drag.frame !== null) 之内：能进入说明 onPointerMove 已写过 pending，故 false 侧不可达",
   ],
   [
     "src/hooks/useScrollLock.ts:111",

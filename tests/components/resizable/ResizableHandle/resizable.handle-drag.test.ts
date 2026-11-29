@@ -83,9 +83,16 @@ function setup(
   handle.addEventListener("pointerdown", drag.onPointerDown);
   handle.addEventListener("pointermove", drag.onPointerMove);
   handle.addEventListener("pointerup", drag.onPointerUp);
+  handle.addEventListener("pointercancel", drag.onPointerCancel);
+  handle.addEventListener("lostpointercapture", drag.onLostPointerCapture);
 
   const dispatch = (
-    type: "pointerdown" | "pointermove" | "pointerup",
+    type:
+      | "pointerdown"
+      | "pointermove"
+      | "pointerup"
+      | "pointercancel"
+      | "lostpointercapture",
     init: Parameters<typeof pointerEvent>[1] = {},
   ) => {
     const event = pointerEvent(type, init);
@@ -356,6 +363,78 @@ describe("createHandleDrag 结束与清理", () => {
     expect(ctx.endDrag).toHaveBeenCalledTimes(1);
     flush();
     expect(ctx.commitLayout).toHaveBeenCalledTimes(1);
+  });
+
+  it("pointercancel 结束拖拽并落最后一帧", () => {
+    const { dispatch, ctx, onDragging } = setup();
+    dispatch("pointerdown", { clientX: 100 });
+    dispatch("pointermove", { clientX: 140 });
+    dispatch("pointercancel");
+
+    flush();
+
+    expect(ctx.endDrag).toHaveBeenCalledTimes(1);
+    expect(onDragging).toHaveBeenLastCalledWith(false);
+    expect(ctx.commitLayout).toHaveBeenCalledTimes(1);
+    expect(ctx.setAdjacentSize).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.any(Number),
+    );
+  });
+
+  it("lostpointercapture 结束拖拽", () => {
+    const { dispatch, drag, ctx } = setup();
+    dispatch("pointerdown", { clientX: 100 });
+    drag.onLostPointerCapture(
+      pointerEvent("lostpointercapture", { pointerId: 1 }),
+    );
+
+    flush();
+
+    expect(ctx.endDrag).toHaveBeenCalledTimes(1);
+    expect(ctx.commitLayout).toHaveBeenCalledTimes(1);
+  });
+
+  it("lostpointercapture 在没有拖拽时是空操作", () => {
+    const { drag } = setup();
+
+    expect(() =>
+      drag.onLostPointerCapture(
+        pointerEvent("lostpointercapture", { pointerId: 1 }),
+      ),
+    ).not.toThrow();
+  });
+
+  it("pointercancel 在没有 pending 帧时也能收尾", () => {
+    const { dispatch, ctx } = setup();
+    dispatch("pointerdown", { clientX: 100 });
+    dispatch("pointercancel");
+
+    flush();
+
+    expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
+    expect(ctx.endDrag).toHaveBeenCalledTimes(1);
+  });
+
+  it("pointercancel 的 pointerId 不匹配时忽略", () => {
+    const { dispatch, ctx } = setup();
+    dispatch("pointerdown", { clientX: 100 });
+    dispatch("pointercancel", { pointerId: 9 });
+
+    flush();
+
+    expect(ctx.endDrag).not.toHaveBeenCalled();
+  });
+
+  it("拖拽中 dispose 会复位 dragging", () => {
+    const { dispatch, drag, ctx, onDragging } = setup();
+    dispatch("pointerdown", { clientX: 100 });
+
+    drag.dispose();
+    flush();
+
+    expect(ctx.endDrag).toHaveBeenCalledTimes(1);
+    expect(onDragging).toHaveBeenLastCalledWith(false);
   });
 
   it("dispose 会取消尚未落地的帧", () => {

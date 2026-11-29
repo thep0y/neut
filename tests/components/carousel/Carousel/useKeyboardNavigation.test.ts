@@ -49,7 +49,7 @@ function setupReactive() {
 }
 
 /** 派发一次可取消的 keydown，返回事件本身用于断言 defaultPrevented */
-function press(target: HTMLElement, key: string) {
+function press(target: HTMLElement | SVGElement, key: string) {
   const event = new KeyboardEvent("keydown", {
     key,
     cancelable: true,
@@ -58,6 +58,55 @@ function press(target: HTMLElement, key: string) {
   target.dispatchEvent(event);
   return event;
 }
+
+describe("useKeyboardNavigation - 可编辑目标与已消费事件", () => {
+  it("输入框里的方向键不翻页，也不阻止默认行为", () => {
+    const root = document.createElement("section");
+    const input = document.createElement("input");
+    root.appendChild(input);
+    const { scrollNext, scrollPrev } = setup(root);
+
+    const event = press(input, "ArrowRight");
+
+    flush();
+
+    expect(scrollNext).not.toHaveBeenCalled();
+    flush();
+    expect(scrollPrev).not.toHaveBeenCalled();
+    flush();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it("非 HTMLElement 目标（如 SVG）仍按普通目标处理", () => {
+    const root = document.createElement("section");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    root.appendChild(svg);
+    const { scrollNext } = setup(root);
+
+    press(svg, "ArrowRight");
+
+    flush();
+
+    expect(scrollNext).toHaveBeenCalledTimes(1);
+  });
+
+  it("已 defaultPrevented 的事件不再翻页", () => {
+    const root = document.createElement("section");
+    const { scrollNext } = setup(root);
+
+    const event = new KeyboardEvent("keydown", {
+      key: "ArrowRight",
+      cancelable: true,
+      bubbles: true,
+    });
+    event.preventDefault();
+    root.dispatchEvent(event);
+
+    flush();
+
+    expect(scrollNext).not.toHaveBeenCalled();
+  });
+});
 
 describe("useKeyboardNavigation - 水平方向", () => {
   it("ArrowLeft 触发上一张并阻止默认滚动", () => {
