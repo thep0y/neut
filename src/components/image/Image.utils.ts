@@ -193,8 +193,64 @@ export function getImgProps(
       preload: merged.preload || merged.priority,
       placeholder: merged.placeholder,
       fill,
+      state: {
+        fill,
+        style,
+        placeholder: merged.placeholder,
+        blurDataURL,
+        stat,
+        widthInt,
+        heightInt,
+        objectFit: merged.objectFit,
+        objectPosition: merged.objectPosition,
+      },
     },
   };
+}
+
+interface ImageStateInputs {
+  fill: boolean;
+  style: ImageProps["style"];
+  placeholder: string;
+  blurDataURL: string | undefined;
+  stat: ReturnType<typeof resolveStaticImport>;
+  widthInt: number | undefined;
+  heightInt: number | undefined;
+  objectFit: string | undefined;
+  objectPosition: string | undefined;
+}
+
+/**
+ * 只重算依赖「加载状态」的两段样式。
+ *
+ * getImgProps 里还有 dev 校验、loader 调用、LCP 登记等副作用，每次
+ * blurComplete/showAltText 变化都重跑会重复调用自定义 loader；派生结果只
+ * 保留与加载状态无关的部分，这里用 meta.state 补上最终样式。
+ */
+export function applyImageLoadState(
+  result: ImgPropsResult,
+  state: { blurComplete: boolean; showAltText: boolean },
+): ImgProps {
+  const raw = result.meta.state as ImageStateInputs;
+  const imgStyle = computeImgStyle({
+    fill: raw.fill,
+    showAltText: state.showAltText,
+    style: raw.style,
+    local: {
+      objectFit: raw.objectFit,
+      objectPosition: raw.objectPosition,
+    },
+  });
+  const placeholderStyle = computePlaceholderStyle({
+    blurComplete: state.blurComplete,
+    placeholder: raw.placeholder,
+    blurDataURL: raw.blurDataURL,
+    stat: raw.stat,
+    widthInt: raw.widthInt,
+    heightInt: raw.heightInt,
+    imgStyle,
+  });
+  return { ...result.props, style: { ...imgStyle, ...placeholderStyle } };
 }
 
 // ─── 私有步骤 ─────────────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Image } from "~/components/image/Image";
 import { flush } from "solid-js";
 
@@ -14,6 +14,31 @@ function imgOf(container: HTMLElement): HTMLImageElement {
 function preloadLinks(): NodeListOf<HTMLLinkElement> {
   return document.head.querySelectorAll("link[rel='preload'][as='image']");
 }
+
+describe("Image - 加载状态副作用", () => {
+  it("图片加载完成不重复调用自定义 loader", () => {
+    const loader = vi.fn(
+      ({ src, width }: { src: string; width: number }) =>
+        `/_image?url=${src}&w=${width}`,
+    );
+    const { container } = render(() => (
+      <Image
+        src="https://example.com/a.png"
+        alt="图"
+        width={640}
+        height={480}
+        loader={loader}
+      />
+    ));
+    flush();
+    const callsAfterRender = loader.mock.calls.length;
+
+    fireEvent.load(imgOf(container));
+    flush();
+
+    expect(loader.mock.calls.length).toBe(callsAfterRender);
+  });
+});
 
 describe("Image - 基础渲染", () => {
   it("渲染 img，保留 src / alt 与 data-nimg", () => {

@@ -12,7 +12,7 @@ import type {
   ImgPropsResult,
   PlaceholderValue,
 } from "./Image.types";
-import { getImgProps } from "./Image.utils";
+import { applyImageLoadState, getImgProps } from "./Image.utils";
 import ImageElement from "./ImageElement";
 import ImagePreload from "./ImagePreload";
 
@@ -40,16 +40,22 @@ export const Image: Component<ImageProps> = (props) => {
 
   // ── 派生属性 ──────────────────────────────────────────────────────────────
   // getImgProps 将 ImageProps 转换为原生 img 可接受的属性集
+  // 只在不依赖加载状态的输入变化时重算：dev 校验、loader、LCP 登记都是
+  // 副作用，不能因为 blurComplete/showAltText 翻转而重复执行。
   const result = createMemo(
     (): ImgPropsResult =>
       getImgProps(props, {
         imgConf: config,
-        blurComplete: blurComplete(),
-        showAltText: showAltText(),
+        blurComplete: false,
+        showAltText: false,
       }),
   );
 
-  const imgAttributes = () => result().props;
+  const imgAttributes = () =>
+    applyImageLoadState(result(), {
+      blurComplete: blurComplete(),
+      showAltText: showAltText(),
+    });
   const imgMeta = () => result().meta;
 
   return (

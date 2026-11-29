@@ -176,6 +176,8 @@ export interface ImgPropsResult {
     placeholder: PlaceholderValue;
     fill: boolean;
     preload: boolean;
+    /** @internal applyImageLoadState 重算样式所需的原始输入 */
+    state?: unknown;
   };
 }
 
