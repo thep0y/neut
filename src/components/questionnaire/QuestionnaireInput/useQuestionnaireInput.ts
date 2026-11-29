@@ -65,21 +65,11 @@ export function useQuestionnaireInput(options: Options) {
     },
   );
 
-  // 受控同步：value 变化时把 hasText(value) 写回 Item 的选中集合。
-  // 非受控：value 恒为 undefined（受控/非受控由同一个 accessor 判定），
-  // 因此这里没有"按 value 写 defaultValue"的分支——之前那句
-  // `else if (value !== undefined)` 永远不成立，已删除。
-  createEffect(
-    () => ({
-      element: input(),
-      value: options.value(),
-      controlled: controlled(),
-    }),
-    (state) => {
-      if (!state.element || !state.controlled) return;
-      item.syncControlledAnswerSelection(id, hasText(state.value));
-    },
-  );
+  // 受控填充态同样改为登记取值器，由 Item 的 selections memo 在同一次
+  // flush 内派生（effect 回写会让读取该题状态的子组件多渲染一帧）。
+  const controlledChecked = () =>
+    controlled() ? hasText(options.value()) : undefined;
+  onSettled(() => item.registerControlledAnswer(id, controlledChecked));
 
   const handleChange = (event: Event) => {
     const target = event.target as HTMLInputElement;

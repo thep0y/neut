@@ -81,6 +81,7 @@ export function useQuestionnaireItem(
     setAnswerDefault,
     setAnswerSelectionFromInteraction,
     syncControlledAnswerSelection,
+    registerControlledAnswer,
     getAnswerByElement,
   } = book;
 
@@ -182,6 +183,7 @@ export function useQuestionnaireItem(
     setAnswerDefault,
     setAnswerSelectionFromInteraction,
     syncControlledAnswerSelection,
+    registerControlledAnswer,
   };
 
   const registerElement = (target: HTMLElement) => {

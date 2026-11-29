@@ -28,6 +28,18 @@ export interface AnswerBookkeeping {
   setAnswerDefault: (id: string, selected: boolean) => void;
   setAnswerSelectionFromInteraction: (id: string, selected: boolean) => void;
   syncControlledAnswerSelection: (id: string, selected: boolean) => void;
+  /**
+   * 登记一个"受控选中"取值器。受控选项的选中态由调用方 props 决定（例如
+   * `checked={runtime() === "local"}`），这里只登记取值器，不写入任何信号。
+   *
+   * `selections` 是 `internalSelections` + 这些取值器的派生 memo：受控 props
+   * 变化时同一次 flush 内就得到新选中集合，不需要 effect 回写（否则会
+   * 出现 EFFECT_RELAY_TEAR：先按新 runtime + 旧 selections 渲染，再补写）。
+   */
+  registerControlledAnswer: (
+    id: string,
+    checked: Accessor<boolean | undefined>,
+  ) => () => void;
   getAnswerByElement: (target: Element) => QuestionnaireAnswerEntry | null;
 
   /** 标记已交互（首次校验失败后才显示错误） */
@@ -49,7 +61,13 @@ export function createAnswerBookkeeping(
   options: AnswerBookkeepingOptions,
 ): AnswerBookkeeping {
   const [answers, setAnswers] = createSignal<QuestionnaireAnswerEntry[]>([]);
-  const [selections, setSelections] = createSignal<string[]>([]);
+  const [internalSelections, setInternalSelections] = createSignal<string[]>(
+    [],
+  );
+  /** 受控选项的选中态取值器；只登记，不写选中集合 */
+  const [controlledAnswers, setControlledAnswers] = createSignal<
+    Array<{ id: string; checked: Accessor<boolean | undefined> }>
+  >([]);
   const [defaults, setDefaults] = createSignal<string[]>([]);
   const [skipped, setSkipped] = createSignal(false);
   const [touched, setTouched] = createSignal(false);
@@ -63,17 +81,40 @@ export function createAnswerBookkeeping(
    */
   const multiple = untrack(() => !!options.multiple());
 
-  const applySelection = (id: string, selected: boolean) => {
-    setSelections((prev) => {
-      if (!selected) {
-        return prev.includes(id) ? prev.filter((value) => value !== id) : prev;
-      }
-      if (!multiple) {
-        return prev.length === 1 && prev[0] === id ? prev : [id];
-      }
-      return prev.includes(id) ? prev : [...prev, id];
-    });
+  /** 纯函数版本：把"某 id 选中/取消"合并进现有集合 */
+  const mergeSelection = (
+    prev: string[],
+    id: string,
+    selected: boolean,
+  ): string[] => {
+    if (!selected) {
+      return prev.includes(id) ? prev.filter((value) => value !== id) : prev;
+    }
+    if (!multiple) {
+      return prev.length === 1 && prev[0] === id ? prev : [id];
+    }
+    return prev.includes(id) ? prev : [...prev, id];
   };
+
+  const applySelection = (id: string, selected: boolean) => {
+    setInternalSelections((prev) => mergeSelection(prev, id, selected));
+  };
+
+  /**
+   * 对外选中集合 = 交互/默认写入的内部集合 + 受控取值器派生结果。
+   *
+   * 读取受控取值器让 props 变化在同一次 flush 内直接反映到 selections，
+   * 子组件的 `checked/required` 等 prop 无需等 effect 回写。
+   */
+  const selections = createMemo(() => {
+    let selected = internalSelections();
+    for (const entry of controlledAnswers()) {
+      const checked = entry.checked();
+      if (checked === undefined) continue;
+      selected = mergeSelection(selected, entry.id, checked);
+    }
+    return selected;
+  });
 
   const hasInputAnswer = createMemo(() =>
     answers().some(
@@ -132,13 +173,13 @@ export function createAnswerBookkeeping(
 
     registerAnswerSelection(id, initialSelected) {
       if (initialSelected) {
-        setSelections((prev) => {
+        setInternalSelections((prev) => {
           if (!multiple) return prev.length ? prev : [id];
           return prev.includes(id) ? prev : [...prev, id];
         });
       }
       return () => {
-        setSelections((prev) => prev.filter((value) => value !== id));
+        setInternalSelections((prev) => prev.filter((value) => value !== id));
         setDefaults((prev) => prev.filter((value) => value !== id));
       };
     },
@@ -164,6 +205,14 @@ export function createAnswerBookkeeping(
       applySelection(id, selected);
     },
 
+    registerControlledAnswer(id, checked) {
+      setControlledAnswers((prev) => [...prev, { id, checked }]);
+      return () =>
+        setControlledAnswers((prev) =>
+          prev.filter((entry) => entry.id !== id || entry.checked !== checked),
+        );
+    },
+
     getAnswerByElement(target) {
       return answers().find((entry) => entry.element === target) ?? null;
     },
@@ -174,7 +223,7 @@ export function createAnswerBookkeeping(
 
     skip() {
       if (options.required()) return false;
-      setSelections([]);
+      setInternalSelections([]);
       setSkipped(true);
       return true;
     },
@@ -182,7 +231,9 @@ export function createAnswerBookkeeping(
     reset() {
       setTouched(false);
       setSkipped(false);
-      setSelections(multiple ? [...defaults()] : defaults().slice(0, 1));
+      setInternalSelections(
+        multiple ? [...defaults()] : defaults().slice(0, 1),
+      );
       setResetVersion((value) => value + 1);
     },
   };

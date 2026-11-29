@@ -2,6 +2,7 @@ import {
   createEffect,
   createSignal,
   createUniqueId,
+  onSettled,
   type Accessor,
 } from "solid-js";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
@@ -88,19 +89,10 @@ export function useQuestionnaireChoice(options: Options) {
       id,
     });
 
-  // 受控同步 + reset 后强制同步 DOM checked
-  createEffect(
-    () => ({
-      element: input(),
-      controlled: options.checked?.(),
-      version: item.resetVersion(),
-    }),
-    (state) => {
-      if (state.element && state.controlled !== undefined) {
-        item.syncControlledAnswerSelection(id, state.controlled);
-      }
-    },
-  );
+  // 受控选中态由 Item 的 selections memo 直接读取本 createAccessor 派生：
+  // 不再用 effect 把 checked 回写成选中集合（否则 runtime/checked 变化时，
+  // 子组件会先按新 checked + 旧 selections 渲染一帧，触发 EFFECT_RELAY_TEAR）。
+  onSettled(() => item.registerControlledAnswer(id, () => options.checked?.()));
 
   createEffect(
     () => ({ element: input(), checked: checkedResolved() }),

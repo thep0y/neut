@@ -33,6 +33,9 @@ function createFakeItemContext(
     setAnswerDefault: vi.fn(),
     setAnswerSelectionFromInteraction: vi.fn(),
     syncControlledAnswerSelection: vi.fn(),
+    registerControlledAnswer: vi.fn(
+      (_id: string, _checked: () => boolean | undefined) => () => {},
+    ),
   };
 
   const ctx: QuestionnaireItemContextValue = {
@@ -56,6 +59,7 @@ function createFakeItemContext(
     setAnswerDefault: calls.setAnswerDefault,
     setAnswerSelectionFromInteraction: calls.setAnswerSelectionFromInteraction,
     syncControlledAnswerSelection: calls.syncControlledAnswerSelection,
+    registerControlledAnswer: calls.registerControlledAnswer,
     ...overrides,
   };
 
@@ -361,15 +365,17 @@ describe("useQuestionnaireChoice - 注册与同步", () => {
     cleanup();
   });
 
-  it("受控时同步受控选中状态", () => {
+  it("受控时登记选中取值器（不通过 effect 回写选中集合）", () => {
     const { calls, cleanup } = renderChoice({ checked: true });
 
     flush();
 
-    expect(calls.syncControlledAnswerSelection).toHaveBeenCalledWith(
+    expect(calls.registerControlledAnswer).toHaveBeenCalledTimes(1);
+    expect(calls.registerControlledAnswer.mock.calls[0]?.[0]).toEqual(
       expect.any(String),
-      true,
     );
+    expect(calls.registerControlledAnswer.mock.calls[0]?.[1]?.()).toBe(true);
+    expect(calls.syncControlledAnswerSelection).not.toHaveBeenCalled();
 
     cleanup();
   });

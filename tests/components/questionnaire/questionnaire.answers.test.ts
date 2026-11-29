@@ -244,6 +244,69 @@ describe("createAnswerBookkeeping 选中解析", () => {
     flush();
     expect(result.selections()).toEqual([]);
   });
+
+  it("受控取值器变化时选中集合同帧派生（不靠 effect 回写）", () => {
+    const { result } = setup({ multiple: false });
+    const [checked, setChecked] = createSignal(false);
+    result.registerControlledAnswer("choice-a", checked);
+
+    flush();
+
+    expect(result.selections()).toEqual([]);
+
+    setChecked(true);
+    flush();
+
+    expect(result.selections()).toEqual(["choice-a"]);
+
+    setChecked(false);
+    flush();
+
+    expect(result.selections()).toEqual([]);
+  });
+
+  it("多选时多个受控取值器取并集", () => {
+    const { result } = setup({ multiple: true });
+    const [checkedA] = createSignal(true);
+    const [checkedB, setCheckedB] = createSignal(false);
+    result.registerControlledAnswer("a", checkedA);
+    result.registerControlledAnswer("b", checkedB);
+
+    flush();
+
+    expect(result.selections()).toEqual(["a"]);
+
+    setCheckedB(true);
+    flush();
+
+    expect(result.selections()).toEqual(["a", "b"]);
+  });
+
+  it("取值器返回 undefined 时视为未受控，不改动选中集合", () => {
+    const { result } = setup({ multiple: false });
+    const unchecked = () => undefined;
+    result.registerControlledAnswer("a", unchecked);
+    result.setAnswerSelectionFromInteraction("a", true);
+
+    flush();
+
+    expect(result.selections()).toEqual(["a"]);
+  });
+
+  it("注销受控取值器后不再参与派生", () => {
+    const { result } = setup({ multiple: false });
+    const [checked] = createSignal(true);
+    const unregister = result.registerControlledAnswer("a", checked);
+
+    flush();
+
+    expect(result.selections()).toEqual(["a"]);
+
+    unregister();
+    flush();
+
+    expect(result.selections()).toEqual([]);
+  });
 });
 
 describe("createAnswerBookkeeping 默认值", () => {

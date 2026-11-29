@@ -67,6 +67,11 @@ export interface QuestionnaireItemContextValue {
   setAnswerDefault: (id: string, selected: boolean) => void;
   setAnswerSelectionFromInteraction: (id: string, selected: boolean) => void;
   syncControlledAnswerSelection: (id: string, selected: boolean) => void;
+  /** 登记受控选中取值器：选中态由 props 派生，不通过 effect 回写 */
+  registerControlledAnswer: (
+    id: string,
+    checked: Accessor<boolean | undefined>,
+  ) => () => void;
 }
 
 export const QuestionnaireRootContext =

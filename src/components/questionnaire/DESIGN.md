@@ -68,7 +68,9 @@ Questionnaire (form)              # Root:激活项、进度、导航、校验、
   Enter 或 Mod+Enter 提交。
 - **答案**:`QuestionnaireChoice`(单选 radio / `multiple` 时 checkbox)、`QuestionnaireInput`
   (选中后才带 `name` 参与 FormData,未选中用 `form=""` 排除)。
-- **选中模型**:Item 维护选中集合;受控 `checked` 走 `syncControlledAnswerSelection`,
+- **选中模型**:Item 维护内部选中集合;受控 `checked`/输入 `value` 通过
+  `registerControlledAnswer` 登记取值器，由 `selections` memo 在同一次 flush 内派生，
+  不再用 effect 回写（避免 EFFECT_RELAY_TEAR）；
   非受控走 `setAnswerSelectionFromInteraction`;`defaultChecked`/`defaultValue` 注册为默认值,
   reset 时恢复。
 - **校验**:`required` + `invalid` + `touched`;`noValidate` 默认 true(组件校验),

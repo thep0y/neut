@@ -1,11 +1,4 @@
-import {
-  createEffect,
-  createSignal,
-  Show,
-  untrack,
-  omit,
-  createMemo,
-} from "solid-js";
+import { createEffect, createSignal, Show, omit, createMemo } from "solid-js";
 import { clsx } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { useAccordionItemContext } from "../AccordionItem/AccordionItem.context";

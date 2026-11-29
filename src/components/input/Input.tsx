@@ -4,7 +4,6 @@ import {
   omit,
   createMemo,
   merge,
-  untrack,
 } from "solid-js";
 import type { InputProps } from "./Input.types";
 import { clsx, forwardRef, mergeRefs } from "~/utils";
