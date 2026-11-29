@@ -138,6 +138,39 @@ describe("SliderThumb", () => {
     expect(updateValue).toHaveBeenCalledWith(0, 41);
   });
 
+  it("用户 style 与 --position 合并，不被覆盖", () => {
+    const { container } = render(
+      () => <SliderThumb index={0} style={{ color: "red" }} />,
+      {
+        wrapper: wrapper(
+          fakeCtx({ values: () => [40], orientation: () => "horizontal" }),
+        ),
+      },
+    );
+    flush();
+
+    const el = thumb(container);
+    expect(el.style.getPropertyValue("--position")).not.toBe("");
+    expect(el.style.color).toBe("red");
+  });
+
+  it("用户 onKeyDown 先执行，preventDefault 后不再走内部步进", () => {
+    const onKeyDown = vi.fn((event: KeyboardEvent) => event.preventDefault());
+    const updateValue = vi.fn();
+    const { container } = render(
+      () => <SliderThumb index={0} onKeyDown={onKeyDown} />,
+      {
+        wrapper: wrapper(fakeCtx({ values: () => [40], updateValue })),
+      },
+    );
+
+    fireEvent.keyDown(thumb(container), { key: "ArrowRight" });
+    flush();
+
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(updateValue).not.toHaveBeenCalled();
+  });
+
   it("透传 class、classList 与其余属性", () => {
     const { container } = render(
       () => (

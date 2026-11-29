@@ -375,6 +375,22 @@ describe("Checkbox - 点击交互", () => {
   });
 });
 
+describe("Checkbox - 受控拒绝", () => {
+  it("父级不采纳 checked 时隐藏 input 复位，避免 FormData 误提交", () => {
+    const onChange = vi.fn();
+    renderCheckbox({ checked: false, onChange });
+
+    fireEvent.click(box());
+    flush();
+
+    expect(onChange).toHaveBeenCalledWith(true);
+    flush();
+    expect(box()).toHaveAttribute("aria-checked", "false");
+    flush();
+    expect(hiddenInput().checked).toBe(false);
+  });
+});
+
 describe("Checkbox - 键盘", () => {
   it("Space 切换并回调", () => {
     const onChange = vi.fn();

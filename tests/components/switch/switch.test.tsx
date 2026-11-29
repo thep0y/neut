@@ -26,6 +26,7 @@ function renderSwitch(
     name?: string;
     value?: string;
     onKeyDown?: (event: KeyboardEvent) => void;
+    onClick?: (event: MouseEvent) => void;
   } = {},
 ) {
   return render(() => (
@@ -40,6 +41,7 @@ function renderSwitch(
         name: props.name,
         value: props.value,
         onKeyDown: props.onKeyDown,
+        onClick: props.onClick,
       })}
     />
   ));
@@ -318,6 +320,32 @@ describe("Switch - disabled 状态", () => {
     flush();
 
     expect(sw()).not.toHaveAttribute("aria-disabled");
+  });
+});
+
+describe("Switch - 用户事件串联", () => {
+  it("用户 onClick 先执行，内部仍会切换", () => {
+    const onClick = vi.fn();
+    renderSwitch({ onClick });
+
+    fireEvent.click(sw());
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(sw()).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("用户 onClick preventDefault 时内部不切换", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    renderSwitch({ onClick });
+
+    fireEvent.click(sw());
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(sw()).toHaveAttribute("aria-checked", "false");
   });
 });
 

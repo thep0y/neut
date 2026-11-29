@@ -87,8 +87,9 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
   ) => {
     const details = createNumberInputChangeEventDetails(reason, event);
     props.onValueChange?.(next, details);
-    if (details.isCanceled) return;
+    if (details.isCanceled) return false;
     if (!isControlled()) setInternalValue(next);
+    return true;
   };
 
   const commitClamped = (
@@ -97,10 +98,11 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
     event?: Event,
   ) => {
     const clamped = clamp(roundToStep(next, step()), props.min, props.max);
-    commit(clamped, reason, event);
-    // 受控模式下文本交给"外部值变化"的 effect 同步：调用方不回写时，
-    // 文本框就不该自作主张地显示一个并未被接受的值
-    if (!isControlled()) setDraft(undefined);
+    const accepted = commit(clamped, reason, event);
+    // cancel 后不能清草稿：清掉会让 text 回落到旧值，等于把"被否决的值"
+    // 从视觉上抹掉；保留草稿直到下一次合法提交/外部 value 变化。
+    if (accepted && !isControlled()) setDraft(undefined);
+    return accepted;
   };
 
   const stepBy = (

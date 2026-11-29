@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { InputGroupAddon } from "~/components/input-group/InputGroupAddon/InputGroupAddon";
 import { flush } from "solid-js";
 
@@ -21,6 +21,45 @@ function renderAddon(
     </div>
   ));
 }
+
+describe("InputGroupAddon - 用户事件串联", () => {
+  it("用户 onClick 先执行，内部仍把焦点给输入框", () => {
+    const onClick = vi.fn();
+    render(() => (
+      <div>
+        <input id="target" />
+        <InputGroupAddon onClick={onClick}>
+          <span data-testid="text">前缀</span>
+        </InputGroupAddon>
+      </div>
+    ));
+    flush();
+
+    fireEvent.click(document.querySelector('[data-testid="text"]')!);
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(document.querySelector("#target"));
+  });
+
+  it("用户 onClick preventDefault 时不再抢焦点", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    render(() => (
+      <div>
+        <input id="target" />
+        <InputGroupAddon onClick={onClick}>
+          <span data-testid="text">前缀</span>
+        </InputGroupAddon>
+      </div>
+    ));
+    flush();
+
+    fireEvent.click(document.querySelector('[data-testid="text"]')!);
+    flush();
+
+    expect(document.activeElement).not.toBe(document.querySelector("#target"));
+  });
+});
 
 describe("InputGroupAddon", () => {
   it("默认 inline-start，可用 align 覆盖并映射成 data-align", () => {

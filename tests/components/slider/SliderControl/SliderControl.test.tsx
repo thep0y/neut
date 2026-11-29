@@ -115,6 +115,38 @@ describe("SliderControl", () => {
     expect(updateValue).not.toHaveBeenCalled();
   });
 
+  it("用户 pointer 回调 preventDefault 时跳过内部拖拽", () => {
+    const onPointerDown = vi.fn((event: PointerEvent) =>
+      event.preventDefault(),
+    );
+    const onPointerMove = vi.fn((event: PointerEvent) =>
+      event.preventDefault(),
+    );
+    const onPointerUp = vi.fn((event: PointerEvent) => event.preventDefault());
+    const updateValue = vi.fn();
+    const { container } = render(
+      () => (
+        <SliderControl
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+        />
+      ),
+      { wrapper: wrapper(fakeCtx({ updateValue })) },
+    );
+    const element = control(container);
+
+    fireEvent.pointerDown(element, { button: 0, pointerId: 1, clientX: 100 });
+    fireEvent.pointerMove(element, { pointerId: 1, clientX: 120 });
+    fireEvent.pointerUp(element, { pointerId: 1 });
+    flush();
+
+    expect(onPointerDown).toHaveBeenCalledTimes(1);
+    expect(onPointerMove).toHaveBeenCalledTimes(1);
+    expect(onPointerUp).toHaveBeenCalledTimes(1);
+    expect(updateValue).not.toHaveBeenCalled();
+  });
+
   it("pointerup 释放已捕获的指针", () => {
     const captured = new Set<number>();
     const { container } = render(() => <SliderControl />, {

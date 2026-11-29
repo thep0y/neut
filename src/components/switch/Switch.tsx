@@ -18,6 +18,7 @@ export const Switch = (props: SwitchProps) => {
       "name",
       "value",
       "class",
+      "onClick",
       "onKeyDown",
     ),
   }));
@@ -39,8 +40,9 @@ export const Switch = (props: SwitchProps) => {
     merged.onCheckedChange?.(newChecked);
   };
 
-  const handleClick = () => {
-    if (merged.disabled) return;
+  const handleClick = (event: MouseEvent) => {
+    callEventHandler(merged.onClick, event);
+    if (event.defaultPrevented || merged.disabled) return;
     toggle();
   };
 

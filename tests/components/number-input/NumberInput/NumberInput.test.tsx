@@ -686,6 +686,22 @@ describe("NumberInput - 事件详情", () => {
     expect(input().hasAttribute("aria-valuenow")).toBe(false);
   });
 
+  it("步进被 cancel 时保留正在编辑的草稿", () => {
+    const onValueChange = vi.fn(
+      (_value: number | null, details: NumberInputChangeEventDetails) => {
+        details.cancel();
+      },
+    );
+    const { button, input, type } = setup({ defaultValue: 1, onValueChange });
+
+    type("7");
+    fireEvent.click(button("Increase"));
+
+    flush();
+
+    expect(input().value).toBe("7");
+  });
+
   it("不带事件详情的调用方也能工作（onValueChange 可省略）", () => {
     const { button, input } = setup({ defaultValue: 1 });
 

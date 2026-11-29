@@ -8,7 +8,7 @@ import { useSliderContext } from "../Slider";
 export const SliderIndicator = (props: SliderIndicatorProps) => {
   const ctx = useSliderContext();
 
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = createMemo(() => ({ ...omit(props, "class", "style") }));
 
   const { indicatorStyle } = useSliderIndicator();
 
@@ -17,7 +17,7 @@ export const SliderIndicator = (props: SliderIndicatorProps) => {
       data-slot="slider-range"
       data-orientation={ctx.orientation()}
       class={[clsx(classes, props.class)]}
-      style={indicatorStyle()}
+      style={{ ...indicatorStyle(), ...(props.style as object) }}
       {...others()}
     />
   );

@@ -1,12 +1,14 @@
 import type { InputGroupAddonProps } from "./InputGroupAddon.types";
 import { inputGroupAddonVariants } from "./InputGroupAddon.styles";
 import { omit, createMemo, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 
 export const InputGroupAddon = (props: InputGroupAddonProps) => {
   const merged = merge({ align: "inline-start" } as const, props);
 
-  const others = createMemo(() => ({ ...omit(merged, "align", "class") }));
+  const others = createMemo(() => ({
+    ...omit(merged, "align", "class", "onClick"),
+  }));
 
   return (
     <div
@@ -16,11 +18,11 @@ export const InputGroupAddon = (props: InputGroupAddonProps) => {
       class={[
         clsx(inputGroupAddonVariants({ align: merged.align }), merged.class),
       ]}
-      onClick={(e) => {
-        if ((e.target as HTMLElement).closest("button")) {
-          return;
-        }
-        e.currentTarget.parentElement?.querySelector("input")?.focus();
+      onClick={(event) => {
+        callEventHandler(merged.onClick, event);
+        if (event.defaultPrevented) return;
+        if ((event.target as HTMLElement).closest("button")) return;
+        event.currentTarget.parentElement?.querySelector("input")?.focus();
       }}
       {...others()}
     />
