@@ -75,6 +75,29 @@ describe("AlertDialogAction", () => {
     );
   });
 
+  it("支持 Solid bound handler 数组（不会静默不执行）", () => {
+    const handler = vi.fn();
+    const setOpen = vi.fn();
+    const { getByRole } = renderIn(
+      () => (
+        <AlertDialogAction onClick={[handler, { id: 7 }] as never}>
+          确认
+        </AlertDialogAction>
+      ),
+      { open: true, setOpen },
+    );
+
+    fireEvent.click(getByRole("button", { name: "确认" }));
+
+    flush();
+
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledWith({ id: 7 }, expect.any(MouseEvent));
+    expect(setOpen).toHaveBeenCalledWith(false);
+
+    flush();
+  });
+
   it("没有传 onClick 时点击不报错，仍然关闭", () => {
     const setOpen = vi.fn();
     const { getByRole } = renderIn(

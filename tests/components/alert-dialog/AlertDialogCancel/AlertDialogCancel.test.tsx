@@ -37,6 +37,29 @@ describe("AlertDialogCancel", () => {
     );
   });
 
+  it("支持 Solid bound handler 数组（不会静默不执行）", () => {
+    const handler = vi.fn();
+    const setOpen = vi.fn();
+    const { getByRole } = renderIn(
+      () => (
+        <AlertDialogCancel onClick={[handler, { id: 7 }] as never}>
+          取消
+        </AlertDialogCancel>
+      ),
+      { open: true, setOpen },
+    );
+
+    fireEvent.click(getByRole("button", { name: "取消" }));
+
+    flush();
+
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledWith({ id: 7 }, expect.any(MouseEvent));
+    expect(setOpen).toHaveBeenCalledWith(false);
+
+    flush();
+  });
+
   it("用户传入的 variant/size 覆盖默认值", () => {
     const { getByRole } = renderIn(() => (
       <AlertDialogCancel variant="link" size="lg">

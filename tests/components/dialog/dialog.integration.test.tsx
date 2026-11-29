@@ -587,6 +587,42 @@ describe("dialog 集成 - 无障碍", () => {
     expect(content()).toHaveAttribute("tabindex", "-1");
   });
 
+  it("内容已自行聚焦时打开不抢焦点", async () => {
+    render(() => (
+      <Dialog defaultOpen>
+        <DialogContent>
+          <input data-testid="inner-input" />
+        </DialogContent>
+      </Dialog>
+    ));
+    flush();
+    const input = document.querySelector<HTMLInputElement>(
+      '[data-testid="inner-input"]',
+    )!;
+    input.focus();
+
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    flush();
+
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("DialogClose 的图标分支合并调用方 class 与 aria-label", () => {
+    render(() => (
+      <Dialog defaultOpen>
+        <DialogClose class="custom-close" aria-label="自定义关闭" />
+      </Dialog>
+    ));
+    flush();
+
+    const close = document.querySelector<HTMLElement>(
+      '[data-slot="dialog-close"]',
+    )!;
+
+    expect(close).toHaveClass("custom-close");
+    expect(close).toHaveAttribute("aria-label", "自定义关闭");
+  });
+
   it("打开时把焦点移进浮层", async () => {
     renderDialog({ defaultOpen: true });
     // 聚焦走 requestAnimationFrame（等 Portal 挂载完成）

@@ -33,10 +33,12 @@ export const DialogClose = (props: DialogCloseProps) => {
       <Button
         {...merged}
         data-slot="dialog-close"
-        class={clsx(classes)}
+        // 默认样式的 class / aria-label 都要让位给调用方传入的值，
+        // 否则自定义定位或文案会在 icon-only 分支静默失效。
+        class={clsx(classes, merged.class)}
         onClick={handleClick}
         icon={<X />}
-        aria-label="Close Dialog"
+        aria-label={merged["aria-label"] ?? "Close Dialog"}
       />
     </Show>
   );

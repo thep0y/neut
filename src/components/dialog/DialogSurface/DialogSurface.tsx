@@ -50,6 +50,14 @@ export function DialogSurface(props: DialogSurfaceProps) {
     (isOpen) => {
       if (!isOpen) return;
       const frame = requestAnimationFrame(() => {
+        // 内容里已经有 autofocus / 用户主动聚焦的控件时不要抢焦点：
+        // 否则打开对话框会打断用户正在输入的字段。
+        if (
+          surfaceRef?.contains(document.activeElement) ||
+          surfaceRef?.querySelector("[autofocus]")
+        ) {
+          return;
+        }
         surfaceRef?.focus({ preventScroll: true });
       });
       return () => cancelAnimationFrame(frame);
