@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@solidjs/testing-library";
 import { Show, flush } from "solid-js";
-import type { Section } from "../dev/examples/shared";
+import {
+  collectSections,
+  devSectionModules as modules,
+} from "~tests/utils/dev-sections";
 
 /**
  * dev playground 冒烟测试。
@@ -11,23 +14,6 @@ import type { Section } from "../dev/examples/shared";
  * 这里把 `dev/examples/*` 的每个 Section 都渲染一遍，捕获 Solid 2 的
  * dev 诊断（如 STRICT_READ_UNTRACKED）与渲染异常——控制台警告必须为零。
  */
-const modules = import.meta.glob("../dev/examples/*.tsx", {
-  eager: true,
-}) as Record<string, Record<string, unknown>>;
-
-function collectSections(mod: Record<string, unknown>): Section[] {
-  for (const value of Object.values(mod)) {
-    if (
-      Array.isArray(value) &&
-      value.length > 0 &&
-      typeof (value[0] as Section)?.component === "function"
-    ) {
-      return value as Section[];
-    }
-  }
-  return [];
-}
-
 describe("dev playground 示例", () => {
   it("全部示例可渲染且不产生任何 Solid 诊断", async () => {
     const messages: string[] = [];
