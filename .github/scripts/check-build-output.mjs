@@ -23,6 +23,7 @@ const root = path.resolve(import.meta.dirname, "../..");
 const positionerEntry = path.join(root, "packages/positioner/dist/index.js");
 const uiEntry = path.join(root, "dist/index.js");
 const uiTypes = path.join(root, "dist/index.d.ts");
+const uiCss = path.join(root, "dist/ui.css");
 const serverEntry = path.join(root, "dist/server/index.js");
 const serverButton = path.join(root, "dist/server/components/button/index.js");
 const requireServer = process.env.REQUIRE_SERVER_BUILD === "1";
@@ -61,6 +62,19 @@ if (existsSync(uiTypes) && !read(uiTypes).includes("./components/accordion")) {
   failures.push(
     "dist/index.d.ts 不是 @neut/ui 的类型入口，疑似被其他构建覆盖。",
   );
+}
+
+// 样式入口必须存在，且 package.json 必须把它导出（README 只用 @neut/ui/ui.css，
+// 不再依赖 node_modules 的物理路径）。
+if (!existsSync(uiCss)) {
+  failures.push("找不到 dist/ui.css；样式产物缺失，消费者无法 @import \"@neut/ui/ui.css\"");
+} else {
+  const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+  if (pkg.exports?.["./ui.css"] !== "./dist/ui.css") {
+    failures.push(
+      "package.json 的 exports 缺少 \"./ui.css\" → \"./dist/ui.css\"；README 的样式导入会失效。",
+    );
+  }
 }
 
 if (!existsSync(serverEntry)) {

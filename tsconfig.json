@@ -24,8 +24,20 @@
 
     // Type Checking & Safety
     "strict": true,
+    // 配置文件（vite/vitest）会带入第三方 .d.ts；它们的类型与 TS7 兼容性
+    // 不归本仓库负责，跳过库声明检查避免噪声掩盖自身错误。
+    "skipLibCheck": true,
     "types": ["vite/client"],
   },
-  "include": ["src", "tests", "packages/positioner/src", "vitest.d.ts"],
+  "include": [
+    "src",
+    "tests",
+    "packages/positioner/src",
+    "vitest.d.ts",
+    "vite.config.ts",
+    "vite.config.ssr.ts",
+    "vitest.config.ts",
+    "vitest.setup.ts"
+  ],
   "exclude": ["node_modules", "dist", "./dev", "example"],
 }

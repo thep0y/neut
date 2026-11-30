@@ -92,7 +92,7 @@ In your application entry stylesheet, import Tailwind first, then Neut's compile
 
 ```css
 @import "tailwindcss";
-@import "../node_modules/@neut/ui/dist/ui.css";
+@import "@neut/ui/ui.css";
 ```
 
 > [!NOTE]
@@ -116,7 +116,7 @@ See [Getting Started](./docs/getting-started.md) for the full token list and the
 | `@neut/ui/hooks`             | Public hooks                         |
 | `@neut/ui/utils`             | Public utilities                     |
 | `@neut/ui/components/<name>` | A single component entry             |
-| `@neut/ui/dist/ui.css`       | Compiled stylesheet                  |
+| `@neut/ui/ui.css`            | Compiled stylesheet                  |
 
 ### 4. Method A: Copy the source (recommended)
 
@@ -124,7 +124,7 @@ See [Getting Started](./docs/getting-started.md) for the full token list and the
 2. Copy the shared modules it imports: `src/utils/`, `src/types/`, `src/hooks/`, and — for any floating component — `packages/positioner/src/` (map `@neut/positioner` to it; the published package already bundles it).
 3. A few components compose others internally (for example `AlertDialog` → `Dialog`, `DatePicker` → `Calendar`/`Popover`/`Button`). Copy those dependencies too, or use the package entry.
 4. Keep the `~/*` alias (or rewrite the imports) so `~/utils`, `~/types`, `~/hooks`, and `~/lib` resolve.
-5. Copy or import the styles: `src/styles/index.css` (source copy) or `@neut/ui/dist/ui.css` (package). Without the design tokens and animation utilities, components render but lose theme colors/motion.
+5. Copy or import the styles: `src/styles/index.css` (source copy) or `@neut/ui/ui.css` (package). Without the design tokens and animation utilities, components render but lose theme colors/motion.
 
 ### 5. Method B: Install as a dependency
 
