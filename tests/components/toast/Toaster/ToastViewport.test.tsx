@@ -305,3 +305,32 @@ describe("ToastViewport 逐条渲染", () => {
     expect(onRemove).toHaveBeenCalledWith("a");
   });
 });
+
+describe("ToastViewport - 操作按钮样式", () => {
+  it("toastOptions 的 action/cancel 按钮样式下发到按钮", () => {
+    const { container } = renderViewport({
+      toasts: [
+        toast("t1", {
+          action: { label: "撤销", onClick: () => {} },
+          cancel: { label: "取消", onClick: () => {} },
+        }),
+      ],
+      toastOptions: {
+        actionButtonStyle: { "min-width": "72px" },
+        cancelButtonStyle: { "min-width": "64px" },
+      },
+    });
+
+    flush();
+
+    const action = container.querySelector(
+      '[data-slot="toast-action"]',
+    ) as HTMLElement;
+    const cancel = container.querySelector(
+      '[data-slot="toast-cancel"]',
+    ) as HTMLElement;
+
+    expect(action.style.minWidth).toBe("72px");
+    expect(cancel.style.minWidth).toBe("64px");
+  });
+});

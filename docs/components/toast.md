@@ -37,14 +37,16 @@ toast.promise(save(), {
 | `closeButton` | `boolean` | — | 显示关闭按钮 |
 | `hotkey` | `string[]` | `["altKey", "KeyT"]` | 展开/收起快捷键 |
 | `offset` / `mobileOffset` | `Offset` | — | 视口偏移 |
-| `swipeDirections` | `SwipeDirection[]` | — | 可滑动关闭的方向 |
+| `swipeDirections` | `SwipeDirection[]` | 按位置推导 | 可滑动关闭的方向；空数组关闭该手势 |
 | `icons` | `ToastIcons` | — | 自定义图标 |
 | `dir` | `"ltr" \| "rtl" \| "auto"` | `auto` | 书写方向 |
 | `theme` | — | — | **已弃用**：Toast 不再自行设置主题，请用 `<html data-theme>` |
+| `invert` | `boolean` | — | 反色表面（前景色作底、背景色作字） |
+| `class` | `string` | — | 追加到根容器 |
 
 `expand`、鼠标悬停与热键共用同一展开态：展开时渲染全部 toast（不再受 `visibleToasts` 截断），移出或再按一次热键收起。
 
-`ToastOptions` 还可设置 `variant`、`class`、`classes`、`closeButtonAriaLabel`、`style`、`toasterId` 等。
+`ToastOptions` 还可设置 `variant`、`class`、`classes`、`descriptionClass`、`style`、`actionButtonStyle` / `cancelButtonStyle`、`closeButtonAriaLabel`、`toasterId` 等；单条 toast 的同名字段优先。
 
 ## toast API
 
@@ -60,13 +62,15 @@ toast.custom((id) => JSX, options?)
 toast.promise(promiseOrFactory, { loading?, success?, error?, description?, finally? })
 toast.dismiss(id?)
 toast.remove(id)
-toast.getToasts() / toast.getHistory()
+toast.getToasts() / toast.getHistory() / toast.clearHistory()
 ```
 
 - 同 id 再次调用会**原地更新**，不会新增一条。
 - 新 toast 插到队首（列表顺序为新 → 旧；内部追加 + 派生反转，已有 toast 身份稳定）。
 - `dismiss(id)` 只是标记退场，真正移除发生在退场动画结束后。
 - 自动关闭会在 hover / focus / 页面隐藏时暂停，离开后从剩余时间继续。
+- `getHistory()` 返回**已移除** toast 的历史（新 → 旧，最多 20 条）；当前列表用 `getToasts()`，清空历史用 `clearHistory()`。
+- 滑动关闭方向：单条 `swipeDirections` > `Toaster.swipeDirections` > 按位置推导；`dismissible: false` 与 `loading` 不参与。
 - `toast.promise()` 返回 loading toast 的 id；没有传 `loading` 时返回 `undefined`。
 - `useSonner()` 返回响应式 `{ toasts }`，可用于自定义渲染或测试。
 - 单条的 `options.variant` 优先级最高：单条 > `toastOptions.variant` > `Toaster.variant` >
@@ -124,4 +128,4 @@ toast("已保存", { class: "ring-0" });
 
 Toast 内部用 `data-*` 驱动动画与布局：`data-type`（状态）、`data-variant`（表面样式）、
 `data-state`（进出场）、`data-rich-colors`（兼容旧属性）；`Toaster` 通过 `Portal` 挂到 `document.body`。
-滑动关闭、自动关闭、展开/收起的选择逻辑在 `useToaster` 与 `useToastLifecycle` 中。
+滑动关闭（`useToastSwipe`）、自动关闭与展开/收起的选择逻辑分别在 `useToastSwipe`、`useToastLifecycle`、`useToaster` 中。

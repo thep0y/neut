@@ -10,7 +10,12 @@ import type { JSX } from "@solidjs/web";
  * - 操作对象 → 复用 `ToastActionButton`（关闭语义由 `onClose` 注入）；
  * - 自定义元素 → 原样渲染，不附加任何行为。
  */
-export function ToastActions(props: { toast: ToastT; onClose: () => void }) {
+export function ToastActions(props: {
+  toast: ToastT;
+  actionButtonStyle?: JSX.CSSProperties;
+  cancelButtonStyle?: JSX.CSSProperties;
+  onClose: () => void;
+}) {
   const action = () => props.toast.action;
   const cancel = () => props.toast.cancel;
 
@@ -22,6 +27,7 @@ export function ToastActions(props: { toast: ToastT; onClose: () => void }) {
             action={entry()}
             variant="action"
             class={props.toast.classes?.actionButton}
+            style={props.actionButtonStyle}
             onClose={props.onClose}
           />
         )}
@@ -33,6 +39,7 @@ export function ToastActions(props: { toast: ToastT; onClose: () => void }) {
             action={entry()}
             variant="cancel"
             class={props.toast.classes?.cancelButton}
+            style={props.cancelButtonStyle}
             onClose={props.onClose}
           />
         )}

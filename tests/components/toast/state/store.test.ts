@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  clearToastHistory,
   createToast,
   dismissToast,
   getHistory,
@@ -15,14 +16,28 @@ function ids() {
 
 afterEach(() => {
   for (const item of [...getToasts()]) removeToast(item.id);
+  clearToastHistory();
 });
 
 describe("store 读取入口", () => {
-  it("useSonner / getToasts / getHistory 暴露同一个 store", () => {
+  it("useSonner / getToasts 暴露同一个当前列表", () => {
     flush();
     expect(useSonner().toasts).toBe(getToasts());
+  });
+
+  it("getHistory 只记录已移除的 toast（新 → 旧）", () => {
+    const first = createToast({ message: "一" });
+    const second = createToast({ message: "二" });
     flush();
-    expect(getHistory()).toBe(getToasts());
+    expect(getHistory().map((item) => item.id)).toEqual([]);
+
+    removeToast(first);
+    flush();
+    expect(getHistory().map((item) => item.id)).toEqual([first]);
+
+    removeToast(second);
+    flush();
+    expect(getHistory().map((item) => item.id)).toEqual([second, first]);
   });
 });
 

@@ -7,6 +7,7 @@ import type {
 } from "../Toast/Toast.types";
 import { createPromiseToast } from "./promise-toast";
 import {
+  clearToastHistory,
   createToast,
   dismissToast,
   getHistory,
@@ -48,7 +49,15 @@ export const toast = Object.assign(toastFunction, {
     }),
   getToasts,
   getHistory,
+  clearHistory: clearToastHistory,
   remove: removeToast,
 });
 
-export { dismissToast, getHistory, getToasts, removeToast, useSonner };
+export {
+  clearToastHistory,
+  dismissToast,
+  getHistory,
+  getToasts,
+  removeToast,
+  useSonner,
+};

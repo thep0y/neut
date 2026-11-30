@@ -8,6 +8,7 @@ export interface ToastActionButtonProps {
   /** action 与 cancel 共用同一套按钮行为，仅插槽名与配色不同 */
   variant: "action" | "cancel";
   class?: string;
+  style?: JSX.CSSProperties;
   onClose: () => void;
 }
 
@@ -37,6 +38,7 @@ export function ToastActionButton(props: ToastActionButtonProps): JSX.Element {
         VARIANT_CLASS[props.variant],
         props.class,
       )}
+      style={props.style ?? props.action.actionButtonStyle}
       onClick={(event) => {
         props.action.onClick?.(event);
         if (!event.defaultPrevented) props.onClose();

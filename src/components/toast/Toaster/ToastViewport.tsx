@@ -3,6 +3,7 @@ import { clsx } from "~/utils";
 import { Toast } from "../Toast";
 import type {
   Position,
+  SwipeDirection,
   ToastIcons,
   ToastT,
   ToastVariant,
@@ -10,6 +11,7 @@ import type {
 import { toasterContainerClass } from "./Toaster.styles";
 import type { Offset, ToastOptions } from "./Toaster.types";
 import {
+  getDefaultSwipeDirections,
   getPositionClass,
   getViewportLayoutClass,
   resolveOffsetStyle,
@@ -32,6 +34,10 @@ export interface ToastViewportProps {
   closeButton?: boolean;
   duration?: number;
   icons?: ToastIcons;
+  /** 反色表面（Sonner 的 invert） */
+  invert?: boolean;
+  /** 可滑动关闭的方向；缺省按位置推导 */
+  swipeDirections?: SwipeDirection[];
   /** Toaster 级表面样式（toastOptions.variant 优先） */
   variant?: ToastVariant;
   richColors?: boolean;
@@ -92,10 +98,19 @@ export function ToastViewport(props: ToastViewportProps) {
             }
             duration={props.toastOptions?.duration ?? props.duration}
             class={props.toastOptions?.class}
+            style={props.toastOptions?.style}
+            classes={props.toastOptions?.classes}
+            descriptionClass={props.toastOptions?.descriptionClass}
+            actionButtonStyle={props.toastOptions?.actionButtonStyle}
+            cancelButtonStyle={props.toastOptions?.cancelButtonStyle}
             icons={props.icons}
             closeButtonAriaLabel={props.toastOptions?.closeButtonAriaLabel}
             variant={props.toastOptions?.variant ?? props.variant}
             defaultRichColors={props.richColors}
+            invert={props.invert}
+            swipeDirections={
+              props.swipeDirections ?? getDefaultSwipeDirections(props.position)
+            }
             onRemove={props.onRemove}
           />
         )}

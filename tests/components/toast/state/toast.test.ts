@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  clearToastHistory,
   getToasts,
   removeToast,
   toast,
@@ -13,6 +14,7 @@ function latest() {
 
 afterEach(() => {
   for (const item of [...getToasts()]) removeToast(item.id);
+  clearToastHistory();
 });
 
 describe("toast 基础入口", () => {
@@ -122,16 +124,21 @@ describe("toast 移除入口", () => {
     expect(getToasts()[0].title).toBe("二");
   });
 
-  it("toast.getToasts / getHistory 暴露同一个列表", () => {
-    toast("一");
+  it("toast.getToasts 暴露当前列表，getHistory 暴露已移除记录", () => {
+    const id = toast("一");
 
     flush();
 
     expect(toast.getToasts()).toBe(getToasts());
     flush();
-    expect(toast.getHistory()).toBe(getToasts());
-    flush();
     expect(useSonner().toasts).toBe(getToasts());
+    flush();
+    expect(toast.getHistory()).toEqual([]);
+
+    toast.remove(id);
+    flush();
+
+    expect(toast.getHistory().map((item) => item.id)).toEqual([id]);
   });
 });
 

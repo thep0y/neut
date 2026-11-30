@@ -1,4 +1,4 @@
-import { createMemo, createUniqueId } from "solid-js";
+import { createMemo, createSignal, createUniqueId } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { createStore } from "solid-js";
 import type {
@@ -39,8 +39,25 @@ export function getToasts() {
   return publicToasts();
 }
 
-export function getHistory() {
-  return publicToasts();
+/**
+ * 已移除 toast 的历史（新 → 旧），供调试/回放使用。
+ * 与 Sonner 的 `getHistory()` 语义对齐：返回的是**曾经出现过、已经移除**的记录，
+ * 而不是当前列表；当前列表请用 `getToasts()`。
+ */
+const HISTORY_LIMIT = 20;
+const [history, setHistory] = createSignal<ToastT[]>([]);
+
+export function getHistory(): ToastT[] {
+  return history();
+}
+
+function pushHistory(toast: ToastT): void {
+  setHistory((prev) => [toast, ...prev].slice(0, HISTORY_LIMIT));
+}
+
+/** 清空历史；主要用于测试与"登出/切换会话"这类需要丢弃回放的场景。 */
+export function clearToastHistory(): void {
+  setHistory([]);
 }
 
 export type CreateToastInput = ExternalToast & {
@@ -93,8 +110,12 @@ export function dismissToast(id?: string) {
 }
 
 export function removeToast(id: string) {
+  // 先移除再记录：store 的 producer 里不写其它响应式源。
+  let removed: ToastT | undefined;
   setToasts((list) => {
     const index = list.findIndex((toast) => toast.id === id);
-    if (index !== -1) list.splice(index, 1);
+    if (index === -1) return;
+    [removed] = list.splice(index, 1);
   });
+  if (removed) pushHistory(removed);
 }

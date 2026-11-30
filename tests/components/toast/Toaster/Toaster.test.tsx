@@ -325,6 +325,93 @@ describe("Toaster 配置下发", () => {
     expect(renderedToasts()[0]).toHaveClass("toaster-option-class");
   });
 
+  it("toastOptions.style / classes / descriptionClass 下发给单条 toast", () => {
+    addToast("一", { description: "说明" });
+
+    render(() => (
+      <Toaster
+        toastOptions={{
+          style: { "max-width": "300px" },
+          classes: { toast: "opt-toast", description: "opt-desc" },
+          descriptionClass: "opt-description-extra",
+        }}
+      />
+    ));
+
+    flush();
+    const [element] = renderedToasts();
+    expect(element.style.maxWidth).toBe("300px");
+    flush();
+    expect(element).toHaveClass("opt-toast");
+    flush();
+    expect(
+      element.querySelector('[data-slot="toast-description"]'),
+    ).toHaveClass("opt-desc", "opt-description-extra");
+  });
+
+  it("Toaster.class 作用在根容器上", () => {
+    addToast("一");
+
+    render(() => <Toaster class="root-extra" />);
+
+    flush();
+
+    expect(document.querySelector('[data-slot="toaster"]')).toHaveClass(
+      "root-extra",
+    );
+  });
+
+  it("Toaster.invert 下发到每条 toast", () => {
+    addToast("一");
+
+    render(() => <Toaster invert />);
+
+    flush();
+
+    expect(renderedToasts()[0]).toHaveAttribute("data-invert");
+    flush();
+    expect(document.querySelector('[data-slot="toaster"]')).toHaveAttribute(
+      "data-invert",
+    );
+  });
+
+  it("swipeDirections 缺省时按位置推导（bottom-right → bottom/right）", () => {
+    addToast("一");
+
+    render(() => <Toaster position="bottom-right" />);
+
+    flush();
+    const [element] = renderedToasts();
+    // 向上滑（top）不在默认方向里：不关闭
+    const down = new MouseEvent("pointerdown", {
+      bubbles: true,
+      button: 0,
+      clientX: 0,
+      clientY: 100,
+    });
+    Object.defineProperty(down, "pointerId", { value: 1 });
+    element.dispatchEvent(down);
+    const move = new MouseEvent("pointermove", {
+      bubbles: true,
+      clientX: 0,
+      clientY: 40,
+    });
+    Object.defineProperty(move, "pointerId", { value: 1 });
+    window.dispatchEvent(move);
+    const up = new MouseEvent("pointerup", {
+      bubbles: true,
+      clientX: 0,
+      clientY: 40,
+    });
+    Object.defineProperty(up, "pointerId", { value: 1 });
+    window.dispatchEvent(up);
+    flush();
+    vi.advanceTimersByTime(200);
+    flush();
+
+    expect(renderedToasts()).toHaveLength(1);
+  });
+
   it("toastOptions.closeButtonAriaLabel 下发给关闭按钮", () => {
     addToast("一");
 

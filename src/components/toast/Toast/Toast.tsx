@@ -2,17 +2,20 @@ import { Show, createMemo } from "solid-js";
 import { clsx, dataBoolean } from "~/utils";
 import { toastVariants } from "./Toast.styles";
 import type {
+  ToastClassnames,
   ToastIcons,
   ToastProps,
   ToastT,
   ToastVariant,
 } from "./Toast.types";
+import type { JSX } from "@solidjs/web";
 import { getAnimationClasses, getToastStyle } from "./Toast.utils";
 import { ToastActions } from "./ToastActions";
 import { ToastCloseButton, isCloseButtonVisible } from "./ToastCloseButton";
 import { ToastContent } from "./ToastContent";
 import { ToastIcon } from "./ToastIcon";
 import { useToastLifecycle } from "./useToastLifecycle";
+import { useToastSwipe } from "./useToastSwipe";
 
 /**
  * 单条 toast 的骨架：状态属性（data-*）+ 尺寸/层叠样式 + 四个插槽。
@@ -47,15 +50,33 @@ export function Toast(props: ToastProps) {
     onRemove: (id) => local.onRemove(id),
   });
 
-  const toastStyle = () =>
-    getToastStyle({
+  const invert = () => toast().invert ?? local.invert ?? false;
+
+  const classes = () => ({ ...local.classes, ...toast().classes });
+
+  // 滑动关闭：多选/loading/dismissible=false 不参与。方向缺省按位置推导由
+  // ToastViewport 传入；单条 toast 也可用 position 影响默认方向。
+  const swipe = useToastSwipe({
+    enabled: () =>
+      (toast().dismissible ?? true) !== false && toastType() !== "loading",
+    directions: () => local.swipeDirections ?? [],
+    onDismiss: close,
+  });
+
+  // 优先级：单条 toast.style > Toaster 级（toastOptions.style）> 堆叠布局。
+  // getToastStyle 已把 toast.style 合进来，所以 Toaster 级必须垫在它下面。
+  const toastStyle = () => ({
+    ...local.style,
+    ...getToastStyle({
       toast: toast(),
       index: local.index,
       total: local.total,
       expanded: local.expanded,
       position: local.position,
       gap: local.gap,
-    });
+    }),
+    ...swipe.style(),
+  });
 
   const animationClasses = () =>
     getAnimationClasses({
@@ -71,6 +92,12 @@ export function Toast(props: ToastProps) {
       data-state={animationState()}
       data-variant={variant()}
       data-rich-colors={dataBoolean(richColors())}
+      data-invert={invert() ? "" : undefined}
+      data-swiping={swipe.offset() ? "" : undefined}
+      onPointerDown={swipe.onPointerDown}
+      onPointerMove={swipe.onPointerMove}
+      onPointerUp={swipe.onPointerUp}
+      onPointerCancel={swipe.onPointerCancel}
       data-testid={toast().testId}
       onPointerEnter={pause}
       onPointerLeave={resume}
@@ -85,8 +112,10 @@ export function Toast(props: ToastProps) {
         animationClasses(),
         local.class,
         toast().class,
-        toast().classes?.toast,
-        toast().classes?.[toastType()],
+        classes().toast,
+        classes()[toastType()],
+        invert() &&
+          "bg-foreground text-background [&_[data-slot=toast-description]]:text-background/80 [&_[data-slot=toast-close]]:text-background/80",
       )}
       style={toastStyle()}
     >
@@ -98,6 +127,12 @@ export function Toast(props: ToastProps) {
             icons={local.icons}
             closeButton={local.closeButton}
             closeButtonAriaLabel={local.closeButtonAriaLabel}
+            classes={classes()}
+            descriptionClass={
+              toast().descriptionClass ?? local.descriptionClass
+            }
+            actionButtonStyle={local.actionButtonStyle}
+            cancelButtonStyle={local.cancelButtonStyle}
             onClose={close}
           />
         }
@@ -114,13 +149,26 @@ function ToastBody(props: {
   icons?: ToastIcons;
   closeButton: boolean;
   closeButtonAriaLabel?: string;
+  classes?: ToastClassnames;
+  descriptionClass?: string;
+  actionButtonStyle?: JSX.CSSProperties;
+  cancelButtonStyle?: JSX.CSSProperties;
   onClose: () => void;
 }) {
   return (
     <>
       <ToastIcon toast={props.toast} icons={props.icons} />
-      <ToastContent toast={props.toast} />
-      <ToastActions toast={props.toast} onClose={props.onClose} />
+      <ToastContent
+        toast={props.toast}
+        classes={props.classes}
+        descriptionClass={props.descriptionClass}
+      />
+      <ToastActions
+        toast={props.toast}
+        actionButtonStyle={props.actionButtonStyle}
+        cancelButtonStyle={props.cancelButtonStyle}
+        onClose={props.onClose}
+      />
       <Show when={isCloseButtonVisible(props.toast, props.closeButton)}>
         <ToastCloseButton
           ariaLabel={props.closeButtonAriaLabel}

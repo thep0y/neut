@@ -120,6 +120,17 @@ export interface ToastProps {
   closeButton: boolean;
   duration?: number;
   class?: string;
+  /** Toaster 级（toastOptions）样式，单条 toast.style 优先 */
+  style?: JSX.CSSProperties;
+  /** Toaster 级类名集合，单条 toast.classes 按 key 覆盖 */
+  classes?: ToastClassnames;
+  descriptionClass?: string;
+  actionButtonStyle?: JSX.CSSProperties;
+  cancelButtonStyle?: JSX.CSSProperties;
+  /** 可滑动关闭的方向；空数组表示禁用滑动 */
+  swipeDirections?: SwipeDirection[];
+  /** 反色表面（Toaster.invert / toast.invert） */
+  invert?: boolean;
   icons?: ToastIcons;
   closeButtonAriaLabel?: string;
   /** Toaster 级的表面样式（`variant` 已显式指定时忽略） */

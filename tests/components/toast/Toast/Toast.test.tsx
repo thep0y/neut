@@ -715,3 +715,430 @@ describe("Toast 外部 dismiss", () => {
     expect(onRemove).toHaveBeenCalledWith("t1");
   });
 });
+
+/** 触发一次完整的滑动手势（window 上监听 move/up） */
+function swipe(
+  element: HTMLElement,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+) {
+  const down = new MouseEvent("pointerdown", {
+    bubbles: true,
+    button: 0,
+    clientX: from.x,
+    clientY: from.y,
+  });
+  Object.defineProperty(down, "pointerId", { value: 1 });
+  element.dispatchEvent(down);
+
+  const move = new MouseEvent("pointermove", {
+    bubbles: true,
+    clientX: to.x,
+    clientY: to.y,
+  });
+  Object.defineProperty(move, "pointerId", { value: 1 });
+  window.dispatchEvent(move);
+
+  const up = new MouseEvent("pointerup", {
+    bubbles: true,
+    clientX: to.x,
+    clientY: to.y,
+  });
+  Object.defineProperty(up, "pointerId", { value: 1 });
+  window.dispatchEvent(up);
+}
+
+describe("Toast 滑动关闭", () => {
+  it("沿允许方向越过阈值后关闭并在退场动画后移除", () => {
+    const { element, onRemove } = renderToast(
+      { swipeDirections: ["right"] },
+      {},
+    );
+    flush();
+
+    swipe(element(), { x: 0, y: 0 }, { x: 80, y: 0 });
+    flush();
+
+    vi.advanceTimersByTime(200);
+    flush();
+
+    expect(onRemove).toHaveBeenCalledWith("t1");
+  });
+
+  it("方向不在白名单内时不关闭", () => {
+    const { element, onRemove } = renderToast(
+      { swipeDirections: ["bottom"] },
+      {},
+    );
+    flush();
+
+    swipe(element(), { x: 0, y: 0 }, { x: 80, y: 0 });
+    flush();
+
+    vi.advanceTimersByTime(200);
+    flush();
+
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+
+  it("位移低于阈值时回弹、不关闭", () => {
+    const { element, onRemove } = renderToast(
+      { swipeDirections: ["right"] },
+      {},
+    );
+    flush();
+
+    swipe(element(), { x: 0, y: 0 }, { x: 30, y: 0 });
+    flush();
+
+    vi.advanceTimersByTime(200);
+
+    expect(onRemove).not.toHaveBeenCalled();
+    expect(element().hasAttribute("data-swiping")).toBe(false);
+  });
+
+  it("拖动过程中写 data-swiping 并位移，松手后复位", () => {
+    const { element } = renderToast({ swipeDirections: ["right"] }, {});
+    flush();
+
+    const down = new MouseEvent("pointerdown", {
+      bubbles: true,
+      button: 0,
+      clientX: 0,
+      clientY: 0,
+    });
+    Object.defineProperty(down, "pointerId", { value: 2 });
+    element().dispatchEvent(down);
+
+    const move = new MouseEvent("pointermove", {
+      bubbles: true,
+      clientX: 40,
+      clientY: 0,
+    });
+    Object.defineProperty(move, "pointerId", { value: 2 });
+    window.dispatchEvent(move);
+    flush();
+
+    expect(element().hasAttribute("data-swiping")).toBe(true);
+    expect(element().style.transform).toContain("40px");
+
+    // 已进入拖动态后继续移动：直接跟手（不再走起拖分支）
+    const moveAgain = new MouseEvent("pointermove", {
+      bubbles: true,
+      clientX: 55,
+      clientY: 0,
+    });
+    Object.defineProperty(moveAgain, "pointerId", { value: 2 });
+    window.dispatchEvent(moveAgain);
+    flush();
+
+    expect(element().style.transform).toContain("55px");
+
+    const up = new MouseEvent("pointerup", {
+      bubbles: true,
+      clientX: 40,
+      clientY: 0,
+    });
+    Object.defineProperty(up, "pointerId", { value: 2 });
+    window.dispatchEvent(up);
+    flush();
+
+    expect(element().hasAttribute("data-swiping")).toBe(false);
+  });
+
+  it("dismissible=false 时忽略滑动手势", () => {
+    const { element, onRemove } = renderToast(
+      { swipeDirections: ["right"] },
+      { dismissible: false },
+    );
+    flush();
+
+    swipe(element(), { x: 0, y: 0 }, { x: 120, y: 0 });
+    flush();
+    vi.advanceTimersByTime(200);
+    flush();
+
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+
+  it("loading toast 不参与滑动关闭", () => {
+    const { element, onRemove } = renderToast(
+      { swipeDirections: ["right"] },
+      { type: "loading" },
+    );
+    flush();
+
+    swipe(element(), { x: 0, y: 0 }, { x: 120, y: 0 });
+    flush();
+    vi.advanceTimersByTime(200);
+    flush();
+
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+
+  it("pointercancel 取消拖动且不关闭", () => {
+    const { element, onRemove } = renderToast(
+      { swipeDirections: ["right"] },
+      {},
+    );
+    flush();
+
+    const down = new MouseEvent("pointerdown", {
+      bubbles: true,
+      button: 0,
+      clientX: 0,
+      clientY: 0,
+    });
+    Object.defineProperty(down, "pointerId", { value: 3 });
+    element().dispatchEvent(down);
+
+    const move = new MouseEvent("pointermove", {
+      bubbles: true,
+      clientX: 80,
+      clientY: 0,
+    });
+    Object.defineProperty(move, "pointerId", { value: 3 });
+    window.dispatchEvent(move);
+    flush();
+
+    const cancel = new MouseEvent("pointercancel");
+    Object.defineProperty(cancel, "pointerId", { value: 3 });
+    window.dispatchEvent(cancel);
+    flush();
+    vi.advanceTimersByTime(200);
+
+    expect(onRemove).not.toHaveBeenCalled();
+    expect(element().hasAttribute("data-swiping")).toBe(false);
+  });
+});
+
+describe("Toast 反色与 Toaster 级配置", () => {
+  it("invert 输出 data-invert 与反色类名", () => {
+    const { element } = renderToast({ invert: true }, {});
+    flush();
+
+    expect(element()).toHaveAttribute("data-invert");
+    expect(element()).toHaveClass("bg-foreground", "text-background");
+  });
+
+  it("toast.classes 覆盖 Toaster 级 classes", () => {
+    const { element } = renderToast(
+      { classes: { toast: "from-toaster" } },
+      { classes: { toast: "from-toast" } },
+    );
+    flush();
+
+    expect(element()).toHaveClass("from-toast");
+    expect(element()).not.toHaveClass("from-toaster");
+  });
+
+  it("Toaster 级 style 与单条 style 合并，单条优先", () => {
+    const { element } = renderToast(
+      { style: { width: "200px", color: "red" } },
+      { style: { color: "blue" } },
+    );
+    flush();
+
+    expect(element().style.width).toBe("200px");
+    expect(element().style.color).toBe("blue");
+  });
+});
+
+describe("Toast 滑动手势边界", () => {
+  function pointer(
+    type: string,
+    init: { pointerId?: number; clientX?: number; clientY?: number },
+  ) {
+    const event = new MouseEvent(type, {
+      bubbles: true,
+      button: 0,
+      clientX: init.clientX ?? 0,
+      clientY: init.clientY ?? 0,
+    });
+    Object.defineProperty(event, "pointerId", { value: init.pointerId ?? 1 });
+    return event;
+  }
+
+  it("未配置 swipeDirections 时默认不允许滑动", () => {
+    const { element, onRemove } = renderToast({}, {});
+    flush();
+
+    const down = new MouseEvent("pointerdown", {
+      bubbles: true,
+      button: 0,
+      clientX: 0,
+      clientY: 0,
+    });
+    Object.defineProperty(down, "pointerId", { value: 20 });
+    element().dispatchEvent(down);
+
+    const move = new MouseEvent("pointermove", {
+      bubbles: true,
+      clientX: 120,
+      clientY: 0,
+    });
+    Object.defineProperty(move, "pointerId", { value: 20 });
+    window.dispatchEvent(move);
+
+    const up = new MouseEvent("pointerup", {
+      bubbles: true,
+      clientX: 120,
+      clientY: 0,
+    });
+    Object.defineProperty(up, "pointerId", { value: 20 });
+    window.dispatchEvent(up);
+    flush();
+    vi.advanceTimersByTime(200);
+
+    expect(onRemove).not.toHaveBeenCalled();
+    expect(element().hasAttribute("data-swiping")).toBe(false);
+  });
+
+  it("没有按下时不响应 window 上的 move/up", () => {
+    renderToast({ swipeDirections: ["right"] }, {});
+
+    expect(() => {
+      window.dispatchEvent(pointer("pointermove", { clientX: 80 }));
+      window.dispatchEvent(pointer("pointerup", { clientX: 80 }));
+    }).not.toThrow();
+  });
+
+  it("按下后未移动就松手不关闭", () => {
+    const { element, onRemove } = renderToast(
+      { swipeDirections: ["right"] },
+      {},
+    );
+    flush();
+
+    element().dispatchEvent(pointer("pointerdown", { pointerId: 4 }));
+    window.dispatchEvent(pointer("pointerup", { pointerId: 4 }));
+    flush();
+    vi.advanceTimersByTime(200);
+
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+
+  it("未越过起拖阈值时不进入拖动态", () => {
+    const { element } = renderToast({ swipeDirections: ["right"] }, {});
+    flush();
+
+    element().dispatchEvent(pointer("pointerdown", { pointerId: 5 }));
+    window.dispatchEvent(pointer("pointermove", { pointerId: 5, clientX: 4 }));
+    flush();
+
+    expect(element().hasAttribute("data-swiping")).toBe(false);
+    window.dispatchEvent(pointer("pointerup", { pointerId: 5, clientX: 4 }));
+  });
+
+  it("pointerId 不匹配的 move/up 被忽略", () => {
+    const { element, onRemove } = renderToast(
+      { swipeDirections: ["right"] },
+      {},
+    );
+    flush();
+
+    element().dispatchEvent(pointer("pointerdown", { pointerId: 6 }));
+    window.dispatchEvent(pointer("pointermove", { pointerId: 7, clientX: 80 }));
+    window.dispatchEvent(pointer("pointerup", { pointerId: 7, clientX: 80 }));
+    flush();
+    vi.advanceTimersByTime(200);
+
+    expect(element().hasAttribute("data-swiping")).toBe(false);
+    expect(onRemove).not.toHaveBeenCalled();
+    window.dispatchEvent(pointer("pointerup", { pointerId: 6 }));
+  });
+
+  it("向下滑动在允许方向内时关闭", () => {
+    const { element, onRemove } = renderToast(
+      { swipeDirections: ["bottom"] },
+      {},
+    );
+    flush();
+
+    element().dispatchEvent(pointer("pointerdown", { pointerId: 8 }));
+    window.dispatchEvent(pointer("pointermove", { pointerId: 8, clientY: 70 }));
+    window.dispatchEvent(pointer("pointerup", { pointerId: 8, clientY: 70 }));
+    flush();
+    vi.advanceTimersByTime(200);
+    flush();
+
+    expect(onRemove).toHaveBeenCalledWith("t1");
+  });
+
+  it("向左滑动：纵向位移更大时按纵向方向判定", () => {
+    const { element, onRemove } = renderToast(
+      { swipeDirections: ["left"] },
+      {},
+    );
+    flush();
+
+    // dx=-30, dy=60 → 主方向是 bottom，不在白名单 → 手势作废
+    element().dispatchEvent(pointer("pointerdown", { pointerId: 9 }));
+    window.dispatchEvent(
+      pointer("pointermove", { pointerId: 9, clientX: -30, clientY: 60 }),
+    );
+    window.dispatchEvent(
+      pointer("pointerup", { pointerId: 9, clientX: -30, clientY: 60 }),
+    );
+    flush();
+    vi.advanceTimersByTime(200);
+
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+
+  it("向上滑动（top）在允许方向内时关闭", () => {
+    const { element, onRemove } = renderToast({ swipeDirections: ["top"] }, {});
+    flush();
+
+    element().dispatchEvent(pointer("pointerdown", { pointerId: 10 }));
+    window.dispatchEvent(
+      pointer("pointermove", { pointerId: 10, clientY: -70 }),
+    );
+    window.dispatchEvent(pointer("pointerup", { pointerId: 10, clientY: -70 }));
+    flush();
+    vi.advanceTimersByTime(200);
+    flush();
+
+    expect(onRemove).toHaveBeenCalledWith("t1");
+  });
+
+  it("向左滑动（left）在允许方向内时关闭", () => {
+    const { element, onRemove } = renderToast(
+      { swipeDirections: ["left"] },
+      {},
+    );
+    flush();
+
+    element().dispatchEvent(pointer("pointerdown", { pointerId: 11 }));
+    window.dispatchEvent(
+      pointer("pointermove", { pointerId: 11, clientX: -70 }),
+    );
+    window.dispatchEvent(pointer("pointerup", { pointerId: 11, clientX: -70 }));
+    flush();
+    vi.advanceTimersByTime(200);
+    flush();
+
+    expect(onRemove).toHaveBeenCalledWith("t1");
+  });
+
+  it("非主按钮按下不开始手势", () => {
+    const { element } = renderToast({ swipeDirections: ["right"] }, {});
+    flush();
+
+    const event = new MouseEvent("pointerdown", {
+      bubbles: true,
+      button: 2,
+      clientX: 0,
+      clientY: 0,
+    });
+    Object.defineProperty(event, "pointerId", { value: 12 });
+    element().dispatchEvent(event);
+    window.dispatchEvent(
+      pointer("pointermove", { pointerId: 12, clientX: 80 }),
+    );
+    flush();
+
+    expect(element().hasAttribute("data-swiping")).toBe(false);
+    window.dispatchEvent(pointer("pointerup", { pointerId: 12, clientX: 80 }));
+  });
+});
