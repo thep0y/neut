@@ -257,6 +257,83 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     return false;
   };
 
+  /** 首次测量（会话从空变非空）：标记既有锚点并按 defaultScrollPosition 定位 */
+  const handleFirstMeasure = (list: HTMLElement[]): void => {
+    // 初次定位时把已存在的锚点标记为已处理，避免后续 resize/属性变化误触发重锚定
+    for (const element of list) {
+      if (element.dataset.scrollAnchor === "true") {
+        handledScrollAnchors.add(element);
+      }
+    }
+    if (applyDefaultScrollPosition()) {
+      capturePrependAnchor();
+      return;
+    }
+    if (
+      list.length > 0 &&
+      options.options().autoScroll &&
+      scrollToEnd({ behavior: "auto" })
+    ) {
+      capturePrependAnchor();
+      return;
+    }
+    options.commitState();
+    options.scheduleVisibility();
+    capturePrependAnchor();
+  };
+
+  /** 新锚点行：返回 true 表示已处理（调用方直接收尾） */
+  const handleNewAnchorRows = (
+    list: HTMLElement[],
+    previousCount: number,
+  ): boolean => {
+    if (list.length > previousCount) {
+      const firstNewAnchor = firstAnchorFrom(list, previousCount);
+      if (!firstNewAnchor) return false;
+
+      // 同批新增多个锚点：跟随底部，避免在多个锚点间跳来跳去
+      if (
+        options.options().autoScroll &&
+        options.state.isFollowing() &&
+        hasMultipleAnchorsFrom(list, previousCount)
+      ) {
+        scrollToEnd({ behavior: "auto" });
+      } else if (
+        // autoScroll 关闭时锚点是显式行为；开启时只有仍在实时边缘、或
+        // 用户根本没往上翻（scrollableStart=false）才跟随新锚点。用户翻历史
+        // 时新回合不应把视口强行拉走。
+        !options.options().autoScroll ||
+        options.state.isFollowing() ||
+        !options.state.scrollableStart()
+      ) {
+        scrollToElement(
+          firstNewAnchor,
+          { align: "start" },
+          { keepPreviousPeek: true },
+        );
+      }
+      handledScrollAnchors.add(firstNewAnchor);
+      capturePrependAnchor();
+      return true;
+    }
+
+    // 行数没变但出现了未处理的新锚点（例如给已有行打开 scrollAnchor）
+    if (list.length === previousCount) {
+      const unhandled = firstUnhandledAnchor(list, handledScrollAnchors);
+      if (unhandled) {
+        scrollToElement(
+          unhandled,
+          { align: "start" },
+          { keepPreviousPeek: true },
+        );
+        handledScrollAnchors.add(unhandled);
+        capturePrependAnchor();
+        return true;
+      }
+    }
+    return false;
+  };
+
   const handleContentChange = () => {
     const content = options.content();
     if (!content) return;
@@ -276,27 +353,7 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     }
 
     if (previousCount === 0) {
-      // 初次定位时把已存在的锚点标记为已处理，避免后续 resize/属性变化误触发重锚定
-      for (const element of list) {
-        if (element.dataset.scrollAnchor === "true") {
-          handledScrollAnchors.add(element);
-        }
-      }
-      if (applyDefaultScrollPosition()) {
-        capturePrependAnchor();
-        return;
-      }
-      if (
-        list.length > 0 &&
-        options.options().autoScroll &&
-        scrollToEnd({ behavior: "auto" })
-      ) {
-        capturePrependAnchor();
-        return;
-      }
-      options.commitState();
-      options.scheduleVisibility();
-      capturePrependAnchor();
+      handleFirstMeasure(list);
       return;
     }
 
@@ -309,53 +366,7 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
       return;
     }
 
-    if (list.length > previousCount) {
-      const firstNewAnchor = firstAnchorFrom(list, previousCount);
-      if (firstNewAnchor) {
-        // 同批新增多个锚点：跟随底部，避免在多个锚点间跳来跳去
-        if (
-          options.options().autoScroll &&
-          options.state.isFollowing() &&
-          hasMultipleAnchorsFrom(list, previousCount)
-        ) {
-          scrollToEnd({ behavior: "auto" });
-          capturePrependAnchor();
-          return;
-        }
-        // autoScroll 关闭时锚点是显式行为；开启时只有仍在实时边缘、或
-        // 用户根本没往上翻（scrollableStart=false）才跟随新锚点。用户翻历史
-        // 时新回合不应把视口强行拉走。
-        if (
-          !options.options().autoScroll ||
-          options.state.isFollowing() ||
-          !options.state.scrollableStart()
-        ) {
-          scrollToElement(
-            firstNewAnchor,
-            { align: "start" },
-            { keepPreviousPeek: true },
-          );
-        }
-        handledScrollAnchors.add(firstNewAnchor);
-        capturePrependAnchor();
-        return;
-      }
-    }
-
-    // 行数没变但出现了未处理的新锚点（例如给已有行打开 scrollAnchor）
-    if (list.length === previousCount) {
-      const unhandled = firstUnhandledAnchor(list, handledScrollAnchors);
-      if (unhandled) {
-        scrollToElement(
-          unhandled,
-          { align: "start" },
-          { keepPreviousPeek: true },
-        );
-        handledScrollAnchors.add(unhandled);
-        capturePrependAnchor();
-        return;
-      }
-    }
+    if (handleNewAnchorRows(list, previousCount)) return;
 
     if (options.state.isFollowing() && options.options().autoScroll) {
       scrollToEnd({ behavior: "auto" });
