@@ -305,6 +305,112 @@ describe("containingBlockOffset", () => {
     document.body.removeChild(root);
   });
 
+  it("absolute 策略把页面滚动补进祖先坐标", () => {
+    const { root, floating } = buildTree({
+      ancestorStyle: "transform: translateZ(0)",
+      ancestorRect: rect(30, 40, 500, 400),
+    });
+    const state = middlewareState({
+      x: 100,
+      y: 100,
+      placement: "bottom",
+      strategy: "absolute",
+    });
+    state.elements.floating = floating;
+
+    const originalX = window.scrollX;
+    const originalY = window.scrollY;
+    Object.defineProperty(window, "scrollX", {
+      configurable: true,
+      value: 200,
+    });
+    Object.defineProperty(window, "scrollY", {
+      configurable: true,
+      value: 300,
+    });
+
+    try {
+      const result = containingBlockOffset().fn(state);
+
+      // absolute 下 state.x/y 是文档坐标：祖先 offset = rect + scroll
+      expect(result.x).toBe(100 - (30 + 200));
+      expect(result.y).toBe(100 - (40 + 300));
+      expect(result.data).toMatchObject({ offsetX: 230, offsetY: 340 });
+    } finally {
+      Object.defineProperty(window, "scrollX", {
+        configurable: true,
+        value: originalX,
+      });
+      Object.defineProperty(window, "scrollY", {
+        configurable: true,
+        value: originalY,
+      });
+      document.body.removeChild(root);
+    }
+  });
+
+  it("用 padding-box（扣掉祖先边框）", () => {
+    const { root, ancestor, floating } = buildTree({
+      ancestorStyle: "transform: translateZ(0)",
+      ancestorRect: rect(30, 40, 500, 400),
+    });
+    Object.defineProperty(ancestor, "clientLeft", {
+      configurable: true,
+      value: 5,
+    });
+    Object.defineProperty(ancestor, "clientTop", {
+      configurable: true,
+      value: 7,
+    });
+    const state = middlewareState({
+      x: 100,
+      y: 100,
+      placement: "bottom",
+      strategy: "fixed",
+    });
+    state.elements.floating = floating;
+
+    try {
+      const result = containingBlockOffset().fn(state);
+
+      expect(result.x).toBe(100 - 35);
+      expect(result.y).toBe(100 - 47);
+    } finally {
+      document.body.removeChild(root);
+    }
+  });
+
+  it("会检查到 <html> 这一层", () => {
+    const root = document.createElement("div");
+    const floating = document.createElement("div");
+    root.appendChild(floating);
+    document.body.appendChild(root);
+
+    document.documentElement.style.transform = "translateZ(0)";
+    document.documentElement.getBoundingClientRect = () =>
+      asDOMRect(rect(12, 13, 800, 600));
+
+    try {
+      const state = middlewareState({
+        x: 100,
+        y: 100,
+        placement: "bottom",
+        strategy: "fixed",
+      });
+      state.elements.floating = floating;
+
+      const result = containingBlockOffset().fn(state);
+
+      expect(result.x).toBe(88);
+      expect(result.y).toBe(87);
+      expect(result.data).toMatchObject({ ancestor: document.documentElement });
+    } finally {
+      document.documentElement.style.transform = "";
+      Reflect.deleteProperty(document.documentElement, "getBoundingClientRect");
+      document.body.removeChild(root);
+    }
+  });
+
   it("不产出坐标以外的副作用", () => {
     const { root, floating } = buildTree({});
     const state = middlewareState({ x: 42, y: 7, placement: "bottom" });

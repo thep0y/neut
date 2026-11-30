@@ -50,25 +50,30 @@ export function containingBlockOffset(): Middleware {
   return {
     name: "containingBlockOffset",
     fn(state) {
-      const floatingEl = state.elements.floating;
-      let node: Element | null = floatingEl.parentElement;
-      let offsetX = 0;
-      let offsetY = 0;
-      let foundAncestor: Element | null = null;
+      const foundAncestor = findContainingBlockAncestor(
+        state.elements.floating,
+      );
+      if (!foundAncestor) return { data: { ancestor: null } };
 
-      while (node && node !== document.documentElement) {
-        const style = getComputedStyle(node);
-        if (establishesContainingBlock(style)) {
-          const rect = node.getBoundingClientRect();
-          offsetX = rect.x;
-          offsetY = rect.y;
-          foundAncestor = node;
-          break;
-        }
-        node = node.parentElement;
-      }
+      // 坐标基准要和 state.x/y 一致：
+      // - fixed：state.x/y 是视口坐标，直接用 rect；
+      // - absolute：state.x/y 是文档坐标，祖先 rect 需要补上页面滚动。
+      // 另外 absolute 的包含块是祖先的 **padding box**，要扣掉边框宽度
+      //（clientLeft/clientTop），用 border-box 会整体偏一个边框。
+      const scrollX =
+        state.strategy === "absolute"
+          ? (window.scrollX ?? window.pageXOffset)
+          : 0;
+      const scrollY =
+        state.strategy === "absolute"
+          ? (window.scrollY ?? window.pageYOffset)
+          : 0;
+      const rect = foundAncestor.getBoundingClientRect();
+      const offsetX = rect.x + scrollX + foundAncestor.clientLeft;
+      const offsetY = rect.y + scrollY + foundAncestor.clientTop;
 
-      if (!foundAncestor || (offsetX === 0 && offsetY === 0)) {
+      // 偏移为 0 时与"没有意外包含块"等价：不产出坐标，避免下游误以为被修正过。
+      if (offsetX === 0 && offsetY === 0) {
         return { data: { ancestor: null } };
       }
 
@@ -79,4 +84,14 @@ export function containingBlockOffset(): Middleware {
       };
     },
   };
+}
+
+/** 从 floating 的父节点向上找第一个会重新定义包含块的祖先（含 <html>） */
+function findContainingBlockAncestor(floatingEl: HTMLElement): Element | null {
+  let node: Element | null = floatingEl.parentElement;
+  while (node) {
+    if (establishesContainingBlock(getComputedStyle(node))) return node;
+    node = node.parentElement;
+  }
+  return null;
 }

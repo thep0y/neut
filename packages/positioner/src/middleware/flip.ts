@@ -1,9 +1,16 @@
-import type { Boundary, Middleware, Placement, Side } from "../types";
+import type {
+  Boundary,
+  ElementRects,
+  Middleware,
+  Placement,
+  Side,
+} from "../types";
 import { getViewportBoundary } from "../utils/dom";
 import {
   computeCoordsFromPlacement,
   getOppositePlacement,
   getSide,
+  isVerticalSide,
 } from "../core/placement";
 
 export interface FlipOptions {
@@ -49,20 +56,43 @@ function getMainAxisOverflow(side: Side, overflow: SideOverflow): number {
   }
 }
 
+interface OffsetData {
+  mainAxis: number;
+  crossAxis: number;
+}
+
+/**
+ * 某个 placement 的最终坐标 = 理想坐标 + offset 中间件的偏移。
+ *
+ * flip 既要用它算"当前方向"的溢出，也要算"候选方向"的溢出；两边必须用
+ * 同一套坐标，否则会出现"当前含 offset、候选不含 offset"的不对称比较，
+ * 最坏会翻到溢出量为 2×offset 的另一侧。
+ */
+function getCoordsWithOffset(
+  rects: ElementRects,
+  placement: Placement,
+  offsetData: OffsetData | undefined,
+): { x: number; y: number } {
+  const coords = computeCoordsFromPlacement(rects, placement);
+  if (!offsetData) return coords;
+
+  const side = getSide(placement);
+  const vertical = isVerticalSide(side);
+  const mainSign = side === "bottom" || side === "right" ? 1 : -1;
+  const main = offsetData.mainAxis * mainSign;
+
+  return vertical
+    ? { x: coords.x + offsetData.crossAxis, y: coords.y + main }
+    : { x: coords.x + main, y: coords.y + offsetData.crossAxis };
+}
+
 /** 当主轴方向空间不够时，翻转到相对的 placement（如 bottom -> top） */
 export function flip(options: FlipOptions = {}): Middleware {
   return {
     name: "flip",
     fn(state) {
-      const {
-        x,
-        y,
-        rects,
-        placement,
-        strategy,
-        middlewareData,
-        initialPlacement,
-      } = state;
+      const { rects, placement, strategy, middlewareData, initialPlacement } =
+        state;
 
       // 已经翻转过一次就不再继续翻，避免来回震荡
       if (middlewareData.flip?.flipped) return {};
@@ -71,9 +101,11 @@ export function flip(options: FlipOptions = {}): Middleware {
       const boundary =
         options.boundary ?? getViewportBoundary(strategy, padding);
 
+      const offsetData = middlewareData.offset as OffsetData | undefined;
+      const currentCoords = getCoordsWithOffset(rects, placement, offsetData);
       const currentOverflow = getSideOverflow(
-        x,
-        y,
+        currentCoords.x,
+        currentCoords.y,
         rects.floating.width,
         rects.floating.height,
         boundary,
@@ -97,7 +129,11 @@ export function flip(options: FlipOptions = {}): Middleware {
 
         // 关键修复点：真正代入候选 placement 算出它的坐标，再算它自己的真实溢出量，
         // 而不是用当前（本就溢出的）placement 的 overflow 去做错误的镜像估算。
-        const candidateCoords = computeCoordsFromPlacement(rects, candidate);
+        const candidateCoords = getCoordsWithOffset(
+          rects,
+          candidate,
+          offsetData,
+        );
         const candidateOverflow = getSideOverflow(
           candidateCoords.x,
           candidateCoords.y,
