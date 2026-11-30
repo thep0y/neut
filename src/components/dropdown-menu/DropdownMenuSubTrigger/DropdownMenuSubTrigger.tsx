@@ -1,20 +1,11 @@
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  omit,
-  onSettled,
-  untrack,
-} from "solid-js";
+import { createMemo, omit } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
 import { clsx, createRefEffect } from "~/utils";
-import { useContextMenuSubmenu } from "~/components/context-menu/context-menu.context";
-import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";
+import { useMenuSubTrigger } from "~/components/context-menu/context-menu.items";
 import { dropdownMenuSubTriggerClass } from "../dropdown-menu.styles";
 import type { DropdownMenuSubTriggerProps } from "./DropdownMenuSubTrigger.types";
 
 export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
-  const submenu = useContextMenuSubmenu("DropdownMenuSubTrigger");
   const rest = createMemo(() => ({
     ...omit(
       props,
@@ -30,115 +21,28 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
     ),
   }));
 
-  const disabled = () => !!props.disabled || submenu.disabled();
-
-  const [element, setElement] = createSignal<HTMLDivElement>();
-
-  const entry = useContextMenuEntry({
-    component: "DropdownMenuSubTrigger",
-    element,
+  const {
+    entry,
     disabled,
+    submenu,
+    handleClick,
+    handlePointerEnter,
+    handlePointerLeave,
+    attachElement,
+  } = useMenuSubTrigger({
+    component: "DropdownMenuSubTrigger",
+    disabled: () => !!props.disabled,
     label: () => props.label,
-    hasPopup: () => true,
-    openPopup: (reason, event) => submenu.openSubmenu(reason, event),
+    openOnHover: () => props.openOnHover !== false,
+    delay: () => props.delay,
+    closeDelay: () => props.closeDelay,
+    onClick: (event) => props.onClick?.(event),
   });
-
-  let openTimer: number | undefined;
-  const clearOpenTimer = () => {
-    if (openTimer !== undefined) {
-      window.clearTimeout(openTimer);
-      openTimer = undefined;
-    }
-  };
-
-  // 注册自身的 item id；卸载时同时清掉未到期的悬停打开定时器。
-  onSettled(() => {
-    submenu.setItemId(entry.id);
-    return () => {
-      clearOpenTimer();
-      submenu.setItemId(undefined);
-    };
-  });
-
-  let openedViaParent = false;
-  // compute 收集父浮层状态与自身 open；apply 只做边沿处理。setOpen 内部读
-  // trigger/props，属于命令式调用，显式 untrack 以保持"只取当前值"语义。
-  createEffect(
-    () => {
-      const state = submenu.parentPopup.openPopupState();
-      return {
-        parentId: state?.id,
-        hasParentState: state !== undefined,
-      };
-    },
-    (state) => {
-      if (state.parentId === entry.id) {
-        openedViaParent = true;
-        return;
-      }
-      if (!openedViaParent) return;
-      openedViaParent = false;
-      // `open` 只在 apply 阶段读一次：若把它放进 compute，effect 就会在
-      // 自己写 internalOpen 后又因 open memo 变化重跑（EFFECT_WRITES_OWN_SOURCE，
-      // 中间还会渲染一帧旧状态）。这里只做"当前值"判断，用 untrack 明确语义。
-      if (!untrack(() => submenu.open())) return;
-      untrack(() =>
-        submenu.setOpen(
-          false,
-          state.hasParentState ? "sibling-open" : "list-navigation",
-        ),
-      );
-    },
-  );
-
-  createEffect(
-    () => submenu.open(),
-    (isOpen) => {
-      if (isOpen) clearOpenTimer();
-    },
-  );
-
-  const handlePointerEnter = () => {
-    entry.highlight();
-    submenu.cancelClose();
-    if (disabled()) return;
-    if (props.openOnHover === false || submenu.open()) return;
-    clearOpenTimer();
-    openTimer = window.setTimeout(() => {
-      openTimer = undefined;
-      submenu.openSubmenu("trigger-hover");
-    }, props.delay ?? 100);
-  };
-
-  const handlePointerLeave = () => {
-    clearOpenTimer();
-    if (submenu.open()) submenu.scheduleClose(props.closeDelay ?? 0);
-  };
-
-  const handleClick = (e: MouseEvent) => {
-    if (disabled()) return;
-    props.onClick?.(e);
-    if (e.defaultPrevented) return;
-
-    if (submenu.open()) {
-      submenu.closeSubmenu("trigger-press", e, false);
-    } else {
-      submenu.openSubmenu("trigger-press", e);
-    }
-  };
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: 菜单项/选项的键盘由外层容器统一处理（焦点留在容器上、用 aria-activedescendant 高亮），条目自身不持有焦点
     <div
-      ref={createRefEffect((el) => {
-        setElement(el);
-        submenu.setTrigger(el);
-
-        return () => {
-          setElement(undefined);
-          submenu.setTrigger(undefined);
-        };
-      })}
+      ref={createRefEffect(attachElement)}
       id={entry.id}
       role="menuitem"
       aria-haspopup="menu"

@@ -1,6 +1,6 @@
-import { createMemo, createSignal, omit } from "solid-js";
+import { createMemo, omit } from "solid-js";
 import { clsx } from "~/utils";
-import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";
+import { useMenuActionItem } from "~/components/context-menu/context-menu.items";
 import { dropdownMenuItemClass } from "../dropdown-menu.styles";
 import type { DropdownMenuItemProps } from "./DropdownMenuItem.types";
 
@@ -19,23 +19,13 @@ export function DropdownMenuItem(props: DropdownMenuItemProps) {
     ),
   }));
 
-  // 用信号保存元素：注册 effect 的 compute 需要响应式元素来源，
-  // 纯局部变量在首次 compute 时尚未由 ref 赋值，effect 不会再次运行。
-  const [element, setElement] = createSignal<HTMLDivElement>();
-
-  const entry = useContextMenuEntry({
+  const { entry, handleClick, setElement } = useMenuActionItem({
     component: "DropdownMenuItem",
-    element,
     disabled: () => !!props.disabled,
     label: () => props.label,
+    shouldClose: () => props.closeOnClick !== false,
+    onClick: (event) => props.onClick?.(event),
   });
-
-  const handleClick = (e: MouseEvent) => {
-    if (props.disabled) return;
-    props.onClick?.(e);
-    if (e.defaultPrevented) return;
-    if (props.closeOnClick !== false) entry.popup.closeAll("item-press", e);
-  };
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: 菜单项/选项的键盘由外层容器统一处理（焦点留在容器上、用 aria-activedescendant 高亮），条目自身不持有焦点
