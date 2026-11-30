@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Accordion } from "~/components/accordion/Accordion/Accordion";
 import { useAccordionContext } from "~/components/accordion/Accordion/Accordion.context";
 import { flush } from "solid-js";
@@ -278,5 +278,49 @@ describe("Accordion - 键盘导航", () => {
     flush();
     expect(document.activeElement).toBe(outside);
     outside.remove();
+  });
+});
+
+describe("Accordion - 用户处理器与内部键盘共存", () => {
+  it("onKeyDown 先跑用户回调，未被 preventDefault 时仍执行内部导航", () => {
+    const onKeyDown = vi.fn();
+    const { container } = render(() => (
+      <Accordion onKeyDown={onKeyDown}>
+        <Probe />
+      </Accordion>
+    ));
+
+    flush();
+
+    fireEvent.keyDown(rootOf(container)!, { key: "ArrowDown" });
+
+    flush();
+
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+  });
+
+  it("用户 preventDefault 后内部导航不再接管", () => {
+    const onKeyDown = vi.fn((event: KeyboardEvent) => {
+      event.preventDefault();
+    });
+    const { container } = render(() => (
+      <Accordion onKeyDown={onKeyDown}>
+        <Probe />
+      </Accordion>
+    ));
+
+    flush();
+
+    const event = new KeyboardEvent("keydown", {
+      key: "ArrowDown",
+      bubbles: true,
+      cancelable: true,
+    });
+    rootOf(container)!.dispatchEvent(event);
+
+    flush();
+
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(true);
   });
 });

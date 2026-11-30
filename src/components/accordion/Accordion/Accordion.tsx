@@ -1,5 +1,5 @@
 import { omit, createMemo, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 import { AccordionProvider } from "./Accordion.context";
 import type { AccordionProps } from "./Accordion.types";
 import { useAccordion } from "./useAccordion";
@@ -33,6 +33,7 @@ export const Accordion = (props: AccordionProps) => {
       "keepMounted",
       "dir",
       "children",
+      "onKeyDown",
     ),
   }));
 
@@ -48,7 +49,10 @@ export const Accordion = (props: AccordionProps) => {
       data-orientation={merged.orientation}
       data-slot="accordion"
       dir={merged.dir}
-      onKeyDown={handleKeyDown}
+      onKeyDown={(event) => {
+        callEventHandler(merged.onKeyDown, event);
+        if (!event.defaultPrevented) handleKeyDown(event);
+      }}
       {...others()}
     >
       <AccordionProvider

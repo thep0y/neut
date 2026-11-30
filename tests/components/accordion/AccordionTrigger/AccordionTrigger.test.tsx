@@ -342,3 +342,51 @@ describe("AccordionTrigger - 交互", () => {
     expect(a.getAttribute("aria-expanded")).toBe("false");
   });
 });
+
+describe("AccordionTrigger - 用户 onClick", () => {
+  it("点击时先调用用户 onClick，再切换展开状态", () => {
+    const onClick = vi.fn();
+    const { container } = render(() => (
+      <Accordion>
+        <AccordionItem value="a">
+          <AccordionTrigger onClick={onClick}>标题</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const getButton = () =>
+      container.querySelector<HTMLButtonElement>("[data-accordion-trigger]")!;
+
+    flush();
+
+    fireEvent.click(getButton());
+
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(getButton().getAttribute("data-open")).toBe("true");
+  });
+
+  it("用户 preventDefault 时不切换", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const { container } = render(() => (
+      <Accordion>
+        <AccordionItem value="a">
+          <AccordionTrigger onClick={onClick}>标题</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const getButton = () =>
+      container.querySelector<HTMLButtonElement>("[data-accordion-trigger]")!;
+
+    flush();
+
+    fireEvent.click(getButton());
+
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(getButton().getAttribute("data-open")).toBe("false");
+  });
+});

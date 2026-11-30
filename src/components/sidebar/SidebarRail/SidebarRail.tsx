@@ -1,12 +1,12 @@
 import { omit, createMemo } from "solid-js";
 import type { SidebarRailProps } from "./SidebarRail.types";
-import { clsx } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 import { useSidebar } from "../SidebarProvider";
 
 export const SidebarRail = (props: SidebarRailProps) => {
   const { toggleSidebar } = useSidebar();
 
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = createMemo(() => ({ ...omit(props, "class", "onClick") }));
 
   return (
     <button
@@ -14,7 +14,11 @@ export const SidebarRail = (props: SidebarRailProps) => {
       data-slot="sidebar-rail"
       aria-label="Toggle Sidebar"
       tabindex={-1}
-      onClick={toggleSidebar}
+      onClick={(event) => {
+        callEventHandler(props.onClick, event);
+        if (event.defaultPrevented) return;
+        toggleSidebar();
+      }}
       title="Toggle Sidebar"
       class={[
         clsx(

@@ -1,12 +1,16 @@
 import { omit, createMemo } from "solid-js";
 import type { LabelProps } from "./Label.types";
-import { clsx } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 
 export const Label = (props: LabelProps) => {
   let ref: HTMLLabelElement | undefined;
-  const others = createMemo(() => ({ ...omit(props, "for", "class") }));
+  const others = createMemo(() => ({
+    ...omit(props, "for", "class", "onClick"),
+  }));
 
   const handleClick = (e: MouseEvent) => {
+    callEventHandler(props.onClick, e);
+    if (e.defaultPrevented) return;
     // 兄弟元素用 for 查找
     const htmlFor = props.for;
     if (htmlFor) {

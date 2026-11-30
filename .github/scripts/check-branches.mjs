@@ -70,10 +70,6 @@ const UNREACHABLE = new Map([
     "finish 只由 pointerup/pointercancel/lostpointercapture 三个入口调用，入口已先校验 drag 存在，因此 !drag 这一侧不可达",
   ],
   [
-    "src/components/accordion/AccordionTrigger/AccordionTrigger.tsx:19",
-    "禁用守卫：AccordionTrigger 只渲染 <button disabled>，Solid 的事件委托对 disabled 元素直接跳过，click 不会进入该处理器",
-  ],
-  [
     "src/components/context-menu/ContextMenuTrigger/useContextMenuTrigger.ts:42",
     "长按竞态守卫：press 只在 pointerdown 写入，pointerup/pointercancel 会先清空它并取消定时器，onTrigger 触发时 press 必非空",
   ],

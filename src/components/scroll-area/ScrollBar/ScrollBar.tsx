@@ -1,6 +1,6 @@
 import { createMemo, createSignal, omit, merge } from "solid-js";
 import type { ScrollBarProps } from "./ScrollBar.types";
-import { clsx } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 import { useScrollAreaContext } from "../ScrollArea";
 import {
   computeAriaValueNow,
@@ -24,7 +24,7 @@ export const ScrollBar = (props: ScrollBarProps) => {
   const merged = merge({ orientation: "vertical" } as const, props);
 
   const others = createMemo(() => ({
-    ...omit(merged, "orientation", "class"),
+    ...omit(merged, "orientation", "class", "onPointerDown", "onKeyDown"),
   }));
 
   const [trackEl, setTrackEl] = createSignal<HTMLDivElement>();
@@ -84,8 +84,14 @@ export const ScrollBar = (props: ScrollBarProps) => {
             : "false"
       }
       tabindex={scrollable() ? 0 : -1}
-      onPointerDown={interaction.onTrackPointerDown}
-      onKeyDown={interaction.onKeyDown}
+      onPointerDown={(event) => {
+        callEventHandler(merged.onPointerDown, event);
+        if (!event.defaultPrevented) interaction.onTrackPointerDown(event);
+      }}
+      onKeyDown={(event) => {
+        callEventHandler(merged.onKeyDown, event);
+        if (!event.defaultPrevented) interaction.onKeyDown(event);
+      }}
       data-orientation={orientation()}
       data-hovering={ctx.hovering() ? "" : undefined}
       class={[

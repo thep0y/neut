@@ -548,3 +548,77 @@ describe("ScrollBar - 无可用视口时的守卫", () => {
     expect(thumb.className).not.toContain("bg-neutral-500");
   });
 });
+
+describe("ScrollBar - 用户处理器", () => {
+  it("onPointerDown 与 onKeyDown 先调用用户回调，未被 preventDefault 时仍走内部逻辑", () => {
+    const onPointerDown = vi.fn();
+    const onKeyDown = vi.fn();
+    const { container } = render(() => (
+      <ScrollArea>
+        <ScrollBar
+          orientation="vertical"
+          onPointerDown={onPointerDown}
+          onKeyDown={onKeyDown}
+        />
+      </ScrollArea>
+    ));
+
+    flush();
+
+    const bar = container.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-scrollbar"]',
+    )!;
+    const viewport = container.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-viewport"]',
+    )!;
+    viewport.scrollTo = vi.fn() as unknown as HTMLElement["scrollTo"];
+    fireEvent.pointerDown(bar, { clientY: 0 });
+    fireEvent.keyDown(bar, { key: "ArrowDown" });
+
+    flush();
+
+    expect(onPointerDown).toHaveBeenCalledTimes(1);
+    flush();
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ScrollBar - 用户 preventDefault", () => {
+  it("用户取消后内部点击/键盘逻辑不再执行", () => {
+    const onPointerDown = vi.fn((event: PointerEvent) =>
+      event.preventDefault(),
+    );
+    const onKeyDown = vi.fn((event: KeyboardEvent) => event.preventDefault());
+    const { container } = render(() => (
+      <ScrollArea>
+        <ScrollBar
+          orientation="vertical"
+          onPointerDown={onPointerDown}
+          onKeyDown={onKeyDown}
+        />
+      </ScrollArea>
+    ));
+
+    flush();
+
+    const bar = container.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-scrollbar"]',
+    )!;
+    const viewport = container.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-viewport"]',
+    )!;
+    const scrollTo = vi.fn();
+    viewport.scrollTo = scrollTo as unknown as HTMLElement["scrollTo"];
+
+    fireEvent.pointerDown(bar, { clientY: 10 });
+    fireEvent.keyDown(bar, { key: "ArrowDown" });
+
+    flush();
+
+    expect(onPointerDown).toHaveBeenCalledTimes(1);
+    flush();
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    flush();
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+});

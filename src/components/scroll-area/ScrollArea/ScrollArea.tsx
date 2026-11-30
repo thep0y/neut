@@ -1,6 +1,6 @@
 import { createSignal, createUniqueId, omit, createMemo } from "solid-js";
 import type { ScrollAreaProps } from "./ScrollArea.types";
-import { clsx } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 import { ScrollBar } from "../ScrollBar";
 import { ScrollAreaContext } from "./ScrollArea.context";
 import { useScrollAreaMetrics } from "./useScrollAreaMetrics";
@@ -16,7 +16,15 @@ import { useScrollAreaMetrics } from "./useScrollAreaMetrics";
  */
 export const ScrollArea = (props: ScrollAreaProps) => {
   const others = createMemo(() => ({
-    ...omit(props, "orientation", "class", "children", "aria-label"),
+    ...omit(
+      props,
+      "orientation",
+      "class",
+      "children",
+      "aria-label",
+      "onMouseEnter",
+      "onMouseLeave",
+    ),
   }));
 
   const [hovering, setHovering] = createSignal(false);
@@ -42,8 +50,14 @@ export const ScrollArea = (props: ScrollAreaProps) => {
     <div
       data-slot="scroll-area"
       class={[clsx("relative", props.class)]}
-      onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
+      onMouseEnter={(event) => {
+        callEventHandler(props.onMouseEnter, event);
+        setHovering(true);
+      }}
+      onMouseLeave={(event) => {
+        callEventHandler(props.onMouseLeave, event);
+        setHovering(false);
+      }}
       {...others()}
     >
       <ScrollAreaContext

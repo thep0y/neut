@@ -323,3 +323,61 @@ describe("Label - 与自定义控件的双重激活（回归）", () => {
     ).toBe(false);
   });
 });
+
+describe("Label - 用户 onClick", () => {
+  it("用户回调先跑，未被 preventDefault 时仍转发点击", () => {
+    const userClick = vi.fn();
+    const targetClick = vi.fn();
+    render(() => (
+      <>
+        <Label for="terms" onClick={userClick}>
+          同意条款
+        </Label>
+        <div
+          id="terms"
+          role="checkbox"
+          aria-checked="false"
+          tabindex="0"
+          aria-labelledby="terms"
+          onClick={targetClick}
+        />
+      </>
+    ));
+
+    fireEvent.click(label());
+
+    flush();
+
+    expect(userClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(targetClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("用户 preventDefault 时不再转发", () => {
+    const userClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const targetClick = vi.fn();
+    render(() => (
+      <>
+        <Label for="terms" onClick={userClick}>
+          同意条款
+        </Label>
+        <div
+          id="terms"
+          role="checkbox"
+          aria-checked="false"
+          tabindex="0"
+          aria-labelledby="terms"
+          onClick={targetClick}
+        />
+      </>
+    ));
+
+    fireEvent.click(label());
+
+    flush();
+
+    expect(userClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(targetClick).not.toHaveBeenCalled();
+  });
+});

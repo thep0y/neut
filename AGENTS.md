@@ -177,6 +177,10 @@ button/
   - 组件**不**暴露该事件 prop：用 `addEventListener`（在 `createRefEffect` 或 `createEffect` 中绑定并返回解绑函数），
     这样调用方自己的 `onClick`/`onContextMenu` 不会被覆盖。
   - 组件**要**暴露该事件 prop：显式 `omit` 出来并在内部调用用户回调，避免双触发。
+  - 内部行为与用户处理器**必须组合**而不是互相覆盖：先 `callEventHandler(user, event)`，
+    用户 `preventDefault()` 表示"我自己处理"、此时跳过内部逻辑，否则继续执行内部行为；
+    对应的 key 必须写进 `omit` 列表，`{...others}` 不得再把用户处理器原样透传回来
+    （否则 spread 顺序会让其中一方静默失效，这正是本仓库 P3-10 修掉的一类缺陷）。
 
 ### 多态组件
 

@@ -422,3 +422,25 @@ describe("computeMetrics", () => {
     });
   });
 });
+
+describe("ScrollArea - 用户鼠标处理器", () => {
+  it("onMouseEnter/onMouseLeave 先调用用户回调，再维护 hover 状态", () => {
+    const onMouseEnter = vi.fn();
+    const onMouseLeave = vi.fn();
+    const { container } = render(() => (
+      <ScrollArea onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave} />
+    ));
+
+    flush();
+
+    const root = container.querySelector('[data-slot="scroll-area"]')!;
+    fireEvent.mouseEnter(root);
+    fireEvent.mouseLeave(root);
+
+    flush();
+
+    expect(onMouseEnter).toHaveBeenCalledTimes(1);
+    flush();
+    expect(onMouseLeave).toHaveBeenCalledTimes(1);
+  });
+});
