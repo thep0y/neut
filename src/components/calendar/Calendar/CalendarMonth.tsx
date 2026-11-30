@@ -23,7 +23,7 @@ import {
   startOfWeek,
 } from "./Calendar.utils";
 
-export interface CalendarMonthProps {
+interface CalendarMonthProps {
   /** 当前展示月份；用访问器传入，翻月时实例保持挂载（Index 槽位复用） */
   monthDate: Accessor<Date>;
   /** 是否还能往前/往后翻月（由 Calendar 按 min/max 判定） */

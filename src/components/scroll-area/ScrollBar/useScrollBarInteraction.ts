@@ -29,7 +29,7 @@ interface Options {
   onDragChange: (dragging: boolean) => void;
 }
 
-export interface ScrollBarInteraction {
+interface ScrollBarInteraction {
   onThumbPointerDown: (event: PointerEvent) => void;
   onTrackPointerDown: (event: PointerEvent) => void;
   onKeyDown: (event: KeyboardEvent) => void;

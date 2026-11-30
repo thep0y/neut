@@ -6,7 +6,7 @@ import type { JSX, ValidComponent } from "@solidjs/web";
 export type QuestionnaireItemStatus = "unanswered" | "answered" | "skipped";
 
 /** onChange 第二参：显式取消本次作答同步（原生 change 不可取消） */
-export interface QuestionnaireChangeEventDetails {
+interface QuestionnaireChangeEventDetails {
   cancel: () => void;
   readonly isCanceled: boolean;
 }

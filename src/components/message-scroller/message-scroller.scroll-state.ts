@@ -11,7 +11,7 @@ type EngineOptions = Required<Omit<MessageScrollerProviderProps, "children">>;
  * - `anchored-to-message`：把某个锚点行固定在阅读线上（新回合锚定）
  * - `settling-jump`：一次显式跳转后的过渡态
  */
-export type ScrollMode =
+type ScrollMode =
   | "following-bottom"
   | "free-scrolling"
   | "anchored-to-message"
@@ -20,7 +20,7 @@ export type ScrollMode =
 /** 「滚动到最新」后 data-autoscrolling 的持续时间（ms） */
 const AUTO_SCROLLING_TIMEOUT_MS = 180;
 
-export interface ScrollStateOptions {
+interface ScrollStateOptions {
   viewport: Accessor<HTMLElement | undefined>;
   options: () => EngineOptions;
   /** 内容底部（不含 spacer），由 `dom-measure` 提供 */

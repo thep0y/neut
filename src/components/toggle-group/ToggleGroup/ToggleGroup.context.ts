@@ -28,7 +28,7 @@ type MultipleChangeHandler<TValue extends ToggleGroupValue> = NonNullable<
  * 受控值时单选给标量、多选给数组,内部统一规范化成数组;
  * `multiple` 同时决定 onValueChange 用哪种签名回调。
  */
-export interface ToggleGroupStateProps<
+interface ToggleGroupStateProps<
   TValue extends ToggleGroupValue = ToggleGroupValue,
 > {
   value?: TValue | readonly TValue[];

@@ -30,7 +30,7 @@ export function resolveNextActiveIndex(
   return next;
 }
 
-export interface CreateHighlightOptions {
+interface CreateHighlightOptions {
   /** 全部菜单项（按 DOM 顺序），用于反查当前高亮项 */
   orderedItems: Accessor<ContextMenuItemEntry[]>;
   /** 可参与导航的菜单项（排除 disabled） */
@@ -44,7 +44,7 @@ export interface CreateHighlightOptions {
   open: Accessor<boolean>;
 }
 
-export interface HighlightNavigation {
+interface HighlightNavigation {
   activeId: Accessor<string | undefined>;
   activeEntry: Accessor<ContextMenuItemEntry | undefined>;
   setActiveId: (id: string | undefined) => void;

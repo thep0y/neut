@@ -26,7 +26,7 @@ type InputType =
 
 type NativeInputProps = JSX.IntrinsicElements["input"];
 
-export interface NumberInputSpecifics {
+interface NumberInputSpecifics {
   type: "number";
   onChange?: (value: number) => void;
   onInput?: (value: number) => void;

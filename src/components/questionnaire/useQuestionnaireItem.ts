@@ -33,7 +33,7 @@ interface Options {
   invalid: Accessor<boolean>;
 }
 
-export interface QuestionnaireItemDomProps {
+interface QuestionnaireItemDomProps {
   "aria-describedby": string | undefined;
   "aria-invalid": boolean | undefined;
   "aria-keyshortcuts": string | undefined;
@@ -43,7 +43,7 @@ export interface QuestionnaireItemDomProps {
   tabindex: number;
 }
 
-export interface UseQuestionnaireItemResult {
+interface UseQuestionnaireItemResult {
   context: QuestionnaireItemContextValue;
   /** 反应式:每次读取都根据当前 active/invalid 重新计算 */
   itemProps: () => QuestionnaireItemDomProps;

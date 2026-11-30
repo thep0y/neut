@@ -8,8 +8,7 @@ export type DialogChangeEventReason =
   | "escape-key"
   | "none";
 
-export type DialogChangeEventDetails =
-  ChangeEventDetails<DialogChangeEventReason>;
+type DialogChangeEventDetails = ChangeEventDetails<DialogChangeEventReason>;
 
 interface BaseDialogProps {
   /**

@@ -7,7 +7,7 @@ import {
 import type { ResizableLayout, ResizablePanelMeta } from "./resizable.types";
 import { roundPercent } from "./resizable.utils";
 
-export interface LayoutReportingContext {
+interface LayoutReportingContext {
   /** 按 DOM 顺序排列的面板元数据 */
   metas: () => readonly ResizablePanelMeta[];
   /** 读取某个面板当前的百分比尺寸 */
@@ -18,7 +18,7 @@ export interface LayoutReportingContext {
   persist: () => PersistContext;
 }
 
-export interface LayoutReporting {
+interface LayoutReporting {
   /** 把 store 里的尺寸整理成对外的布局快照 */
   snapshot: () => ResizableLayout;
   /** 只通知布局变化，不写 storage（拖拽的每一帧） */

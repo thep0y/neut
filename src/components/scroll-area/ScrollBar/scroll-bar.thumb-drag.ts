@@ -10,7 +10,7 @@ import {
   thumbDragRatio,
 } from "./ScrollBar.utils";
 
-export interface ThumbDragContext {
+interface ThumbDragContext {
   /** track 元素（拖动比例、点击换算都要读它的尺寸） */
   track: () => HTMLDivElement | undefined;
   /** 被滚动容器 */
@@ -20,7 +20,7 @@ export interface ThumbDragContext {
   onDragChange: (dragging: boolean) => void;
 }
 
-export interface ThumbDragSession {
+interface ThumbDragSession {
   /** 开始一次拖动；viewport / track / thumb 缺一不可，前置条件不足时什么都不做 */
   start: (event: PointerEvent) => void;
   /** 结束并解绑（组件卸载时兜底调用） */

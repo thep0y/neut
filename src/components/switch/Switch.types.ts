@@ -1,8 +1,8 @@
 import type { ChangeEventDetails } from "~/utils";
 import type { BaseProps, PolymorphicProps } from "~/types";
 
-export type SwitchChangeReason = "press" | "keyboard";
-export type SwitchChangeEventDetails = ChangeEventDetails<SwitchChangeReason>;
+type SwitchChangeReason = "press" | "keyboard";
+type SwitchChangeEventDetails = ChangeEventDetails<SwitchChangeReason>;
 
 export type SwitchProps = Omit<
   PolymorphicProps<

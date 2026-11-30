@@ -4,7 +4,7 @@ import type { PanelRegistry } from "./resizable.registry";
 import { resolvePairSize } from "./resizable.resize";
 import type { ResizablePanelMeta } from "./resizable.types";
 
-export interface PanelSizesContext {
+interface PanelSizesContext {
   /** 按 DOM 顺序排列的面板（写入时要与值的顺序对齐） */
   metas: () => ResizablePanelMeta[];
   registry: PanelRegistry;

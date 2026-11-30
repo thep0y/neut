@@ -9,7 +9,7 @@ import { paddingBox } from "./message-scroller.measure";
  * （jsdom 不做布局，测试里用可控坐标系 stub 矩形即可）。
  */
 
-export interface DomMeasureOptions {
+interface DomMeasureOptions {
   /** 滚动容器 */
   viewport: Accessor<HTMLElement | undefined>;
   /** 会话容器（`role="log"` 的那一层） */

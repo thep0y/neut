@@ -1,6 +1,6 @@
 import { isBeyondTolerance } from "./context-menu.trigger.utils";
 
-export interface CreateLongPressOptions {
+interface CreateLongPressOptions {
   /** 按住多久算长按（毫秒） */
   delayMs: number;
   /** 允许的手指抖动距离（像素） */
@@ -9,7 +9,7 @@ export interface CreateLongPressOptions {
   onTrigger: () => void;
 }
 
-export interface LongPressGesture {
+interface LongPressGesture {
   /** 手指按下：记录起点并开始计时（重复调用会重置计时） */
   start: (x: number, y: number) => void;
   /** 手指移动：抖出容差即取消 */

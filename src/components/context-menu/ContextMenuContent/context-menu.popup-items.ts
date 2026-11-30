@@ -19,7 +19,7 @@ export function compareItemElements(
   return relation & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
-export interface ItemCollection {
+interface ItemCollection {
   /** 按注册时机排列的原始列表（`orderedItems` 之前的状态） */
   items: Accessor<ContextMenuItemEntry[]>;
   registerItem: (entry: ContextMenuItemEntry) => () => void;

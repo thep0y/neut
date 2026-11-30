@@ -9,7 +9,7 @@ export type ButtonVariant =
   | "destructive"
   | "link";
 
-export type ButtonSize = "md" | "xs" | "sm" | "lg";
+type ButtonSize = "md" | "xs" | "sm" | "lg";
 
 export interface BaseButtonProps extends BaseProps {
   variant?: ButtonVariant;

@@ -1,6 +1,6 @@
 import { type Accessor, createEffect, createSignal, onSettled } from "solid-js";
 
-export interface UseAutoPlayOptions {
+interface UseAutoPlayOptions {
   enabled: Accessor<boolean>;
   interval: Accessor<number>;
   scrollNext: () => void;

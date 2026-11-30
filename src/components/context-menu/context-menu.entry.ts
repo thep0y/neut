@@ -6,7 +6,7 @@ import type {
   ContextMenuPopupContextValue,
 } from "./context-menu.types";
 
-export interface UseContextMenuEntryOptions {
+interface UseContextMenuEntryOptions {
   /** 用于报错信息里指明是哪个组件 */
   component: string;
   /** 菜单项的真实 DOM 元素 */
@@ -20,7 +20,7 @@ export interface UseContextMenuEntryOptions {
   openPopup?: (reason: ContextMenuChangeEventReason, event?: Event) => void;
 }
 
-export interface UseContextMenuEntryResult {
+interface UseContextMenuEntryResult {
   popup: ContextMenuPopupContextValue;
   /** 稳定的 DOM id,直接用于 id / aria-activedescendant */
   id: string;

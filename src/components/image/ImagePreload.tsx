@@ -9,7 +9,7 @@ import type { ImgProps } from "./Image.types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
 
-export interface ImagePreloadProps {
+interface ImagePreloadProps {
   imgAttributes: Pick<
     ImgProps,
     | "src"

@@ -1,4 +1,4 @@
-export interface UseAccordionOptions {
+interface UseAccordionOptions {
   /** 首尾是否循环 */
   loopFocus: () => boolean;
   /** 布局方向：horizontal 用左右键，vertical 用上下键 */

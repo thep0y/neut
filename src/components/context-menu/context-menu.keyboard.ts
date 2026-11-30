@@ -5,7 +5,7 @@ import type {
 } from "./context-menu.types";
 
 /** 键盘处理需要的能力（全部以函数注入，便于脱离 Solid 单独测试） */
-export interface MenuKeyboardContext {
+interface MenuKeyboardContext {
   /** 横向菜单：左右方向键用于移动高亮，而不是进入/退出子菜单 */
   horizontal: boolean;
   /** 当前高亮项 */

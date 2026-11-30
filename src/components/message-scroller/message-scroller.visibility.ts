@@ -16,7 +16,7 @@ import { AT_EDGE_TOLERANCE } from "./message-scroller.utils";
 
 type EngineOptions = Required<Omit<MessageScrollerProviderProps, "children">>;
 
-export interface VisibilityOptions {
+interface VisibilityOptions {
   viewport: Accessor<HTMLElement | undefined>;
   content: Accessor<HTMLElement | undefined>;
   /** 会话里的行（按 DOM 顺序，已排除 spacer），来自 `dom-measure` */
@@ -26,7 +26,7 @@ export interface VisibilityOptions {
   registeredElements: () => Iterable<HTMLElement>;
 }
 
-export interface Visibility {
+interface Visibility {
   /** 阅读行：视口顶部 + scrollMargin + peek 之上最后一个锚点 */
   currentAnchorId: Accessor<string | null>;
   /** 当前可见的消息 id（有 IO 时来自回调集合，否则按矩形判定） */

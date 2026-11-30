@@ -2,7 +2,7 @@ import { createSignal } from "solid-js";
 import type { SwipeDirection } from "./Toast.types";
 import type { JSX } from "@solidjs/web";
 
-export interface UseToastSwipeOptions {
+interface UseToastSwipeOptions {
   /** 是否允许滑动（dismissible、方向非空、非 loading 等由调用方决定） */
   enabled: () => boolean;
   /** 允许关闭的方向；空数组表示禁用 */
@@ -11,7 +11,7 @@ export interface UseToastSwipeOptions {
   onDismiss: () => void;
 }
 
-export interface ToastSwipe {
+interface ToastSwipe {
   offset: () => { x: number; y: number } | undefined;
   style: () => JSX.CSSProperties;
   onPointerDown: (event: PointerEvent) => void;

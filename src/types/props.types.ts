@@ -1,16 +1,9 @@
 import type { ComponentProps, JSX, ValidComponent } from "@solidjs/web";
 
-export type EmptyObject = Record<never, never>;
+type EmptyObject = Record<never, never>;
 
 export type MouseEventHandler<T extends keyof HTMLElementTagNameMap> = (
   e: MouseEvent & {
-    currentTarget: HTMLElementTagNameMap[T];
-    target: Element;
-  },
-) => void;
-
-export type TouchEventHandler<T extends keyof HTMLElementTagNameMap> = (
-  e: TouchEvent & {
     currentTarget: HTMLElementTagNameMap[T];
     target: Element;
   },

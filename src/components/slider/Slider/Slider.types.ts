@@ -1,8 +1,8 @@
 import type { ChangeEventDetails } from "~/utils";
 import type { BaseProps, PolymorphicProps } from "~/types";
 
-export type SliderChangeReason = "drag" | "keyboard";
-export type SliderChangeEventDetails = ChangeEventDetails<SliderChangeReason>;
+type SliderChangeReason = "drag" | "keyboard";
+type SliderChangeEventDetails = ChangeEventDetails<SliderChangeReason>;
 
 interface BaseSliderProps<T> {
   defaultValue?: T;

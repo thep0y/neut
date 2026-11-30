@@ -3,7 +3,7 @@ import type { Column, ColumnDef, FilterFn } from "./data-table.types";
 import { compareValues } from "./data-table.utils";
 import type { TableStateAccessors } from "./createTableState";
 
-export interface TableColumns<TData> {
+interface TableColumns<TData> {
   allColumns: Column<TData>[];
   visibleColumns: Accessor<Column<TData>[]>;
   getColumn: (id: string) => Column<TData> | undefined;

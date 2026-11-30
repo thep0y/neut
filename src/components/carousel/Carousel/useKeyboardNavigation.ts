@@ -1,7 +1,7 @@
 import { type Accessor, createEffect } from "solid-js";
 import type { Orientation } from "./Carousel.types";
 
-export interface KeyboardNavigationOptions {
+interface KeyboardNavigationOptions {
   /** 根元素 accessor：必须响应式，否则 ref 回调赋值后监听器不会补挂 */
   ref: Accessor<HTMLElement | undefined>;
   orientation: Accessor<Orientation>;

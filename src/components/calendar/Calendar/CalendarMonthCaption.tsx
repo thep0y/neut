@@ -11,7 +11,7 @@ import type { MonthOption } from "./Calendar.options";
 import type { CalendarClassNames } from "./Calendar.types";
 import { formatMonthYear } from "./Calendar.utils";
 
-export interface CalendarMonthCaptionProps {
+interface CalendarMonthCaptionProps {
   /** 当前展示月份；用访问器传入，翻月时选项实例保持复用 */
   monthDate: Accessor<Date>;
   /** 缺省按 label（文本标题）处理 */

@@ -1,9 +1,8 @@
 import type { ChangeEventDetails } from "~/utils";
 import type { BaseProps, PolymorphicProps } from "~/types";
 
-export type CheckboxChangeReason = "input-change";
-export type CheckboxChangeEventDetails =
-  ChangeEventDetails<CheckboxChangeReason>;
+type CheckboxChangeReason = "input-change";
+type CheckboxChangeEventDetails = ChangeEventDetails<CheckboxChangeReason>;
 
 interface BaseCheckboxProps {
   defaultChecked?: boolean;

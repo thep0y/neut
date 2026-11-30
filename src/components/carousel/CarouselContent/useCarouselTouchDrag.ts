@@ -1,14 +1,14 @@
 import { createSignal, onCleanup, type Accessor } from "solid-js";
 import type { Orientation } from "../Carousel/Carousel.types";
 
-export interface UseCarouselTouchDragOptions {
+interface UseCarouselTouchDragOptions {
   orientation: Accessor<Orientation>;
   itemSize: Accessor<number>;
   scrollPrev: () => void;
   scrollNext: () => void;
 }
 
-export interface UseCarouselTouchDragResult {
+interface UseCarouselTouchDragResult {
   /** 拖动过程中的额外位移（像素），叠加到 track 的 translate 上 */
   dragOffset: Accessor<number>;
   /** 是否正在拖动（用于关闭 transition） */

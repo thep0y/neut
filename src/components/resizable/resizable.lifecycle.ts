@@ -5,7 +5,7 @@ import type { PanelSizes } from "./resizable.sizes";
 import type { ResizableLayout, ResizablePanelMeta } from "./resizable.types";
 import { normalizeSizes } from "./resizable.utils";
 
-export interface PanelLifecycleContext {
+interface PanelLifecycleContext {
   /** 按 DOM 顺序排列的面板 */
   metas: () => ResizablePanelMeta[];
   registry: PanelRegistry;
@@ -20,7 +20,7 @@ export interface PanelLifecycleContext {
   onRegistryChange: () => void;
 }
 
-export interface PanelLifecycle {
+interface PanelLifecycle {
   /** 注册面板并返回注销函数；首个面板挂载会在微任务里做一次初始化 */
   registerPanel: (meta: ResizablePanelMeta) => () => void;
   /** 首次布局：分配初始尺寸并归一化（SSR 与空列表下不动作） */

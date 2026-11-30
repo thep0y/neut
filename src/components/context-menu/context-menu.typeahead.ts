@@ -1,12 +1,12 @@
 /** 键盘字符导航的缓冲窗口（毫秒） */
 export const TYPEAHEAD_TIMEOUT = 500;
 
-export interface TypeaheadCandidate {
+interface TypeaheadCandidate {
   id: string;
   label: string;
 }
 
-export interface CreateTypeaheadOptions {
+interface CreateTypeaheadOptions {
   /** 参与匹配的候选：按 DOM 顺序、已过滤 disabled */
   candidates: () => TypeaheadCandidate[];
   /** 命中后的高亮回调 */
@@ -17,7 +17,7 @@ export interface CreateTypeaheadOptions {
   timeoutMs?: number;
 }
 
-export interface Typeahead {
+interface Typeahead {
   /** 处理一个可打印字符 */
   handle: (char: string) => void;
   /** 清理缓冲与未到期的定时器（关闭菜单时调用） */

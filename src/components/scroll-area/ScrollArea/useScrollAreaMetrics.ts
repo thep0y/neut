@@ -8,7 +8,7 @@ const EMPTY_METRICS: ScrollMetrics = {
   scrollable: false,
 };
 
-export interface ScrollAreaMetrics {
+interface ScrollAreaMetrics {
   vertical: Accessor<ScrollMetrics>;
   horizontal: Accessor<ScrollMetrics>;
   /** 视口元素访问器（供 ScrollBar 读写滚动位置） */

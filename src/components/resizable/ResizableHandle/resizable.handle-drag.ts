@@ -1,6 +1,6 @@
 import type { ResizableOrientation } from "../resizable.types";
 
-export interface HandleDragContext {
+interface HandleDragContext {
   orientation: () => ResizableOrientation;
   isRtl: () => boolean;
   /** 沿主轴的可拖拽长度（px），用于 px → % 换算 */
@@ -14,12 +14,12 @@ export interface HandleDragContext {
   commitLayout: () => void;
 }
 
-export interface HandleDragOptions {
+interface HandleDragOptions {
   disabled: () => boolean;
   onDragging?: (dragging: boolean) => void;
 }
 
-export interface HandleDragHandlers {
+interface HandleDragHandlers {
   onPointerDown: (event: PointerEvent) => void;
   onPointerMove: (event: PointerEvent) => void;
   onPointerUp: (event: PointerEvent) => void;

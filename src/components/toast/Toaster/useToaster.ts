@@ -7,7 +7,7 @@ import {
 } from "solid-js";
 import type { Position, ToastT } from "../Toast/Toast.types";
 
-export interface UseToasterOptions {
+interface UseToasterOptions {
   /** 当前 Toaster 要展示的全部 toast（由 state 层提供，便于独立测试） */
   toasts: Accessor<ToastT[]>;
   /** 只展示属于该 toasterId 的 toast；缺省时展示无归属的 toast */
@@ -18,7 +18,7 @@ export interface UseToasterOptions {
   hotkey: Accessor<string[]>;
 }
 
-export interface ToasterState {
+interface ToasterState {
   /** 展开态：悬停、热键或 `expand` 置位时为 true */
   expanded: Accessor<boolean>;
   setExpanded: Setter<boolean>;

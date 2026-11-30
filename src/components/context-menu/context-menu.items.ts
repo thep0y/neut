@@ -26,7 +26,7 @@ import type {
  * data-slot 仍由各自组件负责。
  */
 
-export interface MenuEntryOptions {
+interface MenuEntryOptions {
   /** 组件名，用于 context 缺失时的中文报错 */
   component: string;
   disabled: () => boolean;
@@ -34,7 +34,7 @@ export interface MenuEntryOptions {
 }
 
 /** 普通菜单项：点击后按 shouldClose 决定是否关闭整个菜单 */
-export interface UseMenuActionItemOptions extends MenuEntryOptions {
+interface UseMenuActionItemOptions extends MenuEntryOptions {
   shouldClose: () => boolean;
   onClick?: (event: MouseEvent) => void;
 }
@@ -59,7 +59,7 @@ export function useMenuActionItem(options: UseMenuActionItemOptions) {
 }
 
 /** 可勾选项：内部维护非受控状态，受控时只回调 */
-export interface UseMenuCheckableItemOptions extends MenuEntryOptions {
+interface UseMenuCheckableItemOptions extends MenuEntryOptions {
   checked: () => boolean | undefined;
   defaultChecked: () => boolean;
   onCheckedChange?: (
@@ -104,8 +104,7 @@ export function useMenuCheckableItem(options: UseMenuCheckableItemOptions) {
 }
 
 /** 单选项：选中状态由所属 RadioGroup 决定 */
-export interface UseMenuRadioItemOptions
-  extends Omit<MenuEntryOptions, "disabled"> {
+interface UseMenuRadioItemOptions extends Omit<MenuEntryOptions, "disabled"> {
   value: string;
   disabled?: () => boolean;
   shouldClose: () => boolean;
@@ -138,7 +137,7 @@ export function useMenuRadioItem(options: UseMenuRadioItemOptions) {
 }
 
 /** 子菜单触发器：悬停延迟展开、离开延迟收起、点击切换、父级联动关闭 */
-export interface UseMenuSubTriggerOptions extends MenuEntryOptions {
+interface UseMenuSubTriggerOptions extends MenuEntryOptions {
   openOnHover: () => boolean;
   delay: () => number | undefined;
   closeDelay: () => number | undefined;

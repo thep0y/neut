@@ -8,9 +8,9 @@
 import { isAfter, isBefore } from "./Calendar.utils";
 
 /** `disabled` prop 的三种形态 */
-export type CalendarDisabled = boolean | ((day: Date) => boolean) | undefined;
+type CalendarDisabled = boolean | ((day: Date) => boolean) | undefined;
 
-export interface DateBounds {
+interface DateBounds {
   min?: Date;
   max?: Date;
 }

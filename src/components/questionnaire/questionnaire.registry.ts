@@ -1,7 +1,7 @@
 import { createSignal, type Accessor } from "solid-js";
 import type { QuestionnaireItemHandle } from "./questionnaire.context";
 
-export interface ItemRegistry {
+interface ItemRegistry {
   /** 已注册的题目句柄（未排序，顺序为注册顺序） */
   items: Accessor<QuestionnaireItemHandle[]>;
   /**

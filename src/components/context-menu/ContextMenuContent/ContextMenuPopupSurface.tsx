@@ -33,7 +33,7 @@ const CONTENT_CLASS = clsx(
   "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
 );
 
-export interface ContextMenuPopupSurfaceProps {
+interface ContextMenuPopupSurfaceProps {
   runtime: ContextMenuPopupRuntime;
   /** popup 上的 data-slot 值(根菜单 / 子菜单不同) */
   dataSlot: string;

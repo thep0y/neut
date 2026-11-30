@@ -26,7 +26,7 @@ type EngineOptions = Required<Omit<MessageScrollerProviderProps, "children">>;
  * 新锚点是一个还是一批、锚点是否已处理过），而几何与模式迁移都在别的模块里，
  * 拆开后这些判断可以单独表述。
  */
-export interface AnchoringOptions {
+interface AnchoringOptions {
   viewport: Accessor<HTMLElement | undefined>;
   content: Accessor<HTMLElement | undefined>;
   options: () => EngineOptions;

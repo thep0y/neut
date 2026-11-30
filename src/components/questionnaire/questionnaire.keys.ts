@@ -14,7 +14,7 @@ import {
 } from "./questionnaire.utils";
 
 /** 键盘派发需要的能力（注入即可脱离 Solid 与 DOM 状态单独测试） */
-export interface QuestionnaireKeyboardContext {
+interface QuestionnaireKeyboardContext {
   /** 当前激活的题目 */
   item: QuestionnaireItemHandle;
   /** 当前题目的作答状态（未作答时 ArrowRight 不前进） */

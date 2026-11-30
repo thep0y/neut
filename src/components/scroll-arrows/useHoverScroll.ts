@@ -8,7 +8,7 @@ export const HOVER_SCROLL_DELAY = 150;
  */
 export const HOVER_BAND_PX = 24;
 
-export interface UseHoverScrollOptions {
+interface UseHoverScrollOptions {
   /** 滚动容器 */
   target: Accessor<HTMLElement | undefined>;
   /** 上方 / 下方是否还有内容（与箭头的显隐同源，来自 `useScrollEdges`） */

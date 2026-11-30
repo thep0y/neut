@@ -2,11 +2,11 @@ import { type Accessor, createEffect, createSignal, onSettled } from "solid-js";
 import type { ToastT } from "./Toast.types";
 
 /** 未指定 duration 时的存活时间 */
-export const TOAST_LIFETIME = 4000;
+const TOAST_LIFETIME = 4000;
 /** 退场动画时长：状态先变 closed，动画结束后才通知父级移除 */
-export const EXIT_ANIMATION_MS = 200;
+const EXIT_ANIMATION_MS = 200;
 
-export interface UseToastLifecycleOptions {
+interface UseToastLifecycleOptions {
   /** 当前 toast 数据（响应式读取，外部可随时改写 delete/duration） */
   toast: Accessor<ToastT>;
   /** Toaster 级别的兜底 duration */
@@ -15,7 +15,7 @@ export interface UseToastLifecycleOptions {
   onRemove: (id: string) => void;
 }
 
-export interface ToastLifecycle {
+interface ToastLifecycle {
   /** open 表示已进入；closed 表示正在退场（或尚未进入） */
   animationState: Accessor<"open" | "closed">;
   close: () => void;

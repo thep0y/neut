@@ -3,7 +3,7 @@ import type { QuestionnaireItemHandle } from "./questionnaire.context";
 import type { QuestionnaireItemDefinition } from "./questionnaire.types";
 import { compareDocumentOrder } from "./questionnaire.utils";
 
-export interface ItemViewOptions {
+interface ItemViewOptions {
   /** 已注册的题目句柄（注册顺序） */
   registered: Accessor<QuestionnaireItemHandle[]>;
   /** DOM 结构版本号：子节点换位后据此重排 */
@@ -18,7 +18,7 @@ export interface ItemViewOptions {
   definitions: Accessor<readonly QuestionnaireItemDefinition[] | undefined>;
 }
 
-export interface ItemView {
+interface ItemView {
   /** 按 DOM 顺序排列的全部题目 */
   ordered: Accessor<QuestionnaireItemHandle[]>;
   /** 可参与导航的题目（排除 disabled） */

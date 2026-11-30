@@ -3,14 +3,14 @@ import type { QuestionnaireAnswerEntry } from "./questionnaire.context";
 import type { QuestionnaireItemStatus } from "./questionnaire.types";
 import { isAnswerDisabled } from "./questionnaire.utils";
 
-export interface AnswerBookkeepingOptions {
+interface AnswerBookkeepingOptions {
   /** 多选：选中集合可以有多项 */
   multiple: Accessor<boolean>;
   /** 必填：必填题不允许跳过 */
   required: Accessor<boolean>;
 }
 
-export interface AnswerBookkeeping {
+interface AnswerBookkeeping {
   answers: Accessor<QuestionnaireAnswerEntry[]>;
   selections: Accessor<string[]>;
   defaults: Accessor<string[]>;

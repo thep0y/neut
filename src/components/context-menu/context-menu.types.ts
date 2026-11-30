@@ -1,5 +1,5 @@
 import type { Accessor } from "solid-js";
-import type { ReferenceElement, VirtualElement } from "~/lib";
+import type { VirtualElement } from "~/lib";
 
 /**
  * Base UI 的 `Side`,额外支持逻辑方向 `inline-start` / `inline-end`。
@@ -194,15 +194,4 @@ export interface ContextMenuRadioGroupContextValue<
 export interface ContextMenuGroupContextValue {
   labelId: Accessor<string | undefined>;
   setLabelId: (id: string | undefined) => void;
-}
-
-/** Popup 定位所需的最小配置 */
-export interface ContextMenuPositioningOptions {
-  reference: Accessor<ReferenceElement | undefined>;
-  side: Accessor<ContextMenuSide>;
-  align: Accessor<ContextMenuAlign>;
-  sideOffset: Accessor<number>;
-  alignOffset: Accessor<number>;
-  collisionPadding: Accessor<number>;
-  dir: Accessor<"ltr" | "rtl" | "auto" | undefined>;
 }

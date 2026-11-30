@@ -21,7 +21,7 @@ import { createPopupPositioner } from "./context-menu.positioner";
 import { createItemCollection } from "./context-menu.popup-items";
 import { createTypeahead } from "../context-menu.typeahead";
 
-export interface CreateContextMenuPopupOptions {
+interface CreateContextMenuPopupOptions {
   root: ContextMenuContextValue;
   /** 该浮层自身的打开状态(根菜单 = root.open,子菜单 = submenu.open) */
   open: Accessor<boolean>;

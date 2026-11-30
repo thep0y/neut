@@ -19,7 +19,7 @@ export interface ResizablePanelLocal {
   panelRef?: (handle: ResizablePanelHandle | undefined) => void;
 }
 
-export interface UseResizablePanelOptions {
+interface UseResizablePanelOptions {
   ctx: ResizablePanelGroupContextValue;
   id: string;
   local: ResizablePanelLocal;

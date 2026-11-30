@@ -2,7 +2,7 @@ import { clsx } from "~/utils";
 import type { Action } from "./Toast.types";
 import type { JSX } from "@solidjs/web";
 
-export interface ToastActionButtonProps {
+interface ToastActionButtonProps {
   /** 已经收窄过的操作对象 */
   action: Action;
   /** action 与 cancel 共用同一套按钮行为，仅插槽名与配色不同 */

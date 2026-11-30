@@ -28,9 +28,9 @@ export type ImageConfig = ImageConfigComplete & {
   output?: "standalone" | "export";
 };
 
-export type ImageLoader = (props: ImageLoaderProps) => string;
+type ImageLoader = (props: ImageLoaderProps) => string;
 
-export type ImageLoaderPropsWithConfig = ImageLoaderProps & {
+type ImageLoaderPropsWithConfig = ImageLoaderProps & {
   config: Readonly<ImageConfig>;
 };
 // Do not export - this is an internal type only
@@ -79,7 +79,7 @@ export interface ImageConfigComplete {
   allSizes?: number[];
 }
 
-export interface RemotePattern {
+interface RemotePattern {
   protocol?: "http" | "https";
   hostname: string;
   port?: string;
@@ -87,14 +87,14 @@ export interface RemotePattern {
   search?: string;
 }
 
-export interface LocalPattern {
+interface LocalPattern {
   pathname?: string;
   search?: string;
 }
 
 // ─── 组件 Props ───────────────────────────────────────────────────────────────
 
-export type LoadingValue = (typeof VALID_LOADING_VALUES)[number];
+type LoadingValue = (typeof VALID_LOADING_VALUES)[number];
 
 /** 公开的 <Image> 组件 Props */
 export interface ImageProps
