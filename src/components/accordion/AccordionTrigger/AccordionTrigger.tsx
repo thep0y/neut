@@ -33,6 +33,7 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
       <button
         type="button"
         id={triggerId}
+        data-slot="accordion-trigger"
         aria-controls={contentId}
         aria-expanded={dataBoolean(open())}
         aria-disabled={dataBoolean(disabled())}

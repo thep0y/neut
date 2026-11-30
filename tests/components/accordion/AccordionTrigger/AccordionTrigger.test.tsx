@@ -42,6 +42,8 @@ describe("AccordionTrigger - 结构与 ARIA", () => {
     flush();
     expect(button().hasAttribute("data-accordion-trigger")).toBe(true);
     flush();
+    expect(button()).toHaveAttribute("data-slot", "accordion-trigger");
+    flush();
     expect(button().getAttribute("data-orientation")).toBe("vertical");
     flush();
     expect(button().textContent).toContain("标题");

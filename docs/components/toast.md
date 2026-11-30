@@ -74,7 +74,7 @@ toast.getToasts() / toast.getHistory() / toast.clearHistory()
 - 新 toast 插到队首（列表顺序为新 → 旧；内部追加 + 派生反转，已有 toast 身份稳定）。
 - `dismiss(id)` 只是标记退场，真正移除发生在退场动画结束后。
 - 自动关闭会在 hover / focus / 页面隐藏时暂停，离开后从剩余时间继续。
-- `getHistory()` 返回**已移除** toast 的历史（新 → 旧，最多 20 条）；当前列表用 `getToasts()`，清空历史用 `clearHistory()`。
+- `getHistory()` 返回**已移除** toast 的历史（新 → 旧，最多 20 条）；当前列表用 `getToasts()`，清空历史用 `clearHistory()`（等价于导出的 `clearToastHistory()`）。
 - 滑动关闭方向：单条 `swipeDirections` > `Toaster.swipeDirections` > 按位置推导；`dismissible: false` 与 `loading` 不参与。
 - `toast.promise()` 返回 loading toast 的 id；没有传 `loading` 时返回 `undefined`。
 - `useSonner()` 返回响应式 `{ toasts }`，可用于自定义渲染或测试。

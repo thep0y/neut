@@ -19,7 +19,7 @@ import { Button } from "@neut/ui/components/button";
 
 | 组件 | 子部件 / 导出 | 关键 props 与行为 |
 | :--- | :--- | :--- |
-| **Accordion** | `Accordion`、`AccordionItem`、`AccordionTrigger`、`AccordionContent` | `value`/`defaultValue` 为数组；`multiple`、`disabled`、`orientation`、`loopFocus`、`hiddenUntilFound`、`keepMounted`；`data-slot`：`accordion`、`accordion-item`、`accordion-content`、`accordion-trigger-icon` |
+| **Accordion** | `Accordion`、`AccordionItem`、`AccordionTrigger`、`AccordionContent` | `value`/`defaultValue` 为数组；`multiple`、`disabled`、`orientation`、`loopFocus`、`hiddenUntilFound`、`keepMounted`；`data-slot`：`accordion`、`accordion-item`、`accordion-trigger`、`accordion-content`、`accordion-trigger-icon`；横向/纵向键盘、`keepMounted`/`hiddenUntilFound` 语义详见 [Accordion](./components/accordion.md) |
 | **AspectRatio** | `AspectRatio` | `ratio`（必填）；`data-slot="aspect-ratio"` |
 | **Card** | `Card`、`CardHeader`、`CardTitle`、`CardDescription`、`CardAction`、`CardContent`、`CardFooter` | 根组件 `size="md" \| "sm"`；各部件均为多态容器 |
 | **Carousel** | `Carousel`、`CarouselContent`、`CarouselItem`、`CarouselPrevious`、`CarouselNext`、`CarouselDots` | `loop`、`orientation`、`autoPlay`、`autoPlayInterval`；触摸/触控笔可拖拽切页（鼠标不接管）；`data-slot`：`carousel`、`carousel-content`、`carousel-item`、`carousel-previous`、`carousel-next` |
