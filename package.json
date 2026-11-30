@@ -17,7 +17,7 @@
     "build:ssr": "vite build --config vite.config.ssr.ts",
     "serve": "vite preview",
     "check": "tsc --noEmit && tsc -p packages/positioner/tsconfig.json --noEmit && biome check --write src tests packages/positioner/src packages/positioner/tests",
-    "check:ci": "tsc --noEmit && tsc -p packages/positioner/tsconfig.json --noEmit && biome check src tests packages/positioner/src packages/positioner/tests && node .github/scripts/check-solid-apis.mjs",
+    "check:ci": "tsc --noEmit && tsc -p packages/positioner/tsconfig.json --noEmit && biome check src tests packages/positioner/src packages/positioner/tests && node .github/scripts/check-solid-apis.mjs && node .github/scripts/check-docs.mjs",
     "test": "vitest run",
     "test:affected": "node .github/scripts/test-affected.mjs",
     "test:watch": "vitest",
@@ -28,7 +28,8 @@
     "check:branches": "node .github/scripts/check-branches.mjs",
     "check:build": "REQUIRE_SERVER_BUILD=1 node .github/scripts/check-build-output.mjs && node .github/scripts/check-ssr.mjs",
     "build:dev": "vite build --config vite.config.dev.ts",
-    "check:solid2": "node .github/scripts/check-solid-apis.mjs"
+    "check:solid2": "node .github/scripts/check-solid-apis.mjs",
+    "check:docs": "node .github/scripts/check-docs.mjs"
   },
   "license": "MIT",
   "devDependencies": {
