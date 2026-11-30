@@ -24,6 +24,7 @@ export const Collapsible = (props: CollapsibleProps) => {
     props.open === undefined ? internalOpen() : props.open,
   );
   const contentId = `collapsible-content-${createUniqueId()}`;
+  const keepMounted = () => !!props.keepMounted;
 
   // 受控判定与仓库统一约定一致：open !== undefined 即受控，只回调不写内部状态。
   const setOpen = (next: boolean) => {
@@ -33,7 +34,7 @@ export const Collapsible = (props: CollapsibleProps) => {
 
   return (
     <div data-slot="collapsible" data-open={dataBoolean(open())} {...others()}>
-      <CollapsibleContext value={{ open, setOpen, contentId }}>
+      <CollapsibleContext value={{ open, setOpen, contentId, keepMounted }}>
         {props.children}
       </CollapsibleContext>
     </div>

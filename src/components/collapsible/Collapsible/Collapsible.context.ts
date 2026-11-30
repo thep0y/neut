@@ -6,6 +6,8 @@ interface CollapsibleContextValue {
   setOpen: (next: boolean) => void;
   /** trigger 的 aria-controls 与 content 的 id 共用 */
   contentId: string;
+  /** 关闭时是否保留内容 DOM */
+  keepMounted: Accessor<boolean>;
 }
 
 export const CollapsibleContext = createContext<CollapsibleContextValue | null>(

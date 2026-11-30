@@ -99,3 +99,59 @@ describe("CollapsibleContent - 属性透传", () => {
     expect(container.textContent).toContain("正文");
   });
 });
+
+describe("CollapsibleContent - keepMounted", () => {
+  it("根上 keepMounted 时关闭仍保留 DOM 并写 hidden", () => {
+    const { content } = renderContent({ keepMounted: true });
+
+    flush();
+
+    const el = content();
+    expect(el).not.toBeNull();
+    flush();
+    expect(el?.hasAttribute("hidden")).toBe(true);
+    flush();
+    expect(el).toHaveTextContent("正文");
+  });
+
+  it("条目级 keepMounted 覆盖根默认值", () => {
+    const { content } = renderContent(
+      { keepMounted: true },
+      { keepMounted: false },
+    );
+
+    flush();
+
+    expect(content()).toBeNull();
+
+    const { content: mounted } = renderContent(
+      { keepMounted: false },
+      { keepMounted: true },
+    );
+
+    flush();
+
+    expect(mounted()).not.toBeNull();
+  });
+
+  it("打开时移除 hidden", () => {
+    const [open, setOpen] = createSignal(false);
+    const view = render(() => (
+      <Collapsible open={open()} keepMounted>
+        <CollapsibleContent>正文</CollapsibleContent>
+      </Collapsible>
+    ));
+    const content = () =>
+      view.container.querySelector<HTMLElement>(
+        '[data-slot="collapsible-content"]',
+      );
+
+    flush();
+    expect(content()?.hasAttribute("hidden")).toBe(true);
+
+    setOpen(true);
+
+    flush();
+    expect(content()?.hasAttribute("hidden")).toBe(false);
+  });
+});

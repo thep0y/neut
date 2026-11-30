@@ -23,7 +23,7 @@ import { Button } from "@neut/ui/components/button";
 | **AspectRatio** | `AspectRatio` | `ratio`（必填）；`data-slot="aspect-ratio"` |
 | **Card** | `Card`、`CardHeader`、`CardTitle`、`CardDescription`、`CardAction`、`CardContent`、`CardFooter` | 根组件 `size="md" \| "sm"`；各部件均为多态容器 |
 | **Carousel** | `Carousel`、`CarouselContent`、`CarouselItem`、`CarouselPrevious`、`CarouselNext`、`CarouselDots` | `loop`、`orientation`、`autoPlay`、`autoPlayInterval`；触摸/触控笔可拖拽切页（鼠标不接管）；`data-slot`：`carousel`、`carousel-content`、`carousel-item`、`carousel-previous`、`carousel-next` |
-| **Collapsible** | `Collapsible`、`CollapsibleTrigger`、`CollapsibleContent` | `open`/`defaultOpen`/`onOpenChange`；`data-slot`：`collapsible`、`collapsible-trigger`、`collapsible-content` |
+| **Collapsible** | `Collapsible`、`CollapsibleTrigger`、`CollapsibleContent` | `open`/`defaultOpen`/`onOpenChange`、`keepMounted`（关闭保留 DOM 并写 `hidden`，条目级可覆盖）；`data-slot`：`collapsible`、`collapsible-trigger`、`collapsible-content` |
 | **Resizable** | `ResizablePanelGroup`、`ResizablePanel`、`ResizableHandle` | `orientation`、`defaultLayout`、`onLayoutChange`、`autoSaveId`、`storage`、`keyboardResizeBy`；panel：`id`、`defaultSize`、`minSize`、`maxSize`、`collapsible`、`collapsedSize`、`panelRef`。详见 [Resizable](./components/resizable.md) |
 | **ScrollArea** | `ScrollArea`、`ScrollBar` | `orientation`、`aria-label`；`data-slot`：`scroll-area`、`scroll-area-viewport`、`scroll-area-scrollbar`、`scroll-area-thumb` |
 | **Separator** | `Separator` | `orientation="horizontal" \| "vertical"`；`data-slot="separator"` |
