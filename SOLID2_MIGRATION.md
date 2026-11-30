@@ -54,8 +54,9 @@
 - `bun run check:branches`：真实源码构造零遗漏（无未分类缺口）。
 - `bun run build`：client + SSR + development 三份产物；`bun run check:build` 校验通过
   （含 63 个服务端入口 import 与 7 个组件的 `renderToString` 冒烟）。
-- 机械守卫：`check-no-tracked-effect`（禁止 `createTrackedEffect`）、`check-classlist`、
-  `check-build-output`、`check-ssr` 全部通过。
+- 机械守卫：`check:solid2`（`solid-js/web` / `solid-js/store` / `splitProps` / `mergeProps` /
+  `onMount` / `<Dynamic>` / `classList=` / `createTrackedEffect`）、`check-build-output`、
+  `check-ssr` 全部通过。
 - dev playground：`bunx tsc -p dev/tsconfig.json`、`vite build ./dev`、静态/交互冒烟通过。
 
 `classList` 已从公开 API 移除（Solid 2 不再支持原生 `classList` 属性，对象/数组形式合并进 `class`）。
