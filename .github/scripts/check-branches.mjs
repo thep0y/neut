@@ -130,7 +130,7 @@ const UNREACHABLE = new Map([
     "禁用 tab 的 click 不会进入该处理器：Solid 事件委托跳过 disabled 元素；禁用行为另有用例断言",
   ],
   [
-    "src/components/message-scroller/message-scroller.anchoring.ts:210",
+    "src/components/message-scroller/message-scroller.anchoring.ts:217",
     "if (applied) 的 false 侧不可达：函数入口已排除 !viewport，applied 的来源在同步执行内必为 true",
   ],
   [

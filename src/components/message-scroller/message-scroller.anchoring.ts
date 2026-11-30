@@ -103,18 +103,23 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
       prependAnchor = null;
       return;
     }
+    // 性能：scroll 热路径每帧都会走到这里。viewport 的 rect 只读一次，
+    // 命中首个可见行时直接用它的 rect 算 viewportTop，避免再调一次
+    // itemTopInViewport（那会重复读 element 与 viewport 两次布局）。
     const viewportRect = viewport.getBoundingClientRect();
-    const firstVisible =
-      options.measure.items().find((element) => {
-        if (!element.dataset.messageId) return false;
-        const rect = element.getBoundingClientRect();
-        return rect.bottom > viewportRect.top && rect.top < viewportRect.bottom;
-      }) ?? null;
+    let firstVisible: HTMLElement | null = null;
+    let firstVisibleTop = 0;
+    for (const element of options.measure.items()) {
+      if (!element.dataset.messageId) continue;
+      const rect = element.getBoundingClientRect();
+      if (rect.bottom > viewportRect.top && rect.top < viewportRect.bottom) {
+        firstVisible = element;
+        firstVisibleTop = rect.top - viewportRect.top;
+        break;
+      }
+    }
     prependAnchor = firstVisible
-      ? {
-          element: firstVisible,
-          viewportTop: options.measure.itemTopInViewport(firstVisible),
-        }
+      ? { element: firstVisible, viewportTop: firstVisibleTop }
       : null;
   };
 
@@ -123,13 +128,15 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     const viewport = options.viewport();
     if (!anchor || !viewport || !anchor.element.isConnected) return false;
 
-    // 按"首个可见行相对视口的位移"补偿，而不是猜测高度差
-    const delta =
-      options.measure.itemTopInViewport(anchor.element) - anchor.viewportTop;
+    // 按"首个可见行相对视口的位移"补偿，而不是猜测高度差。
+    // 元素与 viewport 的 rect 只读一次：滚动 delta 之后 anchor 的新位置
+    // 正好是旧位置减去 delta，没必要再读一次布局。
+    const currentTop = options.measure.itemTopInViewport(anchor.element);
+    const delta = currentTop - anchor.viewportTop;
     if (Math.abs(delta) <= AT_EDGE_TOLERANCE) return false;
 
     viewport.scrollTop += delta;
-    anchor.viewportTop = options.measure.itemTopInViewport(anchor.element);
+    anchor.viewportTop = currentTop - delta;
     options.scheduleState();
     options.scheduleVisibility();
     return true;
