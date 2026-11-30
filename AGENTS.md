@@ -143,6 +143,7 @@ button/
 - 函数体一般不能超过 20 行，如果必须写 20 行以上的函数需要在函数注释中说明不可拆分的理由。
 - 非平凡组件请在组件目录下补一份 `DESIGN.md`（格式参考 `src/components/tabs/DESIGN.md`：状态、移植目标、SRP 分工表、文件结构）。
   面向使用者的 API 说明放 `docs/`（`docs/components.md` 或 `docs/components/<name>.md`）；两者都要随实现更新。
+  文档示例里的 `@neut/ui` import 有机械守卫（`bun run check:docs`，也随 `check:ci` 执行）。
 - 覆盖率采用**两层门禁**（细则见 `TESTING.md` §1.1/§1.3）：`bun run test:coverage` 的百分比阈值
   是粗筛（functions 100%，statements/lines 99.8%，branches 92.5%，为 Solid JSX 归因产物留余量）；
   `bun run check:branches` 才是精确门禁，不允许任何一条真实源码缺口。
