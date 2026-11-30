@@ -1,3 +1,5 @@
+import { isBeyondTolerance } from "./context-menu.trigger.utils";
+
 export interface CreateLongPressOptions {
   /** 按住多久算长按（毫秒） */
   delayMs: number;
@@ -47,7 +49,7 @@ export function createLongPress(
     },
     move(x, y) {
       if (!origin || timer === undefined) return;
-      if (Math.hypot(x - origin.x, y - origin.y) > options.tolerancePx) clear();
+      if (isBeyondTolerance(origin, x, y, options.tolerancePx)) clear();
     },
     cancel() {
       origin = undefined;

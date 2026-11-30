@@ -42,7 +42,8 @@ function renderTooltip(
 
 /**
  * 注意：`TooltipTrigger` 默认渲染 `<Button>`，因此 DOM 上是
- * `data-slot="button"` 而不是 `tooltip-trigger`。
+ * `data-slot="button"` 而不是 `tooltip-trigger`；传入自定义 component 时才
+ * 输出 `tooltip-trigger`。
  */
 function trigger(): HTMLElement {
   return document.querySelector("button") as HTMLElement;
@@ -363,5 +364,35 @@ describe("Tooltip - 受控模式与回调", () => {
     flush();
 
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("TooltipTrigger - data-slot", () => {
+  it("默认 Button 保留 data-slot=button", () => {
+    render(() => (
+      <Tooltip open>
+        <TooltipTrigger>悬停我</TooltipTrigger>
+        <TooltipContent>提示内容</TooltipContent>
+      </Tooltip>
+    ));
+
+    flush();
+
+    expect(trigger()).toHaveAttribute("data-slot", "button");
+  });
+
+  it("自定义 component 时输出 tooltip-trigger", () => {
+    render(() => (
+      <Tooltip open>
+        <TooltipTrigger component="span">悬停我</TooltipTrigger>
+        <TooltipContent>提示内容</TooltipContent>
+      </Tooltip>
+    ));
+
+    flush();
+
+    expect(
+      document.querySelector('[data-slot="tooltip-trigger"]'),
+    ).not.toBeNull();
   });
 });

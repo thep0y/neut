@@ -27,6 +27,13 @@ export const TooltipTrigger = <
         attachRef,
       )}
       aria-describedby={ctx.open() ? ctx.contentId : undefined}
+      // 默认渲染 <Button> 时不要传 data-slot（传 undefined 会把 Button 自己写的
+      // data-slot="button" 覆盖掉）；换成自定义 component 且调用方没给 slot 时
+      // 才补 tooltip-trigger（SidebarMenuButton 这类会自带 data-slot）。
+      {...(props.component &&
+      (props as { "data-slot"?: string })["data-slot"] === undefined
+        ? { "data-slot": "tooltip-trigger" }
+        : {})}
       data-state={ctx.open() ? "open" : "closed"}
       // data-disabled={props.disabled ? "" : undefined}
     />

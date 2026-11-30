@@ -150,3 +150,15 @@ describe("TooltipArrow - 真实浮层中的装配", () => {
     expect(arrow).toHaveAttribute("data-side", "top");
   });
 });
+
+describe("TooltipArrow - data-slot", () => {
+  it("箭头带 data-slot=tooltip-arrow", () => {
+    const { container } = renderArrow();
+
+    flush();
+
+    expect(
+      container.querySelector('[data-slot="tooltip-arrow"]'),
+    ).not.toBeNull();
+  });
+});

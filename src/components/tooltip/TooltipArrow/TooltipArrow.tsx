@@ -24,6 +24,7 @@ export function TooltipArrow(props: TooltipArrowProps) {
   return (
     <div
       ref={ctx.setArrowElement}
+      data-slot="tooltip-arrow"
       data-side={side()}
       data-align={align()}
       style={{ "--arrow-offset": `${triggerWidth() / 2}px` }}
