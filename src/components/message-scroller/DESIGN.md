@@ -46,7 +46,7 @@ MessageScrollerProvider          # headless 根:滚动状态机 + context(不渲
 > 引擎只保留状态机与编排，通过 `message-scroller.scroll-target.ts` 的
 > `targetTopFor(...)` 适配器调用纯算法。
 >
-> 2026-10 重构：引擎从 797 行降到 245 行，按 `REFACTOR-PLAN.md` 的边界拆出
+> 2026-10 重构：引擎从 797 行降到 245 行，按 `docs/refactors/message-scroller-engine.md` 的边界拆出
 > 「DOM 几何测量 / 滚动状态机 / 滚动命令与 spacer / 可见性 / 锚定与保位」五块，
 > 引擎只剩信号、行注册表、两个 effect 与 ctx 组装。两条设计约束值得记住：
 > **`mode` 只有一个写入者**（`scroll-state` 的 `setFollowing` / `setFree` /

@@ -82,6 +82,11 @@ import {
 - 答案不集中存放在 Root：每个 Item 维护答案注册表；提交时读取表单 `FormData`。
 - `QuestionnaireChoice` 单选用 radio、`multiple` 时用 checkbox；未选中的自由输入用 `form=""` 排除出 FormData。
 
+## 文案
+
+`QuestionnairePrevious` / `Skip` / `Next` / `Submit` 的默认文案是英文，
+传 `children` 即可覆盖（例如本地化文案）。
+
 ## 键盘
 
 - 上下箭头在答案间移动；左右箭头切题；Enter / Mod+Enter 提交。

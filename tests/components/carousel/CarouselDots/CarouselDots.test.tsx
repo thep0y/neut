@@ -97,3 +97,27 @@ describe("CarouselDots - 当前态与跳转", () => {
     expect(selected()).toEqual(["false", "false", "true"]);
   });
 });
+
+describe("CarouselDots - 本地化覆盖", () => {
+  it("aria-label 与 dotLabel 可覆盖默认英文文案", () => {
+    render(() => (
+      <Carousel>
+        <CarouselContent>
+          {Array.from({ length: 2 }).map((_, index) => (
+            <CarouselItem index={index}>{index}</CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselDots
+          aria-label="轮播导航"
+          dotLabel={(index) => `第 ${index + 1} 张`}
+        />
+      </Carousel>
+    ));
+
+    flush();
+
+    expect(screen.getByRole("group", { name: "轮播导航" })).toBeInTheDocument();
+    flush();
+    expect(screen.getByRole("button", { name: "第 2 张" })).toBeInTheDocument();
+  });
+});

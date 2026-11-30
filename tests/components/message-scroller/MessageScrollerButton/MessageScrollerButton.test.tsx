@@ -368,3 +368,19 @@ describe("MessageScrollerButton - context 兼容", () => {
     expect(readEnd.length).toBeGreaterThan(0);
   });
 });
+
+describe("MessageScrollerButton - 文案覆盖", () => {
+  it("自定义 aria-label 同时用于 sr-only 文案", () => {
+    const { container } = renderButton(
+      { "aria-label": "回到最新" },
+      { scrollableEnd: () => true, scrollToEnd: vi.fn(() => true) },
+    );
+
+    flush();
+
+    const button = buttonOf(container)!;
+    expect(button.getAttribute("aria-label")).toBe("回到最新");
+    flush();
+    expect(button.querySelector(".sr-only")?.textContent).toBe("回到最新");
+  });
+});

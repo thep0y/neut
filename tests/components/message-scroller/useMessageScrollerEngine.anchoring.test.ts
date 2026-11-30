@@ -14,7 +14,7 @@ import { flush } from "solid-js";
 /**
  * 引擎的「初始定位 / 新回合锚定 / prepend 保位 / resize」行为。
  *
- * 按 REFACTOR-PLAN.md §4 d 编写：这些用例是 Step 5 把编排搬进
+ * 按 docs/refactors/message-scroller-engine.md §4 d 编写：这些用例是 Step 5 把编排搬进
  * `message-scroller.anchoring.ts` 的安全网，拆分时必须保持全绿。
  */
 

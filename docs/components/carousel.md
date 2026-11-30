@@ -41,7 +41,7 @@ import {
 | `CarouselContent` | 滚动轨道 |
 | `CarouselItem` | 单页；`index` 可选 |
 | `CarouselPrevious` / `CarouselNext` | 前后按钮（`disabled` 由边缘状态驱动） |
-| `CarouselDots` | 指示点；`role="group"` 下的普通按钮，当前项用 `aria-current="true"` 表达 |
+| `CarouselDots` | 指示点；`role="group"` 下的普通按钮，当前项用 `aria-current="true"` 表达；`aria-label` / `dotLabel(index)` 可覆盖默认英文文案 |
 
 ## 键盘与无障碍
 

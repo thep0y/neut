@@ -10,7 +10,7 @@ import { AT_EDGE_TOLERANCE } from "./message-scroller.utils";
  * `IntersectionObserver` 时退化为逐帧按矩形测量。
  *
  * 本模块不碰 scrollTop、不决定锚定——那是 commands / anchoring 的事。
- * 行注册表留在引擎（见 REFACTOR-PLAN.md §D4），因此这里只接收
+ * 行注册表留在引擎（见 docs/refactors/message-scroller-engine.md §D4），因此这里只接收
  * "把某个元素纳入/移出观察"的通知。
  */
 

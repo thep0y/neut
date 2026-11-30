@@ -43,16 +43,6 @@ const details = createChangeEventDetails("item-press", event, trigger);
 返回 `{ reason, event, trigger, cancel, allowPropagation, get isCanceled, get isPropagationAllowed }`。
 `isCanceled` / `isPropagationAllowed` 是 getter，回调中读取的是最新值。
 
-## getStyleValue
-
-读取元素的计算样式，属性名支持驼峰或连字符：
-
-```ts
-getStyleValue(el, "backgroundColor"); // 等价于 "background-color"
-```
-
-无 DOM/无效元素/空属性名时输出警告并返回 `null`。
-
 ## toKebabCase
 
 把 camelCase 转成 kebab-case，处理 `--custom-property`、`float`/`cssFloat` 与厂商前缀：

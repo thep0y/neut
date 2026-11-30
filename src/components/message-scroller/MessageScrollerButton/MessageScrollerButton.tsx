@@ -47,6 +47,11 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
 
   const active = () =>
     merged.direction === "end" ? ctx.scrollableEnd() : ctx.scrollableStart();
+  // aria-label 与 sr-only 文案共用同一个默认值，避免用户覆盖 aria-label 后
+  // 可见文字仍是英文默认值、和无障碍名称不一致。
+  const label = () =>
+    merged["aria-label"] ??
+    (merged.direction === "end" ? "Scroll to end" : "Scroll to start");
   const Component = dynamic(() => merged.component as ValidComponent);
   const [element, setElement] = createSignal<HTMLElement>();
   createEffect(
@@ -87,10 +92,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
       data-size={merged.size}
       data-active={active() ? "true" : "false"}
       tabindex={active() ? (merged.tabindex ?? 0) : -1}
-      aria-label={
-        merged["aria-label"] ??
-        (merged.direction === "end" ? "Scroll to end" : "Scroll to start")
-      }
+      aria-label={label()}
       onClick={handleClick}
       class={[
         clsx(
@@ -109,9 +111,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
         fallback={
           <>
             <ArrowDown class="size-4" />
-            <span class="sr-only">
-              {merged.direction === "end" ? "Scroll to end" : "Scroll to start"}
-            </span>
+            <span class="sr-only">{label()}</span>
           </>
         }
       >

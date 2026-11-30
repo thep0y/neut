@@ -98,7 +98,7 @@ const UNREACHABLE = new Map([
     "import.meta.env.PROD 被 Vite 在转换期静态替换，测试环境恒为 DEV，生产侧在测试里不可达",
   ],
   [
-    "src/components/message-scroller/MessageScrollerButton/MessageScrollerButton.tsx:55",
+    "src/components/message-scroller/MessageScrollerButton/MessageScrollerButton.tsx:60",
     "effect 首次执行时 element 尚未由 ref 写入，if (el) 的 false 侧属于挂载前的一次性路径，之后 element 恒存在",
   ],
   [

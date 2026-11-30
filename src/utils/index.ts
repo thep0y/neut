@@ -6,7 +6,6 @@ export { dataBoolean } from "./data-boolean";
 export { forwardRef } from "./forward-ref";
 export { createChangeEventDetails } from "./create-change-event-details";
 export type { ChangeEventDetails } from "./create-change-event-details";
-export { getStyleValue } from "./get-style";
 export { toKebabCase } from "./string";
 export { clamp } from "./number";
 export {

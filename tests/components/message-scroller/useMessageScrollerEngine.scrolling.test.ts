@@ -13,7 +13,7 @@ import { flush } from "solid-js";
 /**
  * 引擎的「跟随 / 让位 / 命令 / spacer」行为。
  *
- * 这些用例按 REFACTOR-PLAN.md §4 b-c 编写：先固定行为，再把实现拆成
+ * 这些用例按 docs/refactors/message-scroller-engine.md §4 b-c 编写：先固定行为，再把实现拆成
  * `scroll-state`（块 A）与 `commands`（块 B）——拆分时它们必须保持全绿。
  */
 

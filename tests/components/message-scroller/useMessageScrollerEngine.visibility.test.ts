@@ -12,7 +12,7 @@ import { flush } from "solid-js";
 /**
  * 引擎的「可见性与阅读锚点」行为。
  *
- * 按 REFACTOR-PLAN.md §4 e 编写：Step 2 会把这块搬进
+ * 按 docs/refactors/message-scroller-engine.md §4 e 编写：Step 2 会把这块搬进
  * `message-scroller.visibility.ts`，届时这些用例必须保持全绿。
  *
  * 要点：有 IO 时「可见」由回调投递的 id 集合决定；没有 IO 时退化为按矩形逐项判定；

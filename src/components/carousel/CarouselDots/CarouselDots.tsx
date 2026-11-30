@@ -8,7 +8,7 @@ export const CarouselDots = (props: CarouselDotsProps) => {
   return (
     <div
       role="group"
-      aria-label="Slide navigation"
+      aria-label={props["aria-label"] ?? "Slide navigation"}
       class={[
         clsx("flex items-center justify-center gap-1.5 pt-3", props.class),
       ]}
@@ -17,7 +17,7 @@ export const CarouselDots = (props: CarouselDotsProps) => {
         <button
           type="button"
           aria-current={i === currentIndex() ? "true" : undefined}
-          aria-label={`Go to slide ${i + 1}`}
+          aria-label={props.dotLabel?.(i) ?? `Go to slide ${i + 1}`}
           onClick={() => scrollTo(i)}
           class={clsx(
             "h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2",

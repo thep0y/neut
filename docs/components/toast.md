@@ -48,6 +48,11 @@ toast.promise(save(), {
 
 `ToastOptions` 还可设置 `variant`、`class`、`classes`、`descriptionClass`、`style`、`actionButtonStyle` / `cancelButtonStyle`、`closeButtonAriaLabel`、`toasterId` 等；单条 toast 的同名字段优先。
 
+## 本地化
+
+默认文案（关闭按钮 `Close toast` 等）集中在组件内部，可用 `closeButtonAriaLabel` /
+`aria-label` 覆盖为本地化文案；`toastOptions.closeButtonAriaLabel` 作用于全部 toast。
+
 ## toast API
 
 ```ts
