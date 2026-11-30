@@ -215,13 +215,32 @@ describe("MessageScrollerButton - 点击行为", () => {
     flush();
     expect(document.activeElement).toBe(element);
 
-    element.click();
+    element.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, detail: 1 }),
+    );
 
     flush();
 
     expect(scrollToEnd).toHaveBeenCalledWith({ behavior: "smooth" });
     flush();
     expect(document.activeElement).not.toBe(element);
+  });
+
+  it("键盘激活（detail=0）保留焦点，便于继续滚动视口", () => {
+    const scrollToEnd = vi.fn(() => true);
+    const { container } = renderButton(
+      {},
+      { scrollableEnd: () => true, scrollToEnd },
+    );
+    const element = buttonOf(container)!;
+    element.focus();
+    flush();
+
+    element.click();
+    flush();
+
+    expect(scrollToEnd).toHaveBeenCalled();
+    expect(document.activeElement).toBe(element);
   });
 
   it("direction=start 时调用 scrollToStart", () => {

@@ -272,7 +272,7 @@ describe("message-scroller 集成 - 滚动按钮", () => {
     expect(button.getAttribute("data-active")).toBe("true");
 
     button.focus();
-    button.click();
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
     await flushFrames();
 
     flush();

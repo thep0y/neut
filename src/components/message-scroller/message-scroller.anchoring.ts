@@ -322,11 +322,20 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
           capturePrependAnchor();
           return;
         }
-        scrollToElement(
-          firstNewAnchor,
-          { align: "start" },
-          { keepPreviousPeek: true },
-        );
+        // autoScroll 关闭时锚点是显式行为；开启时只有仍在实时边缘、或
+        // 用户根本没往上翻（scrollableStart=false）才跟随新锚点。用户翻历史
+        // 时新回合不应把视口强行拉走。
+        if (
+          !options.options().autoScroll ||
+          options.state.isFollowing() ||
+          !options.state.scrollableStart()
+        ) {
+          scrollToElement(
+            firstNewAnchor,
+            { align: "start" },
+            { keepPreviousPeek: true },
+          );
+        }
         handledScrollAnchors.add(firstNewAnchor);
         capturePrependAnchor();
         return;

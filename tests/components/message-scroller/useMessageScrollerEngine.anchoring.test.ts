@@ -259,6 +259,71 @@ describe("useMessageScrollerEngine - prepend 保位", () => {
 });
 
 describe("useMessageScrollerEngine - 新回合锚定", () => {
+  it("autoScroll 开启且仍停在实时边缘时，新锚点照常锚定", async () => {
+    const fixture = await mountWithContent({
+      overrides: { autoScroll: true, defaultScrollPosition: "start" },
+      dom: { scrollHeight: 2000, clientHeight: 400 },
+      rows: (content) => {
+        addRowAtOffset(content, "m1", { offset: 0, height: 300, scrollTop: 0 });
+      },
+    });
+
+    addRowAtOffset(
+      fixture.content,
+      "m2",
+      { offset: 300, height: 300, scrollTop: 0 },
+      true,
+    );
+    await flushState();
+
+    flush();
+
+    expect(fixture.viewport.scrollTop).toBe(236);
+    fixture.cleanup();
+  });
+
+  it("autoScroll 开启但用户已往上翻时，新锚点不强行拉回视口", async () => {
+    const fixture = await mountWithContent({
+      overrides: { autoScroll: true, defaultScrollPosition: "start" },
+      dom: { scrollHeight: 2000, clientHeight: 400 },
+      rows: (content) => {
+        addRowAtOffset(content, "m1", { offset: 0, height: 900, scrollTop: 0 });
+      },
+    });
+
+    // 先滚到底进入 following，再往回滚让引擎交出控制权（free-scrolling）。
+    fixture.viewport.scrollTop = 500;
+    syncRow(fixture.content.children[0] as HTMLElement, {
+      offset: 0,
+      height: 900,
+      scrollTop: 500,
+    });
+    fixture.viewport.dispatchEvent(new Event("scroll"));
+    await flushState();
+
+    fixture.viewport.scrollTop = 300;
+    syncRow(fixture.content.children[0] as HTMLElement, {
+      offset: 0,
+      height: 900,
+      scrollTop: 300,
+    });
+    fixture.viewport.dispatchEvent(new Event("scroll"));
+    await flushState();
+
+    // 读者在翻历史：新回合的锚点行不应该把视口抢回去。
+    addRowAtOffset(
+      fixture.content,
+      "m2",
+      { offset: 900, height: 300, scrollTop: 300 },
+      true,
+    );
+    await flushState();
+
+    flush();
+
+    expect(fixture.viewport.scrollTop).toBe(300);
+    fixture.cleanup();
+  });
   it("新增单个锚点行时把它顶到阅读线并保留上一项", async () => {
     const fixture = await mountWithContent({
       overrides: { defaultScrollPosition: "start" },

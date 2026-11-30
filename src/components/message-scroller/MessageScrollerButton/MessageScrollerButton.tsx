@@ -66,7 +66,9 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
     if (Array.isArray(handler)) handler[0](handler[1], event);
     else handler?.(event);
     if (event.defaultPrevented) return;
-    (event.currentTarget as HTMLElement).blur();
+    // 键盘激活（detail=0）保留焦点，否则方向键/PageDown 会退回文档滚动；
+    // 鼠标点击才 blur，避免按钮在指针离开后仍保持焦点样式。
+    if (event.detail > 0) (event.currentTarget as HTMLElement).blur();
     if (merged.direction === "start") {
       ctx.scrollToStart({ behavior: merged.behavior });
     } else {
@@ -97,7 +99,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
           "data-[active=true]:translate-y-0 data-[active=true]:scale-100 data-[active=true]:opacity-100 data-[active=true]:ease-[cubic-bezier(0.23,1,0.32,1)]",
           "data-[direction=end]:bottom-4 data-[direction=end]:data-[active=false]:translate-y-full",
           "data-[direction=start]:top-4 data-[direction=start]:data-[active=false]:-translate-y-full",
-          "rtl:translate-x-1/2 data-[direction=start]:[&_svg]:rotate-180",
+          "data-[direction=start]:[&_svg]:rotate-180",
           merged.class,
         ),
       ]}
