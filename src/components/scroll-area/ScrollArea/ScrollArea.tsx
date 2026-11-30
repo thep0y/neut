@@ -38,6 +38,7 @@ export const ScrollArea = (props: ScrollAreaProps) => {
   };
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: hover 只控制滚动条显隐，不承担交互语义
     <div
       data-slot="scroll-area"
       class={[clsx("relative", props.class)]}

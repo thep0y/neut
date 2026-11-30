@@ -64,7 +64,7 @@ interface Positioner {
 
 | Middleware | 作用 | 常用参数 |
 | :--- | :--- | :--- |
-| `offset(value)` | 主轴/交叉轴偏移 | 数字，或 `{ mainAxis, crossAxis, alignmentAxis }` |
+| `offset(value)` | 主轴/交叉轴偏移 | 数字，或 `{ mainAxis, crossAxis }` |
 | `flip(options?)` | 空间不足时翻到对侧 | `padding`、`fallbackPlacements` |
 | `shift(options?)` | 沿视口边界平移 | `padding`、`mainAxis`/`crossAxis`（按 placement 推导主轴）、`limiter` |
 | `size(options?)` | 把可用空间写入 `middlewareData.size.availableWidth/Height` | `padding`、`apply` |

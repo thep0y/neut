@@ -28,6 +28,7 @@ export function ComboboxItem(props: {
   );
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: 选项的键盘由输入框统一处理（aria-activedescendant），选项自身不持有焦点
     <div
       id={ctx.optionId(props.value)}
       data-slot="combobox-item"

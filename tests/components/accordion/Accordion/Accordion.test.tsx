@@ -138,6 +138,38 @@ describe("Accordion - 键盘导航", () => {
     expect(document.activeElement).toBe(t3);
   });
 
+  it("orientation=horizontal 时用左右键导航，上下键不接管", () => {
+    const { getByTestId, container } = render(() => (
+      <Accordion orientation="horizontal">
+        <button type="button" data-accordion-trigger="" data-testid="t1">
+          一
+        </button>
+        <button type="button" data-accordion-trigger="" data-testid="t2">
+          二
+        </button>
+      </Accordion>
+    ));
+    const root = rootOf(container)!;
+    const t1 = getByTestId("t1");
+    const t2 = getByTestId("t2");
+
+    t1.focus();
+    flush();
+
+    // 上下键不是水平布局的导航键：不阻止默认行为
+    expect(fireEvent.keyDown(root, { key: "ArrowDown" })).toBe(true);
+    flush();
+    expect(document.activeElement).toBe(t1);
+
+    expect(fireEvent.keyDown(root, { key: "ArrowRight" })).toBe(false);
+    flush();
+    expect(document.activeElement).toBe(t2);
+
+    expect(fireEvent.keyDown(root, { key: "ArrowLeft" })).toBe(false);
+    flush();
+    expect(document.activeElement).toBe(t1);
+  });
+
   it("loopFocus=false 时 ArrowDown/ArrowUp 在边界停住", () => {
     const { getByTestId, container } = render(() => (
       <Accordion loopFocus={false}>

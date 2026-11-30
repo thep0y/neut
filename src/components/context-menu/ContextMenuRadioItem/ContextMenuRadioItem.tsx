@@ -54,6 +54,7 @@ export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
   };
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: 菜单项/选项的键盘由外层容器统一处理（焦点留在容器上、用 aria-activedescendant 高亮），条目自身不持有焦点
     <div
       ref={setElement}
       id={entry.id}

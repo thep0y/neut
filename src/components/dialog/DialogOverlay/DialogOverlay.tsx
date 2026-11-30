@@ -14,6 +14,7 @@ export const DialogOverlay = (props: DialogOverlayProps) => {
   const { open, setOpen } = useDialogContext();
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: 点击遮罩关闭是鼠标辅助路径，键盘等价操作由 Escape 与关闭按钮提供
     <div
       data-slot="dialog-overlay"
       role="presentation"

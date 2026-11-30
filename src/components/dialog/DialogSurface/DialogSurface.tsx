@@ -92,6 +92,7 @@ export function DialogSurface(props: DialogSurfaceProps) {
           />
           <span data-type="inside" class="sr-only" aria-hidden="true" />
           {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: role 为 dialog/alertdialog，二者都支持 aria-labelledby/aria-describedby */}
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: surface 是 dialog 角色容器，键盘由焦点陷阱与内部控件处理 */}
           <div
             ref={(el) => {
               surfaceRef = el;

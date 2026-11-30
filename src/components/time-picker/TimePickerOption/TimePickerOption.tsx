@@ -24,6 +24,7 @@ export function TimePickerOption(props: TimePickerOptionProps): JSX.Element {
   }));
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: 选项键盘由列容器统一处理（焦点在列上、用 aria-activedescendant 高亮）
     <div
       {...rest()}
       id={props.id}

@@ -36,6 +36,7 @@ export const Label = (props: LabelProps) => {
 
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: ignore
+    // biome-ignore lint/a11y/useKeyWithClickEvents: label 的原生点击语义用于把点击转给关联控件，键盘由控件自身处理
     <label
       ref={(el) => {
         ref = el;

@@ -11,6 +11,7 @@ export const InputGroupAddon = (props: InputGroupAddonProps) => {
   }));
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: addon 是输入框的附属容器，点击只是把焦点交给内部控件；键盘路径由内部 input 提供
     <div
       role="group"
       data-slot="input-group-addon"

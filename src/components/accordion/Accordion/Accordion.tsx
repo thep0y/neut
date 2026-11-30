@@ -38,9 +38,11 @@ export const Accordion = (props: AccordionProps) => {
 
   const { handleKeyDown } = useAccordion({
     loopFocus: () => merged.loopFocus,
+    orientation: () => merged.orientation,
   });
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: 键盘由容器在 trigger 之间 roving，section 自身不是交互控件
     <section
       class={[clsx(s, merged.class)]}
       data-orientation={merged.orientation}

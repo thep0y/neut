@@ -7,7 +7,7 @@ export interface PopoverProps extends ParentProps {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
-  /** 是否启用 modal 模式（当前仅透传，不实现焦点陷阱） */
+  /** 是否启用 modal 模式：开启后内容可聚焦、Tab 循环并移入焦点 */
   modal?: boolean;
   /**
    * 打开时是否锁定页面滚动，默认 true：锁住文档滚动并拦截浮层之外的
