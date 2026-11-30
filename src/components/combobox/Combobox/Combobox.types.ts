@@ -21,7 +21,7 @@ export type ComboboxOpenChangeReason =
   | "outside-press"
   | "none";
 
-export interface ComboboxProps<T = any> extends ParentProps {
+export interface ComboboxProps<T = unknown> extends ParentProps {
   items: T[];
   value?: T | T[] | null;
   defaultValue?: T | T[];
@@ -46,7 +46,7 @@ export interface ComboboxProps<T = any> extends ParentProps {
   ) => void;
 }
 
-export interface ComboboxContextValue<T = any> {
+export interface ComboboxContextValue<T = unknown> {
   items: Accessor<T[]>;
   /** 分组展开后的全部叶子项（未过滤） */
   flatItems: Accessor<T[]>;

@@ -55,7 +55,7 @@ export interface ContextMenuPopupSurfaceProps {
   onPointerLeave?: () => void;
   children: JSX.Element;
   /** 其余透传到 popup 元素的属性 */
-  rest: Record<string, any>;
+  rest: Record<string, unknown>;
   /** 是否把 hide 中间件的 referenceHidden 用于隐藏定位层（Dropdown 使用） */
   consumeHide?: boolean;
   /** Portal 挂载容器，默认 body */
@@ -180,7 +180,10 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
             }}
             onPointerEnter={() => props.onPointerEnter?.()}
             onPointerLeave={() => props.onPointerLeave?.()}
-            {...props.rest}
+            {...(props.rest as Record<
+              string,
+              string | number | boolean | undefined
+            >)}
           >
             <ContextMenuPopupContext value={runtime.popupCtx}>
               {props.children}

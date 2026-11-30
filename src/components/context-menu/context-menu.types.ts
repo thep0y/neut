@@ -181,10 +181,12 @@ export interface ContextMenuSubmenuContextValue {
 }
 
 /** RadioGroup 共享给 RadioItem 的选中状态 */
-export interface ContextMenuRadioGroupContextValue {
-  value: Accessor<any>;
+export interface ContextMenuRadioGroupContextValue<
+  TValue extends string = string,
+> {
+  value: Accessor<TValue | undefined>;
   /** 返回 false 表示 onValueChange 里 cancel() 了本次变更 */
-  setValue: (value: any, event?: Event) => boolean;
+  setValue: (value: TValue, event?: Event) => boolean;
   disabled: Accessor<boolean>;
 }
 

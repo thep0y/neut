@@ -28,7 +28,13 @@ export function createRefEffect<T extends HTMLElement = HTMLElement>(
  * Solid 2 的 ref 类型是递归的：`Ref<T> = T | ((el: T) => void) | undefined | Ref<T>[]`，
  * 调用方可以写 `ref={[a, b]}` 组合多个回调（迁移指南推荐的替代 `use:` 的方式）。
  */
-type RefLike = Element | ((el: any) => void) | undefined | RefLike[];
+/**
+ * 任意 ref 回调。写成 `(...args: never[]) => unknown` 是为了让
+ * `(el: HTMLElement) => void` 这类具体签名可以直接传入（参数逆变），
+ * 避免为了「能赋值」而重新引入 `any`。
+ */
+type RefCallback = (...args: never[]) => unknown;
+type RefLike = Element | RefCallback | undefined | RefLike[];
 
 /**
  * 合并多个 ref，依次调用，谁都不会覆盖谁。
@@ -41,10 +47,12 @@ export function mergeRefs(...refs: RefLike[]) {
     // 先转成 unknown[] 再 flat：递归的 RefLike 类型直接交给 flat 会触发
     // TS2589（类型实例化过深）。
     const flat = (refs as unknown[]).flat(Infinity) as Array<
-      Element | ((el: any) => void) | undefined
+      Element | RefCallback | undefined
     >;
     for (const ref of flat) {
-      if (typeof ref === "function") ref(el);
+      if (typeof ref === "function") {
+        (ref as (el: Element) => void)(el);
+      }
     }
   };
 }

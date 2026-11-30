@@ -60,14 +60,14 @@ export interface ToastClassnames {
   icon?: string;
 }
 
-export type PromiseT<Data = any> = Promise<Data> | (() => Promise<Data>);
+export type PromiseT<Data = unknown> = Promise<Data> | (() => Promise<Data>);
 
-export type PromiseTResult<Data = any> =
+export type PromiseTResult<Data = never> =
   | string
   | JSX.Element
   | ((data: Data) => JSX.Element | string | Promise<JSX.Element | string>);
 
-export interface PromiseData<ToastData = any> {
+export interface PromiseData<ToastData = never> {
   loading?: string | JSX.Element;
   success?: PromiseTResult<ToastData>;
   error?: PromiseTResult;

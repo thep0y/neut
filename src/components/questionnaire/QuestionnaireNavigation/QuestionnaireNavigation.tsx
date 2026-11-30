@@ -82,7 +82,7 @@ function NavButton(props: NavButtonProps) {
 
   return (
     <Button
-      {...(rest as any)}
+      {...(rest as unknown as Record<string, unknown>)}
       type={merged.type ?? (merged.kind === "submit" ? "submit" : "button")}
       variant={
         merged.variant ??

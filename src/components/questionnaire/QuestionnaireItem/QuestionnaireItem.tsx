@@ -17,7 +17,7 @@ import type {
 } from "../questionnaire.types";
 
 interface ItemFieldsetProps {
-  merged: any;
+  merged: QuestionnaireItemProps;
   rest: Record<string, unknown>;
   engine: ReturnType<typeof useQuestionnaireItem>;
   children: JSX.Element;

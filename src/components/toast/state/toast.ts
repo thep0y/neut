@@ -42,7 +42,10 @@ export const toast = Object.assign(toastFunction, {
     return createToast({ ...data, id, jsx: jsx(id) });
   },
   dismiss: dismissToast,
-  promise: <Data = any>(promise: PromiseT<Data>, data?: PromiseData<Data>) =>
+  promise: <Data = unknown>(
+    promise: PromiseT<Data>,
+    data?: PromiseData<Data>,
+  ) =>
     createPromiseToast(promise, data, {
       show: createToast,
       dismiss: dismissToast,

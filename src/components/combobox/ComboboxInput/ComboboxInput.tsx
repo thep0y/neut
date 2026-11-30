@@ -78,7 +78,12 @@ export function ComboboxInput(props: {
         aria-invalid={
           local["aria-invalid"] === true
             ? "true"
-            : (local["aria-invalid"] as any)
+            : local["aria-invalid"] === false
+              ? "false"
+              : local["aria-invalid"] === "grammar" ||
+                  local["aria-invalid"] === "spelling"
+                ? local["aria-invalid"]
+                : undefined
         }
         value={ctx.inputValue()}
         onInput={(value) => {

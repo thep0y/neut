@@ -99,7 +99,14 @@ export function getImgProps(
   );
 
   const loader: ImageLoaderWithConfig = merged.loader || defaultLoader;
-  const { style, sizes, fill } = resolveLayout(merged as any);
+  const layout = resolveLayout({
+    layout: merged.layout,
+    style: merged.style,
+    sizes: typeof merged.sizes === "string" ? merged.sizes : undefined,
+    fill: merged.fill,
+  });
+  const { style, fill } = layout;
+  const sizes = layout.sizes;
 
   // 静态导入（`import img from "./x.png"`）决定 src 与推导出的宽高
   const stat = resolveStaticImport(merged, fill);
@@ -181,7 +188,12 @@ export function getImgProps(
     props: buildImgProps({
       others,
       loadingFinal,
-      local: merged as any,
+      local: {
+        fetchpriority: merged.fetchpriority,
+        decoding: merged.decoding,
+        class: merged.class,
+        overrideSrc: merged.overrideSrc,
+      },
       widthInt,
       heightInt,
       imgStyle,
@@ -511,12 +523,10 @@ function computePlaceholderStyle({
 interface BuildPropsOptions {
   others: Record<string, unknown>;
   loadingFinal: ValidLoadingValue;
-  local: {
-    fetchpriority?: ImageProps["fetchpriority"];
-    decoding?: string;
-    class?: string;
-    overrideSrc?: string;
-  };
+  local: Pick<
+    ImageProps,
+    "fetchpriority" | "decoding" | "class" | "overrideSrc"
+  >;
   widthInt: number | undefined;
   heightInt: number | undefined;
   imgStyle: ImgStyle;

@@ -1,11 +1,9 @@
 import {
-  type Accessor,
   createEffect,
   createMemo,
   createSignal,
   createStore,
   createUniqueId,
-  type Setter,
 } from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { SelectContext } from "./Select.context";
@@ -39,15 +37,18 @@ import type { JSX } from "@solidjs/web";
 export function Select<T extends SelectOptionValue = string>(
   props: SelectProps<T>,
 ): JSX.Element {
-  const [internalValue, setInternalValue] = createSignal(
-    props.defaultValue as any,
-  ) as unknown as [Accessor<T | undefined>, Setter<T | undefined>];
-  const value = createMemo(() =>
-    props.value !== undefined ? props.value : internalValue(),
+  // 与 Combobox 一致：内部值按 unknown 存，读取侧按受控/非受控收窄。
+  const [internalValue, setInternalValue] = createSignal<unknown>(
+    props.defaultValue,
   );
+  const currentValue = () =>
+    props.value !== undefined
+      ? props.value
+      : (internalValue() as T | undefined);
+  const value = createMemo<T | undefined>(() => currentValue() ?? undefined);
 
   const setValue = (v: T) => {
-    if (props.value === undefined) setInternalValue(() => v);
+    if (props.value === undefined) setInternalValue(v as unknown);
     props.onValueChange?.(v);
   };
 

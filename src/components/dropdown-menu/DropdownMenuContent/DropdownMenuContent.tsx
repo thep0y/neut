@@ -71,7 +71,7 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
       class={clsx("min-w-32", props.class)}
       style={props.style}
       onKeyDown={props.onKeyDown}
-      rest={rest as Record<string, any>}
+      rest={rest as Record<string, unknown>}
     >
       {props.children}
     </ContextMenuPopupSurface>

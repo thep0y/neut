@@ -26,7 +26,7 @@ export const PaginationLink = (props: PaginationLinkProps) => {
           ? `Page ${merged.page}`
           : undefined
       }
-      {...(others as any)}
+      {...(others as unknown as Record<string, unknown>)}
     >
       {merged.page === undefined && merged.children}
     </Button>

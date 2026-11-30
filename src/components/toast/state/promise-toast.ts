@@ -25,7 +25,7 @@ async function resolveValue(resolver: unknown, value: unknown) {
  * 返回 loading 那条 toast 的 id（没有 loading 时为 `undefined`；公开 API 的
  * 返回类型仍按历史约定标成 `string`，故调用方做了断言）。
  */
-export function createPromiseToast<Data = any>(
+export function createPromiseToast<Data = unknown>(
   promise: PromiseT<Data>,
   data: PromiseData<Data> | undefined,
   ports: PromiseToastPorts,

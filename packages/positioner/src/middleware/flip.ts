@@ -94,8 +94,9 @@ export function flip(options: FlipOptions = {}): Middleware {
       const { rects, placement, strategy, middlewareData, initialPlacement } =
         state;
 
+      const flipData = middlewareData.flip as { flipped?: boolean } | undefined;
       // 已经翻转过一次就不再继续翻，避免来回震荡
-      if (middlewareData.flip?.flipped) return {};
+      if (flipData?.flipped) return {};
 
       const { padding = 0 } = options;
       const boundary =

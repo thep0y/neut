@@ -235,7 +235,7 @@ export function SelectContent(props: SelectContentProps) {
           style={{
             position: "relative",
             width: pos.middlewareData().matchWidth?.width
-              ? `${pos.middlewareData().matchWidth.width}px`
+              ? `${pos.middlewareData().matchWidth?.width}px`
               : undefined,
             "max-height": maxHeight() ? `${maxHeight()}px` : undefined,
             overflow: "auto",

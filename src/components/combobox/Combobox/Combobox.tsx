@@ -1,10 +1,8 @@
 import {
-  type Accessor,
   createEffect,
   createMemo,
   createSignal,
   createUniqueId,
-  type Setter,
   untrack,
 } from "solid-js";
 import { useScrollLock } from "~/hooks";
@@ -18,9 +16,16 @@ import type {
 } from "./Combobox.types";
 import type { JSX } from "@solidjs/web";
 
-const DEFAULT_ITEM_TO_STRING = (item: any) => String(item);
+const DEFAULT_ITEM_TO_STRING = (item: unknown) => String(item);
 
-export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
+/** `{ items: T[] }` 形态的分组对象；不是分组则返回 undefined */
+function getGroupItems<T>(item: T): T[] | undefined {
+  if (!item || typeof item !== "object") return undefined;
+  const maybe = item as unknown as { items?: unknown };
+  return Array.isArray(maybe.items) ? (maybe.items as T[]) : undefined;
+}
+
+export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
   const items = createMemo(() => props.items);
   const itemToStringValue = createMemo(
     () => props.itemToStringValue ?? DEFAULT_ITEM_TO_STRING,
@@ -39,14 +44,15 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     ),
   );
   const [filterValue, setFilterValue] = createSignal("");
-  const [internalValue, setInternalValue] = createSignal(
-    untrack(() => props.defaultValue as any),
-  ) as unknown as [
-    Accessor<T | T[] | null | undefined>,
-    Setter<T | T[] | null | undefined>,
-  ];
-  const value = createMemo(() =>
-    props.value !== undefined ? props.value : internalValue(),
+  // 内部值按 unknown 存：createSignal 的泛型重载不接受含 undefined 的联合，
+  // 而读取侧本来就要按受控/非受控收窄，没必要为此引入 any。
+  const [internalValue, setInternalValue] = createSignal<unknown>(
+    untrack(() => props.defaultValue ?? null),
+  );
+  const value = createMemo<T | T[] | null | undefined>(() =>
+    props.value !== undefined
+      ? props.value
+      : (internalValue() as T | T[] | null | undefined),
   );
 
   const setValue = (
@@ -58,7 +64,7 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     // 先回调再落状态：调用方可以在 details.cancel() 里否决本次变更
     props.onValueChange?.(next, details);
     if (details.isCanceled) return false;
-    if (props.value === undefined) setInternalValue(next as any);
+    if (props.value === undefined) setInternalValue(next as unknown);
     return true;
   };
 
@@ -118,11 +124,9 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     return id;
   };
 
+  /** 分组项的形状：`{ items: T[] }`，与 ComboboxCollection 的约定一致 */
   const isGrouped = createMemo(() =>
-    items().some(
-      (item) =>
-        item && typeof item === "object" && Array.isArray((item as any).items),
-    ),
+    items().some((item) => getGroupItems(item) !== undefined),
   );
 
   /**
@@ -134,8 +138,8 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     if (!isGrouped()) return all;
     const flat: T[] = [];
     for (const group of all) {
-      const groupItems = (group as any)?.items;
-      if (Array.isArray(groupItems)) flat.push(...groupItems);
+      const groupItems = getGroupItems(group);
+      if (groupItems) flat.push(...groupItems);
     }
     return flat;
   });
@@ -260,5 +264,10 @@ export function Combobox<T = any>(props: ComboboxProps<T>): JSX.Element {
     close,
   };
 
-  return <ComboboxContext value={ctx}>{props.children}</ComboboxContext>;
+  // 子组件不感知 T（它们统一以 unknown 消费），Provider 的类型按 context 声明收窄。
+  return (
+    <ComboboxContext value={ctx as unknown as ComboboxContextValue}>
+      {props.children}
+    </ComboboxContext>
+  );
 }

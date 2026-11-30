@@ -97,7 +97,7 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
         submenu.scheduleClose();
         props.onPointerLeave?.();
       }}
-      rest={rest as Record<string, any>}
+      rest={rest as Record<string, unknown>}
     >
       {props.children}
     </ContextMenuPopupSurface>

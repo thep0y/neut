@@ -14,9 +14,9 @@ import { useQuestionnaireRoot } from "../useQuestionnaireRoot";
 import type { QuestionnaireProps } from "../questionnaire.types";
 
 interface QuestionnaireFormProps {
-  merged: any;
+  merged: QuestionnaireProps;
   rest: Record<string, unknown>;
-  formProps: any;
+  formProps: ReturnType<typeof useQuestionnaireRoot>["formProps"];
   noValidate: () => boolean | undefined;
   setForm: Setter<HTMLFormElement | undefined>;
   children: JSX.Element;

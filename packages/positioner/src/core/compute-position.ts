@@ -41,7 +41,7 @@ export function computePosition(
   let statePlacement: Placement = placement;
   let rects = getElementRects(elements, strategy);
   let { x, y } = computeCoordsFromPlacement(rects, statePlacement);
-  let middlewareData: Record<string, any> = {};
+  let middlewareData: Record<string, unknown> = {};
 
   let passes = 0;
   let i = 0;
