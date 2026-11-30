@@ -12,7 +12,7 @@
   },
   "scripts": {
     "dev": "vite ./dev",
-    "build": "vite build && vite build --config vite.config.ssr.ts",
+    "build": "vite build && vite build --config vite.config.ssr.ts && vite build --config vite.config.dev.ts",
     "build:client": "vite build",
     "build:ssr": "vite build --config vite.config.ssr.ts",
     "serve": "vite preview",
@@ -26,7 +26,8 @@
     "build:positioner": "vite build --config packages/positioner/vite.config.ts && node .github/scripts/check-build-output.mjs",
     "check:positioner": "tsc -p packages/positioner/tsconfig.json --noEmit",
     "check:branches": "node .github/scripts/check-branches.mjs",
-    "check:build": "REQUIRE_SERVER_BUILD=1 node .github/scripts/check-build-output.mjs && node .github/scripts/check-ssr.mjs"
+    "check:build": "REQUIRE_SERVER_BUILD=1 node .github/scripts/check-build-output.mjs && node .github/scripts/check-ssr.mjs",
+    "build:dev": "vite build --config vite.config.dev.ts"
   },
   "license": "MIT",
   "devDependencies": {
@@ -66,31 +67,37 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "development": "./dist/dev/index.js",
       "node": "./dist/server/index.js",
       "import": "./dist/index.js"
     },
     "./hooks": {
       "types": "./dist/hooks/index.d.ts",
+      "development": "./dist/dev/hooks/index.js",
       "node": "./dist/server/hooks/index.js",
       "import": "./dist/hooks/index.js"
     },
     "./hooks/*": {
       "types": "./dist/hooks/*.d.ts",
+      "development": "./dist/dev/hooks/*.js",
       "node": "./dist/server/hooks/*.js",
       "import": "./dist/hooks/*.js"
     },
     "./utils": {
       "types": "./dist/utils/index.d.ts",
+      "development": "./dist/dev/utils/index.js",
       "node": "./dist/server/utils/index.js",
       "import": "./dist/utils/index.js"
     },
     "./utils/*": {
       "types": "./dist/utils/*.d.ts",
+      "development": "./dist/dev/utils/*.js",
       "node": "./dist/server/utils/*.js",
       "import": "./dist/utils/*.js"
     },
     "./components/*": {
       "types": "./dist/components/*/index.d.ts",
+      "development": "./dist/dev/components/*/index.js",
       "node": "./dist/server/components/*/index.js",
       "import": "./dist/components/*/index.js"
     },

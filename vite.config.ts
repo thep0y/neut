@@ -3,48 +3,17 @@ import { defineConfig } from "vite";
 import solidPlugin from "@solidjs/vite-plugin";
 import dts from "unplugin-dts/vite";
 import path from "node:path";
-import fs from "node:fs";
+import {
+  buildEntries,
+  isLibraryExternal,
+  libraryAlias,
+  repoRoot,
+} from "./vite.shared";
 
-const dirs = {
-  components: path.resolve(import.meta.dirname, "src/components"),
-  hooks: path.resolve(import.meta.dirname, "src/hooks"),
-  utils: path.resolve(import.meta.dirname, "src/utils"),
-};
-const entries: Record<string, string> = {
-  index: path.resolve(import.meta.dirname, "src/index.ts"),
-};
-
-for (const [dirName, dirPath] of Object.entries(dirs)) {
-  const entry = path.resolve(dirPath, "index.ts");
-  if (fs.existsSync(entry)) {
-    const key = `${dirName}/index`;
-    entries[key] = entry;
-  }
-
-  if (fs.existsSync(dirPath)) {
-    const folders = fs
-      .readdirSync(dirPath)
-      .filter((item) => fs.statSync(path.resolve(dirPath, item)).isDirectory());
-    for (const folder of folders) {
-      const indexPath = path.resolve(dirPath, folder, "index.ts");
-      if (fs.existsSync(indexPath)) {
-        const key = `${dirName}/${folder}/index`;
-        entries[key] = indexPath;
-      }
-    }
-  }
-}
+const entries = buildEntries();
 
 export default defineConfig({
-  resolve: {
-    alias: {
-      "~": path.resolve(import.meta.dirname, "./src"),
-      "@neut/positioner": path.resolve(
-        import.meta.dirname,
-        "./packages/positioner/src",
-      ),
-    },
-  },
+  resolve: { alias: libraryAlias },
   plugins: [
     solidPlugin(),
     tailwindcss(),
@@ -76,20 +45,11 @@ export default defineConfig({
       formats: ["es"],
     },
     rolldownOptions: {
-      external: (id) => {
-        if (id === "@neut/positioner" || id.startsWith("@neut/positioner/")) {
-          // UI 发布时把私有 positioner 打进 dist，避免消费者需要安装它
-          return false;
-        }
-        if (id.startsWith("~") || id.startsWith(".") || path.isAbsolute(id)) {
-          return false;
-        }
-        return true;
-      },
+      external: isLibraryExternal,
       output: {
         // 绝对路径：rolldown 的 output.dir 按 process.cwd() 解析，不能假设
         // 构建总是从仓库根启动（positioner 曾因此把 JS 写进根 dist）。
-        dir: path.resolve(import.meta.dirname, "dist"),
+        dir: path.resolve(repoRoot, "dist"),
         entryFileNames: "[name].js",
         preserveModules: true,
         preserveModulesRoot: "src",

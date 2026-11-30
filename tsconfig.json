@@ -36,6 +36,8 @@
     "vitest.d.ts",
     "vite.config.ts",
     "vite.config.ssr.ts",
+    "vite.config.dev.ts",
+    "vite.shared.ts",
     "vitest.config.ts",
     "vitest.setup.ts"
   ],
