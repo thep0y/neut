@@ -90,7 +90,7 @@ packages/
 tests/                       # 组件测试：与 src/ 一一镜像（源码目录里禁止放测试）
 docs/                        # 使用者/贡献者文档：上手、架构、组件目录、定位器、自定义组件
 dev/                         # Solid Router playground：examples + pages + routes.ts
-example/                     # 独立的消费者示例工程（依赖已发布的 @neut/ui），不参与根检查
+example/                     # 独立的消费者示例工程（Vite alias 直接消费仓库源码），不参与根检查
 dist/                        # 构建产物，gitignored，不要手改
 vitest.config.ts             # 测试与覆盖率门槛（百分比地板 + check:branches 精确门禁）
 vitest.setup.ts              # jsdom polyfill + 每个用例后的清理

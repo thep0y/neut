@@ -9,16 +9,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@neut/ui": "^0.0.2",
-    "class-variance-authority": "^0.7.1",
-    "lucide-solid": "^1.8.0",
-    "solid-js": "^1.9.12",
-    "tailwind-merge": "^3.5.0"
+    "@lucide/solid": "^1.81.0",
+    "@solidjs/web": "^2.0.4",
+    "solid-js": "^2.0.4"
   },
   "devDependencies": {
-    "@types/node": "^25.6.0",
-    "typescript": "~6.0.3",
-    "vite": "^8.0.9",
-    "vite-plugin-solid": "^2.11.12"
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.6.4",
+    "tailwindcss": "^4.3.3",
+    "typescript": "~7.0.2",
+    "vite": "^8.3.2"
   }
 }
