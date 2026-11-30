@@ -47,4 +47,16 @@
 
 ## 当前分支验证
 
-尚未达到合并条件：`tsc --noEmit` 仍有 1134 个错误，且 `classList` 在 Solid 2 下是编译错误。
+迁移已完成，达到合并条件（截至本分支最后一次全量门禁）：
+
+- `bun run check`：通过（根 + positioner `tsc`、Biome）。
+- `bun run test:coverage`：组件库 457 files / 5326 tests，positioner 14 files / 239 tests。
+- `bun run check:branches`：真实源码构造零遗漏（无未分类缺口）。
+- `bun run build`：client + SSR + development 三份产物；`bun run check:build` 校验通过
+  （含 63 个服务端入口 import 与 7 个组件的 `renderToString` 冒烟）。
+- 机械守卫：`check-no-tracked-effect`（禁止 `createTrackedEffect`）、`check-classlist`、
+  `check-build-output`、`check-ssr` 全部通过。
+- dev playground：`bunx tsc -p dev/tsconfig.json`、`vite build ./dev`、静态/交互冒烟通过。
+
+`classList` 已从公开 API 移除（Solid 2 不再支持原生 `classList` 属性，对象/数组形式合并进 `class`）。
+
