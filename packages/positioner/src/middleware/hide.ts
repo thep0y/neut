@@ -1,5 +1,9 @@
-import type { Boundary, Middleware } from "../types";
-import { getViewportBoundary, getRectRelativeTo } from "../utils/dom";
+import type { Boundary, Middleware, VirtualElement } from "../types";
+import {
+  getClippingRect,
+  getRectRelativeTo,
+  getViewportBoundary,
+} from "../utils/dom";
 
 export interface HideOptions {
   padding?: number;
@@ -35,12 +39,24 @@ export function hide(options: HideOptions = {}): Middleware {
       const data: HideData = {};
 
       if (strategy === "referenceHidden") {
+        // 视觉边界 = 视口边界 ∩ 所有裁剪祖先。只看视口会把「在滚动容器里
+        // 已被裁掉、但坐标仍在视口内」的 trigger 当成可见，浮层就会悬空。
+        const referenceElement =
+          elements.reference instanceof Element
+            ? elements.reference
+            : (elements.reference as VirtualElement | undefined)
+                ?.contextElement;
+        const clippingRect = getClippingRect(
+          referenceElement,
+          boundary,
+          positionStrategy,
+        );
         const refRect = getRectRelativeTo(elements.reference, positionStrategy);
         const referenceHidden =
-          refRect.x + refRect.width <= boundary.x ||
-          refRect.y + refRect.height <= boundary.y ||
-          refRect.x >= boundary.x + boundary.width ||
-          refRect.y >= boundary.y + boundary.height;
+          refRect.x + refRect.width <= clippingRect.x ||
+          refRect.y + refRect.height <= clippingRect.y ||
+          refRect.x >= clippingRect.x + clippingRect.width ||
+          refRect.y >= clippingRect.y + clippingRect.height;
         data.referenceHidden = referenceHidden;
       }
 

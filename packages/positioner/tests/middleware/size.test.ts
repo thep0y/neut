@@ -121,3 +121,72 @@ describe("size", () => {
     }
   });
 });
+
+describe("size - 按摆放侧计算可用空间", () => {
+  it("placement=top 时可用高度从边界上沿算到浮层底边", () => {
+    const result = size({ boundary: VIEWPORT }).fn(
+      middlewareState({
+        x: 300,
+        y: 200,
+        placement: "top",
+        floating: rect(0, 0, 200, 100),
+      }),
+    );
+
+    // 浮层 y=200..300，上方可用 = 300 - 0
+    expect(result.data).toEqual({
+      availableWidth: 700,
+      availableHeight: 300,
+    });
+  });
+
+  it("placement=left 时可用宽度从边界左沿算到浮层右边", () => {
+    const result = size({ boundary: VIEWPORT }).fn(
+      middlewareState({
+        x: 300,
+        y: 200,
+        placement: "left",
+        floating: rect(0, 0, 200, 100),
+      }),
+    );
+
+    // 浮层 x=300..500，左侧可用 = 500 - 0
+    expect(result.data).toEqual({
+      availableWidth: 500,
+      availableHeight: 600,
+    });
+  });
+
+  it("placement=right / bottom 仍按到边界右下沿计算", () => {
+    const right = size({ boundary: VIEWPORT }).fn(
+      middlewareState({
+        x: 300,
+        y: 200,
+        placement: "right",
+        floating: rect(0, 0, 200, 100),
+      }),
+    );
+
+    expect(right.data).toEqual({
+      availableWidth: 700, // 1000 - 300
+      availableHeight: 600, // 800 - 200
+    });
+  });
+
+  it("top/left 且浮层已越出边界时可用空间为负", () => {
+    const top = size({ boundary: VIEWPORT }).fn(
+      middlewareState({
+        x: 100,
+        y: -150,
+        placement: "top",
+        floating: rect(0, 0, 200, 100),
+      }),
+    );
+
+    // y=-150..-50 完全在边界上方 → -50 - 0 = -50
+    expect(top.data).toEqual({
+      availableWidth: 900,
+      availableHeight: -50,
+    });
+  });
+});

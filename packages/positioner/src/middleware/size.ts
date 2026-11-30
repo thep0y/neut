@@ -1,3 +1,4 @@
+import { getSide } from "../core/placement";
 import type { Boundary, Middleware, MiddlewareState } from "../types";
 import { getViewportBoundary } from "../utils/dom";
 
@@ -13,7 +14,14 @@ export interface SizeOptions {
   apply?: (space: SizeAvailableSpace, state: MiddlewareState) => void;
 }
 
-/** 计算 floating 在当前边界内的可用宽高，交给 apply 回调去应用（如设置 max-height 实现滚动） */
+/**
+ * 计算 floating 在当前边界内的可用宽高，交给 apply 回调去应用（如设置 max-height 实现滚动）。
+ *
+ * 可用空间必须按**实际摆放的一侧**计算：flip 到 top 时可用高度是
+ * 「浮层底边到边界上沿」，flip 到 left 时可用宽度是「浮层右边到边界左沿」。
+ * 早期实现一律按「左上角到边界右下角」算，top/left 方向会把可用空间
+ * 算成整个视口，max-height 过大导致面板溢出。
+ */
 export function size(options: SizeOptions = {}): Middleware {
   return {
     name: "size",
@@ -23,8 +31,17 @@ export function size(options: SizeOptions = {}): Middleware {
       const boundary =
         options.boundary ?? getViewportBoundary(strategy, padding);
 
-      const availableWidth = boundary.x + boundary.width - x;
-      const availableHeight = boundary.y + boundary.height - y;
+      const side = getSide(state.placement);
+      const floating = state.rects.floating;
+
+      const availableWidth =
+        side === "left"
+          ? x + floating.width - boundary.x
+          : boundary.x + boundary.width - x;
+      const availableHeight =
+        side === "top"
+          ? y + floating.height - boundary.y
+          : boundary.y + boundary.height - y;
 
       options.apply?.({ availableWidth, availableHeight }, state);
 
