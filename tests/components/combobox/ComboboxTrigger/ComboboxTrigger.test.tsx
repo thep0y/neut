@@ -14,7 +14,11 @@ import { flush } from "solid-js";
  */
 function renderTrigger(
   options: Parameters<typeof renderCombobox>[0] = {},
-  triggerProps: { disabled?: boolean; class?: any } = {},
+  triggerProps: {
+    disabled?: boolean;
+    class?: any;
+    "aria-label"?: string;
+  } = {},
 ) {
   return renderCombobox({ ...options }, () => (
     <>
@@ -106,5 +110,29 @@ describe("ComboboxTrigger", () => {
     flush();
 
     expect(bySlot("combobox-trigger")).toHaveClass("my-trigger");
+  });
+});
+
+describe("ComboboxTrigger - 可访问名称", () => {
+  it("默认 aria-label=Toggle options（图标按钮必须有名称）", () => {
+    renderTrigger();
+
+    flush();
+
+    expect(bySlot("combobox-trigger")).toHaveAttribute(
+      "aria-label",
+      "Toggle options",
+    );
+  });
+
+  it("用户 aria-label 覆盖默认值", () => {
+    renderTrigger({}, { "aria-label": "切换选项" });
+
+    flush();
+
+    expect(bySlot("combobox-trigger")).toHaveAttribute(
+      "aria-label",
+      "切换选项",
+    );
   });
 });

@@ -30,6 +30,10 @@ const [value, setValue] = createSignal<(typeof items)[number] | null>(null);
 </Combobox>;
 ```
 
+## 子部件
+
+`ComboboxTrigger` 默认 `aria-label="Toggle options"`（图标按钮必须有可访问名称），可用 `aria-label` 覆盖。
+
 ## 根 props
 
 | Prop | 类型 | 说明 |

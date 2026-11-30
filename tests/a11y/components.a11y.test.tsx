@@ -72,6 +72,43 @@ import {
   SliderTrack,
 } from "~/components/slider";
 import { Textarea } from "~/components/textarea";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselDots,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "~/components/carousel";
+import { Calendar } from "~/components/calendar";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+} from "~/components/context-menu";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+} from "~/components/drawer";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+} from "~/components/sheet";
+import { Toaster, toast } from "~/components/toast";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+} from "~/components/combobox";
+import { TimePicker } from "~/components/time-picker";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/tabs";
 import { axeViolations, expectNoAxeViolations } from "~tests/utils/axe";
 
@@ -325,5 +362,114 @@ describe("可访问性冒烟 - 弹层与表单控件", () => {
           </ScrollArea>
         ) as never,
     );
+  });
+});
+
+describe("可访问性冒烟 - 复杂组件", () => {
+  it("ContextMenu（打开态）", async () => {
+    await renderAndAudit(
+      () =>
+        (
+          <ContextMenu defaultOpen>
+            <ContextMenuContent>
+              <ContextMenuItem>复制</ContextMenuItem>
+              <ContextMenuItem>粘贴</ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        ) as never,
+    );
+  });
+
+  it("Sheet（打开态）", async () => {
+    await renderAndAudit(
+      () =>
+        (
+          <Sheet defaultOpen>
+            <SheetContent>
+              <SheetTitle>过滤器</SheetTitle>
+              <SheetDescription>选择筛选项</SheetDescription>
+            </SheetContent>
+          </Sheet>
+        ) as never,
+    );
+  });
+
+  it("Drawer（打开态）", async () => {
+    await renderAndAudit(
+      () =>
+        (
+          <Drawer defaultOpen>
+            <DrawerContent>
+              <DrawerTitle>设置</DrawerTitle>
+              <DrawerDescription>调整偏好</DrawerDescription>
+            </DrawerContent>
+          </Drawer>
+        ) as never,
+    );
+  });
+
+  it("Carousel", async () => {
+    await renderAndAudit(
+      () =>
+        (
+          <Carousel>
+            <CarouselContent>
+              <CarouselItem>第一页</CarouselItem>
+              <CarouselItem>第二页</CarouselItem>
+            </CarouselContent>
+            <CarouselPrevious />
+            <CarouselNext />
+            <CarouselDots />
+          </Carousel>
+        ) as never,
+    );
+  });
+
+  it("Calendar", async () => {
+    await renderAndAudit(
+      () => (<Calendar defaultSelected={new Date(2026, 10, 30)} />) as never,
+    );
+  });
+});
+
+describe("可访问性冒烟 - 组合式组件", () => {
+  it("Combobox（打开态）", async () => {
+    await renderAndAudit(
+      () =>
+        (
+          <Combobox items={["React", "Solid"]} defaultOpen>
+            <ComboboxInput placeholder="选择框架" showClear>
+              <ComboboxTrigger />
+            </ComboboxInput>
+            <ComboboxContent>
+              <ComboboxEmpty>没有匹配项</ComboboxEmpty>
+              <ComboboxList>
+                {(item) => <ComboboxItem value={item}>{item}</ComboboxItem>}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
+        ) as never,
+    );
+  });
+
+  it("TimePicker", async () => {
+    await renderAndAudit(
+      () =>
+        (
+          <TimePicker
+            defaultValue={new Date(2026, 10, 30, 9, 30)}
+            hourCycle={24}
+            minuteStep={5}
+            placeholder="选择时间"
+          />
+        ) as never,
+    );
+  });
+
+  it("Toast", async () => {
+    render(() => <Toaster />);
+    toast("保存成功");
+    flush();
+    await expectNoAxeViolations(document.body);
   });
 });
