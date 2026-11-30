@@ -10,6 +10,13 @@ export const Avatar = (props: AvatarProps) => {
     ...omit(merged, "size", "class", "children"),
   }));
 
+  // 只有提供可访问名称时才需要 role=img（否则 aria-label 在普通 span 上非法）；
+  // 用户显式传 role 时以其为准。
+  const hasAccessibleName = () =>
+    merged["aria-label"] !== undefined ||
+    merged["aria-labelledby"] !== undefined;
+  const role = () => merged.role ?? (hasAccessibleName() ? "img" : undefined);
+
   const [imageLoadFailed, setImageLoadFailed] = createSignal(false);
   const [imagePresent, setImagePresent] = createSignal(false);
 
@@ -17,6 +24,7 @@ export const Avatar = (props: AvatarProps) => {
     <span
       data-slot="avatar"
       data-size={merged.size}
+      role={role()}
       class={[
         clsx(
           "group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-neutral-200 dark:after:border-white/10 after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten",

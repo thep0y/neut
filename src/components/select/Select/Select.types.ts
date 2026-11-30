@@ -48,6 +48,12 @@ export interface SelectContextValue<
   contentId: string;
   /** trigger 元素的 id，供 listbox 的 aria-labelledby 引用 */
   triggerId: string;
+  /** SelectValue 元素的 id：role="combobox" 不允许从内容取名，trigger 用它做 aria-labelledby */
+  valueId: string;
+  /** 是否有 SelectValue 挂载（决定 trigger 用 labelledby 还是 aria-label 兜底） */
+  valueMounted: Accessor<boolean>;
+  /** SelectValue 挂载/卸载时登记，供 trigger 计算可访问名称 */
+  setValueMounted: (mounted: boolean) => void;
   reference: Accessor<Element | undefined>;
   setReference: (el: Element | undefined) => void;
   floating: Accessor<HTMLElement | undefined>;

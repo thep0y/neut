@@ -1,6 +1,8 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Slider } from "~/components/slider/Slider";
+import { SliderControl } from "~/components/slider/SliderControl";
+import { SliderThumb } from "~/components/slider/SliderThumb";
 import { flush } from "solid-js";
 
 /** 取根元素 */
@@ -93,5 +95,61 @@ describe("Slider", () => {
     expect(root(container)).toHaveAttribute("data-testid", "volume");
     flush();
     expect(root(container)).toHaveAttribute("aria-label", "音量");
+  });
+});
+
+describe("Slider - 可访问名称", () => {
+  it("根 aria-label 时写 role=group，并给自动生成的 thumb 合成名称", () => {
+    const { container } = render(() => (
+      <Slider defaultValue={30} aria-label="音量" />
+    ));
+
+    flush();
+
+    expect(root(container)).toHaveAttribute("role", "group");
+    flush();
+    expect(thumbs(container)[0]).toHaveAttribute("aria-label", "音量");
+  });
+
+  it("多 thumb 时名称带序号，避免同名", () => {
+    const { container } = render(() => (
+      <Slider defaultValue={[20, 60]} aria-label="价格区间" />
+    ));
+
+    flush();
+
+    expect(
+      thumbs(container).map((el) => el.getAttribute("aria-label")),
+    ).toEqual(["价格区间 1", "价格区间 2"]);
+  });
+
+  it("没有可访问名称时不加 role=group", () => {
+    const { container } = render(() => <Slider defaultValue={30} />);
+
+    flush();
+
+    expect(root(container)).not.toHaveAttribute("role");
+  });
+});
+
+describe("Slider - 组合式用法", () => {
+  it("传 children 时按调用方的结构渲染，不再自动生成 thumb", () => {
+    const { container } = render(() => (
+      <Slider defaultValue={30} aria-label="音量">
+        <SliderControl class="custom-control">
+          <SliderThumb index={0} aria-label="音量" class="custom-thumb" />
+        </SliderControl>
+      </Slider>
+    ));
+
+    flush();
+
+    expect(container.querySelector(".custom-control")).not.toBeNull();
+    flush();
+    expect(thumbs(container)).toHaveLength(1);
+    flush();
+    expect(thumbs(container)[0]).toHaveClass("custom-thumb");
+    flush();
+    expect(container.querySelector('[data-slot="slider-track"]')).toBeNull();
   });
 });

@@ -80,6 +80,8 @@ export function Select<T extends SelectOptionValue = string>(
   );
   const contentId = `select-content-${createUniqueId()}`;
   const triggerId = `select-trigger-${createUniqueId()}`;
+  const valueId = `select-value-${createUniqueId()}`;
+  const [valueMounted, setValueMounted] = createSignal(false);
 
   // 最近一次注册过的 label：选项卸载后仍保留，供 deferItems 模式的
   // SelectValue 在选项未挂载时也能显示正确文本。
@@ -148,6 +150,9 @@ export function Select<T extends SelectOptionValue = string>(
     disabled,
     contentId,
     triggerId,
+    valueId,
+    valueMounted,
+    setValueMounted,
     reference,
     setReference,
     floating,

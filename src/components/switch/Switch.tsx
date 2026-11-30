@@ -71,39 +71,43 @@ export const Switch = (props: SwitchProps) => {
   );
 
   return (
-    <span
-      data-slot="switch"
-      data-size={merged.size}
-      data-checked={checked() ? "" : undefined}
-      data-unchecked={checked() ? undefined : ""}
-      data-disabled={
-        merged.disabled === undefined
-          ? undefined
-          : merged.disabled
-            ? "true"
-            : "false"
-      }
-      role="switch"
-      tabindex={0}
-      aria-checked={dataBoolean(checked())}
-      aria-disabled={
-        merged.disabled === undefined
-          ? undefined
-          : merged.disabled
-            ? "true"
-            : "false"
-      }
-      class={[clsx(classes.switch, merged.class)]}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      {...others()}
-    >
+    <>
       <span
-        data-slot="switch-thumb"
-        class={classes.thumb}
+        data-slot="switch"
+        data-size={merged.size}
         data-checked={checked() ? "" : undefined}
         data-unchecked={checked() ? undefined : ""}
-      />
+        data-disabled={
+          merged.disabled === undefined
+            ? undefined
+            : merged.disabled
+              ? "true"
+              : "false"
+        }
+        role="switch"
+        tabindex={0}
+        aria-checked={dataBoolean(checked())}
+        aria-disabled={
+          merged.disabled === undefined
+            ? undefined
+            : merged.disabled
+              ? "true"
+              : "false"
+        }
+        class={[clsx(classes.switch, merged.class)]}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        {...others()}
+      >
+        <span
+          data-slot="switch-thumb"
+          class={classes.thumb}
+          data-checked={checked() ? "" : undefined}
+          data-unchecked={checked() ? undefined : ""}
+        />
+      </span>
+      {/* 隐藏 input 放在可见 span 之外：role=switch 元素内再嵌可交互 input 会触发
+        axe 的 nested-interactive；表单语义与 label for 转发不受影响。 */}
       {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: 隐藏的原生 checkbox 只用于表单同步，焦点由外层 span 管理 */}
       <input
         id={merged.id}
@@ -116,6 +120,6 @@ export const Switch = (props: SwitchProps) => {
         class="sr-only"
         disabled={merged.disabled}
       />
-    </span>
+    </>
   );
 };

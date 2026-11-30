@@ -37,6 +37,15 @@ export const SelectTrigger = <
       )}
       id={props.id ?? ctx.triggerId}
       role="combobox"
+      // role=combobox 的可访问名称不能来自内容：有 SelectValue 时用
+      // aria-labelledby 指向它；没有 SelectValue 时退回 aria-label。
+      aria-label={
+        props["aria-label"] ?? (ctx.valueMounted() ? undefined : "Select")
+      }
+      aria-labelledby={
+        props["aria-labelledby"] ??
+        (ctx.valueMounted() ? ctx.valueId : undefined)
+      }
       aria-haspopup="listbox"
       aria-expanded={dataBoolean(ctx.open())}
       aria-controls={ctx.open() ? ctx.contentId : undefined}
