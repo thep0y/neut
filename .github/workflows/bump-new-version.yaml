@@ -36,6 +36,8 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
 
+      # 版本号仍用 npm version：只改 package.json，bun 没有等价的
+      # --no-git-tag-version 参数；依赖安装与构建全部走 bun。
       - name: Bump version
         run: |
           npm version ${{ github.event.inputs.bump_type }} --no-git-tag-version
@@ -99,7 +101,7 @@ jobs:
           node-version: lts/*
           registry-url: https://registry.npmjs.org/
 
-      - uses: oven-sh/setup-bun@v1
+      - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
 
@@ -109,17 +111,27 @@ jobs:
           path: |
             ~/.bun
             node_modules/
-          key: ${{ runner.os }}-frontend-${{ hashFiles('**/bun.lockb', '**/package.json') }}
+          key: ${{ runner.os }}-frontend-${{ hashFiles('**/bun.lock', '**/package.json') }}
           restore-keys: |
             ${{ runner.os }}-frontend-
 
       - name: Install deps
         run: bun install --frozen-lockfile
 
+      - name: Static checks
+        run: bun run check:ci
+
+      - name: Run tests with coverage
+        run: bun run test:coverage
+
+      - name: Check coverage gaps
+        run: bun run check:branches
+
       - name: Build
         run: bun run build
 
-      - run: npm publish
+      - name: Publish to npm
+        run: npm publish
 
       - name: Publish release
         id: publish-release

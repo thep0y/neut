@@ -18,6 +18,7 @@
     "build:ssr": "vite build --config vite.config.ssr.ts",
     "serve": "vite preview",
     "check": "tsc --noEmit && tsc -p packages/positioner/tsconfig.json --noEmit && biome check --write src tests packages/positioner/src packages/positioner/tests",
+    "check:ci": "tsc --noEmit && tsc -p packages/positioner/tsconfig.json --noEmit && biome check src tests packages/positioner/src packages/positioner/tests",
     "test": "vitest run",
     "test:affected": "node .github/scripts/test-affected.mjs",
     "test:watch": "vitest",
