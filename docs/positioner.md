@@ -66,13 +66,15 @@ interface Positioner {
 | :--- | :--- | :--- |
 | `offset(value)` | 主轴/交叉轴偏移 | 数字，或 `{ mainAxis, crossAxis, alignmentAxis }` |
 | `flip(options?)` | 空间不足时翻到对侧 | `padding`、`fallbackPlacements` |
-| `shift(options?)` | 沿视口边界平移 | `padding`、`limiter` |
+| `shift(options?)` | 沿视口边界平移 | `padding`、`mainAxis`/`crossAxis`（按 placement 推导主轴）、`limiter` |
 | `size(options?)` | 把可用空间写入 `middlewareData.size.availableWidth/Height` | `padding`、`apply` |
 | `hide(options?)` | 锚点离开视口时标记 `middlewareData.hide` | `padding`、`strategy` |
 | `arrow(options)` | 计算箭头相对浮层的偏移 | `element`、`padding` |
 | `containingBlockOffset()` | 修正 `absolute` 策略下包含块偏移 | — |
 
 顺序会影响结果。常用顺序：`offset → flip → shift → arrow`；需要限制尺寸时把 `size` 放在 `flip/shift` 之前。
+
+`shift` 的 `mainAxis` 指 placement 的摆放轴（`top`/`bottom` 为 y，`left`/`right` 为 x），与 floating-ui 一致；`limiter` 收到本次平移增量（`x`/`y` 为相对原坐标的差值），可返回更小的增量来限制平移幅度。
 
 ## 自动更新
 

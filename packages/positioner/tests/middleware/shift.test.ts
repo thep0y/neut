@@ -184,3 +184,89 @@ describe("shift", () => {
     }
   });
 });
+
+describe("shift - 按 placement 决定主轴", () => {
+  it("left 摆放时主轴是 x：mainAxis=false 只放开 x", () => {
+    const result = shift({ boundary: VIEWPORT, mainAxis: false }).fn(
+      middlewareState({
+        x: -50,
+        y: 900,
+        placement: "left",
+        floating: rect(0, 0, 200, 100),
+      }),
+    );
+
+    // x 不受限（主轴放开），y 是交叉轴仍被钳到边界内
+    expect(result.x).toBe(-50);
+    expect(result.y).toBe(700);
+  });
+
+  it("right 摆放时交叉轴是 y：crossAxis=false 只放开 y", () => {
+    const result = shift({ boundary: VIEWPORT, crossAxis: false }).fn(
+      middlewareState({
+        x: 950,
+        y: 900,
+        placement: "right",
+        floating: rect(0, 0, 200, 100),
+      }),
+    );
+
+    expect(result.x).toBe(800);
+    expect(result.y).toBe(900);
+  });
+
+  it("top 摆放与 bottom 一致：主轴 y、交叉轴 x", () => {
+    const result = shift({ boundary: VIEWPORT, mainAxis: false }).fn(
+      middlewareState({
+        x: 950,
+        y: 900,
+        placement: "top",
+        floating: rect(0, 0, 200, 100),
+      }),
+    );
+
+    expect(result.x).toBe(800);
+    expect(result.y).toBe(900);
+  });
+
+  it("limiter 收到平移增量并可收窄", () => {
+    const limiter = {
+      name: "half",
+      fn: (state: { x: number; y: number }) => ({
+        x: state.x / 2,
+        y: state.y / 2,
+      }),
+    };
+    const result = shift({ boundary: VIEWPORT, limiter }).fn(
+      middlewareState({
+        x: -50,
+        y: 900,
+        placement: "bottom",
+        floating: rect(0, 0, 200, 100),
+      }),
+    );
+
+    // 原增量 x=50、y=-200，限制后各减半
+    expect(result.x).toBe(-25);
+    expect(result.y).toBe(800);
+    expect(result.data).toEqual({ x: 25, y: -100 });
+  });
+
+  it("limiter 只返回一个轴时另一个轴保持原增量", () => {
+    const limiter = {
+      name: "x-only",
+      fn: () => ({ x: 0 }),
+    };
+    const result = shift({ boundary: VIEWPORT, limiter }).fn(
+      middlewareState({
+        x: -50,
+        y: 900,
+        placement: "bottom",
+        floating: rect(0, 0, 200, 100),
+      }),
+    );
+
+    expect(result.x).toBe(-50);
+    expect(result.y).toBe(700);
+  });
+});
