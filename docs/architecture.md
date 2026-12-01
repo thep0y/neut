@@ -73,9 +73,7 @@ interface ChangeEventDetails<R extends string = string> {
     event: Event | undefined;
     trigger: Element | undefined;
     cancel(): void;           // 阻止组件提交本次变更
-    allowPropagation(): void; // API 对齐保留
     readonly isCanceled: boolean;
-    readonly isPropagationAllowed: boolean;
 }
 ```
 
@@ -129,8 +127,21 @@ const Component = dynamic(() => props.component ?? "div");
 
 ## 8. 事件绑定
 
-- 组件**不暴露**同名事件 prop 时：用 `addEventListener` 在 ref 回调里绑定，`onCleanup` 解绑，
-  避免覆盖调用方的 `onClick` / `onContextMenu`。
+- 组件**不暴露**同名事件 prop 时：用 `addEventListener` 绑定，但**不能**在 ref 回调里调用
+  `onCleanup`——Solid 2 的 ref 回调不拥有 owner。统一用 `createRefEffect(setup)`：
+  setup 在组件体的 tracked effect 里执行并返回解绑函数，元素卸载/替换时由 effect cleanup 回收。
+
+  ```tsx
+  const attach = createRefEffect((el: HTMLButtonElement) => {
+    const onClick = () => {/* ... */};
+    el.addEventListener("click", onClick);
+    return () => el.removeEventListener("click", onClick);
+  });
+  return <button ref={attach} />;
+  ```
+
+  这与浮层 trigger（Dialog/Popover/Drawer 等）的绑定方式一致，避免在未拥有 owner 的
+  ref 回调中创建响应式原语。
 - 组件**要暴露**事件 prop 时：显式 `omit` 出来，先执行内部逻辑，再用 `callEventHandler` 调用户回调
   （兼容 Solid 的 bound handler `[handler, data]`）。
 
@@ -139,8 +150,10 @@ const Component = dynamic(() => props.component ?? "div");
 - Vite library 模式自动扫描 `src/components/*/index.ts`、`src/hooks/index.ts`、`src/utils/index.ts`。
 - 新增顶层组件：建 `src/components/<name>/index.ts`，在 `src/index.ts` 加 `export * from "~/components/<name>";`。
 - `package.json` 的 `exports` 提供 `@neut/ui`、`/hooks`、`/hooks/*`、`/utils`、`/utils/*`、`/components/*`。
-- `bun run build` 同时生成两套产物：`dist/`（客户端，`solidPlugin` 客户端 transform）与
-  `dist/server/`（服务端，`vite.config.ssr.ts` 的 `solidPlugin({ ssr: true })`）。
+- `bun run build` 生成三套产物：`dist/`（客户端，`solidPlugin({ ssr: true })` 的
+  hydratable DOM）、`dist/server/`（服务端，`vite.config.ssr.ts`）、`dist/dev/`
+  （development 条件，保留诊断）。客户端产物必须保持 hydratable，才能消费 SSR 输出。
+- `check:build` 除 SSR 冒烟外还执行 `check:hydration`（SSR 渲染 → jsdom hydrate → 交互断言）。
 - `exports` 的 `node` 条件指向 `dist/server/`，避免 Node/SSR 直接 import 时触发
   @solidjs/web 的 “Client-only API called on the server side”；浏览器/打包器仍走 `import` 的客户端产物。
 - `dist/`、`dist/server/` 都是生成物，不要手改。

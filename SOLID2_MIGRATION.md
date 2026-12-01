@@ -2,7 +2,7 @@
 
 目标：把 `@neut/ui` 从 Solid 1.9 迁移到 Solid 2.0，保持全部现有门禁（`check`、`test:coverage`、`check:branches`、`build`、`check:build`）为绿后再合并。
 
-当前状态：**进行中（WIP，不合并）**。分支 `feat/solid-2`。
+当前状态：**迁移已完成，待合并**。分支 `feat/solid-2-native`。
 
 ## 已完成
 
@@ -50,11 +50,11 @@
 迁移已完成，达到合并条件（截至本分支最后一次全量门禁）：
 
 - `bun run check`：通过（根 + positioner `tsc`、Biome）。
-- `bun run test:coverage`：组件库 457 files / 5326 tests，positioner 14 files / 239 tests。
+- `bun run test:coverage`：组件库全量测试 + positioner 239 tests 通过。
 - `bun run check:branches`：真实源码构造零遗漏（无未分类缺口）。
 - `bun run build`：client + SSR + development 三份产物；`bun run check:build` 校验通过
-  （含 63 个服务端入口 import 与 7 个组件的 `renderToString` 冒烟）。
-- 机械守卫：`check:solid2`（`solid-js/web` / `solid-js/store` / `splitProps` / `mergeProps` /
+  （含 63 个服务端入口 import、12 个组件的 `renderToString` 冒烟与 15 个 hydration 用例）。
+- 机械守卫：`check:solid-apis`（`solid-js/web` / `solid-js/store` / `splitProps` / `mergeProps` /
   `onMount` / `<Dynamic>` / `classList=` / `createTrackedEffect`）、`check-build-output`、
   `check-ssr` 全部通过。
 - dev playground：`bunx tsc -p dev/tsconfig.json`、`vite build ./dev`、静态/交互冒烟通过。

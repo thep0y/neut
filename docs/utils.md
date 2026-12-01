@@ -40,8 +40,8 @@ bound handler 的调用约定是：`handler[0]` 先接收绑定的 data、再接
 const details = createChangeEventDetails("item-press", event, trigger);
 ```
 
-返回 `{ reason, event, trigger, cancel, allowPropagation, get isCanceled, get isPropagationAllowed }`。
-`isCanceled` / `isPropagationAllowed` 是 getter，回调中读取的是最新值。
+返回 `{ reason, event, trigger, cancel, get isCanceled }`。
+`isCanceled` 是 getter，回调中读取的是最新值。
 
 ## toKebabCase
 
