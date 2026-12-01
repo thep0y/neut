@@ -134,7 +134,7 @@ describe("SidebarMenuButton - tooltip 路径", () => {
     expect(menuButton()).toHaveClass("my-flag");
   });
 
-  it("tooltip 为字符串时渲染为提示文本，展开态下浮层被隐藏", async () => {
+  it("tooltip 为字符串时，展开态下禁用 tooltip、不渲染浮层", async () => {
     renderButton(() => (
       <SidebarMenuButton tooltip="提示文字">项目</SidebarMenuButton>
     ));
@@ -146,15 +146,12 @@ describe("SidebarMenuButton - tooltip 路径", () => {
     fireEvent.focus(menuButton());
     await tick();
 
-    const content = document.querySelector('[role="tooltip"]') as HTMLElement;
+    // 展开时 Tooltip 处于 disabled：不应打开，也不应有 role=tooltip 节点
     flush();
-    expect(content).toHaveTextContent("提示文字");
-    // 展开时（未折叠）tooltip 不应显示
-    flush();
-    expect(content).toHaveAttribute("hidden");
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
   });
 
-  it("tooltip 为对象时可用 children 定制内容，折叠态下浮层不再隐藏", async () => {
+  it("tooltip 为对象时可用 children 定制内容，折叠态下正常打开", async () => {
     renderButton(
       () => (
         <SidebarMenuButton tooltip={{ children: "对象提示", side: "right" }}>

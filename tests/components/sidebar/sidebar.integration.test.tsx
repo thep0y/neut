@@ -193,7 +193,7 @@ describe("sidebar 集成 - 折叠联动", () => {
     expect(shell()).toHaveAttribute("data-state", "collapsed");
   });
 
-  it("展开态下菜单按钮的 tooltip 浮层带 hidden", async () => {
+  it("展开态下菜单按钮不打开 tooltip", async () => {
     render(() => <DemoApp />);
 
     const settings = Array.from(
@@ -203,13 +203,8 @@ describe("sidebar 集成 - 折叠联动", () => {
     fireEvent.focus(settings);
     await new Promise((resolve) => setTimeout(resolve, 30));
 
-    const tooltip = document.querySelector('[role="tooltip"]');
     flush();
-    expect(tooltip).not.toBeNull();
-    flush();
-    expect(tooltip).toHaveTextContent("设置");
-    flush();
-    expect(tooltip).toHaveAttribute("hidden");
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
   });
 });
 
