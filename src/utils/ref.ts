@@ -1,4 +1,4 @@
-import { createEffect, createSignal } from "solid-js";
+import { createEffect, createSignal, onCleanup } from "solid-js";
 
 /**
  * 把一个"给元素挂监听器并返回清理函数"的 setup 函数适配成 ref 回调。
@@ -20,6 +20,10 @@ export function createRefEffect<T extends HTMLElement = HTMLElement>(
       return setup(el);
     },
   );
+
+  // owner 卸载时清掉元素引用，避免遗留已 detached 节点（effect 自身的
+  // cleanup 会执行 setup 返回的 teardown，这里只负责释放 signal 引用）。
+  onCleanup(() => setElement(undefined));
 
   return (el: T) => setElement(() => el);
 }
