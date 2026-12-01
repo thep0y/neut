@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至一百一十九批）
+## 修复进度（2026-11-30 至 12-02，第一至一百二十批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -1294,3 +1294,51 @@ node /tmp/solid2/component-metrics.mjs
 ---
 
 *报告完。建议先合入批次 0，再按批次 1→5 推进；每次只做一件事，用失败用例与门禁证明修复。*
+
+## 复核：早期“剩余项”当前状态（2026-12-02）
+
+早期表中以下条目在后续批次已修复或已不成立，原文保留作历史记录：
+
+| 条目 | 当前状态 |
+| --- | --- |
+| S2-FORM-02 RadioGroupItem 逐项 querySelectorAll | 已由组级 tabStop memo + 渲染期 tabindex 取代（第八十九批） |
+| S2-FORM-03 原生 click 抢跑 | 已改 JSX 组合处理器（第六十五批） |
+| S2-FORM-10 / 13 Checkbox DOM 事件与 name 回退 | 已修复（omit onCheckedChange、仅显式 name 提交） |
+| S2-display-04 表头对象重建 | 已按 column 身份 WeakMap 缓存 |
+| S2-display-05 行选择读整表 | 已用 createProjection 按 id 分片 |
+| S2-display-09 ImageElement 重复赋值 src | 已删除 |
+| S2-display-12 LCP / dev 校验在 memo 内执行 | LCP 与 dev 校验均已移到 effect（第九十四、一百一十三批） |
+| S2-DT-03 Calendar 无网格/roving/键盘 | 已具备 role=grid、roving tabindex 与键盘矩阵 |
+| S2-DT-04 翻月重建 42 格 | 已按周缓存单元格（第八十七批） |
+| S2-DT-05 多月重复导航 | 已只保留第一月导航（第九十一批） |
+| S2-nav-03 ScrollArea 双轴 metrics fan-out | 已加字段 equals（第八十二批） |
+| S2-nav-04 orientation 切换后旧轴测量 | 已改 createEffect（第七十九批） |
+| S2-nav-05 Carousel 影子 count / visibleCount 重复 | 已用函数式 setter 并收敛 context（第七十七、七十八批） |
+| S2-nav-07 Sidebar 用 hidden 隐藏 tooltip | 已改 Tooltip disabled（第九十三批） |
+| S2-nav-10 useIsMobile SSR 分叉 | 已用 matchMedia + onSettled |
+| S2-MENU-02 外部点击 4 份实现 | 已抽 useOutsidePress |
+| S2-MENU-05 Select item 读整表 | 已用 itemFlags projection |
+| S2-MENU-10 焦点归还重复 | 已抽 useMenuFocusReturn |
+| S2-MENU-11 菜单聚焦 queueMicrotask | 已改 onFlush（第一百零三批） |
+| S2-MENU-12 Combobox 手写宽度测量 | 已用 matchWidth（第八十批） |
+| S2-MENU-13 Select 每帧样式读取 | border 宽度已按容器缓存（第八十一批） |
+| S2-MENU-15 Select default 快照 | 已显式 untrack（第九十五批） |
+| S2-MENU-17 ContextMenu fallback anchor effect | 已改派生 memo（第一百零五批） |
+| S2-overlay-02 DialogSurface cachedChildren | 已删除缓存，children 响应式 |
+| S2-overlay-03 Popover 原生属性 / onKeyDown 覆盖 | 已修 |
+| S2-overlay-04 HoverCard 第 4 份 Presence | 已统一到 usePresence |
+| S2-overlay-15 Dialog/Drawer Presence 多份实现 | 已统一到 usePresence（第一百一十六、一百一十八批） |
+| S2-SYS-04 强制 context 重复包装 | Accordion/Tabs/Carousel/Dialog/Sidebar/ScrollArea/TabsList/DialogContent/TimePicker/Slider/Progress/Avatar/Collapsible 已迁移 |
+| S2-SYS-06 allowPropagation no-op API | 已从代码中移除 |
+| S2-SYS-08 children 冻结 | 已改响应式 children（第八十八批） |
+| S2-FB-02 Toast 单一 paused 布尔 | 已改多源 Set |
+| S2-FB-03/04 Toast 复活与硬编码 200ms | 已支持同 id 复活；animationend 优先 |
+| S2-FB-06 / 07 Questionnaire 双 effect / 注册表 | 已合并 effect 并改函数式 signal（第七十五、七十六批） |
+| S2-FB-08 message-scroller 热路径 | contentBottom O(1)、padding 缓存、锚点增量扫描、visible ids equals 已修 |
+| S2-FB-10 inert effect 双写 | 已删除 effect |
+| S2-FB-11 手写 bound-handler | 已统一 callEventHandler |
+| S2-POS-01 / 03 / 04 / 12 / 14 | 已修（第六十三、六十四、六十六、七十二、七十三批） |
+| S2-POS-02 每帧重复测量 | 祖先 scroll rAF、样式帧缓存、包含块祖先缓存已修（第一百零九、一百一十五批） |
+| S2-POS-07 arrow 数据未接线 | Positioner 已暴露 arrow 访问器；TooltipArrow 消费待办 |
+| S2-MENU-09 子菜单 effect 互写 | 仍保留单一登记 effect（受控/defaultOpen 需要） |
+
