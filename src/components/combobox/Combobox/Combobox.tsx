@@ -150,6 +150,16 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
     );
   });
 
+  // 过滤结果下标表：item hover 时 O(1) 定位，避免每次 indexOf 全表扫描。
+  const filteredIndex = createMemo(() => {
+    const map = new Map<T, number>();
+    filteredItems().forEach((item, index) => {
+      map.set(item, index);
+    });
+    return map;
+  });
+  const getItemIndex = (item: T) => filteredIndex().get(item);
+
   // 禁用项按 optionId 存到 store 的布尔叶子：每个 item 只订阅自己的 key，
   // 不再每次注册都复制整个 Set 并让所有 item 重跑。
   const [disabledMap, setDisabledMap] = createStore<Record<string, boolean>>(
@@ -306,6 +316,7 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
     selectItem,
     isSelected,
     isItemActive,
+    getItemIndex,
     isItemSelected,
     isItemDisabled,
     registerItemDisabled,

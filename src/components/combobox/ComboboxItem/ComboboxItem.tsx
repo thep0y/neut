@@ -42,8 +42,8 @@ export function ComboboxItem<T = unknown>(props: {
       )}
       onMouseEnter={() => {
         setHovered(true);
-        const index = ctx.filteredItems().indexOf(props.value);
-        if (index !== -1) ctx.setActiveIndex(index);
+        const index = ctx.getItemIndex(props.value);
+        if (index !== undefined) ctx.setActiveIndex(index);
       }}
       onMouseLeave={() => setHovered(false)}
       onClick={(event) => {

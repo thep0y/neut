@@ -75,6 +75,8 @@ export interface ComboboxContextValue<T = unknown> {
   isSelected: (item: T) => boolean;
   /** 按 item 读取高亮标记（store 投影，只通知变化的项） */
   isItemActive: (item: T) => boolean;
+  /** 当前过滤结果里某项的下标；O(1)，供 hover 高亮使用 */
+  getItemIndex: (item: T) => number | undefined;
   /** 按 item 读取选中标记（store 投影，只通知变化的项） */
   isItemSelected: (item: T) => boolean;
   /** 选项自身是否 disabled（供键盘跳过与提交守卫） */
