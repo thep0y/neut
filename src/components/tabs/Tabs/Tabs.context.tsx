@@ -123,12 +123,13 @@ export function TabsProvider(
     return () => setTriggerOrder((prev) => prev.filter((t) => t !== entry));
   };
 
-  const triggers = () =>
+  const triggers = createMemo(() =>
     triggerOrder().map((entry) => ({
       value: entry.value(),
       disabled: entry.disabled,
       element: entry.element,
-    }));
+    })),
+  );
 
   // 组级派生：禁用状态变化时只重算一次，而不是每个 trigger 的 tabindex
   // 都各自全表 find/some。
