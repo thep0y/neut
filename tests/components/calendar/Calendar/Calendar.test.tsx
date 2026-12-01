@@ -446,6 +446,20 @@ describe("Calendar - 月份导航", () => {
     expect(document.body.textContent).toContain("July 2024");
   });
 
+  it("翻月时重叠日期的单元格 DOM 复用", () => {
+    renderCalendar();
+    flush();
+
+    const julyFirst = document.querySelector('[data-date="2024-07-01"]');
+    expect(julyFirst).not.toBeNull();
+
+    fireEvent.click(document.querySelector('button[aria-label="Next month"]')!);
+    flush();
+    flush();
+
+    expect(document.querySelector('[data-date="2024-07-01"]')).toBe(julyFirst);
+  });
+
   it("点『上一月』切到上个月", () => {
     renderCalendar();
 
