@@ -100,7 +100,7 @@ interface Positioner {
 
 `autoUpdate(reference, floating, update, options)` 监听：
 
-- 祖先滚动容器 `scroll`（`ancestorScroll`，默认 true）
+- 祖先滚动容器 `scroll`（`ancestorScroll`，默认 true）；滚动事件按 rAF 合并，一帧最多重算一次
 - 祖先 `ResizeObserver`（`ancestorResize`，默认 true）
 - reference/floating 自身尺寸（`elementResize`，默认 true）
 - `window.resize`（`windowResize`，默认 true）
