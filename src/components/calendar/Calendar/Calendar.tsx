@@ -157,6 +157,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
               monthDate={() => addMonths(currentMonth(), slot.index)}
               canPrev={canPrev()}
               canNext={canNext()}
+              showNavigation={slot.index === 0}
               onMoveMonth={moveMonth}
               captionLayout={merged.captionLayout}
               localeCode={localeCode()}

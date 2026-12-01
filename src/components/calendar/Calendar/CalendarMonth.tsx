@@ -34,6 +34,8 @@ interface CalendarMonthProps {
   /** 是否还能往前/往后翻月（由 Calendar 按 min/max 判定） */
   canPrev: boolean;
   canNext: boolean;
+  /** 多月视图只由第一个月渲染一组导航按钮 */
+  showNavigation?: boolean;
   onMoveMonth: (delta: number) => void;
   /** 缺省按 label（文本标题）处理 */
   captionLayout?: "label" | "dropdown";
@@ -138,32 +140,34 @@ export function CalendarMonth(props: CalendarMonthProps) {
 
   return (
     <div class={props.slotClass("month")}>
-      <div class={props.slotClass("nav")}>
-        <button
-          type="button"
-          disabled={!props.canPrev}
-          aria-label="Previous month"
-          onClick={() => props.onMoveMonth(-1)}
-          class={clsx(
-            buttonVariants({ variant: props.buttonVariant }),
-            props.slotClass("button_previous"),
-          )}
-        >
-          <ChevronLeft class="size-4" />
-        </button>
-        <button
-          type="button"
-          disabled={!props.canNext}
-          aria-label="Next month"
-          onClick={() => props.onMoveMonth(1)}
-          class={clsx(
-            buttonVariants({ variant: props.buttonVariant }),
-            props.slotClass("button_next"),
-          )}
-        >
-          <ChevronRight class="size-4" />
-        </button>
-      </div>
+      <Show when={props.showNavigation ?? true}>
+        <div class={props.slotClass("nav")}>
+          <button
+            type="button"
+            disabled={!props.canPrev}
+            aria-label="Previous month"
+            onClick={() => props.onMoveMonth(-1)}
+            class={clsx(
+              buttonVariants({ variant: props.buttonVariant }),
+              props.slotClass("button_previous"),
+            )}
+          >
+            <ChevronLeft class="size-4" />
+          </button>
+          <button
+            type="button"
+            disabled={!props.canNext}
+            aria-label="Next month"
+            onClick={() => props.onMoveMonth(1)}
+            class={clsx(
+              buttonVariants({ variant: props.buttonVariant }),
+              props.slotClass("button_next"),
+            )}
+          >
+            <ChevronRight class="size-4" />
+          </button>
+        </div>
+      </Show>
 
       <CalendarMonthCaption
         monthDate={props.monthDate}
