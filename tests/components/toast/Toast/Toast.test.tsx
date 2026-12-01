@@ -958,6 +958,16 @@ describe("Toast 反色与 Toaster 级配置", () => {
     expect(element().style.animationDuration).toBe("200ms");
   });
 
+  it("调用方 style 可以覆盖动画时长", () => {
+    const { element } = renderToast(
+      { style: { "animation-duration": "50ms" } },
+      {},
+    );
+    flush();
+
+    expect(element().style.animationDuration).toBe("50ms");
+  });
+
   it("Toaster 级 style 与单条 style 合并，单条优先", () => {
     const { element } = renderToast(
       { style: { width: "200px", color: "red" } },
