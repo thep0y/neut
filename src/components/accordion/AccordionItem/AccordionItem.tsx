@@ -6,7 +6,7 @@ import type { AccordionItemProps } from "./AccordionItem.types";
 import s from "./AccordionItem.styles";
 
 export const AccordionItem = (props: AccordionItemProps) => {
-  const ctx = useAccordionContext();
+  const ctx = useAccordionContext("AccordionItem");
 
   const others = omit(
     props,

@@ -1,10 +1,5 @@
-import {
-  createContext,
-  createStore,
-  type ParentProps,
-  untrack,
-  useContext,
-} from "solid-js";
+import { createStore, type ParentProps, untrack } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { AccordionValue } from "./Accordion.types";
 
 interface AccordionContextValue {
@@ -16,7 +11,8 @@ interface AccordionContextValue {
   toggle: (value: string | number) => void;
 }
 
-const AccordionContext = createContext<AccordionContextValue | null>(null);
+const { Context: AccordionContext, use: useAccordionContextBase } =
+  createRequiredContext<AccordionContextValue>("Accordion");
 
 export function AccordionProvider(
   props: ParentProps & {
@@ -117,10 +113,5 @@ export function AccordionProvider(
   );
 }
 
-export const useAccordionContext = () => {
-  const context = useContext(AccordionContext);
-  if (!context)
-    throw new Error("useAccordionContext must be used in AccordionProvider");
-
-  return context;
-};
+export const useAccordionContext = (component = "Accordion") =>
+  useAccordionContextBase(component);

@@ -7,8 +7,8 @@ import type { AccordionTriggerProps } from "./AccordionTrigger.types";
 import classes from "./AccordionTrigger.styles";
 
 export const AccordionTrigger = (props: AccordionTriggerProps) => {
-  const ctx = useAccordionContext();
-  const item = useAccordionItemContext();
+  const ctx = useAccordionContext("AccordionTrigger");
+  const item = useAccordionItemContext("AccordionTrigger");
   const { open, disabled, onOpenChange, triggerId, contentId } = item;
 
   const others = omit(props, "nativeButton", "class", "children", "onClick");

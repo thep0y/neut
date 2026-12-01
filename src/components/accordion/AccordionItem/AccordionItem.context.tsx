@@ -1,4 +1,4 @@
-import { createContext, useContext } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { AccordionValue } from "../Accordion";
 
 interface AccordionItemContextValue {
@@ -10,15 +10,10 @@ interface AccordionItemContextValue {
   onOpenChange?: (open: boolean) => void;
 }
 
-export const AccordionItemContext =
-  createContext<AccordionItemContextValue | null>(null);
+export const {
+  Context: AccordionItemContext,
+  use: useAccordionItemContextBase,
+} = createRequiredContext<AccordionItemContextValue>("AccordionItem");
 
-export const useAccordionItemContext = () => {
-  const context = useContext(AccordionItemContext);
-  if (!context)
-    throw new Error(
-      "useAccordionItemContext must be used in AccordionProvider",
-    );
-
-  return context;
-};
+export const useAccordionItemContext = (component = "AccordionItem") =>
+  useAccordionItemContextBase(component);
