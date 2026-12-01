@@ -44,6 +44,7 @@ function setup(
 
   const hook = renderHook(() =>
     createHighlight({
+      items: () => ordered,
       orderedItems: () => ordered,
       enabledItems: () => enabled,
       loopFocus,
