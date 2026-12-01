@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至九十二批）
+## 修复进度（2026-11-30 至 12-01，第一至九十三批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -110,6 +110,7 @@
 | Toggle 手写 bound-handler 分发，只认数组形态 | 已修复 | onClick 改用 callEventHandler；补 [handler, data] 绑定形式用例 |
 | Calendar 多月视图每月各渲染一对同 aria 导航按钮 | 已修复 | CalendarMonth 新增 showNavigation，Calendar 只让第一个月渲染导航；补“只有一组按钮”用例 |
 | DialogSurface 自留一份 EXIT_FALLBACK_MS | 已修复 | 改为从 hooks/usePresence 导入共享常量，退场兜底时长单一来源 |
+| SidebarMenuButton 用 hidden 隐藏 TooltipContent 代替 Tooltip disabled | 已修复 | Tooltip 直接 disabled（展开/移动端/tooltip 缺失）；不再渲染后手动 hidden |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
