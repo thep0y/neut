@@ -21,11 +21,13 @@ const SKIP_DIRS = new Set(["node_modules", "dist", "coverage"]);
 const RULES = [
   {
     pattern: /from\s+["']solid-js\/(web|store)["']/,
-    message: "Solid 1 导入路径：请用 @solidjs/web（JSX/DOM 能力）或 solid-js（store）",
+    message:
+      "Solid 1 导入路径：请用 @solidjs/web（JSX/DOM 能力）或 solid-js（store）",
   },
   {
     pattern: /\bsplitProps\s*\(/,
-    message: "Solid 1 的 splitProps：Solid 2 用 omit(props, ...keys) / 显式取值",
+    message:
+      "Solid 1 的 splitProps：Solid 2 用 omit(props, ...keys) / 显式取值",
   },
   {
     pattern: /\bmergeProps\s*\(/,
@@ -33,7 +35,8 @@ const RULES = [
   },
   {
     pattern: /\bonMount\s*\(/,
-    message: "Solid 1 的 onMount：Solid 2 用 onSettled(() => { setup; return teardown })",
+    message:
+      "Solid 1 的 onMount：Solid 2 用 onSettled(() => { setup; return teardown })",
   },
   {
     pattern: /<Dynamic[\s>/]/,
@@ -45,7 +48,8 @@ const RULES = [
   },
   {
     pattern: /\bcreateTrackedEffect\s*\(/,
-    message: "已弃用的 createTrackedEffect：拆分 createEffect(compute, apply) 或 onSettled",
+    message:
+      "已弃用的 createTrackedEffect：拆分 createEffect(compute, apply) 或 onSettled",
   },
 ];
 
@@ -68,7 +72,11 @@ async function collectFiles(dir) {
 /** 注释行里的示例代码不算违规 */
 function isCommentLine(line) {
   const trimmed = line.trim();
-  return trimmed.startsWith("//") || trimmed.startsWith("*") || trimmed.startsWith("/*");
+  return (
+    trimmed.startsWith("//") ||
+    trimmed.startsWith("*") ||
+    trimmed.startsWith("/*")
+  );
 }
 
 const violations = [];

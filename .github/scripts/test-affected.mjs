@@ -90,7 +90,9 @@ function changedFiles(base) {
   const committed =
     base === "HEAD"
       ? []
-      : git(["diff", "--name-only", `${base}...HEAD`]).split("\n").filter(Boolean);
+      : git(["diff", "--name-only", `${base}...HEAD`])
+          .split("\n")
+          .filter(Boolean);
   const working = git(["status", "--porcelain"])
     .split("\n")
     .filter(Boolean)
@@ -106,9 +108,7 @@ function changedFiles(base) {
 /** 是否触碰了全局基础设施 */
 function touchesGlobal(files) {
   return files.filter((f) =>
-    GLOBAL_TRIGGERS.some((t) =>
-      t.endsWith("/") ? f.startsWith(t) : f === t,
-    ),
+    GLOBAL_TRIGGERS.some((t) => (t.endsWith("/") ? f.startsWith(t) : f === t)),
   );
 }
 
@@ -131,7 +131,9 @@ function testsDependingOnHelpers(helperFiles) {
     .filter((f) => /\.(test|spec)\.(ts|tsx)$/.test(f));
 
   // 去扩展名的别名形式：tests/a/b.ts -> ~tests/a/b
-  const aliases = helperFiles.map((f) => `~tests/${f.replace(/^tests\//, "").replace(/\.(ts|tsx)$/, "")}`);
+  const aliases = helperFiles.map(
+    (f) => `~tests/${f.replace(/^tests\//, "").replace(/\.(ts|tsx)$/, "")}`,
+  );
 
   const hits = [];
   for (const test of allTests) {
@@ -170,7 +172,9 @@ function main() {
       global.length > 0
         ? `触碰了全局基础设施：${global.join(", ")}`
         : "指定了 --fallback-full";
-    console.log(`\n${reason} → 跑**全量**测试（覆盖率门禁请用 bun run test:coverage）`);
+    console.log(
+      `\n${reason} → 跑**全量**测试（覆盖率门禁请用 bun run test:coverage）`,
+    );
     if (dryRun) return;
     const run = spawnSync("bunx", ["vitest", "run"], { stdio: "inherit" });
     process.exit(run.status ?? 1);
@@ -199,7 +203,9 @@ function main() {
   runs.push(["vitest", "run", "--changed", base]);
 
   for (const args of runs) {
-    console.log(`\n运行：bunx ${args.join(" ")}${args.includes("--changed") ? "（不校验覆盖率）" : ""}`);
+    console.log(
+      `\n运行：bunx ${args.join(" ")}${args.includes("--changed") ? "（不校验覆盖率）" : ""}`,
+    );
     if (dryRun) continue;
     const run = spawnSync("bunx", args, { stdio: "inherit" });
     if ((run.status ?? 1) !== 0) process.exit(run.status ?? 1);

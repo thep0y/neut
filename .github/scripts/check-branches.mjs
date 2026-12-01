@@ -66,16 +66,8 @@ const UNREACHABLE = new Map([
     "同上：document 在测试环境恒存在，服务端分支不可达",
   ],
   [
-    "src/components/resizable/ResizableHandle/resizable.handle-drag.ts:115",
-    "finish 只由 pointerup/pointercancel/lostpointercapture 三个入口调用，入口已先校验 drag 存在，因此 !drag 这一侧不可达",
-  ],
-  [
     "src/components/context-menu/ContextMenuTrigger/useContextMenuTrigger.ts:42",
     "长按竞态守卫：press 只在 pointerdown 写入，pointerup/pointercancel 会先清空它并取消定时器，onTrigger 触发时 press 必非空",
-  ],
-  [
-    "src/components/dialog/DialogSurface/DialogSurface.tsx:18",
-    "cachedChildren 初始化分支：children 只在首次渲染解析并缓存，缓存后不会回到 undefined；false 侧仅用于 SSR/hydration 首帧",
   ],
   [
     "src/components/drawer/DrawerContent/useDrawerSwipe.ts:47",
@@ -90,25 +82,18 @@ const UNREACHABLE = new Map([
     "dispose 只由当前元素对应的 ref cleanup 调用，attachedElement 必等于 popup；旧 cleanup 已先把引用清空",
   ],
   [
-    "src/components/image/ImageElement.tsx:71",
+    "src/components/image/ImageElement.tsx:69",
     "if (!img) return：ref 回调只会被 Solid 以真实元素调用，Solid 不在卸载时回调 null/undefined",
   ],
   [
-    "src/components/image/ImageElement.tsx:79",
+    "src/components/image/ImageElement.tsx:77",
     "import.meta.env.PROD 被 Vite 在转换期静态替换，测试环境恒为 DEV，生产侧在测试里不可达",
   ],
   [
-    "src/components/message-scroller/MessageScrollerButton/MessageScrollerButton.tsx:60",
-    "effect 首次执行时 element 尚未由 ref 写入，if (el) 的 false 侧属于挂载前的一次性路径，之后 element 恒存在",
-  ],
-  [
-    "src/components/popover/Popover/Popover.tsx:73",
+    "src/components/popover/Popover/Popover.tsx:85",
     "纵深防御：Popover 作为状态所有者在 openPopover 上自守 disabled，不依赖调用方先检查；触发器侧同名守卫已被用例覆盖",
   ],
-  [
-    "src/components/popover/Popover/Popover.tsx:82",
-    "同上（togglePopover）",
-  ],
+  ["src/components/popover/Popover/Popover.tsx:94", "同上（togglePopover）"],
   [
     "src/components/questionnaire/questionnaire.item-view.ts:58",
     "compareDocumentOrder 返回 0 只可能发生在两个节点相同或都未连接；注册表按元素去重且真实渲染使用已连接节点",
@@ -126,7 +111,7 @@ const UNREACHABLE = new Map([
     "onSettled 的 teardown 只可能在组件挂载完成后触发；挂载阶段 createEffect 必然先执行一次并把 registeredValue 置为实际 value，因此 teardown 时不可能仍为 undefined",
   ],
   [
-    "src/components/tabs/TabsTrigger/TabsTrigger.tsx:84",
+    "src/components/tabs/TabsTrigger/TabsTrigger.tsx:83",
     "禁用 tab 的 click 不会进入该处理器：Solid 事件委托跳过 disabled 元素；禁用行为另有用例断言",
   ],
   [
@@ -146,7 +131,7 @@ const UNREACHABLE = new Map([
     "重复释放守卫：Solid 的 onCleanup 只触发一次，acquireLock 的释放函数在公开 API 上没有第二次调用入口",
   ],
   [
-    "src/components/checkbox/Checkbox/Checkbox.tsx:50",
+    "src/components/checkbox/Checkbox/Checkbox.tsx:49",
     "inputRef 由 ref 回调在 effect 之前赋值；createEffect 首次执行时元素必然已存在，false 侧不可达",
   ],
 ]);

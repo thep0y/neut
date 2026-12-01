@@ -36,7 +36,9 @@ async function collectMarkdown(entry) {
 
 async function collectSource(dir) {
   const out = [];
-  for (const e of await readdir(path.join(root, dir), { withFileTypes: true })) {
+  for (const e of await readdir(path.join(root, dir), {
+    withFileTypes: true,
+  })) {
     if (SKIP_DIRS.has(e.name)) continue;
     const rel = path.join(dir, e.name);
     if (e.isDirectory()) out.push(...(await collectSource(rel)));
@@ -53,7 +55,7 @@ function resolveId(fromFile, spec) {
   let base = null;
   if (spec.startsWith("~/")) {
     // 源码内部别名 ~/* → src/*
-    base = "src/" + spec.slice(2);
+    base = `src/${spec.slice(2)}`;
   } else if (spec.startsWith(".")) {
     base = path.posix.normalize(
       path.posix.join(path.posix.dirname(fromFile), spec),
@@ -62,10 +64,10 @@ function resolveId(fromFile, spec) {
   if (!base) return null;
   for (const candidate of [
     base,
-    base + ".ts",
-    base + ".tsx",
-    base + "/index.ts",
-    base + "/index.tsx",
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}/index.ts`,
+    `${base}/index.tsx`,
   ]) {
     if (sourceFiles.has(candidate)) return candidate;
   }
@@ -87,7 +89,10 @@ for (const file of sourceFiles) {
     /^export\s+(?:type\s+)?\{([^}]*)\}(?:\s*from\s*["'][^"']+["'])?/gm,
   )) {
     for (const part of match[1].split(",")) {
-      const exported = part.trim().split(/\s+as\s+/).pop();
+      const exported = part
+        .trim()
+        .split(/\s+as\s+/)
+        .pop();
       if (exported) names.add(exported);
     }
   }

@@ -10,6 +10,9 @@
 const { renderToString } = await import("@solidjs/web");
 const { createComponent } = await import("solid-js");
 const ui = await import("@neut/ui");
+const { default: ImagePreload } = await import(
+  new URL("../../dist/server/components/image/ImagePreload.js", import.meta.url)
+);
 
 const cases = [
   {
@@ -97,7 +100,78 @@ const cases = [
         },
       }),
     // SelectTrigger 默认渲染 Button，因此 data-slot 是 button（与 shadcn 一致）
-    expect: ['role="combobox"', 'aria-haspopup="listbox"', 'data-slot="button"'],
+    expect: [
+      'role="combobox"',
+      'aria-haspopup="listbox"',
+      'data-slot="button"',
+    ],
+  },
+  {
+    name: "Drawer（关闭态，回归：组件体不得读 document）",
+    tree: () => createComponent(ui.Drawer, { children: "抽屉" }),
+    expect: [],
+  },
+  {
+    name: "DatePicker（关闭态，回归：PopoverContent 不得在 SSR 读 document）",
+    tree: () => createComponent(ui.DatePicker, {}),
+    expect: ['data-slot="popover-trigger"'],
+  },
+  {
+    name: "TimePicker（关闭态）",
+    tree: () => createComponent(ui.TimePicker, {}),
+    expect: [],
+  },
+  {
+    name: "Dialog（打开态，回归：useFocusTrap SSR 安全）",
+    tree: () =>
+      createComponent(ui.Dialog, {
+        defaultOpen: true,
+        get children() {
+          return createComponent(ui.DialogContent, {
+            get children() {
+              return createComponent(ui.DialogTitle, { children: "标题" });
+            },
+          });
+        },
+      }),
+    // Portal 内容在服务端不写入输出；这里只验证打开态不再因 document 崩溃。
+    expect: ['data-slot="dialog"'],
+  },
+  {
+    name: "Popover（打开态，回归：useFocusTrap SSR 安全）",
+    tree: () =>
+      createComponent(ui.Popover, {
+        defaultOpen: true,
+        get children() {
+          return [
+            createComponent(ui.PopoverTrigger, { children: "打开" }),
+            createComponent(ui.PopoverContent, { children: "内容" }),
+          ];
+        },
+      }),
+    // Portal 内容在服务端不写入输出；触发按钮能渲染即证明组件体未崩溃。
+    expect: ["<button"],
+  },
+  {
+    name: "ImagePreload（SSR 阶段写入 preload link）",
+    tree: () =>
+      createComponent(ImagePreload, {
+        imgAttributes: {
+          src: "https://example.com/lcp.png",
+          srcSet: undefined,
+          sizes: undefined,
+          crossorigin: undefined,
+          referrerpolicy: undefined,
+          fetchpriority: "high",
+        },
+      }),
+    expect: [],
+    headExpect: [
+      'rel="preload"',
+      'as="image"',
+      'href="https://example.com/lcp.png"',
+      'fetchpriority="high"',
+    ],
   },
   {
     name: "Card",
@@ -133,15 +207,22 @@ for (const entry of entries) {
     await import(entry);
   } catch (error) {
     failed += 1;
-    console.error(`✖ SSR 入口 import 失败：${path.relative(serverRoot, entry)}`);
+    console.error(
+      `✖ SSR 入口 import 失败：${path.relative(serverRoot, entry)}`,
+    );
     console.error(error);
   }
 }
 console.log(`✔ ${entries.length} 个服务端入口可 import`);
 for (const testCase of cases) {
   let html;
+  let head = "";
   try {
-    html = renderToString(testCase.tree);
+    html = renderToString(testCase.tree, {
+      onHead: (value) => {
+        head += value;
+      },
+    });
   } catch (error) {
     failed += 1;
     console.error(`✖ SSR 渲染失败：${testCase.name}`);
@@ -149,9 +230,14 @@ for (const testCase of cases) {
     continue;
   }
   const missing = testCase.expect.filter((needle) => !html.includes(needle));
-  if (missing.length > 0) {
+  const missingHead = (testCase.headExpect ?? []).filter(
+    (needle) => !head.includes(needle),
+  );
+  if (missing.length > 0 || missingHead.length > 0) {
     failed += 1;
-    console.error(`✖ SSR 输出缺少标记：${testCase.name} -> ${missing.join(", ")}`);
+    console.error(
+      `✖ SSR 输出缺少标记：${testCase.name} -> ${[...missing, ...missingHead].join(", ")}`,
+    );
     console.error(html.slice(0, 500));
     continue;
   }
