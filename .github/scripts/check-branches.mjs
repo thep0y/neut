@@ -108,7 +108,7 @@ const UNREACHABLE = new Map([
     "DOM 顺序相等时按注册顺序兜底；生产路径中不同节点已由 compareDocumentOrder 分出先后",
   ],
   [
-    "src/components/questionnaire/useQuestionnaireRoot.ts:165",
+    "src/components/questionnaire/useQuestionnaireRoot.ts:166",
     "导航聚焦的兜底：pendingFocus 只在 navigate(name) 且 name 与当前激活项不同时设置，随后 activeName 由派生逻辑跟随到该名字；所有内部导航源（enabled 列表、resolveName）都只产出 enabled 中的名字，因此 state.list 必含该 handle",
   ],
   [
