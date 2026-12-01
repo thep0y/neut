@@ -1,5 +1,5 @@
 import { Show, createEffect, createMemo, createSignal, omit } from "solid-js";
-import { clsx, createRefEffect, dataBoolean } from "~/utils";
+import { callEventHandler, clsx, createRefEffect, dataBoolean } from "~/utils";
 import { useRadioGroupContext } from "../RadioGroup";
 import type { RadioGroupItemProps } from "./RadioGroupItem.types";
 
@@ -18,6 +18,8 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     "style",
     "dir",
     "children",
+    "onClick",
+    "onKeyDown",
   );
 
   const [element, setElement] = createSignal<HTMLButtonElement>();
@@ -25,11 +27,8 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   const isDisabled = () => ctx.disabled() || !!props.disabled;
 
   const select = (event: Event) => {
-    if (isDisabled()) return;
     ctx.setValue(props.value, event, "item-press");
   };
-
-  let unregister: (() => void) | undefined;
 
   const isRTL = (el: HTMLElement) => {
     const group = el.closest<HTMLElement>('[data-slot="radio-group"]');
@@ -39,56 +38,58 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     return getComputedStyle(el).direction === "rtl";
   };
 
-  const attachListeners = (el: HTMLButtonElement) => {
-    const onClick = (event: Event) => select(event);
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (isDisabled()) return;
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        // 走原生 click，保证用户的 onClick 与内部 select 同一条路径。
-        el.click();
-        return;
-      }
+  const handleClick = (
+    event: MouseEvent & { currentTarget: HTMLButtonElement },
+  ) => {
+    callEventHandler(props.onClick, event);
+    if (event.defaultPrevented || isDisabled()) return;
+    select(event);
+  };
 
-      if (["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(e.key)) {
-        e.preventDefault();
-        const group = el.closest<HTMLElement>('[data-slot="radio-group"]');
-        const values = Array.from(
-          group?.querySelectorAll<HTMLButtonElement>(
-            '[data-slot="radio-group-item"]:not(:disabled)',
-          ) ?? [],
-        )
-          .map((item) => item.dataset.value)
-          .filter((value): value is string => value !== undefined);
-        if (values.length === 0) return;
-        const currentIndex = values.indexOf(props.value);
-        const rtl = isRTL(el);
-        const forward =
-          e.key === "ArrowDown" ||
-          (e.key === "ArrowRight" && !rtl) ||
-          (e.key === "ArrowLeft" && rtl);
-        const nextIndex =
-          currentIndex === -1
-            ? forward
-              ? 0
-              : values.length - 1
-            : (currentIndex + (forward ? 1 : -1) + values.length) %
-              values.length;
-        const nextValue = values[nextIndex];
-        ctx.setValue(nextValue, e, "keyboard");
-        ctx.focusItem(nextValue);
-      }
-    };
+  const handleKeyDown = (
+    event: KeyboardEvent & { currentTarget: HTMLButtonElement },
+  ) => {
+    callEventHandler(props.onKeyDown, event);
+    if (event.defaultPrevented || isDisabled()) return;
 
-    el.addEventListener("click", onClick);
-    el.addEventListener("keydown", onKeyDown);
-    unregister = ctx.registerItem(props.value, el, isDisabled);
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      // 走原生 click，保证用户的 onClick 与内部 select 同一条路径。
+      event.currentTarget.click();
+      return;
+    }
 
-    return () => {
-      el.removeEventListener("click", onClick);
-      el.removeEventListener("keydown", onKeyDown);
-      unregister?.();
-    };
+    if (
+      ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft"].includes(event.key)
+    ) {
+      event.preventDefault();
+      const group = event.currentTarget.closest<HTMLElement>(
+        '[data-slot="radio-group"]',
+      );
+      const values = Array.from(
+        group?.querySelectorAll<HTMLButtonElement>(
+          '[data-slot="radio-group-item"]:not(:disabled)',
+        ) ?? [],
+      )
+        .map((item) => item.dataset.value)
+        .filter((value): value is string => value !== undefined);
+      if (values.length === 0) return;
+      const currentIndex = values.indexOf(props.value);
+      const rtl = isRTL(event.currentTarget);
+      const forward =
+        event.key === "ArrowDown" ||
+        (event.key === "ArrowRight" && !rtl) ||
+        (event.key === "ArrowLeft" && rtl);
+      const nextIndex =
+        currentIndex === -1
+          ? forward
+            ? 0
+            : values.length - 1
+          : (currentIndex + (forward ? 1 : -1) + values.length) % values.length;
+      const nextValue = values[nextIndex];
+      ctx.setValue(nextValue, event, "keyboard");
+      ctx.focusItem(nextValue);
+    }
   };
 
   createEffect(
@@ -103,8 +104,10 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     <button
       ref={createRefEffect((el) => {
         setElement(el);
-        return attachListeners(el);
+        return ctx.registerItem(props.value, el, isDisabled);
       })}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
       type="button"
       role="radio"
       aria-checked={dataBoolean(checked())}
