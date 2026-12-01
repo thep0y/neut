@@ -43,9 +43,30 @@ export function size(options: SizeOptions = {}): Middleware {
           ? y + floating.height - boundary.y
           : boundary.y + boundary.height - y;
 
-      options.apply?.({ availableWidth, availableHeight }, state);
+      // apply 可能同步改 floating 尺寸（max-height 等）。只应用一次；如果尺寸
+      // 真的变了，返回 reset 让整轮 middleware 用新 rect 重新计算，否则后续
+      // middleware 会继续使用这一轮开始时的旧 rect。
+      const alreadyApplied = state.middlewareData.size !== undefined;
+      if (!alreadyApplied) {
+        options.apply?.({ availableWidth, availableHeight }, state);
+      }
 
-      return { data: { availableWidth, availableHeight } };
+      // 测试替身可能没有 getBoundingClientRect；没有测量能力时无法判断尺寸变化。
+      const measure = state.elements.floating.getBoundingClientRect;
+      const changed =
+        !alreadyApplied &&
+        typeof measure === "function" &&
+        (() => {
+          const after = measure.call(state.elements.floating);
+          return (
+            after.width !== floating.width || after.height !== floating.height
+          );
+        })();
+
+      return {
+        data: { availableWidth, availableHeight },
+        ...(changed ? { reset: true } : {}),
+      };
     },
   };
 }
