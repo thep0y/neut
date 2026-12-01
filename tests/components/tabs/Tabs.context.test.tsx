@@ -46,7 +46,7 @@ describe("Tabs 上下文约束", () => {
           <TabsTrigger value="a">a</TabsTrigger>
         </Tabs>
       )),
-    ).toThrow("useTabsListContext 必须用在 <TabsList> 内部");
+    ).toThrow("<TabsList> 必须渲染在 <TabsList> 内部");
   });
 
   it("useTabsContext 在 Provider 之外返回时抛错", () => {
@@ -59,7 +59,7 @@ describe("Tabs 上下文约束", () => {
   it("useTabsListContext 在 Provider 之外返回时抛错", () => {
     flush();
     expect(() => render(() => <ListProbe />)).toThrow(
-      "useTabsListContext 必须用在 <TabsList> 内部",
+      "<TabsList> 必须渲染在 <TabsList> 内部",
     );
   });
 

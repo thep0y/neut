@@ -333,7 +333,7 @@ describe("ScrollArea - Context 约束", () => {
     flush();
 
     expect(() => render(() => <Probe />)).toThrow(
-      "useScrollAreaContext 必须用在 <ScrollArea> 内部",
+      "<ScrollArea> 必须渲染在 <ScrollArea> 内部",
     );
 
     spy.mockRestore();

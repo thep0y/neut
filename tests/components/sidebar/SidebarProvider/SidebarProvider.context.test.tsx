@@ -38,7 +38,7 @@ describe("useSidebar", () => {
         useSidebar();
         return <div />;
       }),
-    ).toThrow("useSidebar 必须用在 <SidebarProvider> 内部");
+    ).toThrow("<SidebarProvider> 必须渲染在 <SidebarProvider> 内部");
 
     spy.mockRestore();
   });
