@@ -151,6 +151,49 @@ describe("autoUpdate", () => {
     }
   });
 
+  it("同一帧内多个祖先 scroll 只重算一次", async () => {
+    const update = vi.fn();
+    const scroller = elementWithRect(rect(0, 0, 100, 100));
+    const restore = withOverflow(scroller, "auto");
+
+    const reference = document.createElement("div");
+    scroller.appendChild(reference);
+    const floating = elementWithRect(rect(0, 0, 10, 10));
+
+    try {
+      const cleanup = autoUpdate(reference, floating, update);
+      scroller.dispatchEvent(new Event("scroll"));
+      scroller.dispatchEvent(new Event("scroll"));
+      await nextFrame();
+
+      expect(update).toHaveBeenCalledTimes(1);
+      cleanup();
+    } finally {
+      restore();
+    }
+  });
+
+  it("待执行帧在 cleanup 时取消", async () => {
+    const update = vi.fn();
+    const scroller = elementWithRect(rect(0, 0, 100, 100));
+    const restore = withOverflow(scroller, "auto");
+
+    const reference = document.createElement("div");
+    scroller.appendChild(reference);
+    const floating = elementWithRect(rect(0, 0, 10, 10));
+
+    try {
+      const cleanup = autoUpdate(reference, floating, update);
+      scroller.dispatchEvent(new Event("scroll"));
+      cleanup();
+      await nextFrame();
+
+      expect(update).not.toHaveBeenCalled();
+    } finally {
+      restore();
+    }
+  });
+
   it("ancestorScroll=false 时不监听滚动", () => {
     const update = vi.fn();
     const scroller = elementWithRect(rect(0, 0, 100, 100));
