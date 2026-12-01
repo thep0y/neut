@@ -1,4 +1,4 @@
-import { Show, omit } from "solid-js";
+import { Show, omit, onCleanup } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { useTooltipContent } from "./useTooltipContent";
 import { TooltipContentContext } from "./TooltipContent.context";
@@ -42,6 +42,10 @@ export function TooltipContent(props: TooltipContentProps) {
     "onMouseEnter",
     "onMouseLeave",
   );
+
+  // 元素卸载时 Solid 不会回调 ref 清理；用 owner cleanup 明确清掉 floating，
+  // 避免 TooltipGroup/Popover 读到已 detached 节点的 0 矩形。
+  onCleanup(() => ctx.setFloating(undefined));
 
   return (
     <Show when={mounted()}>
