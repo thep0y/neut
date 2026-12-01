@@ -45,6 +45,7 @@ export function createPanelLifecycle(
 ): PanelLifecycle {
   let initialized = false;
   let disposed = false;
+  let initializeScheduled = false;
 
   const bounds = () => constraintBounds(ctx.metas());
 
@@ -76,8 +77,10 @@ export function createPanelLifecycle(
   };
 
   const scheduleInitialize = () => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || initializeScheduled) return;
+    initializeScheduled = true;
     queueMicrotask(() => {
+      initializeScheduled = false;
       if (!disposed && !initialized) initialize();
     });
   };
