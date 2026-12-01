@@ -301,3 +301,30 @@ describe("createTableRows - 单元格", () => {
     expect(row.getVisibleCells()).toHaveLength(1);
   });
 });
+
+describe("createTableRows - 单元格身份", () => {
+  it("同一行重复读取可见单元格时复用 Cell 对象", () => {
+    const result = setup([{ name: "a", age: 1 }]);
+    const row = result.rows.coreRows()[0]!;
+
+    const first = row.getVisibleCells();
+    const second = row.getVisibleCells();
+
+    expect(second[0]).toBe(first[0]);
+    expect(second[1]).toBe(first[1]);
+  });
+
+  it("隐藏再显示列时仍复用已有 Cell", () => {
+    const result = setup([{ name: "a", age: 1 }]);
+    const row = result.rows.coreRows()[0]!;
+    const nameCell = row.getVisibleCells()[0];
+
+    result.state.setColumnVisibility({ age: false });
+    flush();
+    expect(row.getVisibleCells()).toEqual([nameCell]);
+
+    result.state.setColumnVisibility({});
+    flush();
+    expect(row.getVisibleCells()[0]).toBe(nameCell);
+  });
+});

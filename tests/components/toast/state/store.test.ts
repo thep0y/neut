@@ -202,3 +202,20 @@ describe("removeToast", () => {
     expect(ids()).toEqual(["a"]);
   });
 });
+
+describe("同 id 复活", () => {
+  it("dismiss 后重新 createToast 会清掉 delete 标记", () => {
+    const id = createToast({ id: "revive", message: "一" });
+    dismissToast(id);
+    flush();
+
+    expect(getToasts().find((toast) => toast.id === id)?.delete).toBe(true);
+
+    createToast({ id, message: "二" });
+    flush();
+
+    const toast = getToasts().find((item) => item.id === id);
+    expect(toast?.delete).toBe(false);
+    expect(toast?.title).toBe("二");
+  });
+});

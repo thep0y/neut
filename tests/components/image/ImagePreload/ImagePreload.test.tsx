@@ -18,6 +18,30 @@ afterEach(() => {
 });
 
 describe("ImagePreload", () => {
+  it("客户端返回 document.head", () => {
+    expect(getImagePreloadHead()).toBe(document.head);
+  });
+
+  it("src 为空且无 srcset 时不写 href", () => {
+    render(() => (
+      <ImagePreload
+        imgAttributes={{
+          src: "",
+          srcSet: undefined,
+          sizes: undefined,
+          crossorigin: undefined,
+          referrerpolicy: undefined,
+          fetchpriority: undefined,
+        }}
+      />
+    ));
+    flush();
+
+    const link = links()[links().length - 1]!;
+    expect(link.hasAttribute("href")).toBe(false);
+    expect(link.hasAttribute("imagesrcset")).toBe(false);
+  });
+
   it("注入 preload link，带 imagesrcset 时不设置 href（遵从 spec）", () => {
     render(() => (
       <ImagePreload

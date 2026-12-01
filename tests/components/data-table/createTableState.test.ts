@@ -7,7 +7,7 @@ import type {
   RowSelectionState,
   SortingState,
 } from "~/components/data-table/data-table.types";
-import { flush } from "solid-js";
+import { createEffect, flush } from "solid-js";
 
 /**
  * 状态切片：每个 setter 都要"写内部 signal + 转发 onChange"，
@@ -131,5 +131,40 @@ describe("createTableState - setter 与 onChange", () => {
     flush();
 
     expect(result.sorting()).toEqual(sorting);
+  });
+});
+
+describe("createTableState - 行选中投影", () => {
+  it("切换一行只通知该行的选中叶子", () => {
+    const runs = { "0": 0, "1": 0, "2": 0 };
+    const { result } = renderHook(() => {
+      const state = createTableState({
+        ...base,
+        initialState: { rowSelection: { "0": true } },
+      });
+      for (const id of ["0", "1", "2"] as const) {
+        createEffect(
+          () => state.isRowSelected(id),
+          () => {
+            runs[id]++;
+          },
+        );
+      }
+      return state;
+    });
+    flush();
+
+    const baseline = { ...runs };
+    result.setRowSelection({ "0": true, "1": true });
+    flush();
+    expect(runs).toEqual({ ...baseline, "1": baseline["1"] + 1 });
+
+    result.setRowSelection({ "1": true });
+    flush();
+    expect(runs).toEqual({
+      "0": baseline["0"] + 1,
+      "1": baseline["1"] + 1,
+      "2": baseline["2"],
+    });
   });
 });

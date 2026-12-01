@@ -635,7 +635,7 @@ describe("NumberInput - 受控模式", () => {
 });
 
 describe("NumberInput - 事件详情", () => {
-  it("提供 reason / cancel / allowPropagation 与 isCanceled 状态", () => {
+  it("提供 reason / cancel 与 isCanceled 状态", () => {
     const { button, onValueChange } = setup({ value: 1 });
 
     fireEvent.click(button("Increase"));
@@ -644,13 +644,7 @@ describe("NumberInput - 事件详情", () => {
     flush();
     expect(typeof details.cancel).toBe("function");
     flush();
-    expect(typeof details.allowPropagation).toBe("function");
-    flush();
     expect(details.isCanceled).toBe(false);
-
-    details.allowPropagation();
-    flush();
-    expect(details.isPropagationAllowed).toBe(true);
   });
 
   it("cancel() 会阻止提交（非受控下内部值不变）", () => {

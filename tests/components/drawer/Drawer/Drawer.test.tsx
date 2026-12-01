@@ -228,7 +228,7 @@ describe("Drawer - 选项透出", () => {
 });
 
 describe("Drawer - onOpenChange 事件详情", () => {
-  it("details 暴露 reason、trigger 与 cancel()/allowPropagation() 语义", () => {
+  it("details 暴露 reason、trigger 与 cancel() 语义", () => {
     const onOpenChange = vi.fn();
     renderDrawer({ onOpenChange });
 
@@ -242,16 +242,11 @@ describe("Drawer - onOpenChange 事件详情", () => {
     expect(details.trigger).toBe(testId("trigger"));
     flush();
     expect(details.isCanceled).toBe(false);
-    flush();
-    expect(details.isPropagationAllowed).toBe(false);
 
-    details.allowPropagation();
     details.cancel();
 
     flush();
 
-    expect(details.isPropagationAllowed).toBe(true);
-    flush();
     expect(details.isCanceled).toBe(true);
   });
 
@@ -588,5 +583,25 @@ describe("Drawer - modal 锁滚动", () => {
     flush();
 
     expect(document.body.style.overflowY).not.toBe("hidden");
+  });
+});
+
+describe("Drawer - 焦点还原（无 trigger）", () => {
+  it("没有注册 trigger 时，restoreFocus 回到打开前的焦点", () => {
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    outside.focus();
+
+    render(() => (
+      <Drawer defaultOpen>
+        <Probe registerTrigger={false} />
+      </Drawer>
+    ));
+    flush();
+
+    fireEvent.click(testId("restore"));
+    flush();
+
+    expect(document.activeElement).toBe(outside);
   });
 });

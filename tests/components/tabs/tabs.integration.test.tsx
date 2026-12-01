@@ -388,3 +388,40 @@ describe("Tabs 键盘导航（集成）", () => {
     });
   });
 });
+
+describe("Tabs 高亮同步（回归）", () => {
+  it("另一个 tablist 持有焦点时，受控 value 变化仍同步高亮本 tablist", () => {
+    const [value, setValue] = createSignal("a");
+    const { getAllByRole } = render(() => (
+      <>
+        <Tabs defaultValue="x">
+          <TabsList>
+            <TabsTrigger value="x">x</TabsTrigger>
+          </TabsList>
+          <TabsContent value="x">x-panel</TabsContent>
+        </Tabs>
+        <Tabs value={value()}>
+          <TabsList>
+            <TabsTrigger value="a">a</TabsTrigger>
+            <TabsTrigger value="b">b</TabsTrigger>
+          </TabsList>
+          <TabsContent value="a">a-panel</TabsContent>
+          <TabsContent value="b">b-panel</TabsContent>
+        </Tabs>
+      </>
+    ));
+    const tabs = getAllByRole("tab");
+
+    // 焦点留在第一个 tablist 的 tab 上。
+    tabs[0].focus();
+    setValue("b");
+    flush();
+
+    // 第二个 tablist 的高亮必须跟随受控 value，而不是因为全局 activeElement 被跳过。
+    expect(tabs[2]).toHaveAttribute("data-highlighted");
+    flush();
+    expect(tabs[2]).toHaveAttribute("tabindex", "0");
+    flush();
+    expect(tabs[1]).toHaveAttribute("tabindex", "-1");
+  });
+});

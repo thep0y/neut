@@ -1,7 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { PaginationLink } from "~/components/pagination/PaginationLink/PaginationLink";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * PaginationLink：按钮外观的链接。激活态用 outline 变体 + `aria-current=page`，
@@ -118,5 +118,21 @@ describe("PaginationLink - 属性透传", () => {
     flush();
 
     expect(clicked).toBe(1);
+  });
+});
+
+describe("PaginationLink - 响应式属性", () => {
+  it("外部 href 变化后链接目标跟随更新", () => {
+    const [href, setHref] = createSignal("/page/1");
+    const { container } = render(() => (
+      <PaginationLink href={href()}>1</PaginationLink>
+    ));
+
+    flush();
+    expect(linkOf(container)!.getAttribute("href")).toBe("/page/1");
+
+    setHref("/page/2");
+    flush();
+    expect(linkOf(container)!.getAttribute("href")).toBe("/page/2");
   });
 });

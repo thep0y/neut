@@ -201,10 +201,14 @@ describe("SelectContent - 文档级键盘", () => {
 });
 
 describe("SelectContent - 点击外部", () => {
-  it("pointerdown 落在面板之外时关闭并停止传播", async () => {
+  it("pointerdown 落在面板之外时关闭且不阻断传播", async () => {
     const onOpenChange = vi.fn();
     await renderOpen({ onOpenChange });
     const outside = document.createElement("div");
+    let reachedTarget = false;
+    outside.addEventListener("pointerdown", () => {
+      reachedTarget = true;
+    });
     document.body.appendChild(outside);
 
     const event = new Event("pointerdown", { bubbles: true, cancelable: true });
@@ -213,6 +217,7 @@ describe("SelectContent - 点击外部", () => {
     flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(reachedTarget).toBe(true);
   });
 
   it("pointerdown 落在面板之内时不关闭", async () => {
@@ -251,5 +256,80 @@ describe("SelectContent - 打开时的动画状态", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("SelectContent - Home/End/Page 与 typeahead", () => {
+  it("Home / End 跳到首尾可用项", async () => {
+    await renderOpen();
+
+    fireEvent.keyDown(document, { key: "End" });
+    flush();
+    expect(highlighted()).toBe(items()[1]);
+
+    fireEvent.keyDown(document, { key: "Home" });
+    flush();
+    expect(highlighted()).toBe(items()[0]);
+  });
+
+  it("PageDown / PageUp 按 10 项步进并夹在合法范围", async () => {
+    await renderOpen();
+
+    fireEvent.keyDown(document, { key: "ArrowDown" });
+    flush();
+    fireEvent.keyDown(document, { key: "PageDown" });
+    flush();
+    expect(highlighted()).toBe(items()[1]);
+
+    fireEvent.keyDown(document, { key: "PageUp" });
+    flush();
+    expect(highlighted()).toBe(items()[0]);
+  });
+
+  it("可打印字符按前缀跳转（typeahead），并跳过 disabled", async () => {
+    await renderOpen();
+
+    // 标签是中文，用首字做前缀匹配。
+    fireEvent.keyDown(document, { key: "香" });
+    flush();
+    expect(highlighted()).toBe(items()[1]);
+
+    // 樱桃是 disabled，没有可匹配的可用项。
+    fireEvent.keyDown(document, { key: "樱" });
+    flush();
+    expect(highlighted()).toBe(items()[1]);
+  });
+
+  it("带修饰键的字符不触发 typeahead", async () => {
+    await renderOpen();
+
+    fireEvent.keyDown(document, { key: "香", ctrlKey: true });
+    flush();
+
+    expect(highlighted()).toBeNull();
+  });
+});
+
+describe("SelectContent - 空列表键盘", () => {
+  it("没有可用项时 Home/End/Page 不抛错也不产生高亮", async () => {
+    render(() => (
+      <Select defaultOpen>
+        <SelectContent>
+          <SelectItem value="apple" disabled>
+            苹果
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    ));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    fireEvent.keyDown(document, { key: "Home" });
+    fireEvent.keyDown(document, { key: "End" });
+    fireEvent.keyDown(document, { key: "PageDown" });
+    fireEvent.keyDown(document, { key: "香" });
+    flush();
+
+    expect(highlighted()).toBeNull();
   });
 });

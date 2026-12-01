@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HoverCard } from "~/components/hover-card/HoverCard/HoverCard";
 import { HoverCardContent } from "~/components/hover-card/HoverCardContent/HoverCardContent";
 import { HoverCardTrigger } from "~/components/hover-card/HoverCardTrigger/HoverCardTrigger";
+import type { HoverCardChangeEventDetails } from "~/components/hover-card/hover-card.types";
 import { flush } from "solid-js";
 
 /**
@@ -18,7 +19,10 @@ function renderCard(
   props: {
     defaultOpen?: boolean;
     open?: boolean;
-    onOpenChange?: (open: boolean) => void;
+    onOpenChange?: (
+      open: boolean,
+      details: HoverCardChangeEventDetails,
+    ) => void;
     disabled?: boolean;
     delay?: number;
     closeDelay?: number;
@@ -553,7 +557,10 @@ describe("HoverCard - 受控模式与用户事件", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
     flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
@@ -567,7 +574,10 @@ describe("HoverCard - 受控模式与用户事件", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
     flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
@@ -603,5 +613,27 @@ describe("HoverCard - 受控模式与用户事件", () => {
     flush();
 
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("HoverCard - ChangeEventDetails", () => {
+  it("hover 打开回调 reason=hover，cancel() 可否决", () => {
+    const onOpenChange = vi.fn(
+      (_open: boolean, details: { reason: string; cancel: () => void }) => {
+        details.cancel();
+      },
+    );
+    renderCard({ onOpenChange });
+    flush();
+
+    fireEvent.pointerEnter(trigger(), { pointerType: "mouse" });
+    vi.advanceTimersByTime(700);
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: "hover" }),
+    );
+    expect(content()).toBeNull();
   });
 });

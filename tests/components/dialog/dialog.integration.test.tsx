@@ -465,6 +465,26 @@ describe("Dialog - 受控模式", () => {
 });
 
 describe("Dialog - 结构子组件", () => {
+  it("DialogContent 的条件 children 会随信号更新（回归：不能缓存首次结果）", () => {
+    const [showA, setShowA] = createSignal(true);
+    render(() => (
+      <Dialog defaultOpen>
+        <DialogContent>{showA() ? <p>内容 A</p> : <p>内容 B</p>}</DialogContent>
+      </Dialog>
+    ));
+
+    flush();
+    expect(content()).toHaveTextContent("内容 A");
+
+    setShowA(false);
+    flush();
+    expect(content()).toHaveTextContent("内容 B");
+
+    setShowA(true);
+    flush();
+    expect(content()).toHaveTextContent("内容 A");
+  });
+
   it("Header / Title / Description / Footer 都渲染", () => {
     renderDialog({ defaultOpen: true });
 
@@ -1089,5 +1109,30 @@ describe("dialog 集成 - Trigger 多态与 ARIA", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
     flush();
     expect(content()).toBeInTheDocument();
+  });
+});
+
+describe("DialogSurface - onAnimationEnd 组合", () => {
+  it("用户 onAnimationEnd 先执行，preventDefault 可阻止内部卸载", () => {
+    const onAnimationEnd = vi.fn((event: Event) => event.preventDefault());
+    renderDialog({
+      defaultOpen: true,
+      contentProps: { onAnimationEnd },
+    });
+
+    flush();
+    fireEvent.click(document.querySelector('[data-slot="dialog-trigger"]')!);
+    flush();
+
+    const el = content()!;
+    const event = new Event("animationend", {
+      bubbles: true,
+      cancelable: true,
+    });
+    fireEvent(el, event);
+    flush();
+
+    expect(onAnimationEnd).toHaveBeenCalledTimes(1);
+    expect(content()).not.toBeNull();
   });
 });

@@ -356,48 +356,82 @@ describe("useTimePickerColumn - 跨列移动", () => {
 });
 
 describe("useTimePickerColumn - 滚动入视与注册", () => {
-  it("挂载后选中值对应的选项会被滚入视野", () => {
-    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+  function mockScrollLayout(
+    list: HTMLElement,
+    option: HTMLElement,
+    layout: {
+      offsetTop: number;
+      offsetHeight: number;
+      clientHeight: number;
+      scrollTop?: number;
+    },
+  ) {
+    Object.defineProperty(option, "offsetTop", {
+      configurable: true,
+      value: layout.offsetTop,
+    });
+    Object.defineProperty(option, "offsetHeight", {
+      configurable: true,
+      value: layout.offsetHeight,
+    });
+    Object.defineProperty(list, "clientHeight", {
+      configurable: true,
+      value: layout.clientHeight,
+    });
+    list.scrollTop = layout.scrollTop ?? 0;
+  }
 
-    mountColumns({ initialValues: { hour: 2 } });
+  it("选中项在视口上方时把列滚到该项顶部", () => {
+    const { fake, list } = mountColumns({ initialValues: { hour: 0 } });
+    const hourList = list("hour");
+    const option = hourList.querySelector<HTMLElement>('[data-value="1"]')!;
 
-    flush();
-
-    expect(spy).toHaveBeenCalledWith({ block: "nearest" });
-  });
-
-  it("选中值变化时重新滚入视野", () => {
-    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
-    const { fake } = mountColumns({ initialValues: { hour: 0 } });
-
-    spy.mockClear();
+    mockScrollLayout(hourList, option, {
+      offsetTop: 10,
+      offsetHeight: 20,
+      clientHeight: 100,
+      scrollTop: 40,
+    });
     fake.setSelected("hour", 1);
-
     flush();
 
-    expect(spy).toHaveBeenCalledTimes(1);
+    expect(hourList.scrollTop).toBe(10);
   });
 
-  it("选中值没有对应选项时不滚动（可选链兜底）", () => {
-    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
-    const { fake } = mountColumns({ initialValues: { hour: 0 } });
+  it("选中项在视口下方时把列滚到该项底部可见", () => {
+    const { fake, list } = mountColumns({ initialValues: { hour: 0 } });
+    const hourList = list("hour");
+    const option = hourList.querySelector<HTMLElement>('[data-value="1"]')!;
 
-    spy.mockClear();
+    mockScrollLayout(hourList, option, {
+      offsetTop: 150,
+      offsetHeight: 20,
+      clientHeight: 100,
+      scrollTop: 0,
+    });
+    fake.setSelected("hour", 1);
+    flush();
+
+    expect(hourList.scrollTop).toBe(70);
+  });
+
+  it("选中值没有对应选项时不改变列滚动", () => {
+    const { fake, list } = mountColumns({ initialValues: { hour: 0 } });
+    const hourList = list("hour");
+    hourList.scrollTop = 30;
+
     fake.setSelected("hour", 99);
-
     flush();
 
-    expect(spy).not.toHaveBeenCalled();
+    expect(hourList.scrollTop).toBe(30);
   });
 
-  it("无值时不做滚动查询", () => {
-    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
-
-    mountColumns();
+  it("无值时不做滚动", () => {
+    const { list } = mountColumns();
 
     flush();
 
-    expect(spy).not.toHaveBeenCalled();
+    expect(list("hour").scrollTop).toBe(0);
   });
 
   it("卸载时注销列元素", () => {

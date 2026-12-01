@@ -48,6 +48,25 @@ beforeEach(() => {
 });
 
 describe("Toast 渲染", () => {
+  it("hover / focus 暂停事件接线可用，且释放后自动关闭继续", () => {
+    const { element } = renderToast({}, { duration: 1000 });
+    flush();
+
+    fireEvent.pointerEnter(element());
+    fireEvent.focusIn(element());
+    vi.advanceTimersByTime(5000);
+    flush();
+    // 两个暂停源都未释放：仍未触发关闭（onRemove 不在此断言，靠 data-state 观察）。
+    expect(element()).toHaveAttribute("data-state", "open");
+
+    fireEvent.pointerLeave(element());
+    fireEvent.focusOut(element());
+    vi.advanceTimersByTime(1000);
+    flush();
+
+    expect(element()).toHaveAttribute("data-state", "closed");
+  });
+
   it("渲染 data-slot / data-type / data-state 契约属性", () => {
     const { element } = renderToast({}, { type: "success" });
 
@@ -1140,5 +1159,44 @@ describe("Toast 滑动手势边界", () => {
 
     expect(element().hasAttribute("data-swiping")).toBe(false);
     window.dispatchEvent(pointer("pointerup", { pointerId: 12, clientX: 80 }));
+  });
+});
+
+describe("Toast - 退场动画", () => {
+  it("关闭后 animationend 立即移除，子元素动画不会提前移除", () => {
+    const onDismiss = vi.fn();
+    const { container, element, onRemove } = renderToast(
+      { closeButton: true },
+      { onDismiss },
+    );
+    const closeButton = container.querySelector(
+      '[data-slot="toast-close"]',
+    ) as HTMLElement;
+
+    fireEvent.click(closeButton);
+    flush();
+    expect(element()).toHaveAttribute("data-state", "closed");
+
+    // 子元素冒泡的 animationend 不影响整条 toast。
+    fireEvent.animationEnd(closeButton);
+    flush();
+    expect(onRemove).not.toHaveBeenCalled();
+
+    fireEvent.animationEnd(element());
+    flush();
+    expect(onRemove).toHaveBeenCalledWith("t1");
+  });
+});
+
+describe("Toast - 动画事件边界", () => {
+  it("打开状态收到 animationend 不会移除", () => {
+    const { element, onRemove } = renderToast();
+    flush();
+
+    fireEvent.animationEnd(element());
+    flush();
+
+    expect(element()).toHaveAttribute("data-state", "open");
+    expect(onRemove).not.toHaveBeenCalled();
   });
 });

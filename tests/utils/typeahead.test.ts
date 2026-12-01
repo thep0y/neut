@@ -1,8 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  TYPEAHEAD_TIMEOUT,
-  createTypeahead,
-} from "~/components/context-menu/context-menu.typeahead";
+import { TYPEAHEAD_TIMEOUT, createTypeahead } from "~/utils/typeahead";
 import { flush } from "solid-js";
 
 const CANDIDATES = [

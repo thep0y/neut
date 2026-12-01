@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Tooltip } from "~/components/tooltip/Tooltip/Tooltip";
 import { TooltipContent } from "~/components/tooltip/TooltipContent/TooltipContent";
 import { TooltipTrigger } from "~/components/tooltip/TooltipTrigger/TooltipTrigger";
+import type { TooltipChangeEventDetails } from "~/components/tooltip/Tooltip/Tooltip.types";
 import { flush } from "solid-js";
 
 /**
@@ -19,7 +20,7 @@ function renderTooltip(
   props: {
     defaultOpen?: boolean;
     open?: boolean;
-    onOpenChange?: (open: boolean) => void;
+    onOpenChange?: (open: boolean, details: TooltipChangeEventDetails) => void;
     disabled?: boolean;
     openDelay?: number;
     closeDelay?: number;
@@ -331,7 +332,10 @@ describe("Tooltip - 受控模式与回调", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
     flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
@@ -345,7 +349,10 @@ describe("Tooltip - 受控模式与回调", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
     flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
@@ -394,5 +401,27 @@ describe("TooltipTrigger - data-slot", () => {
     expect(
       document.querySelector('[data-slot="tooltip-trigger"]'),
     ).not.toBeNull();
+  });
+});
+
+describe("Tooltip - ChangeEventDetails", () => {
+  it("hover 打开回调 reason=hover，cancel() 可否决", () => {
+    const onOpenChange = vi.fn(
+      (_open: boolean, details: { reason: string; cancel: () => void }) => {
+        details.cancel();
+      },
+    );
+    renderTooltip({ onOpenChange });
+    flush();
+
+    fireEvent.pointerEnter(trigger(), { pointerType: "mouse" });
+    vi.advanceTimersByTime(700);
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: "hover" }),
+    );
+    expect(content()).toBeNull();
   });
 });

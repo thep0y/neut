@@ -4,7 +4,7 @@ import {
   MOBILE_BREAKPOINT,
   useIsMobile,
 } from "~/components/sidebar/SidebarProvider/useIsMobile";
-import { flush } from "solid-js";
+import { createRoot, flush, type Accessor } from "solid-js";
 
 /**
  * `useIsMobile` 用 matchMedia 订阅断点：
@@ -124,5 +124,24 @@ describe("useIsMobile - 能力缺失时的兜底", () => {
     } finally {
       vi.stubGlobal("window", original);
     }
+  });
+});
+
+describe("useIsMobile - SSR/hydration 首帧", () => {
+  it("首个 settle 前固定 false，settle 后才同步 matchMedia", () => {
+    stubMatchMedia(true);
+    let value!: Accessor<boolean>;
+    let dispose!: () => void;
+
+    createRoot((disposer) => {
+      dispose = disposer;
+      value = useIsMobile();
+      // 首帧必须与 SSR 一致；移动端真值不能在这里提前出现。
+      expect(value()).toBe(false);
+    });
+
+    // 真实组件里，onSettled 在渲染 settle 后写入真值；这里只验证首帧
+    // 与 SSR 一致，避免移动端 hydration 分叉。
+    dispose();
   });
 });

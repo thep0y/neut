@@ -250,3 +250,37 @@ describe("DatePicker - class 与属性透传", () => {
     expect(calendarRoot()?.getAttribute("dir")).toBe("rtl");
   });
 });
+
+describe("DatePicker - 非本月日期默认值", () => {
+  it("默认显示非本月日期（与 Calendar/shadcn 一致）", () => {
+    const { container } = render(() => (
+      <DatePicker defaultValue={APRIL_29_2025} locale="en-US" />
+    ));
+
+    openPicker(container);
+    flush();
+
+    const calendar = calendarRoot()!;
+    expect(calendar.querySelectorAll(".invisible")).toHaveLength(0);
+    const outsideDays = [
+      ...calendar.querySelectorAll<HTMLButtonElement>("button[data-day]"),
+    ].filter((button) => Number(button.dataset.day?.split("/")[0]) !== 4);
+    expect(outsideDays.length).toBeGreaterThan(0);
+  });
+
+  it("showOutsideDays={false} 时隐藏非本月日期", () => {
+    const { container } = render(() => (
+      <DatePicker
+        defaultValue={APRIL_29_2025}
+        locale="en-US"
+        showOutsideDays={false}
+      />
+    ));
+
+    openPicker(container);
+    flush();
+
+    const calendar = calendarRoot()!;
+    expect(calendar.querySelectorAll(".invisible").length).toBeGreaterThan(0);
+  });
+});

@@ -197,14 +197,12 @@ describe("Checkbox - 渲染与 ARIA", () => {
     expect(box()).toHaveAttribute("aria-labelledby", "external-label");
   });
 
-  it("name 默认回退到 id", () => {
+  it("不传 name 时隐藏 input 不参与表单提交", () => {
     renderCheckbox();
 
     flush();
 
-    expect(hiddenInput().getAttribute("name")).toBe(
-      hiddenInput().getAttribute("id"),
-    );
+    expect(hiddenInput()).not.toHaveAttribute("name");
   });
 });
 

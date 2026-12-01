@@ -6,7 +6,7 @@ import type {
   ColumnDef,
   DataTable,
 } from "~/components/data-table/data-table.types";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * 表头分组：当前只有一行。`render()` 支持字符串表头、函数表头，
@@ -40,7 +40,7 @@ function setup(defs: Array<[string, ColumnDef<{ name: string }>]>) {
       getTable: () => table,
     }),
   );
-  return { groups: result(), table, columns };
+  return { groups: result(), groupsAccessor: result, table, columns };
 }
 
 describe("createTableHeaders", () => {
@@ -111,10 +111,10 @@ describe("createTableHeaders", () => {
       column("name", { id: "name", header: "姓名" }),
       column("age", { id: "age", header: "年龄" }),
     ];
-    let visible = columns;
+    const [visible, setVisible] = createSignal(columns);
     const { result } = renderHook(() =>
       createTableHeaderGroups<{ name: string }>({
-        visibleColumns: () => visible,
+        visibleColumns: visible,
         getTable: () => ({}) as DataTable<{ name: string }>,
       }),
     );
@@ -123,8 +123,24 @@ describe("createTableHeaders", () => {
 
     expect(result()[0]?.headers).toHaveLength(2);
 
-    visible = [columns[0]!];
+    setVisible([columns[0]!]);
     flush();
     expect(result()[0]?.headers.map((header) => header.id)).toEqual(["name"]);
+  });
+});
+
+describe("createTableHeaders - 身份稳定", () => {
+  it("可见列不变时复用同一 Header 对象（列显隐不重建表头）", () => {
+    const { groupsAccessor } = setup([
+      ["name", { id: "name", header: "姓名" }],
+      ["age", { id: "age", header: "年龄" }],
+    ]);
+    const first = groupsAccessor()[0]!.headers;
+
+    flush();
+
+    const second = groupsAccessor()[0]!.headers;
+    expect(second[0]).toBe(first[0]);
+    expect(second[1]).toBe(first[1]);
   });
 });

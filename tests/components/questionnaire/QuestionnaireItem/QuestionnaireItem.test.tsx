@@ -48,7 +48,7 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
     flush();
     expect(first).not.toHaveAttribute("hidden");
     flush();
-    expect(first.inert).toBe(false);
+    expect(first.hasAttribute("inert")).toBe(false);
     flush();
     expect(first).toHaveAttribute("tabindex", "-1");
     flush();
@@ -68,7 +68,7 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
     expect(second).toHaveAttribute("hidden");
     // jsdom 不实现 inert 的 attribute 反射，Solid 写在 DOM 属性上（见报告）
     flush();
-    expect(second.inert).toBe(true);
+    expect(second.hasAttribute("inert")).toBe(true);
     flush();
     expect(second).toHaveAttribute("data-status", "unanswered");
   });

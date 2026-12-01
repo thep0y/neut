@@ -267,7 +267,7 @@ describe("message-scroller 集成 - 滚动按钮", () => {
     const button = session.buttonOf()!;
     // 内容 900 > 400 → 还能向下滚
     flush();
-    expect(button.inert).toBe(false);
+    expect(button.hasAttribute("inert")).toBe(false);
     flush();
     expect(button.getAttribute("data-active")).toBe("true");
 
@@ -295,7 +295,7 @@ describe("message-scroller 集成 - 滚动按钮", () => {
 
     const button = session.buttonOf()!;
     flush();
-    expect(button.inert).toBe(true);
+    expect(button.hasAttribute("inert")).toBe(true);
     flush();
     expect(button.getAttribute("tabindex")).toBe("-1");
 

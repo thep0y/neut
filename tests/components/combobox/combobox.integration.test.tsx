@@ -815,3 +815,57 @@ describe("Combobox - autoHighlight 与浮层接线", () => {
     expect(outer.style.getPropertyValue("--transform-origin")).not.toBe("");
   });
 });
+
+describe("Combobox - 受控 value 与输入框（回归）", () => {
+  it("外部改写 value 时输入框文本跟随，不被用户草稿覆盖", async () => {
+    const [value, setValue] = createSignal<string | string[] | undefined>(
+      "apple",
+    );
+    render(() => (
+      <Combobox items={["apple", "banana"]} value={value()} open>
+        <ComboboxInput placeholder="搜索" />
+        <ComboboxContent>
+          <ComboboxList>
+            {(item) => <ComboboxItem value={item}>{item}</ComboboxItem>}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    ));
+
+    flush();
+    expect(input().value).toBe("apple");
+
+    // 用户输入草稿：只覆盖显示，不改变受控 value。
+    fireEvent.input(input(), { target: { value: "ban" } });
+    flush();
+    expect(input().value).toBe("ban");
+
+    // 外部回写 value：草稿快照失效，输入框显示新 value。
+    setValue("banana");
+    await Promise.resolve();
+    flush();
+    expect(input().value).toBe("banana");
+  });
+
+  it("value 被清空时输入框清空", async () => {
+    const [value, setValue] = createSignal<string | string[] | undefined>(
+      "apple",
+    );
+    render(() => (
+      <Combobox items={["apple", "banana"]} value={value()} open>
+        <ComboboxInput placeholder="搜索" />
+        <ComboboxContent>
+          <ComboboxList>
+            {(item) => <ComboboxItem value={item}>{item}</ComboboxItem>}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    ));
+
+    flush();
+    setValue(undefined);
+    await Promise.resolve();
+    flush();
+    expect(input().value).toBe("");
+  });
+});

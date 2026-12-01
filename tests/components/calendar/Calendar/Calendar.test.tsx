@@ -483,6 +483,23 @@ describe("Calendar - 月份导航", () => {
     expect(document.body.textContent).toContain("July 2024");
   });
 
+  it("多月视图的 canNext 按最后一个月判断", () => {
+    renderCalendar({
+      numberOfMonths: 2,
+      max: new Date(2024, 6, 15),
+    });
+
+    flush();
+
+    const nextButtons = document.querySelectorAll<HTMLButtonElement>(
+      'button[aria-label="Next month"]',
+    );
+    expect(nextButtons.length).toBeGreaterThan(0);
+    for (const button of nextButtons) {
+      expect(button.disabled).toBe(true);
+    }
+  });
+
   it("weekStartsOn=1 时网格从周一开始", () => {
     renderCalendar({ weekStartsOn: 1 });
 

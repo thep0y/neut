@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Accordion } from "~/components/accordion/Accordion/Accordion";
 import { AccordionContent } from "~/components/accordion/AccordionContent/AccordionContent";
 import { AccordionItem } from "~/components/accordion/AccordionItem/AccordionItem";
@@ -33,7 +33,7 @@ function renderContent(
 
 /** 模拟收起动画结束事件 */
 function endCollapseAnimation(element: HTMLElement) {
-  const event = new Event("animationend", { bubbles: true });
+  const event = new Event("animationend", { bubbles: true, cancelable: true });
   Object.defineProperty(event, "animationName", { value: "accordion-up" });
   fireEvent(element, event);
 }
@@ -257,5 +257,47 @@ describe("AccordionContent - 高度与样式", () => {
     endCollapseAnimation(panel()!);
     flush();
     expect(panel()).toBeNull();
+  });
+});
+
+describe("AccordionContent - 用户回调与 style", () => {
+  it("style 与内部高度变量合并，onAnimationEnd 可 preventDefault 接管退场", () => {
+    const onAnimationEnd = vi.fn((event: Event) => event.preventDefault());
+    const view = render(() => (
+      <Accordion defaultValue={["a"]}>
+        <AccordionItem value="a">
+          <AccordionTrigger>标题</AccordionTrigger>
+          <AccordionContent
+            style={{ "background-color": "red" }}
+            onAnimationEnd={onAnimationEnd}
+          >
+            <span>正文</span>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const panel = () =>
+      view.container.querySelector<HTMLElement>(
+        '[data-slot="accordion-content"]',
+      );
+
+    flush();
+
+    expect(panel()!.style.backgroundColor).toBe("red");
+    expect(
+      panel()!.style.getPropertyValue("--accordion-panel-height"),
+    ).not.toBe("");
+
+    fireEvent.click(view.container.querySelector("button")!);
+    flush();
+    expect(panel()!.getAttribute("data-open")).toBe("false");
+
+    endCollapseAnimation(panel()!);
+    flush();
+
+    expect(onAnimationEnd).toHaveBeenCalledTimes(1);
+    expect(onAnimationEnd.mock.calls[0]?.[0]?.defaultPrevented).toBe(true);
+    // 用户 preventDefault 后内部不再把 mounted 标记为结束，内容保留。
+    expect(panel()).not.toBeNull();
   });
 });

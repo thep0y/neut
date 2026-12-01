@@ -277,6 +277,30 @@ describe("useToastLifecycle 自动关闭", () => {
     expect(onAutoClose).toHaveBeenCalledTimes(1);
   });
 
+  it("多个暂停源独立：hover 恢复后若 focus 仍暂停，计时器不启动", () => {
+    const onAutoClose = vi.fn();
+    const { result } = setup({ onAutoClose }, 1000);
+    flush();
+
+    result.pause("hover");
+    result.pause("focus");
+    vi.advanceTimersByTime(5000);
+    flush();
+    expect(onAutoClose).not.toHaveBeenCalled();
+
+    // 指针离开，但焦点仍在 toast 内：仍处于暂停。
+    result.resume("hover");
+    vi.advanceTimersByTime(5000);
+    flush();
+    expect(onAutoClose).not.toHaveBeenCalled();
+
+    // 最后一个暂停源释放：从剩余时间（约 1s）继续。
+    result.resume("focus");
+    vi.advanceTimersByTime(1000);
+    flush();
+    expect(onAutoClose).toHaveBeenCalledTimes(1);
+  });
+
   it("页面隐藏时暂停，恢复可见后继续", () => {
     const onAutoClose = vi.fn();
     setup({ onAutoClose }, 1000);
@@ -327,6 +351,76 @@ describe("useToastLifecycle 自动关闭", () => {
 
     expect(onAutoClose).not.toHaveBeenCalled();
     flush();
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+});
+
+describe("useToastLifecycle - 暂停期间数据更新", () => {
+  it("暂停中 toast 数据变化不会重新排计时器，恢复后从新 duration 继续", () => {
+    const onAutoClose = vi.fn();
+    const { result, setToast } = setup({ onAutoClose }, 1000);
+    flush();
+
+    result.pause("hover");
+    setToast({ id: "t1", title: "更新后", duration: 2000, onAutoClose });
+    vi.advanceTimersByTime(5000);
+    flush();
+    expect(onAutoClose).not.toHaveBeenCalled();
+
+    // 暂停源仍在：effect 不应重新排计时器。
+    result.resume("hover");
+    vi.advanceTimersByTime(2000);
+    flush();
+    expect(onAutoClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useToastLifecycle - 同 id 复活", () => {
+  it("退场中把 delete 改回 false 会撤销关闭并重新 open", () => {
+    const onDismiss = vi.fn();
+    const onRemove = vi.fn();
+    const { result, setToast } = setup({ onDismiss });
+    flush();
+
+    setToast({ id: "t1", title: "已保存", delete: true, onDismiss });
+    vi.advanceTimersByTime(100);
+    flush();
+    expect(result.animationState()).toBe("closed");
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+
+    setToast({ id: "t1", title: "复活", delete: false, onDismiss });
+    flush();
+    expect(result.animationState()).toBe("open");
+
+    vi.advanceTimersByTime(200);
+    flush();
+    expect(onRemove).not.toHaveBeenCalled();
+  });
+});
+
+describe("useToastLifecycle - 退场动画结束", () => {
+  it("completeExit 立即移除，且 200ms 兜底不会重复移除", () => {
+    const { result, onRemove } = setup({}, 1000);
+    flush();
+
+    result.close();
+    flush();
+    result.completeExit();
+    flush();
+
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(200);
+    flush();
+    expect(onRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it("打开状态下 completeExit 是空操作", () => {
+    const { result, onRemove } = setup({}, 1000);
+    flush();
+
+    result.completeExit();
+    flush();
+
     expect(onRemove).not.toHaveBeenCalled();
   });
 });

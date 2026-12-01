@@ -486,3 +486,105 @@ describe("Switch - 透传与样式", () => {
     expect(sw()).toHaveAttribute("aria-label", "开启");
   });
 });
+
+describe("Switch - 原生表单与可访问名（回归）", () => {
+  it("点击 label[for] 经隐藏 input 切换并回调", () => {
+    const onCheckedChange = vi.fn();
+    render(() => (
+      <div>
+        <Switch id="wifi" name="wifi" onCheckedChange={onCheckedChange} />
+        <label for="wifi">Wifi</label>
+      </div>
+    ));
+
+    fireEvent.click(document.querySelector("label")!);
+    flush();
+
+    expect(onCheckedChange).toHaveBeenCalledTimes(1);
+    flush();
+    expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
+    flush();
+    expect(sw()).toHaveAttribute("aria-checked", "true");
+    flush();
+    expect(hiddenInput().checked).toBe(true);
+  });
+
+  it("label[for] 点击被 cancel 时把原生 input 复位到模型值", () => {
+    const onCheckedChange = vi.fn((_checked, details) => details.cancel());
+    render(() => (
+      <div>
+        <Switch
+          id="wifi-cancel"
+          checked={false}
+          onCheckedChange={onCheckedChange}
+        />
+        <label for="wifi-cancel">Wifi</label>
+      </div>
+    ));
+
+    fireEvent.click(document.querySelector("label")!);
+    flush();
+
+    expect(onCheckedChange).toHaveBeenCalledTimes(1);
+    flush();
+    expect(sw()).toHaveAttribute("aria-checked", "false");
+    flush();
+    expect(hiddenInput().checked).toBe(false);
+  });
+
+  it("有 id 且没有显式可访问名时，aria-labelledby 指向隐藏 input", () => {
+    renderSwitch({ id: "wifi-name" });
+
+    flush();
+
+    expect(sw()).toHaveAttribute("aria-labelledby", "wifi-name");
+    flush();
+    expect(hiddenInput()).toHaveAttribute("id", "wifi-name");
+  });
+
+  it("显式 aria-label 时不输出自引用 aria-labelledby", () => {
+    render(() => <Switch id="wifi-label" aria-label="Wifi" />);
+
+    flush();
+
+    expect(sw()).not.toHaveAttribute("aria-labelledby");
+    flush();
+    expect(sw()).toHaveAttribute("aria-label", "Wifi");
+  });
+
+  it("受控 + label[for]：点击只回调，外部回写后 UI 跟随", async () => {
+    const [checked, setChecked] = createSignal(false);
+    render(() => (
+      <div>
+        <Switch
+          id="wifi-controlled"
+          checked={checked()}
+          onCheckedChange={setChecked}
+        />
+        <label for="wifi-controlled">Wifi</label>
+      </div>
+    ));
+
+    fireEvent.click(document.querySelector("label")!);
+    await Promise.resolve();
+    flush();
+
+    expect(sw()).toHaveAttribute("aria-checked", "true");
+    flush();
+    expect(hiddenInput().checked).toBe(true);
+  });
+});
+
+describe("Switch - 隐藏 input 的边界", () => {
+  it("disabled 时原生 change 不回调", () => {
+    const onCheckedChange = vi.fn();
+    renderSwitch({ disabled: true, onCheckedChange });
+    flush();
+
+    hiddenInput().checked = true;
+    fireEvent.change(hiddenInput());
+    flush();
+
+    expect(onCheckedChange).not.toHaveBeenCalled();
+  });
+});

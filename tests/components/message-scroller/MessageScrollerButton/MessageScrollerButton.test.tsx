@@ -157,7 +157,7 @@ describe("MessageScrollerButton - active 与可访问性", () => {
 
     flush();
 
-    expect(element?.inert).toBe(true);
+    expect(element?.hasAttribute("inert")).toBe(true);
     flush();
     expect(element?.getAttribute("tabindex")).toBe("-1");
   });
@@ -168,7 +168,7 @@ describe("MessageScrollerButton - active 与可访问性", () => {
 
     flush();
 
-    expect(element?.inert).toBe(false);
+    expect(element?.hasAttribute("inert")).toBe(false);
     flush();
     expect(element?.getAttribute("tabindex")).toBe("0");
   });
@@ -189,13 +189,13 @@ describe("MessageScrollerButton - active 与可访问性", () => {
     const { container } = renderButton({}, { scrollableEnd: end });
     const element = buttonOf(container);
     flush();
-    expect(element?.inert).toBe(true);
+    expect(element?.hasAttribute("inert")).toBe(true);
 
     setEnd(true);
 
     flush();
 
-    expect(element?.inert).toBe(false);
+    expect(element?.hasAttribute("inert")).toBe(false);
     flush();
     expect(element?.getAttribute("data-active")).toBe("true");
     flush();

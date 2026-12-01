@@ -97,7 +97,10 @@ describe("TimePicker - 开关透传", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
     flush();
     expect(content()).toBeInTheDocument();
   });
@@ -114,7 +117,10 @@ describe("TimePicker - 开关透传", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
     // 受控模式下组件不自行关闭
     flush();
     expect(content()).toBeInTheDocument();

@@ -115,7 +115,10 @@ describe("HoverCard context - openImmediate", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
     flush();
     expect(document.querySelector('[role="dialog"]')).toBeInTheDocument();
     flush();
