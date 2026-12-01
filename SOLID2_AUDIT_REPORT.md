@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至七十四批）
+## 修复进度（2026-11-30 至 12-01，第一至七十五批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -92,6 +92,7 @@
 | size.apply 中途改尺寸后，后续 middleware 仍用旧 rect | 已修复 | apply 只执行一次；测量到 floating 尺寸变化时返回 reset，整轮 middleware 用新 rect 重算 |
 | reset 超过上限后仍记录本轮 reset data | 已修复 | computePosition 在超过 MAX 时不再合并该 middleware 的 data，并清掉同名旧 data，避免 flipped 等标记与最终 placement 不一致 |
 | flip 能力边界 / 虚拟元素坐标语义未文档化 | 已澄清 | docs/positioner 补 flip 只翻主轴一次、边界与 fallbackPlacements 规则；补虚拟元素坐标需调用方 update() 的契约 |
+| QuestionnaireChoice defaultChecked 两个 effect 订阅同一 accessor | 已修复 | 合并为一个 effect，同时 registerAnswerSelection + setAnswerDefault；长问卷 2N relay 降为 N |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
