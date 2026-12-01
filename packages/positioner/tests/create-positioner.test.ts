@@ -298,6 +298,23 @@ describe("createPositioner", () => {
     cleanup();
   });
 
+  it("arrow 中间件的 data 通过 arrow 访问器暴露", () => {
+    const { result, cleanup } = renderHook(() =>
+      createPositioner(
+        () => elementWithRect(REF),
+        () => elementWithRect(FLOATING),
+        {
+          middleware: [
+            { name: "arrow", fn: () => ({ data: { x: 12, side: "top" } }) },
+          ],
+        },
+      ),
+    );
+
+    expect(result.arrow()).toEqual({ x: 12, side: "top" });
+    cleanup();
+  });
+
   it("响应式 strategy 变化会反映到返回的 strategy", () => {
     const [strategy, setStrategy] = createSignal<"fixed" | "absolute">("fixed");
     const { result, cleanup } = renderHook(() =>

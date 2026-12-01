@@ -47,6 +47,7 @@ interface Positioner {
     referenceHidden: Accessor<boolean>;       // hide.referenceHidden
     escaped: Accessor<boolean>;               // hide.escaped
     matchWidth: Accessor<number | undefined>; // matchWidth.width
+    arrow: Accessor<{ x?: number; y?: number; side?: Side } | undefined>; // arrow 中间件结果
     itemAlignPanelHeight: Accessor<number | undefined>; // itemAlign.panelHeight
     update: () => void;
     floatingStyles: Accessor<{ position: Strategy; top: string; left: string; transform: string }>;
