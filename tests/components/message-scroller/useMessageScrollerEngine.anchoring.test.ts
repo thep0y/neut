@@ -42,6 +42,46 @@ async function mountWithContent(options: {
   return { ...hook, ...dom };
 }
 
+describe("useMessageScrollerEngine - prepend 锚点增量扫描", () => {
+  it("向下/向上滚动时从上次锚点继续找首可见行", async () => {
+    const rows: Array<{ el: HTMLElement; offset: number }> = [];
+    const fixture = await mountWithContent({
+      overrides: { defaultScrollPosition: "start" },
+      dom: { clientHeight: 200, scrollHeight: 600, scrollTop: 0 },
+      rows: (content) => {
+        for (let index = 0; index < 6; index += 1) {
+          const el = addRowAtOffset(content, `m${index + 1}`, {
+            offset: index * 100,
+            height: 100,
+            scrollTop: 0,
+          });
+          rows.push({ el, offset: index * 100 });
+        }
+      },
+    });
+
+    const scrollTo = (scrollTop: number) => {
+      fixture.viewport.scrollTop = scrollTop;
+      for (const row of rows) {
+        syncRow(row.el, { offset: row.offset, height: 100, scrollTop });
+      }
+      fixture.viewport.dispatchEvent(new Event("scroll"));
+    };
+
+    scrollTo(0);
+    await flushState();
+    // 向下滚：hint 在上方，往后扫描
+    scrollTo(300);
+    await flushState();
+    // 向上滚：hint 在下方，往回扫描
+    scrollTo(100);
+    await flushState();
+
+    expect(fixture.viewport.scrollTop).toBe(100);
+    fixture.cleanup();
+  });
+});
+
 describe("useMessageScrollerEngine - 初次定位", () => {
   it("defaultScrollPosition=start 滚到顶部", async () => {
     const fixture = await mountWithContent({
