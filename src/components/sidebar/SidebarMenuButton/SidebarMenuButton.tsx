@@ -32,7 +32,9 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
   );
 
   return (
-    <Tooltip disabled={!merged.tooltip}>
+    <Tooltip
+      disabled={!merged.tooltip || state() !== "collapsed" || isMobile()}
+    >
       <TooltipTrigger
         component={merged.component as ValidComponent}
         data-slot="sidebar-menu-button"
@@ -54,7 +56,6 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
         <TooltipContent
           side="right"
           align="center"
-          hidden={state() !== "collapsed" || isMobile()}
           {...(typeof merged.tooltip === "string"
             ? { children: merged.tooltip }
             : merged.tooltip)}
