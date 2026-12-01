@@ -296,9 +296,7 @@ export function SelectContent(props: SelectContentProps) {
           {...dataAttrs()}
           style={{
             position: "relative",
-            width: pos.middlewareData().matchWidth?.width
-              ? `${pos.middlewareData().matchWidth?.width}px`
-              : undefined,
+            width: pos.matchWidth() ? `${pos.matchWidth()}px` : undefined,
             "max-height": maxHeight() ? `${maxHeight()}px` : undefined,
             overflow: "auto",
             ...(typeof props.style === "object" ? props.style : undefined),

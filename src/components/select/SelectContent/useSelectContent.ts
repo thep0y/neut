@@ -90,27 +90,15 @@ export function useSelectContent(
 
   const maxHeight = createMemo(() => {
     if (useItemAlign()) {
-      const panelHeight = pos.middlewareData().itemAlign?.panelHeight as
-        | number
-        | undefined;
+      const panelHeight = pos.itemAlignPanelHeight();
       return panelHeight !== undefined ? Math.max(panelHeight, 120) : undefined;
     }
     return fallbackMaxHeight();
   });
 
-  /**
-   * hide 中间件的 referenceHidden 单独过一个 memo：isVisible 直接读它，
-   * 而不是读 `middlewareData()`。
-   *
-   * 每次 update() 都会写入一个新的 middlewareData 对象（即使字段没变），
-   * 若 isVisible 自己读 middlewareData，打开时 effect 里的 pos.update() 会让
-   * 它先按旧数据算一次、再按新数据算一次（EFFECT_RELAY_TEAR）。中间这个 boolean
-   * memo 的值只在 referenceHidden 真的变化时才变，isVisible 因此只跑一次。
-   */
-  const referenceHidden = createMemo(
-    () => pos.middlewareData().hide?.referenceHidden ?? false,
-  );
-  const isVisible = createMemo(() => ctx.open() && !referenceHidden());
+  // positioner 已把 referenceHidden 派生为独立 boolean，避免读整个
+  // middlewareData 对象造成 EFFECT_RELAY_TEAR。
+  const isVisible = createMemo(() => ctx.open() && !pos.referenceHidden());
 
   // SelectContent 关闭时也不会卸载（为了保住 ctx.items 的注册信息），因此
   // createPositioner 不会像 Tooltip/Popover 那样在每次打开时重新创建并自动

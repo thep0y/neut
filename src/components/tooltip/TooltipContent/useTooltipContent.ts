@@ -72,9 +72,7 @@ export function useTooltipContent(
 
   // reference 完全滚出视口（比如所在容器被单独滚动）时，hide middleware 会标记
   // referenceHidden，这里据此隐藏浮层，避免它悬空显示在一个已经看不到的触发器旁边。
-  const isVisible = createMemo(
-    () => ctx.open() && !pos.middlewareData().hide?.referenceHidden,
-  );
+  const isVisible = createMemo(() => ctx.open() && !pos.referenceHidden());
 
   // --- 箭头和内容同步入场：延迟一帧再触发动画 class ---
   // 见 UseTooltipContentResult.animationState 的注释：只有"开始播放动画"这个

@@ -42,9 +42,7 @@ export function usePopoverContent(
       }),
   });
 
-  const isVisible = createMemo(
-    () => ctx.open() && !pos.middlewareData().hide?.referenceHidden,
-  );
+  const isVisible = createMemo(() => ctx.open() && !pos.referenceHidden());
 
   // 打开时延迟一帧再触发动画 class，给定位计算留出时间。
   const [animationState, setAnimationState] = createSignal<"open" | "closed">(

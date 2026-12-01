@@ -42,9 +42,7 @@ export function useHoverCardContent(props: () => HoverCardContentProps) {
     ],
   });
 
-  const isVisible = createMemo(
-    () => ctx.open() && !pos.middlewareData().hide?.referenceHidden,
-  );
+  const isVisible = createMemo(() => ctx.open() && !pos.referenceHidden());
 
   const [animationState, setAnimationState] = createSignal<"open" | "closed">(
     "closed",

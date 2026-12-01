@@ -79,9 +79,7 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
     skipWhenNoAnimation: true,
   });
   const referenceHidden = createMemo(
-    () =>
-      props.consumeHide &&
-      (runtime.pos.middlewareData?.().hide?.referenceHidden ?? false),
+    () => props.consumeHide && runtime.pos.referenceHidden(),
   );
 
   // 打开时延迟一帧再触发进场动画,给首次定位计算留出时间,避免"先出现在
