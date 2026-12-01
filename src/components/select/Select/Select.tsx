@@ -117,6 +117,11 @@ export function Select<T extends SelectOptionValue = string>(
   // SelectValue 在选项未挂载时也能显示正确文本。
   const labelCache = new Map<SelectOptionValue, string>();
   const providedItems = () => props.items;
+  const itemLabelMap = createMemo(() => {
+    const map = new Map<SelectOptionValue, string>();
+    for (const item of items) map.set(item.value, item.label);
+    return map;
+  });
 
   function itemFlagKey(value: SelectOptionValue): string {
     return `${typeof value}:${String(value)}`;
@@ -195,7 +200,7 @@ export function Select<T extends SelectOptionValue = string>(
       return items;
     },
     labelOf(value) {
-      const registered = items.find((it) => it.value === value)?.label;
+      const registered = itemLabelMap().get(value);
       if (registered !== undefined) return registered;
       const provided = providedItems()?.find((it) => it.value === value)?.label;
       if (provided !== undefined) return provided;
