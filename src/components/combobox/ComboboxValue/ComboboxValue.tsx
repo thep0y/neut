@@ -18,9 +18,9 @@ export function ComboboxValue<T = unknown>(props: {
     if (selected().length > 0) {
       return selected()
         .map((item) => ctx.itemToStringValue(item))
-        .join(", ") as unknown as JSX.Element;
+        .join(", ");
     }
-    return (props.placeholder ?? "") as unknown as JSX.Element;
+    return props.placeholder ?? "";
   });
 
   return <>{render()}</>;
