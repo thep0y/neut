@@ -82,6 +82,17 @@ interface Positioner {
 
 顺序会影响结果。常用顺序：`offset → flip → shift → arrow`；需要限制尺寸时把 `size` 放在 `flip/shift` 之前；`containingBlockOffset` 放最后，因为它修正的是最终落地坐标。
 
+### flip 的能力边界
+
+- 只比较**主轴**溢出，一次计算最多翻转一次（`flipped` 后不再翻），不做 cross-axis /
+  alignment fallback；
+- 默认边界是视口，可通过 `boundary` 传入自定义矩形；
+- `fallbackPlacements` 会按顺序尝试候选，命中第一个完全无主轴溢出的候选；
+  全都有溢出时选溢出最小的，若都不优于当前方向则不翻。
+
+需要“先翻轴再换对齐”的完整 floating-ui 行为时，应在业务层显式组合候选 placement，
+而不是依赖 flip 的默认能力。
+
 `shift` 的 `mainAxis` 指 placement 的摆放轴（`top`/`bottom` 为 y，`left`/`right` 为 x），与 floating-ui 一致；`limiter` 收到本次平移增量（`x`/`y` 为相对原坐标的差值），可返回更小的增量来限制平移幅度。
 
 ## 自动更新
@@ -112,6 +123,9 @@ const anchor = createVirtualElement({
 ```
 
 `contextElement` 让 `autoUpdate` 能找到可滚动祖先（虚拟元素自身没有父节点链）。
+
+虚拟元素的坐标来自闭包，`createPositioner` 不会感知坐标变化。光标跟随/拖拽场景需要
+在坐标变化后由调用方自己调用 `update()`，或重新创建虚拟元素；不要期望定位器轮询。
 
 ## 边界与方向
 
