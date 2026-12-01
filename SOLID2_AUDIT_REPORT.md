@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至一百一十二批）
+## 修复进度（2026-11-30 至 12-01，第一至一百一十三批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -130,6 +130,7 @@
 | ContextMenuSub 注释仍用 Solid 1“写信号同步刷新 effect”解释顺序 | 已澄清 | 改为 staged writes/flush 提交语义；顺序用于最终 reason 与 openPopupState 配对 |
 | positioner 文档未说明 scroll 已 rAF 合并 | 已同步 | autoUpdate 祖先 scroll 行为按第一百零九批实现更新 |
 | message-scroller 首可见行每帧从第 0 行全扫 | 已修复 | prependAnchor 记录 index；滚动时从上次锚点按方向继续扫描，hint 失效才回退全扫 |
+| Image dev 校验在 getImgProps memo compute 里执行 | 已修复 | getImgProps 支持 deferDevChecks，Image 在 effect 中执行校验；attrs 计算仍保持纯派生 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
