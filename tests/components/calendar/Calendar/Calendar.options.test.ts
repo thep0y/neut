@@ -354,3 +354,49 @@ describe("chunkIntoWeeks", () => {
     expect(days).toHaveLength(7);
   });
 });
+
+describe("isDayDisabled - CalendarDayMatcher", () => {
+  it("精确日期 matcher", () => {
+    expect(isDayDisabled(D(10), { disabled: D(10) })).toBe(true);
+    expect(isDayDisabled(D(11), { disabled: D(10) })).toBe(false);
+  });
+
+  it("from/to 区间含端点", () => {
+    const disabled = { from: D(10), to: D(12) };
+    expect(isDayDisabled(D(9), { disabled })).toBe(false);
+    expect(isDayDisabled(D(10), { disabled })).toBe(true);
+    expect(isDayDisabled(D(12), { disabled })).toBe(true);
+    expect(isDayDisabled(D(13), { disabled })).toBe(false);
+  });
+
+  it("before / after matcher", () => {
+    expect(isDayDisabled(D(9), { disabled: { before: D(10) } })).toBe(true);
+    expect(isDayDisabled(D(10), { disabled: { before: D(10) } })).toBe(false);
+    expect(isDayDisabled(D(11), { disabled: { after: D(10) } })).toBe(true);
+    expect(isDayDisabled(D(10), { disabled: { after: D(10) } })).toBe(false);
+  });
+
+  it("dayOfWeek matcher", () => {
+    // 2024-06-10 是周一（1）
+    expect(isDayDisabled(D(10), { disabled: { dayOfWeek: [1] } })).toBe(true);
+    expect(isDayDisabled(D(11), { disabled: { dayOfWeek: [1] } })).toBe(false);
+  });
+
+  it("matcher 数组命中任一即禁用", () => {
+    const disabled = [D(10), { dayOfWeek: [2] }];
+
+    expect(isDayDisabled(D(10), { disabled })).toBe(true);
+    expect(isDayDisabled(D(11), { disabled })).toBe(true);
+    expect(isDayDisabled(D(12), { disabled })).toBe(false);
+  });
+
+  it("空 matcher 不匹配任何日期", () => {
+    expect(isDayDisabled(D(10), { disabled: {} })).toBe(false);
+  });
+
+  it("matcher 不能绕过 min/max 硬边界", () => {
+    expect(
+      isDayDisabled(D(9), { min: D(10), disabled: { dayOfWeek: [0] } }),
+    ).toBe(true);
+  });
+});
