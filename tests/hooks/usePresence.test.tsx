@@ -1,7 +1,11 @@
 import { renderHook } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EXIT_FALLBACK_MS, usePresence } from "~/hooks/usePresence";
+import {
+  EXIT_FALLBACK_MS,
+  resolveExitWaitMs,
+  usePresence,
+} from "~/hooks/usePresence";
 
 function setup(
   initial: {
@@ -269,6 +273,76 @@ describe("usePresence waitFor=transition", () => {
     setVisible(false);
     flush();
 
+    expect(result()).toBe(false);
+    vi.restoreAllMocks();
+  });
+});
+
+describe("resolveExitWaitMs", () => {
+  function style(values: Partial<CSSStyleDeclaration>): void {
+    vi.spyOn(window, "getComputedStyle").mockReturnValue(
+      values as CSSStyleDeclaration,
+    );
+  }
+
+  it("取 animation duration + delay 的最大值并加缓冲", () => {
+    style({ animationDuration: "0.4s", animationDelay: "100ms" });
+
+    expect(
+      resolveExitWaitMs(document.createElement("div"), undefined, 300),
+    ).toBe(550);
+    vi.restoreAllMocks();
+  });
+
+  it("transition 模式读取 transition 时长", () => {
+    style({ transitionDuration: "450ms", transitionDelay: "0s" });
+
+    expect(
+      resolveExitWaitMs(document.createElement("div"), "transition", 300),
+    ).toBe(500);
+    vi.restoreAllMocks();
+  });
+
+  it("无单位的时长视为无效", () => {
+    style({ animationDuration: "100", animationDelay: "" });
+
+    expect(
+      resolveExitWaitMs(document.createElement("div"), undefined, 300),
+    ).toBe(300);
+    vi.restoreAllMocks();
+  });
+
+  it("多段时长取最长，无有效时长回退兜底", () => {
+    style({ animationDuration: "100ms, 0.2s", animationDelay: "" });
+    expect(
+      resolveExitWaitMs(document.createElement("div"), "animation", 300),
+    ).toBe(250);
+    vi.restoreAllMocks();
+
+    style({ animationDuration: "fast", animationDelay: "slow" });
+    expect(
+      resolveExitWaitMs(document.createElement("div"), "animation", 300),
+    ).toBe(300);
+    vi.restoreAllMocks();
+  });
+
+  it("效果里按元素动画时长等待", () => {
+    const element = document.createElement("div");
+    const { result, setVisible } = setup({ visible: true, element });
+    flush();
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      animationDuration: "500ms",
+      animationDelay: "",
+    } as CSSStyleDeclaration);
+
+    setVisible(false);
+    flush();
+    vi.advanceTimersByTime(500);
+    flush();
+    expect(result()).toBe(true);
+
+    vi.advanceTimersByTime(50);
+    flush();
     expect(result()).toBe(false);
     vi.restoreAllMocks();
   });
