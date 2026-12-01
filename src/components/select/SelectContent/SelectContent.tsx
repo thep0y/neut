@@ -225,13 +225,25 @@ export function SelectContent(props: SelectContentProps) {
   );
 
   // 高亮项变化时自动滚动到可见区域
+  // 高亮项滚入视野时只调整列表自身 scrollTop；scrollIntoView 会连带滚动页面。
   createEffect(
     () => ({ active: ctx.activeValue(), el: contentElement() }),
     ({ active, el }) => {
       if (!active || !el) return;
-      el.querySelector<HTMLElement>(
+      const option = el.querySelector<HTMLElement>(
         `[data-value="${CSS.escape(String(active))}"]`,
-      )?.scrollIntoView({ block: "nearest" });
+      );
+      if (!option) return;
+
+      const top = option.offsetTop;
+      const bottom = top + option.offsetHeight;
+      const viewTop = el.scrollTop;
+      const viewBottom = viewTop + el.clientHeight;
+      if (top < viewTop) {
+        el.scrollTop = top;
+      } else if (bottom > viewBottom) {
+        el.scrollTop = bottom - el.clientHeight;
+      }
     },
   );
 
