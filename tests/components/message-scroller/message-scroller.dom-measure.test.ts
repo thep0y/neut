@@ -189,6 +189,33 @@ describe("createDomMeasure contentBottom", () => {
     expect(result.contentBottom()).toBe(1000);
   });
 
+  it("只测量最后一行（O(1)）", () => {
+    const viewport = document.createElement("div");
+    measured(viewport, { top: 0, bottom: 400 });
+    Object.defineProperty(viewport, "scrollTop", {
+      configurable: true,
+      writable: true,
+      value: 0,
+    });
+    const content = document.createElement("div");
+    const a = document.createElement("div");
+    stubRect(a, { top: 0, bottom: 100 });
+    const b = document.createElement("div");
+    stubRect(b, { top: 100, bottom: 200 });
+    const c = document.createElement("div");
+    stubRect(c, { top: 200, bottom: 300 });
+    content.append(a, b, c);
+    const { result } = setup({ viewport, content });
+
+    const aSpy = vi.spyOn(a, "getBoundingClientRect");
+    const bSpy = vi.spyOn(b, "getBoundingClientRect");
+    flush();
+    expect(result.contentBottom()).toBe(300);
+
+    expect(aSpy).not.toHaveBeenCalled();
+    expect(bSpy).not.toHaveBeenCalled();
+  });
+
   it("排除 spacer 的高度", () => {
     const viewport = document.createElement("div");
     measured(viewport, { top: 0, bottom: 400 });
