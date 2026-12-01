@@ -68,12 +68,6 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
   function handleRef(img: HTMLImageElement) {
     if (!img) return;
 
-    // 让 Safari 重新触发 onerror（如果图片在 hydrate 前就已失败）
-    if (props.onError) {
-      // biome-ignore lint/correctness/noSelfAssign: If the image has an error before react hydrates, then the error is lost. The workaround is to wait until the image is mounted which is after hydration, then we set the src again to trigger the error handler (if there was an error).
-      img.src = img.src;
-    }
-
     if (!import.meta.env.PROD) {
       if (!props.src) {
         console.error('[Image] 缺少必填属性 "src"', img);
