@@ -61,9 +61,11 @@ translateX = -(currentIndex * itemSize) + dragOffset
    index/size，避免把状态层层传 props。
 2. **ref 必须是 signal**：键盘监听依赖根元素，ref 回调在挂载时才赋值；若按值传递会拿到
    `undefined` 且永不补挂（曾导致键盘导航完全失效）。
-3. **itemCount 同步维护**：Solid 2 的 signal 更新是 staged 的，同一 tick 连续注册多个 item 时
-   函数式 setter 的 `prev` 不包含前一次写入，必须用局部 `count` 变量同步计数。
-4. **拖拽不抢鼠标**：桌面端保留文本选择与点击，只对触摸/笔启用。
+3. **itemCount 用函数式 setter**：`registerItem` 直接 `setItemCount(n => n + 1)`；
+   Solid 2 会合并同一 tick 内的连续函数式写入，不再维护局部 `count` 影子变量。
+4. **visibleCount 单一来源**：由 `useCarousel` 派生并放进 context，`CarouselItem` 只消费，
+   取整与“未测量按 1”的语义不会在两处漂移。
+5. **拖拽不抢鼠标**：桌面端保留文本选择与点击，只对触摸/笔启用。
 
 ## 8. 测试
 
