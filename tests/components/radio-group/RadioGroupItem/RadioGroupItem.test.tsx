@@ -407,6 +407,43 @@ describe("RadioGroupItem - 键盘", () => {
     expect(b.getAttribute("aria-checked")).toBe("true");
   });
 
+  it("用户 onClick preventDefault 可取消选中", () => {
+    const view = render(() => (
+      <RadioGroup defaultValue="a">
+        <RadioGroupItem value="a" />
+        <RadioGroupItem value="b" onClick={(event) => event.preventDefault()} />
+      </RadioGroup>
+    ));
+    const b = view.container.querySelector<HTMLButtonElement>(
+      '[data-slot="radio-group-item"][data-value="b"]',
+    )!;
+
+    fireEvent.click(b);
+    flush();
+
+    expect(b.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("用户 onKeyDown preventDefault 可取消 Enter 选中", () => {
+    const view = render(() => (
+      <RadioGroup defaultValue="a">
+        <RadioGroupItem value="a" />
+        <RadioGroupItem
+          value="b"
+          onKeyDown={(event) => event.preventDefault()}
+        />
+      </RadioGroup>
+    ));
+    const b = view.container.querySelector<HTMLButtonElement>(
+      '[data-slot="radio-group-item"][data-value="b"]',
+    )!;
+
+    fireEvent.keyDown(b, { key: "Enter" });
+    flush();
+
+    expect(b.getAttribute("aria-checked")).toBe("false");
+  });
+
   it("方向键按 DOM 顺序排列，不受 value 大小影响", () => {
     const { item } = renderGroup({ defaultValue: "b" }, ["b", "a"]);
 
