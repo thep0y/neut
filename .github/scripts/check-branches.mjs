@@ -108,8 +108,13 @@ const UNREACHABLE = new Map([
     "DOM 顺序相等时按注册顺序兜底；生产路径中不同节点已由 compareDocumentOrder 分出先后",
   ],
   [
-    "src/components/questionnaire/useQuestionnaireRoot.ts:166",
+    "src/components/questionnaire/useQuestionnaireRoot.ts:169",
     "导航聚焦的兜底：pendingFocus 只在 navigate(name) 且 name 与当前激活项不同时设置，随后 activeName 由派生逻辑跟随到该名字；所有内部导航源（enabled 列表、resolveName）都只产出 enabled 中的名字，因此 state.list 必含该 handle",
+  ],
+
+  [
+    "src/components/questionnaire/useQuestionnaireRoot.ts:175",
+    "聚焦 ticket 的过期分支：Solid 2 staged writes 会合并同一 tick 的多次导航，effect 只以最终 activeName 运行一次；跨 tick 的旧微任务通常已在下次导航前执行，测试无法稳定构造",
   ],
   [
     "src/components/select/SelectItem/useSelectItem.ts:46",
