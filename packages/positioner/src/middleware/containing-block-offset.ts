@@ -1,4 +1,5 @@
 import type { Middleware } from "../types";
+import { getCachedComputedStyle } from "../utils/dom";
 
 const TRANSFORM_STYLE_PROPS = [
   "transform",
@@ -90,7 +91,7 @@ export function containingBlockOffset(): Middleware {
 function findContainingBlockAncestor(floatingEl: HTMLElement): Element | null {
   let node: Element | null = floatingEl.parentElement;
   while (node) {
-    if (establishesContainingBlock(getComputedStyle(node))) return node;
+    if (establishesContainingBlock(getCachedComputedStyle(node))) return node;
     node = node.parentElement;
   }
   return null;
