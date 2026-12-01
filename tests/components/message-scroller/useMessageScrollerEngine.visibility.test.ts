@@ -86,6 +86,19 @@ describe("useMessageScrollerEngine - 可见性（无 IntersectionObserver）", (
     fixture.cleanup();
   });
 
+  it("可见集合未变化时保留原数组引用", async () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const fixture = await mountVisibility({});
+
+    flush();
+    const before = fixture.result.visibleMessageIds();
+    fixture.viewport.dispatchEvent(new Event("scroll"));
+    await flushFrames();
+
+    expect(fixture.result.visibleMessageIds()).toBe(before);
+    fixture.cleanup();
+  });
+
   it("阅读锚点取阅读线之上最后一个锚点", async () => {
     vi.stubGlobal("IntersectionObserver", undefined);
     const fixture = await mountVisibility({});
