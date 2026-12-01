@@ -113,7 +113,7 @@ describe("Avatar - context", () => {
     flush();
 
     expect(() => render(() => <Probe />)).toThrow(
-      /useAvatarContext 必须用在 <Avatar> 内部/,
+      /<Avatar> 必须渲染在 <Avatar> 内部/,
     );
 
     error.mockRestore();

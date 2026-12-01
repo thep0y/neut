@@ -140,7 +140,7 @@ describe("Progress - 缺少 Provider", () => {
     flush();
 
     expect(() => render(() => <ProgressTrack />)).toThrow(
-      /useProgressContext 必须用在 <Progress> 内部/,
+      /<Progress> 必须渲染在 <Progress> 内部/,
     );
 
     error.mockRestore();

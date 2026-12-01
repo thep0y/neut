@@ -135,7 +135,7 @@ describe("Collapsible - 上下文约束", () => {
 
     expect(() =>
       render(() => <CollapsibleTrigger>孤立</CollapsibleTrigger>),
-    ).toThrow(/useCollapsibleContext 必须用在 <Collapsible> 内部/);
+    ).toThrow(/<Collapsible> 必须渲染在 <Collapsible> 内部/);
 
     error.mockRestore();
   });
@@ -147,7 +147,7 @@ describe("Collapsible - 上下文约束", () => {
 
     expect(() =>
       render(() => <CollapsibleContent>孤立</CollapsibleContent>),
-    ).toThrow(/useCollapsibleContext 必须用在 <Collapsible> 内部/);
+    ).toThrow(/<Collapsible> 必须渲染在 <Collapsible> 内部/);
 
     error.mockRestore();
   });

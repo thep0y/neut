@@ -56,7 +56,7 @@ describe("useCollapsibleContext", () => {
     flush();
 
     expect(() => render(() => <Probe />)).toThrow(
-      /useCollapsibleContext 必须用在 <Collapsible> 内部/,
+      /<Collapsible> 必须渲染在 <Collapsible> 内部/,
     );
 
     error.mockRestore();

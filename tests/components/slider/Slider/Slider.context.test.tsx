@@ -8,7 +8,7 @@ describe("useSliderContext", () => {
   it("脱离 Slider 渲染时抛出中文错误", () => {
     flush();
     expect(() => renderHook(() => useSliderContext())).toThrow(
-      "useSliderContext 必须用在 <Slider> 内部",
+      "<Slider> 必须渲染在 <Slider> 内部",
     );
   });
 
