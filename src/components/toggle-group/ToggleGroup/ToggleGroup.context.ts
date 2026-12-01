@@ -1,4 +1,10 @@
-import { createContext, createSignal, useContext } from "solid-js";
+import {
+  createContext,
+  createMemo,
+  createProjection,
+  createSignal,
+  useContext,
+} from "solid-js";
 import { createChangeEventDetails } from "./create-change-event-details";
 import type {
   ToggleGroupChangeHandler,
@@ -80,7 +86,19 @@ export function createToggleGroupState<
   const value = (): readonly TValue[] =>
     isControlled() ? toArray(props.value) : internalValue();
 
-  const isPressed = (v: TValue) => value().includes(v);
+  // 选中标记按值分片：切换一项只通知对应 leaf，不再让所有 item 因
+  // value() 数组变化全部重跑。
+  const flagKey = (v: TValue) => `${typeof v}:${String(v)}`;
+  const pressedFlags = createProjection<Record<string, boolean>>((draft) => {
+    const next = new Set(value().map(flagKey));
+    for (const key of Object.keys(draft)) {
+      if (!next.has(key) && draft[key]) draft[key] = false;
+    }
+    for (const key of next) {
+      if (!draft[key]) draft[key] = true;
+    }
+  }, {});
+  const isPressed = (v: TValue) => pressedFlags[flagKey(v)] === true;
 
   const toggleItem = (
     itemValue: TValue,
@@ -125,11 +143,15 @@ export function createToggleGroupState<
     return () => setItemOrder((prev) => prev.filter((item) => item !== entry));
   };
 
-  const isFirstEnabled = (v: TValue) =>
-    itemOrder().find((item) => !item.disabled())?.value === v;
-
-  const isUsable = (v: TValue) =>
-    itemOrder().some((item) => item.value === v && !item.disabled());
+  const enabledItems = createMemo(() =>
+    itemOrder().filter((item) => !item.disabled()),
+  );
+  const firstEnabledValue = createMemo(() => enabledItems()[0]?.value);
+  const usableValues = createMemo(
+    () => new Set(enabledItems().map((item) => item.value)),
+  );
+  const isFirstEnabled = (v: TValue) => firstEnabledValue() === v;
+  const isUsable = (v: TValue) => usableValues().has(v);
 
   return {
     value,
