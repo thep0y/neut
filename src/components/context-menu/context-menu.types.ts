@@ -39,8 +39,6 @@ export type ContextMenuChangeEventReason =
   | "none";
 
 /**
- * 对齐 Base UI 的 `ChangeEventDetails`。`cancel()` / `allowPropagation()` 用于在
- * 回调里干预组件的默认行为;Solid 下事件已派发,`allowPropagation` 只作为 API
  * 对齐保留(本实现不主动阻止事件传播)。
  */
 export interface ContextMenuChangeEventDetails<
@@ -52,9 +50,7 @@ export interface ContextMenuChangeEventDetails<
   /** 阻止组件处理本次变更(例如受控模式下不关闭) */
   cancel: () => void;
   /** API 对齐保留:允许事件继续传播 */
-  allowPropagation: () => void;
   readonly isCanceled: boolean;
-  readonly isPropagationAllowed: boolean;
 }
 
 /** 一个已挂载菜单项在运行时的元信息,供键盘导航 / 无障碍 / 子菜单联动使用 */

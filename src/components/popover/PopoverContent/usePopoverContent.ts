@@ -23,7 +23,7 @@ export function usePopoverContent(
 
   useEscapeLayer({
     enabled: ctx.open,
-    onEscape: () => ctx.closePopover(),
+    onEscape: (event) => ctx.closePopover("escape-key", event),
   });
 
   const pos = createPositioner(ctx.reference, ctx.floating, {
@@ -101,7 +101,7 @@ export function usePopoverContent(
         ) {
           // 不能 stopPropagation：document capture 阶段拦截会让页面其他元素
           // 收不到 pointerdown（Slider/Resizable/第三方拖拽全部失效）。
-          ctx.closePopover();
+          ctx.closePopover("outside-press", e);
         }
       };
 

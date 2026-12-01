@@ -1,4 +1,4 @@
-import { Show, omit, createMemo } from "solid-js";
+import { Show, omit } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { useTooltipContent } from "./useTooltipContent";
 import { TooltipContentContext } from "./TooltipContent.context";
@@ -29,21 +29,19 @@ export function TooltipContent(props: TooltipContentProps) {
 
   // 只摘出内部要单独处理的几个字段，剩下的（style、data-*、onXxx 等任意原生
   // prop）原样透传给内层元素——和 TooltipTrigger 是同一套约定。
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "side",
-      "align",
-      "sideOffset",
-      "alignOffset",
-      "collisionPadding",
-      "class",
-      "style",
-      "children",
-      "onMouseEnter",
-      "onMouseLeave",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "collisionPadding",
+    "class",
+    "style",
+    "children",
+    "onMouseEnter",
+    "onMouseLeave",
+  );
 
   return (
     <Show when={mounted()}>
@@ -142,7 +140,7 @@ export function TooltipContent(props: TooltipContentProps) {
                 callEventHandler(props.onMouseEnter, event);
               }}
               onMouseLeave={(event) => {
-                ctx.requestClose();
+                ctx.requestClose("hover", event);
                 callEventHandler(props.onMouseLeave, event);
               }}
               style={{
@@ -165,7 +163,7 @@ export function TooltipContent(props: TooltipContentProps) {
                 "data-[side=right]:slide-in-from-left-2",
                 props.class,
               )}
-              {...rest()}
+              {...rest}
             >
               <TooltipContentContext
                 value={{

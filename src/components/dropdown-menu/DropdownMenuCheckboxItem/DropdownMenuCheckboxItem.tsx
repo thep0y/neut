@@ -1,4 +1,4 @@
-import { Show, createMemo, omit } from "solid-js";
+import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx, dataBoolean } from "~/utils";
 import { useMenuCheckableItem } from "~/components/context-menu/context-menu.items";
@@ -9,21 +9,19 @@ import {
 import type { DropdownMenuCheckboxItemProps } from "./DropdownMenuCheckboxItem.types";
 
 export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "class",
-      "children",
-      "checked",
-      "defaultChecked",
-      "onCheckedChange",
-      "disabled",
-      "inset",
-      "label",
-      "closeOnClick",
-      "onClick",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "checked",
+    "defaultChecked",
+    "onCheckedChange",
+    "disabled",
+    "inset",
+    "label",
+    "closeOnClick",
+    "onClick",
+  );
 
   const { entry, checked, handleClick, setElement } = useMenuCheckableItem({
     component: "DropdownMenuCheckboxItem",
@@ -55,7 +53,7 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
       class={clsx(dropdownMenuCheckableItemClass, props.class)}
-      {...rest()}
+      {...rest}
     >
       <span class={dropdownMenuIndicatorClass}>
         <Show when={checked()}>

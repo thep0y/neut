@@ -1,6 +1,7 @@
 import {
   createEffect,
   createMemo,
+  createProjection,
   createSignal,
   createStore,
   createUniqueId,
@@ -78,6 +79,32 @@ export function Select<T extends SelectOptionValue = string>(
   const [items, setItems] = createStore<SelectItemMeta<SelectOptionValue>[]>(
     [],
   );
+  /**
+   * 选中/高亮标记用 store 投影按 value 分片：每个 SelectItem 只读自己的
+   * 叶子，键盘移动高亮时不会让 200+ 个选项全部重跑（O(n) 扇出 → O(1)）。
+   * 只写变化的叶子，避免整表替换导致的重复通知。
+   */
+  const itemFlags = createProjection<
+    Record<string, { selected: boolean; active: boolean }>
+  >((draft) => {
+    for (const item of items) {
+      const key = itemFlagKey(item.value);
+      const selected = value() === item.value;
+      const active = activeValue() === item.value;
+      const current = draft[key];
+      if (!current) {
+        draft[key] = { selected, active };
+      } else {
+        if (current.selected !== selected) current.selected = selected;
+        if (current.active !== active) current.active = active;
+      }
+    }
+  }, {});
+  const isSelectedFlag = (v: SelectOptionValue) =>
+    itemFlags[itemFlagKey(v)]?.selected === true;
+  const isActiveFlag = (v: SelectOptionValue) =>
+    itemFlags[itemFlagKey(v)]?.active === true;
+
   const contentId = `select-content-${createUniqueId()}`;
   const triggerId = `select-trigger-${createUniqueId()}`;
   const valueId = `select-value-${createUniqueId()}`;
@@ -87,6 +114,10 @@ export function Select<T extends SelectOptionValue = string>(
   // SelectValue 在选项未挂载时也能显示正确文本。
   const labelCache = new Map<SelectOptionValue, string>();
   const providedItems = () => props.items;
+
+  function itemFlagKey(value: SelectOptionValue): string {
+    return `${typeof value}:${String(value)}`;
+  }
 
   const upsertItem = (item: SelectItemMeta<SelectOptionValue>) => {
     labelCache.set(item.value, item.label);
@@ -171,6 +202,8 @@ export function Select<T extends SelectOptionValue = string>(
     unregisterItem,
     activeValue: activeValue as SelectContextValue["activeValue"],
     setActiveValue: setActiveValue as SelectContextValue["setActiveValue"],
+    isSelected: isSelectedFlag,
+    isActive: isActiveFlag,
     selectValue,
     close,
   };

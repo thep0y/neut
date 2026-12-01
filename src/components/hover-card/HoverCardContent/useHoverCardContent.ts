@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
+import { usePresence } from "~/hooks";
 import {
   containingBlockOffset,
   createPositioner,
@@ -10,9 +11,6 @@ import {
 import { toPlacement } from "~/lib";
 import { useHoverCardContext } from "../hover-card.context";
 import type { HoverCardContentProps } from "../hover-card.types";
-
-/** 未触发 animationend 时的兜底卸载延迟 */
-const EXIT_FALLBACK_MS = 300;
 
 /**
  * HoverCardContent 的定位与挂载生命周期:
@@ -64,48 +62,13 @@ export function useHoverCardContent(props: () => HoverCardContentProps) {
   );
 
   const [contentElement, setContentElement] = createSignal<HTMLElement>();
-  /**
-   * 退场动画是否已经结束。mounted 用 memo 派生（visible 变化必须同帧一致），
-   * effect 只接动画/兜底定时器；回写 mounted 信号会触发 EFFECT_RELAY_TEAR。
-   */
-  const [exitDone, setExitDone] = createSignal(untrack(() => !isVisible()));
-  const mounted = createMemo<boolean>((previous) => {
-    if (isVisible()) return true;
-    return !!previous && !exitDone();
+  // 与 Tooltip/Popover/菜单共用同一套 Presence：关闭后等 animationend 或
+  // 300ms 兜底再卸载，避免 HoverCard 自己再维护一份退场状态机。
+  const mounted = usePresence({
+    visible: isVisible,
+    element: contentElement,
+    skipWhenNoAnimation: false,
   });
-
-  let wasVisible: boolean | undefined;
-  // compute 只读依赖；effect 里落 mounted 状态并接动画/兜底定时器。
-  createEffect(
-    () => ({ visible: isVisible(), element: contentElement() }),
-    ({ visible, element }) => {
-      const previous = wasVisible;
-      wasVisible = visible;
-
-      if (visible) {
-        setExitDone(false);
-        return;
-      }
-      if (!previous || !element) {
-        setExitDone(true);
-        return;
-      }
-
-      const handleAnimationEnd = (event: AnimationEvent) => {
-        if (event.target !== element) return;
-        setExitDone(true);
-      };
-      element.addEventListener("animationend", handleAnimationEnd);
-      const fallback = window.setTimeout(
-        () => setExitDone(true),
-        EXIT_FALLBACK_MS,
-      );
-      return () => {
-        element.removeEventListener("animationend", handleAnimationEnd);
-        window.clearTimeout(fallback);
-      };
-    },
-  );
 
   return {
     ctx,

@@ -1,4 +1,5 @@
 import { createContext, useContext } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type {
   ContextMenuGroupContextValue,
   ContextMenuPopupContextValue,
@@ -12,45 +13,27 @@ import type {
  * 属于实现细节,不对外导出。
  */
 
-export const ContextMenuPopupContext =
-  createContext<ContextMenuPopupContextValue | null>(null);
+const { Context: ContextMenuPopupContext, use: useContextMenuPopup } =
+  createRequiredContext<ContextMenuPopupContextValue>("ContextMenuContent");
 
-export function useContextMenuPopup(
-  component: string,
-): ContextMenuPopupContextValue {
-  const ctx = useContext(ContextMenuPopupContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <ContextMenuContent> 内部`);
-  }
-  return ctx;
-}
+export { ContextMenuPopupContext, useContextMenuPopup };
 
-export const ContextMenuSubmenuContext =
-  createContext<ContextMenuSubmenuContextValue | null>(null);
+const { Context: ContextMenuSubmenuContext, use: useContextMenuSubmenu } =
+  createRequiredContext<ContextMenuSubmenuContextValue>("ContextMenuSub");
 
-export function useContextMenuSubmenu(
-  component: string,
-): ContextMenuSubmenuContextValue {
-  const ctx = useContext(ContextMenuSubmenuContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <ContextMenuSub> 内部`);
-  }
-  return ctx;
-}
+export { ContextMenuSubmenuContext, useContextMenuSubmenu };
 
-export const ContextMenuRadioGroupContext =
-  createContext<ContextMenuRadioGroupContextValue | null>(null);
+const { Context: ContextMenuRadioGroupContext, use: useContextMenuRadioGroup } =
+  createRequiredContext<ContextMenuRadioGroupContextValue>(
+    "ContextMenuRadioGroup",
+  );
 
-export function useContextMenuRadioGroup(
-  component: string,
-): ContextMenuRadioGroupContextValue {
-  const ctx = useContext(ContextMenuRadioGroupContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <ContextMenuRadioGroup> 内部`);
-  }
-  return ctx;
-}
+export { ContextMenuRadioGroupContext, useContextMenuRadioGroup };
 
+/**
+ * Group 是可选 Context：Label 等子组件在不套 Group 时也会直接读它，
+ * 因此保留 null 默认值；需要强制 Provider 的调用方走下面的 hook。
+ */
 export const ContextMenuGroupContext =
   createContext<ContextMenuGroupContextValue | null>(null);
 

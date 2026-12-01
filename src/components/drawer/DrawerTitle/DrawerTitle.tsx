@@ -1,11 +1,11 @@
-import { createUniqueId, onSettled, omit, createMemo } from "solid-js";
+import { createUniqueId, onSettled, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerTitleProps } from "./DrawerTitle.types";
 
 export function DrawerTitle(props: DrawerTitleProps) {
   const ctx = useDrawerContext("DrawerTitle");
-  const rest = createMemo(() => ({ ...omit(props, "class") }));
+  const rest = omit(props, "class");
   const id = `drawer-title-${createUniqueId()}`;
 
   onSettled(() => {
@@ -15,7 +15,7 @@ export function DrawerTitle(props: DrawerTitleProps) {
 
   return (
     <h2
-      {...rest()}
+      {...rest}
       id={id}
       data-slot="drawer-title"
       class={[

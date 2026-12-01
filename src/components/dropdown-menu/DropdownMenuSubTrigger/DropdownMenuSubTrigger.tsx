@@ -1,4 +1,4 @@
-import { createMemo, omit } from "solid-js";
+import { omit } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
 import { clsx, createRefEffect } from "~/utils";
 import { useMenuSubTrigger } from "~/components/context-menu/context-menu.items";
@@ -6,20 +6,18 @@ import { dropdownMenuSubTriggerClass } from "../dropdown-menu.styles";
 import type { DropdownMenuSubTriggerProps } from "./DropdownMenuSubTrigger.types";
 
 export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "class",
-      "children",
-      "inset",
-      "disabled",
-      "label",
-      "openOnHover",
-      "delay",
-      "closeDelay",
-      "onClick",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "inset",
+    "disabled",
+    "label",
+    "openOnHover",
+    "delay",
+    "closeDelay",
+    "onClick",
+  );
 
   const {
     entry,
@@ -59,7 +57,7 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
       onPointerLeave={handlePointerLeave}
       onPointerMove={() => entry.highlight()}
       class={clsx(dropdownMenuSubTriggerClass, props.class)}
-      {...rest()}
+      {...rest}
     >
       {props.children}
       <ChevronRight class="ml-auto" />

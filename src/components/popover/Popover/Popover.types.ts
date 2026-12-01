@@ -1,11 +1,21 @@
 import type { Accessor, ParentProps } from "solid-js";
+import type { ChangeEventDetails } from "~/utils";
+
+export type PopoverChangeEventReason =
+  | "trigger-press"
+  | "outside-press"
+  | "escape-key"
+  | "none";
+
+export type PopoverChangeEventDetails =
+  ChangeEventDetails<PopoverChangeEventReason>;
 
 export interface PopoverProps extends ParentProps {
   /** 受控打开状态；不传则内部自管理（非受控模式） */
   open?: boolean;
   /** 非受控模式下的初始打开状态 */
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean, details: PopoverChangeEventDetails) => void;
   disabled?: boolean;
   /** 是否启用 modal 模式：开启后内容可聚焦、Tab 循环并移入焦点 */
   modal?: boolean;
@@ -25,7 +35,7 @@ export interface PopoverContextValue {
   setReference: (el: Element | undefined) => void;
   floating: Accessor<HTMLElement | undefined>;
   setFloating: (el: HTMLElement | undefined) => void;
-  openPopover: () => void;
-  closePopover: () => void;
-  togglePopover: () => void;
+  openPopover: (reason?: PopoverChangeEventReason, event?: Event) => void;
+  closePopover: (reason?: PopoverChangeEventReason, event?: Event) => void;
+  togglePopover: (reason?: PopoverChangeEventReason, event?: Event) => void;
 }

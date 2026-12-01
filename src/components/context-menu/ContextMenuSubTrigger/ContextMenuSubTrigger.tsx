@@ -1,4 +1,4 @@
-import { createMemo, omit } from "solid-js";
+import { omit } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
 import { clsx, createRefEffect } from "~/utils";
 import { useMenuSubTrigger } from "../context-menu.items";
@@ -10,20 +10,18 @@ import type { ContextMenuSubTriggerProps } from "./ContextMenuSubTrigger.types";
  * 悬停 `delay` 毫秒后打开，点击切换，右方向键由父浮层的键盘处理逻辑打开。
  */
 export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "class",
-      "children",
-      "inset",
-      "disabled",
-      "label",
-      "openOnHover",
-      "delay",
-      "closeDelay",
-      "onClick",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "inset",
+    "disabled",
+    "label",
+    "openOnHover",
+    "delay",
+    "closeDelay",
+    "onClick",
+  );
 
   const {
     entry,
@@ -63,7 +61,7 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
       onPointerLeave={handlePointerLeave}
       onPointerMove={() => entry.highlight()}
       class={clsx(contextMenuSubTriggerClass, props.class)}
-      {...rest()}
+      {...rest}
     >
       {props.children}
       <ChevronRight class="ml-auto" />

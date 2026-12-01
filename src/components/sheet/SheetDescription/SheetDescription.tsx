@@ -1,4 +1,4 @@
-import { createUniqueId, onSettled, omit, createMemo } from "solid-js";
+import { createUniqueId, onSettled, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useDialogContentContext } from "~/components/dialog";
 import { classes } from "./SheetDescription.styles";
@@ -6,7 +6,7 @@ import type { SheetDescriptionProps } from "../sheet.types";
 
 export function SheetDescription(props: SheetDescriptionProps) {
   const { setDescriptionID } = useDialogContentContext();
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
   const id = createUniqueId();
 
   onSettled(() => {
@@ -19,7 +19,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
       id={id}
       data-slot="sheet-description"
       class={[clsx(classes, props.class)]}
-      {...others()}
+      {...others}
     />
   );
 }

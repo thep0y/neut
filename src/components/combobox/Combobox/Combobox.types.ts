@@ -73,6 +73,10 @@ export interface ComboboxContextValue<T = unknown> {
   ) => void;
   selectItem: (item: T, event?: Event) => void;
   isSelected: (item: T) => boolean;
+  /** 按 item 读取高亮标记（store 投影，只通知变化的项） */
+  isItemActive: (item: T) => boolean;
+  /** 按 item 读取选中标记（store 投影，只通知变化的项） */
+  isItemSelected: (item: T) => boolean;
   /** 选项自身是否 disabled（供键盘跳过与提交守卫） */
   isItemDisabled: (item: T) => boolean;
   /** ComboboxItem 挂载时登记 disabled 状态，返回取消登记函数 */

@@ -1,21 +1,18 @@
-import { Show, createEffect, createMemo, createSignal } from "solid-js";
+import { Show, createEffect, createSignal } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx, dataBoolean } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import type { JSX } from "@solidjs/web";
 
-export function ComboboxItem(props: {
-  // biome-ignore lint/suspicious/noExplicitAny: 子组件不感知 Combobox 泛型 T；unknown 会让使用方的 render-prop 参数失去推断（被迫逐处断言）。登记为待上下文泛型化后收敛
-  value: any;
+export function ComboboxItem<T = unknown>(props: {
+  value: T;
   children?: JSX.Element;
   class?: string;
   disabled?: boolean;
 }) {
-  const ctx = useComboboxContext("ComboboxItem");
-  const selected = createMemo(() => ctx.isSelected(props.value));
-  const active = createMemo(
-    () => ctx.filteredItems()[ctx.activeIndex()] === props.value,
-  );
+  const ctx = useComboboxContext<T>("ComboboxItem");
+  const selected = () => ctx.isItemSelected(props.value);
+  const active = () => ctx.isItemActive(props.value);
   const [hovered, setHovered] = createSignal(false);
 
   // 禁用项注册到 context 的禁用集合；value 或 disabled 变化时重新登记，

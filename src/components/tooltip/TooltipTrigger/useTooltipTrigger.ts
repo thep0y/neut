@@ -39,31 +39,31 @@ export function useTooltipTrigger(): UseTooltipTriggerResult {
       // 放任它会和随后的 mousedown / focus 抢开关。触摸设备交给
       // focus（键盘/读屏）或使用方自己的点击逻辑。
       if ((event as PointerEvent).pointerType === "touch") return;
-      if (!ctx.disabled()) ctx.requestOpen();
+      if (!ctx.disabled()) ctx.requestOpen("hover", event);
     };
-    const onPointerLeave = () => {
-      ctx.requestClose();
+    const onPointerLeave = (event: Event) => {
+      ctx.requestClose("hover", event);
     };
     const onFocus = () => {
       // 紧跟在 mousedown 后面的这次 focus 是浏览器自动带出来的副作用，
       // 不代表用户在用键盘导航，不应该重新打开刚被 mousedown 关掉的 tooltip。
       if (isPointerDown) return;
-      if (!ctx.disabled()) ctx.openImmediate();
+      if (!ctx.disabled()) ctx.openImmediate("focus", event);
     };
-    const onBlur = () => {
-      ctx.closeImmediate();
+    const onBlur = (event: Event) => {
+      ctx.closeImmediate("focus", event);
     };
     const onKeyDown = (e: Event) => {
       const keyboardEvent = e as KeyboardEvent;
       if (keyboardEvent.key === "Escape" && ctx.open()) {
         keyboardEvent.stopPropagation();
-        ctx.closeImmediate();
+        ctx.closeImmediate("escape-key", e);
       }
     };
-    const onMouseDown = () => {
+    const onMouseDown = (event: Event) => {
       isPointerDown = true;
       if (ctx.disabled()) return;
-      if (ctx.open()) ctx.closeImmediate();
+      if (ctx.open()) ctx.closeImmediate("mousedown", event);
     };
     // 标记要在 mouseup 时清掉，而且特意监听 document 而不是元素自己的
     // mouseup——如果鼠标按下后拖动到元素外面再松开，元素自己收不到 mouseup，

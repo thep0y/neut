@@ -1,12 +1,7 @@
-import { createContext, useContext } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { DrawerContextValue } from "./Drawer.types";
 
-export const DrawerContext = createContext<DrawerContextValue | null>(null);
+const { Context: DrawerContext, use: useDrawerContext } =
+  createRequiredContext<DrawerContextValue>("Drawer");
 
-export function useDrawerContext(component: string): DrawerContextValue {
-  const ctx = useContext(DrawerContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <Drawer> 内部`);
-  }
-  return ctx;
-}
+export { DrawerContext, useDrawerContext };

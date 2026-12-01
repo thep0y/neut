@@ -1,4 +1,4 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import type { SelectGroupProps } from "./SelectGroup.types";
 import { clsx } from "~/utils";
 
@@ -9,14 +9,14 @@ import { clsx } from "~/utils";
  * 此前实现只渲染 `{props.children}`，调用方传的 class、data-* 全被静默丢弃。
  */
 export function SelectGroup(props: SelectGroupProps) {
-  const others = createMemo(() => ({ ...omit(props, "class", "children") }));
+  const others = omit(props, "class", "children");
 
   return (
     <div
       data-slot="select-group"
       role="group"
       class={[clsx(props.class)]}
-      {...others()}
+      {...others}
     >
       {props.children}
     </div>

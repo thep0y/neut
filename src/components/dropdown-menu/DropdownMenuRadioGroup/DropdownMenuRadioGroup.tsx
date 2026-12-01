@@ -1,4 +1,4 @@
-import { createMemo, createSignal, omit, untrack } from "solid-js";
+import { untrack, createMemo, createSignal, omit } from "solid-js";
 import {
   ContextMenuGroupContext,
   ContextMenuRadioGroupContext,
@@ -11,17 +11,15 @@ import { createChangeEventDetails } from "~/components/context-menu/context-menu
 import type { DropdownMenuRadioGroupProps } from "./DropdownMenuRadioGroup.types";
 
 export function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps) {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "class",
-      "children",
-      "value",
-      "defaultValue",
-      "onValueChange",
-      "disabled",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "disabled",
+  );
 
   // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
   const [internalValue, setInternalValue] = createSignal(
@@ -54,7 +52,7 @@ export function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps) {
           aria-labelledby={labelId()}
           data-slot="dropdown-menu-radio-group"
           class={props.class}
-          {...rest()}
+          {...rest}
         >
           {props.children}
         </div>

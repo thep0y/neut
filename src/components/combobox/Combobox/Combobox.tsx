@@ -1,9 +1,10 @@
 import {
-  createEffect,
-  createMemo,
-  createSignal,
-  createUniqueId,
   untrack,
+  createMemo,
+  createProjection,
+  createSignal,
+  createStore,
+  createUniqueId,
 } from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { createChangeEventDetails } from "~/utils";
@@ -31,18 +32,14 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
     () => props.itemToStringValue ?? DEFAULT_ITEM_TO_STRING,
   );
 
-  // 以下都是只当初始种子读取一次的派生值，后续由 value()/open() 等派生逻辑驱动；
-  // 在组件体里直接读响应式 props 会被判为 STRICT_READ_UNTRACKED，用 untrack 声明意图。
-  const initialValue = untrack(() =>
-    props.value !== undefined ? props.value : props.defaultValue,
-  );
-  const [inputValue, setInputValue] = createSignal(
-    untrack(() =>
-      initialValue == null || Array.isArray(initialValue)
-        ? ""
-        : itemToStringValue()(initialValue as T),
-    ),
-  );
+  // 输入框文本是 value 的派生值 + 用户正在编辑时的临时覆盖：
+  // - 没有覆盖时直接显示当前 value 的文本（受控 value 外部变化会自动跟随）；
+  // - 用户输入时记录当时的 value 快照；value 一旦变化，覆盖自动失效。
+  // 这样不需要 effect 回写 inputValue（避免 EFFECT_RELAY_TEAR / 受控失步）。
+  const [editing, setEditing] = createSignal<{
+    value: T | T[] | null | undefined;
+    text: string;
+  } | null>(null);
   const [filterValue, setFilterValue] = createSignal("");
   // 内部值按 unknown 存：createSignal 的泛型重载不接受含 undefined 的联合，
   // 而读取侧本来就要按受控/非受控收窄，没必要为此引入 any。
@@ -54,6 +51,19 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
       ? props.value
       : (internalValue() as T | T[] | null | undefined),
   );
+
+  const selectedText = createMemo(() => {
+    const current = value();
+    return current == null || Array.isArray(current)
+      ? ""
+      : itemToStringValue()(current as T);
+  });
+  const inputValue = createMemo(() => {
+    const draft = editing();
+    if (draft !== null && draft.value === value()) return draft.text;
+    return selectedText();
+  });
+  const setInputValue = (text: string) => setEditing({ value: value(), text });
 
   const setValue = (
     next: T | T[] | null,
@@ -96,18 +106,6 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
     if (props.open === undefined) setInternalOpen(next);
   };
 
-  /**
-   * 高亮下标分两层：
-   * - `internalActiveIndex` 只在打开期间真正被写入（键盘/过滤/悬停）；
-   * - 对外的 `activeIndex` 用 memo 派生：关闭时同帧就是 -1。
-   *
-   * 之前关闭时用 effect 回写 `activeIndex = -1`：`aria-activedescendant` 是
-   * Input 的 props 之一，effect 的补写会让它先带着旧下标渲染一帧再改 -1
-   * （Solid 2 报 EFFECT_RELAY_TEAR）。派生后同一 flush 内即是一致值。
-   */
-  const [internalActiveIndex, setInternalActiveIndex] = createSignal(-1);
-  const activeIndex = createMemo(() => (open() ? internalActiveIndex() : -1));
-  const setActiveIndex = (index: number) => setInternalActiveIndex(index);
   const [reference, setReference] = createSignal<HTMLElement>();
   const [floating, setFloating] = createSignal<HTMLElement>();
   const contentId = `combobox-content-${createUniqueId()}`;
@@ -152,49 +150,65 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
     );
   });
 
-  const [disabledItems, setDisabledItems] = createSignal<Set<T>>(new Set());
-  const isItemDisabled = (item: T) => disabledItems().has(item);
+  // 禁用项按 optionId 存到 store 的布尔叶子：每个 item 只订阅自己的 key，
+  // 不再每次注册都复制整个 Set 并让所有 item 重跑。
+  const [disabledMap, setDisabledMap] = createStore<Record<string, boolean>>(
+    {},
+  );
+  const [disabledVersion, setDisabledVersion] = createSignal(0);
+  const isItemDisabled = (item: T) => !!disabledMap[optionId(item)];
   const registerItemDisabled = (item: T) => {
-    setDisabledItems((prev) => {
-      const next = new Set(prev);
-      next.add(item);
-      return next;
+    const id = optionId(item);
+    setDisabledMap((draft) => {
+      draft[id] = true;
     });
+    setDisabledVersion((version) => version + 1);
     return () => {
-      setDisabledItems((prev) => {
-        const next = new Set(prev);
-        next.delete(item);
-        return next;
+      setDisabledMap((draft) => {
+        draft[id] = false;
       });
+      setDisabledVersion((version) => version + 1);
     };
   };
 
-  // 关闭时复位内部下标，下一次打开和以前一样从 -1 开始；
-  // 对外 activeIndex 已由 memo 在关闭时直接给出 -1，这里不需要、也不能再
-  // 回写对外值（否则又是 effect 中转的撕裂）。
-  createEffect(
-    () => open(),
-    (open) => {
-      if (!open) setInternalActiveIndex(-1);
-    },
+  /**
+   * 高亮 = 用户覆盖 + 派生默认值的组合：
+   * - 用户键盘/悬停写入 override（带当前 open/filter/disabled 快照 token）；
+   * - token 变化（打开、过滤、禁用项变化）后旧 override 自动失效，
+   *   退回 autoHighlight 派生的第一个可用项；
+   * - 关闭时 derive 直接给 -1，不需要 effect 复位。
+   *
+   * 这样 autoHighlight 不再用 effect 回写内部下标，也避免了下游先看到
+   * “新过滤结果 + 旧高亮”的撕裂帧。
+   */
+  // autoHighlight 需要随过滤结果重新落点，因此 token 包含过滤器快照；
+  // 非 auto 模式下用户高亮跨过滤保留（与旧的内置 signal 行为一致）。
+  const activeToken = createMemo(() =>
+    autoHighlight()
+      ? {
+          open: open(),
+          filtered: filteredItems(),
+          disabled: disabledVersion(),
+        }
+      : { open: open() },
   );
-
-  // autoHighlight：打开或过滤结果变化时把高亮落到第一个可用项。
-  // compute 只读依赖，apply 写 activeIndex；写入不会反过来触发本 effect。
-  createEffect(
-    () => ({
-      open: open(),
-      auto: autoHighlight(),
-      filtered: filteredItems(),
-      disabledItems: disabledItems(),
-    }),
-    ({ open: isOpen, auto, filtered, disabledItems: disabledSet }) => {
-      if (!isOpen || !auto) return;
-      const index = filtered.findIndex((item) => !disabledSet.has(item));
-      if (index !== -1) setInternalActiveIndex(index);
-    },
-  );
-
+  const autoActiveIndex = createMemo(() => {
+    if (!open() || !autoHighlight()) return -1;
+    const list = filteredItems();
+    return list.findIndex((item) => !isItemDisabled(item));
+  });
+  const [activeOverride, setActiveOverride] = createSignal<{
+    token: unknown;
+    index: number;
+  }>();
+  const activeIndex = createMemo(() => {
+    if (!open()) return -1;
+    const override = activeOverride();
+    if (override && override.token === activeToken()) return override.index;
+    return autoActiveIndex();
+  });
+  const setActiveIndex = (index: number) =>
+    setActiveOverride({ token: activeToken(), index });
   const selectedItems = createMemo(() => {
     const current = value();
     if (current == null) return [] as T[];
@@ -203,6 +217,49 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
 
   const isSelected = (item: T) =>
     selectedItems().some((selected) => selected === item);
+
+  /**
+   * 过滤结果的下标表 + 按 index 分片的 active/selected 标记投影。
+   * 每个 ComboboxItem 只读自己 index 的叶子：高亮或勾选变化只通知变化的项，
+   * 不再让整个下拉列表重跑（filteredItems 变化时下标表才重建）。
+   */
+  const itemIndex = createMemo(() => {
+    const map = new Map<T, number>();
+    filteredItems().forEach((item, index) => {
+      map.set(item, index);
+    });
+    return map;
+  });
+  const itemFlags = createProjection<
+    Record<string, { active: boolean; selected: boolean }>
+  >((draft) => {
+    const list = filteredItems();
+    const active = activeIndex();
+    const selected = selectedItems();
+    for (let index = 0; index < list.length; index++) {
+      const key = String(index);
+      const next = {
+        active: index === active,
+        selected: selected.some((item) => item === list[index]),
+      };
+      const current = draft[key];
+      if (!current) {
+        draft[key] = next;
+      } else {
+        if (current.active !== next.active) current.active = next.active;
+        if (current.selected !== next.selected)
+          current.selected = next.selected;
+      }
+    }
+  }, {});
+  const isItemActive = (item: T) => {
+    const index = itemIndex().get(item);
+    return index !== undefined && itemFlags[String(index)]?.active === true;
+  };
+  const isItemSelected = (item: T) => {
+    const index = itemIndex().get(item);
+    return index !== undefined && itemFlags[String(index)]?.selected === true;
+  };
 
   const close = (reason: ComboboxOpenChangeReason = "none", event?: Event) =>
     setOpen(false, reason, event);
@@ -248,6 +305,8 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
     setValue,
     selectItem,
     isSelected,
+    isItemActive,
+    isItemSelected,
     isItemDisabled,
     registerItemDisabled,
     itemToStringValue: (item) => itemToStringValue()(item),

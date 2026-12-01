@@ -1,4 +1,4 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerOverlayProps } from "./DrawerOverlay.types";
@@ -6,11 +6,11 @@ import type { DrawerOverlayProps } from "./DrawerOverlay.types";
 /** 遮罩：点击关闭（disablePointerDismissal 时除外），随开关淡入淡出 */
 export function DrawerOverlay(props: DrawerOverlayProps) {
   const ctx = useDrawerContext("DrawerOverlay");
-  const rest = createMemo(() => ({ ...omit(props, "class", "onClick") }));
+  const rest = omit(props, "class", "onClick");
 
   return (
     <div
-      {...rest()}
+      {...rest}
       data-slot="drawer-overlay"
       data-state={ctx.open() ? "open" : "closed"}
       aria-hidden="true"

@@ -76,6 +76,10 @@ export interface SelectContextValue<
   /** 键盘/鼠标悬停高亮的项 */
   activeValue: Accessor<T | undefined>;
   setActiveValue: (v: T | undefined) => void;
+  /** 按 value 读取选中标记（store 投影，只通知变化的项） */
+  isSelected: (v: T) => boolean;
+  /** 按 value 读取高亮标记（store 投影，只通知变化的项） */
+  isActive: (v: T) => boolean;
   /** 选中某项后调用：设值、关闭、把 focus 还给 trigger */
   selectValue: (v: T) => void;
   /** 单纯关闭（不选择任何值），键盘 Esc / 点击外部时用 */

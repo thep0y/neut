@@ -1,12 +1,9 @@
-import {
-  createMemo,
-  createSignal,
-  createUniqueId,
-  onSettled,
-  untrack,
-} from "solid-js";
+import { untrack, createMemo, createSignal, createUniqueId } from "solid-js";
+import { useHoverIntent } from "~/hooks";
 import { HoverCardContext } from "../hover-card.context";
+import { createChangeEventDetails } from "~/utils";
 import type {
+  HoverCardChangeEventReason,
   HoverCardContextValue,
   HoverCardProps,
 } from "../hover-card.types";
@@ -31,64 +28,51 @@ export function HoverCard(props: HoverCardProps): JSX.Element {
   const [reference, setReference] = createSignal<Element>();
   const [floating, setFloating] = createSignal<HTMLElement>();
 
-  let openTimer: number | undefined;
-  let closeTimer: number | undefined;
-  const clearTimers = () => {
-    if (openTimer !== undefined) {
-      window.clearTimeout(openTimer);
-      openTimer = undefined;
-    }
-    if (closeTimer !== undefined) {
-      window.clearTimeout(closeTimer);
-      closeTimer = undefined;
-    }
-  };
-
-  const commit = (next: boolean) => {
+  const commit = (
+    next: boolean,
+    reason: HoverCardChangeEventReason = "none",
+    event?: Event,
+  ) => {
     // 已处于目标状态时不再回调：openImmediate 可能重复触发，
     // closeImmediate 也可能在从未打开时被调用。
     if (next === open()) return;
+    const details = createChangeEventDetails(reason, event);
+    props.onOpenChange?.(next, details);
+    if (details.isCanceled) return;
     if (props.open === undefined) setInternalOpen(next);
-    props.onOpenChange?.(next);
   };
 
-  const requestOpen = (delayOverride?: number) => {
-    clearTimers();
-    if (disabled() || open()) return;
-    openTimer = window.setTimeout(
-      () => commit(true),
-      delayOverride ?? props.delay ?? DEFAULT_DELAY,
-    );
-  };
+  const intent = useHoverIntent<HoverCardChangeEventReason>({
+    open,
+    disabled,
+    commit,
+    openDelay: () => props.delay ?? DEFAULT_DELAY,
+    closeDelay: () => props.closeDelay ?? DEFAULT_CLOSE_DELAY,
+  });
 
-  const requestClose = (closeDelayOverride?: number) => {
-    clearTimers();
-    closeTimer = window.setTimeout(
-      () => commit(false),
-      closeDelayOverride ?? props.closeDelay ?? DEFAULT_CLOSE_DELAY,
-    );
-  };
+  const requestOpen = (
+    delayOverride?: number,
+    reason: HoverCardChangeEventReason = "hover",
+    event?: Event,
+  ) => intent.requestOpen(reason, event, delayOverride);
 
-  const openImmediate = () => {
-    if (disabled()) return;
-    clearTimers();
-    commit(true);
-  };
+  const requestClose = (
+    closeDelayOverride?: number,
+    reason: HoverCardChangeEventReason = "hover",
+    event?: Event,
+  ) => intent.requestClose(reason, event, closeDelayOverride);
 
-  const closeImmediate = () => {
-    clearTimers();
-    commit(false);
-  };
+  const openImmediate = (
+    reason: HoverCardChangeEventReason = "none",
+    event?: Event,
+  ) => intent.openImmediate(reason, event);
 
-  const keepOpen = () => {
-    if (closeTimer !== undefined) {
-      window.clearTimeout(closeTimer);
-      closeTimer = undefined;
-    }
-  };
+  const closeImmediate = (
+    reason: HoverCardChangeEventReason = "none",
+    event?: Event,
+  ) => intent.closeImmediate(reason, event);
 
-  // 组件级 teardown：定时器随 owner 释放，交给 onSettled 的返回值统一回收。
-  onSettled(() => clearTimers);
+  const keepOpen = intent.keepOpen;
 
   const ctx: HoverCardContextValue = {
     open,

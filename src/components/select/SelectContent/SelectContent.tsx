@@ -2,15 +2,17 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onSettled,
   omit,
   untrack,
 } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { useSelectContent } from "./useSelectContent";
-import { useEscapeLayer } from "~/hooks";
+import { useEscapeLayer, useOutsidePress } from "~/hooks";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import type { SelectContentProps } from "./SelectContent.types";
 import { clsx, createRefEffect } from "~/utils";
+import { createTypeahead } from "~/utils/typeahead";
 import { getAlignment, getSide } from "~/lib";
 
 export function SelectContent(props: SelectContentProps) {
@@ -31,22 +33,20 @@ export function SelectContent(props: SelectContentProps) {
     onEscape: () => ctx.close(),
   });
 
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "side",
-      "align",
-      "sideOffset",
-      "alignOffset",
-      "alignItemWithTrigger",
-      "placement",
-      "collisionPadding",
-      "deferItems",
-      "class",
-      "style",
-      "children",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "alignItemWithTrigger",
+    "placement",
+    "collisionPadding",
+    "deferItems",
+    "class",
+    "style",
+    "children",
+  );
 
   /**
    * 对外的定位状态：`data-side` 在“选中项对齐”时是 `none`（对齐 Base UI），
@@ -71,6 +71,7 @@ export function SelectContent(props: SelectContentProps) {
   const [itemsMounted, setItemsMounted] = createSignal(
     !props.deferItems || untrack(ctx.open),
   );
+
   createEffect(
     () => ctx.open(),
     (open) => {
@@ -95,6 +96,30 @@ export function SelectContent(props: SelectContentProps) {
 
   const enabledItems = createMemo(() => ctx.items.filter((it) => !it.disabled));
 
+  const typeahead = createTypeahead({
+    candidates: () =>
+      enabledItems().map((item, index) => ({
+        id: String(index),
+        label: item.label,
+      })),
+    activeId: () => {
+      const index = enabledItems().findIndex(
+        (item) => item.value === ctx.activeValue(),
+      );
+      return index === -1 ? undefined : String(index);
+    },
+    onMatch: (id) => {
+      ctx.setActiveValue(enabledItems()[Number(id)].value);
+    },
+  });
+  onSettled(() => typeahead.dispose);
+  createEffect(
+    () => ctx.open(),
+    (open) => {
+      if (!open) typeahead.reset();
+    },
+  );
+
   const moveActive = (dir: 1 | -1) => {
     const list = enabledItems();
     if (list.length === 0) return;
@@ -110,6 +135,13 @@ export function SelectContent(props: SelectContentProps) {
     ctx.setActiveValue(list[nextIndex].value);
   };
 
+  const moveActiveTo = (index: number) => {
+    const list = enabledItems();
+    if (list.length === 0) return;
+    const clamped = Math.max(0, Math.min(index, list.length - 1));
+    ctx.setActiveValue(list[clamped].value);
+  };
+
   const onKeyDown = (e: KeyboardEvent) => {
     switch (e.key) {
       case "ArrowDown":
@@ -119,6 +151,28 @@ export function SelectContent(props: SelectContentProps) {
       case "ArrowUp":
         e.preventDefault();
         moveActive(-1);
+        break;
+      case "Home":
+        e.preventDefault();
+        moveActiveTo(0);
+        break;
+      case "End":
+        e.preventDefault();
+        moveActiveTo(enabledItems().length - 1);
+        break;
+      case "PageDown":
+        e.preventDefault();
+        moveActiveTo(
+          enabledItems().findIndex((item) => item.value === ctx.activeValue()) +
+            10,
+        );
+        break;
+      case "PageUp":
+        e.preventDefault();
+        moveActiveTo(
+          enabledItems().findIndex((item) => item.value === ctx.activeValue()) -
+            10,
+        );
         break;
       case "Enter":
       case " ":
@@ -133,36 +187,32 @@ export function SelectContent(props: SelectContentProps) {
       case "Tab":
         ctx.setOpen(false);
         break;
+      default:
+        // 可打印字符：typeahead 跳转（忽略带修饰键的组合键与输入法组合）。
+        if (
+          e.key.length === 1 &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          !e.isComposing
+        ) {
+          e.preventDefault();
+          typeahead.handle(e.key);
+        }
     }
   };
 
-  // 点击外部关闭：捕获阶段监听 + stopPropagation，在事件还没下沉到真正的目标
-  // 元素之前就拦截掉，避免点击穿透到浮层下面被盖住的元素（细节见
-  // production-tooltip 那边点击穿透问题的排查记录，这里直接复用同一个模式）。
-  createEffect(
-    () => ctx.open(),
-    (open) => {
-      if (!open) return;
-      const onPointerDown = (e: PointerEvent) => {
-        const target = e.target as Node;
-        if (
-          !ctx.reference()?.contains(target) &&
-          !ctx.floating()?.contains(target)
-        ) {
-          ctx.setOpen(false);
-          e.stopPropagation();
-        }
-      };
-      document.addEventListener("pointerdown", onPointerDown, {
-        capture: true,
-      });
-
-      return () =>
-        document.removeEventListener("pointerdown", onPointerDown, {
-          capture: true,
-        });
+  // 点击外部关闭：捕获阶段只关闭，不阻断事件传播。
+  useOutsidePress({
+    enabled: () => ctx.open(),
+    isOutside: (event) => {
+      const target = event.target as Node;
+      return (
+        !ctx.reference()?.contains(target) && !ctx.floating()?.contains(target)
+      );
     },
-  );
+    onOutside: () => ctx.setOpen(false),
+  });
 
   // 打开时把键盘事件绑到 document，这样不需要抢 focus 也能用方向键
   createEffect(
@@ -253,7 +303,7 @@ export function SelectContent(props: SelectContentProps) {
             "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
             props.class,
           )}
-          {...rest()}
+          {...rest}
         >
           {/* deferItems 模式下选项在首次打开后挂载并保持。 */}
           {props.deferItems && !itemsMounted() ? null : props.children}

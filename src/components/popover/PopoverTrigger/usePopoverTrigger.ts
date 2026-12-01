@@ -21,9 +21,9 @@ export function usePopoverTrigger<T extends ValidComponent>(
   const isDisabled = () => ctx.disabled() || !!props().disabled;
 
   const attachListeners = (el: Element) => {
-    const onClick = () => {
+    const onClick = (event: Event) => {
       if (isDisabled()) return;
-      ctx.togglePopover();
+      ctx.togglePopover("trigger-press", event);
     };
 
     const onKeyDown = (e: Event) => {
@@ -35,14 +35,14 @@ export function usePopoverTrigger<T extends ValidComponent>(
           ["ArrowDown", "ArrowUp", "Enter", " "].includes(keyboardEvent.key)
         ) {
           keyboardEvent.preventDefault();
-          ctx.openPopover();
+          ctx.openPopover("trigger-press", e);
         }
         return;
       }
 
       if (keyboardEvent.key === "Escape") {
         keyboardEvent.stopPropagation();
-        ctx.closePopover();
+        ctx.closePopover("escape-key", e);
       }
     };
 

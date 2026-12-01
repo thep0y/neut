@@ -1,4 +1,4 @@
-import { Show, createMemo, omit } from "solid-js";
+import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx, dataBoolean } from "~/utils";
 import { useMenuCheckableItem } from "../context-menu.items";
@@ -13,21 +13,19 @@ import type { ContextMenuCheckboxItemProps } from "./ContextMenuCheckboxItem.typ
  * 与 Base UI 一致：点击后默认**不**关闭菜单，便于连续切换多个选项。
  */
 export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "class",
-      "children",
-      "checked",
-      "defaultChecked",
-      "onCheckedChange",
-      "disabled",
-      "inset",
-      "label",
-      "closeOnClick",
-      "onClick",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "checked",
+    "defaultChecked",
+    "onCheckedChange",
+    "disabled",
+    "inset",
+    "label",
+    "closeOnClick",
+    "onClick",
+  );
 
   const { entry, checked, handleClick, setElement } = useMenuCheckableItem({
     component: "ContextMenuCheckboxItem",
@@ -59,7 +57,7 @@ export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
       class={clsx(contextMenuCheckableItemClass, props.class)}
-      {...rest()}
+      {...rest}
     >
       <span class={contextMenuIndicatorClass}>
         <Show when={checked()}>

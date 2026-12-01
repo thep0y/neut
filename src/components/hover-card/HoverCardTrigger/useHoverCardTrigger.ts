@@ -27,14 +27,14 @@ export function useHoverCardTrigger(options: Options) {
       // 在点按时误开、随后又被 pointerleave/外部点击立刻关掉。
       if ((event as PointerEvent).pointerType === "touch") return;
       if (isDisabled()) return;
-      ctx.requestOpen(options.delay());
+      ctx.requestOpen(options.delay(), "hover", event);
     };
-    const onPointerLeave = () => {
-      ctx.requestClose(options.closeDelay());
+    const onPointerLeave = (event: Event) => {
+      ctx.requestClose(options.closeDelay(), "hover", event);
     };
-    const onFocus = () => {
+    const onFocus = (event: Event) => {
       if (pointerDown || isDisabled()) return;
-      ctx.openImmediate();
+      ctx.openImmediate("focus", event);
     };
     const onBlur = (event: Event) => {
       // 焦点从 trigger 移到卡片内的链接时不能关闭，否则键盘用户无法使用内容。
@@ -43,13 +43,13 @@ export function useHoverCardTrigger(options: Options) {
         ctx.keepOpen();
         return;
       }
-      ctx.closeImmediate();
+      ctx.closeImmediate("focus", event);
     };
     const onKeyDown = (event: Event) => {
       const keyboard = event as KeyboardEvent;
       if (keyboard.key === "Escape" && ctx.open()) {
         keyboard.stopPropagation();
-        ctx.closeImmediate();
+        ctx.closeImmediate("escape-key", event);
       }
     };
     const onMouseDown = () => {

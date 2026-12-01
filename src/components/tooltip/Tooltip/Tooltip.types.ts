@@ -1,12 +1,24 @@
 import type { Accessor, ParentProps } from "solid-js";
 import type { Rect } from "~/lib";
+import type { ChangeEventDetails } from "~/utils";
+
+export type TooltipChangeEventReason =
+  | "hover"
+  | "focus"
+  | "escape-key"
+  | "mousedown"
+  | "group-claim"
+  | "none";
+
+export type TooltipChangeEventDetails =
+  ChangeEventDetails<TooltipChangeEventReason>;
 
 export interface TooltipProps extends ParentProps {
   /** 受控 open 状态；不传则内部自管理（非受控模式） */
   open?: boolean;
   /** 非受控模式下的初始状态，默认 false */
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean, details: TooltipChangeEventDetails) => void;
   /**
    * 鼠标悬停多久后打开（ms）。键盘 focus 打开不受这个延迟影响——
    * 无障碍角度看，键盘用户不应该被迫等待，所以 focus 走 openImmediate。
@@ -32,13 +44,13 @@ export interface TooltipContextValue {
   floating: Accessor<HTMLElement | undefined>;
   setFloating: (el: HTMLElement | undefined) => void;
   /** 按 openDelay 延迟打开；已经打开则不做任何事，只清掉可能存在的关闭计时器 */
-  requestOpen: () => void;
+  requestOpen: (reason?: TooltipChangeEventReason, event?: Event) => void;
   /** 按 closeDelay 延迟关闭 */
-  requestClose: () => void;
+  requestClose: (reason?: TooltipChangeEventReason, event?: Event) => void;
   /** 跳过延迟立即打开（键盘 focus 场景） */
-  openImmediate: () => void;
+  openImmediate: (reason?: TooltipChangeEventReason, event?: Event) => void;
   /** 跳过延迟立即关闭（Escape / blur 场景） */
-  closeImmediate: () => void;
+  closeImmediate: (reason?: TooltipChangeEventReason, event?: Event) => void;
   /** 取消任何待执行的关闭计时器，但不改变当前状态（鼠标移到 content 上时用） */
   keepOpen: () => void;
   /**

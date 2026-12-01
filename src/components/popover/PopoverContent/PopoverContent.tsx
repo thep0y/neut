@@ -1,4 +1,4 @@
-import { Show, omit, createMemo, createSignal, createEffect } from "solid-js";
+import { Show, omit, createSignal, createEffect } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { callEventHandler, clsx, createRefEffect } from "~/utils";
 import { usePresence } from "~/hooks";
@@ -37,19 +37,18 @@ export function PopoverContent(props: PopoverContentProps) {
     },
   );
 
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "side",
-      "align",
-      "sideOffset",
-      "alignOffset",
-      "collisionPadding",
-      "class",
-      "style",
-      "children",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "collisionPadding",
+    "class",
+    "style",
+    "children",
+    "onKeyDown",
+  );
 
   return (
     <Show when={mounted()}>
@@ -101,7 +100,7 @@ export function PopoverContent(props: PopoverContentProps) {
                 props.class,
               ),
             ]}
-            {...rest()}
+            {...rest}
           >
             {props.children}
           </div>

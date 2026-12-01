@@ -17,9 +17,7 @@ export interface DrawerChangeEventDetails {
   event?: Event;
   trigger?: Element;
   cancel: () => void;
-  allowPropagation: () => void;
   readonly isCanceled: boolean;
-  readonly isPropagationAllowed: boolean;
 }
 
 export interface DrawerProps extends ParentProps {

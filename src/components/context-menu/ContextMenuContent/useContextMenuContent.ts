@@ -19,7 +19,7 @@ import { handleMenuKeyDown } from "../context-menu.keyboard";
 import { createHighlight } from "./context-menu.highlight";
 import { createPopupPositioner } from "./context-menu.positioner";
 import { createItemCollection } from "./context-menu.popup-items";
-import { createTypeahead } from "../context-menu.typeahead";
+import { createTypeahead } from "~/utils/typeahead";
 
 interface CreateContextMenuPopupOptions {
   root: ContextMenuContextValue;

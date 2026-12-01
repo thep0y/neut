@@ -1,4 +1,4 @@
-import { Show, omit, createMemo } from "solid-js";
+import { Show, omit } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { getAlignment, getSide, getTransformOrigin } from "~/lib";
 import { callEventHandler, clsx, createRefEffect } from "~/utils";
@@ -13,21 +13,19 @@ export function HoverCardContent(props: HoverCardContentProps) {
   const { ctx, pos, mounted, animationState, setContentElement } =
     useHoverCardContent(() => props);
 
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "side",
-      "align",
-      "sideOffset",
-      "alignOffset",
-      "collisionPadding",
-      "class",
-      "style",
-      "children",
-      "onMouseEnter",
-      "onMouseLeave",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "collisionPadding",
+    "class",
+    "style",
+    "children",
+    "onMouseEnter",
+    "onMouseLeave",
+  );
 
   return (
     <Show when={mounted()}>
@@ -46,7 +44,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
           }}
         >
           <div
-            {...rest()}
+            {...rest}
             ref={setContentElement}
             id={ctx.contentId}
             role="dialog"
@@ -67,7 +65,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
               callEventHandler(props.onMouseEnter, event);
             }}
             onMouseLeave={(event) => {
-              ctx.requestClose();
+              ctx.requestClose(undefined, "hover", event);
               callEventHandler(props.onMouseLeave, event);
             }}
             style={{

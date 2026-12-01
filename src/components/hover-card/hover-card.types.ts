@@ -2,6 +2,16 @@ import type { Accessor, ParentProps } from "solid-js";
 import type { Alignment, Side } from "~/lib";
 import type { BaseProps, PolymorphicProps } from "~/types";
 import type { ValidComponent } from "@solidjs/web";
+import type { ChangeEventDetails } from "~/utils";
+
+export type HoverCardChangeEventReason =
+  | "hover"
+  | "focus"
+  | "escape-key"
+  | "none";
+
+export type HoverCardChangeEventDetails =
+  ChangeEventDetails<HoverCardChangeEventReason>;
 
 export type HoverCardSide = Side | "inline-start" | "inline-end";
 
@@ -9,7 +19,7 @@ export interface HoverCardProps extends ParentProps {
   /** 受控 open;不传则内部自管理 */
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean, details: HoverCardChangeEventDetails) => void;
   /** 悬停多久后打开(ms),默认 700;trigger 上的 delay 优先 */
   delay?: number;
   /** 移出后多久关闭(ms),默认 300;trigger 上的 closeDelay 优先 */
@@ -25,10 +35,18 @@ export interface HoverCardContextValue {
   setReference: (el: Element) => void;
   floating: Accessor<HTMLElement | undefined>;
   setFloating: (el: HTMLElement | undefined) => void;
-  requestOpen: (delayOverride?: number) => void;
-  requestClose: (closeDelayOverride?: number) => void;
-  openImmediate: () => void;
-  closeImmediate: () => void;
+  requestOpen: (
+    delayOverride?: number,
+    reason?: HoverCardChangeEventReason,
+    event?: Event,
+  ) => void;
+  requestClose: (
+    closeDelayOverride?: number,
+    reason?: HoverCardChangeEventReason,
+    event?: Event,
+  ) => void;
+  openImmediate: (reason?: HoverCardChangeEventReason, event?: Event) => void;
+  closeImmediate: (reason?: HoverCardChangeEventReason, event?: Event) => void;
   keepOpen: () => void;
 }
 

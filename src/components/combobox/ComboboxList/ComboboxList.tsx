@@ -4,12 +4,12 @@ import { ScrollArrows } from "~/components/scroll-arrows";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import type { JSX } from "@solidjs/web";
 
-export function ComboboxList(props: {
-  // biome-ignore lint/suspicious/noExplicitAny: 子组件不感知 Combobox 泛型 T；unknown 会让使用方的 render-prop 参数失去推断（被迫逐处断言）。登记为待上下文泛型化后收敛
-  children?: JSX.Element | ((item: any, index: number) => JSX.Element);
+// biome-ignore lint/suspicious/noExplicitAny: 默认 any 保留既有调用方 DX；显式传 T 时 render-prop 参数可获得类型
+export function ComboboxList<T = any>(props: {
+  children?: JSX.Element | ((item: T, index: number) => JSX.Element);
   class?: string;
 }) {
-  const ctx = useComboboxContext("ComboboxList");
+  const ctx = useComboboxContext<T>("ComboboxList");
   const [listElement, setListElement] = createSignal<HTMLElement>();
   const listItems = createMemo(() =>
     ctx.isGrouped() ? ctx.items() : ctx.filteredItems(),

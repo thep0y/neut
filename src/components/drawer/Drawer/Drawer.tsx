@@ -6,9 +6,9 @@ import {
   untrack,
 } from "solid-js";
 import { useEscapeLayer, useScrollLock } from "~/hooks";
+import { createChangeEventDetails } from "~/utils";
 import { DrawerContext } from "./Drawer.context";
-import { createDrawerChangeEventDetails } from "./create-change-event-details";
-import type { DrawerProps } from "./Drawer.types";
+import type { DrawerChangeReason, DrawerProps } from "./Drawer.types";
 import type { JSX } from "@solidjs/web";
 
 /**
@@ -68,12 +68,13 @@ export function Drawer(props: DrawerProps): JSX.Element {
   );
 
   // 受控打开/外部置 false 时没有 trigger 可还；记录打开前的焦点作为兜底。
-  let previouslyFocused: HTMLElement = document.activeElement as HTMLElement;
+  // SSR 下组件体没有 document：这里只声明，赋值放到 effect apply（仅客户端）。
+  let previouslyFocused: HTMLElement | undefined;
   const restoreFocus = () => {
     const triggerEl = trigger();
     const el = triggerEl?.isConnected
       ? triggerEl
-      : previouslyFocused.isConnected
+      : previouslyFocused?.isConnected
         ? previouslyFocused
         : undefined;
     el?.focus({ preventScroll: true });
@@ -86,6 +87,8 @@ export function Drawer(props: DrawerProps): JSX.Element {
       const wasOpen = previousOpen;
       previousOpen = isOpen;
       if (isOpen) {
+        // activeElement 在浏览器里是 Element（通常是 HTMLElement/body）；
+        // 这里只用于关闭时把焦点还回去，按 HTMLElement 处理即可。
         previouslyFocused = document.activeElement as HTMLElement;
         return;
       }
@@ -95,7 +98,7 @@ export function Drawer(props: DrawerProps): JSX.Element {
       if (document.activeElement !== document.body) return;
       const el = triggerEl?.isConnected
         ? triggerEl
-        : previouslyFocused.isConnected
+        : previouslyFocused?.isConnected
           ? previouslyFocused
           : undefined;
       el?.focus({ preventScroll: true });
@@ -104,11 +107,11 @@ export function Drawer(props: DrawerProps): JSX.Element {
 
   const setOpen = (
     next: boolean,
-    reason: Parameters<typeof createDrawerChangeEventDetails>[0],
+    reason: DrawerChangeReason,
     event?: Event,
   ) => {
     if (next === open() && next) return;
-    const details = createDrawerChangeEventDetails(reason, event, trigger());
+    const details = createChangeEventDetails(reason, event, trigger());
     // 先回调再落状态：调用方可以在 details.cancel() 里否决本次变更
     // （对齐 Base UI 的 ChangeEventDetails 语义，与 ToggleGroup / TimePicker 一致）
     props.onOpenChange?.(next, details);

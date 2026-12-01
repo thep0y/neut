@@ -1,4 +1,4 @@
-import { Show, createMemo, omit } from "solid-js";
+import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx, dataBoolean } from "~/utils";
 import { useMenuRadioItem } from "../context-menu.items";
@@ -13,19 +13,17 @@ import type { ContextMenuRadioItemProps } from "./ContextMenuRadioItem.types";
  * 选中状态完全由所属 `<ContextMenuRadioGroup>` 的值决定。
  */
 export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "class",
-      "children",
-      "value",
-      "disabled",
-      "inset",
-      "label",
-      "closeOnClick",
-      "onClick",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "value",
+    "disabled",
+    "inset",
+    "label",
+    "closeOnClick",
+    "onClick",
+  );
 
   const { entry, checked, disabled, handleClick, setElement } =
     useMenuRadioItem({
@@ -56,7 +54,7 @@ export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
       class={clsx(contextMenuCheckableItemClass, props.class)}
-      {...rest()}
+      {...rest}
     >
       <span class={contextMenuIndicatorClass}>
         <Show when={checked()}>

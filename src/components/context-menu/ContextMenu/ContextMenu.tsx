@@ -1,6 +1,11 @@
 import { createEffect, createSignal, createUniqueId, untrack } from "solid-js";
 import { createVirtualElement, type VirtualElement } from "~/lib";
-import { useEscapeLayer, useScrollLock } from "~/hooks";
+import {
+  useEscapeLayer,
+  useMenuFocusReturn,
+  useOutsidePress,
+  useScrollLock,
+} from "~/hooks";
 import { ContextMenuContext } from "./ContextMenu.context";
 import type { ContextMenuProps } from "./ContextMenu.types";
 import type {
@@ -80,12 +85,11 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   // 这里刻意不用响应式结构:它只在事件回调里读取,变化本身不需要驱动渲染。
   const menuElements = new Set<HTMLElement>();
 
-  const restoreFocus = () => {
-    const el = trigger();
-    if (el && typeof el.focus === "function") {
-      el.focus({ preventScroll: true });
-    }
-  };
+  const { restoreFocus, markClosedInternally } = useMenuFocusReturn({
+    open,
+    finalFocus,
+    trigger,
+  });
 
   const commit = (
     next: boolean,
@@ -117,41 +121,12 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     if (!open()) commit(true, reason, event);
   };
 
-  // 受控 open 由外部置 false 时 closeAll 不会执行；若焦点已掉到 body，
-  // 仍要把焦点还给触发器，避免键盘用户失去落点。
-  let previousOpen: boolean | undefined;
-  // closeAll 已经按 reason 处理过焦点（outside-press 还刻意不抢焦）；
-  // 这里只兜底"受控 open 被外部置 false"这一条路径。
-  let closedInternally = false;
-  createEffect(
-    () => ({ open: open(), finalFocus: finalFocus(), trigger: trigger() }),
-    ({ open: isOpen, finalFocus: shouldFocus, trigger: triggerEl }) => {
-      const wasOpen = previousOpen;
-      previousOpen = isOpen;
-      if (!wasOpen || isOpen) return;
-      if (closedInternally) {
-        closedInternally = false;
-        return;
-      }
-      if (!shouldFocus) return;
-      const active = document.activeElement;
-      const insideClosingContent =
-        active instanceof Element &&
-        active.closest('[data-slot$="-content"]') !== null;
-      // 外部点击时焦点已落在用户点中的目标上，不能抢；关闭中的菜单内容
-      // 不算"用户目标"，它马上会被卸载，仍应把焦点还给触发器。
-      if (active !== document.body && !insideClosingContent) return;
-      const el = triggerEl?.isConnected ? triggerEl : undefined;
-      el?.focus({ preventScroll: true });
-    },
-  );
-
   const closeAll = (reason: ContextMenuChangeEventReason, event?: Event) => {
     if (!open()) return;
     const changed = commit(false, reason, event);
     // cancel() 之后菜单并没有真的关闭，因此也不该动焦点
     if (!changed) return;
-    closedInternally = true;
+    markClosedInternally();
     // 点击菜单外部时焦点应该留在用户刚点的目标上,不能把焦点抢回触发器。
     if (reason !== "outside-press" && finalFocus()) restoreFocus();
   };
@@ -181,38 +156,28 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     onEscape: (event) => closeAll("escape-key", event),
   });
 
-  // 打开期间绑定 document 级监听:点击外部/再次右键外部关闭。
-  createEffect(
-    () => open(),
-    (isOpen) => {
-      if (!isOpen) return;
-
-      const onPointerDown = (e: PointerEvent) => {
-        // 右键交给 contextmenu 处理:否则会先被这里关掉、又被触发器重新打开,
-        // 中间闪一帧。
-        if (e.button === 2) return;
-        // 注意这里不把触发器算作"内部":菜单打开时左键点触发器应当关闭菜单。
-        if (!isInsideMenu(e.target as Node | null)) {
-          closeAll("outside-press", e);
-        }
-      };
-
-      const onContextMenu = (e: MouseEvent) => {
-        const target = e.target as Node | null;
-        // 在触发器上再次右键只更新锚点,由触发器自己的 contextmenu 处理。
-        if (!isInsideMenu(target) && !isInsideTrigger(target)) {
-          closeAll("outside-press", e);
-        }
-      };
-
-      document.addEventListener("pointerdown", onPointerDown, true);
-      document.addEventListener("contextmenu", onContextMenu, true);
-      return () => {
-        document.removeEventListener("pointerdown", onPointerDown, true);
-        document.removeEventListener("contextmenu", onContextMenu, true);
-      };
+  useOutsidePress({
+    enabled: () => open(),
+    isOutside: (event) => {
+      // 右键交给 contextmenu 处理:否则会先被这里关掉、又被触发器重新打开,
+      // 中间闪一帧。
+      if ((event as PointerEvent).button === 2) return false;
+      // 不把触发器算作“内部”:菜单打开时左键点触发器应当关闭菜单。
+      return !isInsideMenu(event.target as Node | null);
     },
-  );
+    onOutside: (event) => closeAll("outside-press", event),
+  });
+
+  useOutsidePress({
+    enabled: () => open(),
+    eventName: "contextmenu",
+    isOutside: (event) => {
+      const target = event.target as Node | null;
+      // 在触发器上再次右键只更新锚点,由触发器自己的 contextmenu 处理。
+      return !isInsideMenu(target) && !isInsideTrigger(target);
+    },
+    onOutside: (event) => closeAll("outside-press", event),
+  });
 
   const ctx: ContextMenuContextValue = {
     open,

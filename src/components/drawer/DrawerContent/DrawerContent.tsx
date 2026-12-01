@@ -1,4 +1,4 @@
-import { Show, createEffect, createSignal, omit, createMemo } from "solid-js";
+import { Show, createEffect, createSignal, omit } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { callEventHandler, clsx, createRefEffect } from "~/utils";
 import { useFocusTrap } from "~/hooks";
@@ -20,7 +20,7 @@ import { useDrawerSwipe } from "./useDrawerSwipe";
  */
 export function DrawerContent(props: DrawerContentProps) {
   const ctx = useDrawerContext("DrawerContent");
-  const rest = createMemo(() => ({ ...omit(props, "class", "children") }));
+  const rest = omit(props, "class", "children");
   const swipe = useDrawerSwipe(ctx);
   const [entered, setEntered] = createSignal(false);
   const { handleKeyDown } = useFocusTrap(() => ctx.show() && ctx.modal(), {
@@ -70,7 +70,7 @@ export function DrawerContent(props: DrawerContentProps) {
           class="pointer-events-none fixed inset-0 z-50 select-none data-[modal=true]:pointer-events-auto"
         >
           <div
-            {...rest()}
+            {...rest}
             ref={createRefEffect((el) => {
               ctx.setPopup(el);
               const detachSwipe = swipe.attach(el);
@@ -89,7 +89,7 @@ export function DrawerContent(props: DrawerContentProps) {
             data-state={ctx.open() ? "open" : "closed"}
             onKeyDown={(event) => {
               callEventHandler(
-                (rest() as { onKeyDown?: unknown }).onKeyDown,
+                (rest as { onKeyDown?: unknown }).onKeyDown,
                 event,
               );
               if (!event.defaultPrevented) handleKeyDown(event);

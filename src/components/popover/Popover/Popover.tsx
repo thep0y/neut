@@ -1,13 +1,18 @@
 import {
+  untrack,
   createEffect,
   createMemo,
   createSignal,
   createUniqueId,
-  untrack,
 } from "solid-js";
 import { useScrollLock } from "~/hooks";
+import { createChangeEventDetails } from "~/utils";
 import { PopoverContext } from "./Popover.context";
-import type { PopoverContextValue, PopoverProps } from "./Popover.types";
+import type {
+  PopoverChangeEventReason,
+  PopoverContextValue,
+  PopoverProps,
+} from "./Popover.types";
 import type { JSX } from "@solidjs/web";
 
 /**
@@ -64,23 +69,30 @@ export function Popover(props: PopoverProps): JSX.Element {
     },
   );
 
-  const commit = (next: boolean) => {
+  const commit = (
+    next: boolean,
+    reason: PopoverChangeEventReason = "none",
+    event?: Event,
+  ) => {
+    const details = createChangeEventDetails(reason, event);
+    // 先回调再落状态：调用方可以在 details.cancel() 里否决本次变更。
+    props.onOpenChange?.(next, details);
+    if (details.isCanceled) return;
     if (props.open === undefined) setInternalOpen(next);
-    props.onOpenChange?.(next);
   };
 
-  const openPopover = () => {
+  const openPopover = (reason?: PopoverChangeEventReason, event?: Event) => {
     if (disabled()) return;
-    commit(true);
+    commit(true, reason, event);
   };
 
-  const closePopover = () => {
-    commit(false);
+  const closePopover = (reason?: PopoverChangeEventReason, event?: Event) => {
+    commit(false, reason, event);
   };
 
-  const togglePopover = () => {
+  const togglePopover = (reason?: PopoverChangeEventReason, event?: Event) => {
     if (disabled()) return;
-    commit(!open());
+    commit(!open(), reason, event);
   };
 
   const contentId = `popover-${createUniqueId()}`;

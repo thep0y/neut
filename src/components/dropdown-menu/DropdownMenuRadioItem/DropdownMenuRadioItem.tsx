@@ -1,4 +1,4 @@
-import { Show, createMemo, omit } from "solid-js";
+import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
 import { clsx, dataBoolean } from "~/utils";
 import { useMenuRadioItem } from "~/components/context-menu/context-menu.items";
@@ -9,19 +9,17 @@ import {
 import type { DropdownMenuRadioItemProps } from "./DropdownMenuRadioItem.types";
 
 export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "class",
-      "children",
-      "value",
-      "disabled",
-      "inset",
-      "label",
-      "closeOnClick",
-      "onClick",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "value",
+    "disabled",
+    "inset",
+    "label",
+    "closeOnClick",
+    "onClick",
+  );
 
   const { entry, checked, disabled, handleClick, setElement } =
     useMenuRadioItem({
@@ -52,7 +50,7 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
       class={clsx(dropdownMenuCheckableItemClass, props.class)}
-      {...rest()}
+      {...rest}
     >
       <span class={dropdownMenuIndicatorClass}>
         <Show when={checked()}>

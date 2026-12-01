@@ -1,4 +1,5 @@
-import { createContext, useContext, type Accessor } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
+import type { Accessor } from "solid-js";
 import type { MiddlewareData, Placement } from "~/lib";
 
 export interface TooltipContentContextValue {
@@ -21,15 +22,7 @@ export interface TooltipContentContextValue {
   animationState: Accessor<"open" | "closed">;
 }
 
-export const TooltipContentContext =
-  createContext<TooltipContentContextValue | null>(null);
+const { Context: TooltipContentContext, use: useTooltipContentContext } =
+  createRequiredContext<TooltipContentContextValue>("TooltipContent");
 
-export function useTooltipContentContext(
-  component: string,
-): TooltipContentContextValue {
-  const ctx = useContext(TooltipContentContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <TooltipContent> 内部`);
-  }
-  return ctx;
-}
+export { TooltipContentContext, useTooltipContentContext };

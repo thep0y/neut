@@ -1,4 +1,5 @@
 import { createEffect } from "solid-js";
+import { useOutsidePress } from "~/hooks";
 import {
   createPositioner,
   flip,
@@ -43,30 +44,16 @@ export const useComboboxContent = (
     },
   );
 
-  createEffect(
-    () => ctx.open(),
-    (open) => {
-      if (!open) return;
-
-      const onPointerDown = (e: PointerEvent) => {
-        const target = e.target as Node;
-        if (
-          !ctx.reference()?.contains(target) &&
-          !ctx.floating()?.contains(target)
-        ) {
-          ctx.close();
-        }
-      };
-
-      document.addEventListener("pointerdown", onPointerDown, {
-        capture: true,
-      });
-      return () =>
-        document.removeEventListener("pointerdown", onPointerDown, {
-          capture: true,
-        });
+  useOutsidePress({
+    enabled: () => ctx.open(),
+    isOutside: (event) => {
+      const target = event.target as Node;
+      return (
+        !ctx.reference()?.contains(target) && !ctx.floating()?.contains(target)
+      );
     },
-  );
+    onOutside: () => ctx.close(),
+  });
 
   const style = () => {
     const width = referenceWidth();

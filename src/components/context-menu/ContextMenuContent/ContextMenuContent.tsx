@@ -1,4 +1,4 @@
-import { createEffect, createMemo, omit, Show } from "solid-js";
+import { createEffect, omit, Show } from "solid-js";
 import { useContextMenuContext } from "../ContextMenu/ContextMenu.context";
 import { ContextMenuPopupSurface } from "./ContextMenuPopupSurface";
 import type { ContextMenuContentProps } from "./ContextMenuContent.types";
@@ -13,22 +13,20 @@ import { createContextMenuPopupRuntime } from "./useContextMenuContent";
  */
 export function ContextMenuContent(props: ContextMenuContentProps) {
   const root = useContextMenuContext("ContextMenuContent");
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "class",
-      "style",
-      "children",
-      "side",
-      "align",
-      "sideOffset",
-      "alignOffset",
-      "collisionPadding",
-      "dir",
-      "finalFocus",
-      "onKeyDown",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "class",
+    "style",
+    "children",
+    "side",
+    "align",
+    "sideOffset",
+    "alignOffset",
+    "collisionPadding",
+    "dir",
+    "finalFocus",
+    "onKeyDown",
+  );
 
   const side = () => props.side ?? "right";
   const align = () => props.align ?? "start";
@@ -71,7 +69,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
         class={props.class}
         style={props.style}
         onKeyDown={props.onKeyDown}
-        rest={rest()}
+        rest={rest}
       >
         {props.children}
       </ContextMenuPopupSurface>

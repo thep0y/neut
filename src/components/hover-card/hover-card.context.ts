@@ -1,14 +1,7 @@
-import { createContext, useContext } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { HoverCardContextValue } from "./hover-card.types";
 
-export const HoverCardContext = createContext<HoverCardContextValue | null>(
-  null,
-);
+const { Context: HoverCardContext, use: useHoverCardContext } =
+  createRequiredContext<HoverCardContextValue>("HoverCard");
 
-export function useHoverCardContext(component: string): HoverCardContextValue {
-  const ctx = useContext(HoverCardContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <HoverCard> 内部`);
-  }
-  return ctx;
-}
+export { HoverCardContext, useHoverCardContext };

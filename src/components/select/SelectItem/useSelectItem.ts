@@ -48,8 +48,8 @@ export function useSelectItem<T extends SelectOptionValue = SelectOptionValue>(
 
   // 这两个值只在 JSX 里读取（本身就在跟踪作用域内），不必各建一个 memo：
   // 年份下拉一次挂载 200+ 个选项，每个选项少两个响应式节点能明显降低开合成本。
-  const isSelected = () => ctx.value() === props().value;
-  const isActive = () => ctx.activeValue() === props().value;
+  const isSelected = () => ctx.isSelected(props().value);
+  const isActive = () => ctx.isActive(props().value);
 
   const select = () => {
     if (ctx.disabled() || props().disabled) return;

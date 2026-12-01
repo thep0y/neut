@@ -1,11 +1,16 @@
 import {
+  untrack,
   createEffect,
   createMemo,
   createSignal,
   createUniqueId,
-  untrack,
 } from "solid-js";
-import { useEscapeLayer, useScrollLock } from "~/hooks";
+import {
+  useEscapeLayer,
+  useMenuFocusReturn,
+  useOutsidePress,
+  useScrollLock,
+} from "~/hooks";
 import { ContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import type {
   ContextMenuChangeEventReason,
@@ -56,12 +61,11 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
 
   const menuElements = new Set<HTMLElement>();
 
-  const restoreFocus = () => {
-    const el = trigger();
-    if (el && typeof el.focus === "function") {
-      el.focus({ preventScroll: true });
-    }
-  };
+  const { restoreFocus, markClosedInternally } = useMenuFocusReturn({
+    open,
+    finalFocus,
+    trigger,
+  });
 
   const commit = (
     next: boolean,
@@ -77,36 +81,11 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
     return true;
   };
 
-  let previousOpen: boolean | undefined;
-  let closedInternally = false;
-  createEffect(
-    () => ({ open: open(), finalFocus: finalFocus(), trigger: trigger() }),
-    ({ open: isOpen, finalFocus: shouldFocus, trigger: triggerEl }) => {
-      const wasOpen = previousOpen;
-      previousOpen = isOpen;
-      if (!wasOpen || isOpen) return;
-      if (closedInternally) {
-        closedInternally = false;
-        return;
-      }
-      if (!shouldFocus) return;
-      const active = document.activeElement;
-      const insideClosingContent =
-        active instanceof Element &&
-        active.closest('[data-slot$="-content"]') !== null;
-      // 外部点击时焦点已落在用户点中的目标上，不能抢；关闭中的菜单内容
-      // 不算"用户目标"，它马上会被卸载，仍应把焦点还给触发器。
-      if (active !== document.body && !insideClosingContent) return;
-      const el = triggerEl?.isConnected ? triggerEl : undefined;
-      el?.focus({ preventScroll: true });
-    },
-  );
-
   const closeAll = (reason: ContextMenuChangeEventReason, event?: Event) => {
     if (!open()) return;
     const wasOpen = open();
     if (!commit(false, reason, event)) return;
-    closedInternally = true;
+    markClosedInternally();
     // staged signal 下 open() 此时仍是旧值，不能拿它判断受控调用方是否采纳；
     // commit() 返回 false 已经覆盖 cancel() 的情况。
     if (wasOpen && reason !== "outside-press" && finalFocus()) restoreFocus();
@@ -164,22 +143,14 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   });
 
   // 打开期间：点击菜单与触发器之外关闭。
-  createEffect(
-    () => open(),
-    (isOpen) => {
-      if (!isOpen) return;
-
-      const onPointerDown = (e: PointerEvent) => {
-        const target = e.target as Node | null;
-        if (isInsideMenu(target) || isInsideTrigger(target)) return;
-        closeAll("outside-press", e);
-      };
-
-      document.addEventListener("pointerdown", onPointerDown, true);
-      return () =>
-        document.removeEventListener("pointerdown", onPointerDown, true);
+  useOutsidePress({
+    enabled: () => open(),
+    isOutside: (event) => {
+      const target = event.target as Node | null;
+      return !isInsideMenu(target) && !isInsideTrigger(target);
     },
-  );
+    onOutside: (event) => closeAll("outside-press", event),
+  });
 
   // 复用 context-menu 运行时的 root 契约；dropdown 不使用坐标锚点。
   const rootCtx: ContextMenuContextValue = {

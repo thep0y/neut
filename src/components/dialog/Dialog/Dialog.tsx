@@ -11,17 +11,15 @@ import type { DialogChangeEventReason, DialogProps } from "./Dialog.types";
 import { DialogContext } from "./Dialog.context";
 
 export const Dialog = (props: DialogProps) => {
-  const others = createMemo(() => ({
-    ...omit(
-      props,
-      "open",
-      "defaultOpen",
-      "onOpenChange",
-      "lockScroll",
-      "dismissOnEscape",
-      "children",
-    ),
-  }));
+  const others = omit(
+    props,
+    "open",
+    "defaultOpen",
+    "onOpenChange",
+    "lockScroll",
+    "dismissOnEscape",
+    "children",
+  );
 
   // 初始状态只取一次快照：组件 body 顶层的响应式读取在 Solid 2 里不会被追踪，
   // 用 untrack 明确表达"这是一次性初始值"而不是漏掉的依赖。
@@ -92,7 +90,7 @@ export const Dialog = (props: DialogProps) => {
         setOpen,
       }}
     >
-      <div data-slot="dialog" {...others()}>
+      <div data-slot="dialog" {...others}>
         {props.children}
       </div>
     </DialogContext>

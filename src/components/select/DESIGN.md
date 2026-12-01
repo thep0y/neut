@@ -68,7 +68,7 @@ Select                 # 根:value/open/disabled + 选项注册表 + context
   ↑↓ 移动 `activeValue`，Enter/Space 选择，Escape 关闭，Tab 关闭。
 - `SelectItem`：`role="option"`、`aria-selected`、`aria-disabled`、`data-value`；
   高亮用样式类（未使用 `aria-activedescendant`，这是与菜单/时间列不同的地方）。
-- 点击外部在**捕获阶段**监听并 `stopPropagation`，避免点击穿透到浮层下的元素。
+- 点击外部在**捕获阶段**监听并关闭，但不 `stopPropagation`：外部点击必须继续到达真实目标。
 - `lockScroll` 默认 true；放行 `[data-slot="select-content"]` 内部滚动。
 
 ## 6. 后续

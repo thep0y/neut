@@ -1,4 +1,4 @@
-import { createMemo, createSignal, omit, untrack } from "solid-js";
+import { untrack, createMemo, createSignal, omit } from "solid-js";
 import {
   ContextMenuGroupContext,
   ContextMenuRadioGroupContext,
@@ -21,17 +21,15 @@ import type { ContextMenuRadioGroupProps } from "./ContextMenuRadioGroup.types";
  * 会关联到最近的组,行为同样正确。
  */
 export function ContextMenuRadioGroup(props: ContextMenuRadioGroupProps) {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "class",
-      "children",
-      "value",
-      "defaultValue",
-      "onValueChange",
-      "disabled",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "disabled",
+  );
 
   // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
   const [internalValue, setInternalValue] = createSignal(
@@ -64,7 +62,7 @@ export function ContextMenuRadioGroup(props: ContextMenuRadioGroupProps) {
           aria-labelledby={labelId()}
           data-slot="context-menu-radio-group"
           class={props.class}
-          {...rest()}
+          {...rest}
         >
           {props.children}
         </div>

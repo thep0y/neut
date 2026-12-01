@@ -1,6 +1,5 @@
-import { Show, createEffect, createSignal, omit, createMemo } from "solid-js";
+import { Show, createEffect, createSignal, omit } from "solid-js";
 import type { DialogSurfaceProps } from "./DialogSurface.types";
-import type { JSX } from "@solidjs/web";
 import { DialogPortal } from "../DialogPortal";
 import { DialogOverlay } from "../DialogOverlay";
 import { DialogContentContext } from "../DialogContent/DialogContent.context";
@@ -13,28 +12,22 @@ const EXIT_FALLBACK_MS = 300;
 
 export function DialogSurface(props: DialogSurfaceProps) {
   const { show, open, setShow } = useDialogContext();
-  let cachedChildren: JSX.Element | undefined;
-  const renderChildren = () => {
-    if (cachedChildren === undefined) {
-      cachedChildren =
-        typeof props.children === "function"
-          ? props.children()
-          : props.children;
-    }
-    return cachedChildren;
-  };
+  // children 是响应式的：函数 children（DialogContent/SheetContent 用它注入
+  // 真实内容）每次渲染都要重新求值。不要缓存第一次结果，否则条件/列表
+  // children 会被永久冻结在首帧（Solid 1 的一次性 children 语义）。
+  const renderChildren = () =>
+    typeof props.children === "function" ? props.children() : props.children;
 
-  const others = createMemo(() => ({
-    ...omit(
-      props,
-      "role",
-      "dismissOnOverlayClick",
-      "overlayClass",
-      "class",
-      "children",
-      "onKeyDown",
-    ),
-  }));
+  const others = omit(
+    props,
+    "role",
+    "dismissOnOverlayClick",
+    "overlayClass",
+    "class",
+    "children",
+    "onKeyDown",
+    "onAnimationEnd",
+  );
 
   const { handleKeyDown } = useDialogFocus(open);
 
@@ -111,12 +104,15 @@ export function DialogSurface(props: DialogSurfaceProps) {
               if (!event.defaultPrevented) handleKeyDown(event);
             }}
             onAnimationEnd={(event) => {
+              // 用户回调先执行；preventDefault 表示用户自行接管动画结束行为。
+              callEventHandler(props.onAnimationEnd, event);
+              if (event.defaultPrevented) return;
               // 只认 surface 自己播放的退场动画，子元素的 animationend 不卸载整层。
               if (event.target !== event.currentTarget) return;
               if (open()) return;
               setShow(false);
             }}
-            {...others()}
+            {...others}
           >
             {renderChildren()}
           </div>

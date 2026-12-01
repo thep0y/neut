@@ -10,7 +10,31 @@ import {
   forwardRef,
 } from "~/utils";
 import { Button } from "~/components/button";
-import { ChevronDown } from "@lucide/solid";
+
+/**
+ * 内联 chevron：SelectTrigger 是每个 Select 都会 hydrate 的节点，Lucide 的
+ * Dynamic 包装在 hydration 时会产生额外 key 认领；内联静态 SVG 与服务端输出
+ * 完全同构，避免关闭态 Select 的 hydration key miss。
+ */
+function ChevronDownIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="size-4"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
 
 export const SelectTrigger = <
   T extends ValidComponent = typeof Button<"button">,
@@ -27,7 +51,7 @@ export const SelectTrigger = <
     <Component
       {...omit(props, "component")}
       disabled={isDisabled()}
-      icon={<ChevronDown />}
+      icon={<ChevronDownIcon />}
       iconPosition="right"
       variant={props.variant ?? "outline"}
       ref={mergeRefs(
