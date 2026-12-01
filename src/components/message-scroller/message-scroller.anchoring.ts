@@ -93,8 +93,12 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     options?: MessageScrollerScrollOptions;
   } | null = null;
   /** 首个可见行及其视口位置（prepend 保位用） */
-  let prependAnchor: { element: HTMLElement; viewportTop: number } | null =
-    null;
+  let prependAnchor: {
+    element: HTMLElement;
+    viewportTop: number;
+    /** 元素在 items() 里的下标，用于下一帧从上次位置继续扫描 */
+    index: number;
+  } | null = null;
   let pendingFrame: number | null = null;
 
   const capturePrependAnchor = () => {
@@ -103,24 +107,70 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
       prependAnchor = null;
       return;
     }
-    // 性能：scroll 热路径每帧都会走到这里。viewport 的 rect 只读一次，
-    // 命中首个可见行时直接用它的 rect 算 viewportTop，避免再调一次
-    // itemTopInViewport（那会重复读 element 与 viewport 两次布局）。
     const viewportRect = viewport.getBoundingClientRect();
-    let firstVisible: HTMLElement | null = null;
-    let firstVisibleTop = 0;
-    for (const element of options.measure.items()) {
-      if (!element.dataset.messageId) continue;
-      const rect = element.getBoundingClientRect();
-      if (rect.bottom > viewportRect.top && rect.top < viewportRect.bottom) {
-        firstVisible = element;
-        firstVisibleTop = rect.top - viewportRect.top;
-        break;
+    const top = viewportRect.top;
+    const bottom = viewportRect.bottom;
+    const list = options.measure.items();
+    const isVisible = (el: HTMLElement) => {
+      const rect = el.getBoundingClientRect();
+      return rect.bottom > top && rect.top < bottom;
+    };
+
+    // 滚动热路径：从上一次的锚点附近继续找，而不是每帧从第 0 行重扫。
+    // 先宣布结果变量，任何无法用 hint 的情况都回退到全量扫描。
+    let firstIndex = -1;
+    const hint = prependAnchor;
+    const hintIndex =
+      hint && list[hint.index] === hint.element ? hint.index : -1;
+
+    if (hintIndex !== -1) {
+      const prevRect = hint!.element.getBoundingClientRect();
+      const prevAbove = prevRect.bottom <= top;
+      const prevBelow = prevRect.top >= bottom;
+
+      if (prevAbove) {
+        for (let index = hintIndex + 1; index < list.length; index++) {
+          if (isVisible(list[index]!)) {
+            firstIndex = index;
+            break;
+          }
+        }
+      } else if (prevBelow) {
+        // 往回滚：从 hint 向前找第一个可见行（留下最早的那一行）
+        for (let index = hintIndex - 1; index >= 0; index--) {
+          if (isVisible(list[index]!)) firstIndex = index;
+          else if (firstIndex !== -1) break;
+        }
+      } else {
+        // hint 仍可见：向前找到连续可见区间的起点
+        firstIndex = hintIndex;
+        for (let index = hintIndex - 1; index >= 0; index--) {
+          if (isVisible(list[index]!)) firstIndex = index;
+          else break;
+        }
       }
     }
-    prependAnchor = firstVisible
-      ? { element: firstVisible, viewportTop: firstVisibleTop }
-      : null;
+
+    if (firstIndex === -1) {
+      for (let index = 0; index < list.length; index++) {
+        if (isVisible(list[index]!)) {
+          firstIndex = index;
+          break;
+        }
+      }
+    }
+
+    if (firstIndex === -1) {
+      prependAnchor = null;
+      return;
+    }
+    const element = list[firstIndex]!;
+    const rect = element.getBoundingClientRect();
+    prependAnchor = {
+      element,
+      viewportTop: rect.top - top,
+      index: firstIndex,
+    };
   };
 
   const restorePrependAnchor = () => {
@@ -166,6 +216,7 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     prependAnchor = {
       element,
       viewportTop: options.measure.itemTopInViewport(element),
+      index: options.measure.items().indexOf(element),
     };
     streamingTurn = keepPreviousPeek ? element : null;
     return true;
