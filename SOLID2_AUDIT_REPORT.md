@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至七十七批）
+## 修复进度（2026-11-30 至 12-01，第一至七十八批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -95,6 +95,7 @@
 | QuestionnaireChoice defaultChecked 两个 effect 订阅同一 accessor | 已修复 | 合并为一个 effect，同时 registerAnswerSelection + setAnswerDefault；长问卷 2N relay 降为 N |
 | questionnaire.registry 可变数组 + version signal，items() 返回同一引用 | 已修复 | 改为函数式 setter 的 signal，每次注册/注销返回新数组，下游 memo 不再被 === 相等门吞掉 |
 | Carousel 用影子 count 模拟同步 setter | 已修复 | registerItem 改函数式 setItemCount(c=>c+1/减一)，同一 tick 连续注册由 setter 合并；新增计数用例 |
+| Carousel visibleCount 在 useCarousel 与 CarouselItem 重复实现 | 已修复 | context 暴露 visibleCount，CarouselItem 只消费；两边取整/下限语义统一 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
