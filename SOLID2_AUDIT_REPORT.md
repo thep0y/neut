@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-02，第一至一百三十七批）
+## 修复进度（2026-11-30 至 12-02，第一至一百三十八批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -1355,6 +1355,7 @@ node /tmp/solid2/component-metrics.mjs
 | positioner scroll rAF 合并缺少回归用例 | 已补 | 同帧多 scroll 只 update 一次；cleanup 取消待执行帧 |
 | Select 禁用的选中项 tabindex=0 | 已修复 | tabindex 同时要求未禁用；补禁用选中项断言 |
 | ContextMenu activeEntry 反查高亮项也走 orderedItems，注册时触发 DOM 排序 | 已优化 | 反查改用原始 items（顺序无关）；键盘移动仍用 orderedItems |
+| ContextMenu 比较器对 detached 节点恒返回 -1，比较关系不自洽 | 已修复 | DISCONNECTED 时返回 0 保持注册顺序；补用例 |
 | S2-MENU-09 子菜单 effect 互写 | 仍保留单一登记 effect（受控/defaultOpen 需要） |
 | S2-SYS-07 异步回调导致内部状态被 hold | 复核不成立：用户回调返回 Promise 时内部写入仍同步执行；Popover async onOpenChange 用例验证 open 正常提交。async 回调中再 `cancel()` 不属于同步事件详情契约 |
 
