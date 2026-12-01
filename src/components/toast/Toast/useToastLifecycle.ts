@@ -1,10 +1,9 @@
 import { type Accessor, createEffect, createSignal, onSettled } from "solid-js";
 import type { ToastT } from "./Toast.types";
+import { TOAST_EXIT_ANIMATION_MS } from "./Toast.constants";
 
 /** 未指定 duration 时的存活时间 */
 const TOAST_LIFETIME = 4000;
-/** 退场动画时长：状态先变 closed，动画结束后才通知父级移除 */
-const EXIT_ANIMATION_MS = 200;
 
 interface UseToastLifecycleOptions {
   /** 当前 toast 数据（响应式读取，外部可随时改写 delete/duration） */
@@ -152,7 +151,7 @@ export function useToastLifecycle(
     setAnimationState("closed");
     snapshot.onDismiss?.(snapshot.toast);
     exitingId = snapshot.id;
-    exitTimer = setTimeout(completeExit, EXIT_ANIMATION_MS);
+    exitTimer = setTimeout(completeExit, TOAST_EXIT_ANIMATION_MS);
   };
 
   function completeExit() {

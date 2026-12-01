@@ -15,6 +15,7 @@ import { ToastCloseButton, isCloseButtonVisible } from "./ToastCloseButton";
 import { ToastContent } from "./ToastContent";
 import { ToastIcon } from "./ToastIcon";
 import { useToastLifecycle } from "./useToastLifecycle";
+import { TOAST_EXIT_ANIMATION_MS } from "./Toast.constants";
 import { useToastSwipe } from "./useToastSwipe";
 
 /**
@@ -77,6 +78,8 @@ export function Toast(props: ToastProps) {
       gap: local.gap,
     }),
     ...swipe.style(),
+    // CSS 动画时长与 useToastLifecycle 的移除兜底共用同一常量
+    "animation-duration": `${TOAST_EXIT_ANIMATION_MS}ms`,
   });
 
   const animationClasses = () =>
