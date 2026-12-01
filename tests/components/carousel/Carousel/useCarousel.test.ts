@@ -42,6 +42,22 @@ describe("useCarousel - 初始状态", () => {
   });
 });
 
+describe("useCarousel - item 注册计数", () => {
+  it("同一 tick 连续注册/注销由函数式 setter 合并", () => {
+    const { api } = createCarousel();
+    const cleanup1 = api.registerItem();
+    api.registerItem();
+    const cleanup3 = api.registerItem();
+    flush();
+    expect(api.itemCount()).toBe(3);
+
+    cleanup1();
+    cleanup3();
+    flush();
+    expect(api.itemCount()).toBe(1);
+  });
+});
+
 describe("useCarousel - 可见数影响 canScrollNext", () => {
   it("item 尺寸未知（0）时按可见 1 个计算", () => {
     const { api } = createCarousel();
