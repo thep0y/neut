@@ -18,6 +18,33 @@ afterEach(() => {
 });
 
 describe("ImagePreload", () => {
+  it("imgAttributes 引用变化但 preload 字段不变时不重建 link", () => {
+    const attributes = (): {
+      src: string;
+      srcSet: undefined;
+      sizes: undefined;
+      crossorigin: undefined;
+      referrerpolicy: undefined;
+      fetchpriority: undefined;
+    } => ({
+      src: "https://example.com/stable.png",
+      srcSet: undefined,
+      sizes: undefined,
+      crossorigin: undefined,
+      referrerpolicy: undefined,
+      fetchpriority: undefined,
+    });
+    const [attrs, setAttrs] = createSignal(attributes());
+    render(() => <ImagePreload imgAttributes={attrs()} />);
+    flush();
+
+    const first = links()[links().length - 1]!;
+    setAttrs(attributes());
+    flush();
+
+    expect(links()[links().length - 1]).toBe(first);
+  });
+
   it("客户端返回 document.head", () => {
     expect(getImagePreloadHead()).toBe(document.head);
   });
