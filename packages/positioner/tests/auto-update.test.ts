@@ -419,3 +419,41 @@ describe("autoUpdate - elementResize 与 ancestorResize 的组合", () => {
     }
   });
 });
+
+describe("autoUpdate - 非浏览器环境", () => {
+  it("window/document 不存在时返回 no-op", () => {
+    const update = vi.fn();
+    const reference = elementWithRect(rect(0, 0, 10, 10));
+    const floating = elementWithRect(rect(0, 0, 10, 10));
+
+    vi.stubGlobal("window", undefined);
+    vi.stubGlobal("document", undefined);
+    try {
+      const cleanup = autoUpdate(reference, floating, update);
+      expect(() => cleanup()).not.toThrow();
+      expect(update).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe("autoUpdate - 能力开关", () => {
+  it("windowResize=false 时不监听 window resize", () => {
+    const update = vi.fn();
+    const reference = elementWithRect(rect(0, 0, 10, 10));
+    const floating = elementWithRect(rect(0, 0, 10, 10));
+    const addSpy = vi.spyOn(window, "addEventListener");
+
+    const cleanup = autoUpdate(reference, floating, update, {
+      windowResize: false,
+      visualViewport: false,
+    });
+    window.dispatchEvent(new Event("resize"));
+
+    expect(update).not.toHaveBeenCalled();
+    expect(addSpy.mock.calls.some(([type]) => type === "resize")).toBe(false);
+    cleanup();
+    addSpy.mockRestore();
+  });
+});
