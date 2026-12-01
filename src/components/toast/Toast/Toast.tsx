@@ -68,6 +68,9 @@ export function Toast(props: ToastProps) {
   // 优先级：单条 toast.style > Toaster 级（toastOptions.style）> 堆叠布局。
   // getToastStyle 已把 toast.style 合进来，所以 Toaster 级必须垫在它下面。
   const toastStyle = () => ({
+    // CSS 动画时长与 useToastLifecycle 的移除兜底共用同一常量；
+    // 放在用户 style 之前，允许调用方覆盖。
+    "animation-duration": `${TOAST_EXIT_ANIMATION_MS}ms`,
     ...local.style,
     ...getToastStyle({
       toast: toast(),
@@ -78,8 +81,6 @@ export function Toast(props: ToastProps) {
       gap: local.gap,
     }),
     ...swipe.style(),
-    // CSS 动画时长与 useToastLifecycle 的移除兜底共用同一常量
-    "animation-duration": `${TOAST_EXIT_ANIMATION_MS}ms`,
   });
 
   const animationClasses = () =>
