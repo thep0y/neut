@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-02，第一至一百四十七批）
+## 修复进度（2026-11-30 至 12-02，第一至一百四十八批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -1365,6 +1365,7 @@ node /tmp/solid2/component-metrics.mjs
 | ComboboxTrigger 把 MouseEvent 双重断言成 Event | 已清理 | 直接传 event，MouseEvent 本身是 Event 子类型 |
 | ComboboxValue 文本结果用 as unknown as JSX.Element | 已清理 | children 支持字符串返回，直接返回 string |
 | dev message-scroller 示例有未使用 import/变量，开启 noUnusedLocals 会报错 | 已清理 | 移除未用 clsx 与两个未读 status 解构；vite build ./dev 通过 |
+| 文档本地相对链接无守卫，accordion.md 已有坏链 | 已修复 | check-docs 增加本地链接存在性校验；修正 accordion 链接 |
 | S2-MENU-09 子菜单 effect 互写 | 仍保留单一登记 effect（受控/defaultOpen 需要） |
 | S2-SYS-07 异步回调导致内部状态被 hold | 复核不成立：用户回调返回 Promise 时内部写入仍同步执行；Popover async onOpenChange 用例验证 open 正常提交。async 回调中再 `cancel()` 不属于同步事件详情契约 |
 
