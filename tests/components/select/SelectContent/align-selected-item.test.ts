@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { rect } from "~tests/lib/positioner/test-utils";
 import {
+  createItemAlign,
+  itemAlignState,
   runItemAlign,
   setupScrollElement,
   withTallViewport,
@@ -109,6 +111,34 @@ describe("alignSelectedItem", () => {
         expect(
           typeof (result.data as { panelHeight: number }).panelHeight,
         ).toBe("number");
+      });
+    } finally {
+      restore();
+    }
+  });
+
+  it("同一滚动容器重复定位只读取一次 border 样式", () => {
+    const { restore, scrollEl } = standardScrollEl({
+      borderTop: 1,
+      borderBottom: 1,
+    });
+
+    try {
+      withTallViewport(() => {
+        const itemAlign = createItemAlign({
+          selectedValue: "b",
+          scrollEl,
+        });
+        const state = itemAlignState({
+          referenceRect: rect(0, 300, 200, 40),
+        });
+        const spy = vi.spyOn(window, "getComputedStyle");
+
+        itemAlign.fn(state);
+        itemAlign.fn(state);
+
+        expect(spy).toHaveBeenCalledTimes(1);
+        spy.mockRestore();
       });
     } finally {
       restore();
