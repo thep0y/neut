@@ -53,6 +53,7 @@ export interface MiddlewareData {
   /** size：可用空间 */
   size?: { availableWidth: number; availableHeight: number };
   /** 组件侧自定义的"与 trigger 等宽"测量结果 */
+  arrow?: { x?: number; y?: number; side?: Side };
   matchWidth?: { width?: number };
   /** Select 的"选中项对齐"测量结果 */
   itemAlign?: { panelHeight?: number };

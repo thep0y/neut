@@ -55,6 +55,8 @@ export interface Positioner {
   escaped: Accessor<boolean>;
   /** matchWidth 中间件测量出的宽度 */
   matchWidth: Accessor<number | undefined>;
+  /** arrow 中间件算出的箭头偏移（x/y + side） */
+  arrow: Accessor<MiddlewareData["arrow"]>;
   /** Select 选中项对齐的 panelHeight */
   itemAlignPanelHeight: Accessor<number | undefined>;
   /**
@@ -120,6 +122,7 @@ export function createPositioner(
   );
   const escaped = createMemo(() => !!middlewareData().hide?.escaped);
   const matchWidth = createMemo(() => middlewareData().matchWidth?.width);
+  const arrow = createMemo(() => middlewareData().arrow);
   const itemAlignPanelHeight = createMemo(
     () => middlewareData().itemAlign?.panelHeight,
   );
@@ -197,6 +200,7 @@ export function createPositioner(
     referenceHidden,
     escaped,
     matchWidth,
+    arrow,
     itemAlignPanelHeight,
     update,
     floatingStyles,
