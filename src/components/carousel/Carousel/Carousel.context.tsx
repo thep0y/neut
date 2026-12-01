@@ -1,4 +1,5 @@
-import { type Accessor, createContext, useContext } from "solid-js";
+import type { Accessor } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { Orientation } from "./Carousel.types";
 
 interface CarouselContextValue {
@@ -24,12 +25,8 @@ interface CarouselContextValue {
   setViewportSize: (size: number) => void;
 }
 
-export const CarouselContext = createContext<CarouselContextValue | null>(null);
+export const { Context: CarouselContext, use: useCarouselContextBase } =
+  createRequiredContext<CarouselContextValue>("Carousel");
 
-export function useCarouselContext() {
-  const context = useContext(CarouselContext);
-  if (!context) {
-    throw new Error("useCarouselContext 必须用在 <Carousel> 内部");
-  }
-  return context;
-}
+export const useCarouselContext = (component = "Carousel") =>
+  useCarouselContextBase(component);

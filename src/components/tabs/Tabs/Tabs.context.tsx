@@ -1,15 +1,14 @@
 import {
   untrack,
-  createContext,
   createEffect,
   createMemo,
   createSignal,
   type Accessor,
   type ParentProps,
-  useContext,
 } from "solid-js";
 import { createStore } from "solid-js";
 import type { TabsValue } from "./Tabs.types";
+import { createRequiredContext } from "~/utils/context";
 
 interface TriggerEntry {
   /** accessor,支持运行时 value / disabled 翻转 */
@@ -54,7 +53,8 @@ export interface TabsContextValue {
   getContentId: (value: TabsValue) => string | undefined;
 }
 
-const TabsContext = createContext<TabsContextValue | null>(null);
+const { Context: TabsContext, use: useTabsContextBase } =
+  createRequiredContext<TabsContextValue>("Tabs");
 
 export function TabsProvider(
   props: ParentProps & {
@@ -178,8 +178,5 @@ export function TabsProvider(
   return <TabsContext value={contextValue}>{props.children}</TabsContext>;
 }
 
-export const useTabsContext = () => {
-  const context = useContext(TabsContext);
-  if (!context) throw new Error("useTabsContext 必须用在 <Tabs> 内部");
-  return context;
-};
+export const useTabsContext = (component = "Tabs") =>
+  useTabsContextBase(component);
