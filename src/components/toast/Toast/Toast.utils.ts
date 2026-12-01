@@ -5,6 +5,7 @@ import {
   type ToastT,
 } from "./Toast.types";
 import type { JSX } from "@solidjs/web";
+import { TOAST_EXIT_ANIMATION_MS } from "./Toast.constants";
 
 /**
  * `action` / `cancel` 既可以是"带 label 的操作对象"，也可以是任意自定义元素。
@@ -101,4 +102,17 @@ export function getAnimationClasses(options: {
     : "data-[state=closed]:slide-out-to-top";
 
   return `${slideIn} ${slideOut} data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:fill-mode-both data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:fill-mode-both`;
+}
+
+/** 解析调用方覆盖的 animation-duration（ms/s），无效时回退默认退场时长 */
+export function resolveExitAnimationMs(
+  style: Record<string, unknown> | undefined,
+): number {
+  const raw = style?.["animation-duration"];
+  if (typeof raw !== "string") return TOAST_EXIT_ANIMATION_MS;
+  const match = /^([\d.]+)(ms|s)$/.exec(raw.trim());
+  if (!match) return TOAST_EXIT_ANIMATION_MS;
+  const amount = Number(match[1]);
+  if (!Number.isFinite(amount) || amount <= 0) return TOAST_EXIT_ANIMATION_MS;
+  return match[2] === "s" ? amount * 1000 : amount;
 }

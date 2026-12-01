@@ -9,7 +9,11 @@ import type {
   ToastVariant,
 } from "./Toast.types";
 import type { JSX } from "@solidjs/web";
-import { getAnimationClasses, getToastStyle } from "./Toast.utils";
+import {
+  getAnimationClasses,
+  getToastStyle,
+  resolveExitAnimationMs,
+} from "./Toast.utils";
 import { ToastActions } from "./ToastActions";
 import { ToastCloseButton, isCloseButtonVisible } from "./ToastCloseButton";
 import { ToastContent } from "./ToastContent";
@@ -50,6 +54,9 @@ export function Toast(props: ToastProps) {
       toast,
       duration: () => local.duration,
       onRemove: (id) => local.onRemove(id),
+      // 调用方通过 style 覆盖 animation-duration 时，移除兜底也要跟着变
+      exitDuration: () =>
+        resolveExitAnimationMs({ ...local.style, ...toast().style }),
     });
 
   const invert = () => toast().invert ?? local.invert ?? false;

@@ -12,6 +12,8 @@ interface UseToastLifecycleOptions {
   duration: Accessor<number | undefined>;
   /** 退场动画结束后的真正移除 */
   onRemove: (id: string) => void;
+  /** 当前 toast 的退场动画时长；调用方覆盖 animation-duration 时同步兜底定时器 */
+  exitDuration?: Accessor<number>;
 }
 
 type ToastPauseSource = "hover" | "focus" | "hidden";
@@ -151,7 +153,10 @@ export function useToastLifecycle(
     setAnimationState("closed");
     snapshot.onDismiss?.(snapshot.toast);
     exitingId = snapshot.id;
-    exitTimer = setTimeout(completeExit, TOAST_EXIT_ANIMATION_MS);
+    exitTimer = setTimeout(
+      completeExit,
+      options.exitDuration?.() ?? TOAST_EXIT_ANIMATION_MS,
+    );
   };
 
   function completeExit() {
