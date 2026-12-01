@@ -57,7 +57,12 @@ export interface Positioner {
   matchWidth: Accessor<number | undefined>;
   /** Select 选中项对齐的 panelHeight */
   itemAlignPanelHeight: Accessor<number | undefined>;
-  /** 手动触发一次重新计算 */
+  /**
+   * 手动触发一次重新计算。
+   *
+   * 只能在事件处理器 / effect apply 中调用；不要在组件体或 memo/effect compute
+   * 中直接调用（会触发 REACTIVE_WRITE_IN_OWNED_SCOPE）。
+   */
   update: () => void;
   /** 可直接展开到 style 上的便捷样式对象 */
   floatingStyles: Accessor<{
@@ -155,12 +160,8 @@ export function createPositioner(
       strategy: unwrap(options.strategy, "absolute"),
       middleware: unwrap(options.middleware, []),
     }),
-    ({ refEl, floatEl }) => {
-      if (!refEl || !floatEl) {
-        setIsPositioned(false);
-        setMiddlewareData({});
-        return;
-      }
+    () => {
+      // 空元素分支由 update() 统一处理，避免两处重复 reset。
       update();
     },
   );
