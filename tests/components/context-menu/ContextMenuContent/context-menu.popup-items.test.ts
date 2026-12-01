@@ -41,6 +41,15 @@ describe("compareItemElements", () => {
     );
   });
 
+  it("脱离文档的节点保持注册顺序", () => {
+    const first = document.createElement("div");
+    const second = document.createElement("div");
+
+    flush();
+
+    expect(compareItemElements(entry("a", first), entry("b", second))).toBe(0);
+  });
+
   it("前面的元素返回 -1，后面的返回 1", () => {
     const [first, second] = dom([
       document.createElement("div"),
