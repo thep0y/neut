@@ -13,9 +13,9 @@ import {
 const entries = buildEntries();
 
 export default defineConfig({
-  resolve: { alias: libraryAlias },
+  resolve: { alias: libraryAlias, conditions: ["solid"] },
   plugins: [
-    solidPlugin(),
+    solidPlugin({ ssr: true }),
     tailwindcss(),
     dts({
       entryRoot: "src",

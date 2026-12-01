@@ -30,7 +30,8 @@ export function buildEntries(): Record<string, string> {
     for (const folder of readdirSync(dirPath)) {
       if (!statSync(path.resolve(dirPath, folder)).isDirectory()) continue;
       const indexPath = path.resolve(dirPath, folder, "index.ts");
-      if (existsSync(indexPath)) entries[`${dirName}/${folder}/index`] = indexPath;
+      if (existsSync(indexPath))
+        entries[`${dirName}/${folder}/index`] = indexPath;
     }
   }
 
@@ -48,6 +49,11 @@ export const libraryAlias = {
  */
 export function isLibraryExternal(id: string): boolean {
   if (id === "@neut/positioner" || id.startsWith("@neut/positioner/")) {
+    return false;
+  }
+  // lucide 的默认产物是预编译客户端模块（顶层 template()），外部化后消费者
+  // hydrate 时会因无法认领 SSR 节点而失败；与 SSR 构建一样走 solid 源码条件内联。
+  if (id === "@lucide/solid" || id.startsWith("@lucide/solid/")) {
     return false;
   }
   if (id.startsWith("~") || id.startsWith(".") || path.isAbsolute(id)) {

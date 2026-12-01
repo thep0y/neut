@@ -2,7 +2,12 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
 import solidPlugin from "@solidjs/vite-plugin";
 import path from "node:path";
-import { buildEntries, isLibraryExternal, libraryAlias, repoRoot } from "./vite.shared";
+import {
+  buildEntries,
+  isLibraryExternal,
+  libraryAlias,
+  repoRoot,
+} from "./vite.shared";
 
 /**
  * development 条件构建（dist/dev）。
@@ -23,8 +28,8 @@ export default defineConfig({
     "import.meta.env.DEV": "true",
     "import.meta.env.PROD": "false",
   },
-  resolve: { alias: libraryAlias },
-  plugins: [solidPlugin(), tailwindcss()],
+  resolve: { alias: libraryAlias, conditions: ["solid"] },
+  plugins: [solidPlugin({ ssr: true }), tailwindcss()],
   build: {
     sourcemap: true,
     target: "esnext",
