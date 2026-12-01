@@ -202,6 +202,20 @@ describe("Toggle - 用户 onClick 与取消", () => {
     expect(onPressedChange).not.toHaveBeenCalled();
   });
 
+  it("onClick 支持 Solid 的 [handler, data] 绑定形式", () => {
+    const handler = vi.fn();
+    const { toggle } = renderToggle({
+      onClick: [handler, "bound-data"] as unknown as (
+        event: MouseEvent,
+      ) => void,
+    });
+
+    fireEvent.click(toggle);
+
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler.mock.calls[0]![0]).toBe("bound-data");
+  });
+
   it("onClick 收到原生事件对象", () => {
     const onClick = vi.fn();
     const { toggle } = renderToggle({ onClick });
