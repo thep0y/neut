@@ -87,12 +87,49 @@ export function containingBlockOffset(): Middleware {
   };
 }
 
+interface AncestorCacheEntry {
+  found: Element | null;
+  /** 校验 DOM 结构/内联样式未变，避免缓存跨样式修改陈旧 */
+  path: Array<{
+    node: Element;
+    parent: Element | null;
+    styleAttr: string | null;
+    classAttr: string | null;
+  }>;
+}
+
+const ancestorCache = new WeakMap<Element, AncestorCacheEntry>();
+
 /** 从 floating 的父节点向上找第一个会重新定义包含块的祖先（含 <html>） */
 function findContainingBlockAncestor(floatingEl: HTMLElement): Element | null {
+  const cached = ancestorCache.get(floatingEl);
+  if (cached) {
+    const valid = cached.path.every(
+      (entry) =>
+        entry.node.parentElement === entry.parent &&
+        entry.node.getAttribute("style") === entry.styleAttr &&
+        entry.node.getAttribute("class") === entry.classAttr,
+    );
+    if (valid) return cached.found;
+  }
+
+  const path: AncestorCacheEntry["path"] = [];
   let node: Element | null = floatingEl.parentElement;
+  let found: Element | null = null;
   while (node) {
-    if (establishesContainingBlock(getCachedComputedStyle(node))) return node;
+    path.push({
+      node,
+      parent: node.parentElement,
+      styleAttr: node.getAttribute("style"),
+      classAttr: node.getAttribute("class"),
+    });
+    if (establishesContainingBlock(getCachedComputedStyle(node))) {
+      found = node;
+      break;
+    }
     node = node.parentElement;
   }
-  return null;
+
+  ancestorCache.set(floatingEl, { found, path });
+  return found;
 }
