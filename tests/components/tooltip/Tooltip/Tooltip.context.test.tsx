@@ -52,6 +52,21 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("useTooltipContext - floating 清理", () => {
+  it("关闭并卸载后清空 floating", async () => {
+    const { ctx } = await renderConsumer({ defaultOpen: true });
+    await vi.advanceTimersByTimeAsync(0);
+    flush();
+    expect(ctx.floating()).toBeDefined();
+
+    ctx.closeImmediate();
+    await vi.advanceTimersByTimeAsync(500);
+    flush();
+
+    expect(ctx.floating()).toBeUndefined();
+  });
+});
+
 describe("useTooltipContext", () => {
   it("脱离 <Tooltip> 使用时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
