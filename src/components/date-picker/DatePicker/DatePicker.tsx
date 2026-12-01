@@ -1,4 +1,10 @@
-import { untrack, createMemo, createSignal, omit } from "solid-js";
+import {
+  untrack,
+  createEffect,
+  createMemo,
+  createSignal,
+  omit,
+} from "solid-js";
 import { ChevronDown } from "@lucide/solid";
 import { Calendar } from "~/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/popover";
@@ -70,6 +76,18 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
 
   // 文档默认值：调用方原样透传可选 prop（`placeholder={props.placeholder}`）时
   // 可能是显式 undefined，这里统一归一
+  // month 由 DatePicker 自己维护：用户翻月只改 month，选值或外部 value 变化时
+  // 再把 month 对齐到新日期；不再依赖 Calendar 的 defaultMonth 快照。
+  const [month, setMonth] = createSignal<Date | undefined>(
+    untrack(() => value()),
+  );
+  createEffect(
+    () => value(),
+    (next) => {
+      if (next) setMonth(next);
+    },
+  );
+
   const placeholder = () => props.placeholder ?? "Pick a date";
 
   const displayText = createMemo(() => {
@@ -113,7 +131,8 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
             // shadcn 原始示例由 Popover 自己保持打开，用户可按需改写。
             setOpen(false);
           }}
-          defaultMonth={value()}
+          month={month()}
+          onMonthChange={setMonth}
           min={props.min}
           max={props.max}
           // Solid 2 的 merge 会让显式 undefined 覆盖 Calendar 的默认 true；
