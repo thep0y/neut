@@ -91,8 +91,15 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
       }
 
       if (options.skipWhenNoAnimation) {
-        const name = getComputedStyle(element).animationName;
-        if (name === "none" || name === "") {
+        const style = getComputedStyle(element);
+        const noMotion =
+          options.waitFor === "transition"
+            ? style.transitionDuration
+                .split(",")
+                .every((duration) => duration.trim() === "0s") ||
+              style.transitionProperty === "none"
+            : style.animationName === "none" || style.animationName === "";
+        if (noMotion) {
           setExitDone(true);
           return;
         }
