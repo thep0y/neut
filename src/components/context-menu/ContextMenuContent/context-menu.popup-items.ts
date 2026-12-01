@@ -16,6 +16,9 @@ export function compareItemElements(
 ): number {
   if (a.element === b.element) return 0;
   const relation = a.element.compareDocumentPosition(b.element);
+  // 两个节点都不在同一文档树时 compareDocumentPosition 只返回 DISCONNECTED，
+  // 此时无法判断先后；返回 0 保持注册顺序，避免排序比较器不自洽。
+  if (relation & Node.DOCUMENT_POSITION_DISCONNECTED) return 0;
   return relation & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
