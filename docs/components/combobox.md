@@ -59,7 +59,7 @@ const [value, setValue] = createSignal<(typeof items)[number] | null>(null);
 | `ComboboxContent` | 浮层容器；`side`、`align`、`sideOffset`、`alignOffset` |
 | `ComboboxList` | `role="listbox"`；`children` 可传 `(item, index) => JSX` |
 | `ComboboxItem` | `role="option"`；`value`、`disabled` |
-| `ComboboxEmpty` | 空状态；当前实现自带 `hidden` 类，需要调用方用 `class` 覆盖才会显示 |
+| `ComboboxEmpty` | 空状态；仅在 `filteredItems` 为空时由 `<Show>` 渲染，不需要额外 `hidden` 覆盖 |
 | `ComboboxGroup` / `ComboboxLabel` | 分组与标题 |
 | `ComboboxCollection` | 渲染 `items` 或 context items，并做本地过滤 |
 | `ComboboxSeparator` | 分隔线 |
