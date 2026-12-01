@@ -49,7 +49,12 @@ export function createVisibility(options: VisibilityOptions): Visibility {
   const [currentAnchorId, setCurrentAnchorId] = createSignal<string | null>(
     null,
   );
-  const [visibleMessageIds, setVisibleMessageIds] = createSignal<string[]>([]);
+  // 每次帧同步都会生成新数组；按元素比较，避免可见集合没变也通知订阅者。
+  const sameIds = (a: string[], b: string[]) =>
+    a.length === b.length && a.every((id, index) => id === b[index]);
+  const [visibleMessageIds, setVisibleMessageIds] = createSignal<string[]>([], {
+    equals: sameIds,
+  });
 
   const visibleIds = new Set<string>();
   let observer: IntersectionObserver | null = null;
