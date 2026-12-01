@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { For, flush } from "solid-js";
+import { createSignal, For, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireChoice } from "~/components/questionnaire/QuestionnaireChoice";
@@ -32,6 +32,22 @@ describe("QuestionnaireItem - 渲染与状态属性", () => {
     expect(items()[0]!.tagName).toBe("FIELDSET");
     flush();
     expect(items()[0]).toHaveTextContent("题目内容");
+  });
+
+  it("children 变化时 fieldset 内容响应式更新", () => {
+    const [child, setChild] = createSignal("first");
+    render(() => (
+      <Questionnaire defaultItem="q1">
+        <QuestionnaireItem name="q1">{child()}</QuestionnaireItem>
+      </Questionnaire>
+    ));
+    flush();
+    expect(items()[0]).toHaveTextContent("first");
+
+    setChild("second");
+    flush();
+
+    expect(items()[0]).toHaveTextContent("second");
   });
 
   it("激活项可聚焦（tabindex=-1）且不带 hidden/inert", async () => {

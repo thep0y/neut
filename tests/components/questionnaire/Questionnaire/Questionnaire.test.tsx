@@ -139,6 +139,18 @@ describe("Questionnaire - 提交与重置事件", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it("children 变化时内容响应式更新", () => {
+    const [child, setChild] = createSignal("first");
+    render(() => <Questionnaire>{child()}</Questionnaire>);
+    flush();
+    expect(form().textContent).toContain("first");
+
+    setChild("second");
+    flush();
+
+    expect(form().textContent).toContain("second");
+  });
+
   it("受控 item 变化时通过 onItemChange 通知外部", async () => {
     const onItemChange = vi.fn();
     const [item, setItem] = createSignal("q1");
