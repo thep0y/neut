@@ -951,6 +951,13 @@ describe("Toast 反色与 Toaster 级配置", () => {
     expect(element()).not.toHaveClass("from-toaster");
   });
 
+  it("动画时长与 useToastLifecycle 的移除兜底一致", () => {
+    const { element } = renderToast({}, {});
+    flush();
+
+    expect(element().style.animationDuration).toBe("200ms");
+  });
+
   it("Toaster 级 style 与单条 style 合并，单条优先", () => {
     const { element } = renderToast(
       { style: { width: "200px", color: "red" } },
