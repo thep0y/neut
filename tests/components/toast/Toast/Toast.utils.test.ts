@@ -7,6 +7,7 @@ import {
   getToastStyle,
   getVerticalAxis,
   isFrontToast,
+  resolveExitAnimationMs,
   resolveToastContent,
 } from "~/components/toast/Toast/Toast.utils";
 import { flush } from "solid-js";
@@ -254,5 +255,19 @@ describe("getAnimationClasses", () => {
         position: "bottom-right",
       }),
     ).toContain("data-[state=open]:animate-in");
+  });
+});
+
+describe("resolveExitAnimationMs", () => {
+  it("没有覆盖时使用默认 200ms", () => {
+    expect(resolveExitAnimationMs(undefined)).toBe(200);
+    expect(resolveExitAnimationMs({})).toBe(200);
+  });
+
+  it("解析 ms 与 s，并拒绝无效值", () => {
+    expect(resolveExitAnimationMs({ "animation-duration": "50ms" })).toBe(50);
+    expect(resolveExitAnimationMs({ "animation-duration": "1.5s" })).toBe(1500);
+    expect(resolveExitAnimationMs({ "animation-duration": "0ms" })).toBe(200);
+    expect(resolveExitAnimationMs({ "animation-duration": "fast" })).toBe(200);
   });
 });
