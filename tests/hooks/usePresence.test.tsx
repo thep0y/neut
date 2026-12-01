@@ -1,10 +1,7 @@
 import { renderHook } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  EXIT_FALLBACK_MS,
-  usePresence,
-} from "~/components/tooltip/TooltipContent/usePresence";
+import { EXIT_FALLBACK_MS, usePresence } from "~/hooks/usePresence";
 
 function setup(
   initial: {
