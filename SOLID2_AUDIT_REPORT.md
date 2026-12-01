@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至八十一批）
+## 修复进度（2026-11-30 至 12-01，第一至八十二批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -99,6 +99,7 @@
 | Carousel orientation 只在 onSettled 读，运行时切换后按旧轴测量 | 已修复 | useItemSizeMeasure 改 createEffect，orientation 变化时重新测量并重建 ResizeObserver |
 | Combobox 宽度用同步 getBoundingClientRect | 已修复 | 增加 matchWidth middleware，样式改读 pos.matchWidth()，删除 reference gBCR 读取；补内容宽度用例 |
 | Select itemAlign 每帧 getComputedStyle 读 border 宽度 | 已修复 | border 宽度按滚动容器身份缓存，重复定位只读一次；新增复用 middleware 的调用次数用例 |
+| ScrollArea 每次 scroll 写两个新 metrics 对象，纵向滚动也通知横向 | 已修复 | 两个 signal 加字段 equals；新增“仅纵向滚动时横向引用不变”用例 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
