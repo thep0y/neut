@@ -8,10 +8,19 @@ import {
   offset,
   shift,
   size,
+  type Middleware,
 } from "~/lib";
 import { toPlacement } from "./ComboboxContent.utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import type { ComboboxContentProps } from "./ComboboxContent.types";
+
+/** 把 reference 宽度写入 middlewareData.matchWidth，供内容层做 width 对齐 */
+function matchReferenceWidth(): Middleware {
+  return {
+    name: "matchWidth",
+    fn: (state) => ({ data: { width: state.rects.reference.width } }),
+  };
+}
 
 export const useComboboxContent = (
   local: () => Required<
@@ -31,11 +40,10 @@ export const useComboboxContent = (
       flip(),
       shift({ padding: 8 }),
       size({ padding: 8 }),
+      matchReferenceWidth(),
       hide(),
     ],
   });
-
-  const referenceWidth = () => ctx.reference()?.getBoundingClientRect().width;
 
   createEffect(
     () => ctx.open(),
@@ -56,7 +64,7 @@ export const useComboboxContent = (
   });
 
   const style = () => {
-    const width = referenceWidth();
+    const width = pos.matchWidth();
     return {
       ...pos.floatingStyles(),
       "z-index": 1000,
