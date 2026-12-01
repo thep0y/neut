@@ -1,7 +1,12 @@
 import buttonVariants from "~/components/button/Button.styles";
 import type { ButtonVariant } from "~/components/button/Button.types";
 import { clsx, dataBoolean } from "~/utils";
-import { formatDay } from "./Calendar.utils";
+import {
+  formatDay,
+  formatDayLong,
+  formatISODate,
+  isSameDay,
+} from "./Calendar.utils";
 import { isDayDisabled } from "./Calendar.options";
 import {
   isDateSelected,
@@ -14,7 +19,6 @@ import type {
   CalendarMode,
   CalendarSelected,
 } from "./Calendar.types";
-import { isSameDay } from "./Calendar.utils";
 
 export interface CalendarDayProps {
   day: Date;
@@ -30,6 +34,10 @@ export interface CalendarDayProps {
   disabled?: boolean | ((date: Date) => boolean);
   min?: Date;
   max?: Date;
+  /** 是否是网格当前的 roving 焦点日期（唯一 tab stop） */
+  focused?: boolean;
+  /** 焦点落到本格时同步给网格状态 */
+  onFocusDay?: () => void;
   /** 按插槽 key 取最终类名（默认值 + 调用方覆盖） */
   slotClass: (key: keyof CalendarClassNames) => string;
   onSelect: (day: Date) => void;
@@ -62,7 +70,9 @@ export function CalendarDay(props: CalendarDayProps) {
 
   return (
     <div
+      role="gridcell"
       aria-disabled={dataBoolean(isDisabled())}
+      aria-selected={isSelected() ? "true" : undefined}
       data-selected={isSelected() ? "true" : undefined}
       class={clsx(
         props.slotClass("day"),
@@ -78,8 +88,12 @@ export function CalendarDay(props: CalendarDayProps) {
       <button
         type="button"
         disabled={isDisabled()}
+        tabindex={props.focused ? 0 : -1}
+        aria-label={formatDayLong(props.day, props.localeCode)}
         aria-pressed={dataBoolean(isSelected())}
+        data-date={formatISODate(props.day)}
         data-day={formatDay(props.day, props.localeCode)}
+        onFocus={() => props.onFocusDay?.()}
         data-selected-single={isSingleSelected() ? "true" : undefined}
         data-range-start={isRangeStartDay() ? "true" : undefined}
         data-range-end={isRangeEndDay() ? "true" : undefined}

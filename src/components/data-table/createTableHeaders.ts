@@ -1,4 +1,4 @@
-import type { Accessor } from "solid-js";
+import { createMemo, type Accessor } from "solid-js";
 import type {
   Column,
   DataTable,
@@ -15,8 +15,13 @@ export function createTableHeaderGroups<TData>(options: {
   visibleColumns: Accessor<Column<TData>[]>;
   getTable: () => DataTable<TData>;
 }): () => HeaderGroup<TData>[] {
-  return () => {
+  // 表头对象按 column 身份缓存：列显隐只改变数组内容，未变化的列仍复用同一
+  // Header/渲染闭包，避免 <For> 把全部表头 DOM 拆掉重建（排序按钮会丢焦点）。
+  const headerCache = new WeakMap<Column<TData>, Header<TData>>();
+  return createMemo(() => {
     const headers: Header<TData>[] = options.visibleColumns().map((column) => {
+      const cached = headerCache.get(column);
+      if (cached) return cached;
       const header: Header<TData> = {
         id: column.id,
         column,
@@ -33,8 +38,9 @@ export function createTableHeaderGroups<TData>(options: {
           return def.header ?? column.id;
         },
       };
+      headerCache.set(column, header);
       return header;
     });
     return [{ id: "header", headers }];
-  };
+  });
 }

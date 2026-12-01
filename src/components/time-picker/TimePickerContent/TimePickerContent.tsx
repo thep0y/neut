@@ -1,4 +1,4 @@
-import { For, omit, createMemo } from "solid-js";
+import { For, omit } from "solid-js";
 import { PopoverContent } from "~/components/popover";
 import { clsx, createRefEffect } from "~/utils";
 import { TimePickerColumn } from "../TimePickerColumn";
@@ -12,9 +12,7 @@ import type { JSX } from "@solidjs/web";
  */
 export function TimePickerContent(props: TimePickerContentProps): JSX.Element {
   const ctx = useTimePickerContext("TimePickerContent");
-  const rest = createMemo(() => ({
-    ...omit(props, "side", "align", "sideOffset", "class", "children"),
-  }));
+  const rest = omit(props, "side", "align", "sideOffset", "class", "children");
 
   // 列容器只在浮层打开时创建(PopoverContent 内部有 <Show> + Portal),
   // 因此 ref 恰好每次打开触发一次,可以安全地把焦点移入第一列。
@@ -36,7 +34,7 @@ export function TimePickerContent(props: TimePickerContentProps): JSX.Element {
       align={props.align ?? "start"}
       sideOffset={props.sideOffset}
       class={clsx("w-auto p-2", props.class)}
-      {...rest()}
+      {...rest}
     >
       <div
         ref={attachColumns}

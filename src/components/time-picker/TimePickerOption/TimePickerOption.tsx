@@ -1,4 +1,4 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { TimePickerOptionProps } from "./TimePickerOption.types";
 import type { JSX } from "@solidjs/web";
@@ -10,23 +10,21 @@ import type { JSX } from "@solidjs/web";
  * 状态通过 data-selected / data-disabled 暴露给样式。
  */
 export function TimePickerOption(props: TimePickerOptionProps): JSX.Element {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "value",
-      "id",
-      "selected",
-      "disabled",
-      "class",
-      "children",
-      "onSelect",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "value",
+    "id",
+    "selected",
+    "disabled",
+    "class",
+    "children",
+    "onSelect",
+  );
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: 选项键盘由列容器统一处理（焦点在列上、用 aria-activedescendant 高亮）
     <div
-      {...rest()}
+      {...rest}
       id={props.id}
       role="option"
       tabindex={-1}

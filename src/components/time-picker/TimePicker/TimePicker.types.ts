@@ -31,16 +31,13 @@ export interface TimePickerOptionMeta {
  * onValueChange 的第二个参数,语义对齐 base-ui 的 `ChangeEventDetails`。
  *
  * - `cancel()`:在回调里阻止组件提交本次变更(受控模式下状态由外部决定,组件本就不提交)
- * - `allowPropagation()`:API 对齐保留;本实现不主动阻止事件传播,因此是空操作
  */
 export interface TimePickerChangeEventDetails {
   reason: TimePickerChangeReason;
   event?: Event;
   trigger?: Element;
   cancel: () => void;
-  allowPropagation: () => void;
   readonly isCanceled: boolean;
-  readonly isPropagationAllowed: boolean;
 }
 
 /** 提交某个单位列选择时的附加信息 */

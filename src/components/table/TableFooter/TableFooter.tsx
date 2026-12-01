@@ -1,12 +1,12 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { TableFooterProps } from "./TableFooter.types";
 
 export function TableFooter(props: TableFooterProps) {
-  const rest = createMemo(() => ({ ...omit(props, "class") }));
+  const rest = omit(props, "class");
   return (
     <tfoot
-      {...rest()}
+      {...rest}
       data-slot="table-footer"
       class={[
         clsx(

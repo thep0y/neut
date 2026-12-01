@@ -1,4 +1,4 @@
-import { createMemo, type Accessor } from "solid-js";
+import { createMemo, createProjection, type Accessor } from "solid-js";
 import type { Column, ColumnDef, FilterFn } from "./data-table.types";
 import { compareValues } from "./data-table.utils";
 import type { TableStateAccessors } from "./createTableState";
@@ -52,10 +52,7 @@ export function createTableColumns<TData>(options: {
       id,
       columnDef: def,
       getCanSort: () => def.enableSorting !== false,
-      getIsSorted: () => {
-        const entry = state.sorting().find((s) => s.id === id);
-        return entry ? (entry.desc ? "desc" : "asc") : false;
-      },
+      getIsSorted: () => sortFlags[id] || false,
       toggleSorting: (desc) => {
         if (def.enableSorting === false) return;
         const entry = state.sorting().find((s) => s.id === id);
@@ -68,7 +65,7 @@ export function createTableColumns<TData>(options: {
         state.setSorting([{ id, desc }]);
       },
       getCanHide: () => def.enableHiding !== false,
-      getIsVisible: () => state.columnVisibility()[id] !== false,
+      getIsVisible: () => visibilityFlags[id] !== false,
       toggleVisibility: (value) => {
         if (def.enableHiding === false) return;
         const visible = state.columnVisibility()[id] !== false;
@@ -77,8 +74,7 @@ export function createTableColumns<TData>(options: {
           [id]: value ?? !visible,
         });
       },
-      getFilterValue: () =>
-        state.columnFilters().find((f) => f.id === id)?.value ?? "",
+      getFilterValue: () => filterFlags[id],
       setFilterValue: (value) => {
         const others = state.columnFilters().filter((f) => f.id !== id);
         state.setColumnFilters(
@@ -91,6 +87,37 @@ export function createTableColumns<TData>(options: {
 
     return column;
   });
+
+  /**
+   * 每列的排序/可见/过滤值用 store projection 按 column.id 分片。
+   * 之前每个 Column 都读完整 sorting/columnVisibility/columnFilters 数组，
+   * 切换一列会让所有列（以及所有表头）重跑；投影后只通知对应列叶子。
+   */
+  const visibilityFlags = createProjection<Record<string, boolean>>((draft) => {
+    const visibility = state.columnVisibility();
+    for (const column of allColumns) {
+      const visible = visibility[column.id] !== false;
+      if (draft[column.id] !== visible) draft[column.id] = visible;
+    }
+  }, {});
+  const sortFlags = createProjection<Record<string, "" | "asc" | "desc">>(
+    (draft) => {
+      const sorting = state.sorting();
+      for (const column of allColumns) {
+        const entry = sorting.find((item) => item.id === column.id);
+        const value = entry ? (entry.desc ? "desc" : "asc") : "";
+        if (draft[column.id] !== value) draft[column.id] = value;
+      }
+    },
+    {},
+  );
+  const filterFlags = createProjection<Record<string, unknown>>((draft) => {
+    const filters = state.columnFilters();
+    for (const column of allColumns) {
+      const value = filters.find((item) => item.id === column.id)?.value ?? "";
+      if (draft[column.id] !== value) draft[column.id] = value;
+    }
+  }, {});
 
   const byId = new Map(allColumns.map((column) => [column.id, column]));
 

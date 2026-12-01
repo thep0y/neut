@@ -119,6 +119,19 @@ export function formatDay(date: Date, locale?: string): string {
   return getDateTimeFormat(locale, {}).format(date);
 }
 
+/** 日期按钮的可访问名（完整日期，含星期）；读屏需要它来区分 1 号和 1 月 1 号。 */
+export function formatDayLong(date: Date, locale?: string): string {
+  return getDateTimeFormat(locale, { dateStyle: "full" }).format(date);
+}
+
+/** 本地日期 → YYYY-MM-DD，用作键盘 roving 的稳定 DOM 定位键。 */
+export function formatISODate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export function getISOWeekNumber(date: Date): number {
   const d = new Date(
     Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),

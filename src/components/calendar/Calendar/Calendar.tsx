@@ -1,4 +1,4 @@
-import { For, createMemo, createSignal, omit, merge, untrack } from "solid-js";
+import { untrack, For, createMemo, createSignal, omit, merge } from "solid-js";
 import { clsx } from "~/utils";
 import { CalendarMonth } from "./CalendarMonth";
 import { calendarClassNames } from "./Calendar.styles";
@@ -43,32 +43,30 @@ export function Calendar(props: CalendarProps): JSX.Element {
     props,
   );
 
-  const rest = createMemo(() => ({
-    ...omit(
-      merged,
-      "mode",
-      "selected",
-      "defaultSelected",
-      "onSelect",
-      "month",
-      "defaultMonth",
-      "onMonthChange",
-      "numberOfMonths",
-      "showOutsideDays",
-      "showWeekNumber",
-      "weekStartsOn",
-      "captionLayout",
-      "locale",
-      "buttonVariant",
-      "classNames",
-      "disabled",
-      "min",
-      "max",
-      "class",
-      "style",
-      "dir",
-    ),
-  }));
+  const rest = omit(
+    merged,
+    "mode",
+    "selected",
+    "defaultSelected",
+    "onSelect",
+    "month",
+    "defaultMonth",
+    "onMonthChange",
+    "numberOfMonths",
+    "showOutsideDays",
+    "showWeekNumber",
+    "weekStartsOn",
+    "captionLayout",
+    "locale",
+    "buttonVariant",
+    "classNames",
+    "disabled",
+    "min",
+    "max",
+    "class",
+    "style",
+    "dir",
+  );
 
   const mode = (): CalendarMode => merged.mode ?? "single";
   const numberOfMonths = (): number => merged.numberOfMonths ?? 1;
@@ -107,7 +105,10 @@ export function Calendar(props: CalendarProps): JSX.Element {
 
   const canPrev = () => canMovePrev(currentMonth(), merged.min);
 
-  const canNext = () => canMoveNext(currentMonth(), merged.max);
+  // 多月视图的“下个月”要按最后一个月判断，否则最后一个月已到 max
+  // 仍可点击，翻页后出现整月越界的死月。
+  const canNext = () =>
+    canMoveNext(addMonths(currentMonth(), numberOfMonths() - 1), merged.max);
 
   // 槽位对象只在 numberOfMonths 变化时重建：翻月时 <For> 的键不变，
   // CalendarMonth 实例保持挂载，月/年下拉与选项不必重建
@@ -147,7 +148,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
       class={[clsx(slotClass("root"), merged.class)]}
       style={merged.style}
       dir={merged.dir}
-      {...rest()}
+      {...rest}
     >
       <div class={slotClass("months")}>
         <For each={monthSlots()}>

@@ -19,12 +19,15 @@ export function createTableRows<TData>(options: {
   const buildRow = (original: TData, id: string): Row<TData> => {
     const getValue = (columnId: string) =>
       options.getAccessor(columnId)?.(original);
+    // 单元格按 column.id 缓存：getVisibleCells 每次调用返回稳定 identity，
+    // 消费者用 <For> 渲染单元格时不会因列显隐/其他状态变化整表重建。
+    const cellCache = new Map<string, Cell<TData>>();
 
     const row: Row<TData> = {
       id,
       original,
       getValue,
-      getIsSelected: () => state.rowSelection()[id] === true,
+      getIsSelected: () => state.isRowSelected(id),
       toggleSelected: (value) => {
         const current = state.rowSelection();
         const next = value ?? current[id] !== true;
@@ -33,6 +36,8 @@ export function createTableRows<TData>(options: {
       getVisibleCells: () =>
         options.getVisibleColumns().map((column) => {
           const columnId = column.id;
+          const cached = cellCache.get(columnId);
+          if (cached) return cached;
           const cell: Cell<TData> = {
             id: `${id}:${columnId}`,
             column,
@@ -51,6 +56,7 @@ export function createTableRows<TData>(options: {
               return value == null ? null : String(value);
             },
           };
+          cellCache.set(columnId, cell);
           return cell;
         }),
     };

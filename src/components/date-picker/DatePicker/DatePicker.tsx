@@ -1,4 +1,4 @@
-import { createMemo, createSignal, omit, untrack } from "solid-js";
+import { untrack, createMemo, createSignal, omit } from "solid-js";
 import { ChevronDown } from "@lucide/solid";
 import { Calendar } from "~/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/popover";
@@ -23,32 +23,30 @@ function defaultFormatDate(date: Date, locale?: string): string {
  * 绕过这个封装，自己写 Popover + Calendar。
  */
 export function DatePicker(props: DatePickerProps): JSX.Element {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "value",
-      "defaultValue",
-      "onValueChange",
-      "placeholder",
-      "disabled",
-      "min",
-      "max",
-      "locale",
-      "formatDate",
-      "showOutsideDays",
-      "weekStartsOn",
-      "captionLayout",
-      "buttonVariant",
-      "classNames",
-      "side",
-      "align",
-      "sideOffset",
-      "contentClass",
-      "calendarClass",
-      "class",
-      "style",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "placeholder",
+    "disabled",
+    "min",
+    "max",
+    "locale",
+    "formatDate",
+    "showOutsideDays",
+    "weekStartsOn",
+    "captionLayout",
+    "buttonVariant",
+    "classNames",
+    "side",
+    "align",
+    "sideOffset",
+    "contentClass",
+    "calendarClass",
+    "class",
+    "style",
+  );
 
   // defaultValue 是非受控初始值：只取首帧快照（default* 契约）。组件体顶层
   // 直接读响应式 prop 会触发 Solid 2 的 STRICT_READ_UNTRACKED，用 untrack
@@ -118,14 +116,16 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
           defaultMonth={value()}
           min={props.min}
           max={props.max}
-          showOutsideDays={props.showOutsideDays}
+          // Solid 2 的 merge 会让显式 undefined 覆盖 Calendar 的默认 true；
+          // 这里归一，保证 DatePicker 默认与 Calendar/shadcn 一致显示非本月日期。
+          showOutsideDays={props.showOutsideDays ?? true}
           weekStartsOn={props.weekStartsOn}
           captionLayout={props.captionLayout}
           buttonVariant={props.buttonVariant}
           locale={props.locale}
           classNames={props.classNames}
           class={props.calendarClass}
-          {...rest()}
+          {...rest}
         />
       </PopoverContent>
     </Popover>

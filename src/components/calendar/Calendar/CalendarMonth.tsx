@@ -4,21 +4,24 @@ import buttonVariants from "~/components/button/Button.styles";
 import type { ButtonVariant } from "~/components/button/Button.types";
 import { clsx } from "~/utils";
 import type { MonthOption } from "./Calendar.options";
-import { chunkIntoWeeks } from "./Calendar.options";
+import { chunkIntoWeeks, isDayDisabled } from "./Calendar.options";
 import type {
   CalendarClassNames,
   CalendarMode,
   CalendarSelected,
 } from "./Calendar.types";
 import { CalendarDay } from "./CalendarDay";
+import { useCalendarFocus } from "./useCalendarFocus";
 import { CalendarMonthCaption } from "./CalendarMonthCaption";
 import {
   addDays,
   addMonths,
   eachDayOfInterval,
   endOfWeek,
+  formatMonthYear,
   formatWeekday,
   getISOWeekNumber,
+  isSameDay,
   startOfMonth,
   startOfWeek,
 } from "./Calendar.utils";
@@ -77,6 +80,35 @@ export function CalendarMonth(props: CalendarMonthProps) {
     ),
   );
 
+  const selectedAnchor = (): Date | undefined => {
+    const selected = props.selected;
+    if (selected instanceof Date) return selected;
+    if (Array.isArray(selected)) return selected[0];
+    if (selected && "from" in selected) return selected.from;
+    return undefined;
+  };
+  const isDisabled = (date: Date) =>
+    isDayDisabled(date, {
+      disabled: props.disabled,
+      min: props.min,
+      max: props.max,
+    });
+  const focus = useCalendarFocus({
+    monthDate: props.monthDate,
+    weekStartsOn: props.weekStartsOn,
+    isDisabled,
+    onMoveMonth: props.onMoveMonth,
+    seed: selectedAnchor,
+  });
+  // 网格只保留一个 tab stop；焦点日期被禁用/不在当前网格时回退到第一个可用日期。
+  const tabStopDay = createMemo(() => {
+    const focused = focus.focusedDay();
+    const inGrid = days().find(
+      (day) => isSameDay(day, focused) && !isDisabled(day),
+    );
+    return inGrid ?? days().find((day) => !isDisabled(day)) ?? days()[0];
+  });
+
   return (
     <div class={props.slotClass("month")}>
       <div class={props.slotClass("nav")}>
@@ -116,7 +148,13 @@ export function CalendarMonth(props: CalendarMonthProps) {
         slotClass={props.slotClass}
       />
 
-      <div class={props.slotClass("month_grid")}>
+      <div
+        ref={focus.setGrid}
+        role="grid"
+        aria-label={formatMonthYear(props.monthDate(), props.localeCode)}
+        class={props.slotClass("month_grid")}
+        onKeyDown={focus.handleKeyDown}
+      >
         <div class={props.slotClass("weekdays")}>
           <Show when={props.showWeekNumber}>
             <div class={props.slotClass("week_number_header")} />
@@ -128,7 +166,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
 
         <For each={weeks()}>
           {(week) => (
-            <div class={props.slotClass("week")}>
+            <div role="row" class={props.slotClass("week")}>
               <Show when={props.showWeekNumber}>
                 <div class={props.slotClass("week_number")}>
                   {getISOWeekNumber(week[0])}
@@ -139,6 +177,8 @@ export function CalendarMonth(props: CalendarMonthProps) {
                   <CalendarDay
                     day={day}
                     monthDate={props.monthDate()}
+                    focused={isSameDay(day, tabStopDay())}
+                    onFocusDay={() => focus.setFocusedDay(day)}
                     mode={props.mode}
                     selected={props.selected}
                     showOutsideDays={props.showOutsideDays}

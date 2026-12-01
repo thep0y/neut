@@ -79,9 +79,27 @@ export function getUnits(config: TimePickerConfig): TimePickerUnit[] {
 /**
  * AM/PM 文案走 Intl,避免硬编码英文;locale 缺失或取不到时回退 AM/PM。
  */
+const meridiemFormatterCache = new Map<string, Intl.DateTimeFormat>();
+
+function getMeridiemFormatter(locale?: string): Intl.DateTimeFormat {
+  const key = locale ?? "";
+  const cached = meridiemFormatterCache.get(key);
+  if (cached) return cached;
+
+  // DateTimeFormat 构造是主要成本（TimePicker 每键都会重算选项），
+  // 按 locale 复用 formatter；formatToParts 仍每次取最新结果。
+  const formatter = new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    hour12: true,
+  });
+  meridiemFormatterCache.set(key, formatter);
+  return formatter;
+}
+
 export function getMeridiemLabels(locale?: string): { am: string; pm: string } {
+  const formatter = getMeridiemFormatter(locale);
   const label = (hour: number): string | undefined =>
-    new Intl.DateTimeFormat(locale, { hour: "numeric", hour12: true })
+    formatter
       .formatToParts(new Date(2024, 0, 1, hour))
       .find((part) => part.type === "dayPeriod")?.value;
 

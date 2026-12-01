@@ -1,5 +1,5 @@
-import { createContext, createSignal, untrack, useContext } from "solid-js";
-import { createTimePickerChangeEventDetails } from "./create-change-event-details";
+import { untrack, createContext, createSignal, useContext } from "solid-js";
+import { createChangeEventDetails } from "~/utils";
 import {
   formatTime as formatTimeValue,
   getTimePickerPlaceholder,
@@ -12,6 +12,7 @@ import {
 } from "./time-picker.utils";
 import type {
   TimePickerChangeEventDetails,
+  TimePickerChangeReason,
   TimePickerContextValue,
   TimePickerHourCycle,
   TimePickerUnit,
@@ -89,7 +90,7 @@ export function createTimePickerState(
     const next = withUnit(current, unit, unitValue, hourCycle());
 
     // 先通知外部:onValueChange 中 cancel() 可阻止组件提交本次变更
-    const details = createTimePickerChangeEventDetails(
+    const details = createChangeEventDetails<TimePickerChangeReason>(
       options?.reason ?? "none",
       options?.event,
       options?.trigger,

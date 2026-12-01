@@ -1,12 +1,12 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { TableHeadProps } from "./TableHead.types";
 
 export function TableHead(props: TableHeadProps) {
-  const rest = createMemo(() => ({ ...omit(props, "class") }));
+  const rest = omit(props, "class");
   return (
     <th
-      {...rest()}
+      {...rest}
       data-slot="table-head"
       class={[
         clsx(

@@ -1,4 +1,4 @@
-import { createSignal, type Accessor } from "solid-js";
+import { createProjection, createSignal, type Accessor } from "solid-js";
 import type {
   ColumnFiltersState,
   ColumnVisibilityState,
@@ -18,6 +18,8 @@ export interface TableStateAccessors {
   setColumnVisibility: (state: ColumnVisibilityState) => void;
   rowSelection: Accessor<RowSelectionState>;
   setRowSelection: (state: RowSelectionState) => void;
+  /** 按 row id 读取选中标记：store 投影，只通知发生变化的行 */
+  isRowSelected: (id: string) => boolean;
   pagination: Accessor<PaginationState>;
   setPagination: (state: PaginationState) => void;
 }
@@ -41,6 +43,23 @@ export function createTableState<TData>(
     initial.pagination ?? { pageIndex: 0, pageSize: 10 },
   );
 
+  /**
+   * 选中标记按 row id 分片：行组件只读自己的叶子，切换一行的勾选不会让
+   * 整页所有行重跑（上一版每行都读 rowSelection() 整个对象）。
+   * 取消勾选时把旧 key 写回 false，再清理/更新发生变化的叶子。
+   */
+  const selectionFlags = createProjection<Record<string, boolean>>((draft) => {
+    const selection = rowSelection();
+    for (const key of Object.keys(draft)) {
+      if (!(key in selection) && draft[key]) draft[key] = false;
+    }
+    for (const key of Object.keys(selection)) {
+      const selected = selection[key] === true;
+      if (draft[key] !== selected) draft[key] = selected;
+    }
+  }, {});
+  const isRowSelected = (id: string) => selectionFlags[id] === true;
+
   return {
     sorting,
     setSorting: (state) => {
@@ -58,6 +77,7 @@ export function createTableState<TData>(
       options.onColumnVisibilityChange?.(state);
     },
     rowSelection,
+    isRowSelected,
     setRowSelection: (state) => {
       setRowSelectionSignal(state);
       options.onRowSelectionChange?.(state);

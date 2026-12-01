@@ -111,16 +111,27 @@ export function useTimePickerColumn(props: () => TimePickerColumnProps) {
     };
   };
 
-  // 选中值变化(含首次挂载)时把对应选项滚入视野
+  // 选中值变化(含首次挂载)时把对应选项滚入视野。
+  // 不用 scrollIntoView：它会连带滚动页面；这里只调整列容器自己的 scrollTop，
+  // 选项本地坐标相对容器（offsetTop），滚动范围限制在列内。
   createEffect(
     () => ({ value: selected(), element: listElement() }),
     ({ value, element }) => {
       if (value === undefined || !element) return;
-      element
-        .querySelector<HTMLElement>(
-          `[data-value="${CSS.escape(String(value))}"]`,
-        )
-        ?.scrollIntoView({ block: "nearest" });
+      const option = element.querySelector<HTMLElement>(
+        `[data-value="${CSS.escape(String(value))}"]`,
+      );
+      if (!option) return;
+
+      const top = option.offsetTop;
+      const bottom = top + option.offsetHeight;
+      const viewTop = element.scrollTop;
+      const viewBottom = viewTop + element.clientHeight;
+      if (top < viewTop) {
+        element.scrollTop = top;
+      } else if (bottom > viewBottom) {
+        element.scrollTop = bottom - element.clientHeight;
+      }
     },
   );
 
