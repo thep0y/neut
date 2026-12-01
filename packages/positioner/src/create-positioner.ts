@@ -105,9 +105,9 @@ export function createPositioner(
   const [placement, setPlacement] = createSignal<Placement>(
     untrack(() => unwrap(options.placement, "bottom")),
   );
-  const [strategy, setStrategy] = createSignal<Strategy>(
-    untrack(() => unwrap(options.strategy, "absolute")),
-  );
+  // strategy 只是 options 的纯派生：computePosition 不会改写它，
+  // 不再维护一份可写信号镜像。
+  const strategy = createMemo(() => unwrap(options.strategy, "absolute"));
   const [middlewareData, setMiddlewareData] = createSignal<MiddlewareData>({});
   const [isPositioned, setIsPositioned] = createSignal(false);
   const referenceHidden = createMemo(
@@ -142,7 +142,6 @@ export function createPositioner(
       setX(result.x);
       setY(result.y);
       setPlacement(result.placement);
-      setStrategy(result.strategy);
       setMiddlewareData(result.middlewareData);
       setIsPositioned(true);
     });
