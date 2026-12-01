@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至五十六批）
+## 修复进度（2026-11-30 至 12-01，第一至五十七批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -74,6 +74,7 @@
 | Calendar 多月视图 canNext 只按首月算 | 已修复 | canNext 改为按 `currentMonth + numberOfMonths - 1` 与 max 比较，最后一个月到上限后 Next 正确禁用；新增多月 max 用例 |
 | ComboboxList/Collection 强制 any，无法获得泛型类型 | 已改善 | 两个容器改为 `<T = any>` 的 opt-in 泛型并透传 `useComboboxContext<T>`；显式指定 T 或由 Collection items 推断时 render-prop 参数有类型，默认保留既有 DX |
 | TimePicker 列用 scrollIntoView 可能连带滚页面 | 已修复 | 改为只调整列容器 scrollTop：按 option.offsetTop/offsetHeight 与容器 clientHeight 判断上下越界；测试改为 mock 布局并断言 scrollTop |
+| Calendar disabled 只支持 boolean/function，缺 rdp Matcher | 已修复 | 新增 `CalendarDayMatcher`（Date/区间/before/after/dayOfWeek/函数/数组），统一在 isDayDisabled 归一；min/max 仍是硬边界 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
