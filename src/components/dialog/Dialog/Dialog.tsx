@@ -1,11 +1,5 @@
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  omit,
-  untrack,
-} from "solid-js";
-import { useEscapeLayer, useScrollLock } from "~/hooks";
+import { createMemo, createSignal, omit, untrack } from "solid-js";
+import { useEscapeLayer, usePresence, useScrollLock } from "~/hooks";
 import { createChangeEventDetails } from "~/utils";
 import type { DialogChangeEventReason, DialogProps } from "./Dialog.types";
 import { DialogContext } from "./Dialog.context";
@@ -24,27 +18,21 @@ export const Dialog = (props: DialogProps) => {
   // 初始状态只取一次快照：组件 body 顶层的响应式读取在 Solid 2 里不会被追踪，
   // 用 untrack 明确表达"这是一次性初始值"而不是漏掉的依赖。
   const initialDefaultOpen = untrack(() => props.defaultOpen ?? false);
-  const initialOpen = untrack(() => props.open ?? initialDefaultOpen);
 
-  /**
-   * 退出动画是否已经结束（控制"关闭后保留挂载到退场动画结束"）。
-   *
-   * show 用 memo 派生而不是用 effect 回写信号：open 变化时由 effect 补写 show，
-   * 下游会先看到"新 open + 旧 show"（Solid 2 报 EFFECT_RELAY_TEAR）。
-   */
-  const [animationDone, setAnimationDone] = createSignal(!initialOpen);
   // 内部动画控制信号（非受控模式）
   const [internalOpen, setInternalOpen] = createSignal(initialDefaultOpen);
   // 实际动画控制状态：优先取受控 open，否则取内部状态
   const open = createMemo(() =>
     props.open === undefined ? internalOpen() : props.open,
   );
-  const show = createMemo<boolean>((previous) => {
-    if (open()) return true;
-    return !!previous && !animationDone();
+  // 退场动画由共享 usePresence 统一处理：animationend 或 300ms 兜底后 show
+  // 才变 false，Portal 内容此时才卸载。
+  const [surface, setSurface] = createSignal<HTMLElement>();
+  const show = usePresence({
+    visible: open,
+    element: surface,
+    skipWhenNoAnimation: false,
   });
-  /** 退场动画结束 / 兜底超时：mounted memo 据此卸载 */
-  const setShow = (next: boolean) => setAnimationDone(!next);
   const lockScroll = createMemo(() => props.lockScroll ?? true);
 
   // 打开期间默认锁定页面滚动：锁住文档滚动并拦截浮层之外的滚轮/触摸，
@@ -73,19 +61,11 @@ export const Dialog = (props: DialogProps) => {
     onEscape: (event) => setOpen(false, "escape-key", event),
   });
 
-  // 每次打开都复位"退场已结束"标记，下一次关闭才能保留内容播放退场动画。
-  createEffect(
-    () => open(),
-    (isOpen) => {
-      if (isOpen) setAnimationDone(false);
-    },
-  );
-
   return (
     <DialogContext
       value={{
         show,
-        setShow,
+        setSurface,
         open,
         setOpen,
       }}

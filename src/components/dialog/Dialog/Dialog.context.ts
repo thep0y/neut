@@ -4,8 +4,8 @@ import type { DialogChangeEventReason } from "./Dialog.types";
 
 interface DialogContextValue {
   show: Accessor<boolean>;
-  /** 标记退场动画结束（传 false 时卸载；true 仅复位，正常不会用到） */
-  setShow: (show: boolean) => void;
+  /** 注册真正承载退场动画的 surface，供 usePresence 等待 animationend */
+  setSurface: (el: HTMLElement | undefined) => void;
   open: Accessor<boolean>;
   /** 打开/关闭 Dialog；内部会同时处理受控与非受控模式 */
   setOpen: (
