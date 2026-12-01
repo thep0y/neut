@@ -17,7 +17,7 @@ interface ItemFieldsetProps {
 
 /** Provider 内部的 fieldset shell：在 Item owner 下解析 children 一次。 */
 function QuestionnaireItemFieldset(props: ItemFieldsetProps) {
-  const resolved = children(() => untrack(() => props.children));
+  const resolved = children(() => props.children);
   return (
     <fieldset
       {...props.rest}

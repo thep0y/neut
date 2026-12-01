@@ -1,11 +1,4 @@
-import {
-  children,
-  createSignal,
-  type Setter,
-  omit,
-  untrack,
-  merge,
-} from "solid-js";
+import { children, createSignal, type Setter, omit, merge } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { callEventHandler, clsx, createRefEffect } from "~/utils";
 import { QuestionnaireRootContext } from "../questionnaire.context";
@@ -29,7 +22,7 @@ interface QuestionnaireFormProps {
  * QuestionnaireRootContext。
  */
 function QuestionnaireForm(props: QuestionnaireFormProps) {
-  const resolved = children(() => untrack(() => props.children));
+  const resolved = children(() => props.children);
 
   return (
     <form
