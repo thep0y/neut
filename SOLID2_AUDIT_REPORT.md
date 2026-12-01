@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至六十批）
+## 修复进度（2026-11-30 至 12-01，第一至六十一批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -78,6 +78,7 @@
 | ImagePreload effect 依赖每次新建的 imgAttributes 对象 | 已修复 | 用 src/srcSet/sizes/crossorigin/referrerpolicy/fetchpriority 组成稳定签名作为 effect 依赖，blur/alt 翻转不再拆建 preload link |
 | Button/Skeleton/Textarea 无专属测试目录 | 已补 | 新增镜像路径测试：Button 多态/onClick/disabled/icon，Skeleton 属性与 class 合并，Textarea 输入与 disabled |
 | DatePicker 用 defaultMonth={value()} 伪受控 | 已修复 | DatePicker 自维护 month 信号，受控 value 变化时同步月份，并接 Calendar month/onMonthChange；新增打开中切月用例 |
+| ImageElement 无条件 `img.src = img.src` | 已修复 | 删除 React hydration 兼容残留；错误事件由原生 `onError` 处理，不再强制重设 src |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
