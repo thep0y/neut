@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-02，第一至一百三十一批）
+## 修复进度（2026-11-30 至 12-02，第一至一百三十二批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -1350,5 +1350,6 @@ node /tmp/solid2/component-metrics.mjs
 | createRefEffect 的 element signal 在 owner 卸载后仍保留 detached 节点 | 已修复 | 增加 onCleanup 清空 signal 引用（setup teardown 仍由 effect 执行） |
 | Tabs getTriggers 每次键盘操作都重新 map 全部 trigger | 已修复 | triggers 改 createMemo，注册表变化前复用视图数组 |
 | Questionnaire 导航后聚焦仍用 queueMicrotask | 已修复 | 改 onFlush（删除 token，同 flush 按注册顺序以最后一次为准），581 用例通过 |
+| usePresence.skipWhenNoAnimation 只检查 animationName，waitFor=transition 时会误判 | 已修复 | transition 模式按 transitionDuration/transitionProperty 判断；补两类用例 |
 | S2-MENU-09 子菜单 effect 互写 | 仍保留单一登记 effect（受控/defaultOpen 需要） |
 
