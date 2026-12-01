@@ -63,6 +63,11 @@ function withOverflow(el: Element, overflow: string) {
   };
 }
 
+/** 等待下一个 rAF：scroll 更新已合并到帧任务。 */
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+}
+
 describe("autoUpdate", () => {
   const originalResizeObserver = globalThis.ResizeObserver;
 
@@ -124,7 +129,7 @@ describe("autoUpdate", () => {
     });
   });
 
-  it("监听可滚动祖先的 scroll 事件", () => {
+  it("监听可滚动祖先的 scroll 事件", async () => {
     const update = vi.fn();
     const scroller = elementWithRect(rect(0, 0, 100, 100));
     const restore = withOverflow(scroller, "auto");
@@ -136,6 +141,7 @@ describe("autoUpdate", () => {
     try {
       const cleanup = autoUpdate(reference, floating, update);
       scroller.dispatchEvent(new Event("scroll"));
+      await nextFrame();
 
       expect(update).toHaveBeenCalledTimes(1);
 
@@ -240,7 +246,7 @@ describe("autoUpdate", () => {
     cleanup();
   });
 
-  it("虚拟参照元素带 contextElement 时用它查找滚动祖先", () => {
+  it("虚拟参照元素带 contextElement 时用它查找滚动祖先", async () => {
     const update = vi.fn();
     const scroller = elementWithRect(rect(0, 0, 100, 100));
     const restore = withOverflow(scroller, "auto");
@@ -257,6 +263,7 @@ describe("autoUpdate", () => {
     try {
       const cleanup = autoUpdate(virtual, floating, update);
       scroller.dispatchEvent(new Event("scroll"));
+      await nextFrame();
 
       expect(update).toHaveBeenCalledTimes(1);
 

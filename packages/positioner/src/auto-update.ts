@@ -52,6 +52,16 @@ export function autoUpdate(
   } = options;
 
   const isRealElement = isElementNode(reference);
+
+  // 滚动事件可能一帧内触发多次（尤其触控板）；用 rAF 合并，只算一次布局。
+  let scrollFrame: number | null = null;
+  const scheduleScrollUpdate = () => {
+    if (scrollFrame !== null) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = null;
+      update();
+    });
+  };
   const ancestorAnchor: Element | null = isRealElement
     ? reference
     : ((reference as { contextElement?: Element }).contextElement ?? null);
@@ -63,7 +73,9 @@ export function autoUpdate(
 
   ancestors.forEach((ancestor) => {
     if (ancestorScroll) {
-      ancestor.addEventListener("scroll", update, { passive: true });
+      ancestor.addEventListener("scroll", scheduleScrollUpdate, {
+        passive: true,
+      });
     }
   });
 
@@ -94,8 +106,12 @@ export function autoUpdate(
   viewport?.addEventListener("scroll", update);
 
   return () => {
+    if (scrollFrame !== null) {
+      cancelAnimationFrame(scrollFrame);
+      scrollFrame = null;
+    }
     ancestors.forEach((ancestor) => {
-      ancestor.removeEventListener("scroll", update);
+      ancestor.removeEventListener("scroll", scheduleScrollUpdate);
     });
     resizeObserver?.disconnect();
     if (windowResize) window.removeEventListener("resize", update);
