@@ -7,6 +7,44 @@ import {
 } from "solid-js";
 
 export const EXIT_FALLBACK_MS = 300;
+/** 自定义动画可能比默认兜底更长，留一点余量再强制卸载 */
+const EXIT_WAIT_BUFFER_MS = 50;
+
+function parseCssTimes(value: string | undefined): number[] {
+  if (!value) return [];
+  return value.split(",").map((part) => {
+    const text = part.trim();
+    const amount = Number.parseFloat(text);
+    if (!Number.isFinite(amount)) return 0;
+    if (text.endsWith("ms")) return amount;
+    if (text.endsWith("s")) return amount * 1000;
+    return 0;
+  });
+}
+
+/**
+ * 兜底时长：优先取元素自身的 animation/transition duration + delay，
+ * 避免自定义动画比 300ms 更长时被 Presence 提前卸载。
+ */
+export function resolveExitWaitMs(
+  element: HTMLElement,
+  waitFor: "animation" | "transition" | undefined,
+  fallbackMs: number,
+): number {
+  const style = getComputedStyle(element);
+  const isTransition = waitFor === "transition";
+  const durations = parseCssTimes(
+    isTransition ? style.transitionDuration : style.animationDuration,
+  );
+  const delays = parseCssTimes(
+    isTransition ? style.transitionDelay : style.animationDelay,
+  );
+  const longest = durations.reduce(
+    (max, duration, index) => Math.max(max, duration + (delays[index] ?? 0)),
+    0,
+  );
+  return longest > 0 ? longest + EXIT_WAIT_BUFFER_MS : fallbackMs;
+}
 
 /**
  * 通用 Presence：`visible` 从 true 变 false 时先保留挂载，等待
@@ -113,7 +151,8 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
         setExitDone(true);
       };
       element.addEventListener(eventName, handleEnd);
-      const fallback = window.setTimeout(() => setExitDone(true), fallbackMs);
+      const wait = resolveExitWaitMs(element, options.waitFor, fallbackMs);
+      const fallback = window.setTimeout(() => setExitDone(true), wait);
       return () => {
         element.removeEventListener(eventName, handleEnd);
         window.clearTimeout(fallback);
