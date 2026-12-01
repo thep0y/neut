@@ -114,6 +114,13 @@ describe("Switch - 渲染与 ARIA", () => {
     expect(sw()).not.toHaveAttribute("value");
   });
 
+  it("disabled 时移出 tab 序列", () => {
+    renderSwitch({ disabled: true });
+    flush();
+    expect(sw()).toHaveAttribute("tabindex", "-1");
+    expect(sw()).toHaveAttribute("aria-disabled", "true");
+  });
+
   it("可聚焦（tabindex=0）", () => {
     renderSwitch();
 

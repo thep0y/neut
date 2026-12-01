@@ -87,6 +87,13 @@ describe("Checkbox - 渲染与 ARIA", () => {
     expect(hiddenInput()).toHaveAttribute("aria-hidden", "true");
   });
 
+  it("disabled 时移出 tab 序列", () => {
+    renderCheckbox({ disabled: true });
+    flush();
+    expect(box()).toHaveAttribute("tabindex", "-1");
+    expect(box()).toHaveAttribute("aria-disabled", "true");
+  });
+
   it("可见元素可聚焦（tabindex=0）", () => {
     renderCheckbox();
 
