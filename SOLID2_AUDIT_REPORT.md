@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-02，第一至一百五十一批）
+## 修复进度（2026-11-30 至 12-02，第一至一百五十二批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -1369,6 +1369,7 @@ node /tmp/solid2/component-metrics.mjs
 | combobox 文档称 ComboboxEmpty 自带 hidden 类需覆盖 | 已修复文档 | 实际实现为 Show 条件渲染，改为准确描述 |
 | data-table 文档称头部 Checkbox 不支持 indeterminate | 已修复文档 | 澄清 DataTable headless，半选由调用方 Checkbox.indeterminate 表达 |
 | 新增组件目录可能漏登记 docs/components.md | 已加守卫 | check-docs 校验 60 个组件目录均在组件总表中 |
+| 用户覆盖 Toast animation-duration 后移除兜底仍是 200ms | 已修复 | lifecycle 新增 exitDuration 选项；Toast 解析用户 style 并同步兜底定时器 |
 | S2-MENU-09 子菜单 effect 互写 | 仍保留单一登记 effect（受控/defaultOpen 需要） |
 | S2-SYS-07 异步回调导致内部状态被 hold | 复核不成立：用户回调返回 Promise 时内部写入仍同步执行；Popover async onOpenChange 用例验证 open 正常提交。async 回调中再 `cancel()` 不属于同步事件详情契约 |
 
