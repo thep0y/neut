@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至九十九批）
+## 修复进度（2026-11-30 至 12-01，第一至一百批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -117,6 +117,7 @@
 | Positioner arrow 中间件数据未暴露 | 部分修复 | Positioner 新增 arrow 访问器（x/y/side），docs 同步；TooltipArrow 仍未消费该数据 |
 | Accordion/AccordionItem 仍各自 createContext<T\|null> + 英文错误 | 已修复 | 改用 createRequiredContext；错误改中文并带组件名，调用方显式传消费者名 |
 | Tabs/Carousel context 仍各自 createContext<T\|null> | 已修复 | 改用 createRequiredContext；错误统一 `<X> 必须渲染在 <Provider> 内部`，测试同步 |
+| Slider/Progress/Avatar/Collapsible context 仍各自 createContext<T\|null> | 已修复 | 四个 context 迁到 createRequiredContext，错误统一中文格式，测试同步 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
