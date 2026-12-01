@@ -13,6 +13,7 @@ import type {
 import { CalendarDay } from "./CalendarDay";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { CalendarMonthCaption } from "./CalendarMonthCaption";
+import type { CalendarDayMatcher } from "./Calendar.types";
 import {
   addDays,
   addMonths,
@@ -46,7 +47,7 @@ interface CalendarMonthProps {
   selected: CalendarSelected;
   showOutsideDays: boolean;
   buttonVariant?: ButtonVariant;
-  disabled?: boolean | ((date: Date) => boolean);
+  disabled?: boolean | CalendarDayMatcher | CalendarDayMatcher[];
   min?: Date;
   max?: Date;
   onSelectDay: (day: Date) => void;

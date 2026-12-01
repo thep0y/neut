@@ -5,10 +5,22 @@
  * 不持有信号、不渲染，因此 `min` / `max` / `disabled` 的每种组合都能独立单测。
  */
 
-import { isAfter, isBefore } from "./Calendar.utils";
+import {
+  isAfter,
+  isAfterOrSame,
+  isBefore,
+  isBeforeOrSame,
+  isSameDay,
+} from "./Calendar.utils";
 
-/** `disabled` prop 的三种形态 */
-type CalendarDisabled = boolean | ((day: Date) => boolean) | undefined;
+import type { CalendarDayMatcher } from "./Calendar.types";
+
+/** `disabled` prop 的形态 */
+type CalendarDisabled =
+  | boolean
+  | CalendarDayMatcher
+  | CalendarDayMatcher[]
+  | undefined;
 
 interface DateBounds {
   min?: Date;
@@ -27,7 +39,32 @@ export function isDayDisabled(
   // min/max 是硬边界：disabled 函数只能额外禁用，不能把边界外的日期放回来。
   if (min && isBefore(day, min)) return true;
   if (max && isAfter(day, max)) return true;
-  if (typeof disabled === "function") return disabled(day);
+  if (disabled === undefined || disabled === false) return false;
+  const matchers = Array.isArray(disabled) ? disabled : [disabled];
+  return matchers.some((matcher) => matchesMatcher(day, matcher));
+}
+
+/** 判断单条 matcher 是否命中；区间端点都按“日”粒度包含。 */
+function matchesMatcher(day: Date, matcher: CalendarDayMatcher): boolean {
+  if (typeof matcher === "function") return matcher(day);
+  if (matcher instanceof Date) return isSameDay(day, matcher);
+
+  if ("dayOfWeek" in matcher && matcher.dayOfWeek) {
+    return matcher.dayOfWeek.includes(day.getDay());
+  }
+  if ("before" in matcher && matcher.before) {
+    return isBefore(day, matcher.before);
+  }
+  if ("after" in matcher && matcher.after) {
+    return isAfter(day, matcher.after);
+  }
+  if ("from" in matcher || "to" in matcher) {
+    const afterStart =
+      matcher.from === undefined || isAfterOrSame(day, matcher.from);
+    const beforeEnd =
+      matcher.to === undefined || isBeforeOrSame(day, matcher.to);
+    return afterStart && beforeEnd;
+  }
   return false;
 }
 

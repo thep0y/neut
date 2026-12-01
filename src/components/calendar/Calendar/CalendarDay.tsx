@@ -8,6 +8,7 @@ import {
   isSameDay,
 } from "./Calendar.utils";
 import { isDayDisabled } from "./Calendar.options";
+import type { CalendarDayMatcher } from "./Calendar.types";
 import {
   isDateSelected,
   isRangeEnd,
@@ -31,7 +32,7 @@ export interface CalendarDayProps {
   buttonVariant?: ButtonVariant;
   /** 缺省时用运行环境的默认区域 */
   localeCode?: string;
-  disabled?: boolean | ((date: Date) => boolean);
+  disabled?: boolean | CalendarDayMatcher | CalendarDayMatcher[];
   min?: Date;
   max?: Date;
   /** 是否是网格当前的 roving 焦点日期（唯一 tab stop） */
