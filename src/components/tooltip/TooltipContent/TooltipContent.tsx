@@ -169,6 +169,7 @@ export function TooltipContent(props: TooltipContentProps) {
                 value={{
                   middlewareData: pos.middlewareData,
                   reference: ctx.reference,
+                  floating: ctx.floating,
                   placement: pos.placement,
                   setArrowElement,
                   animationState,
