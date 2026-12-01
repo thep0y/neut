@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-02，第一至一百二十五批）
+## 修复进度（2026-11-30 至 12-02，第一至一百二十六批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -1344,5 +1344,6 @@ node /tmp/solid2/component-metrics.mjs
 | Select labelOf 每次 items.find 全表扫描 | 已修复 | 新增 itemLabelMap memo，label 查询 O(1) |
 | 共享 hooks 未在使用者文档中说明 | 已补 | docs/hooks 增加 useOutsidePress/usePresence/useHoverIntent/useMenuFocusReturn/useFocusTrap |
 | S2-MENU-09 子菜单登记 effect 依赖父 openPopupState，存在互写回环 | 已修复 | effect 只跟踪自身 open/id，父状态用 untrack 读取；362 菜单用例通过 |
+| Calendar 跨月聚焦依赖 queueMicrotask | 已修复 | useCalendarFocus.focusDate 改用 onFlush，等本轮提交后再聚焦 |
 | S2-MENU-09 子菜单 effect 互写 | 仍保留单一登记 effect（受控/defaultOpen 需要） |
 
