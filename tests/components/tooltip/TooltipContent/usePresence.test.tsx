@@ -7,7 +7,12 @@ import {
 } from "~/components/tooltip/TooltipContent/usePresence";
 
 function setup(
-  initial: { visible?: boolean; element?: HTMLElement | undefined } = {},
+  initial: {
+    visible?: boolean;
+    element?: HTMLElement | undefined;
+    waitFor?: "animation" | "transition";
+    skipWhenNoAnimation?: boolean;
+  } = {},
 ) {
   const [visible, setVisible] = createSignal(initial.visible ?? false);
   const [suppressExitAnimation, setSuppressExitAnimation] = createSignal(false);
@@ -24,6 +29,8 @@ function setup(
       element: target,
       suppressExitAnimation,
       clearSuppressExitAnimation,
+      waitFor: initial.waitFor,
+      skipWhenNoAnimation: initial.skipWhenNoAnimation,
     }),
   );
 
@@ -38,6 +45,10 @@ function setup(
 
 function animationEnd(element: HTMLElement) {
   element.dispatchEvent(new Event("animationend", { bubbles: true }));
+}
+
+function transitionEnd(element: HTMLElement) {
+  element.dispatchEvent(new Event("transitionend", { bubbles: true }));
 }
 
 beforeEach(() => {
@@ -197,5 +208,71 @@ describe("usePresence 退场", () => {
     expect(() => vi.advanceTimersByTime(EXIT_FALLBACK_MS)).not.toThrow();
     flush();
     expect(result()).toBe(false);
+  });
+});
+
+describe("usePresence waitFor=transition", () => {
+  it("等待 transitionend 而不是 animationend", () => {
+    const element = document.createElement("div");
+    const { result, setVisible } = setup({
+      visible: true,
+      element,
+      waitFor: "transition",
+    });
+    flush();
+
+    setVisible(false);
+    flush();
+    animationEnd(element);
+    flush();
+    expect(result()).toBe(true);
+
+    transitionEnd(element);
+    flush();
+    expect(result()).toBe(false);
+  });
+
+  it("transitionProperty=none 也视为没有退场动画", () => {
+    const element = document.createElement("div");
+    const { result, setVisible } = setup({
+      visible: true,
+      element,
+      waitFor: "transition",
+      skipWhenNoAnimation: true,
+    });
+    flush();
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      transitionDuration: "1s",
+      transitionProperty: "none",
+    } as CSSStyleDeclaration);
+
+    setVisible(false);
+    flush();
+
+    expect(result()).toBe(false);
+    vi.restoreAllMocks();
+  });
+
+  it("skipWhenNoAnimation 按 transitionDuration 判断", () => {
+    const element = document.createElement("div");
+    element.getBoundingClientRect = () =>
+      ({ width: 10, height: 10 }) as DOMRect;
+    const { result, setVisible } = setup({
+      visible: true,
+      element,
+      waitFor: "transition",
+      skipWhenNoAnimation: true,
+    });
+    flush();
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      transitionDuration: "0s",
+      transitionProperty: "none",
+    } as CSSStyleDeclaration);
+
+    setVisible(false);
+    flush();
+
+    expect(result()).toBe(false);
+    vi.restoreAllMocks();
   });
 });
