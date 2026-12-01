@@ -50,12 +50,12 @@ const listOnly = process.argv.includes("--list");
  */
 const UNREACHABLE = new Map([
   [
-    "src/components/image/Image.utils.ts:150",
+    "src/components/image/Image.utils.ts:152",
     "import.meta.env.PROD 被 Vite 在转换期静态替换，测试环境恒为 DEV，生产侧分支在测试里不可达（与 dev-checks 的同类登记一致）",
   ],
 
   [
-    "src/components/image/Image.tsx:72",
+    "src/components/image/Image.tsx:79",
     "lcp 只在非 PROD 构建存在；生产构建由 Vite 静态替换后该分支不进入测试覆盖，dev/test 侧恒为真",
   ],
   [
