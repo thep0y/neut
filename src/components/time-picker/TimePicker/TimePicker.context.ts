@@ -1,4 +1,5 @@
-import { untrack, createContext, createSignal, useContext } from "solid-js";
+import { untrack, createSignal } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import { createChangeEventDetails } from "~/utils";
 import {
   formatTime as formatTimeValue,
@@ -131,16 +132,13 @@ export function createTimePickerState(
   };
 }
 
-const TimePickerContext = createContext<TimePickerContextValue | null>(null);
+const { Context: TimePickerContext, use: useTimePickerContextBase } =
+  createRequiredContext<TimePickerContextValue>("TimePicker");
 
 export function useTimePickerContext(
   component: string,
 ): TimePickerContextValue {
-  const ctx = useContext(TimePickerContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <TimePicker> 内部`);
-  }
-  return ctx;
+  return useTimePickerContextBase(component);
 }
 
 export { TimePickerContext };
