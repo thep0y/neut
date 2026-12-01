@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至一百零八批）
+## 修复进度（2026-11-30 至 12-01，第一至一百零九批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -126,6 +126,7 @@
 | message-scroller contentBottom 每帧 getComputedStyle 读 padding | 已修复 | padding 按 content 元素缓存，重复测量只读一次；新增调用次数用例 |
 | ToggleGroup 每个 item 的 tabindex 都全表 find/some，选中态读整 value 数组 | 已修复 | enabled/usable 组级 memo + pressedFlags projection；item 只读自己的 key |
 | Questionnaire 导航聚焦微任务无取消，快速连续导航可能被旧目标抢焦点 | 已修复 | 聚焦 ticket：只有最后一次 schedule 的微任务执行；不因无关 effect 重跑误取消 |
+| autoUpdate 祖先 scroll 直连 update，一帧多次滚动重复测量 | 已修复 | 祖先 scroll 用 rAF 合并，一帧最多 update 一次；cleanup 取消未执行帧 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
