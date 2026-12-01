@@ -15,7 +15,7 @@ import { flush } from "solid-js";
  * （TESTING.md §5.3 的「上下文约束」条目）。
  */
 
-const MESSAGE = "useCarouselContext 必须用在 <Carousel> 内部";
+const MESSAGE = "<Carousel> 必须渲染在 <Carousel> 内部";
 
 describe("useCarouselContext - 脱离 Carousel", () => {
   it("CarouselContent 脱离 Carousel 渲染时报错", () => {

@@ -16,14 +16,14 @@ describe("Tabs 上下文约束", () => {
   it("TabsTrigger 脱离 Tabs 渲染时抛出中文错误", () => {
     flush();
     expect(() => render(() => <TabsTrigger value="a">a</TabsTrigger>)).toThrow(
-      "useTabsContext 必须用在 <Tabs> 内部",
+      "<Tabs> 必须渲染在 <Tabs> 内部",
     );
   });
 
   it("TabsContent 脱离 Tabs 渲染时抛出中文错误", () => {
     flush();
     expect(() => render(() => <TabsContent value="a">a</TabsContent>)).toThrow(
-      "useTabsContext 必须用在 <Tabs> 内部",
+      "<Tabs> 必须渲染在 <Tabs> 内部",
     );
   });
 
@@ -35,7 +35,7 @@ describe("Tabs 上下文约束", () => {
           <TabsTrigger value="a">a</TabsTrigger>
         </TabsList>
       )),
-    ).toThrow("useTabsContext 必须用在 <Tabs> 内部");
+    ).toThrow("<Tabs> 必须渲染在 <Tabs> 内部");
   });
 
   it("TabsTrigger 脱离 TabsList 渲染时抛出中文错误", () => {
@@ -52,7 +52,7 @@ describe("Tabs 上下文约束", () => {
   it("useTabsContext 在 Provider 之外返回时抛错", () => {
     flush();
     expect(() => render(() => <Probe />)).toThrow(
-      "useTabsContext 必须用在 <Tabs> 内部",
+      "<Tabs> 必须渲染在 <Tabs> 内部",
     );
   });
 
