@@ -321,6 +321,31 @@ describe("createPositioner", () => {
     cleanup();
   });
 
+  it("middlewareData 派生细粒度访问器", () => {
+    const { result, cleanup } = renderHook(() =>
+      createPositioner(
+        () => elementWithRect(REF),
+        () => elementWithRect(FLOATING),
+        {
+          middleware: [
+            {
+              name: "hide",
+              fn: () => ({ data: { referenceHidden: true, escaped: true } }),
+            },
+            { name: "matchWidth", fn: () => ({ data: { width: 320 } }) },
+            { name: "itemAlign", fn: () => ({ data: { panelHeight: 240 } }) },
+          ],
+        },
+      ),
+    );
+
+    expect(result.referenceHidden()).toBe(true);
+    expect(result.escaped()).toBe(true);
+    expect(result.matchWidth()).toBe(320);
+    expect(result.itemAlignPanelHeight()).toBe(240);
+    cleanup();
+  });
+
   it("autoUpdate=false 时不附加自动更新", () => {
     const reference = elementWithRect(REF);
     const floating = elementWithRect(FLOATING);

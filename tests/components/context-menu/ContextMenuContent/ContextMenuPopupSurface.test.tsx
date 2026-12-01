@@ -45,6 +45,7 @@ function fakeRuntime(): RuntimeHarness {
         transform: "translate(0px, 0px)",
       }),
       isPositioned: positioned,
+      referenceHidden,
       middlewareData: () => ({
         hide: { referenceHidden: referenceHidden() },
       }),
@@ -399,6 +400,20 @@ describe("ContextMenuPopupSurface - Presence 与 hide", () => {
     expect(
       document.querySelector('[data-slot="context-menu-content"]'),
     ).toBeNull();
+  });
+
+  it("consumeHide=false 时 referenceHidden 不影响显示", () => {
+    const harness = fakeRuntime();
+    renderSurface({ consumeHide: false }, harness);
+    flush();
+
+    const positioner = document.querySelector(
+      '[data-slot="context-menu-positioner"]',
+    ) as HTMLElement;
+    harness.setReferenceHidden(true);
+    flush();
+
+    expect(positioner).not.toHaveAttribute("data-hidden");
   });
 
   it("consumeHide 时 referenceHidden 会隐藏定位层", () => {
