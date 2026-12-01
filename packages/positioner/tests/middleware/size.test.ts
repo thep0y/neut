@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { VIEWPORT, middlewareState, rect } from "~tests/test-utils";
+import { asDOMRect, VIEWPORT, middlewareState, rect } from "~tests/test-utils";
 import { size } from "@neut/positioner/middleware/size";
 
 describe("size", () => {
@@ -55,6 +55,42 @@ describe("size", () => {
       { availableWidth: 900, availableHeight: 700 },
       state,
     );
+  });
+
+  it("apply 改变浮层尺寸时 reset 让后续 middleware 用新 rect", () => {
+    const floatingEl = document.createElement("div");
+    vi.spyOn(floatingEl, "getBoundingClientRect").mockReturnValue(
+      asDOMRect(rect(0, 0, 200, 50)),
+    );
+    const state = middlewareState({
+      x: 100,
+      y: 100,
+      placement: "bottom",
+      floating: rect(0, 0, 200, 100),
+    });
+    state.elements = { ...state.elements, floating: floatingEl };
+
+    const result = size({ boundary: VIEWPORT, apply: () => {} }).fn(state);
+
+    expect(result.reset).toBe(true);
+  });
+
+  it("已经 apply 过时不再重复调用，也不再 reset", () => {
+    const apply = vi.fn();
+    const state = middlewareState({
+      x: 100,
+      y: 100,
+      placement: "bottom",
+      floating: rect(0, 0, 200, 100),
+    });
+    state.middlewareData = {
+      size: { availableWidth: 900, availableHeight: 700 },
+    };
+
+    const result = size({ boundary: VIEWPORT, apply }).fn(state);
+
+    expect(apply).not.toHaveBeenCalled();
+    expect(result.reset).toBeUndefined();
   });
 
   it("未传 apply 时不报错", () => {
