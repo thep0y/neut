@@ -4,7 +4,7 @@
  * 以提升 LCP 图片的加载优先级。不包含任何 <img> 渲染逻辑。
  */
 
-import { type Component, createEffect } from "solid-js";
+import { type Component, createEffect, createMemo, untrack } from "solid-js";
 import { useHead } from "@solidjs/web";
 import type { ImgProps } from "./Image.types";
 
@@ -106,18 +106,30 @@ const ImagePreload: Component<ImagePreloadProps> = (props) => {
 
   const head = document.head;
 
+  // Image 在 blur/alt 状态翻转时会新建 imgAttributes 对象，但 src/srcSet 未变。
+  // 用稳定签名做 effect 依赖，避免加载态每翻一次就拆/建 preload link。
+  const preloadSignature = createMemo(() => {
+    const attrs = props.imgAttributes;
+    return [
+      attrs.src,
+      attrs.srcSet ?? "",
+      attrs.sizes ?? "",
+      attrs.crossorigin ?? "",
+      attrs.referrerpolicy ?? "",
+      attrs.fetchpriority ?? "",
+    ].join("\u0000");
+  });
+
   // 客户端仍然用 effect 管理 link：src/srcSet 变化时先移除旧 link 再注入新 link。
   // SSR 已输出的 link 带 data-img-key，这里按 key 认领，不会重复插入。
-  createEffect(
-    () => props.imgAttributes,
-    (attrs) => {
-      const existed = findLink(head, linkKey(attrs)) !== undefined;
-      const link = syncLink(head, attrs);
-      // 已存在的 link（另一实例/SSR hydrate）不归本实例清理。
-      if (existed) return;
-      return () => link.remove();
-    },
-  );
+  createEffect(preloadSignature, () => {
+    const attrs = untrack(() => props.imgAttributes);
+    const existed = findLink(head, linkKey(attrs)) !== undefined;
+    const link = syncLink(head, attrs);
+    // 已存在的 link（另一实例/SSR hydrate）不归本实例清理。
+    if (existed) return;
+    return () => link.remove();
+  });
 
   return null;
 };
