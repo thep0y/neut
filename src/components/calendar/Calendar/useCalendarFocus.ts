@@ -1,4 +1,10 @@
-import { untrack, createEffect, createSignal, type Accessor } from "solid-js";
+import {
+  untrack,
+  createEffect,
+  createSignal,
+  onFlush,
+  type Accessor,
+} from "solid-js";
 import {
   addDays,
   endOfWeek,
@@ -48,7 +54,8 @@ export function useCalendarFocus(options: UseCalendarFocusOptions) {
   let pending: Date | undefined;
 
   const focusDate = (date: Date) => {
-    queueMicrotask(() => {
+    // 等本轮 DOM/write 提交后再聚焦，避免跨月时目标按钮还没挂载。
+    onFlush(() => {
       grid()
         ?.querySelector<HTMLElement>(`[data-date="${formatISODate(date)}"]`)
         ?.focus();
