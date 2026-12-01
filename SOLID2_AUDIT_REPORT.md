@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至九十五批）
+## 修复进度（2026-11-30 至 12-01，第一至九十六批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -113,6 +113,7 @@
 | SidebarMenuButton 用 hidden 隐藏 TooltipContent 代替 Tooltip disabled | 已修复 | Tooltip 直接 disabled（展开/移动端/tooltip 缺失）；不再渲染后手动 hidden |
 | Image LCP 追踪在 memo compute 里执行 | 已修复 | getImgProps 只产出 meta.lcp，Image 用 createEffect 上报；memo 不再执行 LCP 副作用 |
 | Select defaultValue 初始快照未用 untrack，与其他组件不一致 | 已修复 | createSignal(untrack(() => props.defaultValue))，明确一次性快照语义 |
+| ComboboxItem hover 用 filteredItems().indexOf 全表扫描 | 已修复 | 根组件维护 filteredIndex Map，item hover 通过 getItemIndex O(1) 定位 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
