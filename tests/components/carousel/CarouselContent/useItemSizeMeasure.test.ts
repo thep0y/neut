@@ -6,7 +6,7 @@ import {
   stubOffsetBox,
   stubResizeObserver,
 } from "~tests/components/carousel/test-utils";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * `useItemSizeMeasure` 的测量契约：从 track 的第一个 item 与 viewport 上读尺寸，
@@ -198,5 +198,35 @@ describe("useItemSizeMeasure - ResizeObserver", () => {
     flush();
 
     expect(resizeObserver.instances[0].disconnectCalls).toBe(1);
+  });
+});
+
+describe("useItemSizeMeasure - 运行时切换 orientation", () => {
+  it("切换后会按新轴重新测量", () => {
+    const { viewport, track, firstItem } = createElements();
+    stubOffsetBox(viewport, { width: 800, height: 300 });
+    stubOffsetBox(firstItem, { width: 200, height: 150 });
+    const setItemSize = vi.fn();
+    const setViewportSize = vi.fn();
+    const [orientation, setOrientation] =
+      createSignal<Orientation>("horizontal");
+
+    renderHook(() =>
+      useItemSizeMeasure(
+        () => viewport,
+        () => track,
+        orientation,
+        setItemSize,
+        setViewportSize,
+      ),
+    );
+    flush();
+    expect(setItemSize).toHaveBeenLastCalledWith(200);
+
+    setOrientation("vertical");
+    flush();
+
+    expect(setItemSize).toHaveBeenLastCalledWith(150);
+    expect(setViewportSize).toHaveBeenLastCalledWith(300);
   });
 });
