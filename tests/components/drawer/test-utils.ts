@@ -18,7 +18,6 @@ export function fakeDrawerContext(
     open: () => false,
     setOpen: () => {},
     show: () => false,
-    setShow: () => {},
     modal: () => true,
     swipeDirection: () => "down",
     showSwipeHandle: () => false,

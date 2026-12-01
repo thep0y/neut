@@ -209,37 +209,34 @@ describe("DrawerContent - 出入场过渡", () => {
 
 describe("DrawerContent - 退场收尾", () => {
   it("transitionend 来自子元素时不处理", () => {
-    const setShow = vi.fn();
-    renderContent({ children: <span>子元素</span> }, { setShow });
+    const restoreFocus = vi.fn();
+    renderContent({ children: <span>子元素</span> }, { restoreFocus });
 
     fireEvent.transitionEnd(popup().querySelector("span")!);
 
-    expect(setShow).not.toHaveBeenCalled();
+    expect(restoreFocus).not.toHaveBeenCalled();
   });
 
   it("仍处于打开状态时的 transitionend 不卸载", () => {
-    const setShow = vi.fn();
-    renderContent(undefined, { setShow });
+    const restoreFocus = vi.fn();
+    renderContent(undefined, { restoreFocus });
 
     fireEvent.transitionEnd(popup());
 
-    expect(setShow).not.toHaveBeenCalled();
+    expect(restoreFocus).not.toHaveBeenCalled();
   });
 
-  it("关闭动画结束后还焦并卸载面板", () => {
-    const setShow = vi.fn();
+  it("关闭动画结束后归还焦点", () => {
     const restoreFocus = vi.fn();
     renderContent(undefined, {
       open: () => false,
       show: () => true,
-      setShow,
       restoreFocus,
     });
 
     fireEvent.transitionEnd(popup());
 
     expect(restoreFocus).toHaveBeenCalledTimes(1);
-    expect(setShow).toHaveBeenCalledWith(false);
   });
 });
 
