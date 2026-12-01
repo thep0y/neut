@@ -86,7 +86,7 @@ const UNREACHABLE = new Map([
     "if (!img) return：ref 回调只会被 Solid 以真实元素调用，Solid 不在卸载时回调 null/undefined",
   ],
   [
-    "src/components/image/ImageElement.tsx:77",
+    "src/components/image/ImageElement.tsx:71",
     "import.meta.env.PROD 被 Vite 在转换期静态替换，测试环境恒为 DEV，生产侧在测试里不可达",
   ],
   [
