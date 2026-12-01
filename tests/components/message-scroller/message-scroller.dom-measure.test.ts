@@ -216,6 +216,29 @@ describe("createDomMeasure contentBottom", () => {
     expect(bSpy).not.toHaveBeenCalled();
   });
 
+  it("同一 content 重复测量只读一次 padding 样式", () => {
+    const viewport = document.createElement("div");
+    measured(viewport, { top: 0, bottom: 400 });
+    Object.defineProperty(viewport, "scrollTop", {
+      configurable: true,
+      writable: true,
+      value: 0,
+    });
+    const content = document.createElement("div");
+    const row = document.createElement("div");
+    stubRect(row, { top: 0, bottom: 300 });
+    content.append(row);
+    const { result } = setup({ viewport, content });
+    flush();
+
+    const spy = vi.spyOn(window, "getComputedStyle");
+    result.contentBottom();
+    result.contentBottom();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
+
   it("排除 spacer 的高度", () => {
     const viewport = document.createElement("div");
     measured(viewport, { top: 0, bottom: 400 });
