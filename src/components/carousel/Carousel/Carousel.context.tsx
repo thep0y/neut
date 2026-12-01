@@ -6,6 +6,8 @@ interface CarouselContextValue {
   itemCount: Accessor<number>;
   orientation: Accessor<Orientation>;
   loop: Accessor<boolean>;
+  /** 一屏可见的 item 数；未测量时保守为 1 */
+  visibleCount: Accessor<number>;
   canScrollPrev: Accessor<boolean>;
   canScrollNext: Accessor<boolean>;
   scrollPrev: () => void;

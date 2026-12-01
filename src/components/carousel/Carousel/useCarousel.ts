@@ -61,6 +61,7 @@ export function useCarousel(opts: CarouselOptions) {
     setViewportSize,
     orientation,
     loop,
+    visibleCount,
     canScrollPrev,
     canScrollNext,
     scrollPrev,
