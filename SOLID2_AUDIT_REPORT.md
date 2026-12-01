@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至八十六批）
+## 修复进度（2026-11-30 至 12-01，第一至八十七批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -104,6 +104,7 @@
 | message-scroller contentBottom 每帧遍历全部行取 rect | 已修复 | 从最后一行向前找首个正高度行，常见路径 O(1)；尾部未测量占位不会把底边算成 0 |
 | carousel DESIGN 仍描述“函数式 setter 不含前一次写入” | 已澄清 | DESIGN.md 改为函数式 setter 合并同 tick 写入，并记录 visibleCount 单一来源 |
 | Tabs 每个 trigger 的 tabindex 都全表 find/some | 已修复 | 组级 enabledTriggers / firstEnabledValue / usableValues memo；isFirstEnabled/isUsable 变 O(1) |
+| Calendar 翻月重建全部 42 格，注释声称的 Index 槽位复用已失效 | 已修复 | 以 ISO 日期缓存 DayCell、以周首日缓存整周数组；翻月时重叠日期复用同一 DOM；新增节点身份用例 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
