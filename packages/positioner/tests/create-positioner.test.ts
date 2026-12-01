@@ -298,6 +298,23 @@ describe("createPositioner", () => {
     cleanup();
   });
 
+  it("响应式 strategy 变化会反映到返回的 strategy", () => {
+    const [strategy, setStrategy] = createSignal<"fixed" | "absolute">("fixed");
+    const { result, cleanup } = renderHook(() =>
+      createPositioner(
+        () => elementWithRect(REF),
+        () => elementWithRect(FLOATING),
+        { strategy },
+      ),
+    );
+
+    expect(result.strategy()).toBe("fixed");
+    setStrategy("absolute");
+    flush();
+    expect(result.strategy()).toBe("absolute");
+    cleanup();
+  });
+
   it("响应式 middleware 变化时不重挂 autoUpdate", () => {
     const [mws, setMws] = createSignal([offset(0)]);
     const addSpy = vi.spyOn(window, "addEventListener");
