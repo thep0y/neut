@@ -191,7 +191,7 @@ describe("computePosition", () => {
   });
 
   it("reset 循环次数有上限，不会死循环", () => {
-    const spy = vi.fn(() => ({ reset: true as const }));
+    const spy = vi.fn(() => ({ reset: true as const, data: { marker: true } }));
 
     const result = computePosition(referenceAt(REF), floatingWith(), {
       placement: "bottom",
@@ -201,6 +201,8 @@ describe("computePosition", () => {
     // 上限 8 次 pass + 最后一轮 = 9 次执行
     expect(spy).toHaveBeenCalledTimes(9);
     expect(result.placement).toBe("bottom");
+    // 超过上限的那次 reset data 不保留，避免与最终 placement 不一致
+    expect(result.middlewareData.always).toBeUndefined();
   });
 
   it("reset 后坐标按新 placement 重算", () => {
