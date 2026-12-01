@@ -2,6 +2,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  onFlush,
   type Accessor,
 } from "solid-js";
 import type { QuestionnaireRootContextValue } from "./questionnaire.context";
@@ -108,7 +109,7 @@ export function useQuestionnaireRoot(options: Options): {
     if (!item || item.required()) return;
     item.skip();
     if (last()) {
-      queueMicrotask(requestSubmit);
+      onFlush(requestSubmit);
       return;
     }
     const list = enabled();
@@ -163,6 +164,9 @@ export function useQuestionnaireRoot(options: Options): {
       pendingFocus = null;
       const handle = state.list.find((item) => item.name === state.name);
       if (!handle) return;
+      // 聚焦保留微任务：effect apply 时 target 选项/输入可能还没挂载，
+      // 提前 focus 会落到错误元素并产生未登记诊断；这里需要一次"子项已挂载"的
+      // 延后，等后续引入明确的挂载回调后再收敛。
       queueMicrotask(() => {
         if (target === "invalid") handle.focusInvalid();
         else handle.focus();
