@@ -163,7 +163,7 @@ describe("AccordionItem - 缺少 Provider", () => {
     flush();
 
     expect(() => render(() => <ItemProbe />)).toThrow(
-      /useAccordionItemContext must be used in AccordionProvider/,
+      /<AccordionItem> 必须渲染在 <AccordionItem> 内部/,
     );
     flush();
     expect(() =>
@@ -183,7 +183,7 @@ describe("AccordionItem - 缺少 Provider", () => {
     flush();
 
     expect(() => render(() => <AccordionItem value="a" />)).toThrow(
-      /useAccordionContext must be used in AccordionProvider/,
+      /<AccordionItem> 必须渲染在 <Accordion> 内部/,
     );
 
     error.mockRestore();
