@@ -77,6 +77,28 @@ describe("DatePicker - 浮层开关", () => {
     expect(content()?.getAttribute("data-align")).toBe("start");
   });
 
+  it("受控 value 变化时，打开中的日历月份跟随", () => {
+    const [value, setValue] = createSignal<Date | undefined>(
+      new Date(2025, 3, 29),
+    );
+    const { container } = render(() => (
+      <DatePicker
+        value={value()}
+        onValueChange={(next) => setValue(next as Date | undefined)}
+        locale="en-US"
+      />
+    ));
+
+    flush();
+    openPicker(container);
+    expect(document.body.textContent).toContain("April 2025");
+
+    setValue(new Date(2025, 5, 15));
+    flush();
+
+    expect(document.body.textContent).toContain("June 2025");
+  });
+
   it("disabled 时点击 trigger 不打开浮层", () => {
     const { container } = render(() => <DatePicker disabled />);
 
