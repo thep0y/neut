@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至六十五批）
+## 修复进度（2026-11-30 至 12-01，第一至六十六批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -83,6 +83,7 @@
 | Positioner autoUpdate 被配置依赖反复重挂 | 已修复 | 拆成两个 effect：配置变化只重算；订阅生命周期只依赖 reference/floating，middleware/placement 变化不再重建 scroll/RO/visualViewport 监听 |
 | Positioner middlewareData 整对象扇出 | 已修复 | Positioner 新增 referenceHidden/escaped/matchWidth/itemAlignPanelHeight 细粒度访问器；Popover/Tooltip/HoverCard/Select/ContextMenu 改读派生值 |
 | RadioGroupItem 内部原生 click 先于用户 onClick，无法 preventDefault | 已修复 | click/keydown 改 JSX 处理器 + callEventHandler，用户 preventDefault 可取消选中；omit onClick/onKeyDown，删除原生监听 |
+| Positioner strategy 是 options 的可写信号镜像 | 已修复 | 改 `createMemo(() => unwrap(options.strategy))`，删除 setStrategy 与 update 内写回 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
