@@ -1,4 +1,5 @@
-import { type Accessor, createContext, useContext } from "solid-js";
+import type { Accessor } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 
 type SidebarContextProps = {
   state: Accessor<"expanded" | "collapsed">;
@@ -10,13 +11,8 @@ type SidebarContextProps = {
   toggleSidebar: () => void;
 };
 
-export const SidebarContext = createContext<SidebarContextProps | null>(null);
+export const { Context: SidebarContext, use: useSidebarBase } =
+  createRequiredContext<SidebarContextProps>("SidebarProvider");
 
-export function useSidebar() {
-  const context = useContext(SidebarContext);
-  if (!context) {
-    throw new Error("useSidebar 必须用在 <SidebarProvider> 内部");
-  }
-
-  return context;
-}
+export const useSidebar = (component = "SidebarProvider") =>
+  useSidebarBase(component);

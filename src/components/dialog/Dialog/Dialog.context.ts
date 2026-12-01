@@ -1,4 +1,5 @@
-import { type Accessor, createContext, useContext } from "solid-js";
+import type { Accessor } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { DialogChangeEventReason } from "./Dialog.types";
 
 interface DialogContextValue {
@@ -14,12 +15,8 @@ interface DialogContextValue {
   ) => void;
 }
 
-export const DialogContext = createContext<DialogContextValue | null>(null);
+export const { Context: DialogContext, use: useDialogContextBase } =
+  createRequiredContext<DialogContextValue>("Dialog");
 
-export const useDialogContext = () => {
-  const context = useContext(DialogContext);
-  if (!context) {
-    throw new Error("useDialogContext 必须用在 <Dialog> 内部");
-  }
-  return context;
-};
+export const useDialogContext = (component = "Dialog") =>
+  useDialogContextBase(component);
