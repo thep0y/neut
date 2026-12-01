@@ -38,6 +38,8 @@ export interface GetImgPropsOptions {
   imgConf?: ImageConfigComplete;
   blurComplete: boolean;
   showAltText: boolean;
+  /** 由组件在 effect 中执行 dev 校验，避免在 memo compute 里跑副作用 */
+  deferDevChecks?: boolean;
 }
 
 /**
@@ -190,7 +192,7 @@ function applyDevChecks(
  */
 export function getImgProps(
   props: ImageProps,
-  { imgConf, blurComplete, showAltText }: GetImgPropsOptions,
+  { imgConf, blurComplete, showAltText, deferDevChecks }: GetImgPropsOptions,
 ): ImgPropsResult {
   // 先解析配置：下面合并 props 默认值时要读 config.unoptimized
   const config = normalizeConfig(imgConf ?? imageConfigDefault);
@@ -198,10 +200,9 @@ export function getImgProps(
   const { merged, loader, src, fill } = inputs;
 
   // unoptimized / lazy 的推导：data:、blob:、config.unoptimized、.svg 都跳过优化
-  const unoptimized = applyDevChecks(
-    inputs,
-    computeUnoptimized(merged, config, src),
-  );
+  const pureUnoptimized = computeUnoptimized(merged, config, src) || !src;
+  const runDevChecks = () => applyDevChecks(inputs, pureUnoptimized);
+  const unoptimized = deferDevChecks ? pureUnoptimized : runDevChecks();
   const isLazy = computeIsLazy(merged, src);
 
   const imgStyle = computeImgStyle({
@@ -250,6 +251,7 @@ export function getImgProps(
     }),
     meta: {
       unoptimized,
+      ...(deferDevChecks ? { runDevChecks } : {}),
       preload: merged.preload || merged.priority,
       placeholder: merged.placeholder,
       fill,

@@ -178,6 +178,8 @@ export interface ImgPropsResult {
     preload: boolean;
     /** @internal applyImageLoadState 重算样式所需的原始输入 */
     state?: unknown;
+    /** @internal 延迟执行的开发期校验，由组件在 effect 中执行 */
+    runDevChecks?: () => void;
     /** @internal 开发期 LCP 追踪数据，由组件在 effect 中上报 */
     lcp?: {
       src: string;

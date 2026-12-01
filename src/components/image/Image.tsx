@@ -55,6 +55,7 @@ export const Image: Component<ImageProps> = (props) => {
         imgConf: config,
         blurComplete: false,
         showAltText: false,
+        deferDevChecks: true,
       }),
   );
 
@@ -65,7 +66,13 @@ export const Image: Component<ImageProps> = (props) => {
     });
   const imgMeta = () => result().meta;
 
-  // LCP 追踪是开发期副作用，放到 effect apply，不在 memo compute 里执行。
+  // dev 校验与 LCP 追踪都是开发期副作用，放到 effect apply，不在 memo compute 里执行。
+  createEffect(
+    () => result().meta.runDevChecks,
+    (run) => {
+      run?.();
+    },
+  );
   createEffect(
     () => result().meta.lcp,
     (lcp) => {
