@@ -60,12 +60,23 @@ export function createDomMeasure(options: DomMeasureOptions): DomMeasure {
     );
   };
 
+  // padding 与 content 元素绑定，滚动热路径重复调用时不必每帧 getComputedStyle。
+  let paddingEl: HTMLElement | undefined;
+  let paddingCache = { start: 0, end: 0 };
+  const contentPadding = (root: HTMLElement) => {
+    if (root !== paddingEl) {
+      paddingCache = paddingBox(root);
+      paddingEl = root;
+    }
+    return paddingCache;
+  };
+
   const contentBottom = () => {
     const viewport = options.viewport();
     const root = options.content();
     if (!viewport || !root) return 0;
 
-    const pad = paddingBox(root);
+    const pad = contentPadding(root);
     const viewportRect = viewport.getBoundingClientRect();
     // 行按 DOM 顺序排列，最后一行底边就是内容底边；不需要每帧遍历全部行
     // 做 getBoundingClientRect（长会话滚动热路径）。
