@@ -21,14 +21,12 @@ export interface FakeDialogContextOverrides {
 
 export function fakeDialogContext(overrides: FakeDialogContextOverrides = {}) {
   const [open, setOpen] = createSignal(overrides.open ?? false);
-  const [show, setShow] = createSignal(
-    overrides.show ?? overrides.open ?? false,
-  );
+  const [show] = createSignal(overrides.show ?? overrides.open ?? false);
 
   return {
     open,
     show,
-    setShow,
+    setSurface: () => {},
     setOpen: (next: boolean) => {
       setOpen(next);
       overrides.setOpen?.(next);
