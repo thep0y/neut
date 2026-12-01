@@ -303,3 +303,18 @@ describe("createPanelLifecycle registerPanel", () => {
     expect(onRegistryChange).toHaveBeenCalledTimes(2); // 注册一次、注销一次
   });
 });
+
+describe("createPanelLifecycle dispose", () => {
+  it("dispose 后不再调度初始化或注册面板", async () => {
+    const { lifecycle, metas, registry } = setup();
+    metas.push(meta("a"), meta("b"));
+    lifecycle.dispose();
+    const cleanup = lifecycle.registerPanel(meta("c"));
+    cleanup();
+    registry.add(meta("d"));
+    await Promise.resolve();
+    flush();
+
+    expect(lifecycle.isInitialized()).toBe(false);
+  });
+});
