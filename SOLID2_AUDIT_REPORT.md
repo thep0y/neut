@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至一百一十四批）
+## 修复进度（2026-11-30 至 12-01，第一至一百一十五批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -132,6 +132,7 @@
 | message-scroller 首可见行每帧从第 0 行全扫 | 已修复 | prependAnchor 记录 index；滚动时从上次锚点按方向继续扫描，hint 失效才回退全扫 |
 | Image dev 校验在 getImgProps memo compute 里执行 | 已修复 | getImgProps 支持 deferDevChecks，Image 在 effect 中执行校验；attrs 计算仍保持纯派生 |
 | resizable 初始化微任务卸载后仍可能写状态 | 已修复 | lifecycle 增加 dispose；group onSettled 返回 cleanup；微任务/register 均检查 disposed |
+| Positioner 每次 update 沿祖先链重找包含块 | 已修复 | findContainingBlockAncestor 缓存结果并校验路径节点的 parent/style/class；同一 floating 重复调用只测量一次 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
