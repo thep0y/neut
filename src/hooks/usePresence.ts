@@ -33,6 +33,15 @@ export function resolveExitWaitMs(
 ): number {
   const style = getComputedStyle(element);
   const isTransition = waitFor === "transition";
+  // animation-name:none / transition-property:none 时即使 duration 非零也没有动画，
+  // 不应按 duration 白等，直接回退到 fallbackMs。
+  if (
+    isTransition
+      ? style.transitionProperty === "none"
+      : style.animationName === "none"
+  ) {
+    return fallbackMs;
+  }
   const durations = parseCssTimes(
     isTransition ? style.transitionDuration : style.animationDuration,
   );
