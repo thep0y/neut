@@ -73,22 +73,19 @@ export function SelectContent(props: SelectContentProps) {
   );
 
   createEffect(
-    () => ctx.open(),
-    (open) => {
-      if (open) setItemsMounted(true);
-    },
-  );
-
-  // 延后到下一个任务预挂载选项：把首次打开的一次性挂载成本挪出首帧/点击
-  // handler，用户真正点开下拉时只剩定位与动画。
-  createEffect(
     () => ({
       defer: !!props.deferItems,
       mounted: itemsMounted(),
       open: ctx.open(),
     }),
     ({ defer, mounted, open }) => {
-      if (!defer || mounted || open) return;
+      if (!defer || mounted) return;
+      if (open) {
+        setItemsMounted(true);
+        return;
+      }
+      // 首次打开前用一个空闲任务预热，避免首帧一次性挂载数百个 option；
+      // 用户提前打开时由上面的 open 分支立即挂载，effect 重跑会清掉 timer。
       const timer = window.setTimeout(() => setItemsMounted(true), 0);
       return () => window.clearTimeout(timer);
     },
