@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至一百一十七批）
+## 修复进度（2026-11-30 至 12-01，第一至一百一十八批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -135,6 +135,7 @@
 | Positioner 每次 update 沿祖先链重找包含块 | 已修复 | findContainingBlockAncestor 缓存结果并校验路径节点的 parent/style/class；同一 floating 重复调用只测量一次 |
 | Dialog 自维护 show/animationDone + animationend，第 4 份 Presence | 已修复 | Dialog 改用共享 usePresence，surface 注册到 context；Surface 删除兜底 effect 与内部 setShow |
 | Drawer 退场兜底再写一份 300ms | 已修复 | 改为导入 hooks/usePresence 的 EXIT_FALLBACK_MS |
+| Drawer 自维护 show/animationDone + transitionend，第 3 份 Presence | 已修复 | usePresence 新增 waitFor="transition"；Drawer 的 show 改由 usePresence 派生 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
