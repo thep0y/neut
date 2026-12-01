@@ -4,3 +4,6 @@ export * from "./usePresence";
 export * from "./useFontLoader";
 export * from "./useScrollLock";
 export * from "./useScrollEdges";
+export * from "./useOutsidePress";
+export * from "./useMenuFocusReturn";
+export * from "./useHoverIntent";

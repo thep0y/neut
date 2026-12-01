@@ -31,7 +31,9 @@ export function useFocusTrap(
   open: Accessor<boolean>,
   options: UseFocusTrapOptions = {},
 ) {
-  let previousFocus: HTMLElement = document.body;
+  // Solid 2 的 SSR：hook 体在组件创建阶段执行，服务端没有 document。
+  // 这里只保存“打开前的焦点”，赋值推迟到 effect apply（仅客户端运行）。
+  let previousFocus: HTMLElement | undefined;
 
   const focus = (element: HTMLElement) => {
     element.focus({ preventScroll: true });
@@ -45,8 +47,8 @@ export function useFocusTrap(
 
   const restoreFocus = () => {
     const target = previousFocus;
-    previousFocus = document.body;
-    if (target !== document.body && target.isConnected) {
+    previousFocus = undefined;
+    if (target?.isConnected) {
       focus(target);
     }
   };
@@ -57,7 +59,11 @@ export function useFocusTrap(
       if (!isOpen) return;
       // 打开前的焦点可能落在 body（例如通过受控 open 直接打开）；
       // 关闭时不要主动把焦点抢回 body。
-      previousFocus = (document.activeElement ?? document.body) as HTMLElement;
+      const active = document.activeElement;
+      previousFocus =
+        active !== null && active !== document.body
+          ? (active as HTMLElement)
+          : undefined;
       return options.restoreFocus === false ? undefined : restoreFocus;
     },
   );
