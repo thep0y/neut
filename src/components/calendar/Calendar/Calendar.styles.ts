@@ -38,6 +38,3 @@ export const calendarClassNames: Record<keyof CalendarClassNames, string> = {
   range_end:
     "relative isolate z-0 rounded-r-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-muted",
 };
-
-/** 兼容旧命名（对外公开的是 calendarClassNames） */
-export { calendarClassNames as defaultClassNames };
