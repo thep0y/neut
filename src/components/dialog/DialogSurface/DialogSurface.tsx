@@ -4,11 +4,9 @@ import { DialogPortal } from "../DialogPortal";
 import { DialogOverlay } from "../DialogOverlay";
 import { DialogContentContext } from "../DialogContent/DialogContent.context";
 import { useDialogContext } from "../Dialog";
+import { EXIT_FALLBACK_MS } from "~/hooks";
 import { callEventHandler, dataBoolean } from "~/utils";
 import { useDialogFocus } from "./useDialogFocus";
-
-/** 没有触发 animationend 时的兜底卸载延迟（与 usePresence 保持一致） */
-const EXIT_FALLBACK_MS = 300;
 
 export function DialogSurface(props: DialogSurfaceProps) {
   const { show, open, setShow } = useDialogContext();
