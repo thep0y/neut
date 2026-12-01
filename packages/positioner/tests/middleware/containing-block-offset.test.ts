@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { asDOMRect, middlewareState, rect } from "~tests/test-utils";
 import { containingBlockOffset } from "@neut/positioner/middleware/containing-block-offset";
 
@@ -407,6 +407,42 @@ describe("containingBlockOffset", () => {
     } finally {
       document.documentElement.style.transform = "";
       Reflect.deleteProperty(document.documentElement, "getBoundingClientRect");
+      document.body.removeChild(root);
+    }
+  });
+
+  it("同一 floating 重复调用复用祖先，style 变化后失效", () => {
+    const root = document.createElement("div");
+    root.style.transform = "translateZ(0)";
+    const floating = document.createElement("div");
+    root.appendChild(floating);
+    document.body.appendChild(root);
+    root.getBoundingClientRect = () => asDOMRect(rect(10, 20, 300, 200));
+    document.documentElement.style.transform = "";
+
+    const state = middlewareState({
+      x: 100,
+      y: 100,
+      placement: "bottom",
+      strategy: "fixed",
+    });
+    state.elements.floating = floating;
+
+    try {
+      const spy = vi.spyOn(window, "getComputedStyle");
+      const first = containingBlockOffset().fn(state);
+      const second = containingBlockOffset().fn(state);
+
+      expect(first.data).toMatchObject({ ancestor: root });
+      expect(second.data).toMatchObject({ ancestor: root });
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      // style 属性变化必须让缓存失效，重新判定包含块
+      root.style.transform = "";
+      const third = containingBlockOffset().fn(state);
+      expect(third.data).toMatchObject({ ancestor: null });
+      spy.mockRestore();
+    } finally {
       document.body.removeChild(root);
     }
   });
