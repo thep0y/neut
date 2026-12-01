@@ -58,7 +58,7 @@ function ComboboxMultiple() {
   return (
     <Combobox multiple items={frameworks} defaultValue={[frameworks[0]]}>
       <ComboboxChips class="w-full max-w-xs">
-        <ComboboxValue>
+        <ComboboxValue<string>>
           {(values) => (
             <>
               <For each={values}>
