@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至六十八批）
+## 修复进度（2026-11-30 至 12-01，第一至六十九批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -86,6 +86,7 @@
 | Positioner strategy 是 options 的可写信号镜像 | 已修复 | 改 `createMemo(() => unwrap(options.strategy))`，删除 setStrategy 与 update 内写回 |
 | Positioner 祖先链 getComputedStyle 每帧重复 | 部分修复 | overflow/containingBlock 的 getComputedStyle 加帧内缓存（rAF 失效 + style/class 属性变化立即失效）；同一帧多次 update 复用，跨帧仍重新计算 |
 | Positioner update 与 effect 两处重复空元素 reset | 已修复 | effect 统一调用 update()，由 update 单独处理空元素 reset；update 注释明确只能在事件/effect apply 调用 |
+| Positioner autoUpdate 无 SSR 守卫、window/visualViewport 不可关、跨 realm 误判 | 已修复 | 加 window/document 缺失 no-op；instanceof Element 改 nodeType 判断；新增 windowResize/visualViewport 开关 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
