@@ -44,8 +44,11 @@ export function createItemCollection(): ItemCollection {
   return {
     items,
     orderedItems,
+    // 先过滤再排序：禁用项不参与键盘导航，没必要进入排序。
     enabledItems: createMemo(() =>
-      orderedItems().filter((item) => !item.disabled()),
+      items()
+        .filter((item) => !item.disabled())
+        .sort(compareItemElements),
     ),
     registerItem(entry) {
       setItems((list) => [...list, entry]);
