@@ -27,6 +27,8 @@ interface PanelLifecycle {
   initialize: () => void;
   /** 是否已经初始化过 */
   isInitialized: () => boolean;
+  /** 组件卸载：阻止未执行的微任务再写状态 */
+  dispose: () => void;
 }
 
 /**
@@ -42,6 +44,7 @@ export function createPanelLifecycle(
   ctx: PanelLifecycleContext,
 ): PanelLifecycle {
   let initialized = false;
+  let disposed = false;
 
   const bounds = () => constraintBounds(ctx.metas());
 
@@ -56,7 +59,7 @@ export function createPanelLifecycle(
   };
 
   const initialize = () => {
-    if (initialized) return;
+    if (initialized || disposed) return;
     // SSR 不计算布局：首屏由 Panel 的 defaultSize fallback 撑起，客户端再归一化
     if (typeof window === "undefined") return;
     if (ctx.metas().length === 0) return;
@@ -75,7 +78,7 @@ export function createPanelLifecycle(
   const scheduleInitialize = () => {
     if (typeof window === "undefined") return;
     queueMicrotask(() => {
-      if (!initialized) initialize();
+      if (!disposed && !initialized) initialize();
     });
   };
 
@@ -94,7 +97,11 @@ export function createPanelLifecycle(
   return {
     initialize,
     isInitialized: () => initialized,
+    dispose() {
+      disposed = true;
+    },
     registerPanel(meta) {
+      if (disposed) return () => {};
       ctx.registry.add(meta);
       ctx.onRegistryChange();
 

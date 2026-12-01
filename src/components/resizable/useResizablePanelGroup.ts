@@ -1,4 +1,4 @@
-import { createSignal, type Accessor } from "solid-js";
+import { createSignal, type Accessor, onSettled } from "solid-js";
 import type { ResizablePanelGroupContextValue } from "./resizable.context";
 import type {
   ResizableLayout,
@@ -69,6 +69,7 @@ export function useResizablePanelGroup(
     commit,
     onRegistryChange: () => setRegistryVersion((version) => version + 1),
   });
+  onSettled(() => () => lifecycle.dispose());
   const registerPanel = lifecycle.registerPanel;
 
   const adjacentOf = (handleEl: HTMLElement) =>
