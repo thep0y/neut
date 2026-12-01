@@ -43,7 +43,6 @@ export interface DrawerContextValue {
   setOpen: (open: boolean, reason: DrawerChangeReason, event?: Event) => void;
   /** 关闭时保留挂载直到退场动画结束 */
   show: Accessor<boolean>;
-  setShow: (show: boolean) => void;
   modal: Accessor<boolean>;
   swipeDirection: Accessor<DrawerSwipeDirection>;
   showSwipeHandle: Accessor<boolean>;

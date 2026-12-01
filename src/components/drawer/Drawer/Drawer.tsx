@@ -31,8 +31,6 @@ export function Drawer(props: DrawerProps): JSX.Element {
     waitFor: "transition",
     skipWhenNoAnimation: false,
   });
-  // 兼容旧 context 契约：真正的卸载由 usePresence 监听 transitionend 完成。
-  const setShow = (_next: boolean) => {};
 
   const modal = createMemo(() => props.modal ?? true);
   const swipeDirection = createMemo(() => props.swipeDirection ?? "down");
@@ -157,7 +155,6 @@ export function Drawer(props: DrawerProps): JSX.Element {
     open,
     setOpen,
     show,
-    setShow,
     modal,
     swipeDirection,
     showSwipeHandle,

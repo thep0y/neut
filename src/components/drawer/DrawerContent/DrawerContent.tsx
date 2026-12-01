@@ -114,7 +114,6 @@ export function DrawerContent(props: DrawerContentProps) {
               if (event.target !== event.currentTarget) return;
               if (!ctx.open()) {
                 ctx.restoreFocus();
-                ctx.setShow(false);
               }
             }}
           >
