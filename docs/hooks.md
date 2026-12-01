@@ -80,6 +80,8 @@ const mounted = usePresence({
 ```
 
 - 首次渲染 `visible=false` 时立即视为已退出；元素还没挂载时也不等待。
+- 兜底卸载优先按元素自身的 `animation/transition duration + delay` 计算（加 50ms 缓冲），
+  没有有效时长时才用 `fallbackMs`（默认 300ms），自定义长动画不会被提前卸载。
 - `skipWhenNoAnimation` 为 `true` 时，若元素没有实际 CSS animation 则立即卸载。
 
 ## useHoverIntent
