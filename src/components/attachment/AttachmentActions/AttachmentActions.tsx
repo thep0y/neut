@@ -1,15 +1,15 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { attachmentActionsClasses } from "./AttachmentActions.styles";
 import type { AttachmentActionsProps } from "./AttachmentActions.types";
 
 /** 操作区容器，对齐到附件末端 */
 export const AttachmentActions = (props: AttachmentActionsProps) => {
-  const rest = createMemo(() => ({ ...omit(props, "class") }));
+  const rest = omit(props, "class");
 
   return (
     <div
-      {...rest()}
+      {...rest}
       data-slot="attachment-actions"
       class={[clsx(attachmentActionsClasses, props.class)]}
     />

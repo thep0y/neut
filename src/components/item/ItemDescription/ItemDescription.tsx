@@ -1,9 +1,9 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { ItemDescriptionProps } from "./ItemDescription.types";
 
 export const ItemDescription = (props: ItemDescriptionProps) => {
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
 
   return (
     <p
@@ -14,7 +14,7 @@ export const ItemDescription = (props: ItemDescriptionProps) => {
           props.class,
         ),
       ]}
-      {...others()}
+      {...others}
     />
   );
 };

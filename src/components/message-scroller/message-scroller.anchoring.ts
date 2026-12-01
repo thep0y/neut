@@ -1,4 +1,4 @@
-import { createSignal, untrack, type Accessor } from "solid-js";
+import { untrack, createSignal, type Accessor } from "solid-js";
 import {
   firstAnchorFrom,
   firstUnhandledAnchor,

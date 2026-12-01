@@ -1,4 +1,4 @@
-import { Show, createSignal, omit, createMemo, merge } from "solid-js";
+import { Show, createSignal, omit, merge } from "solid-js";
 import { clsx, createRefEffect } from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { gripClasses, handleClasses } from "./ResizableHandle.styles";
@@ -12,17 +12,15 @@ import type { ResizableHandleProps } from "../resizable.types";
 export function ResizableHandle(props: ResizableHandleProps) {
   const ctx = useResizablePanelGroupContext("ResizableHandle");
   const merged = merge({ disabled: false, withHandle: false }, props);
-  const rest = createMemo(() => ({
-    ...omit(
-      merged,
-      "class",
-      "id",
-      "disabled",
-      "withHandle",
-      "onDragging",
-      "children",
-    ),
-  }));
+  const rest = omit(
+    merged,
+    "class",
+    "id",
+    "disabled",
+    "withHandle",
+    "onDragging",
+    "children",
+  );
 
   const [element, setElement] = createSignal<HTMLElement>();
   const adjacent = () => {
@@ -41,7 +39,7 @@ export function ResizableHandle(props: ResizableHandleProps) {
 
   return (
     <div
-      {...rest()}
+      {...rest}
       ref={createRefEffect((el) => {
         setElement(el);
 

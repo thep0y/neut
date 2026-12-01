@@ -1,4 +1,4 @@
-import { createMemo, createSignal, omit, merge, untrack } from "solid-js";
+import { untrack, createMemo, createSignal, omit, merge } from "solid-js";
 import type { SwitchProps } from "./Switch.types";
 import {
   callEventHandler,
@@ -11,22 +11,20 @@ import { classes } from "./Switch.styles";
 export const Switch = (props: SwitchProps) => {
   const merged = merge({ size: "md" } as const, props);
 
-  const others = createMemo(() => ({
-    ...omit(
-      merged,
-      "id",
-      "checked",
-      "defaultChecked",
-      "onCheckedChange",
-      "size",
-      "disabled",
-      "name",
-      "value",
-      "class",
-      "onClick",
-      "onKeyDown",
-    ),
-  }));
+  const others = omit(
+    merged,
+    "id",
+    "checked",
+    "defaultChecked",
+    "onCheckedChange",
+    "size",
+    "disabled",
+    "name",
+    "value",
+    "class",
+    "onClick",
+    "onKeyDown",
+  );
 
   // defaultChecked 只作为初始种子读取一次（非受控模式的初始值）。
   const [internalChecked, setInternalChecked] = createSignal(
@@ -86,6 +84,14 @@ export const Switch = (props: SwitchProps) => {
         }
         role="switch"
         tabindex={0}
+        // 与 Checkbox 一致：只有调用方没有显式可访问名时才自引用隐藏 input 的 id
+        // （id 由调用方提供；没有 id 时不输出该属性）。
+        aria-labelledby={
+          props["aria-label"] === undefined &&
+          props["aria-labelledby"] === undefined
+            ? merged.id
+            : undefined
+        }
         aria-checked={dataBoolean(checked())}
         aria-disabled={
           merged.disabled === undefined
@@ -97,7 +103,7 @@ export const Switch = (props: SwitchProps) => {
         class={[clsx(classes.switch, merged.class)]}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
-        {...others()}
+        {...others}
       >
         <span
           data-slot="switch-thumb"
@@ -119,6 +125,27 @@ export const Switch = (props: SwitchProps) => {
         value={merged.value}
         class="sr-only"
         disabled={merged.disabled}
+        // 隐藏 input 是表单语义与 <label for> 原生转发的唯一变更入口：
+        // 原生激活会直接翻转 DOM.checked，必须回写组件状态，否则可见 UI 与
+        // FormData 会永久分裂（Solid 的 checked={} 绑定不会从 DOM 回读）。
+        onChange={(event) => {
+          if (merged.disabled) return;
+          const next = event.currentTarget.checked;
+          const details = createChangeEventDetails(
+            "press",
+            event,
+            event.currentTarget,
+          );
+          merged.onCheckedChange?.(next, details);
+          // cancel 或受控父级不采纳：原生 click 已把 DOM 翻成 next，
+          // 把 DOM 复位到当前模型值，避免 UI 与表单状态脱节。
+          if (!details.isCanceled && merged.checked === undefined) {
+            setInternalChecked(next);
+          }
+          if (details.isCanceled || merged.checked !== undefined) {
+            event.currentTarget.checked = checked();
+          }
+        }}
       />
     </>
   );

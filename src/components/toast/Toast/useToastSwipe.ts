@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 import type { SwipeDirection } from "./Toast.types";
 import type { JSX } from "@solidjs/web";
 
@@ -49,6 +49,13 @@ export function useToastSwipe(options: UseToastSwipeOptions): ToastSwipe {
     window.removeEventListener("pointerup", onPointerUp);
     window.removeEventListener("pointercancel", onPointerCancel);
   };
+
+  // 归属组件 owner：toast 提前退场/Toaster 被卸载时，window 级指针监听必须解绑，
+  // 否则卸载后松手仍会回调 onDismiss 并继续写全局 store。
+  onSettled(() => () => {
+    cleanup();
+    session = undefined;
+  });
 
   const reset = () => {
     cleanup();

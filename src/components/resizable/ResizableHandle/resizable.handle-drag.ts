@@ -34,6 +34,10 @@ interface DragState {
   handle: HTMLElement;
   startCoordinate: number;
   startPrevSize: number;
+  /** 拖拽起点的 group 主轴长度；拖拽期间布局在变，不能每帧重读（强制 layout） */
+  groupSizePx: number;
+  /** 横向 RTL 取反；拖拽期间方向不变，起点缓存一次即可 */
+  sign: number;
   frame: number | null;
   pending: number | null;
 }
@@ -84,6 +88,8 @@ export function createHandleDrag(
       handle,
       startCoordinate: axisCoordinate(event),
       startPrevSize: adjacent.prevSize,
+      groupSizePx: ctx.groupSizePx() || 1,
+      sign: dragSign(),
       frame: null,
       pending: null,
     };
@@ -97,9 +103,8 @@ export function createHandleDrag(
     const handle = event.currentTarget as HTMLElement;
     if (!handle.hasPointerCapture(event.pointerId)) return;
 
-    const sizePx = ctx.groupSizePx() || 1;
-    const deltaPx = (axisCoordinate(event) - drag.startCoordinate) * dragSign();
-    drag.pending = drag.startPrevSize + (deltaPx / sizePx) * 100;
+    const deltaPx = (axisCoordinate(event) - drag.startCoordinate) * drag.sign;
+    drag.pending = drag.startPrevSize + (deltaPx / drag.groupSizePx) * 100;
 
     // 每帧最多写一次 store，避免高频 pointermove 造成布局抖动
     if (drag.frame === null) {
@@ -111,9 +116,7 @@ export function createHandleDrag(
    * 结束一次拖拽会话。pointerup / pointercancel / lostpointercapture 都走
    * 同一套收尾：先落最后一帧、释放 capture、清全局 dragging 状态并提交布局。
    */
-  const finish = (event?: PointerEvent) => {
-    if (!drag) return;
-    const current = drag;
+  const finish = (current: DragState, event?: PointerEvent) => {
     if (current.frame !== null) {
       cancelAnimationFrame(current.frame);
       current.frame = null;
@@ -131,17 +134,17 @@ export function createHandleDrag(
 
   const onPointerUp = (event: PointerEvent) => {
     if (!drag || drag.pointerId !== event.pointerId) return;
-    finish(event);
+    finish(drag, event);
   };
 
   const onPointerCancel = (event: PointerEvent) => {
     if (!drag || drag.pointerId !== event.pointerId) return;
-    finish(event);
+    finish(drag, event);
   };
 
   const onLostPointerCapture = (event: PointerEvent) => {
     if (!drag || drag.pointerId !== event.pointerId) return;
-    finish(event);
+    finish(drag, event);
   };
 
   return {

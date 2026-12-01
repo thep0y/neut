@@ -1,4 +1,4 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { callEventHandler } from "~/utils";
 import {
@@ -34,26 +34,24 @@ import type { JSX } from "@solidjs/web";
 export function ToggleGroup<TValue extends ToggleGroupValue = ToggleGroupValue>(
   props: ToggleGroupProps<TValue>,
 ): JSX.Element {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "value",
-      "defaultValue",
-      "onValueChange",
-      "multiple",
-      "disabled",
-      "orientation",
-      "loopFocus",
-      "spacing",
-      "variant",
-      "size",
-      "class",
-      "style",
-      "dir",
-      "onKeyDown",
-      "children",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "multiple",
+    "disabled",
+    "orientation",
+    "loopFocus",
+    "spacing",
+    "variant",
+    "size",
+    "class",
+    "style",
+    "dir",
+    "onKeyDown",
+    "children",
+  );
 
   // 默认值与单选/多选的差异统一由状态层处理,渲染用 ctx 里的已解析值
   const ctx = createToggleGroupState<TValue>(props);
@@ -82,7 +80,7 @@ export function ToggleGroup<TValue extends ToggleGroupValue = ToggleGroupValue>(
         callEventHandler(props.onKeyDown, e);
         if (!e.defaultPrevented) handleKeyDown(e);
       }}
-      {...rest()}
+      {...rest}
     >
       <ToggleGroupContext value={ctx}>{props.children}</ToggleGroupContext>
     </div>

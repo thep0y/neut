@@ -1,4 +1,4 @@
-import { For, omit, createMemo, merge } from "solid-js";
+import { For, omit, merge } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SliderProps } from "./Slider.types";
 import { clsx } from "~/utils";
@@ -23,22 +23,20 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
     props,
   );
 
-  const others = createMemo(() => ({
-    ...omit(
-      merged,
-      "defaultValue",
-      "value",
-      "max",
-      "min",
-      "step",
-      "orientation",
-      "dir",
-      "onValueChange",
-      "disabled",
-      "class",
-      "children",
-    ),
-  }));
+  const others = omit(
+    merged,
+    "defaultValue",
+    "value",
+    "max",
+    "min",
+    "step",
+    "orientation",
+    "dir",
+    "onValueChange",
+    "disabled",
+    "class",
+    "children",
+  );
 
   // 组合式用法（shadcn 风格）由调用方提供 SliderControl/Thumb，此时才能给
   // 每个 thumb 单独命名；不传 children 时组件自动布局，并用根 aria-label
@@ -68,7 +66,7 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
         role={hasAccessibleName() ? "group" : undefined}
         dir={merged.dir}
         class={[clsx(classes, merged.class)]}
-        {...others()}
+        {...others}
       >
         {hasChildren() ? (
           (props as { children?: JSX.Element }).children

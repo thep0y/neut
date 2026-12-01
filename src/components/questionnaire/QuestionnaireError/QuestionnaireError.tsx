@@ -1,4 +1,4 @@
-import { createUniqueId, onSettled, omit, createMemo } from "solid-js";
+import { createUniqueId, onSettled, omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
@@ -9,16 +9,14 @@ export function QuestionnaireError<T extends ValidComponent = "p">(
   props: QuestionnaireErrorProps<T>,
 ) {
   const item = useQuestionnaireItemContext("QuestionnaireError");
-  const rest = createMemo(() => ({
-    ...omit(props, "id", "class", "component", "children"),
-  }));
+  const rest = omit(props, "id", "class", "component", "children");
   const id = props.id ?? createUniqueId();
   onSettled(() => item.registerError(id));
   const Component = dynamic(() => (props.component as ValidComponent) ?? "p");
 
   return (
     <Component
-      {...rest()}
+      {...rest}
       id={id}
       role={item.invalid() ? "alert" : undefined}
       hidden={!item.invalid()}

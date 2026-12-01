@@ -1,18 +1,16 @@
 import { dataBoolean } from "~/utils";
 import {
+  untrack,
   createMemo,
   createSignal,
   createUniqueId,
   omit,
-  untrack,
 } from "solid-js";
 import type { CollapsibleProps } from "./Collapsible.types";
 import { CollapsibleContext } from "./Collapsible.context";
 
 export const Collapsible = (props: CollapsibleProps) => {
-  const others = createMemo(() => ({
-    ...omit(props, "defaultOpen", "open", "onOpenChange", "children"),
-  }));
+  const others = omit(props, "defaultOpen", "open", "onOpenChange", "children");
 
   // defaultOpen 只是初始值：untrack 表示这次读取是一次性快照，
   // 之后 props.defaultOpen 变化不应重置用户已经切换过的状态。
@@ -33,7 +31,7 @@ export const Collapsible = (props: CollapsibleProps) => {
   };
 
   return (
-    <div data-slot="collapsible" data-open={dataBoolean(open())} {...others()}>
+    <div data-slot="collapsible" data-open={dataBoolean(open())} {...others}>
       <CollapsibleContext value={{ open, setOpen, contentId, keepMounted }}>
         {props.children}
       </CollapsibleContext>

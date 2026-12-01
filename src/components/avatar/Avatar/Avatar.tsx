@@ -1,4 +1,4 @@
-import { createSignal, omit, createMemo, merge } from "solid-js";
+import { createSignal, omit, merge } from "solid-js";
 import { clsx } from "~/utils";
 import type { AvatarProps } from "./Avatar.types";
 import { AvatarContext } from "./Avatar.context";
@@ -6,9 +6,7 @@ import { AvatarContext } from "./Avatar.context";
 export const Avatar = (props: AvatarProps) => {
   const merged = merge({ size: "md" } as const, props);
 
-  const others = createMemo(() => ({
-    ...omit(merged, "size", "class", "children"),
-  }));
+  const others = omit(merged, "size", "class", "children");
 
   // 只有提供可访问名称时才需要 role=img（否则 aria-label 在普通 span 上非法）；
   // 用户显式传 role 时以其为准。
@@ -31,7 +29,7 @@ export const Avatar = (props: AvatarProps) => {
           merged.class,
         ),
       ]}
-      {...others()}
+      {...others}
     >
       <AvatarContext
         value={{

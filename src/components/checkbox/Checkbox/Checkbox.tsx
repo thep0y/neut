@@ -1,11 +1,11 @@
 import {
+  untrack,
   createEffect,
   createMemo,
   createSignal,
   createUniqueId,
   omit,
   merge,
-  untrack,
 } from "solid-js";
 import type { CheckboxProps } from "./Checkbox.types";
 import { callEventHandler, clsx, createChangeEventDetails } from "~/utils";
@@ -15,24 +15,23 @@ import { CheckboxIndicator } from "../CheckboxIndicator";
 export const Checkbox = (props: CheckboxProps) => {
   const defaultID = createUniqueId();
   const merged = merge(
-    { id: defaultID, name: defaultID, defaultChecked: false } as const,
+    { id: defaultID, defaultChecked: false } as const,
     props,
   );
 
-  const others = createMemo(() => ({
-    ...omit(
-      merged,
-      "name",
-      "id",
-      "checked",
-      "defaultChecked",
-      "indeterminate",
-      "onChange",
-      "disabled",
-      "class",
-      "onKeyDown",
-    ),
-  }));
+  const others = omit(
+    merged,
+    "name",
+    "id",
+    "checked",
+    "defaultChecked",
+    "indeterminate",
+    "onChange",
+    "onCheckedChange",
+    "disabled",
+    "class",
+    "onKeyDown",
+  );
 
   // defaultChecked 只作为初始种子读取一次（非受控模式的初始值）。
   const [internalChecked, setInternalChecked] = createSignal(
@@ -114,7 +113,7 @@ export const Checkbox = (props: CheckboxProps) => {
           callEventHandler(merged.onKeyDown, event);
           if (!event.defaultPrevented) handleKeyDown(event);
         }}
-        {...others()}
+        {...others}
       >
         <CheckboxIndicator checked={checked()} />
       </span>

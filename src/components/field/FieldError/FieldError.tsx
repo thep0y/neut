@@ -1,11 +1,9 @@
-import { children, Show, omit, createMemo } from "solid-js";
+import { children, For, Show, omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { FieldErrorProps } from "./FieldError.types";
 
 export const FieldError = (props: FieldErrorProps) => {
-  const others = createMemo(() => ({
-    ...omit(props, "errors", "class", "children"),
-  }));
+  const others = omit(props, "errors", "class", "children");
 
   const resolved = children(() => {
     if (props.children) return props.children;
@@ -22,9 +20,13 @@ export const FieldError = (props: FieldErrorProps) => {
 
     return (
       <ul class="ml-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map(
-          (error) => error?.message && <li>{error.message}</li>,
-        )}
+        <For each={uniqueErrors}>
+          {(error) => (
+            <Show when={error?.message} keyed>
+              {(message) => <li>{message}</li>}
+            </Show>
+          )}
+        </For>
       </ul>
     );
   });
@@ -35,7 +37,7 @@ export const FieldError = (props: FieldErrorProps) => {
         role="alert"
         data-slot="field-error"
         class={[clsx("text-sm font-normal text-destructive", props.class)]}
-        {...others()}
+        {...others}
       >
         {resolved()}
       </div>

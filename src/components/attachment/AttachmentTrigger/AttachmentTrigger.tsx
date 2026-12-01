@@ -1,4 +1,4 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import type { AttachmentTriggerProps } from "./AttachmentTrigger.types";
@@ -12,9 +12,7 @@ export const AttachmentTrigger = <T extends ValidComponent = "button">(
 ) => {
   // class 必须最后合并：若直接 `{...props}` 再写显式 class，
   // 后者会用 node.className 把内置类名整体覆盖掉。
-  const others = createMemo(() => ({
-    ...omit(props as AttachmentTriggerProps, "component", "class"),
-  }));
+  const others = omit(props as AttachmentTriggerProps, "component", "class");
   const component =
     ((props as AttachmentTriggerProps).component as ValidComponent) ?? "button";
   const type =
@@ -25,7 +23,7 @@ export const AttachmentTrigger = <T extends ValidComponent = "button">(
 
   return (
     <Component
-      {...others()}
+      {...others}
       type={type}
       data-slot="attachment-trigger"
       class={[

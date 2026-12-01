@@ -15,13 +15,17 @@ interface UseToastLifecycleOptions {
   onRemove: (id: string) => void;
 }
 
+type ToastPauseSource = "hover" | "focus" | "hidden";
+
 interface ToastLifecycle {
   /** open 表示已进入；closed 表示正在退场（或尚未进入） */
   animationState: Accessor<"open" | "closed">;
   close: () => void;
-  /** 悬停/聚焦时暂停自动关闭计时，离开后恢复剩余时间 */
-  pause: () => void;
-  resume: () => void;
+  /** 退场动画真正结束：立即移除，不再等 200ms 兜底（animationend 调用） */
+  completeExit: () => void;
+  /** 悬停/聚焦/页面隐藏时暂停自动关闭计时，离开后恢复剩余时间 */
+  pause: (source?: ToastPauseSource) => void;
+  resume: (source?: ToastPauseSource) => void;
 }
 
 /** 退场所需的一份已提交快照；effect 回调只消费它，避免在 untracked 阶段读 store */
@@ -60,8 +64,13 @@ export function useToastLifecycle(
   let timer: ReturnType<typeof setTimeout> | undefined;
   let remaining = 0;
   let startedAt = 0;
-  let paused = false;
+  // 暂停源集合：hover / focus / 页面隐藏互相独立，任一源释放都不能提前恢复。
+  const pauses = new Set<ToastPauseSource>();
   let exitTimer: ReturnType<typeof setTimeout> | undefined;
+  /** 正在退场的 toast id；animationend 与兜底定时器只允许其中一个完成移除 */
+  let exitingId: string | undefined;
+  // 只有“外部 dismiss 触发”的关闭才允许同 id 复活；自然超时关闭不复活。
+  let revivable = false;
 
   const clearTimer = () => {
     if (timer !== undefined) {
@@ -70,18 +79,27 @@ export function useToastLifecycle(
     }
   };
 
-  const pause = () => {
-    if (paused || timer === undefined) return;
-    paused = true;
+  const startTimer = () => {
+    startedAt = Date.now();
+    timer = setTimeout(() => {
+      timer = undefined;
+      onAutoClose();
+    }, remaining);
+  };
+
+  const pause = (source: ToastPauseSource = "hover") => {
+    if (pauses.has(source)) return;
+    pauses.add(source);
+    // 第一个暂停源生效时才扣减剩余时间；后续源只登记，不重复扣减。
+    if (pauses.size > 1 || timer === undefined) return;
     clearTimer();
     remaining = Math.max(0, remaining - (Date.now() - startedAt));
   };
 
-  const resume = () => {
-    if (!paused) return;
-    paused = false;
-    startedAt = Date.now();
-    timer = setTimeout(onAutoClose, remaining);
+  const resume = (source: ToastPauseSource = "hover") => {
+    if (!pauses.delete(source) || pauses.size > 0 || timer !== undefined)
+      return;
+    startTimer();
   };
 
   let onAutoClose: () => void;
@@ -97,8 +115,8 @@ export function useToastLifecycle(
   // 页面隐藏时暂停，回来再恢复；卸载统一清理两个计时器。
   onSettled(() => {
     const onVisibilityChange = () => {
-      if (document.hidden) pause();
-      else resume();
+      if (document.hidden) pause("hidden");
+      else resume("hidden");
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
@@ -124,27 +142,50 @@ export function useToastLifecycle(
     };
   };
 
-  const finishClose = (snapshot: ToastSnapshot) => {
+  const finishClose = (snapshot: ToastSnapshot, allowRevive = false) => {
     if (!open) return;
     open = false;
+    revivable = allowRevive;
     clearTimer();
-    paused = false;
+    pauses.clear();
 
     setAnimationState("closed");
     snapshot.onDismiss?.(snapshot.toast);
-    exitTimer = setTimeout(() => {
-      exitTimer = undefined;
-      options.onRemove(snapshot.id);
-    }, EXIT_ANIMATION_MS);
+    exitingId = snapshot.id;
+    exitTimer = setTimeout(completeExit, EXIT_ANIMATION_MS);
   };
 
+  function completeExit() {
+    if (exitTimer === undefined) return;
+    clearTimeout(exitTimer);
+    exitTimer = undefined;
+    // exitTimer 只会在 finishClose 设置 exitingId 之后存在。
+    const id = exitingId as string;
+    exitingId = undefined;
+    options.onRemove(id);
+  }
+
   const close = () => finishClose(snapshotToast());
+
+  /** 同 id 在退场完成前重新创建：撤销关闭，回到 open（计时器由 auto effect 重排）。 */
+  const revive = () => {
+    revivable = false;
+    exitingId = undefined;
+    clearTimeout(exitTimer);
+    exitTimer = undefined;
+    open = true;
+    setAnimationState("open");
+  };
 
   // 外部 dismiss：把 delete 标记转换成退场动画（effect 只消费快照，不读 store）。
   createEffect(
     () => ({ snapshot: snapshotToast(), state: animationState() }),
     ({ snapshot, state }) => {
-      if (snapshot.deleted && state === "open") finishClose(snapshot);
+      if (snapshot.deleted && state === "open") {
+        finishClose(snapshot, true);
+      } else if (!snapshot.deleted && state === "closed" && revivable) {
+        revive();
+      }
     },
   );
 
@@ -152,7 +193,6 @@ export function useToastLifecycle(
   // effect 只负责排定时器并返回清理函数。
   createEffect(snapshotToast, (snapshot) => {
     clearTimer();
-    paused = false;
     if (snapshot.deleted || snapshot.loading) return;
 
     // 先解析最终 delay 再判断常驻：Toaster 级 duration=Infinity/0 同样生效。
@@ -161,18 +201,15 @@ export function useToastLifecycle(
     if (!Number.isFinite(delay) || delay <= 0) return;
 
     remaining = delay;
-    startedAt = Date.now();
     onAutoClose = () => {
       snapshot.onAutoClose?.(snapshot.toast);
       finishClose(snapshot);
     };
-    timer = setTimeout(() => {
-      timer = undefined;
-      onAutoClose();
-    }, delay);
+    // 有暂停源时先不排计时器；最后一个源 resume 时再从完整剩余时间开始。
+    if (pauses.size === 0) startTimer();
 
     return clearTimer;
   });
 
-  return { animationState, close, pause, resume };
+  return { animationState, close, completeExit, pause, resume };
 }

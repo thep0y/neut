@@ -1,4 +1,4 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import type { SliderThumbProps } from "./SliderThumb.types";
 import { callEventHandler, clsx } from "~/utils";
 import { classes } from "./SliderThumb.styles";
@@ -8,9 +8,7 @@ import { useSliderContext } from "../Slider";
 export const SliderThumb = (props: SliderThumbProps) => {
   const ctx = useSliderContext();
 
-  const others = createMemo(() => ({
-    ...omit(props, "index", "class", "style", "onKeyDown", "onFocus"),
-  }));
+  const others = omit(props, "index", "class", "style", "onKeyDown", "onFocus");
 
   // 传访问器而不是值：thumb 的 index 来自 <For>，在组件体里直接读 props.index
   // 会被判为未跟踪读取。
@@ -55,7 +53,7 @@ export const SliderThumb = (props: SliderThumbProps) => {
         callEventHandler(props.onFocus, event);
         ctx.setActiveThumbIndex(props.index);
       }}
-      {...others()}
+      {...others}
     />
   );
 };

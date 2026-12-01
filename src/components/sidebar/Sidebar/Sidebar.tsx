@@ -1,4 +1,4 @@
-import { Show, omit, createMemo, merge } from "solid-js";
+import { Show, omit, merge } from "solid-js";
 import type { SidebarProps } from "./Sidebar.types";
 import { clsx } from "~/utils";
 import {
@@ -18,9 +18,14 @@ export const Sidebar = (props: SidebarProps) => {
     props,
   );
 
-  const others = createMemo(() => ({
-    ...omit(merged, "side", "variant", "collapsible", "class", "children"),
-  }));
+  const others = omit(
+    merged,
+    "side",
+    "variant",
+    "collapsible",
+    "class",
+    "children",
+  );
 
   return (
     <Show
@@ -35,7 +40,7 @@ export const Sidebar = (props: SidebarProps) => {
               merged.class,
             ),
           ]}
-          {...others()}
+          {...others}
         >
           {merged.children}
         </div>
@@ -96,7 +101,7 @@ export const Sidebar = (props: SidebarProps) => {
                 merged.class,
               ),
             ]}
-            {...others()}
+            {...others}
           >
             <div
               data-sidebar="sidebar"

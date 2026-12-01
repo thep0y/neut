@@ -1,8 +1,8 @@
 import {
+  untrack,
   createMemo,
   createSignal,
   onSettled,
-  untrack,
   omit,
   merge,
 } from "solid-js";
@@ -20,17 +20,15 @@ import { useIsMobile } from "./useIsMobile";
 
 export const SidebarProvider = (props: SidebarProviderProps) => {
   const merged = merge({ defaultOpen: true } as const, props);
-  const others = createMemo(() => ({
-    ...omit(
-      merged,
-      "open",
-      "onOpenChange",
-      "defaultOpen",
-      "class",
-      "style",
-      "children",
-    ),
-  }));
+  const others = omit(
+    merged,
+    "open",
+    "onOpenChange",
+    "defaultOpen",
+    "class",
+    "style",
+    "children",
+  );
 
   const isMobile = useIsMobile();
 
@@ -100,7 +98,7 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
           "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-neutral-50 dark:has-data-[variant=inset]:bg-neutral-900",
           merged.class,
         )}
-        {...others()}
+        {...others}
       >
         {merged.children}
       </div>

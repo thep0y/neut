@@ -1,4 +1,4 @@
-import { omit, createMemo, merge } from "solid-js";
+import { omit, merge } from "solid-js";
 import { clsx } from "~/utils";
 import type { ItemProps } from "./Item.types";
 import { itemVariants } from "./Item.styles";
@@ -10,9 +10,7 @@ export const Item = <T extends ValidComponent = "div">(props: ItemProps<T>) => {
     props,
   );
 
-  const others = createMemo(() => ({
-    ...omit(merged, "component", "variant", "size", "class"),
-  }));
+  const others = omit(merged, "component", "variant", "size", "class");
   const Component = dynamic(() => merged.component as ValidComponent);
 
   return (
@@ -28,7 +26,7 @@ export const Item = <T extends ValidComponent = "div">(props: ItemProps<T>) => {
           merged.class,
         ),
       ]}
-      {...others()}
+      {...others}
     />
   );
 };

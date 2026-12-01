@@ -1,12 +1,10 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import type { LabelProps } from "./Label.types";
 import { callEventHandler, clsx } from "~/utils";
 
 export const Label = (props: LabelProps) => {
   let ref: HTMLLabelElement | undefined;
-  const others = createMemo(() => ({
-    ...omit(props, "for", "class", "onClick"),
-  }));
+  const others = omit(props, "for", "class", "onClick");
 
   const handleClick = (e: MouseEvent) => {
     callEventHandler(props.onClick, e);
@@ -54,7 +52,7 @@ export const Label = (props: LabelProps) => {
         ),
       ]}
       onClick={handleClick}
-      {...others()}
+      {...others}
     />
   );
 };

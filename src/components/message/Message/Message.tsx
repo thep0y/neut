@@ -1,15 +1,15 @@
-import { omit, createMemo, merge } from "solid-js";
+import { omit, merge } from "solid-js";
 import { clsx } from "~/utils";
 import type { MessageProps } from "./Message.types";
 
 /** 单条消息的行布局：负责头像、对齐、header、footer 的排布 */
 export function Message(props: MessageProps) {
   const merged = merge({ align: "start" } as const, props);
-  const rest = createMemo(() => ({ ...omit(merged, "align", "class") }));
+  const rest = omit(merged, "align", "class");
 
   return (
     <div
-      {...rest()}
+      {...rest}
       data-slot="message"
       data-align={merged.align}
       class={[

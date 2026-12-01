@@ -1,13 +1,13 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { MessageFooterProps } from "./MessageFooter.types";
 
 /** 消息下方的内容（状态、操作），随消息一侧对齐 */
 export function MessageFooter(props: MessageFooterProps) {
-  const rest = createMemo(() => ({ ...omit(props, "class") }));
+  const rest = omit(props, "class");
   return (
     <div
-      {...rest()}
+      {...rest}
       data-slot="message-footer"
       class={[
         clsx(

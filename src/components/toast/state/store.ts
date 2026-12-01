@@ -86,6 +86,9 @@ export function createToast(data: CreateToastInput): string {
     if (existing) {
       Object.assign(existing, next, {
         title: data.message ?? existing.title,
+        // 同 id 重新发送必须清掉退场标记；否则新内容仍会被当成“正在关闭”，
+        // 200ms 后从列表移除（Sonner 的同 id 复活语义）。
+        delete: false,
       });
     } else {
       list.push(next);

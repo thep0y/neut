@@ -1,9 +1,9 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import type { InputGroupProps } from "./InputGroup.types";
 import { clsx } from "~/utils";
 
 export const InputGroup = (props: InputGroupProps) => {
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
   return (
     <div
       data-slot="input-group"
@@ -14,7 +14,7 @@ export const InputGroup = (props: InputGroupProps) => {
           props.class,
         ),
       ]}
-      {...others()}
+      {...others}
     />
   );
 };

@@ -1,4 +1,4 @@
-import { createSignal, omit, createMemo } from "solid-js";
+import { createSignal, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { CarouselContext } from "./Carousel.context";
 import type { CarouselProps } from "./Carousel.types";
@@ -8,18 +8,16 @@ import { useKeyboardNavigation } from "./useKeyboardNavigation";
 import classes from "./Carousel.styles";
 
 export const Carousel = (props: CarouselProps) => {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "class",
-      "aria-label",
-      "loop",
-      "orientation",
-      "autoPlay",
-      "autoPlayInterval",
-      "children",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "class",
+    "aria-label",
+    "loop",
+    "orientation",
+    "autoPlay",
+    "autoPlayInterval",
+    "children",
+  );
 
   const state = useCarousel(props);
   // 必须是 signal：ref 回调在挂载时才赋值，若按值传出去，
@@ -50,7 +48,7 @@ export const Carousel = (props: CarouselProps) => {
         aria-label={props["aria-label"] ?? "Carousel"}
         aria-roledescription="carousel"
         class={clsx(classes, props.class)}
-        {...rest()}
+        {...rest}
       >
         {props.children}
       </section>

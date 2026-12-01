@@ -1,4 +1,4 @@
-import { onSettled, omit, createMemo, merge } from "solid-js";
+import { onSettled, omit, merge } from "solid-js";
 import { clsx, dataBoolean } from "~/utils";
 import { toggleVariants } from "~/components/toggle/Toggle/Toggle.styles";
 import { callEventHandler } from "~/utils";
@@ -23,20 +23,18 @@ export function ToggleGroupItem<
   const ctx = useToggleGroupContext("ToggleGroupItem");
   const merged = merge({ type: "button" as const }, props);
 
-  const rest = createMemo(() => ({
-    ...omit(
-      merged,
-      "value",
-      "variant",
-      "size",
-      "class",
-      "disabled",
-      "type",
-      "onClick",
-      "onFocus",
-      "children",
-    ),
-  }));
+  const rest = omit(
+    merged,
+    "value",
+    "variant",
+    "size",
+    "class",
+    "disabled",
+    "type",
+    "onClick",
+    "onFocus",
+    "children",
+  );
 
   let elementRef: HTMLButtonElement | undefined;
 
@@ -111,7 +109,7 @@ export function ToggleGroupItem<
         if (!disabled()) ctx.setHighlightedValue(merged.value);
         callEventHandler(merged.onFocus, e);
       }}
-      {...rest()}
+      {...rest}
     >
       {merged.children}
     </button>

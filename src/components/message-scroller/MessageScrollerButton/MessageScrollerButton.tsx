@@ -1,14 +1,7 @@
-import {
-  Show,
-  createSignal,
-  createEffect,
-  omit,
-  createMemo,
-  merge,
-} from "solid-js";
+import { Show, omit, merge } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { ArrowDown } from "@lucide/solid";
-import { clsx } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerButtonProps } from "../message-scroller.types";
 
@@ -29,21 +22,19 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
     },
     props,
   );
-  const rest = createMemo(() => ({
-    ...omit(
-      merged,
-      "class",
-      "direction",
-      "behavior",
-      "variant",
-      "size",
-      "children",
-      "component",
-      "onClick",
-      "type",
-      "tabindex",
-    ),
-  }));
+  const rest = omit(
+    merged,
+    "class",
+    "direction",
+    "behavior",
+    "variant",
+    "size",
+    "children",
+    "component",
+    "onClick",
+    "type",
+    "tabindex",
+  );
 
   const active = () =>
     merged.direction === "end" ? ctx.scrollableEnd() : ctx.scrollableStart();
@@ -53,23 +44,9 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
     merged["aria-label"] ??
     (merged.direction === "end" ? "Scroll to end" : "Scroll to start");
   const Component = dynamic(() => merged.component as ValidComponent);
-  const [element, setElement] = createSignal<HTMLElement>();
-  createEffect(
-    () => ({ element: element(), active: active() }),
-    ({ element: el, active: isActive }) => {
-      if (el) el.inert = !isActive;
-    },
-  );
-
   const handleClick = (event: MouseEvent & { currentTarget: Element }) => {
     if (!active()) return;
-    // Solid 的 EventHandlerUnion 可能是 [handler, data] 形式，需手动分发
-    const handler = merged.onClick as
-      | ((event: MouseEvent) => void)
-      | [(data: unknown, event: MouseEvent) => void, unknown]
-      | undefined;
-    if (Array.isArray(handler)) handler[0](handler[1], event);
-    else handler?.(event);
+    callEventHandler(merged.onClick, event);
     if (event.defaultPrevented) return;
     // 键盘激活（detail=0）保留焦点，否则方向键/PageDown 会退回文档滚动；
     // 鼠标点击才 blur，避免按钮在指针离开后仍保持焦点样式。
@@ -83,8 +60,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
 
   return (
     <Component
-      {...rest()}
-      ref={(el: HTMLElement) => setElement(el)}
+      {...rest}
       type={merged.type}
       data-slot="message-scroller-button"
       data-direction={merged.direction}
@@ -92,6 +68,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
       data-size={merged.size}
       data-active={active() ? "true" : "false"}
       tabindex={active() ? (merged.tabindex ?? 0) : -1}
+      inert={!active()}
       aria-label={label()}
       onClick={handleClick}
       class={[

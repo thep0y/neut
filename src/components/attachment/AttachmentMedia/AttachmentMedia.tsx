@@ -1,4 +1,4 @@
-import { omit, createMemo, merge } from "solid-js";
+import { omit, merge } from "solid-js";
 import { clsx } from "~/utils";
 import { attachmentMediaVariants } from "./AttachmentMedia.styles";
 import type { AttachmentMediaProps } from "./AttachmentMedia.types";
@@ -7,11 +7,11 @@ import type { AttachmentMediaProps } from "./AttachmentMedia.types";
 export const AttachmentMedia = (props: AttachmentMediaProps) => {
   const merged = merge({ variant: "icon" } as const, props);
 
-  const rest = createMemo(() => ({ ...omit(merged, "variant", "class") }));
+  const rest = omit(merged, "variant", "class");
 
   return (
     <div
-      {...rest()}
+      {...rest}
       data-slot="attachment-media"
       data-variant={merged.variant}
       class={[

@@ -1,12 +1,4 @@
-import {
-  children,
-  createEffect,
-  createMemo,
-  createSignal,
-  merge,
-  omit,
-  untrack,
-} from "solid-js";
+import { children, createEffect, merge, omit, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { clsx, createRefEffect } from "~/utils";
 import { QuestionnaireItemContext } from "../questionnaire.context";
@@ -26,26 +18,12 @@ interface ItemFieldsetProps {
 /** Provider 内部的 fieldset shell：在 Item owner 下解析 children 一次。 */
 function QuestionnaireItemFieldset(props: ItemFieldsetProps) {
   const resolved = children(() => untrack(() => props.children));
-  const [element, setElement] = createSignal<HTMLElement>();
-
-  // jsdom 不实现 inert 的 attribute 反射，直接写 DOM 属性。
-  createEffect(
-    () => ({ node: element(), active: props.engine.context.active() }),
-    ({ node, active }) => {
-      if (node) node.inert = !active;
-    },
-  );
-
   return (
     <fieldset
       {...props.rest}
       ref={createRefEffect((el) => {
-        setElement(el);
         const unregister = props.engine.registerElement(el);
-        return () => {
-          setElement(undefined);
-          unregister?.();
-        };
+        return () => unregister?.();
       })}
       disabled={props.engine.context.disabled()}
       hidden={!props.engine.context.active()}
@@ -77,19 +55,17 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
     { required: false, multiple: false, disabled: false, invalid: false },
     props,
   );
-  const rest = createMemo(() => ({
-    ...omit(
-      merged,
-      "name",
-      "required",
-      "multiple",
-      "disabled",
-      "invalid",
-      "onStatusChange",
-      "class",
-      "children",
-    ),
-  }));
+  const rest = omit(
+    merged,
+    "name",
+    "required",
+    "multiple",
+    "disabled",
+    "invalid",
+    "onStatusChange",
+    "class",
+    "children",
+  );
   const engine = useQuestionnaireItem({
     // name 只作为初始注册读一次；其余字段传 accessor，由使用方在跟踪域内读取。
     name: untrack(() => merged.name),
@@ -116,7 +92,7 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
 
   return (
     <QuestionnaireItemContext value={engine.context}>
-      <QuestionnaireItemFieldset merged={merged} rest={rest()} engine={engine}>
+      <QuestionnaireItemFieldset merged={merged} rest={rest} engine={engine}>
         {merged.children}
       </QuestionnaireItemFieldset>
     </QuestionnaireItemContext>

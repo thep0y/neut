@@ -1,9 +1,9 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import type { FieldSetProps } from "./FieldSet.types";
 import { clsx } from "~/utils";
 
 export const FieldSet = (props: FieldSetProps) => {
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
 
   return (
     <fieldset
@@ -14,7 +14,7 @@ export const FieldSet = (props: FieldSetProps) => {
           props.class,
         ),
       ]}
-      {...others()}
+      {...others}
     />
   );
 };

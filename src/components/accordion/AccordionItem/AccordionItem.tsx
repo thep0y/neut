@@ -1,4 +1,4 @@
-import { createUniqueId, omit, createMemo } from "solid-js";
+import { createUniqueId, omit } from "solid-js";
 import { clsx, dataBoolean } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { AccordionItemContext } from "./AccordionItem.context";
@@ -8,9 +8,14 @@ import s from "./AccordionItem.styles";
 export const AccordionItem = (props: AccordionItemProps) => {
   const ctx = useAccordionContext();
 
-  const others = createMemo(() => ({
-    ...omit(props, "value", "onOpenChange", "disabled", "class", "children"),
-  }));
+  const others = omit(
+    props,
+    "value",
+    "onOpenChange",
+    "disabled",
+    "class",
+    "children",
+  );
 
   const id = createUniqueId();
   const triggerId = `accordion-trigger-${id}`;
@@ -28,7 +33,7 @@ export const AccordionItem = (props: AccordionItemProps) => {
       data-orientation={ctx.orientation}
       data-open={dataBoolean(open())}
       data-disabled={isDisabled() ? "" : null}
-      {...others()}
+      {...others}
     >
       <AccordionItemContext
         value={{

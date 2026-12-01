@@ -1,4 +1,4 @@
-import { createEffect, omit, createMemo } from "solid-js";
+import { createEffect, omit } from "solid-js";
 import { clsx, createRefEffect, mergeRefs, forwardRef } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import { scrollableData } from "../message-scroller.utils";
@@ -10,17 +10,15 @@ import type { MessageScrollerViewportProps } from "../message-scroller.types";
  */
 export function MessageScrollerViewport(props: MessageScrollerViewportProps) {
   const ctx = useMessageScrollerContext("MessageScrollerViewport");
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "class",
-      "aria-label",
-      "preserveScrollOnPrepend",
-      "ref",
-      "role",
-      "tabindex",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "class",
+    "aria-label",
+    "preserveScrollOnPrepend",
+    "ref",
+    "role",
+    "tabindex",
+  );
 
   // 把 preserveScrollOnPrepend 同步给引擎：compute 只取布尔快照，
   // 写状态放在未跟踪的 effect 阶段（Solid 2 禁止在追踪域里写）。
@@ -35,7 +33,7 @@ export function MessageScrollerViewport(props: MessageScrollerViewportProps) {
   return (
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: role 允许被调用方覆盖(对齐上游),静态分析无法确定
     <div
-      {...rest()}
+      {...rest}
       ref={mergeRefs(
         createRefEffect((el) => {
           ctx.setViewport(el);

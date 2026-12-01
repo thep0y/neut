@@ -1,4 +1,4 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useQuestionnaireRootContext } from "../questionnaire.context";
 import type {
@@ -10,7 +10,7 @@ import type { JSX } from "@solidjs/web";
 /** 进度(默认显示 "Question X of Y");children 传函数可拿到 render state 自绘 */
 export function QuestionnaireProgress(props: QuestionnaireProgressProps) {
   const root = useQuestionnaireRootContext("QuestionnaireProgress");
-  const rest = createMemo(() => ({ ...omit(props, "class", "children") }));
+  const rest = omit(props, "class", "children");
   const state = root.state;
   const label = () => {
     const value = state();
@@ -21,7 +21,7 @@ export function QuestionnaireProgress(props: QuestionnaireProgressProps) {
 
   return (
     <div
-      {...rest()}
+      {...rest}
       data-slot="questionnaire-progress"
       role="progressbar"
       aria-label="Questionnaire progress"

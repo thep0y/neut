@@ -82,18 +82,15 @@ export function AccordionProvider(
         : [value];
 
     if (!props.multiple) {
-      // 单选：关闭其他，切换自己
       setOpenMap((draft) => {
         for (const k in draft) {
           draft[k] = undefined;
         }
-
         if (!isCurrentlyOpen) {
           draft[key] = value;
         }
       });
     } else {
-      // 多选：切换自己
       setOpenMap((draft) => {
         draft[key] = isCurrentlyOpen ? undefined : value;
       });

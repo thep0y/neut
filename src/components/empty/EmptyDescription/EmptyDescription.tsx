@@ -1,9 +1,9 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { ComponentProps } from "@solidjs/web";
 
 export function EmptyDescription(props: ComponentProps<"div">) {
-  const rest = createMemo(() => ({ ...omit(props, "class") }));
+  const rest = omit(props, "class");
   return (
     <div
       data-slot="empty-description"
@@ -11,7 +11,7 @@ export function EmptyDescription(props: ComponentProps<"div">) {
         "text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         props.class,
       )}
-      {...rest()}
+      {...rest}
     />
   );
 }

@@ -1,4 +1,5 @@
-import { createContext, useContext, type Accessor } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
+import type { Accessor } from "solid-js";
 import type {
   ResizableOrientation,
   ResizablePanelMeta,
@@ -41,15 +42,11 @@ export interface ResizablePanelGroupContextValue {
   getPanelSize: (id: string) => number;
 }
 
-export const ResizablePanelGroupContext =
-  createContext<ResizablePanelGroupContextValue | null>(null);
+const {
+  Context: ResizablePanelGroupContext,
+  use: useResizablePanelGroupContext,
+} = createRequiredContext<ResizablePanelGroupContextValue>(
+  "ResizablePanelGroup",
+);
 
-export function useResizablePanelGroupContext(
-  component: string,
-): ResizablePanelGroupContextValue {
-  const ctx = useContext(ResizablePanelGroupContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <ResizablePanelGroup> 内部`);
-  }
-  return ctx;
-}
+export { ResizablePanelGroupContext, useResizablePanelGroupContext };

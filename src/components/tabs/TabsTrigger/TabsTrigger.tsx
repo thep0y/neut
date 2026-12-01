@@ -1,10 +1,4 @@
-import {
-  createEffect,
-  createUniqueId,
-  onSettled,
-  omit,
-  createMemo,
-} from "solid-js";
+import { createEffect, createUniqueId, onSettled, omit } from "solid-js";
 import { clsx, dataBoolean } from "~/utils";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import { useTabsListContext } from "../TabsList/TabsList.context";
@@ -13,9 +7,14 @@ import { tabsTriggerStyles } from "./TabsTrigger.styles";
 import type { TabsTriggerProps } from "./TabsTrigger.types";
 
 export const TabsTrigger = (props: TabsTriggerProps) => {
-  const others = createMemo(() => ({
-    ...omit(props, "value", "class", "disabled", "onClick", "onFocus"),
-  }));
+  const others = omit(
+    props,
+    "value",
+    "class",
+    "disabled",
+    "onClick",
+    "onFocus",
+  );
   const ctx = useTabsContext();
   const listCtx = useTabsListContext();
 
@@ -77,7 +76,7 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
       tabindex={tabindex()}
       disabled={props.disabled}
       class={[clsx(tabsTriggerStyles, props.class)]}
-      {...others()}
+      {...others}
       onClick={(e) => {
         // base-ui 语义:激活发生在点击(鼠标抬起/Enter/Space)时,
         // mousedown 触发的 focus 不激活

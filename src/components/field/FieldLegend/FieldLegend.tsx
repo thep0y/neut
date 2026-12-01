@@ -1,11 +1,11 @@
-import { omit, createMemo, merge } from "solid-js";
+import { omit, merge } from "solid-js";
 import { clsx } from "~/utils";
 import type { FieldLegendProps } from "./FieldLegend.types";
 
 export const FieldLegend = (props: FieldLegendProps) => {
   const merged = merge({ variant: "legend" } as const, props);
 
-  const others = createMemo(() => ({ ...omit(merged, "variant", "class") }));
+  const others = omit(merged, "variant", "class");
 
   return (
     <legend
@@ -17,7 +17,7 @@ export const FieldLegend = (props: FieldLegendProps) => {
           merged.class,
         ),
       ]}
-      {...others()}
+      {...others}
     />
   );
 };

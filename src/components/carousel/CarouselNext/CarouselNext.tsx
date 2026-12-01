@@ -1,5 +1,5 @@
 import { ChevronRight } from "@lucide/solid";
-import { omit, createMemo, merge } from "solid-js";
+import { omit, merge } from "solid-js";
 import { Button } from "~/components/button";
 import type { MouseEventHandler } from "~/types";
 import { callEventHandler, clsx } from "~/utils";
@@ -9,9 +9,7 @@ import type { CarouselNextProps } from "./CarouselNext.types";
 export const CarouselNext = (props: CarouselNextProps) => {
   const { scrollNext, canScrollNext, orientation } = useCarouselContext();
   const merged = merge({ variant: "outline", size: "sm" } as const, props);
-  const others = createMemo(() => ({
-    ...omit(merged, "class", "onClick", "aria-label"),
-  }));
+  const others = omit(merged, "class", "onClick", "aria-label");
 
   /**
    * 先调用调用方的 onClick（支持 Solid 的 [handler, data] 形式），
@@ -44,7 +42,7 @@ export const CarouselNext = (props: CarouselNextProps) => {
       disabled={!canScrollNext()}
       onClick={handleClick}
       icon={<ChevronRight class="cn-rtl-flip" />}
-      {...others()}
+      {...others}
     />
   );
 };

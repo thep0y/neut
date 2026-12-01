@@ -1,9 +1,9 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import type { KbdGroupProps, KbdProps } from "./Kbd.types";
 import { clsx } from "~/utils";
 
 export const Kbd = (props: KbdProps) => {
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
 
   return (
     <kbd
@@ -14,19 +14,19 @@ export const Kbd = (props: KbdProps) => {
           props.class,
         ),
       ]}
-      {...others()}
+      {...others}
     />
   );
 };
 
 export const KbdGroup = (props: KbdGroupProps) => {
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
 
   return (
     <kbd
       data-slot="kbd-group"
       class={[clsx("inline-flex items-center gap-1", props.class)]}
-      {...others()}
+      {...others}
     />
   );
 };

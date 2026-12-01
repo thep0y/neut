@@ -1,10 +1,10 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { FieldLabelProps } from "./FieldLabel.types";
 import { Label } from "~/components/label";
 
 export const FieldLabel = (props: FieldLabelProps) => {
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
 
   return (
     <Label
@@ -16,7 +16,7 @@ export const FieldLabel = (props: FieldLabelProps) => {
           props.class,
         ),
       ]}
-      {...others()}
+      {...others}
     />
   );
 };

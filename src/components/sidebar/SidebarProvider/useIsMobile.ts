@@ -17,11 +17,14 @@ export function useIsMobile(): () => boolean {
       ? window.matchMedia(query)
       : undefined;
 
-  const [isMobile, setIsMobile] = createSignal(list?.matches ?? false);
+  // SSR 与客户端首帧统一按 false 渲染，避免移动端 hydration 时
+  // 服务端 false / 客户端 matchMedia 真值导致的首帧 DOM 分叉。
+  // 真正的断点值在 onSettled（首个 settle，hydration 已完成）再写入。
+  const [isMobile, setIsMobile] = createSignal(false);
 
-  // matchMedia 订阅是组件级 setup：在首个 settle 后注册，并返回解绑函数。
   if (list) {
     onSettled(() => {
+      setIsMobile(list.matches);
       const handleChange = (event: MediaQueryListEvent) =>
         setIsMobile(event.matches);
       list.addEventListener("change", handleChange);

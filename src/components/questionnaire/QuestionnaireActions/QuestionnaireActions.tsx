@@ -1,13 +1,13 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { QuestionnaireChoicesProps } from "../questionnaire.types";
 
 /** 底部操作区:Previous 左对齐,Skip/Next/Submit 右对齐 */
 export function QuestionnaireActions(props: QuestionnaireChoicesProps) {
-  const rest = createMemo(() => ({ ...omit(props, "class") }));
+  const rest = omit(props, "class");
   return (
     <div
-      {...rest()}
+      {...rest}
       data-slot="questionnaire-actions"
       class={[
         clsx(

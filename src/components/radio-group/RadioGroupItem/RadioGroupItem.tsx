@@ -10,9 +10,15 @@ import type { RadioGroupItemProps } from "./RadioGroupItem.types";
 export function RadioGroupItem(props: RadioGroupItemProps) {
   const ctx = useRadioGroupContext("RadioGroupItem");
 
-  const rest = createMemo(() => ({
-    ...omit(props, "value", "disabled", "class", "style", "dir", "children"),
-  }));
+  const rest = omit(
+    props,
+    "value",
+    "disabled",
+    "class",
+    "style",
+    "dir",
+    "children",
+  );
 
   const [element, setElement] = createSignal<HTMLButtonElement>();
   const checked = createMemo(() => ctx.value() === props.value);
@@ -24,32 +30,6 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   };
 
   let unregister: (() => void) | undefined;
-
-  /**
-   * 当前项是否是组内唯一的 Tab 停靠点（roving tabindex）。
-   *
-   * disabled 与当前的选中值由调用方（effect 的 compute 阶段）传入快照，
-   * 不在 effect 回调里再读响应式状态，避免 STRICT_READ_UNTRACKED。
-   */
-  const resolveTabStop = (
-    el: HTMLButtonElement,
-    disabled: boolean,
-    current: string | undefined,
-  ) => {
-    if (disabled) return false;
-    const group = el.closest<HTMLElement>('[data-slot="radio-group"]');
-    if (!group) return false;
-    const enabled = Array.from(
-      group.querySelectorAll<HTMLButtonElement>(
-        '[data-slot="radio-group-item"]:not(:disabled)',
-      ),
-    );
-    if (current !== undefined) {
-      const selected = enabled.find((item) => item.dataset.value === current);
-      if (selected) return selected === el;
-    }
-    return enabled[0] === el;
-  };
 
   const isRTL = (el: HTMLElement) => {
     const group = el.closest<HTMLElement>('[data-slot="radio-group"]');
@@ -102,7 +82,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
 
     el.addEventListener("click", onClick);
     el.addEventListener("keydown", onKeyDown);
-    unregister = ctx.registerItem(props.value, el);
+    unregister = ctx.registerItem(props.value, el, isDisabled);
 
     return () => {
       el.removeEventListener("click", onClick);
@@ -112,10 +92,10 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   };
 
   createEffect(
-    () => ({ el: element(), disabled: isDisabled(), value: ctx.value() }),
-    ({ el, disabled, value }) => {
+    () => ({ el: element(), tabStop: ctx.tabStop() }),
+    ({ el, tabStop }) => {
       if (!el) return;
-      el.tabIndex = resolveTabStop(el, disabled, value) ? 0 : -1;
+      el.tabIndex = tabStop === props.value ? 0 : -1;
     },
   );
 
@@ -146,7 +126,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
           props.class,
         ),
       ]}
-      {...rest()}
+      {...rest}
     >
       <Show when={checked()}>
         <span

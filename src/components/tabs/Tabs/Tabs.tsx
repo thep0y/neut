@@ -1,4 +1,4 @@
-import { omit, createMemo, merge } from "solid-js";
+import { omit, merge } from "solid-js";
 import type { TabsProps } from "./Tabs.types";
 import { clsx } from "~/utils";
 import { TabsProvider } from "./Tabs.context";
@@ -11,19 +11,17 @@ export const Tabs = (props: TabsProps) => {
     } as const,
     props,
   );
-  const others = createMemo(() => ({
-    ...omit(
-      merged,
-      "defaultValue",
-      "value",
-      "onValueChange",
-      "orientation",
-      "loop",
-      "dir",
-      "class",
-      "children",
-    ),
-  }));
+  const others = omit(
+    merged,
+    "defaultValue",
+    "value",
+    "onValueChange",
+    "orientation",
+    "loop",
+    "dir",
+    "class",
+    "children",
+  );
 
   const isVertical = () => merged.orientation === "vertical";
 
@@ -42,7 +40,7 @@ export const Tabs = (props: TabsProps) => {
           merged.class,
         ),
       ]}
-      {...others()}
+      {...others}
     >
       <TabsProvider
         defaultValue={merged.defaultValue}

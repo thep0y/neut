@@ -1,13 +1,13 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { MarkerIconProps } from "./MarkerIcon.types";
 
 /** 装饰性图标槽，对辅助技术隐藏（aria-hidden） */
 export function MarkerIcon(props: MarkerIconProps) {
-  const rest = createMemo(() => ({ ...omit(props, "class") }));
+  const rest = omit(props, "class");
   return (
     <span
-      {...rest()}
+      {...rest}
       data-slot="marker-icon"
       aria-hidden="true"
       class={[

@@ -5,6 +5,7 @@
  */
 
 import { type Component, createEffect } from "solid-js";
+import { useHead } from "@solidjs/web";
 import type { ImgProps } from "./Image.types";
 
 // ─── Props ────────────────────────────────────────────────────────────────────
@@ -40,6 +41,30 @@ function linkKey(attrs: ImagePreloadProps["imgAttributes"]): string {
   return `__img-preload-${attrs.src}-${attrs.srcSet ?? ""}-${attrs.sizes ?? ""}`;
 }
 
+/**
+ * link 的属性只维护一份：客户端命令式插入与 SSR useHead 都从这里取，
+ * 避免两套实现漂移。有 srcset 时不写 href（HTML spec §attr-link-imagesrcset）。
+ */
+function preloadAttrs(
+  attrs: ImagePreloadProps["imgAttributes"],
+): Record<string, string> {
+  const result: Record<string, string> = {
+    rel: "preload",
+    as: "image",
+    "data-img-key": linkKey(attrs),
+  };
+  if (attrs.srcSet) {
+    result.imagesrcset = attrs.srcSet;
+    if (attrs.sizes) result.imagesizes = attrs.sizes;
+  } else if (attrs.src) {
+    result.href = attrs.src;
+  }
+  if (attrs.crossorigin) result.crossorigin = String(attrs.crossorigin);
+  if (attrs.referrerpolicy) result.referrerpolicy = attrs.referrerpolicy;
+  if (attrs.fetchpriority) result.fetchpriority = attrs.fetchpriority;
+  return result;
+}
+
 function findLink(
   head: HTMLHeadElement,
   key: string,
@@ -59,35 +84,30 @@ function syncLink(
   if (existing) return existing;
 
   const link = document.createElement("link");
-  link.setAttribute("rel", "preload");
-  link.setAttribute("as", "image");
-  link.dataset.imgKey = key;
-  // 有 srcset 时不写 href，遵从 HTML spec §attr-link-imagesrcset。
-  if (attrs.srcSet) {
-    link.setAttribute("imagesrcset", attrs.srcSet);
-    if (attrs.sizes) link.setAttribute("imagesizes", attrs.sizes);
-  } else {
-    link.href = attrs.src;
-  }
-  if (attrs.crossorigin) {
-    link.setAttribute("crossorigin", String(attrs.crossorigin));
-  }
-  if (attrs.referrerpolicy) {
-    link.setAttribute("referrerpolicy", attrs.referrerpolicy);
-  }
-  if (attrs.fetchpriority) {
-    link.setAttribute("fetchpriority", attrs.fetchpriority);
+  for (const [name, value] of Object.entries(preloadAttrs(attrs))) {
+    link.setAttribute(name, value);
   }
   head.appendChild(link);
   return link;
 }
 
 const ImagePreload: Component<ImagePreloadProps> = (props) => {
-  const head = getImagePreloadHead();
-  if (!head) return null;
+  // 服务端没有 document.head：走 @solidjs/web 的 useHead，让 SSR 输出
+  // 真正带上 preload link（此前 SSR 直接 return null，priority 静默失效）。
+  if (typeof document === "undefined") {
+    // SSR 单次渲染，不需要响应式 getter；key 直接算成字符串。
+    useHead({
+      tag: "link",
+      key: linkKey(props.imgAttributes),
+      props: preloadAttrs(props.imgAttributes),
+    });
+    return null;
+  }
 
-  // 用 effect 而不是 Portal：src/srcSet 变化时先移除旧 link 再注入新 link，
-  // 不会在 head 里残留上一张图的 preload。effect 只在客户端运行。
+  const head = document.head;
+
+  // 客户端仍然用 effect 管理 link：src/srcSet 变化时先移除旧 link 再注入新 link。
+  // SSR 已输出的 link 带 data-img-key，这里按 key 认领，不会重复插入。
   createEffect(
     () => props.imgAttributes,
     (attrs) => {

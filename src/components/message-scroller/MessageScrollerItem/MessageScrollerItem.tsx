@@ -1,4 +1,4 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx, createRefEffect } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerItemProps } from "../message-scroller.types";
@@ -9,13 +9,11 @@ import type { MessageScrollerItemProps } from "../message-scroller.types";
  */
 export function MessageScrollerItem(props: MessageScrollerItemProps) {
   const ctx = useMessageScrollerContext("MessageScrollerItem");
-  const rest = createMemo(() => ({
-    ...omit(props, "class", "messageId", "scrollAnchor"),
-  }));
+  const rest = omit(props, "class", "messageId", "scrollAnchor");
 
   return (
     <div
-      {...rest()}
+      {...rest}
       ref={createRefEffect((el) => {
         const unregister = ctx.registerItem({
           id: props.messageId,

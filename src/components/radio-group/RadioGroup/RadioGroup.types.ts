@@ -30,8 +30,14 @@ export interface RadioGroupContextValue {
   ) => void;
   disabled: Accessor<boolean>;
   name?: string;
-  /** RadioGroupItem 挂载时注册自己的 DOM 元素，返回取消注册函数 */
-  registerItem: (value: string, element: HTMLElement) => () => void;
+  /** RadioGroupItem 挂载时注册自己的 DOM 元素与禁用状态，返回取消注册函数 */
+  registerItem: (
+    value: string,
+    element: HTMLElement,
+    disabled?: Accessor<boolean>,
+  ) => () => void;
+  /** 组内唯一 Tab 停靠点的 value（roving tabindex） */
+  tabStop: Accessor<string | undefined>;
   /** 把焦点移动到指定 value 的 item 上 */
   focusItem: (value: string) => void;
 }

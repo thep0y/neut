@@ -1,13 +1,11 @@
-import { omit, createMemo, merge } from "solid-js";
+import { omit, merge } from "solid-js";
 import { clsx } from "~/utils";
 import { classes } from "./Separator.styles";
 import type { SeparatorProps } from "./Separator.types";
 
 export const Separator = (props: SeparatorProps) => {
   const merged = merge({ orientation: "horizontal" } as const, props);
-  const others = createMemo(() => ({
-    ...omit(merged, "orientation", "decorative", "class"),
-  }));
+  const others = omit(merged, "orientation", "decorative", "class");
 
   return (
     // biome-ignore lint/a11y/useAriaPropsSupportedByRole: role 为 separator 时支持 aria-orientation
@@ -19,7 +17,7 @@ export const Separator = (props: SeparatorProps) => {
       data-horizontal={merged.orientation === "horizontal" ? "" : undefined}
       data-vertical={merged.orientation === "vertical" ? "" : undefined}
       class={[clsx(classes, merged.class)]}
-      {...others()}
+      {...others}
     />
   );
 };

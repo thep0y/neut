@@ -1,4 +1,4 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { MessageAvatarProps } from "./MessageAvatar.types";
 
@@ -6,10 +6,10 @@ import type { MessageAvatarProps } from "./MessageAvatar.types";
  * 头像槽：贴消息底部；当消息带 MessageFooter 时上移，与消息主体对齐。
  */
 export function MessageAvatar(props: MessageAvatarProps) {
-  const rest = createMemo(() => ({ ...omit(props, "class") }));
+  const rest = omit(props, "class");
   return (
     <div
-      {...rest()}
+      {...rest}
       data-slot="message-avatar"
       class={[
         clsx(

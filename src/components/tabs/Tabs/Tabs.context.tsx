@@ -1,10 +1,11 @@
 import {
+  untrack,
   createContext,
   createEffect,
+  createMemo,
   createSignal,
   type Accessor,
   type ParentProps,
-  untrack,
   useContext,
 } from "solid-js";
 import { createStore } from "solid-js";
@@ -70,9 +71,11 @@ export function TabsProvider(
   const [internalValue, setInternalValue] = createSignal<TabsValue | undefined>(
     untrack(() => props.defaultValue),
   );
-  const [highlightedValue, setHighlightedValue] = createSignal<
-    TabsValue | undefined
-  >();
+  // 高亮 = “用户最近一次 roving 导航到的 tab”覆盖，否则跟随激活值。
+  // 不再用 effect 从 value 回写 highlightedValue（EFFECT_RELAY_TEAR / 晚一拍）。
+  const [navigatedValue, setNavigatedValue] = createSignal<TabsValue | null>(
+    null,
+  );
   const [triggerOrder, setTriggerOrder] = createSignal<TriggerEntry[]>([]);
   const [ids, setIds] = createStore<{
     trigger: Record<string, string>;
@@ -94,16 +97,23 @@ export function TabsProvider(
 
   const isSelected = (v: TabsValue) => value() === v;
 
-  // 对齐 base-ui:激活值变化时,若焦点不在 tab 上,将高亮同步到激活 tab
-  // (键盘 roving focus 过程中不覆盖,保持相对当前位置导航)
+  // 高亮派生：有本地导航覆盖时用覆盖值，否则直接用激活值（同一 flush 一致）。
+  const highlightedValue = createMemo<TabsValue | undefined>(
+    () => navigatedValue() ?? value(),
+  );
+  const setHighlightedValue = (next: TabsValue) => setNavigatedValue(next);
+
+  // 激活值由外部/程序化改动时，只有焦点仍在本 tablist 的 tab 上才保留导航覆盖；
+  // 焦点在别的 tablist 或页面上时清掉覆盖，让高亮跟随激活值。
   createEffect(
-    () => value(),
-    (current) => {
+    () => ({ value: value(), triggers: triggerOrder() }),
+    ({ value: current, triggers }) => {
       if (current === undefined) return;
-      const active = document.activeElement as HTMLElement | null;
-      if (active?.getAttribute("role") !== "tab") {
-        setHighlightedValue(current);
-      }
+      const active = document.activeElement;
+      const focusInThisList = triggers.some(
+        (entry) => entry.element === active,
+      );
+      if (!focusInThisList) setNavigatedValue(null);
     },
   );
 

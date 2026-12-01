@@ -4,7 +4,6 @@ import {
   type Setter,
   omit,
   untrack,
-  createMemo,
   merge,
 } from "solid-js";
 import type { JSX } from "@solidjs/web";
@@ -67,21 +66,19 @@ export function Questionnaire(props: QuestionnaireProps) {
   // 兼容 HTML 风格的小写 novalidate（文档与现有用例使用这个拼写）。
   const noValidate = () =>
     (props as { novalidate?: boolean }).novalidate ?? merged.noValidate;
-  const rest = createMemo(() => ({
-    ...omit(
-      merged,
-      "class",
-      "children",
-      "defaultItem",
-      "item",
-      "items",
-      "onItemChange",
-      "shortcuts",
-      "noValidate",
-      "onReset",
-      "onSubmit",
-    ),
-  }));
+  const rest = omit(
+    merged,
+    "class",
+    "children",
+    "defaultItem",
+    "item",
+    "items",
+    "onItemChange",
+    "shortcuts",
+    "noValidate",
+    "onReset",
+    "onSubmit",
+  );
 
   const [form, setForm] = createSignal<HTMLFormElement>();
   const { context, formProps } = useQuestionnaireRoot({
@@ -100,7 +97,7 @@ export function Questionnaire(props: QuestionnaireProps) {
     <QuestionnaireRootContext value={context}>
       <QuestionnaireForm
         merged={merged}
-        rest={rest()}
+        rest={rest}
         formProps={formProps}
         noValidate={noValidate}
         setForm={setForm}

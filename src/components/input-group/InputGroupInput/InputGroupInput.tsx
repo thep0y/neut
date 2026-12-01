@@ -1,10 +1,10 @@
 import { Input } from "~/components/input/Input";
 import type { InputGroupInputProps } from "./InputGroupInput.types";
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 
 export const InputGroupInput = (props: InputGroupInputProps) => {
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
 
   return (
     <Input
@@ -15,7 +15,7 @@ export const InputGroupInput = (props: InputGroupInputProps) => {
           props.class,
         ),
       ]}
-      {...others()}
+      {...others}
     />
   );
 };

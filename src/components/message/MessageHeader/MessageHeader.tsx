@@ -1,13 +1,13 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { MessageHeaderProps } from "./MessageHeader.types";
 
 /** 消息上方的内容（如发送者名），始终对齐到 start */
 export function MessageHeader(props: MessageHeaderProps) {
-  const rest = createMemo(() => ({ ...omit(props, "class") }));
+  const rest = omit(props, "class");
   return (
     <div
-      {...rest()}
+      {...rest}
       data-slot="message-header"
       class={[
         clsx(

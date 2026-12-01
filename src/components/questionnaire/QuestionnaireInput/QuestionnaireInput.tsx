@@ -1,4 +1,4 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useQuestionnaireInput } from "./useQuestionnaireInput";
 import type { QuestionnaireInputProps } from "../questionnaire.types";
@@ -8,17 +8,15 @@ const inputClasses =
 
 /** 自由作答输入(需有可见 label、aria-label 或 aria-labelledby 提供可访问名称) */
 export function QuestionnaireInput(props: QuestionnaireInputProps) {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "type",
-      "defaultValue",
-      "value",
-      "disabled",
-      "onChange",
-      "class",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "type",
+    "defaultValue",
+    "value",
+    "disabled",
+    "onChange",
+    "class",
+  );
 
   const engine = useQuestionnaireInput({
     type: () => props.type ?? "text",
@@ -34,7 +32,7 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
       class="group/questionnaire-input relative min-w-0"
     >
       <input
-        {...rest()}
+        {...rest}
         ref={(el) => {
           engine.setInput(el);
           // 非受控时把 defaultValue 写入 DOM(Solid 的 input 没有 defaultValue 绑定)

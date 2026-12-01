@@ -44,11 +44,12 @@ export function Toast(props: ToastProps) {
       (richColors() ? "semantic" : "popover"),
   );
 
-  const { animationState, close, pause, resume } = useToastLifecycle({
-    toast,
-    duration: () => local.duration,
-    onRemove: (id) => local.onRemove(id),
-  });
+  const { animationState, close, completeExit, pause, resume } =
+    useToastLifecycle({
+      toast,
+      duration: () => local.duration,
+      onRemove: (id) => local.onRemove(id),
+    });
 
   const invert = () => toast().invert ?? local.invert ?? false;
 
@@ -99,10 +100,15 @@ export function Toast(props: ToastProps) {
       onPointerUp={swipe.onPointerUp}
       onPointerCancel={swipe.onPointerCancel}
       data-testid={toast().testId}
-      onPointerEnter={pause}
-      onPointerLeave={resume}
-      onFocusIn={pause}
-      onFocusOut={resume}
+      onPointerEnter={() => pause("hover")}
+      onPointerLeave={() => resume("hover")}
+      onFocusIn={() => pause("focus")}
+      onFocusOut={() => resume("focus")}
+      onAnimationEnd={(event) => {
+        // 只接受自身退场动画；子元素动画冒泡不能提前移除整条 toast。
+        if (event.target !== event.currentTarget) return;
+        if (animationState() === "closed") completeExit();
+      }}
       class={clsx(
         toastVariants({
           type: toastType(),

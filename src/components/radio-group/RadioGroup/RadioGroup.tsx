@@ -20,20 +20,18 @@ import type { JSX } from "@solidjs/web";
  * ```
  */
 export function RadioGroup(props: RadioGroupProps): JSX.Element {
-  const rest = createMemo(() => ({
-    ...omit(
-      props,
-      "value",
-      "defaultValue",
-      "onValueChange",
-      "disabled",
-      "name",
-      "class",
-      "style",
-      "dir",
-      "children",
-    ),
-  }));
+  const rest = omit(
+    props,
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "disabled",
+    "name",
+    "class",
+    "style",
+    "dir",
+    "children",
+  );
 
   const [internalValue, setInternalValue] = createSignal(props.defaultValue);
   const value = createMemo(() =>
@@ -41,7 +39,11 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
   );
   const disabled = createMemo(() => !!props.disabled);
 
-  const itemElements = new Map<string, HTMLElement>();
+  const itemElements = new Map<
+    string,
+    { element: HTMLElement; disabled: () => boolean }
+  >();
+  const [registryVersion, setRegistryVersion] = createSignal(0);
 
   const setValue = (
     next: string,
@@ -58,17 +60,41 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     if (props.value === undefined) setInternalValue(next);
   };
 
-  const registerItem = (itemValue: string, element: HTMLElement) => {
-    itemElements.set(itemValue, element);
+  const registerItem = (
+    itemValue: string,
+    element: HTMLElement,
+    disabled: () => boolean = () => false,
+  ) => {
+    itemElements.set(itemValue, { element, disabled });
+    setRegistryVersion((version) => version + 1);
     return () => {
-      if (itemElements.get(itemValue) === element) {
+      if (itemElements.get(itemValue)?.element === element) {
         itemElements.delete(itemValue);
+        setRegistryVersion((version) => version + 1);
       }
     };
   };
 
+  // 组级 roving tabindex：只有选中项（或第一个可用项）是唯一 Tab 停靠点。
+  // 每个 item 只读这个 memo，不再各自 querySelectorAll 整个组。
+  const tabStop = createMemo(() => {
+    registryVersion();
+    const enabled = [...itemElements.entries()].filter(
+      ([, item]) => !item.disabled(),
+    );
+    if (enabled.length === 0) return undefined;
+    const current = value();
+    if (
+      current !== undefined &&
+      enabled.some(([itemValue]) => itemValue === current)
+    ) {
+      return current;
+    }
+    return enabled[0]?.[0];
+  });
+
   const focusItem = (itemValue: string) => {
-    itemElements.get(itemValue)?.focus();
+    itemElements.get(itemValue)?.element.focus();
   };
 
   const ctx: RadioGroupContextValue = {
@@ -77,6 +103,7 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     disabled,
     name: props.name,
     registerItem,
+    tabStop,
     focusItem,
   };
 
@@ -87,7 +114,7 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
       class={[clsx("grid w-full gap-2", props.class)]}
       style={props.style}
       dir={props.dir}
-      {...rest()}
+      {...rest}
     >
       <RadioGroupContext value={ctx}>{props.children}</RadioGroupContext>
       {/* 用单个隐藏 input 把选中值带进原生表单；radio 的 name 属于组而不是项 */}

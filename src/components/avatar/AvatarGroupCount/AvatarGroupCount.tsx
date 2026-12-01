@@ -1,9 +1,9 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { AvatarGroupCountProps } from "./AvatarGroupCount.types";
 
 export const AvatarGroupCount = (props: AvatarGroupCountProps) => {
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
 
   return (
     <div
@@ -14,7 +14,7 @@ export const AvatarGroupCount = (props: AvatarGroupCountProps) => {
           props.class,
         ),
       ]}
-      {...others()}
+      {...others}
     />
   );
 };

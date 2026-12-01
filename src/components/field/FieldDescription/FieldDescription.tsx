@@ -1,9 +1,9 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { FieldDescriptionProps } from "./FieldDescription.types";
 
 export const FieldDescription = (props: FieldDescriptionProps) => {
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
 
   return (
     <p
@@ -16,7 +16,7 @@ export const FieldDescription = (props: FieldDescriptionProps) => {
           props.class,
         ),
       ]}
-      {...others()}
+      {...others}
     />
   );
 };

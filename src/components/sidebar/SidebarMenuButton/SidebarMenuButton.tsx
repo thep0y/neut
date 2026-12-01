@@ -1,5 +1,5 @@
-import { Show, omit, createMemo, merge } from "solid-js";
-import { dynamic, type ValidComponent } from "@solidjs/web";
+import { Show, omit, merge } from "solid-js";
+import type { ValidComponent } from "@solidjs/web";
 import type { SidebarMenuButtonProps } from "./SidebarMenuButton.types";
 import { clsx, dataBoolean } from "~/utils";
 import { useSidebar } from "../SidebarProvider";
@@ -21,59 +21,36 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
     props,
   );
 
-  const others = createMemo(() => ({
-    ...omit(
-      merged,
-      "component",
-      "isActive",
-      "variant",
-      "size",
-      "tooltip",
-      "class",
-    ),
-  }));
-  const Component = dynamic(() => merged.component as ValidComponent);
+  const others = omit(
+    merged,
+    "component",
+    "isActive",
+    "variant",
+    "size",
+    "tooltip",
+    "class",
+  );
 
   return (
-    <Show
-      when={merged.tooltip}
-      fallback={
-        <Component
-          data-slot="sidebar-menu-button"
-          data-sidebar="menu-button"
-          data-size={merged.size}
-          data-active={dataBoolean(merged.isActive)}
-          class={[
-            clsx(
-              sidebarMenuButtonVariants({
-                variant: merged.variant,
-                size: merged.size,
-              }),
-              merged.class,
-            ),
-          ]}
-          {...others()}
-        />
-      }
-    >
-      <Tooltip>
-        <TooltipTrigger
-          component={merged.component as ValidComponent}
-          data-slot="sidebar-menu-button"
-          data-sidebar="menu-button"
-          data-size={merged.size}
-          data-active={dataBoolean(merged.isActive)}
-          class={[
-            clsx(
-              sidebarMenuButtonVariants({
-                variant: merged.variant,
-                size: merged.size,
-              }),
-              merged.class,
-            ),
-          ]}
-          {...others()}
-        />
+    <Tooltip disabled={!merged.tooltip}>
+      <TooltipTrigger
+        component={merged.component as ValidComponent}
+        data-slot="sidebar-menu-button"
+        data-sidebar="menu-button"
+        data-size={merged.size}
+        data-active={dataBoolean(merged.isActive)}
+        class={[
+          clsx(
+            sidebarMenuButtonVariants({
+              variant: merged.variant,
+              size: merged.size,
+            }),
+            merged.class,
+          ),
+        ]}
+        {...others}
+      />
+      <Show when={merged.tooltip}>
         <TooltipContent
           side="right"
           align="center"
@@ -82,7 +59,7 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
             ? { children: merged.tooltip }
             : merged.tooltip)}
         />
-      </Tooltip>
-    </Show>
+      </Show>
+    </Tooltip>
   );
 };

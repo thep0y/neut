@@ -1,4 +1,4 @@
-import { createSignal, omit, createMemo } from "solid-js";
+import { createSignal, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useCarouselContext } from "../Carousel";
 import type { CarouselContentProps } from "./CarouselContent.types";
@@ -18,7 +18,7 @@ export const CarouselContent = (props: CarouselContentProps) => {
     scrollPrev,
     scrollNext,
   } = useCarouselContext();
-  const rest = createMemo(() => ({ ...omit(props, "class", "children") }));
+  const rest = omit(props, "class", "children");
 
   useItemSizeMeasure(
     () => viewportEl(),
@@ -70,12 +70,12 @@ export const CarouselContent = (props: CarouselContentProps) => {
             props.class,
           ),
         ]}
-        {...rest()}
+        {...rest}
         // transform 由内部提供：用户的 style 必须**合并**而不是覆盖，
         // 否则轮播会因为没有 transform 而完全不再位移。
         // 因此这里放在 spread **之后**，让内部 transform 胜出。
         style={{
-          ...rest().style,
+          ...rest.style,
           transform: translate(),
         }}
       >

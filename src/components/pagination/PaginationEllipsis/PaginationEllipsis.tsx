@@ -1,10 +1,10 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import type { PaginationEllipsisProps } from "./PaginationEllipsis.types";
 import { clsx } from "~/utils";
 import { Ellipsis } from "@lucide/solid";
 
 export const PaginationEllipsis = (props: PaginationEllipsisProps) => {
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
 
   return (
     <span
@@ -16,7 +16,7 @@ export const PaginationEllipsis = (props: PaginationEllipsisProps) => {
           props.class,
         ),
       ]}
-      {...others()}
+      {...others}
     >
       <Ellipsis />
       <span class="sr-only">More pages</span>

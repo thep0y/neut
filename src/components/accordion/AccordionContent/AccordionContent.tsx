@@ -1,5 +1,5 @@
 import { createEffect, createSignal, Show, omit, createMemo } from "solid-js";
-import { clsx } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { useAccordionItemContext } from "../AccordionItem/AccordionItem.context";
 import type { AccordionContentProps } from "./AccordionContent.types";
@@ -9,16 +9,15 @@ export const AccordionContent = (props: AccordionContentProps) => {
   const ctx = useAccordionContext();
   const { triggerId, open, contentId } = useAccordionItemContext();
 
-  const others = createMemo(() => ({
-    ...omit(
-      props,
-      "hiddenUntilFound",
-      "keepMounted",
-      "class",
-      "children",
-      "style",
-    ),
-  }));
+  const others = omit(
+    props,
+    "hiddenUntilFound",
+    "keepMounted",
+    "class",
+    "children",
+    "style",
+    "onAnimationEnd",
+  );
 
   const keepMounted = () => props.keepMounted ?? ctx.keepMounted();
   const hiddenUntilFound = () =>
@@ -95,6 +94,9 @@ export const AccordionContent = (props: AccordionContentProps) => {
   );
 
   const handleAnimationEnd = (e: AnimationEvent) => {
+    // 用户回调先执行；preventDefault 表示用户自行接管动画结束后的行为。
+    callEventHandler(props.onAnimationEnd, e);
+    if (e.defaultPrevented) return;
     if (!open() && e.animationName === "accordion-up" && !keepContent()) {
       // 只标记退场结束，mounted memo 会据此把内容卸载。
       // 已测量高度保留下来：再次打开时若面板没有真正卸载（同一批次内重新打开），
@@ -118,11 +120,12 @@ export const AccordionContent = (props: AccordionContentProps) => {
         data-orientation={ctx.orientation}
         data-open={open() ? "true" : "false"}
         style={{
+          ...props.style,
           "--accordion-panel-height":
             panelHeight() !== null ? `${panelHeight()}px` : "auto",
         }}
         onAnimationEnd={handleAnimationEnd}
-        {...others()}
+        {...others}
       >
         <div
           ref={(el) => {

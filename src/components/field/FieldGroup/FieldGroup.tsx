@@ -1,9 +1,9 @@
-import { omit, createMemo } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { FieldGroupProps } from "./FieldGroup.types";
 
 export const FieldGroup = (props: FieldGroupProps) => {
-  const others = createMemo(() => ({ ...omit(props, "class") }));
+  const others = omit(props, "class");
 
   return (
     <div
@@ -14,7 +14,7 @@ export const FieldGroup = (props: FieldGroupProps) => {
           props.class,
         ),
       ]}
-      {...others()}
+      {...others}
     />
   );
 };
