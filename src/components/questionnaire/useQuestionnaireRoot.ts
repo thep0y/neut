@@ -155,10 +155,8 @@ export function useQuestionnaireRoot(options: Options): {
     });
   };
 
-  let focusToken = 0;
-
-  // 导航后聚焦新激活项(或它的首个答案控件)。微任务没有取消 API，用 token
-  // 让快速连续导航时只有最后一次聚焦生效，避免焦点被旧目标抢走。
+  // 导航后聚焦新激活项(或它的首个答案控件)。排到本轮 flush 结束后执行，
+  // 子项挂载完成后再 focus；同一 flush 内多次导航以最后一次为准。
   createEffect(
     () => ({ name: activeName(), list: enabled() }),
     (state) => {
@@ -167,12 +165,9 @@ export function useQuestionnaireRoot(options: Options): {
       pendingFocus = null;
       const handle = state.list.find((item) => item.name === state.name);
       if (!handle) return;
-      // 聚焦保留微任务：effect apply 时 target 选项/输入可能还没挂载，
-      // 提前 focus 会落到错误元素并产生未登记诊断；这里需要一次"子项已挂载"的
-      // 延后，等后续引入明确的挂载回调后再收敛。
-      const token = ++focusToken;
-      queueMicrotask(() => {
-        if (token !== focusToken) return;
+      // effect apply 时子项可能尚未挂载；排到本轮 flush 结束后再聚焦。
+      // 同一 flush 内多次导航时 onFlush 按注册顺序执行，自然以最后一次为准。
+      onFlush(() => {
         if (target === "invalid") handle.focusInvalid();
         else handle.focus();
       });
