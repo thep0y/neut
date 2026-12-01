@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-01，第一至八十八批）
+## 修复进度（2026-11-30 至 12-01，第一至八十九批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -106,6 +106,7 @@
 | Tabs 每个 trigger 的 tabindex 都全表 find/some | 已修复 | 组级 enabledTriggers / firstEnabledValue / usableValues memo；isFirstEnabled/isUsable 变 O(1) |
 | Calendar 翻月重建全部 42 格，注释声称的 Index 槽位复用已失效 | 已修复 | 以 ISO 日期缓存 DayCell、以周首日缓存整周数组；翻月时重叠日期复用同一 DOM；新增节点身份用例 |
 | Questionnaire/QuestionnaireItem 用 children(() => untrack(...)) 冻结 children | 已修复 | 改 children(() => props.children)；动态 children 可更新，补根与 Item 两个响应式用例 |
+| RadioGroupItem 仍用 effect 写 tabIndex | 已修复 | 删除元素 signal/effect，tabindex 直接读组级 tabStop memo；item 不再做 DOM 写 |
 | PaginationLink 非响应式 omit 透传 | 误报澄清 | 新增 href 响应式回归用例；omit 视图经 JSX spread 后仍随 signal 更新，无需改源码 |
 | 验证 | 通过 | check:ci / test:coverage / check:branches / build / check:build 全绿（SSR 12/12） |
 
