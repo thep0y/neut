@@ -5,7 +5,7 @@ import {
   createUniqueId,
   untrack,
 } from "solid-js";
-import { EXIT_FALLBACK_MS, useEscapeLayer, useScrollLock } from "~/hooks";
+import { useEscapeLayer, usePresence, useScrollLock } from "~/hooks";
 import { createChangeEventDetails } from "~/utils";
 import { DrawerContext } from "./Drawer.context";
 import type { DrawerChangeReason, DrawerProps } from "./Drawer.types";
@@ -23,17 +23,16 @@ export function Drawer(props: DrawerProps): JSX.Element {
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
   );
-  const show = createMemo<boolean>((previous) => {
-    if (open()) return true;
-    return !!previous && !animationDone();
+  const [popup, setPopup] = createSignal<HTMLElement>();
+  // 退场（transform transition）结束后再卸载；统一走共享 usePresence。
+  const show = usePresence({
+    visible: open,
+    element: popup,
+    waitFor: "transition",
+    skipWhenNoAnimation: false,
   });
-  /** 退场动画结束：memo 据此卸载 */
-  const setShow = (next: boolean) => setAnimationDone(!next);
-  /**
-   * 退出动画是否已经结束。show 用 memo 派生（见下方），避免 effect 回写信号
-   * 造成 EFFECT_RELAY_TEAR。
-   */
-  const [animationDone, setAnimationDone] = createSignal(!untrack(open));
+  // 兼容旧 context 契约：真正的卸载由 usePresence 监听 transitionend 完成。
+  const setShow = (_next: boolean) => {};
 
   const modal = createMemo(() => props.modal ?? true);
   const swipeDirection = createMemo(() => props.swipeDirection ?? "down");
@@ -43,29 +42,9 @@ export function Drawer(props: DrawerProps): JSX.Element {
   );
 
   const [trigger, setTrigger] = createSignal<HTMLElement>();
-  const [popup, setPopup] = createSignal<HTMLElement>();
   const [titleId, setTitleId] = createSignal<string>();
   const [descriptionId, setDescriptionId] = createSignal<string>();
   const contentId = `drawer-content-${createUniqueId()}`;
-
-  // 每次打开都复位"退场已结束"标记，下一次关闭才能保留内容播放退场动画。
-  createEffect(
-    () => open(),
-    (isOpen) => {
-      if (isOpen) setAnimationDone(false);
-    },
-  );
-
-  // 退场兜底：自定义样式覆盖 transition、motion-reduce 或忘写 transition 时，
-  // transitionend 不会触发；没有兜底会让 show 永久为 true（滚动锁定也永不释放）。
-  createEffect(
-    () => ({ open: open(), show: show() }),
-    (state) => {
-      if (state.open || !state.show) return;
-      const timer = window.setTimeout(() => setShow(false), EXIT_FALLBACK_MS);
-      return () => window.clearTimeout(timer);
-    },
-  );
 
   // 受控打开/外部置 false 时没有 trigger 可还；记录打开前的焦点作为兜底。
   // SSR 下组件体没有 document：这里只声明，赋值放到 effect apply（仅客户端）。

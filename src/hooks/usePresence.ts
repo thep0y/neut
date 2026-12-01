@@ -24,6 +24,8 @@ export interface UsePresenceOptions {
   suppressExitAnimation?: Accessor<boolean>;
   /** Presence 消费后清除标记，保证只生效一次 */
   clearSuppressExitAnimation?: () => void;
+  /** 等待的事件类型，默认 animation；Drawer 用 transition */
+  waitFor?: "animation" | "transition";
   /** 兜底卸载延迟，默认 300ms */
   fallbackMs?: number;
   /**
@@ -96,15 +98,17 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
         }
       }
 
-      const handleAnimationEnd = (event: AnimationEvent) => {
-        // 忽略从子元素冒泡上来的 animationend，只认元素自己播放的那个动画
+      const eventName =
+        options.waitFor === "transition" ? "transitionend" : "animationend";
+      const handleEnd = (event: Event) => {
+        // 忽略从子元素冒泡上来的结束事件，只认元素自己播放的那个动画
         if (event.target !== element) return;
         setExitDone(true);
       };
-      element.addEventListener("animationend", handleAnimationEnd);
+      element.addEventListener(eventName, handleEnd);
       const fallback = window.setTimeout(() => setExitDone(true), fallbackMs);
       return () => {
-        element.removeEventListener("animationend", handleAnimationEnd);
+        element.removeEventListener(eventName, handleEnd);
         window.clearTimeout(fallback);
       };
     },
