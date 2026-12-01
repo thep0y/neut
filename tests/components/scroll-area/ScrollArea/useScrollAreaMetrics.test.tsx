@@ -324,3 +324,29 @@ describe("useScrollAreaMetrics - 测量", () => {
     });
   });
 });
+
+describe("useScrollAreaMetrics - 双轴折叠", () => {
+  it("只有纵向滚动时横向 metrics 引用不变", () => {
+    const { api, viewport } = renderHookHost();
+    flush();
+    setMetrics(viewport, {
+      clientHeight: 100,
+      scrollHeight: 300,
+      clientWidth: 100,
+      scrollWidth: 100,
+    });
+    viewport.dispatchEvent(new Event("scroll"));
+    flush();
+
+    const before = api.horizontal();
+    Object.defineProperty(viewport, "scrollTop", {
+      configurable: true,
+      value: 50,
+    });
+    viewport.dispatchEvent(new Event("scroll"));
+    flush();
+
+    expect(api.vertical().thumbOffset).toBeGreaterThan(0);
+    expect(api.horizontal()).toBe(before);
+  });
+});
