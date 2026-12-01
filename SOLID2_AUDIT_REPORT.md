@@ -6,7 +6,7 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
-## 修复进度（2026-11-30 至 12-02，第一至一百二十一批）
+## 修复进度（2026-11-30 至 12-02，第一至一百二十二批）
 
 | 条目 | 状态 | 说明 |
 | :--- | :--- | :--- |
@@ -1340,5 +1340,6 @@ node /tmp/solid2/component-metrics.mjs
 | S2-POS-01 / 03 / 04 / 12 / 14 | 已修（第六十三、六十四、六十六、七十二、七十三批） |
 | S2-POS-02 每帧重复测量 | 祖先 scroll rAF、样式帧缓存、包含块祖先缓存已修（第一百零九、一百一十五批） |
 | S2-POS-07 arrow 数据未接线 | 已修复：Positioner 暴露 arrow 访问器，TooltipArrow 读取 arrow.x + floating 宽度计算对齐偏移 |
+| TooltipContent 卸载后 ctx.floating 仍指向 detached 节点 | 已修复 | 组件 owner onCleanup 清空 floating；新增关闭卸载后断言 |
 | S2-MENU-09 子菜单 effect 互写 | 仍保留单一登记 effect（受控/defaultOpen 需要） |
 
