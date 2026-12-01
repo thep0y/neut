@@ -5,7 +5,7 @@ import {
   createUniqueId,
   untrack,
 } from "solid-js";
-import { useEscapeLayer, useScrollLock } from "~/hooks";
+import { EXIT_FALLBACK_MS, useEscapeLayer, useScrollLock } from "~/hooks";
 import { createChangeEventDetails } from "~/utils";
 import { DrawerContext } from "./Drawer.context";
 import type { DrawerChangeReason, DrawerProps } from "./Drawer.types";
@@ -62,7 +62,7 @@ export function Drawer(props: DrawerProps): JSX.Element {
     () => ({ open: open(), show: show() }),
     (state) => {
       if (state.open || !state.show) return;
-      const timer = window.setTimeout(() => setShow(false), 300);
+      const timer = window.setTimeout(() => setShow(false), EXIT_FALLBACK_MS);
       return () => window.clearTimeout(timer);
     },
   );
