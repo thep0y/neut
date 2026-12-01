@@ -616,6 +616,21 @@ describe("Select - 受控模式", () => {
   });
 });
 
+describe("SelectItem - 禁用项 tab 序列", () => {
+  it("禁用的选中项 tabindex=-1", () => {
+    renderSelect({
+      defaultValue: "apple",
+      defaultOpen: true,
+      items: [{ value: "apple", label: "苹果", disabled: true }],
+    });
+    flush();
+
+    const option = document.querySelector<HTMLElement>('[role="option"]')!;
+    expect(option).toHaveAttribute("tabindex", "-1");
+    expect(option).toHaveAttribute("aria-disabled", "true");
+  });
+});
+
 describe("select - disabled 守卫（回归）", () => {
   it("disabled 时点击 trigger 不打开，也不改高亮值", () => {
     // Trigger 用原生 addEventListener 挂监听（见 useSelectTrigger），
