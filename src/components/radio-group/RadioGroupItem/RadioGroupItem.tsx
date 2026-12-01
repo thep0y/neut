@@ -1,4 +1,4 @@
-import { Show, createEffect, createMemo, createSignal, omit } from "solid-js";
+import { Show, createMemo, omit } from "solid-js";
 import { callEventHandler, clsx, createRefEffect, dataBoolean } from "~/utils";
 import { useRadioGroupContext } from "../RadioGroup";
 import type { RadioGroupItemProps } from "./RadioGroupItem.types";
@@ -22,7 +22,6 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     "onKeyDown",
   );
 
-  const [element, setElement] = createSignal<HTMLButtonElement>();
   const checked = createMemo(() => ctx.value() === props.value);
   const isDisabled = () => ctx.disabled() || !!props.disabled;
 
@@ -92,20 +91,12 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     }
   };
 
-  createEffect(
-    () => ({ el: element(), tabStop: ctx.tabStop() }),
-    ({ el, tabStop }) => {
-      if (!el) return;
-      el.tabIndex = tabStop === props.value ? 0 : -1;
-    },
-  );
-
   return (
     <button
-      ref={createRefEffect((el) => {
-        setElement(el);
-        return ctx.registerItem(props.value, el, isDisabled);
-      })}
+      ref={createRefEffect((el) =>
+        ctx.registerItem(props.value, el, isDisabled),
+      )}
+      tabindex={ctx.tabStop() === props.value ? 0 : -1}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       type="button"
