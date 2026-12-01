@@ -130,13 +130,18 @@ export function TabsProvider(
       element: entry.element,
     }));
 
-  const isFirstEnabled = (v: TabsValue) => {
-    const first = triggerOrder().find((t) => !t.disabled());
-    return first?.value() === v;
-  };
+  // 组级派生：禁用状态变化时只重算一次，而不是每个 trigger 的 tabindex
+  // 都各自全表 find/some。
+  const enabledTriggers = createMemo(() =>
+    triggerOrder().filter((entry) => !entry.disabled()),
+  );
+  const firstEnabledValue = createMemo(() => enabledTriggers()[0]?.value());
+  const usableValues = createMemo(
+    () => new Set(enabledTriggers().map((entry) => entry.value())),
+  );
 
-  const isUsable = (v: TabsValue) =>
-    triggerOrder().some((t) => t.value() === v && !t.disabled());
+  const isFirstEnabled = (v: TabsValue) => firstEnabledValue() === v;
+  const isUsable = (v: TabsValue) => usableValues().has(v);
 
   const setTriggerId = (v: TabsValue, id: string | undefined) =>
     setIds((draft) => {
