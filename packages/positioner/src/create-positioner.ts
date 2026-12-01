@@ -131,12 +131,11 @@ export function createPositioner(
       setIsPositioned(true);
     });
 
+  // 配置变化只重算，不重挂 autoUpdate；订阅生命周期只跟 reference/floating。
   createEffect(
     () => ({
       refEl: reference(),
       floatEl: floating(),
-      // 主动读取，建立依赖：placement/strategy/middleware 若是响应式访问器，
-      // 变化时也会重新进入 compute 并重新计算 + 重新挂 autoUpdate。
       placement: unwrap(options.placement, "bottom"),
       strategy: unwrap(options.strategy, "absolute"),
       middleware: unwrap(options.middleware, []),
@@ -147,10 +146,14 @@ export function createPositioner(
         setMiddlewareData({});
         return;
       }
-
       update();
+    },
+  );
 
-      if (options.autoUpdate === false) return;
+  createEffect(
+    () => ({ refEl: reference(), floatEl: floating() }),
+    ({ refEl, floatEl }) => {
+      if (!refEl || !floatEl || options.autoUpdate === false) return;
       return attachAutoUpdate(
         refEl,
         floatEl,
