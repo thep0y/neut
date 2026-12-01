@@ -134,6 +134,14 @@ const UNREACHABLE = new Map([
     "src/components/checkbox/Checkbox/Checkbox.tsx:49",
     "inputRef 由 ref 回调在 effect 之前赋值；createEffect 首次执行时元素必然已存在，false 侧不可达",
   ],
+  [
+    "src/components/radio-group/RadioGroupItem/RadioGroupItem.tsx:70",
+    "只有 item 被移出 radiogroup 才会走 closest 的 null 侧；Solid 委托事件对已移出子树的节点不再分发，单测无法构造",
+  ],
+  [
+    "src/components/radio-group/RadioGroupItem/RadioGroupItem.tsx:76",
+    "当前 item enabled 才会进入 keydown 分支，同组可用项至少包含自身；空数组仅在元素脱离 DOM 结构时出现",
+  ],
 ]);
 
 /**
