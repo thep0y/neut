@@ -85,7 +85,8 @@ export function createContextMenuPopupRuntime(
 
   const [popupEl, setPopupEl] = createSignal<HTMLElement>();
   const [positionerEl, setPositionerEl] = createSignal<HTMLElement>();
-  const { registerItem, orderedItems, enabledItems } = createItemCollection();
+  const { items, registerItem, orderedItems, enabledItems } =
+    createItemCollection();
   const [openPopupState, setOpenPopupState] =
     createSignal<ContextMenuOpenPopupState>();
   const menuId = `context-menu-popup-${createUniqueId()}`;
@@ -104,6 +105,7 @@ export function createContextMenuPopupRuntime(
   const closeOpenPopup = () => setOpenPopupState(undefined);
 
   const highlight = createHighlight({
+    items,
     orderedItems,
     enabledItems,
     loopFocus,

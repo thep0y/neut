@@ -31,7 +31,9 @@ export function resolveNextActiveIndex(
 }
 
 interface CreateHighlightOptions {
-  /** 全部菜单项（按 DOM 顺序），用于反查当前高亮项 */
+  /** 原始注册顺序的全部菜单项，用于反查当前高亮项（顺序无关） */
+  items: Accessor<ContextMenuItemEntry[]>;
+  /** 按 DOM 顺序的全部菜单项，键盘移动用 */
   orderedItems: Accessor<ContextMenuItemEntry[]>;
   /** 可参与导航的菜单项（排除 disabled） */
   enabledItems: Accessor<ContextMenuItemEntry[]>;
@@ -65,8 +67,9 @@ export function createHighlight(
     if (openId !== undefined && openId !== id) options.closeOpenPopup();
   };
 
+  // 按 id 反查不需要 DOM 顺序；用原始列表避免注册时触发排序。
   const activeEntry = createMemo(() =>
-    options.orderedItems().find((item) => item.id === activeId()),
+    options.items().find((item) => item.id === activeId()),
   );
 
   // 高亮项变化时滚动到可见区域：compute 跟踪高亮项，滚动是命令式副作用。
