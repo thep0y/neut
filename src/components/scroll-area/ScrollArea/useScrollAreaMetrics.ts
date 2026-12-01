@@ -29,9 +29,19 @@ interface ScrollAreaMetrics {
  * `onSettled` 里才去观察内容元素。
  */
 export function useScrollAreaMetrics(): ScrollAreaMetrics {
-  const [vertical, setVertical] = createSignal<ScrollMetrics>(EMPTY_METRICS);
-  const [horizontal, setHorizontal] =
-    createSignal<ScrollMetrics>(EMPTY_METRICS);
+  // metrics 每次都是新对象；用字段比较避免"纵向滚动也通知横向订阅者"。
+  const sameMetrics = (a: ScrollMetrics, b: ScrollMetrics) =>
+    a.thumbRatio === b.thumbRatio &&
+    a.thumbOffset === b.thumbOffset &&
+    a.scrollable === b.scrollable;
+
+  const [vertical, setVertical] = createSignal<ScrollMetrics>(EMPTY_METRICS, {
+    equals: sameMetrics,
+  });
+  const [horizontal, setHorizontal] = createSignal<ScrollMetrics>(
+    EMPTY_METRICS,
+    { equals: sameMetrics },
+  );
 
   let viewport: HTMLDivElement | undefined;
   let content: Element | null = null;
