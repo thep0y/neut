@@ -4,9 +4,15 @@ import { describe, expect, it, vi } from "vitest";
 import { Combobox } from "~/components/combobox/Combobox/Combobox";
 import { ComboboxContent } from "~/components/combobox/ComboboxContent/ComboboxContent";
 import { ComboboxInput } from "~/components/combobox/ComboboxInput/ComboboxInput";
+import { ComboboxTrigger } from "~/components/combobox/ComboboxTrigger/ComboboxTrigger";
 import { ComboboxItem } from "~/components/combobox/ComboboxItem/ComboboxItem";
 import { ComboboxList } from "~/components/combobox/ComboboxList/ComboboxList";
-import { bySlot, comboboxInput, renderCombobox } from "../test-utils";
+import {
+  bySlot,
+  comboboxInput,
+  renderCombobox,
+  stubWidth,
+} from "../test-utils";
 
 /**
  * `ComboboxContent`：Portal 浮层。
@@ -84,6 +90,28 @@ describe("ComboboxContent - 渲染", () => {
     expect(
       bySlot("combobox-list")?.closest('[data-slot="combobox-content"]'),
     ).toBe(content);
+  });
+
+  it("内容宽度取 positioner 的 matchWidth", () => {
+    render(() => (
+      <Combobox items={["apple", "banana"]}>
+        <ComboboxTrigger>打开</ComboboxTrigger>
+        <ComboboxContent>
+          <ComboboxList>
+            {(item: string) => <ComboboxItem value={item}>{item}</ComboboxItem>}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    ));
+
+    const trigger = bySlot("combobox-trigger") as HTMLElement;
+    stubWidth(trigger, 240);
+    fireEvent.click(trigger);
+    flush();
+    flush();
+
+    const content = bySlot("combobox-content");
+    expect(content?.parentElement?.style.width).toBe("240px");
   });
 
   it("额外属性透传到内容层", () => {
