@@ -1,4 +1,4 @@
-import { createEffect, createSignal, createUniqueId, untrack } from "solid-js";
+import { createMemo, createSignal, createUniqueId, untrack } from "solid-js";
 import { createVirtualElement, type VirtualElement } from "~/lib";
 import {
   useEscapeLayer,
@@ -57,27 +57,25 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   const contentId = `context-menu-content-${createUniqueId()}`;
   const triggerId = `context-menu-trigger-${createUniqueId()}`;
 
-  // defaultOpen / 受控 open 没有鼠标坐标时，退回到触发器中心作为锚点；
-  // 连触发器都没有才真正不渲染菜单。
-  createEffect(
-    () => ({ open: open(), anchor: anchor(), trigger: trigger() }),
-    ({ open: isOpen, anchor: currentAnchor, trigger: el }) => {
-      if (!isOpen || currentAnchor !== undefined) return;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      setAnchor(
-        createVirtualElement({
-          x: rect.left + rect.width / 2,
-          y: rect.top + rect.height / 2,
-          contextElement: el,
-        }),
-      );
-    },
-  );
+  // defaultOpen / 受控 open 没有鼠标坐标时，退回到触发器中心作为锚点。
+  // 用 memo 惰性派生而不是 effect 回写 anchor：首次打开就能读到锚点，
+  // 不会出现"先不渲染、effect 跑完再渲染"的两帧，也不需要额外 signal 写入。
+  const fallbackAnchor = createMemo<VirtualElement | undefined>(() => {
+    if (!open() || anchor() !== undefined) return undefined;
+    const el = trigger();
+    if (!el) return undefined;
+    const rect = el.getBoundingClientRect();
+    return createVirtualElement({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+      contextElement: el,
+    });
+  });
+  const resolvedAnchor = () => anchor() ?? fallbackAnchor();
 
   // 打开期间锁定页面滚动(Base UI menu 的 modal 默认行为),关闭时恢复。
   // 菜单自身(含子菜单)允许继续滚动。没有锚点时菜单无法定位，也不应该锁滚动。
-  useScrollLock(() => open() && modal() && anchor() !== undefined, {
+  useScrollLock(() => open() && modal() && resolvedAnchor() !== undefined, {
     allowedSelector: MENU_POPUP_SELECTOR,
   });
 
@@ -187,7 +185,7 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     highlightItemOnHover,
     trigger,
     setTrigger,
-    anchor,
+    anchor: resolvedAnchor,
     contentId,
     triggerId,
     finalFocus,
