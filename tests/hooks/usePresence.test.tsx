@@ -303,6 +303,24 @@ describe("resolveExitWaitMs", () => {
     vi.restoreAllMocks();
   });
 
+  it("animation-name:none 时即使有 duration 也回退兜底", () => {
+    style({ animationName: "none", animationDuration: "1s" });
+
+    expect(
+      resolveExitWaitMs(document.createElement("div"), undefined, 300),
+    ).toBe(300);
+    vi.restoreAllMocks();
+  });
+
+  it("transition-property:none 时回退兜底", () => {
+    style({ transitionProperty: "none", transitionDuration: "1s" });
+
+    expect(
+      resolveExitWaitMs(document.createElement("div"), "transition", 300),
+    ).toBe(300);
+    vi.restoreAllMocks();
+  });
+
   it("无单位的时长视为无效", () => {
     style({ animationDuration: "100", animationDelay: "" });
 
