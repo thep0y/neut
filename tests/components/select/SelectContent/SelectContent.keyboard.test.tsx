@@ -333,3 +333,60 @@ describe("SelectContent - 空列表键盘", () => {
     expect(highlighted()).toBeNull();
   });
 });
+
+describe("SelectContent - 高亮项滚动", () => {
+  it("只调整列表 scrollTop，不调用 scrollIntoView", async () => {
+    await renderOpen({ defaultValue: "apple" });
+    const list = document.querySelector<HTMLElement>('[role="listbox"]')!;
+    const option = list.querySelector<HTMLElement>('[data-value="banana"]')!;
+
+    Object.defineProperty(option, "offsetTop", {
+      configurable: true,
+      value: 150,
+    });
+    Object.defineProperty(option, "offsetHeight", {
+      configurable: true,
+      value: 20,
+    });
+    Object.defineProperty(list, "clientHeight", {
+      configurable: true,
+      value: 100,
+    });
+    list.scrollTop = 0;
+
+    fireEvent.keyDown(document, { key: "ArrowDown" });
+    flush();
+    flush();
+    fireEvent.keyDown(document, { key: "ArrowDown" });
+    flush();
+    flush();
+
+    expect(list.scrollTop).toBe(70);
+  });
+
+  it("高亮项在视口上方时滚到该项顶部", async () => {
+    await renderOpen({ defaultValue: "apple" });
+    const list = document.querySelector<HTMLElement>('[role="listbox"]')!;
+    const option = list.querySelector<HTMLElement>('[data-value="apple"]')!;
+
+    Object.defineProperty(option, "offsetTop", {
+      configurable: true,
+      value: 10,
+    });
+    Object.defineProperty(option, "offsetHeight", {
+      configurable: true,
+      value: 20,
+    });
+    Object.defineProperty(list, "clientHeight", {
+      configurable: true,
+      value: 100,
+    });
+    list.scrollTop = 40;
+
+    fireEvent.keyDown(document, { key: "ArrowDown" });
+    flush();
+    flush();
+
+    expect(list.scrollTop).toBe(10);
+  });
+});
