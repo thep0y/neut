@@ -19,12 +19,18 @@ import { flush } from "solid-js";
  * 也直接构造 context 覆盖"读不到 reference"这类 jsdom 下不好构造的分支。
  */
 function renderArrow(
-  options: { placement?: Placement; reference?: Element; class?: any } = {},
+  options: {
+    placement?: Placement;
+    reference?: Element;
+    floating?: HTMLElement;
+    class?: any;
+  } = {},
 ) {
   const setArrowElement = vi.fn();
   const value: TooltipContentContextValue = {
     middlewareData: () => ({}),
     reference: () => options.reference,
+    floating: () => options.floating,
     placement: () => options.placement ?? "top",
     setArrowElement,
     animationState: () => "open",
@@ -88,6 +94,33 @@ describe("TooltipArrow - context 驱动的方向与偏移", () => {
     expect(arrow).toHaveAttribute("data-align", "start");
     flush();
     expect(arrow.style.getPropertyValue("--arrow-offset")).toBe("30px");
+  });
+
+  it("有 arrow 数据时按 middleware x 计算对齐偏移", () => {
+    const reference = document.createElement("div");
+    stubWidth(reference, 60);
+    const floating = document.createElement("div");
+    stubWidth(floating, 200);
+    const setArrowElement = vi.fn();
+    const value: TooltipContentContextValue = {
+      middlewareData: () => ({ arrow: { x: 24, side: "top" } }),
+      reference: () => reference,
+      floating: () => floating,
+      placement: () => "top-start",
+      setArrowElement,
+      animationState: () => "open",
+    };
+
+    const { container } = render(() => (
+      <TooltipContentContext value={value}>
+        <TooltipArrow />
+      </TooltipContentContext>
+    ));
+    const arrow = arrowFrom(container);
+    flush();
+
+    // x=24 是箭头左边缘，类里有 -translate-x-1/2，因此传中心 29
+    expect(arrow.style.getPropertyValue("--arrow-offset")).toBe("29px");
   });
 
   it("把自己注册给 arrow middleware，并透传 class", () => {
