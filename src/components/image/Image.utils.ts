@@ -24,11 +24,7 @@ import type {
   StaticImport,
 } from "./Image.types";
 import { getImageBlurSvg, getPlaceholderStyle } from "./lib/blur";
-import {
-  runDevChecks,
-  trackImageForLcp,
-  type ValidLoadingValue,
-} from "./lib/dev-checks";
+import { runDevChecks, type ValidLoadingValue } from "./lib/dev-checks";
 import { defaultLoader, generateImgAttrs } from "./lib/loader";
 import { getInt, isStaticRequire, isStaticImport } from "./lib/static-import";
 
@@ -236,14 +232,6 @@ export function getImgProps(
 
   const loadingFinal = isLazy ? "lazy" : (merged.loading as ValidLoadingValue);
 
-  if (!import.meta.env.PROD) {
-    trackImageForLcp({
-      src: imgAttributes.src,
-      loading: loadingFinal,
-      placeholder: merged.placeholder,
-    });
-  }
-
   return {
     props: buildImgProps({
       others: inputs.others,
@@ -265,6 +253,13 @@ export function getImgProps(
       preload: merged.preload || merged.priority,
       placeholder: merged.placeholder,
       fill,
+      lcp: import.meta.env.PROD
+        ? undefined
+        : {
+            src: imgAttributes.src,
+            loading: loadingFinal,
+            placeholder: merged.placeholder,
+          },
       state: {
         fill,
         style: inputs.style,

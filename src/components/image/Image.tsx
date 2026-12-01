@@ -5,7 +5,13 @@
  * 不包含任何加载逻辑或 DOM 操作。
  */
 
-import { type Component, createMemo, createSignal, Show } from "solid-js";
+import {
+  type Component,
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+} from "solid-js";
 import { resolveConfig, useImageConfig } from "./Image.config";
 import type {
   ImageProps,
@@ -13,6 +19,7 @@ import type {
   PlaceholderValue,
 } from "./Image.types";
 import { applyImageLoadState, getImgProps } from "./Image.utils";
+import { trackImageForLcp } from "./lib/dev-checks";
 import ImageElement from "./ImageElement";
 import ImagePreload from "./ImagePreload";
 
@@ -57,6 +64,14 @@ export const Image: Component<ImageProps> = (props) => {
       showAltText: showAltText(),
     });
   const imgMeta = () => result().meta;
+
+  // LCP 追踪是开发期副作用，放到 effect apply，不在 memo compute 里执行。
+  createEffect(
+    () => result().meta.lcp,
+    (lcp) => {
+      if (lcp) trackImageForLcp(lcp);
+    },
+  );
 
   return (
     <>
