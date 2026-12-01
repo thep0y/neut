@@ -64,7 +64,6 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-  clsx,
   createRefEffect,
   useMessageScroller,
   useMessageScrollerScrollable,
@@ -231,7 +230,7 @@ const demoChat = createChat()
 const demoInitialMessages = demoChat.get(0);
 
 function MessageScrollerDemo() {
-  const { messages, status, isBusy, nextMessage, sendMessage, reset } =
+  const { messages, isBusy, nextMessage, sendMessage, reset } =
     useScriptedChat(demoChat, { initialMessages: demoInitialMessages, delayMs: 20 });
 
   return (
@@ -772,7 +771,7 @@ function MessageScrollerPreviousContext() {
 /* --------------------------- Following the Live Edge ------------------------- */
 
 function MessageScrollerStreaming() {
-  const { messages, status, isBusy, nextMessage, sendMessage, reset } =
+  const { messages, isBusy, nextMessage, sendMessage, reset } =
     useScriptedChat(demoChat, { initialMessages: demoInitialMessages, delayMs: 20 });
 
   return (
