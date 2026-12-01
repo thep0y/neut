@@ -67,15 +67,19 @@ export function createDomMeasure(options: DomMeasureOptions): DomMeasure {
 
     const pad = paddingBox(root);
     const viewportRect = viewport.getBoundingClientRect();
-    let bottom = pad.start + pad.end;
-    for (const item of items()) {
-      const rect = item.getBoundingClientRect();
-      bottom = Math.max(
-        bottom,
-        rect.bottom - viewportRect.top + viewport.scrollTop + pad.end,
-      );
+    // 行按 DOM 顺序排列，最后一行底边就是内容底边；不需要每帧遍历全部行
+    // 做 getBoundingClientRect（长会话滚动热路径）。
+    const base = pad.start + pad.end;
+    // 从尾部找第一个有正高度的行；尾部可能有尚未测量的占位/spacer 节点
+    // （元素已从注册表移除但还没从 DOM 摘掉），不能被它的 0 矩形带偏。
+    const list = items();
+    for (let index = list.length - 1; index >= 0; index--) {
+      const rect = list[index]!.getBoundingClientRect();
+      const bottom =
+        rect.bottom - viewportRect.top + viewport.scrollTop + pad.end;
+      if (bottom > base) return bottom;
     }
-    return bottom;
+    return base;
   };
 
   const maxScrollTop = () => {
