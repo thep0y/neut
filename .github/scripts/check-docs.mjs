@@ -183,16 +183,44 @@ for (const file of docs) {
   }
 }
 
-if (violations.length > 0) {
-  console.error("文档示例里存在无法解析的 @neut/ui 导入：");
-  for (const violation of violations) {
-    console.error(
-      `  ${path.relative(root, violation.file)} [${violation.specifier}] ${violation.detail}`,
-    );
+// 本地相对链接守卫：文档间/文档到源码目录的链接必须真实存在。
+// 代码块里的示例不参与（那里可能是伪路径）。
+const linkViolations = [];
+for (const file of docs) {
+  const source = await readFile(file, "utf8");
+  const withoutFences = source.replace(/```[\s\S]*?```/g, "");
+  for (const match of withoutFences.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+    const href = match[1].trim();
+    if (/^(?:https?:|mailto:|#)/.test(href)) continue;
+    const clean = href.split("#")[0];
+    if (!clean) continue;
+    const target = path.resolve(path.dirname(file), clean);
+    if (!existsSync(target)) {
+      linkViolations.push({ file, href });
+    }
+  }
+}
+
+if (violations.length > 0 || linkViolations.length > 0) {
+  if (violations.length > 0) {
+    console.error("文档示例里存在无法解析的 @neut/ui 导入：");
+    for (const violation of violations) {
+      console.error(
+        `  ${path.relative(root, violation.file)} [${violation.specifier}] ${violation.detail}`,
+      );
+    }
+  }
+  if (linkViolations.length > 0) {
+    console.error("文档里存在无法解析的本地链接：");
+    for (const violation of linkViolations) {
+      console.error(
+        `  ${path.relative(root, violation.file)} -> ${violation.href}`,
+      );
+    }
   }
   process.exit(1);
 }
 
 console.log(
-  `文档导入守卫通过：${docs.length} 份文档的示例 import 均可解析到源码导出。`,
+  `文档守卫通过：${docs.length} 份文档的示例 import 可解析，本地相对链接均存在。`,
 );

@@ -65,4 +65,4 @@ import {
 
 ## 相关
 
-- 组件实现与 SRP 分工见 [Accordion 源码目录](../src/components/accordion/)。
+- 组件实现与 SRP 分工见 [Accordion 源码目录](../../src/components/accordion/)。
