@@ -2,7 +2,7 @@ import { createEffect, createMemo, createSignal } from "solid-js";
 import { createPositioner, type Positioner, type Rect } from "~/lib";
 import { useTooltipContext } from "../Tooltip/Tooltip.context";
 import { createTooltipMiddleware, toPlacement } from "./TooltipContent.utils";
-import { usePresence } from "./usePresence";
+import { usePresence } from "~/hooks/usePresence";
 import type { TooltipContentProps } from "./TooltipContent.types";
 
 export interface UseTooltipContentResult {

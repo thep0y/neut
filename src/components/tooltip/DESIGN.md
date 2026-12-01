@@ -22,7 +22,7 @@
 | 分组协调   | `TooltipGroup/TooltipGroup.context.ts`                                                                    | 同组相邻 trigger 切换时跳过 openDelay，并记录"从旧位置滑过来"的起点                       |
 | 触发器事件 | `TooltipTrigger/useTooltipTrigger.ts`                                                                     | 用 `addEventListener` 绑定 pointer/focus/keydown，不占用用户的 `onXxx` prop               |
 | 内容状态机 | `TooltipContent/useTooltipContent.ts`                                                                     | `isVisible`（逻辑可见）→ `animationState`（驱动 CSS）→ `mounted`（是否仍在 DOM）三态      |
-| 进出场保留 | `TooltipContent/usePresence.ts`                                                                           | 退场动画期间保留挂载 + 兜底超时                                                           |
+| 进出场保留 | `hooks/usePresence.ts`                                                                                    | 退场动画期间保留挂载 + 兜底超时                                                           |
 | 定位中间件 | `TooltipContent/TooltipContent.utils.ts`                                                                  | offset → flip → shift → arrow → hide 的组装与 `placement` 转换                            |
 | 渲染       | `TooltipTrigger/TooltipTrigger.tsx`、`TooltipContent/TooltipContent.tsx`、`TooltipArrow/TooltipArrow.tsx` | 只做 DOM/ARIA/样式，不持有状态                                                            |
 | 样式       | 组件内 `data-slot` + Tailwind 类                                                                          | 状态走 `data-state` / `data-side` / `data-align`                                          |
