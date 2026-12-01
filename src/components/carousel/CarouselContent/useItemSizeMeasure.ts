@@ -1,4 +1,4 @@
-import { type Accessor, onSettled } from "solid-js";
+import { type Accessor, createEffect } from "solid-js";
 import type { Orientation } from "../Carousel/Carousel.types";
 
 export function useItemSizeMeasure(
@@ -8,35 +8,38 @@ export function useItemSizeMeasure(
   setItemSize: (size: number) => void,
   setViewportSize: (size: number) => void,
 ) {
-  onSettled(() => {
-    const viewport = getViewport();
-    const track = getTrack();
-    if (!viewport || !track) return;
+  // 用 effect 而不是 onSettled：orientation 是响应式的，运行时切换后要
+  // 重新测量并按新轴重新 observe（onSettled 只跑一次，会一直用旧轴）。
+  createEffect(
+    () => ({
+      axis: orientation(),
+      viewport: getViewport(),
+      track: getTrack(),
+    }),
+    ({ axis, viewport, track }) => {
+      if (!viewport || !track) return;
 
-    const measure = () => {
-      // item 尺寸：track 的第一个子元素
-      const firstItem = track.firstElementChild as HTMLElement | null;
-      if (firstItem) {
-        setItemSize(
-          orientation() === "horizontal"
-            ? firstItem.offsetWidth
-            : firstItem.offsetHeight,
+      const measure = () => {
+        const firstItem = track.firstElementChild as HTMLElement | null;
+        if (firstItem) {
+          setItemSize(
+            axis === "horizontal"
+              ? firstItem.offsetWidth
+              : firstItem.offsetHeight,
+          );
+        }
+        setViewportSize(
+          axis === "horizontal" ? viewport.offsetWidth : viewport.offsetHeight,
         );
-      }
-      // viewport 尺寸：overflow:hidden 容器
-      setViewportSize(
-        orientation() === "horizontal"
-          ? viewport.offsetWidth
-          : viewport.offsetHeight,
-      );
-    };
+      };
 
-    measure();
+      measure();
 
-    // 同一个 observer 同时监听两个元素，回调合并触发
-    const ro = new ResizeObserver(measure);
-    ro.observe(viewport);
-    ro.observe(track);
-    return () => ro.disconnect();
-  });
+      // 同一个 observer 同时监听两个元素，回调合并触发
+      const ro = new ResizeObserver(measure);
+      ro.observe(viewport);
+      ro.observe(track);
+      return () => ro.disconnect();
+    },
+  );
 }
