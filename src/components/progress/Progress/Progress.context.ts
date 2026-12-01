@@ -1,15 +1,11 @@
-import { createContext, useContext } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 
 interface ProgressContextValue {
   value: () => number;
 }
 
-export const ProgressContext = createContext<ProgressContextValue | null>(null);
+export const { Context: ProgressContext, use: useProgressContextBase } =
+  createRequiredContext<ProgressContextValue>("Progress");
 
-export const useProgressContext = () => {
-  const context = useContext(ProgressContext);
-  if (!context) {
-    throw new Error("useProgressContext 必须用在 <Progress> 内部");
-  }
-  return context;
-};
+export const useProgressContext = (component = "Progress") =>
+  useProgressContextBase(component);

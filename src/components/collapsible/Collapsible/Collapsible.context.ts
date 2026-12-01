@@ -1,4 +1,5 @@
-import { type Accessor, createContext, useContext } from "solid-js";
+import type { Accessor } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 
 interface CollapsibleContextValue {
   open: Accessor<boolean>;
@@ -10,14 +11,8 @@ interface CollapsibleContextValue {
   keepMounted: Accessor<boolean>;
 }
 
-export const CollapsibleContext = createContext<CollapsibleContextValue | null>(
-  null,
-);
+export const { Context: CollapsibleContext, use: useCollapsibleContextBase } =
+  createRequiredContext<CollapsibleContextValue>("Collapsible");
 
-export const useCollapsibleContext = () => {
-  const ctx = useContext(CollapsibleContext);
-  if (!ctx) {
-    throw new Error("useCollapsibleContext 必须用在 <Collapsible> 内部");
-  }
-  return ctx;
-};
+export const useCollapsibleContext = (component = "Collapsible") =>
+  useCollapsibleContextBase(component);

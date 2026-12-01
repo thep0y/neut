@@ -1,4 +1,5 @@
-import { type Accessor, createContext, useContext } from "solid-js";
+import type { Accessor } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 
 interface SliderContextValue {
   values: Accessor<number[]>;
@@ -20,13 +21,8 @@ interface SliderContextValue {
   setTrackRef: (el: HTMLDivElement) => void;
 }
 
-export const SliderContext = createContext<SliderContextValue | null>(null);
+export const { Context: SliderContext, use: useSliderContextBase } =
+  createRequiredContext<SliderContextValue>("Slider");
 
-export const useSliderContext = () => {
-  const ctx = useContext(SliderContext);
-  if (!ctx) {
-    throw new Error("useSliderContext 必须用在 <Slider> 内部");
-  }
-
-  return ctx;
-};
+export const useSliderContext = (component = "Slider") =>
+  useSliderContextBase(component);
