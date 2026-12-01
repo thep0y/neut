@@ -71,6 +71,7 @@ export function Toast(props: ToastProps) {
     // CSS 动画时长与 useToastLifecycle 的移除兜底共用同一常量；
     // 放在用户 style 之前，允许调用方覆盖。
     "animation-duration": `${TOAST_EXIT_ANIMATION_MS}ms`,
+    "--toast-exit-duration": `${TOAST_EXIT_ANIMATION_MS}ms`,
     ...local.style,
     ...getToastStyle({
       toast: toast(),
