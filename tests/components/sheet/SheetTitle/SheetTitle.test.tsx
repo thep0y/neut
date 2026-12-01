@@ -65,7 +65,7 @@ describe("SheetTitle", () => {
   it("脱离 DialogContent 渲染时抛出上下文缺失错误", () => {
     flush();
     expect(() => render(() => <SheetTitle>标题</SheetTitle>)).toThrow(
-      "useDialogContentContext 必须用在 <DialogContent> 内部",
+      "<DialogContent> 必须渲染在 <DialogContent> 内部",
     );
   });
 });

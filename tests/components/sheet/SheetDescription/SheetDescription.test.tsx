@@ -68,6 +68,6 @@ describe("SheetDescription", () => {
     flush();
     expect(() =>
       render(() => <SheetDescription>描述</SheetDescription>),
-    ).toThrow("useDialogContentContext 必须用在 <DialogContent> 内部");
+    ).toThrow("<DialogContent> 必须渲染在 <DialogContent> 内部");
   });
 });

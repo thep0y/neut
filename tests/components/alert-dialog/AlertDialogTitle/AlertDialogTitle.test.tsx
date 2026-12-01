@@ -67,6 +67,6 @@ describe("AlertDialogTitle", () => {
     flush();
     expect(() =>
       render(() => <AlertDialogTitle>标题</AlertDialogTitle>),
-    ).toThrow("useDialogContentContext 必须用在 <DialogContent> 内部");
+    ).toThrow("<DialogContent> 必须渲染在 <DialogContent> 内部");
   });
 });

@@ -965,7 +965,7 @@ describe("dialog 集成 - 上下文错误与动画守卫", () => {
     flush();
 
     expect(() => render(() => <Probe />)).toThrow(
-      "useDialogContentContext 必须用在 <DialogContent> 内部",
+      "<DialogContent> 必须渲染在 <DialogContent> 内部",
     );
 
     error.mockRestore();
