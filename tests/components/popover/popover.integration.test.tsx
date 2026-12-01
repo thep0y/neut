@@ -872,3 +872,20 @@ describe("PopoverContent - 原生属性与 onKeyDown 组合", () => {
     expect(onKeyDown).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Popover - 异步 onOpenChange", () => {
+  it("async 回调不会阻止内部 open 状态提交", async () => {
+    const onOpenChange = vi.fn(async () => {
+      await Promise.resolve();
+    });
+    renderPopover({ onOpenChange });
+
+    fireEvent.click(trigger());
+    await Promise.resolve();
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(trigger()).toHaveAttribute("aria-expanded", "true");
+    expect(content()).not.toBeNull();
+  });
+});
