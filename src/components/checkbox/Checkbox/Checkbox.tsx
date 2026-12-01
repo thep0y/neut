@@ -90,7 +90,7 @@ export const Checkbox = (props: CheckboxProps) => {
       <span
         data-slot="checkbox"
         role="checkbox"
-        tabindex={0}
+        tabindex={merged.disabled ? -1 : 0}
         aria-checked={
           merged.indeterminate ? "mixed" : checked() ? "true" : "false"
         }

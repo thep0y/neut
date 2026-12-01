@@ -83,7 +83,7 @@ export const Switch = (props: SwitchProps) => {
               : "false"
         }
         role="switch"
-        tabindex={0}
+        tabindex={merged.disabled ? -1 : 0}
         // 与 Checkbox 一致：只有调用方没有显式可访问名时才自引用隐藏 input 的 id
         // （id 由调用方提供；没有 id 时不输出该属性）。
         aria-labelledby={
