@@ -32,7 +32,7 @@ export function SelectItem(props: SelectItemProps) {
     <div
       ref={createRefEffect(attachListeners)}
       role="option"
-      tabindex={isSelected() ? 0 : -1}
+      tabindex={isSelected() && !props.disabled ? 0 : -1}
       data-value={String(props.value)}
       aria-selected={dataBoolean(isSelected())}
       aria-disabled={
