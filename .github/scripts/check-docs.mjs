@@ -183,6 +183,19 @@ for (const file of docs) {
   }
 }
 
+// 组件目录覆盖守卫：新增组件必须同步进 docs/components.md，避免"代码有、文档没有"。
+const componentsDocPath = path.join(root, "docs/components.md");
+const componentsDoc = await readFile(componentsDocPath, "utf8");
+const normalizedDoc = componentsDoc.toLowerCase().replace(/[^a-z0-9]/g, "");
+const componentDirs = (
+  await readdir(path.join(root, "src/components"), { withFileTypes: true })
+)
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+const undocumentedComponents = componentDirs.filter(
+  (name) => !normalizedDoc.includes(name.replace(/-/g, "")),
+);
+
 // 本地相对链接守卫：文档间/文档到源码目录的链接必须真实存在。
 // 代码块里的示例不参与（那里可能是伪路径）。
 const linkViolations = [];
@@ -201,7 +214,11 @@ for (const file of docs) {
   }
 }
 
-if (violations.length > 0 || linkViolations.length > 0) {
+if (
+  violations.length > 0 ||
+  linkViolations.length > 0 ||
+  undocumentedComponents.length > 0
+) {
   if (violations.length > 0) {
     console.error("文档示例里存在无法解析的 @neut/ui 导入：");
     for (const violation of violations) {
@@ -222,5 +239,5 @@ if (violations.length > 0 || linkViolations.length > 0) {
 }
 
 console.log(
-  `文档守卫通过：${docs.length} 份文档的示例 import 可解析，本地相对链接均存在。`,
+  `文档守卫通过：${docs.length} 份文档的示例 import 可解析，本地相对链接均存在，${componentDirs.length} 个组件目录均已登记。`,
 );
