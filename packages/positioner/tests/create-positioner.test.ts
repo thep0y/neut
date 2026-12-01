@@ -298,6 +298,29 @@ describe("createPositioner", () => {
     cleanup();
   });
 
+  it("响应式 middleware 变化时不重挂 autoUpdate", () => {
+    const [mws, setMws] = createSignal([offset(0)]);
+    const addSpy = vi.spyOn(window, "addEventListener");
+    const { result, cleanup } = renderHook(() =>
+      createPositioner(
+        () => elementWithRect(REF),
+        () => elementWithRect(FLOATING),
+        { placement: "bottom", middleware: mws },
+      ),
+    );
+    const resizeCalls = () =>
+      addSpy.mock.calls.filter(([type]) => type === "resize").length;
+    const before = resizeCalls();
+
+    setMws([offset(30)]);
+    flush();
+
+    expect(result.y()).toBe(150);
+    expect(resizeCalls()).toBe(before);
+
+    cleanup();
+  });
+
   it("autoUpdate=false 时不附加自动更新", () => {
     const reference = elementWithRect(REF);
     const floating = elementWithRect(FLOATING);
