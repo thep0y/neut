@@ -110,13 +110,12 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
   // 受控 open / defaultOpen 不经过 openSubmenu，也要登记到父浮层，
   // 否则兄弟子菜单互斥逻辑看不到它，会出现两个子菜单同时展开。
   createEffect(
-    () => ({
-      open: open(),
-      id: itemId(),
-      parentId: parentPopup.openPopupState()?.id,
-    }),
-    ({ open: isOpen, id, parentId }) => {
-      if (!isOpen || !id || parentId !== undefined) return;
+    () => ({ open: open(), id: itemId() }),
+    ({ open: isOpen, id }) => {
+      if (!isOpen || !id) return;
+      // 只在子菜单自己打开时登记一次；父浮层已经有打开的 popup 时不要抢。
+      // 父状态读取用 untrack，避免父层变化反过来驱动本 effect（互写回环）。
+      if (untrack(() => parentPopup.openPopupState()?.id) !== undefined) return;
       parentPopup.openPopup(id, "imperative-action");
     },
   );
