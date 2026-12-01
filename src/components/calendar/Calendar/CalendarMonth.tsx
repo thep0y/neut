@@ -19,6 +19,7 @@ import {
   addMonths,
   eachDayOfInterval,
   endOfWeek,
+  formatISODate,
   formatMonthYear,
   formatWeekday,
   getISOWeekNumber,
@@ -28,7 +29,7 @@ import {
 } from "./Calendar.utils";
 
 interface CalendarMonthProps {
-  /** 当前展示月份；用访问器传入，翻月时实例保持挂载（Index 槽位复用） */
+  /** 当前展示月份；用访问器传入，翻月时实例保持挂载（单元格按 ISO 日期复用） */
   monthDate: Accessor<Date>;
   /** 是否还能往前/往后翻月（由 Calendar 按 min/max 判定） */
   canPrev: boolean;
@@ -74,7 +75,32 @@ export function CalendarMonth(props: CalendarMonthProps) {
       ),
     ),
   );
-  const weeks = createMemo(() => chunkIntoWeeks(days()));
+  // 翻月时 Date 对象全是新的，直接交给 <For> 会重建 42 个格子并丢焦点。
+  // 以 ISO 日期为 key 缓存日期格与整周数组，跨月重叠的周复用同一批 DOM。
+  interface DayCell {
+    day: Date;
+    key: string;
+  }
+  const weekCells = new Map<string, DayCell[]>();
+  const weeks = createMemo(() =>
+    chunkIntoWeeks(days()).map((week) => {
+      const key = formatISODate(week[0]!);
+      const cached = weekCells.get(key);
+      if (
+        cached &&
+        cached.length === week.length &&
+        cached.every((cell, index) => cell.key === formatISODate(week[index]!))
+      ) {
+        return cached;
+      }
+      const cells = week.map((day) => ({
+        day,
+        key: formatISODate(day),
+      }));
+      weekCells.set(key, cells);
+      return cells;
+    }),
+  );
   const weekdayLabels = createMemo(() =>
     Array.from({ length: 7 }, (_, index) =>
       formatWeekday(addDays(gridStart(), index), props.localeCode),
@@ -170,16 +196,16 @@ export function CalendarMonth(props: CalendarMonthProps) {
             <div role="row" class={props.slotClass("week")}>
               <Show when={props.showWeekNumber}>
                 <div class={props.slotClass("week_number")}>
-                  {getISOWeekNumber(week[0])}
+                  {getISOWeekNumber(week[0]!.day)}
                 </div>
               </Show>
               <For each={week}>
-                {(day) => (
+                {(cell) => (
                   <CalendarDay
-                    day={day}
+                    day={cell.day}
                     monthDate={props.monthDate()}
-                    focused={isSameDay(day, tabStopDay())}
-                    onFocusDay={() => focus.setFocusedDay(day)}
+                    focused={isSameDay(cell.day, tabStopDay())}
+                    onFocusDay={() => focus.setFocusedDay(cell.day)}
                     mode={props.mode}
                     selected={props.selected}
                     showOutsideDays={props.showOutsideDays}
