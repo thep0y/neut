@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { asDOMRect, rect } from "~tests/test-utils";
 import {
   getOverflowAncestors,
@@ -363,5 +363,29 @@ describe("getOverflowAncestors", () => {
 
     expect(ancestors).toEqual([window]);
     node.remove();
+  });
+});
+
+describe("getComputedStyle 帧内缓存", () => {
+  it("同一帧重复遍历复用样式，style/class 变化后立即失效", () => {
+    const container = document.createElement("div");
+    container.style.overflow = "auto";
+    const node = document.createElement("div");
+    container.appendChild(node);
+    document.body.appendChild(container);
+
+    const spy = vi.spyOn(window, "getComputedStyle");
+    getOverflowAncestors(node);
+    const first = spy.mock.calls.length;
+
+    getOverflowAncestors(node);
+    expect(spy.mock.calls.length).toBe(first);
+
+    container.style.overflow = "hidden";
+    getOverflowAncestors(node);
+    expect(spy.mock.calls.length).toBeGreaterThan(first);
+
+    container.remove();
+    spy.mockRestore();
   });
 });
