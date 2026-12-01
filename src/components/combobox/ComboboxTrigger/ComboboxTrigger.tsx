@@ -27,9 +27,7 @@ export function ComboboxTrigger(props: {
         props.class,
       )}
       disabled={ctx.disabled() || props.disabled}
-      onClick={(event) =>
-        ctx.setOpen(!ctx.open(), "trigger-press", event as unknown as Event)
-      }
+      onClick={(event) => ctx.setOpen(!ctx.open(), "trigger-press", event)}
     >
       {props.children}
       <ChevronDown
