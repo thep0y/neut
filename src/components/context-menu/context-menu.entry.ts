@@ -40,7 +40,7 @@ export function useContextMenuEntry(
   const popup = useContextMenuPopup(options.component);
   const id = `context-menu-item-${createUniqueId()}`;
 
-  // 注册必须和本次 flush 同步完成：浮层打开后的 queueMicrotask(focusFirst)
+  // 注册必须和本次 flush 同步完成：浮层打开后的 onFlush(focusFirst)
   // 依赖在此之前拿到完整注册表。compute 只读元素，注册写在 apply 阶段。
   createEffect(
     () => options.element(),

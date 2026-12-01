@@ -2,6 +2,7 @@ import {
   createEffect,
   createSignal,
   createUniqueId,
+  onFlush,
   onSettled,
   type Accessor,
 } from "solid-js";
@@ -176,7 +177,7 @@ export function createContextMenuPopupRuntime(
 
   /** 浮层挂载完成后的收尾:聚焦 popup(键盘事件依赖它)并高亮第一项 */
   const setupOnOpen = () => {
-    queueMicrotask(() => {
+    onFlush(() => {
       if (!options.open()) return;
       popupEl()?.focus({ preventScroll: true });
       if (activeId() === undefined) {
