@@ -59,13 +59,14 @@ export function useQuestionnaireChoice(options: Options) {
 
   const name = () => resolveChoiceName(item.status(), item.name);
 
+  // defaultChecked 同时驱动"选中集合"与"默认值"两处注册，合并成一个
+  // effect：同一个 accessor 只订阅一次，长问卷不再产生 2N 个 relay。
   createEffect(
     () => !!options.defaultChecked?.(),
-    (selected) => item.registerAnswerSelection(id, selected),
-  );
-  createEffect(
-    () => !!options.defaultChecked?.(),
-    (value) => item.setAnswerDefault(id, value),
+    (selected) => {
+      item.registerAnswerSelection(id, selected);
+      item.setAnswerDefault(id, selected);
+    },
   );
 
   createEffect(
