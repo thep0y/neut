@@ -497,6 +497,18 @@ describe("Calendar - 月份导航", () => {
     expect(document.body.textContent).toContain("July 2024");
   });
 
+  it("多月视图只渲染一组导航按钮", () => {
+    renderCalendar({ numberOfMonths: 2 });
+    flush();
+
+    expect(
+      document.querySelectorAll('button[aria-label="Previous month"]'),
+    ).toHaveLength(1);
+    expect(
+      document.querySelectorAll('button[aria-label="Next month"]'),
+    ).toHaveLength(1);
+  });
+
   it("多月视图的 canNext 按最后一个月判断", () => {
     renderCalendar({
       numberOfMonths: 2,
