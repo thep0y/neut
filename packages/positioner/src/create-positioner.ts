@@ -49,6 +49,14 @@ export interface Positioner {
   middlewareData: Accessor<MiddlewareData>;
   /** 是否已完成至少一次定位计算，可用于首次渲染前隐藏 floating 元素避免闪烁 */
   isPositioned: Accessor<boolean>;
+  /** hide 中间件：reference 是否被裁剪；比 middlewareData() 粒度更细 */
+  referenceHidden: Accessor<boolean>;
+  /** hide 中间件：floating 是否逃逸出边界 */
+  escaped: Accessor<boolean>;
+  /** matchWidth 中间件测量出的宽度 */
+  matchWidth: Accessor<number | undefined>;
+  /** Select 选中项对齐的 panelHeight */
+  itemAlignPanelHeight: Accessor<number | undefined>;
   /** 手动触发一次重新计算 */
   update: () => void;
   /** 可直接展开到 style 上的便捷样式对象 */
@@ -102,6 +110,14 @@ export function createPositioner(
   );
   const [middlewareData, setMiddlewareData] = createSignal<MiddlewareData>({});
   const [isPositioned, setIsPositioned] = createSignal(false);
+  const referenceHidden = createMemo(
+    () => !!middlewareData().hide?.referenceHidden,
+  );
+  const escaped = createMemo(() => !!middlewareData().hide?.escaped);
+  const matchWidth = createMemo(() => middlewareData().matchWidth?.width);
+  const itemAlignPanelHeight = createMemo(
+    () => middlewareData().itemAlign?.panelHeight,
+  );
 
   const update = () =>
     untrack(() => {
@@ -178,6 +194,10 @@ export function createPositioner(
     strategy,
     middlewareData,
     isPositioned,
+    referenceHidden,
+    escaped,
+    matchWidth,
+    itemAlignPanelHeight,
     update,
     floatingStyles,
   };
