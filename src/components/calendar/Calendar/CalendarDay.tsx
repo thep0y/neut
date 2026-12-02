@@ -1,6 +1,6 @@
 import buttonVariants from "~/components/button/Button.styles";
 import type { ButtonVariant } from "~/components/button/Button.types";
-import { clsx, dataBoolean } from "~/utils";
+import { cn, dataBoolean } from "~/utils";
 import {
   formatDay,
   formatDayLong,
@@ -75,7 +75,7 @@ export function CalendarDay(props: CalendarDayProps) {
       aria-disabled={dataBoolean(isDisabled())}
       aria-selected={isSelected() ? "true" : undefined}
       data-selected={isSelected() ? "true" : undefined}
-      class={clsx(
+      class={cn(
         props.slotClass("day"),
         isOutside() && props.slotClass("outside"),
         !props.showOutsideDays && isOutside() && props.slotClass("hidden"),
@@ -102,7 +102,7 @@ export function CalendarDay(props: CalendarDayProps) {
         onClick={() => {
           if (!isDisabled()) props.onSelect(props.day);
         }}
-        class={clsx(
+        class={cn(
           buttonVariants({ variant: props.buttonVariant }),
           "relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal",
           "data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-r-(--cell-radius) data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground",

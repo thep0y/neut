@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { attachmentTitleClasses } from "./AttachmentTitle.styles";
 import type { AttachmentTitleProps } from "./AttachmentTitle.types";
 
@@ -11,7 +11,7 @@ export const AttachmentTitle = (props: AttachmentTitleProps) => {
     <span
       {...rest}
       data-slot="attachment-title"
-      class={[clsx(attachmentTitleClasses, props.class)]}
+      class={[cn(attachmentTitleClasses, props.class)]}
     />
   );
 };

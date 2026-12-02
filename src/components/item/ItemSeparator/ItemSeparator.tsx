@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ItemSeparatorProps } from "./ItemSeparator.types";
 import { Separator } from "~/components/separator";
 
@@ -10,7 +10,7 @@ export const ItemSeparator = (props: ItemSeparatorProps) => {
     <Separator
       data-slot="item-separator"
       orientation="horizontal"
-      class={[clsx("my-2", props.class)]}
+      class={[cn("my-2", props.class)]}
       {...others}
     />
   );

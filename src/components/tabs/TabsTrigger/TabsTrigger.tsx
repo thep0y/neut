@@ -1,5 +1,5 @@
 import { createEffect, createUniqueId, onSettled, omit } from "solid-js";
-import { clsx, dataBoolean } from "~/utils";
+import { cn, dataBoolean } from "~/utils";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import { useTabsListContext } from "../TabsList/TabsList.context";
 import { callEventHandler } from "~/utils";
@@ -75,7 +75,7 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
       aria-disabled={disabled() ? "true" : undefined}
       tabindex={tabindex()}
       disabled={props.disabled}
-      class={[clsx(tabsTriggerStyles, props.class)]}
+      class={[cn(tabsTriggerStyles, props.class)]}
       {...others}
       onClick={(e) => {
         // base-ui 语义:激活发生在点击(鼠标抬起/Enter/Space)时,

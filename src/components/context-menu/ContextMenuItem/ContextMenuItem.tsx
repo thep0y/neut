@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useMenuActionItem } from "../context-menu.items";
 import { contextMenuItemClass } from "../context-menu.styles";
 import type { ContextMenuItemProps } from "./ContextMenuItem.types";
@@ -45,7 +45,7 @@ export function ContextMenuItem(props: ContextMenuItemProps) {
       onClick={handleClick}
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
-      class={clsx(contextMenuItemClass, props.class)}
+      class={cn(contextMenuItemClass, props.class)}
       {...rest}
     >
       {props.children}

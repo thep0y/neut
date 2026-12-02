@@ -1,6 +1,6 @@
 import { Show, omit, merge } from "solid-js";
 import type { SidebarProps } from "./Sidebar.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import {
   Sheet,
   SheetContent,
@@ -34,7 +34,7 @@ export const Sidebar = (props: SidebarProps) => {
         <div
           data-slot="sidebar"
           class={[
-            clsx(
+            cn(
               "flex h-full w-(--sidebar-width) flex-col",
               "bg-sidebar text-sidebar-foreground",
               merged.class,
@@ -79,7 +79,7 @@ export const Sidebar = (props: SidebarProps) => {
           {/* This is what handles the sidebar gap on desktop */}
           <div
             data-slot="sidebar-gap"
-            class={clsx(
+            class={cn(
               "relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear",
               "group-data-[collapsible=offcanvas]:w-0",
               "group-data-[side=right]:rotate-180",
@@ -92,7 +92,7 @@ export const Sidebar = (props: SidebarProps) => {
             data-slot="sidebar-container"
             data-side={merged.side}
             class={[
-              clsx(
+              cn(
                 "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:-left-(--sidebar-width) data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:-right-(--sidebar-width) md:flex",
                 // Adjust the padding for floating and inset variants.
                 merged.variant === "floating" || merged.variant === "inset"

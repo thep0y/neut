@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { LabelProps } from "./Label.types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 
 export const Label = (props: LabelProps) => {
   let ref: HTMLLabelElement | undefined;
@@ -46,7 +46,7 @@ export const Label = (props: LabelProps) => {
       for={props.for}
       data-slot="label"
       class={[
-        clsx(
+        cn(
           "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
           props.class,
         ),

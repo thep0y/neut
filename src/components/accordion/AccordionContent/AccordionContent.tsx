@@ -1,5 +1,5 @@
 import { createEffect, createSignal, Show, omit, createMemo } from "solid-js";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { useAccordionItemContext } from "../AccordionItem/AccordionItem.context";
 import type { AccordionContentProps } from "./AccordionContent.types";
@@ -132,7 +132,7 @@ export const AccordionContent = (props: AccordionContentProps) => {
           ref={(el) => {
             contentRef = el;
           }}
-          class={[clsx(s.wrapper, props.class)]}
+          class={[cn(s.wrapper, props.class)]}
         >
           {props.children}
         </div>

@@ -5,7 +5,7 @@ import { TooltipContentContext } from "./TooltipContent.context";
 import { getTransformOrigin } from "./TooltipContent.utils";
 import { getSide, getAlignment } from "~/lib";
 import type { TooltipContentProps } from "./TooltipContent.types";
-import { callEventHandler, clsx, createRefEffect } from "~/utils";
+import { callEventHandler, cn, createRefEffect } from "~/utils";
 
 /**
  * Tooltip 的浮层内容。挂 Portal 到 body，用 position:fixed 定位。
@@ -151,7 +151,7 @@ export function TooltipContent(props: TooltipContentProps) {
                 "transform-origin": getTransformOrigin(pos.placement()),
                 ...(typeof props.style === "object" ? props.style : undefined),
               }}
-              class={clsx(
+              class={cn(
                 "inline-flex w-fit max-w-xs items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-xs text-background",
                 "has-data-[slot=kbd]:pr-1.5",
                 "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",

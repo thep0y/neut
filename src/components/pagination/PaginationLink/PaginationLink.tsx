@@ -1,6 +1,6 @@
 import { omit, merge } from "solid-js";
 import type { PaginationLinkProps } from "./PaginationLink.types";
-import { clsx, dataBoolean } from "~/utils";
+import { cn, dataBoolean } from "~/utils";
 import { Button } from "~/components/button";
 
 export const PaginationLink = (props: PaginationLinkProps) => {
@@ -19,7 +19,7 @@ export const PaginationLink = (props: PaginationLinkProps) => {
       aria-current={merged.isActive ? "page" : undefined}
       data-slot="pagination-link"
       data-active={dataBoolean(merged.isActive)}
-      class={[clsx(merged.class)]}
+      class={[cn(merged.class)]}
       icon={merged.page === undefined ? undefined : String(merged.page)}
       aria-label={
         merged.page !== undefined && !merged.children

@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { InputGroupTextProps } from "./InputGroupText.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export const InputGroupText = (props: InputGroupTextProps) => {
   const others = omit(props, "class");
@@ -8,7 +8,7 @@ export const InputGroupText = (props: InputGroupTextProps) => {
   return (
     <span
       class={[
-        clsx(
+        cn(
           "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
           props.class,
         ),

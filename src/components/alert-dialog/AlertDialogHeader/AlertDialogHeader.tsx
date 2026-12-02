@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { AlertDialogHeaderProps } from "./AlertDialogHeader.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import classes from "./AlertDialogHeader.styles";
 
 export const AlertDialogHeader = (props: AlertDialogHeaderProps) => {
@@ -9,7 +9,7 @@ export const AlertDialogHeader = (props: AlertDialogHeaderProps) => {
   return (
     <div
       data-slot="alert-dialog-header"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

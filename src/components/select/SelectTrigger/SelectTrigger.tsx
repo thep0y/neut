@@ -3,7 +3,7 @@ import { dynamic, type ValidComponent } from "@solidjs/web";
 import { useSelectTrigger } from "./useSelectTrigger";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
 import {
-  clsx,
+  cn,
   createRefEffect,
   mergeRefs,
   dataBoolean,
@@ -75,7 +75,7 @@ export const SelectTrigger = <
       aria-controls={ctx.open() ? ctx.contentId : undefined}
       data-state={ctx.open() ? "open" : "closed"}
       data-disabled={isDisabled() ? "" : undefined}
-      class={clsx("justify-between", props.class)}
+      class={cn("justify-between", props.class)}
     />
   );
 };

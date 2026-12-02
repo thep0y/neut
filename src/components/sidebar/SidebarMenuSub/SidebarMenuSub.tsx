@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SidebarMenuSubProps } from "./SidebarMenuSub.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export const SidebarMenuSub = (props: SidebarMenuSubProps) => {
   const others = omit(props, "class");
@@ -10,7 +10,7 @@ export const SidebarMenuSub = (props: SidebarMenuSubProps) => {
       data-slot="sidebar-menu-sub"
       data-sidebar="menu-sub"
       class={[
-        clsx(
+        cn(
           "mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5 group-data-[collapsible=icon]:hidden",
           props.class,
         ),

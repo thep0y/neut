@@ -1,5 +1,5 @@
 import { children, For, Show, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { FieldErrorProps } from "./FieldError.types";
 
 export const FieldError = (props: FieldErrorProps) => {
@@ -36,7 +36,7 @@ export const FieldError = (props: FieldErrorProps) => {
       <div
         role="alert"
         data-slot="field-error"
-        class={[clsx("text-sm font-normal text-destructive", props.class)]}
+        class={[cn("text-sm font-normal text-destructive", props.class)]}
         {...others}
       >
         {resolved()}

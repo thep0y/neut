@@ -1,5 +1,5 @@
 import { omit, merge } from "solid-js";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { ResizablePanelGroupContext } from "../resizable.context";
 import type { ResizablePanelGroupProps } from "../resizable.types";
 import { useResizablePanelGroup } from "../useResizablePanelGroup";
@@ -54,7 +54,7 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
         data-orientation={merged.orientation}
         data-dragging={ctx.dragging() ? "" : undefined}
         class={[
-          clsx(
+          cn(
             "flex h-full w-full data-[orientation=vertical]:flex-col",
             merged.class,
           ),

@@ -1,3 +1,3 @@
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
-export const classes = clsx("relative", "aspect-(--ratio)");
+export const classes = cn("relative", "aspect-(--ratio)");

@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { ProgressTrackProps } from "./ProgressTrack.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./ProgressTrack.styles";
 import { useProgressContext } from "../Progress";
 
@@ -13,7 +13,7 @@ export const ProgressTrack = (props: ProgressTrackProps) => {
     <div
       data-slot="progress-track"
       data-progressing={value() > 0 && value() < 100 ? "true" : "false"}
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

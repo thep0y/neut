@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { TableRowProps } from "./TableRow.types";
 
 export function TableRow(props: TableRowProps) {
@@ -9,7 +9,7 @@ export function TableRow(props: TableRowProps) {
       {...rest}
       data-slot="table-row"
       class={[
-        clsx(
+        cn(
           "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
           props.class,
         ),

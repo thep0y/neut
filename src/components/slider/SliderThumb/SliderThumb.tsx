@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SliderThumbProps } from "./SliderThumb.types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import { classes } from "./SliderThumb.styles";
 import { useSliderThumb } from "./useSliderThumb";
 import { useSliderContext } from "../Slider";
@@ -43,7 +43,7 @@ export const SliderThumb = (props: SliderThumbProps) => {
       }
       // role="slider" 是可交互角色，必须可聚焦（biome 的 useFocusableInteractive）
       tabindex={ctx.disabled() ? -1 : 0}
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       style={{ ...positionStyle(), ...(props.style as object) }}
       onKeyDown={(event) => {
         callEventHandler(props.onKeyDown, event);

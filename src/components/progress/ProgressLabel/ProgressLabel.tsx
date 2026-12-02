@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { ProgressLabelProps } from "./ProgressLabel.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./ProgressLabel.styles";
 
 export const ProgressLabel = (props: ProgressLabelProps) => {
@@ -9,7 +9,7 @@ export const ProgressLabel = (props: ProgressLabelProps) => {
   return (
     <span
       data-slot="progress-label"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

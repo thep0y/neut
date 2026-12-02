@@ -2,7 +2,7 @@ import { createEffect, createMemo, createSignal, omit } from "solid-js";
 import { ChevronDown } from "@lucide/solid";
 import { Calendar } from "~/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/popover";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { DatePickerProps } from "./DatePicker.types";
 import type { JSX } from "@solidjs/web";
 
@@ -94,7 +94,7 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
         disabled={props.disabled}
         data-empty={value() === undefined ? "true" : undefined}
         class={[
-          clsx(
+          cn(
             "w-53 justify-between text-left font-normal",
             "data-[empty=true]:text-muted-foreground",
             props.class,
@@ -111,7 +111,7 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
         side={props.side ?? "bottom"}
         align={props.align ?? "start"}
         sideOffset={props.sideOffset}
-        class={clsx("w-auto p-0", props.contentClass)}
+        class={cn("w-auto p-0", props.contentClass)}
       >
         <Calendar
           mode="single"

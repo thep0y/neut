@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ComponentProps } from "@solidjs/web";
 
 export function PopoverHeader(props: ComponentProps<"div">) {
@@ -7,7 +7,7 @@ export function PopoverHeader(props: ComponentProps<"div">) {
   return (
     <div
       data-slot="popover-header"
-      class={clsx("flex flex-col gap-0.5 text-sm", props.class)}
+      class={cn("flex flex-col gap-0.5 text-sm", props.class)}
       {...rest}
     />
   );

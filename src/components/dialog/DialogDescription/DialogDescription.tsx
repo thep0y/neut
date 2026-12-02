@@ -1,6 +1,6 @@
 import { createUniqueId, onSettled, omit } from "solid-js";
 import type { DialogDescriptionProps } from "./DialogDescription.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./DialogDescription.styles";
 import { useDialogContentContext } from "../DialogContent";
 
@@ -21,7 +21,7 @@ export const DialogDescription = (props: DialogDescriptionProps) => {
     <p
       id={id}
       data-slot="dialog-description"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

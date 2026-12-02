@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { DrawerHeaderProps } from "./DrawerHeader.types";
 
 export function DrawerHeader(props: DrawerHeaderProps) {
@@ -9,7 +9,7 @@ export function DrawerHeader(props: DrawerHeaderProps) {
       {...rest}
       data-slot="drawer-header"
       class={[
-        clsx(
+        cn(
           "flex shrink-0 flex-col gap-0.5 p-4 pb-0 group-data-[swipe-axis=y]/drawer-popup:text-center md:text-left",
           props.class,
         ),

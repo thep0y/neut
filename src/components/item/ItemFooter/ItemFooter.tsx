@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ItemFooterProps } from "./ItemFooter.types";
 
 export const ItemFooter = (props: ItemFooterProps) => {
@@ -9,7 +9,7 @@ export const ItemFooter = (props: ItemFooterProps) => {
     <div
       data-slot="item-footer"
       class={[
-        clsx("flex basis-full items-center justify-between gap-2", props.class),
+        cn("flex basis-full items-center justify-between gap-2", props.class),
       ]}
       {...others}
     />

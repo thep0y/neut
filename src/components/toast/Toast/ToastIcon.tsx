@@ -6,7 +6,7 @@ import {
   LoaderCircle,
   TriangleAlert,
 } from "@lucide/solid";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { toastIconVariants } from "./Toast.styles";
 import type { ToastIcons, ToastT, ToastTypes } from "./Toast.types";
 import type { JSX } from "@solidjs/web";
@@ -48,7 +48,7 @@ export function ToastIcon(props: { toast: ToastT; icons?: ToastIcons }) {
     <Show when={resolveToastIcon(props.toast, props.icons)}>
       <div
         data-slot="toast-icon"
-        class={clsx(
+        class={cn(
           toastIconVariants({ type: props.toast.type ?? "default" }),
           props.toast.classes?.icon,
         )}

@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SliderTrackProps } from "./SliderTrack.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./SliderTrack.styles";
 import { useSliderContext } from "../Slider";
 
@@ -14,7 +14,7 @@ export const SliderTrack = (props: SliderTrackProps) => {
       data-slot="slider-track"
       data-orientation={ctx.orientation()}
       ref={ctx.setTrackRef}
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

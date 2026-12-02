@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SliderControlProps } from "./SliderControl.types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import { classes } from "./SliderControl.styles";
 import { useSliderControl } from "./useSliderControl";
 import { useSliderContext } from "../Slider";
@@ -42,7 +42,7 @@ export const SliderControl = (props: SliderControlProps) => {
         callEventHandler(props.onPointerUp, event);
         if (!event.defaultPrevented) handlePointerUp(event);
       }}
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

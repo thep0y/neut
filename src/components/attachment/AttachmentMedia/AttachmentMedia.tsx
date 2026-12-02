@@ -1,5 +1,5 @@
 import { omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { attachmentMediaVariants } from "./AttachmentMedia.styles";
 import type { AttachmentMediaProps } from "./AttachmentMedia.types";
 
@@ -15,10 +15,7 @@ export const AttachmentMedia = (props: AttachmentMediaProps) => {
       data-slot="attachment-media"
       data-variant={merged.variant}
       class={[
-        clsx(
-          attachmentMediaVariants({ variant: merged.variant }),
-          merged.class,
-        ),
+        cn(attachmentMediaVariants({ variant: merged.variant }), merged.class),
       ]}
     />
   );

@@ -1,6 +1,6 @@
 import { createSignal, createUniqueId, omit } from "solid-js";
 import type { ScrollAreaProps } from "./ScrollArea.types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import { ScrollBar } from "../ScrollBar";
 import { ScrollAreaContext } from "./ScrollArea.context";
 import { useScrollAreaMetrics } from "./useScrollAreaMetrics";
@@ -47,7 +47,7 @@ export const ScrollArea = (props: ScrollAreaProps) => {
     // biome-ignore lint/a11y/noStaticElementInteractions: hover 只控制滚动条显隐，不承担交互语义
     <div
       data-slot="scroll-area"
-      class={[clsx("relative", props.class)]}
+      class={[cn("relative", props.class)]}
       onMouseEnter={(event) => {
         callEventHandler(props.onMouseEnter, event);
         setHovering(true);
@@ -75,7 +75,7 @@ export const ScrollArea = (props: ScrollAreaProps) => {
           data-slot="scroll-area-viewport"
           role="region"
           aria-label={props["aria-label"] ?? "Scrollable content"}
-          class={clsx(
+          class={cn(
             "size-full rounded-[inherit] transition-[color,box-shadow] outline-none",
             // Native scrollbars hidden via CSS; custom ones provided below
             "scrollbar-none [&::-webkit-scrollbar]:hidden",

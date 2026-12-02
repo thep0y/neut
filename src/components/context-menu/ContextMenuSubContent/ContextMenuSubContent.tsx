@@ -1,5 +1,5 @@
 import { createEffect, omit, untrack } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { ContextMenuPopupSurface } from "../ContextMenuContent/ContextMenuPopupSurface";
 import { createContextMenuPopupRuntime } from "../ContextMenuContent/useContextMenuContent";
 import { useContextMenuSubmenu } from "../context-menu.context";
@@ -89,7 +89,7 @@ export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
       side={side}
       dir={() => props.dir}
       registerMenuElement={submenu.root.registerMenuElement}
-      class={clsx("shadow-lg", props.class)}
+      class={cn("shadow-lg", props.class)}
       style={props.style}
       onKeyDown={props.onKeyDown}
       onPointerEnter={() => {

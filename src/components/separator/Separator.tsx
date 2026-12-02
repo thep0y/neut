@@ -1,5 +1,5 @@
 import { omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./Separator.styles";
 import type { SeparatorProps } from "./Separator.types";
 
@@ -16,7 +16,7 @@ export const Separator = (props: SeparatorProps) => {
       data-orientation={merged.orientation}
       data-horizontal={merged.orientation === "horizontal" ? "" : undefined}
       data-vertical={merged.orientation === "vertical" ? "" : undefined}
-      class={[clsx(classes, merged.class)]}
+      class={[cn(classes, merged.class)]}
       {...others}
     />
   );

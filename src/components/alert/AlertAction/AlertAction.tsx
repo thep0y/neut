@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { AlertActionProps } from "./AlertAction.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import classes from "./AlertAction.styles";
 
 export const AlertAction = (props: AlertActionProps) => {
@@ -9,7 +9,7 @@ export const AlertAction = (props: AlertActionProps) => {
   return (
     <div
       data-slot="alert-action"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

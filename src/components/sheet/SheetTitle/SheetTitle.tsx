@@ -1,5 +1,5 @@
 import { createUniqueId, onSettled, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useDialogContentContext } from "~/components/dialog";
 import { classes } from "./SheetTitle.styles";
 import type { SheetTitleProps } from "../sheet.types";
@@ -19,7 +19,7 @@ export function SheetTitle(props: SheetTitleProps) {
     <h2
       id={id}
       data-slot="sheet-title"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

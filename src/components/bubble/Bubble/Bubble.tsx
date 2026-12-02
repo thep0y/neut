@@ -1,5 +1,5 @@
 import { omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { bubbleVariants } from "./Bubble.styles";
 import type { BubbleProps } from "./Bubble.types";
 
@@ -14,7 +14,7 @@ export function Bubble(props: BubbleProps) {
       data-slot="bubble"
       data-variant={merged.variant}
       data-align={merged.align}
-      class={[clsx(bubbleVariants({ variant: merged.variant }), merged.class)]}
+      class={[cn(bubbleVariants({ variant: merged.variant }), merged.class)]}
     />
   );
 }

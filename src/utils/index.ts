@@ -1,4 +1,4 @@
-export { clsx } from "./clsx";
+export { cn } from "cn";
 export * from "./logger";
 export * from "./ref";
 export { callEventHandler } from "./call-event-handler";

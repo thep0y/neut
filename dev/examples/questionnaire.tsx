@@ -30,7 +30,7 @@ import {
   QuestionnaireSkip,
   QuestionnaireSubmit,
   QuestionnaireTitle,
-  clsx,
+  cn,
 } from "~/index";
 import type {
   QuestionnaireItemStatus,
@@ -1006,7 +1006,7 @@ function QuestionnaireCustomProgress() {
                 <For each={Array.from({ length: state.total })}>
                   {(_, index) => (
                     <span
-                      class={clsx(
+                      class={cn(
                         "h-1.5 flex-1 rounded-full",
                         index() < state.current ? "bg-primary" : "bg-muted",
                       )}

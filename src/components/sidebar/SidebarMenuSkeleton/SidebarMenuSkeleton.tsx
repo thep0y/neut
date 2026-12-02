@@ -1,6 +1,6 @@
 import { Show, omit, merge } from "solid-js";
 import type { SidebarMenuSkeletonProps } from "./SidebarMenuSkeleton.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { Skeleton } from "~/components/skeleton";
 
 export const SidebarMenuSkeleton = (props: SidebarMenuSkeletonProps) => {
@@ -14,9 +14,7 @@ export const SidebarMenuSkeleton = (props: SidebarMenuSkeletonProps) => {
     <div
       data-slot="sidebar-menu-skeleton"
       data-sidebar="menu-skeleton"
-      class={[
-        clsx("flex h-8 items-center gap-2 rounded-md px-2", merged.class),
-      ]}
+      class={[cn("flex h-8 items-center gap-2 rounded-md px-2", merged.class)]}
       {...others}
     >
       <Show when={merged.showIcon}>

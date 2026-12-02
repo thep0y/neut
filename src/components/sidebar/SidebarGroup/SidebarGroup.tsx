@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SidebarGroupProps } from "./SidebarGroup.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export const SidebarGroup = (props: SidebarGroupProps) => {
   const others = omit(props, "class");
@@ -9,7 +9,7 @@ export const SidebarGroup = (props: SidebarGroupProps) => {
     <div
       data-slot="sidebar-group"
       data-sidebar="group"
-      class={[clsx("relative flex w-full min-w-0 flex-col p-2", props.class)]}
+      class={[cn("relative flex w-full min-w-0 flex-col p-2", props.class)]}
       {...others}
     />
   );

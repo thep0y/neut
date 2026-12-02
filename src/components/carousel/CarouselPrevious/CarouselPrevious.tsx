@@ -2,7 +2,7 @@ import { ChevronLeft } from "@lucide/solid";
 import { omit, merge } from "solid-js";
 import { Button } from "~/components/button";
 import type { MouseEventHandler } from "~/types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import { useCarouselContext } from "../Carousel";
 import type { CarouselPreviousProps } from "./CarouselPrevious.types";
 
@@ -28,7 +28,7 @@ export const CarouselPrevious = (props: CarouselPreviousProps) => {
     <Button
       data-slot="carousel-previous"
       class={[
-        clsx(
+        cn(
           "absolute touch-manipulation rounded-full",
           orientation() === "horizontal" &&
             "active:data-[slot=carousel-previous]:translate-y-[calc(-50%+1px)]", // 修复shadcn中存在的bug，active状态会出现异常位移

@@ -1,4 +1,4 @@
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./CheckboxIndicator.styles";
 import { Check } from "@lucide/solid";
 import { Show } from "solid-js";
@@ -10,7 +10,7 @@ export const CheckboxIndicator = (props: CheckboxIndicatorProps) => {
       <span
         data-slot="checkbox-indicator"
         data-checked=""
-        class={[clsx(classes, props.class)]}
+        class={[cn(classes, props.class)]}
       >
         <Check />
       </span>

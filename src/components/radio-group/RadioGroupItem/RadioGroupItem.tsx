@@ -1,5 +1,5 @@
 import { Show, createMemo, omit } from "solid-js";
-import { callEventHandler, clsx, createRefEffect, dataBoolean } from "~/utils";
+import { callEventHandler, cn, createRefEffect, dataBoolean } from "~/utils";
 import { useRadioGroupContext } from "../RadioGroup";
 import type { RadioGroupItemProps } from "./RadioGroupItem.types";
 
@@ -110,7 +110,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       style={props.style}
       dir={props.dir}
       class={[
-        clsx(
+        cn(
           "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 items-center justify-center rounded-full border border-input outline-none transition-colors",
           "focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
           "disabled:cursor-not-allowed disabled:opacity-50",

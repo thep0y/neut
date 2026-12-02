@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { useMenuSubTrigger } from "../context-menu.items";
 import { contextMenuSubTriggerClass } from "../context-menu.styles";
 import type { ContextMenuSubTriggerProps } from "./ContextMenuSubTrigger.types";
@@ -60,7 +60,7 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onPointerMove={() => entry.highlight()}
-      class={clsx(contextMenuSubTriggerClass, props.class)}
+      class={cn(contextMenuSubTriggerClass, props.class)}
       {...rest}
     >
       {props.children}

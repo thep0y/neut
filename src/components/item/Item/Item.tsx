@@ -1,5 +1,5 @@
 import { omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ItemProps } from "./Item.types";
 import { itemVariants } from "./Item.styles";
 import { dynamic, type ValidComponent } from "@solidjs/web";
@@ -21,7 +21,7 @@ export const Item = <T extends ValidComponent = "div">(props: ItemProps<T>) => {
       data-variant={merged.variant}
       data-size={merged.size}
       class={[
-        clsx(
+        cn(
           itemVariants({ variant: merged.variant, size: merged.size }),
           merged.class,
         ),

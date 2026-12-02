@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { AlertDialogFooterProps } from "./AlertDialogFooter.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import classes from "./AlertDialogFooter.styles";
 
 export const AlertDialogFooter = (props: AlertDialogFooterProps) => {
@@ -9,7 +9,7 @@ export const AlertDialogFooter = (props: AlertDialogFooterProps) => {
   return (
     <div
       data-slot="alert-dialog-footer"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

@@ -7,7 +7,7 @@ import {
 } from "solid-js";
 import { Portal, type JSX } from "@solidjs/web";
 import { getAlignment } from "~/lib";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import { usePresence } from "~/hooks";
 import type {
@@ -25,7 +25,7 @@ import type { ContextMenuPopupRuntime } from "./useContextMenuContent";
  * popup 的视觉样式,直接对齐 shadcn base 版 `ContextMenuContent`。
  * 默认圆角用 base-nova 的 rounded-lg,与本项目 Popover/Select 的观感一致。
  */
-const CONTENT_CLASS = clsx(
+const CONTENT_CLASS = cn(
   "z-50 max-h-(--available-height) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none",
   "no-scrollbar [&::-webkit-scrollbar]:hidden",
   "data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
@@ -158,7 +158,7 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
             data-side={dataSide()}
             data-align={dataAlign()}
             aria-activedescendant={runtime.popupCtx.activeId()}
-            class={clsx(CONTENT_CLASS, props.class)}
+            class={cn(CONTENT_CLASS, props.class)}
             style={{
               "transform-origin": transformOrigin(),
               "--transform-origin": transformOrigin(),

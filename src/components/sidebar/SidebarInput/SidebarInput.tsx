@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SidebarInputProps } from "./SidebarInput.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { Input } from "~/components/input";
 
 export const SidebarInput = (props: SidebarInputProps) => {
@@ -10,7 +10,7 @@ export const SidebarInput = (props: SidebarInputProps) => {
     <Input
       data-slot="sidebar-input"
       data-sidebar="input"
-      class={[clsx("h-8 w-full bg-background shadow-none", props.class)]}
+      class={[cn("h-8 w-full bg-background shadow-none", props.class)]}
       {...others}
     />
   );

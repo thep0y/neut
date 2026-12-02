@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { ProgressValueProps } from "./ProgressValue.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./ProgressValue.styles";
 import { useProgressContext } from "../Progress";
 
@@ -12,7 +12,7 @@ export const ProgressValue = (props: ProgressValueProps) => {
   return (
     <span
       data-slot="progress-value"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     >
       {value()}%

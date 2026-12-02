@@ -1,7 +1,7 @@
 import type { InputGroupAddonProps } from "./InputGroupAddon.types";
 import { inputGroupAddonVariants } from "./InputGroupAddon.styles";
 import { omit, merge } from "solid-js";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 
 export const InputGroupAddon = (props: InputGroupAddonProps) => {
   const merged = merge({ align: "inline-start" } as const, props);
@@ -15,7 +15,7 @@ export const InputGroupAddon = (props: InputGroupAddonProps) => {
       data-slot="input-group-addon"
       data-align={merged.align}
       class={[
-        clsx(inputGroupAddonVariants({ align: merged.align }), merged.class),
+        cn(inputGroupAddonVariants({ align: merged.align }), merged.class),
       ]}
       onClick={(event) => {
         callEventHandler(merged.onClick, event);

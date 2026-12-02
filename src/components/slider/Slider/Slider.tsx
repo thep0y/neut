@@ -1,7 +1,7 @@
 import { For, omit, merge } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { SliderProps } from "./Slider.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./Slider.styles";
 import { SliderControl } from "../SliderControl";
 import { SliderTrack } from "../SliderTrack";
@@ -65,7 +65,7 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
         data-orientation={merged.orientation}
         role={hasAccessibleName() ? "group" : undefined}
         dir={merged.dir}
-        class={[clsx(classes, merged.class)]}
+        class={[cn(classes, merged.class)]}
         {...others}
       >
         {hasChildren() ? (

@@ -1,5 +1,5 @@
 import { Show, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { AvatarFallbackProps } from "./AvatarFallback.types";
 import { useAvatarContext } from "../Avatar/Avatar.context";
 
@@ -13,7 +13,7 @@ export const AvatarFallback = (props: AvatarFallbackProps) => {
       <span
         data-slot="avatar-fallback"
         class={[
-          clsx(
+          cn(
             "flex size-full items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800 text-sm text-neutral-500 dark:text-neutral-400 group-data-[size=sm]/avatar:text-xs",
             props.class,
           ),

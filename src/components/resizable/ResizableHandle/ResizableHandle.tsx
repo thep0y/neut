@@ -1,5 +1,5 @@
 import { Show, createSignal, omit, merge } from "solid-js";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { gripClasses, handleClasses } from "./ResizableHandle.styles";
 import { useResizableHandle } from "./useResizableHandle";
@@ -62,7 +62,7 @@ export function ResizableHandle(props: ResizableHandleProps) {
       onPointerCancel={handlers.onPointerCancel}
       onLostPointerCapture={handlers.onLostPointerCapture}
       onKeyDown={handlers.onKeyDown}
-      class={[clsx(handleClasses, merged.class)]}
+      class={[cn(handleClasses, merged.class)]}
     >
       <Show when={merged.withHandle}>
         <div class={gripClasses} />

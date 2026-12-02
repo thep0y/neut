@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { DialogFooterProps } from "./DialogFooter.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./DialogFooter.styles";
 
 export const DialogFooter = (props: DialogFooterProps) => {
@@ -9,7 +9,7 @@ export const DialogFooter = (props: DialogFooterProps) => {
   return (
     <div
       data-slot="dialog-footer"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

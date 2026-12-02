@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import { scrollableData } from "../message-scroller.utils";
 import type { MessageScrollerProps } from "../message-scroller.types";
@@ -17,7 +17,7 @@ export function MessageScroller(props: MessageScrollerProps) {
       data-autoscrolling={ctx.autoscrolling() ? "" : undefined}
       data-pending-scroll={ctx.pendingScroll() ? "" : undefined}
       class={[
-        clsx(
+        cn(
           "group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden",
           props.class,
         ),

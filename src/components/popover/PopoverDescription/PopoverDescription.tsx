@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ComponentProps } from "@solidjs/web";
 
 export function PopoverDescription(props: ComponentProps<"div">) {
@@ -7,7 +7,7 @@ export function PopoverDescription(props: ComponentProps<"div">) {
   return (
     <div
       data-slot="popover-description"
-      class={clsx("text-muted-foreground", props.class)}
+      class={cn("text-muted-foreground", props.class)}
       {...rest}
     />
   );

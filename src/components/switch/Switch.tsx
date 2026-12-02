@@ -2,7 +2,7 @@ import { createMemo, createSignal, omit, merge } from "solid-js";
 import type { SwitchProps } from "./Switch.types";
 import {
   callEventHandler,
-  clsx,
+  cn,
   createChangeEventDetails,
   dataBoolean,
 } from "~/utils";
@@ -100,7 +100,7 @@ export const Switch = (props: SwitchProps) => {
               ? "true"
               : "false"
         }
-        class={[clsx(classes.switch, merged.class)]}
+        class={[cn(classes.switch, merged.class)]}
         onClick={handleClick}
         onKeyDown={handleKeyDown}
         {...others}

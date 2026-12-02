@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useMenuActionItem } from "~/components/context-menu/context-menu.items";
 import { dropdownMenuItemClass } from "../dropdown-menu.styles";
 import type { DropdownMenuItemProps } from "./DropdownMenuItem.types";
@@ -41,7 +41,7 @@ export function DropdownMenuItem(props: DropdownMenuItemProps) {
       onClick={handleClick}
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
-      class={clsx(dropdownMenuItemClass, props.class)}
+      class={cn(dropdownMenuItemClass, props.class)}
       {...rest}
     >
       {props.children}

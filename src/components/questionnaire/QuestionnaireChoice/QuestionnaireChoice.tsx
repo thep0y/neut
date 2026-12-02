@@ -1,6 +1,6 @@
 import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
 import { useQuestionnaireChoice } from "./useQuestionnaireChoice";
 import type { QuestionnaireChoiceProps } from "../questionnaire.types";
@@ -45,7 +45,7 @@ export function QuestionnaireChoice(props: QuestionnaireChoiceProps) {
       data-invalid={item.invalid() ? "" : undefined}
       data-type={choice.type()}
       data-shortcut={choice.shortcut() ?? undefined}
-      class={[clsx(labelClasses, props.class)]}
+      class={[cn(labelClasses, props.class)]}
     >
       <input
         ref={choice.setInput}
@@ -65,7 +65,7 @@ export function QuestionnaireChoice(props: QuestionnaireChoiceProps) {
       <span
         aria-hidden="true"
         data-slot="questionnaire-choice-indicator"
-        class={clsx(
+        class={cn(
           "pointer-events-none relative flex size-4 shrink-0 translate-y-[calc(var(--spacing)*0.45)] items-center justify-center border group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5",
           choice.type() === "radio" ? "rounded-full" : "rounded-[4px]",
           checked()

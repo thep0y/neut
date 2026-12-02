@@ -2,7 +2,7 @@ import { For, Show, createMemo, type Accessor } from "solid-js";
 import { ChevronLeft, ChevronRight } from "@lucide/solid";
 import buttonVariants from "~/components/button/Button.styles";
 import type { ButtonVariant } from "~/components/button/Button.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { MonthOption } from "./Calendar.options";
 import { chunkIntoWeeks, isDayDisabled } from "./Calendar.options";
 import type {
@@ -147,7 +147,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
             disabled={!props.canPrev}
             aria-label="Previous month"
             onClick={() => props.onMoveMonth(-1)}
-            class={clsx(
+            class={cn(
               buttonVariants({ variant: props.buttonVariant }),
               props.slotClass("button_previous"),
             )}
@@ -159,7 +159,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
             disabled={!props.canNext}
             aria-label="Next month"
             onClick={() => props.onMoveMonth(1)}
-            class={clsx(
+            class={cn(
               buttonVariants({ variant: props.buttonVariant }),
               props.slotClass("button_next"),
             )}

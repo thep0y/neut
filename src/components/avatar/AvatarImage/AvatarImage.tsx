@@ -1,5 +1,5 @@
 import { Show, onSettled, omit, createEffect } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { AvatarImageProps } from "./AvatarImage.types";
 import { useAvatarContext } from "../Avatar/Avatar.context";
 
@@ -34,10 +34,7 @@ export const AvatarImage = (props: AvatarImageProps) => {
         alt={props.alt ?? "Avatar Image"}
         onError={handleError}
         class={[
-          clsx(
-            "aspect-square size-full rounded-full object-cover",
-            props.class,
-          ),
+          cn("aspect-square size-full rounded-full object-cover", props.class),
         ]}
         {...others}
       />

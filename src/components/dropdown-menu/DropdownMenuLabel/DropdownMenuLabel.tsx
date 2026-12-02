@@ -1,5 +1,5 @@
 import { createUniqueId, omit, onSettled, useContext } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { ContextMenuGroupContext } from "~/components/context-menu/context-menu.context";
 import { dropdownMenuLabelClass } from "../dropdown-menu.styles";
 import type { DropdownMenuLabelProps } from "./DropdownMenuLabel.types";
@@ -25,7 +25,7 @@ export function DropdownMenuLabel(props: DropdownMenuLabelProps) {
       id={id}
       data-slot="dropdown-menu-label"
       data-inset={props.inset ? "" : undefined}
-      class={clsx(dropdownMenuLabelClass, props.class)}
+      class={cn(dropdownMenuLabelClass, props.class)}
       {...rest}
     >
       {props.children}

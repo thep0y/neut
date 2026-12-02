@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { TableHeaderProps } from "./TableHeader.types";
 
 export function TableHeader(props: TableHeaderProps) {
@@ -8,7 +8,7 @@ export function TableHeader(props: TableHeaderProps) {
     <thead
       {...rest}
       data-slot="table-header"
-      class={[clsx("[&_tr]:border-b", props.class)]}
+      class={[cn("[&_tr]:border-b", props.class)]}
     />
   );
 }

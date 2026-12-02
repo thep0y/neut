@@ -1,7 +1,7 @@
 import { createMemo, onSettled } from "solid-js";
 import { useSelectContext } from "../Select/Select.context";
 import type { SelectValueProps } from "./SelectValue.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export function SelectValue(props: SelectValueProps) {
   const ctx = useSelectContext("SelectValue");
@@ -23,7 +23,7 @@ export function SelectValue(props: SelectValueProps) {
     <span
       id={ctx.valueId}
       data-slot="select-value"
-      class={clsx(!label() && "text-neutral-500", props.class)}
+      class={cn(!label() && "text-neutral-500", props.class)}
     >
       {label() ?? props.placeholder ?? ""}
     </span>

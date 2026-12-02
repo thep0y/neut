@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import { TimePickerOption } from "../TimePickerOption";
 import { useTimePickerContext } from "../TimePicker/TimePicker.context";
@@ -42,7 +42,7 @@ export function TimePickerColumn(props: TimePickerColumnProps): JSX.Element {
     <div
       data-slot="time-picker-column"
       data-unit={props.unit}
-      class={clsx("relative flex flex-col", props.class)}
+      class={cn("relative flex flex-col", props.class)}
     >
       <div
         ref={createRefEffect(attachList)}
@@ -50,7 +50,7 @@ export function TimePickerColumn(props: TimePickerColumnProps): JSX.Element {
         aria-label={props.label ?? ctx.getUnitLabel(props.unit)}
         aria-activedescendant={activeOptionId()}
         tabindex={0}
-        class={clsx(
+        class={cn(
           "h-52 w-12 overflow-y-auto overscroll-contain rounded-md p-1",
           "no-scrollbar [&::-webkit-scrollbar]:hidden",
           "outline-none focus-visible:ring-2 focus-visible:ring-ring/50",

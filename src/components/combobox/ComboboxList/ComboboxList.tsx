@@ -1,5 +1,5 @@
 import { For, createEffect, createMemo, createSignal } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import type { JSX } from "@solidjs/web";
@@ -33,7 +33,7 @@ export function ComboboxList<T = any>(props: {
         ref={setListElement}
         id={ctx.listId}
         data-slot="combobox-list"
-        class={clsx(
+        class={cn(
           "max-h-72 overflow-y-auto overscroll-contain p-1",
           "no-scrollbar [&::-webkit-scrollbar]:hidden",
           props.class,

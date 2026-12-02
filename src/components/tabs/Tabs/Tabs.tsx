@@ -1,6 +1,6 @@
 import { omit, merge } from "solid-js";
 import type { TabsProps } from "./Tabs.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { TabsProvider } from "./Tabs.context";
 
 export const Tabs = (props: TabsProps) => {
@@ -35,7 +35,7 @@ export const Tabs = (props: TabsProps) => {
       data-horizontal={isVertical() ? null : ""}
       dir={merged.dir}
       class={[
-        clsx(
+        cn(
           "group/tabs flex gap-2 data-[orientation=horizontal]:flex-col",
           merged.class,
         ),

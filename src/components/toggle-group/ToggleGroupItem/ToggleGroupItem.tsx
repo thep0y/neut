@@ -1,5 +1,5 @@
 import { onSettled, omit, merge } from "solid-js";
-import { clsx, dataBoolean } from "~/utils";
+import { cn, dataBoolean } from "~/utils";
 import { toggleVariants } from "~/components/toggle/Toggle/Toggle.styles";
 import { callEventHandler } from "~/utils";
 import { useToggleGroupContext } from "../ToggleGroup/ToggleGroup.context";
@@ -91,7 +91,7 @@ export function ToggleGroupItem<
       data-state={pressed() ? "on" : "off"}
       aria-pressed={dataBoolean(pressed())}
       class={[
-        clsx(
+        cn(
           toggleVariants({ variant: variant(), size: size() }),
           toggleGroupItemVariants(),
           merged.class,

@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { attachmentActionsClasses } from "./AttachmentActions.styles";
 import type { AttachmentActionsProps } from "./AttachmentActions.types";
 
@@ -11,7 +11,7 @@ export const AttachmentActions = (props: AttachmentActionsProps) => {
     <div
       {...rest}
       data-slot="attachment-actions"
-      class={[clsx(attachmentActionsClasses, props.class)]}
+      class={[cn(attachmentActionsClasses, props.class)]}
     />
   );
 };

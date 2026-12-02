@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SidebarMenuProps } from "./SidebarMenu.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export const SidebarMenu = (props: SidebarMenuProps) => {
   const others = omit(props, "class");
@@ -9,7 +9,7 @@ export const SidebarMenu = (props: SidebarMenuProps) => {
     <ul
       data-slot="sidebar-menu"
       data-sidebar="menu"
-      class={[clsx("flex w-full min-w-0 flex-col gap-0", props.class)]}
+      class={[cn("flex w-full min-w-0 flex-col gap-0", props.class)]}
       {...others}
     />
   );

@@ -1,6 +1,6 @@
 import { Show, createEffect, createSignal, omit } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { callEventHandler, clsx, createRefEffect } from "~/utils";
+import { callEventHandler, cn, createRefEffect } from "~/utils";
 import { useFocusTrap } from "~/hooks";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import { DrawerOverlay } from "../DrawerOverlay";
@@ -104,7 +104,7 @@ export function DrawerContent(props: DrawerContentProps) {
                 : "transform 450ms cubic-bezier(0.32, 0.72, 0, 1)",
             }}
             class={[
-              clsx(
+              cn(
                 drawerPopupBase,
                 drawerPopupDirectionClass(direction()),
                 props.class,

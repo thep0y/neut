@@ -1,6 +1,6 @@
 import { Show, omit, createSignal, createEffect } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { callEventHandler, clsx, createRefEffect } from "~/utils";
+import { callEventHandler, cn, createRefEffect } from "~/utils";
 import { usePresence } from "~/hooks";
 import { getAlignment, getSide } from "~/lib";
 import { usePopoverContent } from "./usePopoverContent";
@@ -92,7 +92,7 @@ export function PopoverContent(props: PopoverContentProps) {
               ...(typeof props.style === "object" ? props.style : undefined),
             }}
             class={[
-              clsx(
+              cn(
                 "z-50 flex max-h-[calc(100dvh-1rem)] w-72 max-w-[calc(100vw-1rem)] flex-col gap-2.5 overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100",
                 "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
                 "data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",

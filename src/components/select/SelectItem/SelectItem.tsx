@@ -1,7 +1,7 @@
 import { Show, omit } from "solid-js";
 import { useSelectItem } from "./useSelectItem";
 import type { SelectItemProps } from "./SelectItem.types";
-import { clsx, createRefEffect, dataBoolean } from "~/utils";
+import { cn, createRefEffect, dataBoolean } from "~/utils";
 import { Check } from "@lucide/solid";
 
 export function SelectItem(props: SelectItemProps) {
@@ -42,7 +42,7 @@ export function SelectItem(props: SelectItemProps) {
             ? "true"
             : "false"
       }
-      class={clsx(
+      class={cn(
         "relative flex cursor-pointer select-none items-center rounded-sm py-1.5 pl-2 pr-6 text-sm outline-none",
         isActive() && "bg-neutral-100 dark:bg-neutral-800",
         props.disabled && "pointer-events-none opacity-50",

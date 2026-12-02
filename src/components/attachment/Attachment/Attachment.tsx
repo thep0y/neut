@@ -1,5 +1,5 @@
 import { omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { attachmentVariants } from "./Attachment.styles";
 import type { AttachmentProps } from "./Attachment.types";
 
@@ -27,7 +27,7 @@ export const Attachment = (props: AttachmentProps) => {
       data-size={merged.size}
       data-orientation={merged.orientation}
       class={[
-        clsx(
+        cn(
           attachmentVariants({
             size: merged.size,
             orientation: merged.orientation,

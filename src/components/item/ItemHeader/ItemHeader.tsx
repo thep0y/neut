@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ItemHeaderProps } from "./ItemHeader.types";
 
 export const ItemHeader = (props: ItemHeaderProps) => {
@@ -9,7 +9,7 @@ export const ItemHeader = (props: ItemHeaderProps) => {
     <div
       data-slot="item-header"
       class={[
-        clsx("flex basis-full items-center justify-between gap-2", props.class),
+        cn("flex basis-full items-center justify-between gap-2", props.class),
       ]}
       {...others}
     />

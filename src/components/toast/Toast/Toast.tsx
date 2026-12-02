@@ -1,5 +1,5 @@
 import { Show, createMemo } from "solid-js";
-import { clsx, dataBoolean } from "~/utils";
+import { cn, dataBoolean } from "~/utils";
 import { toastVariants } from "./Toast.styles";
 import type {
   ToastClassnames,
@@ -121,7 +121,7 @@ export function Toast(props: ToastProps) {
         if (event.target !== event.currentTarget) return;
         if (animationState() === "closed") completeExit();
       }}
-      class={clsx(
+      class={cn(
         toastVariants({
           type: toastType(),
           variant: variant(),

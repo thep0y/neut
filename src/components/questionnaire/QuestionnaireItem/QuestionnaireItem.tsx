@@ -1,6 +1,6 @@
 import { children, createEffect, merge, omit, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { QuestionnaireItemContext } from "../questionnaire.context";
 import { useQuestionnaireItem } from "../useQuestionnaireItem";
 import type {
@@ -38,7 +38,7 @@ function QuestionnaireItemFieldset(props: ItemFieldsetProps) {
       data-invalid={props.engine.context.invalid() ? "" : undefined}
       data-disabled={props.engine.context.disabled() ? "" : undefined}
       class={[
-        clsx(
+        cn(
           "flex min-w-0 flex-col gap-4 border-0 p-0 outline-none",
           props.merged.class,
         ),

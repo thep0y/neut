@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SidebarHeaderProps } from "./SidebarHeader.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export const SidebarHeader = (props: SidebarHeaderProps) => {
   const others = omit(props, "class");
@@ -9,7 +9,7 @@ export const SidebarHeader = (props: SidebarHeaderProps) => {
     <div
       data-slot="sidebar-header"
       data-sidebar="header"
-      class={[clsx("flex flex-col gap-2 p-2", props.class)]}
+      class={[cn("flex flex-col gap-2 p-2", props.class)]}
       {...others}
     />
   );
