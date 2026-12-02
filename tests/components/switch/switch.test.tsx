@@ -202,6 +202,17 @@ describe("Switch - 点击交互", () => {
     expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
+  it("非受控：defaultChecked 变化时重新派生", () => {
+    const [defaultChecked, setDefaultChecked] = createSignal(false);
+    render(() => <Switch defaultChecked={defaultChecked()} />);
+    flush();
+    expect(sw()).toHaveAttribute("aria-checked", "false");
+
+    setDefaultChecked(true);
+    flush();
+    expect(sw()).toHaveAttribute("aria-checked", "true");
+  });
+
   it("非受控：再次点击关闭并回调 false", () => {
     const onCheckedChange = vi.fn();
     renderSwitch({ defaultChecked: true, onCheckedChange });
