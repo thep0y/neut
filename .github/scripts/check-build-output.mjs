@@ -23,16 +23,13 @@ const uiEntry = path.join(root, "dist/index.js");
 const uiTypes = path.join(root, "dist/index.d.ts");
 const uiCss = path.join(root, "dist/ui.css");
 const serverDir = path.join(root, "dist/server");
-const devEntry = path.join(root, "dist/dev/index.js");
-const devImageUtils = path.join(
-  root,
-  "dist/dev/components/image/Image.utils.js",
-);
-const devImageChecks = path.join(
-  root,
-  "dist/dev/components/image/lib/dev-checks.js",
-);
+const devDir = path.join(root, "dist/dev");
 const prodImageUtils = path.join(root, "dist/components/image/Image.utils.js");
+const imageEntry = path.join(root, "dist/components/image/Image.js");
+const devChecksModule = path.join(
+  root,
+  "dist/components/image/lib/dev-checks.js",
+);
 
 const failures = [];
 
@@ -93,23 +90,17 @@ if (existsSync(serverDir)) {
   );
 }
 
-// —— development 条件构建 ——
-// 发布产物的 client 构建是 production，诊断代码会被裁掉；消费者在 dev 模式
-// （Vite/Webpack 的 development condition）应命中 dist/dev，从而拿到警告。
-if (!existsSync(devEntry)) {
+// 单产物：不再生成 dist/dev；若它存在，说明构建又接回了 development 产物。
+if (existsSync(devDir)) {
   failures.push(
-    "找不到 dist/dev/index.js；development 条件的 dev 构建缺失，消费者 dev 模式拿不到诊断。",
+    "发现 dist/dev：当前版本只发布单份生产产物，build 不应生成 dist/dev。",
   );
-} else {
-  if (!existsSync(devImageChecks) || !existsSync(devImageUtils)) {
-    failures.push(
-      "dist/dev 缺少 Image 的开发期校验模块；dev 构建可能被当成 production 裁剪了。",
-    );
-  } else if (!read(devImageUtils).includes("./lib/dev-checks.js")) {
-    failures.push(
-      "dist/dev/components/image/Image.utils.js 没有引用 dev-checks，开发期校验未保留。",
-    );
-  }
+}
+
+if (existsSync(devChecksModule)) {
+  failures.push(
+    "生产产物包含 dist/components/image/lib/dev-checks.js；开发期校验没有按环境裁掉。",
+  );
 }
 
 if (existsSync(prodImageUtils)) {
@@ -121,14 +112,19 @@ if (existsSync(prodImageUtils)) {
   }
 }
 
-const devExports = JSON.parse(
+if (existsSync(imageEntry) && read(imageEntry).includes("trackImageForLcp")) {
+  failures.push(
+    "生产产物 dist/components/image/Image.js 仍引用 trackImageForLcp；开发期 LCP 追踪没有裁掉。",
+  );
+}
+
+const pkgExports = JSON.parse(
   readFileSync(path.join(root, "package.json"), "utf8"),
 ).exports;
 for (const key of [".", "./hooks", "./utils", "./components/*"]) {
-  const target = devExports?.[key]?.development;
-  if (!target?.startsWith("./dist/dev/")) {
+  if (pkgExports?.[key]?.development !== undefined) {
     failures.push(
-      `package.json 的 exports["${key}"].development 缺失或未指向 dist/dev（当前：${target}）。`,
+      `package.json 的 exports["${key}"].development 仍存在；单产物不应再暴露 development 条件。`,
     );
   }
 }
@@ -140,5 +136,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  "构建产物校验通过：positioner 在包内 dist，根入口仍是 @neut/ui，client/dev 两份产物与 exports 条件一致；SSR 产物按计划暂缓。",
+  "构建产物校验通过：positioner 在包内 dist，根入口仍是 @neut/ui，单份生产产物与 exports 条件一致；SSR 产物按计划暂缓。",
 );

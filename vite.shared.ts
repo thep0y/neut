@@ -2,11 +2,11 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 
 /**
- * 客户端 / SSR / dev 三份构建共用的入口扫描、别名与 external 判定。
+ * 客户端与 SSR 构建共用的入口扫描、别名与 external 判定。
  *
  * 之前 vite.config.ts 与 vite.config.ssr.ts 各自复制了一份入口扫描逻辑，
- * 新增 dev（development 条件）构建时再抄一份就容易漂移：某个入口只在某一侧
- * 产出，消费者按条件解析到不存在的文件。这里收敛为单一实现。
+ * 后续再新增构建时容易漂移：某个入口只在某一侧产出，消费者按条件解析到
+ * 不存在的文件。这里收敛为单一实现。
  */
 
 export const repoRoot = path.resolve(import.meta.dirname, ".");

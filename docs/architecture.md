@@ -154,8 +154,9 @@ const Component = dynamic(() => props.component ?? "div");
 - Vite library 模式自动扫描 `src/components/*/index.ts`、`src/hooks/index.ts`、`src/utils/index.ts`。
 - 新增顶层组件：建 `src/components/<name>/index.ts`，在 `src/index.ts` 加 `export * from "~/components/<name>";`。
 - `package.json` 的 `exports` 提供 `@neut/ui`、`/hooks`、`/hooks/*`、`/utils`、`/utils/*`、`/components/*`。
-- `bun run build` 生成两套产物：`dist/`（客户端，`solidPlugin({ ssr: true })` 的
-  hydratable DOM）和 `dist/dev/`（development 条件，保留诊断）。
+- `bun run build` 生成单份 `dist/`（客户端，`solidPlugin({ ssr: true })` 的
+  hydratable DOM）；不再生成 `dist/dev`。开发期诊断由 `import.meta.env.DEV` 守卫，
+  生产构建时静态裁掉，不在运行时执行。
 - **SSR 产物暂缓**：当前版本不生成 `dist/server`，`exports` 也不提供 `node` 条件；
   `vite.config.ssr.ts` 与 SSR/hydration 脚本保留给后续修复产物结构时使用，不接入
   `build` / `check:build`。客户端产物仍保持 hydratable，便于将来恢复。
