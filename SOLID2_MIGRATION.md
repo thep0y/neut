@@ -53,11 +53,20 @@
 - `bun run test:coverage`：组件库全量测试 + positioner 239 tests 通过。
 - `bun run check:branches`：真实源码构造零遗漏（无未分类缺口）。
 - `bun run build`：client + SSR + development 三份产物；`bun run check:build` 校验通过
-  （含 63 个服务端入口 import、12 个组件的 `renderToString` 冒烟与 15 个 hydration 用例）。
+  （含 63 个服务端入口 import、13 个组件的 `renderToString` 冒烟、17 个 SSR 用例与 17 个 hydration 用例）。
 - 机械守卫：`check:solid-apis`（`solid-js/web` / `solid-js/store` / `splitProps` / `mergeProps` /
   `onMount` / `<Dynamic>` / `classList=` / `createTrackedEffect`）、`check-build-output`、
   `check-ssr` 全部通过。
 - dev playground：`bunx tsc -p dev/tsconfig.json`、`vite build ./dev`、静态/交互冒烟通过。
+- Playwright 示例审计：59 个示例页 0 console error/warning、0 个长任务 ≥200ms、0 页加载 ≥2s。
+- Solid 2 反应式收尾：默认值统一用 writable derived signal；`usePresence` 初始状态不再快照
+  `visible`，避免用 `untrack` 掩盖 `STRICT_READ_UNTRACKED`。
+- 分支历史：`feat/solid-2-native` 已累计 400+ 个提交（含本迁移相关的实现 / 测试 / 文档）。
 
 `classList` 已从公开 API 移除（Solid 2 不再支持原生 `classList` 属性，对象/数组形式合并进 `class`）。
+
+## 后续计划
+
+State 原语（signal / store）选型审计属于后续版本计划，不阻塞本次迁移：
+[SOLID2_FOLLOWUPS.md](./SOLID2_FOLLOWUPS.md)。
 

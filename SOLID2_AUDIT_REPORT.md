@@ -1322,7 +1322,10 @@ node /tmp/solid2/component-metrics.mjs
 | S2-MENU-11 菜单聚焦 queueMicrotask | 已改 onFlush（第一百零三批） |
 | S2-MENU-12 Combobox 手写宽度测量 | 已用 matchWidth（第八十批） |
 | S2-MENU-13 Select 每帧样式读取 | border 宽度已按容器缓存（第八十一批） |
-| S2-MENU-15 Select default 快照 | 已显式 untrack（第九十五批） |
+| S2-MENU-15 Select default 快照 | 已改为 writable derived signal（迁移收尾批次） |
+| Playwright 示例审计 | 59 页 0 console error/warning、0 个长任务 ≥200ms、0 页加载 ≥2s |
+| 默认值 untrack 快照收尾 | 全部 signal seed 改为 writable derived signal；usePresence 初始状态不再快照 visible |
+| State 原语选型审计 | 转入后续版本计划：`SOLID2_FOLLOWUPS.md` |
 | S2-MENU-17 ContextMenu fallback anchor effect | 已改派生 memo（第一百零五批） |
 | S2-overlay-02 DialogSurface cachedChildren | 已删除缓存，children 响应式 |
 | S2-overlay-03 Popover 原生属性 / onKeyDown 覆盖 | 已修 |

@@ -14,6 +14,7 @@
 | [定位器](./positioner.md) | 贡献者 | `packages/positioner` 的 middleware、自动更新、虚拟锚点 |
 | [Hooks](./hooks.md) | 使用者/贡献者 | `useScrollLock`、`useScrollEdges`、`useFontLoader` |
 | [浏览器示例审计](./e2e.md) | 贡献者 | Playwright 逐页采集 dev 示例的性能、console warning/error 与失败请求 |
+| [Solid 2 后续计划](../SOLID2_FOLLOWUPS.md) | 贡献者 | 迁移完成后的 signal/store 选型审计、证据要求与分阶段计划 |
 | [Utils](./utils.md) | 使用者/贡献者 | `clsx`、`mergeRefs`、`callEventHandler`、事件详情、roving navigation 等 |
 | [设计文档索引](#设计文档索引) | 贡献者 | 各组件 `DESIGN.md` 的分布 |
 
