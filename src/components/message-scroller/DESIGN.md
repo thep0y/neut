@@ -75,7 +75,9 @@ MessageScrollerProvider          # headless 根:滚动状态机 + context(不渲
   `reanchorToAnchoredMessage` 原地重锚定,直到读者滚动离开。同批多个新锚点则直接跟随底部。
 - **`defaultScrollPosition`**:`start` / `end`(默认) / `last-anchor`;`last-anchor` 无锚点或
   该回合放得下时回退 `end`;`end`/`last-anchor` 在应用前用 `data-pending-scroll` 隐藏视口,
-  空会话跳过。
+  空会话跳过。首屏视口在屏幕外时延迟到进入视口附近再做首次测量，避免一页多个
+  MessageScroller 在路由点击的同一个任务里集中排版；无 IntersectionObserver 或
+  视口高度为 0 时立即测量。
 - **`preserveScrollOnPrepend`**(Viewport prop,默认 true):记录首个可见行及其视口位置,
   上方插入历史后按差值补偿 `scrollTop`,而不是靠高度差猜测。
 - **`autoScroll`**:仅在 `following-bottom` 模式跟随;`scrollToEnd`/按钮重新接管。
