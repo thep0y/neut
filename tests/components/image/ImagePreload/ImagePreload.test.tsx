@@ -1,6 +1,13 @@
 import { render } from "@solidjs/testing-library";
 import { createRoot, createSignal, flush } from "solid-js";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const { useHeadMock } = vi.hoisted(() => ({ useHeadMock: vi.fn() }));
+
+vi.mock("@solidjs/web", async (importOriginal) => ({
+  ...(await importOriginal()),
+  useHead: useHeadMock,
+}));
 import ImagePreload, {
   getImagePreloadHead,
 } from "~/components/image/ImagePreload";
@@ -15,6 +22,7 @@ function links() {
 
 afterEach(() => {
   for (const link of Array.from(links())) link.remove();
+  useHeadMock.mockClear();
 });
 
 describe("ImagePreload", () => {

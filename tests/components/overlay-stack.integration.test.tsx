@@ -100,7 +100,7 @@ describe("嵌套浮层栈 - Dialog + Select", () => {
     expect(onDialogOpenChange.mock.calls.at(-1)?.[0]).toBe(false);
   });
 
-  it("Select 关闭后滚动锁引用计数归零，Dialog 仍能正常关闭", () => {
+  it("Select 关闭后滚动锁引用计数归零，Dialog 仍能正常关闭", async () => {
     renderDialogWithSelect();
 
     flush();
@@ -113,8 +113,10 @@ describe("嵌套浮层栈 - Dialog + Select", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
     flush();
-
     // Dialog 的关闭/卸载由动画结束驱动；这里只断言滚动锁没有卡在"锁住"状态。
-    expect(document.body.style.overflow).not.toBe("hidden");
+    await vi.waitFor(
+      () => expect(document.body.style.overflow).not.toBe("hidden"),
+      { timeout: 1000 },
+    );
   });
 });

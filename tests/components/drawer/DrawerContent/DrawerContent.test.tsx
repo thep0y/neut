@@ -1,5 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
+import { normalizeTransform } from "~tests/utils/css-style";
 import { describe, expect, it, vi } from "vitest";
 import { DrawerContent } from "~/components/drawer/DrawerContent/DrawerContent";
 import {
@@ -149,14 +150,18 @@ describe("DrawerContent - 出入场过渡", () => {
     const frames = stubAnimationFrame();
     renderContent();
 
-    expect(popup().style.transform).toBe("translate3d(0, 100%, 0)");
+    expect(normalizeTransform(popup().style.transform)).toBe(
+      normalizeTransform("translate3d(0, 100%, 0)"),
+    );
     expect(frames.pending()).toBe(1);
 
     frames.flush();
 
     flush();
 
-    expect(popup().style.transform).toBe("translate3d(0, 0, 0)");
+    expect(normalizeTransform(popup().style.transform)).toBe(
+      normalizeTransform("translate3d(0, 0, 0)"),
+    );
     expect(popup().style.transition).toBe(
       "transform 450ms cubic-bezier(0.32, 0.72, 0, 1)",
     );
@@ -166,14 +171,18 @@ describe("DrawerContent - 出入场过渡", () => {
     stubAnimationFrame();
     renderContent(undefined, { swipeDirection: () => "right" });
 
-    expect(popup().style.transform).toBe("translate3d(100%, 0, 0)");
+    expect(normalizeTransform(popup().style.transform)).toBe(
+      normalizeTransform("translate3d(100%, 0, 0)"),
+    );
   });
 
   it("关闭（open=false）时回到关闭位置", () => {
     stubAnimationFrame();
     renderContent(undefined, { open: () => false, show: () => true });
 
-    expect(popup().style.transform).toBe("translate3d(0, 100%, 0)");
+    expect(normalizeTransform(popup().style.transform)).toBe(
+      normalizeTransform("translate3d(0, 100%, 0)"),
+    );
   });
 
   it("show 收起时取消未落地的入场帧", () => {
@@ -202,7 +211,9 @@ describe("DrawerContent - 出入场过渡", () => {
     flush();
 
     expect(popup()).toHaveAttribute("data-swiping", "");
-    expect(popup().style.transform).toBe("translate3d(0px, 40px, 0)");
+    expect(normalizeTransform(popup().style.transform)).toBe(
+      normalizeTransform("translate3d(0px, 40px, 0)"),
+    );
     expect(popup().style.transition).toBe("none");
   });
 });

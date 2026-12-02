@@ -15,10 +15,20 @@ export default defineConfig({
       ),
     },
   },
-  plugins: [solidPlugin()],
+  plugins: [solidPlugin({ refresh: false })],
   test: {
     globals: true,
     environment: "jsdom",
+    environmentOptions: {
+      jsdom: { pretendToBeVisual: true },
+    },
+    // 上下文约束用例会主动让组件脱离 Provider 抛错；Vitest 5.1 会把
+    // Solid 的 observedComponent 错误再次上报为 unhandled。用例本身已用
+    // toThrow 断言，这里只过滤这一种已被显式断言的错误。
+    onUnhandledError(error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return !message.includes("必须渲染在");
+    },
     setupFiles: ["./vitest.setup.ts"],
     // 测试集中在 tests/ 下（与 src/ 结构镜像），见 TESTING.md §3
     include: ["tests/**/*.{test,spec}.{ts,tsx}"],

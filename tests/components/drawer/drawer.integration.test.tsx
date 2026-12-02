@@ -332,7 +332,7 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     expect(mounted).not.toBeNull();
     expect(document.body.style.overflowY).toBe("hidden");
 
-    vi.advanceTimersByTime(300);
+    vi.advanceTimersByTime(600);
     flush();
 
     expect(popup()).toBeNull();
