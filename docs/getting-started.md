@@ -1,15 +1,13 @@
 # 快速上手
 
-## 开发期诊断
+## 构建产物与开发期诊断
 
-发布产物是 production 构建，`import.meta.env.DEV` 守卫的开发期检查（例如 `<Image>` 的非法用法
-报错、icon-only `<Button>` 缺少 `aria-label` 的提醒、`logger.hot` 节流警告）默认会被裁掉。
-包内同时提供 `dist/dev` 构建，`package.json` 的 `development` export 条件指向它：
-Vite / Webpack 在 dev 模式下会命中该条件，开发期即可看到这些提示；样式统一使用
-`@neut/ui/ui.css`。当前版本暂不提供 SSR 产物。
+当前只发布**单份 production 产物**。`import.meta.env.DEV` 守卫的开发期检查（例如
+`<Image>` 的非法用法报错、icon-only `<Button>` 缺少 `aria-label` 的提醒、`logger.hot`
+节流警告）在构建时被静态裁掉，**不会在生产环境执行**。
 
-> 打包器不识别 `development` 条件时（例如部分自研构建），可显式 alias：
-> `@neut/ui` → `@neut/ui/dist/dev/index.js`。
+这些诊断只在仓库源码 / 测试中运行，不再提供 `dist/dev` 或 `development` export
+条件。样式统一使用 `@neut/ui/ui.css`。当前版本暂不提供 SSR 产物。
 
 ## 环境要求
 

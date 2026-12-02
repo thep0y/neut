@@ -53,8 +53,9 @@
 - `bun run check`：通过（根 + positioner `tsc`、Biome）。
 - `bun run test:coverage`：组件库全量测试 + positioner 239 tests 通过。
 - `bun run check:branches`：真实源码构造零遗漏（无未分类缺口）。
-- `bun run build`：client + development 两份产物；**SSR 产物暂缓**，当前不生成
-  `dist/server`、`exports` 不提供 `node` 条件；`bun run check:build` 校验 client/dev 产物。
+- `bun run build`：单份 production 产物；开发期诊断在构建时裁掉，不在生产执行。
+  **SSR 产物暂缓**，当前不生成 `dist/server`、`exports` 不提供 `node` 条件；
+  `bun run check:build` 校验单份产物。
 - 机械守卫：`check:solid-apis`（`solid-js/web` / `solid-js/store` / `splitProps` / `mergeProps` /
   `onMount` / `<Dynamic>` / `classList=` / `createTrackedEffect`）、`check-build-output` 全部通过。
 - SSR/hydration 脚本与 `vite.config.ssr.ts` 保留但暂不执行；修复 SSR 产物结构后再恢复。
