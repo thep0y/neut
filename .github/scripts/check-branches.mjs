@@ -95,10 +95,10 @@ const UNREACHABLE = new Map([
     "import.meta.env.PROD 被 Vite 在转换期静态替换，测试环境恒为 DEV，生产侧在测试里不可达",
   ],
   [
-    "src/components/popover/Popover/Popover.tsx:85",
+    "src/components/popover/Popover/Popover.tsx:84",
     "纵深防御：Popover 作为状态所有者在 openPopover 上自守 disabled，不依赖调用方先检查；触发器侧同名守卫已被用例覆盖",
   ],
-  ["src/components/popover/Popover/Popover.tsx:94", "同上（togglePopover）"],
+  ["src/components/popover/Popover/Popover.tsx:93", "同上（togglePopover）"],
   [
     "src/components/questionnaire/questionnaire.item-view.ts:58",
     "compareDocumentOrder 返回 0 只可能发生在两个节点相同或都未连接；注册表按元素去重且真实渲染使用已连接节点",
@@ -121,7 +121,7 @@ const UNREACHABLE = new Map([
     "禁用 tab 的 click 不会进入该处理器：Solid 事件委托跳过 disabled 元素；禁用行为另有用例断言",
   ],
   [
-    "src/components/message-scroller/message-scroller.anchoring.ts:291",
+    "src/components/message-scroller/message-scroller.anchoring.ts:290",
     "if (applied) 的 false 侧不可达：函数入口已排除 !viewport，applied 的来源在同步执行内必为 true",
   ],
   [
@@ -137,7 +137,7 @@ const UNREACHABLE = new Map([
     "重复释放守卫：Solid 的 onCleanup 只触发一次，acquireLock 的释放函数在公开 API 上没有第二次调用入口",
   ],
   [
-    "src/components/checkbox/Checkbox/Checkbox.tsx:49",
+    "src/components/checkbox/Checkbox/Checkbox.tsx:48",
     "inputRef 由 ref 回调在 effect 之前赋值；createEffect 首次执行时元素必然已存在，false 侧不可达",
   ],
   [

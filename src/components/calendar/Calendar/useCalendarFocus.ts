@@ -1,10 +1,4 @@
-import {
-  untrack,
-  createEffect,
-  createSignal,
-  onFlush,
-  type Accessor,
-} from "solid-js";
+import { createEffect, createSignal, onFlush, type Accessor } from "solid-js";
 import {
   addDays,
   endOfWeek,
@@ -47,9 +41,7 @@ export function useCalendarFocus(options: UseCalendarFocusOptions) {
       ? anchor
       : month;
   };
-  const [focusedDay, setFocusedDay] = createSignal<Date>(
-    untrack(() => resolveSeed()),
-  );
+  const [focusedDay, setFocusedDay] = createSignal<Date>(() => resolveSeed());
   const [grid, setGrid] = createSignal<HTMLElement>();
   let pending: Date | undefined;
 

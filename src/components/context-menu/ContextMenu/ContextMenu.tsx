@@ -1,4 +1,4 @@
-import { createMemo, createSignal, createUniqueId, untrack } from "solid-js";
+import { createMemo, createSignal, createUniqueId } from "solid-js";
 import { createVirtualElement, type VirtualElement } from "~/lib";
 import {
   useEscapeLayer,
@@ -40,9 +40,9 @@ const MENU_POPUP_SELECTOR =
  * ```
  */
 export function ContextMenu(props: ContextMenuProps): JSX.Element {
-  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
+  // 默认开关用 writable derived signal，setter 覆盖成本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    untrack(() => props.defaultOpen ?? false),
+    () => props.defaultOpen ?? false,
   );
   const open = () => (props.open !== undefined ? props.open : internalOpen());
   const disabled = () => !!props.disabled;

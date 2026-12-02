@@ -1,4 +1,4 @@
-import { createMemo, createSignal, untrack } from "solid-js";
+import { createMemo, createSignal } from "solid-js";
 import type { SliderProps } from "./Slider.types";
 import { createChangeEventDetails } from "~/utils";
 import type { NonNullableProps } from "~/types";
@@ -22,11 +22,8 @@ export const useSlider = <T extends number | number[]>({
     "max" | "min" | "step" | "orientation" | "dir" | "disabled"
   >;
 }) => {
-  // 以下两项都由初始传入值一次性决定，运行时不再改变（后续变化由 values() 派生），
-  // 用 untrack 显式声明“只在创建时读一次”，避免组件体里的未跟踪读取告警。
-  const isArray = untrack(() =>
-    Array.isArray(local.value ?? local.defaultValue),
-  );
+  // 以下两项都由初始传入值一次性决定，运行时不再改变（后续变化由 values() 派生）。
+  const isArray = () => Array.isArray(local.value ?? local.defaultValue);
 
   // 将外部的 T 统一转为内部 number[]
   const toArray = (v: T | undefined): number[] => {
@@ -37,8 +34,8 @@ export const useSlider = <T extends number | number[]>({
   // 受控 / 非受控模式
   const isControlled = () => local.value !== undefined;
 
-  const [internalValues, setInternalValues] = createSignal<number[]>(
-    untrack(() => toArray(local.defaultValue)),
+  const [internalValues, setInternalValues] = createSignal<number[]>(() =>
+    toArray(local.defaultValue),
   );
 
   const values = createMemo<number[]>(() =>
@@ -46,7 +43,7 @@ export const useSlider = <T extends number | number[]>({
   );
 
   // 将内部 number[] 还原为外部类型 T
-  const toExternal = (arr: number[]): T => (isArray ? arr : arr[0]) as T;
+  const toExternal = (arr: number[]): T => (isArray() ? arr : arr[0]) as T;
 
   // 当前被拖拽的 thumb 索引
   const [activeThumbIndex, setActiveThumbIndex] = createSignal(0);

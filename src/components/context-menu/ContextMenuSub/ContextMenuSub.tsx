@@ -29,9 +29,9 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
   const root = useContextMenuContext("ContextMenuSub");
   const parentPopup = useContextMenuPopup("ContextMenuSub");
 
-  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
+  // 默认开关用 writable derived signal，setter 覆盖成本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    untrack(() => props.defaultOpen ?? false),
+    () => props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

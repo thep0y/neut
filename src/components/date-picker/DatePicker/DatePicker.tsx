@@ -1,10 +1,4 @@
-import {
-  untrack,
-  createEffect,
-  createMemo,
-  createSignal,
-  omit,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, omit } from "solid-js";
 import { ChevronDown } from "@lucide/solid";
 import { Calendar } from "~/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/popover";
@@ -54,11 +48,10 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
     "style",
   );
 
-  // defaultValue 是非受控初始值：只取首帧快照（default* 契约）。组件体顶层
-  // 直接读响应式 prop 会触发 Solid 2 的 STRICT_READ_UNTRACKED，用 untrack
-  // 明确表达"一次性快照"而不是漏掉依赖。
+  // defaultValue 用 writable derived signal：默认值变化时可重新派生，
+  // setter 覆盖成用户选择的日期。
   const [internalValue, setInternalValue] = createSignal<Date | undefined>(
-    untrack(() => props.defaultValue),
+    () => props.defaultValue,
   );
   const [open, setOpen] = createSignal(false);
   const value = createMemo(() =>
@@ -78,9 +71,7 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
   // 可能是显式 undefined，这里统一归一
   // month 由 DatePicker 自己维护：用户翻月只改 month，选值或外部 value 变化时
   // 再把 month 对齐到新日期；不再依赖 Calendar 的 defaultMonth 快照。
-  const [month, setMonth] = createSignal<Date | undefined>(
-    untrack(() => value()),
-  );
+  const [month, setMonth] = createSignal<Date | undefined>(() => value());
   createEffect(
     () => value(),
     (next) => {

@@ -1,4 +1,4 @@
-import { untrack, createMemo, createSignal, omit, merge } from "solid-js";
+import { createMemo, createSignal, omit, merge } from "solid-js";
 import type { SwitchProps } from "./Switch.types";
 import {
   callEventHandler,
@@ -26,9 +26,9 @@ export const Switch = (props: SwitchProps) => {
     "onKeyDown",
   );
 
-  // defaultChecked 只作为初始种子读取一次（非受控模式的初始值）。
+  // defaultChecked 用 writable derived signal，setter 覆盖成本地勾选状态。
   const [internalChecked, setInternalChecked] = createSignal(
-    untrack(() => merged.defaultChecked ?? false),
+    () => merged.defaultChecked ?? false,
   );
 
   const toggle = (event: Event | undefined, reason: "press" | "keyboard") => {

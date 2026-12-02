@@ -4,7 +4,6 @@ import {
   createSignal,
   onSettled,
   omit,
-  untrack,
 } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { useSelectContent } from "./useSelectContent";
@@ -68,9 +67,7 @@ export function SelectContent(props: SelectContentProps) {
    * 打开下拉时的布局/测量都会被大量节点拖慢。首次打开的一次性成本可接受，
    * 之后复用同一批节点，翻月/选年都不会重建。
    */
-  const [itemsMounted, setItemsMounted] = createSignal(
-    !props.deferItems || untrack(ctx.open),
-  );
+  const [itemsMounted, setItemsMounted] = createSignal(!props.deferItems);
 
   createEffect(
     () => ({

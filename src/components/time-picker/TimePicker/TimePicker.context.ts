@@ -1,4 +1,4 @@
-import { untrack, createSignal } from "solid-js";
+import { createSignal } from "solid-js";
 import { createRequiredContext } from "~/utils/context";
 import { createChangeEventDetails } from "~/utils";
 import {
@@ -50,11 +50,9 @@ export interface TimePickerStateProps {
 export function createTimePickerState(
   props: TimePickerStateProps,
 ): TimePickerContextValue {
-  // defaultValue 是非受控初始值：只取首帧快照（default* 契约）。组件体顶层
-  // 直接读响应式 prop 会触发 Solid 2 的 STRICT_READ_UNTRACKED，这里用 untrack
-  // 明确表达"一次性快照"。
+  // defaultValue 用 writable derived signal：默认值变化可重新派生。
   const [internalValue, setInternalValue] = createSignal<Date | undefined>(
-    untrack(() => props.defaultValue),
+    () => props.defaultValue,
   );
   const isControlled = () => props.value !== undefined;
   const value = () => (isControlled() ? props.value : internalValue());

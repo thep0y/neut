@@ -5,7 +5,6 @@ import {
   createSignal,
   createStore,
   createUniqueId,
-  untrack,
 } from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { SelectContext } from "./Select.context";
@@ -40,10 +39,9 @@ export function Select<T extends SelectOptionValue = string>(
   props: SelectProps<T>,
 ): JSX.Element {
   // 与 Combobox 一致：内部值按 unknown 存，读取侧按受控/非受控收窄。
-  // defaultValue 是非受控初始快照：显式 untrack，和 Combobox/ContextMenu
-  // 的写法一致，避免被误解为需要随 props.defaultValue 更新。
+  // defaultValue 用 writable derived signal：默认值变化可重新派生。
   const [internalValue, setInternalValue] = createSignal<unknown>(
-    untrack(() => props.defaultValue),
+    () => props.defaultValue,
   );
   const currentValue = () =>
     props.value !== undefined

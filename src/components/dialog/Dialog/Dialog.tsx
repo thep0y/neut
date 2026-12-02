@@ -1,4 +1,4 @@
-import { createMemo, createSignal, omit, untrack } from "solid-js";
+import { createMemo, createSignal, omit } from "solid-js";
 import { useEscapeLayer, usePresence, useScrollLock } from "~/hooks";
 import { createChangeEventDetails } from "~/utils";
 import type { DialogChangeEventReason, DialogProps } from "./Dialog.types";
@@ -15,12 +15,11 @@ export const Dialog = (props: DialogProps) => {
     "children",
   );
 
-  // 初始状态只取一次快照：组件 body 顶层的响应式读取在 Solid 2 里不会被追踪，
-  // 用 untrack 明确表达"这是一次性初始值"而不是漏掉的依赖。
-  const initialDefaultOpen = untrack(() => props.defaultOpen ?? false);
-
-  // 内部动画控制信号（非受控模式）
-  const [internalOpen, setInternalOpen] = createSignal(initialDefaultOpen);
+  // 内部动画控制信号（非受控模式）；writable derived signal 让 defaultOpen
+  // 仍可派生，同时允许 setInternalOpen 覆盖本地编辑。
+  const [internalOpen, setInternalOpen] = createSignal(
+    () => props.defaultOpen ?? false,
+  );
   // 实际动画控制状态：优先取受控 open，否则取内部状态
   const open = createMemo(() =>
     props.open === undefined ? internalOpen() : props.open,

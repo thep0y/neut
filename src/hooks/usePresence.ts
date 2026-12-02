@@ -100,9 +100,9 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
    * effect 只负责接动画/兜底定时器并把 exitDone 置真；不要再回写 mounted
    * 信号，否则会触发 EFFECT_RELAY_TEAR。
    */
-  const [exitDone, setExitDone] = createSignal(
-    untrack(() => !options.visible()),
-  );
+  // 初始值不读取 visible：首次 effect 会按 visible/element 状态收敛，
+  // 避免在组件体里对 visible 做一次性快照。
+  const [exitDone, setExitDone] = createSignal(false);
   const mounted = createMemo<boolean>((previous) => {
     if (options.visible()) return true;
     return !!previous && !exitDone();

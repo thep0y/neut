@@ -1,5 +1,4 @@
 import {
-  untrack,
   createEffect,
   createMemo,
   createSignal,
@@ -44,7 +43,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   const provider = useTooltipProviderContext();
 
   const [internalOpen, setInternalOpen] = createSignal(
-    untrack(() => props.defaultOpen ?? false),
+    () => props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

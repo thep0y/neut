@@ -1,4 +1,4 @@
-import { untrack, createSignal, type Accessor } from "solid-js";
+import { createSignal, type Accessor } from "solid-js";
 import {
   firstAnchorFrom,
   firstUnhandledAnchor,
@@ -75,11 +75,10 @@ export interface Anchoring {
 }
 
 export function createAnchoring(options: AnchoringOptions): Anchoring {
-  // 初始遮罩只由挂载时的 defaultScrollPosition 决定，之后一律由命令式流程收敛。
-  // 用 untrack 显式声明这是"只读一次的初始值"，避免在 Provider 组件体里产生
-  // STRICT_READ_UNTRACKED（读一次就永远不会再更新的值）。
+  // 初始遮罩由 defaultScrollPosition 的 writable derived signal 派生，
+  // 之后一律由命令式流程收敛。
   const [pendingScroll, setPendingScroll] = createSignal(
-    untrack(() => options.options().defaultScrollPosition !== "start"),
+    () => options.options().defaultScrollPosition !== "start",
   );
 
   const handledScrollAnchors = new WeakSet<HTMLElement>();

@@ -1,5 +1,4 @@
 import {
-  untrack,
   createMemo,
   createProjection,
   createSignal,
@@ -44,7 +43,7 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
   // 内部值按 unknown 存：createSignal 的泛型重载不接受含 undefined 的联合，
   // 而读取侧本来就要按受控/非受控收窄，没必要为此引入 any。
   const [internalValue, setInternalValue] = createSignal<unknown>(
-    untrack(() => props.defaultValue ?? null),
+    () => props.defaultValue ?? null,
   );
   const value = createMemo<T | T[] | null | undefined>(() =>
     props.value !== undefined
@@ -79,7 +78,7 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
   };
 
   const [internalOpen, setInternalOpen] = createSignal(
-    untrack(() => props.defaultOpen ?? false),
+    () => props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

@@ -71,9 +71,9 @@ interface UseMenuCheckableItemOptions extends MenuEntryOptions {
 }
 
 export function useMenuCheckableItem(options: UseMenuCheckableItemOptions) {
-  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
-  const [internalChecked, setInternalChecked] = createSignal(
-    untrack(() => options.defaultChecked()),
+  // 默认勾选用 writable derived signal，setter 覆盖成本地状态。
+  const [internalChecked, setInternalChecked] = createSignal(() =>
+    options.defaultChecked(),
   );
   const checked = () =>
     options.checked() !== undefined ? !!options.checked() : internalChecked();

@@ -32,10 +32,9 @@ export function useQuestionnaireInput(options: Options) {
   const item = useQuestionnaireItemContext("QuestionnaireInput");
   const id = createUniqueId();
   const [input, setInput] = createSignal<HTMLInputElement>();
-  // 初始填充是一次性快照（default* 契约）：显式 untrack 声明意图，
-  // 避免组件体里的未跟踪读取被诊断成 STRICT_READ_UNTRACKED。
-  const initialFilled = untrack(() => hasText(options.defaultValue()));
-  const [internalFilled, setInternalFilled] = createSignal(initialFilled);
+  // 默认填充值用 writable derived signal：允许本地编辑覆盖，默认值变化时可重新派生。
+  const defaultFilled = () => hasText(options.defaultValue());
+  const [internalFilled, setInternalFilled] = createSignal(defaultFilled);
   const [resetSeen, setResetSeen] = createSignal(0);
 
   const controlled = () => options.value() !== undefined;
@@ -46,8 +45,8 @@ export function useQuestionnaireInput(options: Options) {
 
   // 初始选中与默认值都是"挂载时登记一次、卸载时注销"的生命周期工作：
   // 用 onSettled 的 setup + 返回清理函数表达（registerAnswerSelection 返回注销函数）。
-  onSettled(() => item.registerAnswerSelection(id, initialFilled));
-  onSettled(() => item.setAnswerDefault(id, initialFilled));
+  onSettled(() => item.registerAnswerSelection(id, internalFilled()));
+  onSettled(() => item.setAnswerDefault(id, internalFilled()));
 
   createEffect(
     () => input(),
@@ -78,7 +77,7 @@ export function useQuestionnaireInput(options: Options) {
       if (state.version === state.seen) return;
       setResetSeen(state.version);
       if (!state.controlled) {
-        setInternalFilled(initialFilled);
+        setInternalFilled(defaultFilled());
         return;
       }
       // 受控值在 reset 后通常没变，JSX 不会重新赋值；显式把 DOM 拉回

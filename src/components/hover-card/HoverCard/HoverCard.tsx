@@ -1,4 +1,4 @@
-import { untrack, createMemo, createSignal, createUniqueId } from "solid-js";
+import { createMemo, createSignal, createUniqueId } from "solid-js";
 import { useHoverIntent } from "~/hooks";
 import { HoverCardContext } from "../hover-card.context";
 import { createChangeEventDetails } from "~/utils";
@@ -18,7 +18,7 @@ const DEFAULT_CLOSE_DELAY = 300;
  */
 export function HoverCard(props: HoverCardProps): JSX.Element {
   const [internalOpen, setInternalOpen] = createSignal(
-    untrack(() => props.defaultOpen ?? false),
+    () => props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

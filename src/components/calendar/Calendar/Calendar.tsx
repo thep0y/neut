@@ -1,4 +1,4 @@
-import { untrack, For, createMemo, createSignal, omit, merge } from "solid-js";
+import { For, createMemo, createSignal, omit, merge } from "solid-js";
 import { clsx } from "~/utils";
 import { CalendarMonth } from "./CalendarMonth";
 import { calendarClassNames } from "./Calendar.styles";
@@ -71,11 +71,10 @@ export function Calendar(props: CalendarProps): JSX.Element {
   const mode = (): CalendarMode => merged.mode ?? "single";
   const numberOfMonths = (): number => merged.numberOfMonths ?? 1;
 
-  // defaultSelected 是非受控初始值：只取首帧快照，之后一律由内部状态接管。
-  // 在组件体顶层直接读响应式 prop 会触发 Solid 2 的 STRICT_READ_UNTRACKED，
-  // 用 untrack 明确表达"这个值就是一次性快照"（default* 契约如此）。
+  // defaultSelected 用 writable derived signal：默认值变化时可重新派生，
+  // setter 仍可覆盖成用户本地编辑值。
   const [internalSelected, setInternalSelected] =
-    createSignal<CalendarSelected>(untrack(() => merged.defaultSelected));
+    createSignal<CalendarSelected>(() => merged.defaultSelected);
   const selected = createMemo(() =>
     merged.selected !== undefined ? merged.selected : internalSelected(),
   );
@@ -85,10 +84,10 @@ export function Calendar(props: CalendarProps): JSX.Element {
     merged.onSelect?.(next);
   };
 
-  // 首屏月份的推导同样是一次性快照：month 受控时由 currentMonth 接管，
-  // 非受控时由 setMonth 接管，不会跟随 defaultMonth/selected 的变化。
-  const [internalMonth, setInternalMonth] = createSignal<Date>(
-    untrack(() => startOfMonth(resolveInitialMonth(merged))),
+  // 首屏月份同样由 writable derived signal 派生：month 受控时由 currentMonth 接管，
+  // 非受控时由 setMonth 覆盖内部值。
+  const [internalMonth, setInternalMonth] = createSignal<Date>(() =>
+    startOfMonth(resolveInitialMonth(merged)),
   );
   const currentMonth = createMemo(() =>
     startOfMonth(merged.month ?? internalMonth()),

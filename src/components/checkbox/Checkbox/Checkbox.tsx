@@ -1,5 +1,4 @@
 import {
-  untrack,
   createEffect,
   createMemo,
   createSignal,
@@ -35,7 +34,7 @@ export const Checkbox = (props: CheckboxProps) => {
 
   // defaultChecked 只作为初始种子读取一次（非受控模式的初始值）。
   const [internalChecked, setInternalChecked] = createSignal(
-    untrack(() => merged.defaultChecked),
+    () => merged.defaultChecked,
   );
 
   const checked = createMemo(() => merged.checked ?? internalChecked());

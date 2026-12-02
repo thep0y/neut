@@ -1,5 +1,4 @@
 import {
-  untrack,
   createEffect,
   createMemo,
   createSignal,
@@ -66,10 +65,9 @@ export function TabsProvider(
     loop: boolean;
   },
 ) {
-  // defaultValue 只是初始值：untrack 明确这是一次性快照，
-  // 之后 props.defaultValue 变化不应重置用户已经切换过的激活项。
+  // defaultValue 用 writable derived signal，setter 覆盖成本地激活项。
   const [internalValue, setInternalValue] = createSignal<TabsValue | undefined>(
-    untrack(() => props.defaultValue),
+    () => props.defaultValue,
   );
   // 高亮 = “用户最近一次 roving 导航到的 tab”覆盖，否则跟随激活值。
   // 不再用 effect 从 value 回写 highlightedValue（EFFECT_RELAY_TEAR / 晚一拍）。

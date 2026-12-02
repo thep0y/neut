@@ -1,5 +1,4 @@
 import {
-  untrack,
   createEffect,
   createMemo,
   createSignal,
@@ -32,9 +31,9 @@ const MENU_POPUP_SELECTOR =
  * 与 ContextMenu 的区别：锚点是触发器元素（不是鼠标坐标），通过点击/键盘打开。
  */
 export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
-  // 初始快照只取一次：body 顶层读取不会被追踪，用 untrack 明确表达意图。
+  // 默认开关用 writable derived signal，setter 覆盖成本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    untrack(() => props.defaultOpen ?? false),
+    () => props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

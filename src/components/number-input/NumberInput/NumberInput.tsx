@@ -1,4 +1,4 @@
-import { untrack, createMemo, createSignal } from "solid-js";
+import { createMemo, createSignal } from "solid-js";
 import { Minus, Plus } from "@lucide/solid";
 import {
   InputGroup,
@@ -44,9 +44,9 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
     value === null ? "" : (props.format ?? defaultFormatNumber)(value);
 
   const isControlled = () => props.value !== undefined;
-  // defaultValue 只作为初始种子读取一次（后续变化由受控 props 驱动）。
+  // defaultValue 用 writable derived signal，setter 覆盖成本地编辑值。
   const [internalValue, setInternalValue] = createSignal<number | null>(
-    untrack(() => props.defaultValue ?? null),
+    () => props.defaultValue ?? null,
   );
   const value = (): number | null =>
     isControlled() ? (props.value ?? null) : internalValue();

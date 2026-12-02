@@ -1,11 +1,4 @@
-import {
-  untrack,
-  createMemo,
-  createSignal,
-  onSettled,
-  omit,
-  merge,
-} from "solid-js";
+import { createMemo, createSignal, onSettled, omit, merge } from "solid-js";
 import type { SidebarProviderProps } from "./SidebarProvider.types";
 import {
   SIDEBAR_COOKIE_MAX_AGE,
@@ -35,9 +28,8 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
   const [openMobile, setOpenMobile] = createSignal(false);
 
   // 内部状态；是否受控只看 merged.open 是否存在（见 setOpen）。
-  // defaultOpen 只是初始值：用 untrack 明确这是"只读一次"的快照，
-  // 后续 props.defaultOpen 变化不应重置用户已经切换过的状态。
-  const [_open, _setOpen] = createSignal(untrack(() => merged.defaultOpen));
+  // defaultOpen 用 writable derived signal，setter 覆盖成本地开关状态。
+  const [_open, _setOpen] = createSignal(() => merged.defaultOpen);
   const open = createMemo(() => merged.open ?? _open());
 
   const setOpen = (value: boolean | ((value: boolean) => boolean)) => {

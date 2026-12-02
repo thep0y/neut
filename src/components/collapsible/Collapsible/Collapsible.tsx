@@ -1,21 +1,14 @@
 import { dataBoolean } from "~/utils";
-import {
-  untrack,
-  createMemo,
-  createSignal,
-  createUniqueId,
-  omit,
-} from "solid-js";
+import { createMemo, createSignal, createUniqueId, omit } from "solid-js";
 import type { CollapsibleProps } from "./Collapsible.types";
 import { CollapsibleContext } from "./Collapsible.context";
 
 export const Collapsible = (props: CollapsibleProps) => {
   const others = omit(props, "defaultOpen", "open", "onOpenChange", "children");
 
-  // defaultOpen 只是初始值：untrack 表示这次读取是一次性快照，
-  // 之后 props.defaultOpen 变化不应重置用户已经切换过的状态。
+  // defaultOpen 用 writable derived signal：默认值可派生，setter 覆盖成本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    untrack(() => props.defaultOpen || false),
+    () => props.defaultOpen || false,
   );
 
   const open = createMemo(() =>
