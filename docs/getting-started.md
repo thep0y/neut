@@ -13,27 +13,27 @@ Vite / Webpack 在 dev 模式下会命中该条件，开发期即可看到这些
 
 ## 环境要求
 
-- SolidJS `^1.9.15`
+- SolidJS `^2.0.4`（`solid-js` + `@solidjs/web`）
 - Tailwind CSS v4（`tailwindcss` + `@tailwindcss/vite`）
-- Vite（示例使用 `vite-plugin-solid`）
+- Vite（示例使用 `@solidjs/vite-plugin`）
 
 Neut 的 peer dependencies（见 [package.json](../package.json)）：
 
 | 依赖 | 版本 | 用途 |
 | :--- | :--- | :--- |
-| `solid-js` | `^1.9.15` | 运行时 |
+| `solid-js` | `^2.0.4` | 运行时 |
+| `@solidjs/web` | `^2.0.4` | DOM runtime / JSX |
 | `class-variance-authority` | `^0.7.1` | 组件变体 |
-| `lucide-solid` | `^1.51.0` | 内置图标 |
-| `cn` | `^0.4.0` | 类名合并（`~/utils` 直接 re-export 该包的 `cn`） |
+| `@lucide/solid` | `^1.86.0` | 内置图标 |
+| `cn` | `^0.5.2` | 类名合并（`~/utils` 直接 re-export `cn`） |
 
 `tailwindcss` 不在 `peerDependencies` 里，但样式产物依赖它，必须安装。
 
 ## 安装
 
 ```bash
-bun i @neut/ui
-bun i solid-js class-variance-authority lucide-solid cn
-bun i -D tailwindcss @tailwindcss/vite
+bun i @neut/ui solid-js @solidjs/web class-variance-authority @lucide/solid cn
+bun i -D tailwindcss @tailwindcss/vite @solidjs/vite-plugin vite
 ```
 
 ## 配置 Vite 与 Tailwind
@@ -41,11 +41,11 @@ bun i -D tailwindcss @tailwindcss/vite
 ```ts
 // vite.config.ts
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solidPlugin from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-    plugins: [solid(), tailwindcss()],
+    plugins: [solidPlugin(), tailwindcss()],
 });
 ```
 

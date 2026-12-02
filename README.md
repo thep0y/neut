@@ -4,7 +4,7 @@
 
 Neut is a from-scratch SolidJS implementation of the [shadcn/ui](https://ui.shadcn.com) model. Unlike shadcn, it does **not** depend on `@radix-ui`, `@base-ui`, Kobalte, or any other component runtime.
 
-It only relies on the small set of packages a shadcn project already installs — `solid-js`, `class-variance-authority`, `lucide-solid`, and `cn` — and uses Tailwind CSS v4 for styling.
+It only relies on the small set of packages a shadcn project already installs — `solid-js`, `@solidjs/web`, `class-variance-authority`, `@lucide/solid`, and `cn` — and uses Tailwind CSS v4 for styling.
 
 **Status:** pre-1.0 · 60 components · under active development.
 
@@ -52,37 +52,38 @@ Neut follows a **"copy-paste, then use"** pattern (like shadcn), and can also be
 ### 1. Requirements
 
 - **Bun** for repository scripts; consumers may use any package manager.
-- SolidJS `^1.9.15`.
+- SolidJS `^2.0.4` (`solid-js` + `@solidjs/web`).
 - Tailwind CSS v4.
 
 ### 2. Install
 
 ```bash
 # library + runtime peer dependencies
-bun i @neut/ui solid-js class-variance-authority lucide-solid cn
+bun i @neut/ui solid-js @solidjs/web class-variance-authority @lucide/solid cn
 
 # Tailwind CSS v4
-bun i -D tailwindcss @tailwindcss/vite
+bun i -D tailwindcss @tailwindcss/vite @solidjs/vite-plugin vite
 ```
 
 | Dependency                   | Purpose                                                 | Version   |
 | :--------------------------- | :------------------------------------------------------ | :-------- |
-| **solid-js**                 | Runtime                                                 | `^1.9.15` |
+| **solid-js**                 | Runtime                                                 | `^2.0.4`  |
+| **@solidjs/web**             | DOM runtime / JSX                                       | `^2.0.4`  |
 | **class-variance-authority** | Variants                                                | `^0.7.1`  |
-| **lucide-solid**             | Icons                                                   | `^1.51.0` |
-| **cn**                       | Class-name merging (the `cn` package) | `^0.4.0`  |
-| **tailwindcss**              | Styling engine                                          | `^4`      |
+| **@lucide/solid**            | Icons                                                   | `^1.86.0` |
+| **cn**                       | Class-name merging (the `cn` package) | `^0.5.2`  |
+| **tailwindcss**              | Styling engine                                          | `^4.3.5`  |
 
 **Configure Vite**
 
 ```ts
 // vite.config.ts
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solidPlugin from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  plugins: [solid(), tailwindcss()],
+  plugins: [solidPlugin(), tailwindcss()],
 });
 ```
 
@@ -129,7 +130,7 @@ See [Getting Started](./docs/getting-started.md) for the full token list and the
 ### 5. Method B: Install as a dependency
 
 ```bash
-bun i @neut/ui
+bun i @neut/ui solid-js @solidjs/web class-variance-authority @lucide/solid cn
 ```
 
 Import the stylesheet as shown above, then use components:
