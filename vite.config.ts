@@ -29,6 +29,18 @@ export default defineConfig({
         "src/**/*.spec.ts",
         "src/**/*.spec.tsx",
       ],
+      // unplugin-dts 默认只打印声明错误，不会让 build 失败；这里把诊断提升为
+      // 构建错误，避免 TS4058 这类"d.ts 没生成但 build 仍然绿"的问题再次漏掉。
+      afterDiagnostic(diagnostics) {
+        const errors = diagnostics.filter(
+          (diagnostic) => diagnostic.category === 1,
+        );
+        if (errors.length > 0) {
+          throw new Error(
+            `声明文件生成失败：发现 ${errors.length} 个 TypeScript 错误`,
+          );
+        }
+      },
     }),
   ],
   server: {
