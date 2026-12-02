@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ComponentProps } from "@solidjs/web";
 
 export function EmptyHeader(props: ComponentProps<"div">) {
@@ -7,7 +7,7 @@ export function EmptyHeader(props: ComponentProps<"div">) {
   return (
     <div
       data-slot="empty-header"
-      class={clsx("flex max-w-sm flex-col items-center gap-2", props.class)}
+      class={cn("flex max-w-sm flex-col items-center gap-2", props.class)}
       {...rest}
     />
   );

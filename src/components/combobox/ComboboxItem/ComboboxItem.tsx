@@ -1,6 +1,6 @@
 import { Show, createEffect, createSignal } from "solid-js";
 import { Check } from "@lucide/solid";
-import { clsx, dataBoolean } from "~/utils";
+import { cn, dataBoolean } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import type { JSX } from "@solidjs/web";
 
@@ -34,7 +34,7 @@ export function ComboboxItem<T = unknown>(props: {
       tabindex={-1}
       aria-selected={dataBoolean(selected())}
       data-highlighted={active() || hovered() ? "" : undefined}
-      class={clsx(
+      class={cn(
         "relative flex w-full cursor-default items-center gap-2 rounded-md py-1 pr-8 pl-1.5 text-sm outline-none select-none",
         "data-highlighted:bg-accent data-highlighted:text-accent-foreground",
         props.disabled && "pointer-events-none opacity-50",

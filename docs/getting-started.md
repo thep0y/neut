@@ -24,7 +24,7 @@ Neut 的 peer dependencies（见 [package.json](../package.json)）：
 | `solid-js` | `^1.9.15` | 运行时 |
 | `class-variance-authority` | `^0.7.1` | 组件变体 |
 | `lucide-solid` | `^1.51.0` | 内置图标 |
-| `cn` | `^0.4.0` | 类名合并（`src/utils/clsx.ts` 直接 re-export 它的 `cn`） |
+| `cn` | `^0.4.0` | 类名合并（`~/utils` 直接 re-export 该包的 `cn`） |
 
 `tailwindcss` 不在 `peerDependencies` 里，但样式产物依赖它，必须安装。
 
@@ -180,7 +180,7 @@ function App() {
 
 1. 复制 `src/components/<name>/`。
 2. 复制共享依赖：
-   - `src/utils/`（`clsx`、`mergeRefs`、`callEventHandler` 等）
+   - `src/utils/`（`cn`、`mergeRefs`、`callEventHandler` 等）
    - `src/types/`（`BaseProps`、`PolymorphicProps`）
    - `src/hooks/`（`useScrollLock`、`useScrollEdges` 等，组件实际 import 到的 hook）
    - `packages/positioner/src/`（仅浮层组件需要；把 `@neut/positioner` 映射到该目录，发布包已内置）

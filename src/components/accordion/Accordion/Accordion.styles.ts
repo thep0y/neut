@@ -1,3 +1,3 @@
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
-export default clsx("flex", "w-full", "flex-col", "max-w-lg");
+export default cn("flex", "w-full", "flex-col", "max-w-lg");

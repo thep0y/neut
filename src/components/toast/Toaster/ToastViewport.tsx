@@ -1,5 +1,5 @@
 import { For } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { Toast } from "../Toast";
 import type {
   Position,
@@ -64,7 +64,7 @@ export function ToastViewport(props: ToastViewportProps) {
       aria-atomic="false"
       aria-label={props.ariaLabel}
       tabindex={-1}
-      class={clsx(
+      class={cn(
         toasterContainerClass,
         getPositionClass(props.position),
         getViewportLayoutClass(props.position, props.expanded),

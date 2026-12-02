@@ -1,4 +1,4 @@
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { X } from "@lucide/solid";
 import type { ToastT } from "./Toast.types";
 
@@ -16,7 +16,7 @@ export function ToastCloseButton(props: {
       type="button"
       data-slot="toast-close"
       aria-label={props.ariaLabel ?? "Close toast"}
-      class={clsx(
+      class={cn(
         "absolute top-1.5 right-1.5 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/50",
         props.class,
       )}

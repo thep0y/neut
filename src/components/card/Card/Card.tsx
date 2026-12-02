@@ -1,6 +1,6 @@
 import { omit, merge } from "solid-js";
 import classes from "~/components/card/Card/Card.styles";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { CardProps } from "./Card.types";
 
 export const Card = (props: CardProps) => {
@@ -11,7 +11,7 @@ export const Card = (props: CardProps) => {
     <div
       data-slot="card"
       data-size={merged.size}
-      class={[clsx(classes, merged.class)]}
+      class={[cn(classes, merged.class)]}
       {...others}
     />
   );

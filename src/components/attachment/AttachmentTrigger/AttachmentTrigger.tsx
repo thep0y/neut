@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { AttachmentTriggerProps } from "./AttachmentTrigger.types";
 
 /**
@@ -27,7 +27,7 @@ export const AttachmentTrigger = <T extends ValidComponent = "button">(
       type={type}
       data-slot="attachment-trigger"
       class={[
-        clsx(
+        cn(
           "absolute inset-0 z-10 outline-none",
           (props as AttachmentTriggerProps).class,
         ),

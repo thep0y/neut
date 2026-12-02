@@ -1,5 +1,5 @@
 import { createSignal, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { CarouselContext } from "./Carousel.context";
 import type { CarouselProps } from "./Carousel.types";
 import { useAutoPlay } from "./useAutoPlay";
@@ -47,7 +47,7 @@ export const Carousel = (props: CarouselProps) => {
         data-slot="carousel"
         aria-label={props["aria-label"] ?? "Carousel"}
         aria-roledescription="carousel"
-        class={clsx(classes, props.class)}
+        class={cn(classes, props.class)}
         {...rest}
       >
         {props.children}

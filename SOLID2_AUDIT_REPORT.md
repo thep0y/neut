@@ -1367,7 +1367,7 @@ node /tmp/solid2/component-metrics.mjs
 | ComboboxValue/Chip 用 any 丢失泛型 | 已修复 | 组件改为 T=unknown 泛型，render-prop 获得 T[]；dev 示例显式 <ComboboxValue<string>> |
 | ComboboxTrigger 把 MouseEvent 双重断言成 Event | 已清理 | 直接传 event，MouseEvent 本身是 Event 子类型 |
 | ComboboxValue 文本结果用 as unknown as JSX.Element | 已清理 | children 支持字符串返回，直接返回 string |
-| dev message-scroller 示例有未使用 import/变量，开启 noUnusedLocals 会报错 | 已清理 | 移除未用 clsx 与两个未读 status 解构；vite build ./dev 通过 |
+| dev message-scroller 示例有未使用 import/变量，开启 noUnusedLocals 会报错 | 已清理 | 移除未用 cn 与两个未读 status 解构；vite build ./dev 通过 |
 | 文档本地相对链接无守卫，accordion.md 已有坏链 | 已修复 | check-docs 增加本地链接存在性校验；修正 accordion 链接 |
 | combobox 文档称 ComboboxEmpty 自带 hidden 类需覆盖 | 已修复文档 | 实际实现为 Show 条件渲染，改为准确描述 |
 | data-table 文档称头部 Checkbox 不支持 indeterminate | 已修复文档 | 澄清 DataTable headless，半选由调用方 Checkbox.indeterminate 表达 |

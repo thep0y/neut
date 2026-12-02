@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SelectGroupProps } from "./SelectGroup.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 /**
  * SelectGroup：把若干 SelectItem 包成 role="group" 的 div（listbox 的合法子节点）。
@@ -15,7 +15,7 @@ export function SelectGroup(props: SelectGroupProps) {
     <div
       data-slot="select-group"
       role="group"
-      class={[clsx(props.class)]}
+      class={[cn(props.class)]}
       {...others}
     >
       {props.children}

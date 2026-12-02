@@ -2,7 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { AlertDialogCancel } from "~/components/alert-dialog/AlertDialogCancel/AlertDialogCancel";
 import buttonStyles from "~/components/button/Button.styles";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import {
   dialogContextWrapper,
   fakeDialogContext,
@@ -33,7 +33,7 @@ describe("AlertDialogCancel", () => {
     expect(cancel).toHaveAttribute("data-slot", "alert-dialog-cancel");
     flush();
     expect(cancel).toHaveClass(
-      ...clsx(buttonStyles({ variant: "outline", size: "md" })).split(" "),
+      ...cn(buttonStyles({ variant: "outline", size: "md" })).split(" "),
     );
   });
 
@@ -71,11 +71,11 @@ describe("AlertDialogCancel", () => {
     flush();
 
     expect(cancel).toHaveClass(
-      ...clsx(buttonStyles({ variant: "link", size: "lg" })).split(" "),
+      ...cn(buttonStyles({ variant: "link", size: "lg" })).split(" "),
     );
     flush();
     expect(cancel).not.toHaveClass(
-      ...clsx(buttonStyles({ variant: "outline" })).split(" "),
+      ...cn(buttonStyles({ variant: "outline" })).split(" "),
     );
   });
 

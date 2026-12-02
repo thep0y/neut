@@ -4,7 +4,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "~/components/input-group";
-import { clsx, createRefEffect, dataBoolean } from "~/utils";
+import { cn, createRefEffect, dataBoolean } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { ComboboxClear } from "../ComboboxClear";
 import { createComboboxKeyboard } from "../combobox.keyboard";
@@ -60,7 +60,7 @@ export function ComboboxInput(props: {
           });
         };
       })}
-      class={clsx("w-auto", local.class)}
+      class={cn("w-auto", local.class)}
     >
       <InputGroupInput
         ref={(el) => {

@@ -1,6 +1,6 @@
 import { LoaderCircle, type LucideProps } from "@lucide/solid";
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./Spinner.styles";
 import type { SpinnerProps } from "./Spinner.types";
 
@@ -13,7 +13,7 @@ export const Spinner = (props: SpinnerProps) => {
   return (
     <LoaderCircle
       data-slot="spinner"
-      class={clsx(classes, props.class)}
+      class={cn(classes, props.class)}
       role="status"
       aria-label="Loading"
       {...others}

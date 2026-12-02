@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { AlertTitleProps } from "./AlertTitle.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import classes from "./AlertTitle.styles";
 
 export const AlertTitle = (props: AlertTitleProps) => {
@@ -9,7 +9,7 @@ export const AlertTitle = (props: AlertTitleProps) => {
   return (
     <div
       data-slot="alert-title"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

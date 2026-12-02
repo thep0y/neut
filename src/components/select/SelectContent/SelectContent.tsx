@@ -10,7 +10,7 @@ import { useSelectContent } from "./useSelectContent";
 import { useEscapeLayer, useOutsidePress } from "~/hooks";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import type { SelectContentProps } from "./SelectContent.types";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { createTypeahead } from "~/utils/typeahead";
 import { getAlignment, getSide } from "~/lib";
 
@@ -295,7 +295,7 @@ export function SelectContent(props: SelectContentProps) {
             overflow: "auto",
             ...(typeof props.style === "object" ? props.style : undefined),
           }}
-          class={clsx(
+          class={cn(
             "min-w-36 max-w-[calc(100vw-1rem)] overscroll-contain",
             "no-scrollbar [&::-webkit-scrollbar]:hidden",
             "rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100",

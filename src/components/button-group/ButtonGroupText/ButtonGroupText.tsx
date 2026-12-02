@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import classes from "./ButtonGroupText.styles";
 import type { ButtonGroupTextProps } from "./ButtonGroupText.types";
 
@@ -11,7 +11,7 @@ export const ButtonGroupText = (props: ButtonGroupTextProps) => {
   return (
     <div
       data-slot="button-group-text"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

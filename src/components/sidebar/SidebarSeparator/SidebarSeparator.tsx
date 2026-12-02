@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SidebarSeparatorProps } from "./SidebarSeparator.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { Separator } from "~/components/separator";
 
 export const SidebarSeparator = (props: SidebarSeparatorProps) => {
@@ -10,7 +10,7 @@ export const SidebarSeparator = (props: SidebarSeparatorProps) => {
     <Separator
       data-slot="sidebar-separator"
       data-sidebar="separator"
-      class={[clsx("mx-2 w-auto bg-sidebar-border", props.class)]}
+      class={[cn("mx-2 w-auto bg-sidebar-border", props.class)]}
       {...others}
     />
   );

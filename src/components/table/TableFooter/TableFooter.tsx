@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { TableFooterProps } from "./TableFooter.types";
 
 export function TableFooter(props: TableFooterProps) {
@@ -9,7 +9,7 @@ export function TableFooter(props: TableFooterProps) {
       {...rest}
       data-slot="table-footer"
       class={[
-        clsx(
+        cn(
           "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
           props.class,
         ),

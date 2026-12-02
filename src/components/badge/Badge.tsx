@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { badgeVariants } from "./Badge.styles";
 import type { BadgeProps } from "./Badge.types";
 
@@ -9,7 +9,7 @@ export const Badge = (props: BadgeProps) => {
   return (
     <span
       data-slot="badge"
-      class={[clsx(badgeVariants({ variant: props.variant }), props.class)]}
+      class={[cn(badgeVariants({ variant: props.variant }), props.class)]}
       {...others}
     />
   );

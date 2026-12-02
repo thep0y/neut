@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { BreadcrumbListProps } from "./BreadcrumbList.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./BreadcrumbList.styles";
 
 export const BreadcrumbList = (props: BreadcrumbListProps) => {
@@ -9,7 +9,7 @@ export const BreadcrumbList = (props: BreadcrumbListProps) => {
   return (
     <ol
       data-slot="breadcrumb-list"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

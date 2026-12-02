@@ -1,6 +1,6 @@
 import { omit, merge } from "solid-js";
 import type { TabsListProps } from "./TabsList.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { tabsListVariants } from "./TabsList.styles";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import { useTabsKeyboard } from "../Tabs/useTabsKeyboard";
@@ -39,7 +39,7 @@ export const TabsList = (props: TabsListProps) => {
           ctx.orientation() === "vertical" ? "vertical" : undefined
         }
         class={[
-          clsx(tabsListVariants({ variant: merged.variant }), merged.class),
+          cn(tabsListVariants({ variant: merged.variant }), merged.class),
         ]}
         {...others}
         onKeyDown={(e) => {

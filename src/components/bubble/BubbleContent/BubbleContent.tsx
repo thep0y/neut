@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { bubbleContentClasses } from "./BubbleContent.styles";
 import type { BubbleContentProps } from "./BubbleContent.types";
 
@@ -22,7 +22,7 @@ export const BubbleContent = <T extends ValidComponent = "div">(
     <Component
       {...others}
       data-slot="bubble-content"
-      class={[clsx(bubbleContentClasses, (props as BubbleContentProps).class)]}
+      class={[cn(bubbleContentClasses, (props as BubbleContentProps).class)]}
     />
   );
 };

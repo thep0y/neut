@@ -1,6 +1,6 @@
 import { merge } from "solid-js";
 import { Separator } from "~/components/separator";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import classes from "./ButtonGroupSeparator.styles";
 import type { ButtonGroupSeparatorProps } from "./ButtonGroupSeparator.types";
 
@@ -12,7 +12,7 @@ export const ButtonGroupSeparator = (props: ButtonGroupSeparatorProps) => {
       {...merged}
       data-slot="button-group-separator"
       orientation={merged.orientation}
-      class={clsx(classes, merged.class)}
+      class={cn(classes, merged.class)}
     />
   );
 };

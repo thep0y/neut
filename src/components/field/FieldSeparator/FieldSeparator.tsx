@@ -1,5 +1,5 @@
 import { Show, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { FieldSeparatorProps } from "./FieldSeparator.types";
 import { Separator } from "~/components/separator";
 
@@ -11,7 +11,7 @@ export const FieldSeparator = (props: FieldSeparatorProps) => {
       data-slot="field-separator"
       data-content={props.children ? "true" : "false"}
       class={[
-        clsx(
+        cn(
           "relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2",
           props.class,
         ),

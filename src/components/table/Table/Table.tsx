@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { TableProps } from "./Table.types";
 
 /** 表格根：外层包裹可横向滚动的容器，内层是真正的 <table> */
@@ -10,7 +10,7 @@ export function Table(props: TableProps) {
       <table
         {...rest}
         data-slot="table"
-        class={[clsx("w-full caption-bottom text-sm", props.class)]}
+        class={[cn("w-full caption-bottom text-sm", props.class)]}
       />
     </div>
   );

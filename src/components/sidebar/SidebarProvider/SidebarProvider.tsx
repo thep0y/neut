@@ -8,7 +8,7 @@ import {
   SIDEBAR_WIDTH_ICON,
 } from "./SidebarProvider.consts";
 import { SidebarContext } from "./SidebarProvider.context";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useIsMobile } from "./useIsMobile";
 
 export const SidebarProvider = (props: SidebarProviderProps) => {
@@ -86,7 +86,7 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
           "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
           ...merged.style,
         }}
-        class={clsx(
+        class={cn(
           "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-neutral-50 dark:has-data-[variant=inset]:bg-neutral-900",
           merged.class,
         )}

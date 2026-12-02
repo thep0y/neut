@@ -1,7 +1,7 @@
 import { Input } from "~/components/input/Input";
 import type { InputGroupInputProps } from "./InputGroupInput.types";
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export const InputGroupInput = (props: InputGroupInputProps) => {
   const others = omit(props, "class");
@@ -10,7 +10,7 @@ export const InputGroupInput = (props: InputGroupInputProps) => {
     <Input
       data-slot="input-group-control"
       class={[
-        clsx(
+        cn(
           "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent",
           props.class,
         ),

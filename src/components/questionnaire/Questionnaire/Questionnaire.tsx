@@ -1,6 +1,6 @@
 import { children, createSignal, type Setter, omit, merge } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { callEventHandler, clsx, createRefEffect } from "~/utils";
+import { callEventHandler, cn, createRefEffect } from "~/utils";
 import { QuestionnaireRootContext } from "../questionnaire.context";
 import { useQuestionnaireRoot } from "../useQuestionnaireRoot";
 import type { QuestionnaireProps } from "../questionnaire.types";
@@ -46,7 +46,7 @@ function QuestionnaireForm(props: QuestionnaireFormProps) {
       }}
       onSubmit={props.formProps.onSubmit}
       onReset={props.formProps.onReset}
-      class={[clsx("flex w-full min-w-0 flex-col gap-4", props.merged.class)]}
+      class={[cn("flex w-full min-w-0 flex-col gap-4", props.merged.class)]}
     >
       {resolved()}
     </form>

@@ -1,6 +1,6 @@
 import { createMemo, createSignal, omit, merge } from "solid-js";
 import type { ScrollBarProps } from "./ScrollBar.types";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import { useScrollAreaContext } from "../ScrollArea";
 import {
   computeAriaValueNow,
@@ -99,7 +99,7 @@ export const ScrollBar = (props: ScrollBarProps) => {
       data-orientation={orientation()}
       data-hovering={ctx.hovering() ? "" : undefined}
       class={[
-        clsx(
+        cn(
           // Layout
           "absolute touch-none select-none transition-opacity duration-150",
           // Opacity — visible on hover/drag, hidden otherwise
@@ -119,7 +119,7 @@ export const ScrollBar = (props: ScrollBarProps) => {
         data-slot="scroll-area-thumb"
         onPointerDown={interaction.onThumbPointerDown}
         data-orientation={orientation()}
-        class={clsx(
+        class={cn(
           "relative rounded-full bg-border",
           // Hover / active state
           "hover:bg-neutral-400 dark:hover:bg-white/30",

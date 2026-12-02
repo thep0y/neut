@@ -1,5 +1,5 @@
 import { omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ItemMediaProps } from "./ItemMedia.types";
 import { itemMediaVariants } from "./ItemMedia.styles";
 
@@ -12,9 +12,7 @@ export const ItemMedia = (props: ItemMediaProps) => {
     <div
       data-slot="item-media"
       data-variant={merged.variant}
-      class={[
-        clsx(itemMediaVariants({ variant: merged.variant }), merged.class),
-      ]}
+      class={[cn(itemMediaVariants({ variant: merged.variant }), merged.class)]}
       {...others}
     />
   );

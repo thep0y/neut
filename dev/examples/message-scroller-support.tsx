@@ -5,7 +5,7 @@ import {
   Message,
   MessageContent,
   MessageScrollerItem,
-  clsx,
+  cn,
 } from "~/index";
 import "./message-scroller.css";
 
@@ -231,7 +231,7 @@ export function MessageAnimated(props: {
     <MessageScrollerItem
       messageId={props.message.id}
       scrollAnchor={props.scrollAnchor ?? isUser()}
-      class={clsx(isUser() && preset().className, props.class)}
+      class={cn(isUser() && preset().className, props.class)}
     >
       <Message align={isUser() ? "end" : "start"}>
         <MessageContent>

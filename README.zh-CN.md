@@ -70,7 +70,7 @@ bun i -D tailwindcss @tailwindcss/vite
 | **solid-js**                 | 运行时                                     | `^1.9.15` |
 | **class-variance-authority** | 样式变体                                   | `^0.7.1`  |
 | **lucide-solid**             | 图标                                       | `^1.51.0` |
-| **cn**                       | 类名合并（替代 `clsx` + `tailwind-merge`） | `^0.4.0`  |
+| **cn**                       | 类名合并（`cn` 包） | `^0.4.0`  |
 | **tailwindcss**              | 样式引擎                                   | `^4`      |
 
 **配置 Vite**

@@ -1,5 +1,5 @@
 import { createUniqueId, onSettled, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerDescriptionProps } from "./DrawerDescription.types";
 
@@ -18,7 +18,7 @@ export function DrawerDescription(props: DrawerDescriptionProps) {
       {...rest}
       id={id}
       data-slot="drawer-description"
-      class={[clsx("text-sm text-balance text-muted-foreground", props.class)]}
+      class={[cn("text-sm text-balance text-muted-foreground", props.class)]}
     />
   );
 }

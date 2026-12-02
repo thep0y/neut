@@ -6,7 +6,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "~/components/input-group";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { createNumberInputChangeEventDetails } from "./create-change-event-details";
 import {
   clamp,
@@ -197,7 +197,7 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
     !(value() !== null && props.max !== undefined && value()! >= props.max);
 
   return (
-    <InputGroup class={clsx("w-32", props.class)}>
+    <InputGroup class={cn("w-32", props.class)}>
       <InputGroupAddon align="inline-start">
         <InputGroupButton
           icon={<Minus />}

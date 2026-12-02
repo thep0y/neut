@@ -1,6 +1,6 @@
 import { createUniqueId, onSettled, omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
 import type { QuestionnaireDescriptionProps } from "../questionnaire.types";
 
@@ -19,7 +19,7 @@ export function QuestionnaireDescription<T extends ValidComponent = "p">(
       {...rest}
       id={id}
       data-slot="questionnaire-description"
-      class={[clsx("text-sm text-muted-foreground text-pretty", props.class)]}
+      class={[cn("text-sm text-muted-foreground text-pretty", props.class)]}
     />
   );
 }

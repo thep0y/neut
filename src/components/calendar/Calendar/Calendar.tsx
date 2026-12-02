@@ -1,5 +1,5 @@
 import { For, createMemo, createSignal, omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { CalendarMonth } from "./CalendarMonth";
 import { calendarClassNames } from "./Calendar.styles";
 import type {
@@ -133,7 +133,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
   );
 
   const slotClass = (key: keyof CalendarClassNames) =>
-    clsx(calendarClassNames[key], merged.classNames?.[key]);
+    cn(calendarClassNames[key], merged.classNames?.[key]);
 
   // 禁用判定由 CalendarDay 负责（它同时决定按钮 disabled 与点击是否生效），
   // 这里不再重复守卫：唯一调用方只会在可选的日期上回调。
@@ -144,7 +144,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
   return (
     <div
       data-slot="calendar"
-      class={[clsx(slotClass("root"), merged.class)]}
+      class={[cn(slotClass("root"), merged.class)]}
       style={merged.style}
       dir={merged.dir}
       {...rest}

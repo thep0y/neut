@@ -1,5 +1,5 @@
 import { createUniqueId, onSettled, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerTitleProps } from "./DrawerTitle.types";
 
@@ -19,7 +19,7 @@ export function DrawerTitle(props: DrawerTitleProps) {
       id={id}
       data-slot="drawer-title"
       class={[
-        clsx(
+        cn(
           "cn-font-heading text-base font-medium text-foreground",
           props.class,
         ),

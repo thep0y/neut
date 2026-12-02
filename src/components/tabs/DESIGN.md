@@ -12,7 +12,7 @@
 - 项目已确立的组件模式(参照 `accordion`、`collapsible`、`slider`):
   - 状态存于 `Xxx.context.ts(x)` 的 Context + Provider,组件通过 `useXxxContext()` 消费。
   - 受控/非受控双模式:`props.value` 存在即受控(只通知外部),否则内部状态 + 回调。
-  - 类型使用 `PolymorphicProps<T, O, false>` + `BaseProps`,样式用 `clsx` + cva。
+  - 类型使用 `PolymorphicProps<T, O, false>` + `BaseProps`,样式用 `cn` + cva。
 - 约束:不引入 radix/kobalte/base-ui 等外部运行时依赖,手写实现。
 
 ## 2. 设计目标与 SRP 分解

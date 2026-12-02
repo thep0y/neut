@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { emptyMediaVariants } from "./EmptyMedia.styles";
 import type { ComponentProps } from "@solidjs/web";
 
@@ -13,7 +13,7 @@ export function EmptyMedia(
     <div
       data-slot="empty-icon"
       data-variant={props.variant}
-      class={clsx(
+      class={cn(
         emptyMediaVariants({
           variant: props.variant ?? "default",
           class: props.class,

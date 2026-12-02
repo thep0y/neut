@@ -1,5 +1,5 @@
 import { Show, createMemo, createSignal, omit } from "solid-js";
-import { clsx, createChangeEventDetails } from "~/utils";
+import { cn, createChangeEventDetails } from "~/utils";
 import { RadioGroupContext } from "./RadioGroup.context";
 import type {
   RadioGroupContextValue,
@@ -111,7 +111,7 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     <div
       role="radiogroup"
       data-slot="radio-group"
-      class={[clsx("grid w-full gap-2", props.class)]}
+      class={[cn("grid w-full gap-2", props.class)]}
       style={props.style}
       dir={props.dir}
       {...rest}

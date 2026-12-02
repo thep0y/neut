@@ -2,7 +2,7 @@ import { Clock } from "@lucide/solid";
 import type { Button } from "~/components/button";
 import { PopoverTrigger } from "~/components/popover";
 import type { PopoverTriggerProps } from "~/components/popover";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useTimePickerContext } from "../TimePicker/TimePicker.context";
 import type { TimePickerTriggerProps } from "./TimePickerTrigger.types";
 import type { ValidComponent } from "@solidjs/web";
@@ -29,7 +29,7 @@ export function TimePickerTrigger<
       variant={props.variant ?? "outline"}
       disabled={ctx.disabled() || props.disabled}
       data-empty={ctx.value() === undefined ? "true" : "false"}
-      class={clsx(
+      class={cn(
         "w-40 justify-between text-left font-normal tabular-nums",
         "data-[empty=true]:text-muted-foreground",
         props.class,

@@ -1,4 +1,4 @@
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useScrollEdges } from "~/hooks";
 import { ScrollArrowButton } from "./ScrollArrowButton";
 import { useHoverScroll } from "./useHoverScroll";
@@ -29,12 +29,12 @@ export function ScrollArrows(props: ScrollArrowsProps): JSX.Element {
       <ScrollArrowButton
         direction="up"
         visible={canScrollUp()}
-        class={clsx(props.class, props.upClass)}
+        class={cn(props.class, props.upClass)}
       />
       <ScrollArrowButton
         direction="down"
         visible={canScrollDown()}
-        class={clsx(props.class, props.downClass)}
+        class={cn(props.class, props.downClass)}
       />
     </>
   );

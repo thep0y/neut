@@ -1,7 +1,7 @@
 import { Button } from "~/components/button/Button";
 import type { InputGroupButtonProps } from "./InputGroupButton.types";
 import { createMemo, omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { inputGroupButtonVariants } from "./InputGroupButton.styles";
 
 export const InputGroupButton = (props: InputGroupButtonProps) => {
@@ -19,7 +19,7 @@ export const InputGroupButton = (props: InputGroupButtonProps) => {
       data-size={merged.size}
       variant={merged.variant}
       class={[
-        clsx(
+        cn(
           inputGroupButtonVariants({
             size: iconOnly() ? undefined : merged.size,
             iconSize: iconOnly() ? merged.size : undefined,

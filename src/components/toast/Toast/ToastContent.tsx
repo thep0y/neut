@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ToastClassnames, ToastT } from "./Toast.types";
 import { resolveToastContent } from "./Toast.utils";
 
@@ -19,18 +19,18 @@ export function ToastContent(props: {
   return (
     <div
       data-slot="toast-content"
-      class={clsx("flex min-w-0 flex-1 flex-col gap-0.5", classes().content)}
+      class={cn("flex min-w-0 flex-1 flex-col gap-0.5", classes().content)}
     >
       <div
         data-slot="toast-title"
-        class={clsx("text-sm font-medium leading-snug", classes().title)}
+        class={cn("text-sm font-medium leading-snug", classes().title)}
       >
         {resolveToastContent(props.toast.title)}
       </div>
       <Show when={props.toast.description}>
         <div
           data-slot="toast-description"
-          class={clsx(
+          class={cn(
             "text-sm leading-relaxed text-muted-foreground",
             descriptionClass(),
             classes().description,

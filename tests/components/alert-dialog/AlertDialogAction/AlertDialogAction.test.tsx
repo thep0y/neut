@@ -2,7 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { AlertDialogAction } from "~/components/alert-dialog/AlertDialogAction/AlertDialogAction";
 import buttonStyles from "~/components/button/Button.styles";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import {
   dialogContextWrapper,
   fakeDialogContext,
@@ -34,7 +34,7 @@ describe("AlertDialogAction", () => {
     // AlertDialogAction 不覆盖 Button 的默认变体
     flush();
     expect(action).toHaveClass(
-      ...clsx(buttonStyles({ variant: "primary", size: "md" })).split(" "),
+      ...cn(buttonStyles({ variant: "primary", size: "md" })).split(" "),
     );
   });
 
@@ -125,11 +125,11 @@ describe("AlertDialogAction", () => {
     flush();
 
     expect(action).toHaveClass(
-      ...clsx(buttonStyles({ variant: "destructive", size: "lg" })).split(" "),
+      ...cn(buttonStyles({ variant: "destructive", size: "lg" })).split(" "),
     );
     flush();
     expect(action).not.toHaveClass(
-      ...clsx(buttonStyles({ variant: "primary" })).split(" "),
+      ...cn(buttonStyles({ variant: "primary" })).split(" "),
     );
   });
 });

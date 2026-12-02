@@ -2,7 +2,7 @@ import { For, Show, type Component, merge } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { removeToast, useSonner } from "../state/toast";
 import type { ToasterProps } from "./Toaster.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { getDocumentDirection } from "./Toaster.utils";
 import { ToastViewport } from "./ToastViewport";
 import { useToaster } from "./useToaster";
@@ -42,7 +42,7 @@ export const Toaster: Component<ToasterProps> = (props) => {
         data-slot="toaster"
         data-invert={merged.invert ? "" : undefined}
         dir={merged.dir === "auto" ? getDocumentDirection() : merged.dir}
-        class={clsx(merged.class)}
+        class={cn(merged.class)}
       >
         <For each={possiblePositions()}>
           {(position) => (

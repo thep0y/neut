@@ -1,5 +1,5 @@
 import { createUniqueId, omit, merge } from "solid-js";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { buildPanelStyleText, roundPercent } from "../resizable.utils";
 import type { ResizablePanelProps } from "../resizable.types";
@@ -48,7 +48,7 @@ export function ResizablePanel(props: ResizablePanelProps) {
       data-panel-size={roundPercent(size())}
       data-panel-collapsed={ctx.isPanelCollapsed(id) ? "" : undefined}
       style={buildPanelStyleText(size(), merged.style)}
-      class={[clsx("relative min-h-0 min-w-0 overflow-hidden", merged.class)]}
+      class={[cn("relative min-h-0 min-w-0 overflow-hidden", merged.class)]}
     >
       {merged.children}
     </div>

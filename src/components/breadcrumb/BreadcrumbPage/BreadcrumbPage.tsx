@@ -1,7 +1,7 @@
 import { omit } from "solid-js";
 import type { BreadcrumbPageProps } from "./BreadcrumbPage.types";
 import { classes } from "./BreadcrumbPage.styles";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export const BreadcrumbPage = (props: BreadcrumbPageProps) => {
   const others = omit(props, "class");
@@ -12,7 +12,7 @@ export const BreadcrumbPage = (props: BreadcrumbPageProps) => {
       data-slot="breadcrumb-page"
       aria-disabled="true"
       aria-current="page"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

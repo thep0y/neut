@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { SheetHeaderProps } from "../sheet.types";
 
 export function SheetHeader(props: SheetHeaderProps) {
@@ -8,7 +8,7 @@ export function SheetHeader(props: SheetHeaderProps) {
     <div
       {...others}
       data-slot="sheet-header"
-      class={[clsx("flex flex-col gap-1.5 p-4", props.class)]}
+      class={[cn("flex flex-col gap-1.5 p-4", props.class)]}
     />
   );
 }

@@ -1,5 +1,5 @@
 import { createEffect, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import { useDropdownMenuContext } from "../DropdownMenu/DropdownMenu.context";
 import { ContextMenuPopupSurface } from "~/components/context-menu/ContextMenuContent/ContextMenuPopupSurface";
@@ -68,7 +68,7 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
       side={side}
       dir={() => props.dir}
       registerMenuElement={root.registerMenuElement}
-      class={clsx("min-w-32", props.class)}
+      class={cn("min-w-32", props.class)}
       style={props.style}
       onKeyDown={props.onKeyDown}
       rest={rest as Record<string, unknown>}

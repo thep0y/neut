@@ -6,7 +6,7 @@ import {
   type Component,
 } from "solid-js";
 import { dynamic, type JSX } from "@solidjs/web";
-import { Button, Separator, clsx } from "~/index";
+import { Button, Separator, cn } from "~/index";
 
 // ---------------------------------------------------------------
 // 日期格式化和自然语言解析工具
@@ -152,7 +152,7 @@ export function PreviewCard(props: { children: JSX.Element; class?: string }) {
   return (
     <div class="group relative mt-4 mb-12 flex flex-col overflow-hidden rounded-2xl border bg-background">
       <div
-        class={clsx(
+        class={cn(
           "flex min-h-105 w-full items-center justify-center p-10",
           props.class,
         )}

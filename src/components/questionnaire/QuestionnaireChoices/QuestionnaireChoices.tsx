@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
 import type { QuestionnaireChoicesProps } from "../questionnaire.types";
 
@@ -12,7 +12,7 @@ export function QuestionnaireChoices(props: QuestionnaireChoicesProps) {
       {...rest}
       data-slot="questionnaire-choices"
       data-shortcuts={item.shortcuts() ?? undefined}
-      class={[clsx("grid min-w-0 gap-2", props.class)]}
+      class={[cn("grid min-w-0 gap-2", props.class)]}
     />
   );
 }

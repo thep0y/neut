@@ -1,5 +1,5 @@
 import { createUniqueId, omit } from "solid-js";
-import { clsx, dataBoolean } from "~/utils";
+import { cn, dataBoolean } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { AccordionItemContext } from "./AccordionItem.context";
 import type { AccordionItemProps } from "./AccordionItem.types";
@@ -28,7 +28,7 @@ export const AccordionItem = (props: AccordionItemProps) => {
 
   return (
     <div
-      class={[clsx(s, props.class)]}
+      class={[cn(s, props.class)]}
       data-slot="accordion-item"
       data-orientation={ctx.orientation}
       data-open={dataBoolean(open())}

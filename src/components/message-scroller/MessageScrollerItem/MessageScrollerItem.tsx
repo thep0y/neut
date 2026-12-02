@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerItemProps } from "../message-scroller.types";
 
@@ -26,7 +26,7 @@ export function MessageScrollerItem(props: MessageScrollerItemProps) {
       data-message-id={props.messageId}
       data-scroll-anchor={props.scrollAnchor === true ? "true" : "false"}
       class={[
-        clsx(
+        cn(
           "min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]",
           props.class,
         ),

@@ -1,7 +1,7 @@
 import { omit, merge } from "solid-js";
 import type { PaginationPreviousProps } from "./PaginationPrevious.types";
 import { PaginationLink } from "../PaginationLink";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { ChevronLeft } from "@lucide/solid";
 
 export const PaginationPrevious = (props: PaginationPreviousProps) => {
@@ -13,7 +13,7 @@ export const PaginationPrevious = (props: PaginationPreviousProps) => {
     <PaginationLink
       aria-label="Go to previous page"
       size="md"
-      class={[clsx("pl-1.5!", merged.class)]}
+      class={[cn("pl-1.5!", merged.class)]}
       {...others}
     >
       <ChevronLeft data-icon="inline-start" class="cn-rtl-flip" />

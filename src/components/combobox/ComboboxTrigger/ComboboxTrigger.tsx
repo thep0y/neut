@@ -1,5 +1,5 @@
 import { ChevronDown } from "@lucide/solid";
-import { clsx, dataBoolean } from "~/utils";
+import { cn, dataBoolean } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { InputGroupButton } from "~/components/input-group";
 import type { JSX } from "@solidjs/web";
@@ -22,7 +22,7 @@ export function ComboboxTrigger(props: {
       aria-haspopup="listbox"
       aria-expanded={dataBoolean(ctx.open())}
       aria-controls={ctx.open() ? ctx.listId : undefined}
-      class={clsx(
+      class={cn(
         "h-8 [&_svg:not([class*='size-'])]:size-4 active:not-aria-[haspopup]:translate-y-0",
         props.class,
       )}

@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx, createRefEffect, mergeRefs, forwardRef } from "~/utils";
+import { cn, createRefEffect, mergeRefs, forwardRef } from "~/utils";
 import { useContextMenuTrigger } from "./useContextMenuTrigger";
 import type { ContextMenuTriggerProps } from "./ContextMenuTrigger.types";
 
@@ -47,7 +47,7 @@ export const ContextMenuTrigger = <T extends ValidComponent = "div">(
       data-popup-open={ctx.open() ? "" : undefined}
       data-pressed={ctx.open() ? "" : undefined}
       tabindex={(props as ContextMenuTriggerProps).tabindex ?? 0}
-      class={[clsx("select-none", (props as ContextMenuTriggerProps).class)]}
+      class={[cn("select-none", (props as ContextMenuTriggerProps).class)]}
     />
   );
 };

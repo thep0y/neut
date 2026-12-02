@@ -6,7 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "~/components/select";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { MonthOption } from "./Calendar.options";
 import type { CalendarClassNames } from "./Calendar.types";
 import { formatMonthYear } from "./Calendar.utils";
@@ -77,7 +77,7 @@ export function CalendarMonthCaption(props: CalendarMonthCaptionProps) {
           >
             <SelectTrigger
               variant="ghost"
-              class={clsx(
+              class={cn(
                 "h-(--cell-size) rounded-(--cell-radius) px-2 text-sm font-medium",
                 props.slotClass("dropdown_root"),
               )}
@@ -106,7 +106,7 @@ export function CalendarMonthCaption(props: CalendarMonthCaptionProps) {
           >
             <SelectTrigger
               variant="ghost"
-              class={clsx(
+              class={cn(
                 "h-(--cell-size) rounded-(--cell-radius) px-2 text-sm font-medium tabular-nums",
                 props.slotClass("dropdown_root"),
               )}

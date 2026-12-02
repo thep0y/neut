@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SliderIndicatorProps } from "./SliderIndicator.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./SliderIndicator.styles";
 import { useSliderIndicator } from "./useSliderIndicator";
 import { useSliderContext } from "../Slider";
@@ -16,7 +16,7 @@ export const SliderIndicator = (props: SliderIndicatorProps) => {
     <div
       data-slot="slider-range"
       data-orientation={ctx.orientation()}
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       style={{ ...indicatorStyle(), ...(props.style as object) }}
       {...others}
     />

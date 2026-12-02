@@ -7,7 +7,7 @@ import {
   merge,
 } from "solid-js";
 import type { CheckboxProps } from "./Checkbox.types";
-import { callEventHandler, clsx, createChangeEventDetails } from "~/utils";
+import { callEventHandler, cn, createChangeEventDetails } from "~/utils";
 import { classes } from "./Checkbox.styles";
 import { CheckboxIndicator } from "../CheckboxIndicator";
 
@@ -106,7 +106,7 @@ export const Checkbox = (props: CheckboxProps) => {
             ? merged.id
             : undefined
         }
-        class={[clsx(classes, merged.class)]}
+        class={[cn(classes, merged.class)]}
         onClick={(event) => handleClick(event)}
         onKeyDown={(event) => {
           callEventHandler(merged.onKeyDown, event);

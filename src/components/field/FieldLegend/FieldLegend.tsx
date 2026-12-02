@@ -1,5 +1,5 @@
 import { omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { FieldLegendProps } from "./FieldLegend.types";
 
 export const FieldLegend = (props: FieldLegendProps) => {
@@ -12,7 +12,7 @@ export const FieldLegend = (props: FieldLegendProps) => {
       data-slot="field-legend"
       data-variant={merged.variant}
       class={[
-        clsx(
+        cn(
           "mb-1.5 font-medium data-[variant=label]:text-sm data-[variant=legend]:text-base",
           merged.class,
         ),

@@ -1,6 +1,6 @@
 import { createUniqueId, onSettled, omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
 import type { QuestionnaireErrorProps } from "../questionnaire.types";
 
@@ -22,7 +22,7 @@ export function QuestionnaireError<T extends ValidComponent = "p">(
       hidden={!item.invalid()}
       data-slot="questionnaire-error"
       data-invalid={item.invalid() ? "" : undefined}
-      class={[clsx("mt-2 text-sm text-destructive", props.class)]}
+      class={[cn("mt-2 text-sm text-destructive", props.class)]}
     >
       {props.children ??
         (item.required()

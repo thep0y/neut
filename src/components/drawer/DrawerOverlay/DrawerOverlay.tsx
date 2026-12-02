@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerOverlayProps } from "./DrawerOverlay.types";
 
@@ -19,7 +19,7 @@ export function DrawerOverlay(props: DrawerOverlayProps) {
         transition: "opacity 450ms cubic-bezier(0.32, 0.72, 0, 1)",
       }}
       class={[
-        clsx(
+        cn(
           "fixed inset-0 z-50 min-h-dvh bg-black/10 select-none supports-backdrop-filter:backdrop-blur-xs",
           props.class,
         ),

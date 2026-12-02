@@ -1,6 +1,6 @@
 import { omit, merge } from "solid-js";
 import { Button } from "~/components/button";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { MouseEventHandler } from "~/types";
 import { useQuestionnaireRootContext } from "../questionnaire.context";
 import type { QuestionnaireNavigationProps } from "../questionnaire.types";
@@ -105,7 +105,7 @@ function NavButton(props: NavButtonProps) {
       inert={!visible()}
       tabindex={visible() ? 0 : -1}
       class={[
-        clsx(
+        cn(
           merged.kind === "previous" && "justify-self-start",
           merged.kind !== "previous" && "justify-self-end",
           merged.class,

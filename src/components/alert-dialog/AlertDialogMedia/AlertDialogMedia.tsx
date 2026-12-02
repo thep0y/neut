@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { AlertDialogMediaProps } from "./AlertDialogMedia.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import classes from "./AlertDialogMedia.styles";
 
 export const AlertDialogMedia = (props: AlertDialogMediaProps) => {
@@ -9,7 +9,7 @@ export const AlertDialogMedia = (props: AlertDialogMediaProps) => {
   return (
     <div
       data-slot="alert-dialog-media"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

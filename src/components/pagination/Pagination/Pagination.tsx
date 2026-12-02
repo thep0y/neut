@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { PaginationProps } from "./Pagination.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export const Pagination = (props: PaginationProps) => {
   const others = omit(props, "class");
@@ -9,7 +9,7 @@ export const Pagination = (props: PaginationProps) => {
     <nav
       aria-label="pagination"
       data-slot="pagination"
-      class={[clsx("mx-auto flex w-full justify-center", props.class)]}
+      class={[cn("mx-auto flex w-full justify-center", props.class)]}
       {...others}
     />
   );

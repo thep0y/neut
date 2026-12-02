@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SidebarMenuSubItemProps } from "./SidebarMenuSubItem.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export const SidebarMenuSubItem = (props: SidebarMenuSubItemProps) => {
   const others = omit(props, "class");
@@ -9,7 +9,7 @@ export const SidebarMenuSubItem = (props: SidebarMenuSubItemProps) => {
     <li
       data-slot="sidebar-menu-sub-item"
       data-sidebar="menu-sub-item"
-      class={[clsx("group/menu-sub-item relative", props.class)]}
+      class={[cn("group/menu-sub-item relative", props.class)]}
       {...others}
     />
   );

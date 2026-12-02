@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { useMenuSubTrigger } from "~/components/context-menu/context-menu.items";
 import { dropdownMenuSubTriggerClass } from "../dropdown-menu.styles";
 import type { DropdownMenuSubTriggerProps } from "./DropdownMenuSubTrigger.types";
@@ -56,7 +56,7 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onPointerMove={() => entry.highlight()}
-      class={clsx(dropdownMenuSubTriggerClass, props.class)}
+      class={cn(dropdownMenuSubTriggerClass, props.class)}
       {...rest}
     >
       {props.children}

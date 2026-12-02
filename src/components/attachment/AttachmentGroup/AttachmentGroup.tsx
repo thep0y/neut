@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { attachmentGroupClasses } from "./AttachmentGroup.styles";
 import type { AttachmentGroupProps } from "./AttachmentGroup.types";
 
@@ -11,7 +11,7 @@ export const AttachmentGroup = (props: AttachmentGroupProps) => {
     <div
       {...rest}
       data-slot="attachment-group"
-      class={[clsx(attachmentGroupClasses, props.class)]}
+      class={[cn(attachmentGroupClasses, props.class)]}
     />
   );
 };

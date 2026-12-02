@@ -1,6 +1,6 @@
 import { createMemo } from "solid-js";
 import { getAlignment, getSide } from "~/lib";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useTooltipContentContext } from "../TooltipContent/TooltipContent.context";
 
 export interface TooltipArrowProps {
@@ -42,7 +42,7 @@ export function TooltipArrow(props: TooltipArrowProps) {
       data-side={side()}
       data-align={align()}
       style={{ "--arrow-offset": `${arrowOffset()}px` }}
-      class={clsx(
+      class={cn(
         "absolute size-2.5 z-50 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground",
         "data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2",
         "data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2",

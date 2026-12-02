@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ComponentProps } from "@solidjs/web";
 
 export function EmptyDescription(props: ComponentProps<"div">) {
@@ -7,7 +7,7 @@ export function EmptyDescription(props: ComponentProps<"div">) {
   return (
     <div
       data-slot="empty-description"
-      class={clsx(
+      class={cn(
         "text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
         props.class,
       )}

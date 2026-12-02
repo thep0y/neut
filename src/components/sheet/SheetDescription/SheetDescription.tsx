@@ -1,5 +1,5 @@
 import { createUniqueId, onSettled, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useDialogContentContext } from "~/components/dialog";
 import { classes } from "./SheetDescription.styles";
 import type { SheetDescriptionProps } from "../sheet.types";
@@ -18,7 +18,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
     <p
       id={id}
       data-slot="sheet-description"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

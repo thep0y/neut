@@ -1,6 +1,6 @@
 import { omit, merge } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { markerVariants } from "./Marker.styles";
 import type { MarkerProps } from "./Marker.types";
 
@@ -23,7 +23,7 @@ export const Marker = <T extends ValidComponent = "div">(
       {...rest}
       data-slot="marker"
       data-variant={merged.variant}
-      class={[clsx(markerVariants({ variant: merged.variant }), merged.class)]}
+      class={[cn(markerVariants({ variant: merged.variant }), merged.class)]}
     />
   );
 };

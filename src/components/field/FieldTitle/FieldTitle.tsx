@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { FieldTitleProps } from "./FieldTitle.types";
 
 export const FieldTitle = (props: FieldTitleProps) => {
@@ -9,7 +9,7 @@ export const FieldTitle = (props: FieldTitleProps) => {
     <div
       data-slot="field-label"
       class={[
-        clsx(
+        cn(
           "flex w-fit items-center gap-2 text-sm font-medium group-data-[disabled=true]/field:opacity-50",
           props.class,
         ),

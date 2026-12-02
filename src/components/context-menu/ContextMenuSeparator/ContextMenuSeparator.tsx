@@ -1,6 +1,6 @@
 import { omit, merge } from "solid-js";
 import { Separator, type SeparatorProps } from "~/components/separator";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ContextMenuSeparatorProps } from "./ContextMenuSeparator.types";
 
 /**
@@ -21,7 +21,7 @@ export function ContextMenuSeparator(props: ContextMenuSeparatorProps) {
       orientation={merged.orientation}
       role="separator"
       aria-orientation={merged.orientation}
-      class={clsx("-mx-1 my-1", merged.class)}
+      class={cn("-mx-1 my-1", merged.class)}
     />
   );
 }

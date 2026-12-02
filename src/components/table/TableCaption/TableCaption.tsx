@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { TableCaptionProps } from "./TableCaption.types";
 
 export function TableCaption(props: TableCaptionProps) {
@@ -8,7 +8,7 @@ export function TableCaption(props: TableCaptionProps) {
     <caption
       {...rest}
       data-slot="table-caption"
-      class={[clsx("mt-4 text-sm text-muted-foreground", props.class)]}
+      class={[cn("mt-4 text-sm text-muted-foreground", props.class)]}
     />
   );
 }

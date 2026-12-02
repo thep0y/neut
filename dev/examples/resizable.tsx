@@ -4,7 +4,7 @@ import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-  clsx,
+  cn,
 } from "~/index";
 import type { ResizableLayout, ResizablePanelHandle } from "~/index";
 import type { Section } from "./shared";
@@ -12,7 +12,7 @@ import type { Section } from "./shared";
 function PanelContent(props: { label: string; class?: string }) {
   return (
     <div
-      class={clsx(
+      class={cn(
         "flex h-full items-center justify-center p-6 text-sm font-semibold",
         props.class,
       )}

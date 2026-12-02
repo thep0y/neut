@@ -66,7 +66,7 @@ describe("ButtonGroupText", () => {
   });
 
   it("传 class 时内置类名仍然保留（回归）", () => {
-    // 此前源码把 `class={clsx(classes, props.class)}` 写在 `{...props}` 之前，
+    // 此前源码把 `class={cn(classes, props.class)}` 写在 `{...props}` 之前，
     // Solid 的 spread 随后用 node.className 重设，内置类名被整体覆盖，
     // 只剩调用方的 class（classList 反而因为后应用而侥幸保留，现象更隐蔽）。
     const { container } = render(() => (

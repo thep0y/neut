@@ -1,7 +1,7 @@
 import { createMemo, createSignal, omit, merge } from "solid-js";
 import {
   callEventHandler,
-  clsx,
+  cn,
   createChangeEventDetails,
   dataBoolean,
 } from "~/utils";
@@ -49,7 +49,7 @@ export function Toggle(props: ToggleProps): JSX.Element {
       data-slot="toggle"
       data-state={pressed() ? "on" : "off"}
       aria-pressed={dataBoolean(pressed())}
-      class={clsx(
+      class={cn(
         toggleVariants({
           variant: merged.variant,
           size: merged.size,

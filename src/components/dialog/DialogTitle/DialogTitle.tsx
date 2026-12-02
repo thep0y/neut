@@ -1,6 +1,6 @@
 import { createUniqueId, onSettled, omit } from "solid-js";
 import type { DialogTitleProps } from "./DialogTitle.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./DialogTitle.styles";
 import { useDialogContentContext } from "../DialogContent";
 
@@ -22,7 +22,7 @@ export const DialogTitle = (props: DialogTitleProps) => {
     <h2
       id={id}
       data-slot="dialog-title"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

@@ -76,7 +76,7 @@ src/
 ├── components/<name>/       # 一个组件一个目录（kebab-case）
 ├── lib/index.ts             # 兼容出口：re-export @neut/positioner
 ├── types/                   # BaseProps / PolymorphicProps 等公共类型
-├── utils/                   # clsx、mergeRefs、logger、getStyleValue、
+├── utils/                   # cn、mergeRefs、logger、getStyleValue、
 │                            # callEventHandler、createChangeEventDetails、clamp、
 │                            # toKebabCase、roving-navigation
 ├── hooks/                   # 跨组件 hooks（useScrollLock / useScrollEdges / useFontLoader）
@@ -208,8 +208,7 @@ const Component = dynamic(() => props.component ?? "div");
 
 ### 样式
 
-- Tailwind v4（`@tailwindcss/vite`），工具函数是 `clsx`（`~/utils`，re-export `cn` 包，
-  即 shadcn 的 `clsx` + `tailwind-merge` 替代品），**不要**改名为 shadcn 的 `cn`。
+- Tailwind v4（`@tailwindcss/vite`），类名合并工具是 `cn`（`~/utils`，直接来自 `cn` 包）。
 - 多变体组件用 `class-variance-authority`；较大的样式常量抽到 `Xxx.styles.ts`。
 - 组件的公开/主要渲染元素按约定带 `data-slot="<component>-<part>"`，命名与 shadcn 对齐
   （如 `context-menu-content`、`tooltip-trigger`）；少数内部辅助元素可以没有 `data-slot`。
@@ -302,7 +301,7 @@ bun run dev           # http://localhost:7789，手动过一遍受影响的交�
 ## 不要做
 
 - 不要新增 `@radix-ui` / `@base-ui` / `kobalte` 等组件库依赖。
-- 不要把 `clsx` 改成 `cn`，不要绕过 `packages/positioner` 自己引 floating-ui。
+- 不要重新引入 `clsx` 别名，统一使用 `cn`；不要绕过 `packages/positioner` 自己引 floating-ui。
 - 不要手改 `dist/`；不要提交 `dist/`、`dev/dist/`。
 - 不要给根 `tsconfig.json` 加 `dev`/`example` 的包含项来"顺手"检查它们。
 - 不要在 `src/components/*/index.ts` 与 `src/index.ts` 之外额外维护导出清单。

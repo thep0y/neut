@@ -1,6 +1,6 @@
 import { createUniqueId, onSettled, omit } from "solid-js";
 import type { AlertDialogDescriptionProps } from "./AlertDialogDescription.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import classes from "./AlertDialogDescription.styles";
 import { useDialogContentContext } from "~/components/dialog";
 
@@ -20,7 +20,7 @@ export const AlertDialogDescription = (props: AlertDialogDescriptionProps) => {
     <p
       id={id}
       data-slot="alert-dialog-description"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

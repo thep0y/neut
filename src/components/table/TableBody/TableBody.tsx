@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { TableBodyProps } from "./TableBody.types";
 
 export function TableBody(props: TableBodyProps) {
@@ -8,7 +8,7 @@ export function TableBody(props: TableBodyProps) {
     <tbody
       {...rest}
       data-slot="table-body"
-      class={[clsx("[&_tr:last-child]:border-0", props.class)]}
+      class={[cn("[&_tr:last-child]:border-0", props.class)]}
     />
   );
 }

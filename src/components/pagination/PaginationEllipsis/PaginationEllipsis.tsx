@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { PaginationEllipsisProps } from "./PaginationEllipsis.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { Ellipsis } from "@lucide/solid";
 
 export const PaginationEllipsis = (props: PaginationEllipsisProps) => {
@@ -11,7 +11,7 @@ export const PaginationEllipsis = (props: PaginationEllipsisProps) => {
       aria-hidden="true"
       data-slot="pagination-ellipsis"
       class={[
-        clsx(
+        cn(
           "flex size-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
           props.class,
         ),

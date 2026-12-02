@@ -1,5 +1,5 @@
 import { createSignal, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useCarouselContext } from "../Carousel";
 import type { CarouselContentProps } from "./CarouselContent.types";
 import { useCarouselTouchDrag } from "./useCarouselTouchDrag";
@@ -50,7 +50,7 @@ export const CarouselContent = (props: CarouselContentProps) => {
         setViewportEl(el);
         drag.attach(el);
       }}
-      class={clsx(
+      class={cn(
         "overflow-hidden",
         orientation() === "horizontal" ? "touch-pan-y" : "touch-pan-x",
       )}
@@ -63,7 +63,7 @@ export const CarouselContent = (props: CarouselContentProps) => {
           trackRef = el;
         }}
         class={[
-          clsx(
+          cn(
             "flex transition-transform duration-500 ease-out",
             drag.dragging() && "transition-none",
             orientation() === "horizontal" ? "-ml-4" : "-mt-4 flex-col",

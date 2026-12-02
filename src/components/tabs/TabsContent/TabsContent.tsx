@@ -1,5 +1,5 @@
 import { createUniqueId, onSettled, Show, omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import type { TabsContentProps } from "./TabsContent.types";
 import type { JSX } from "@solidjs/web";
@@ -34,7 +34,7 @@ export const TabsContent = (props: TabsContentProps) => {
         aria-labelledby={ctx.getTriggerId(props.value)}
         tabindex="0"
         data-active={selected() ? "" : null}
-        class={[clsx("flex-1 text-sm outline-none", props.class)]}
+        class={[cn("flex-1 text-sm outline-none", props.class)]}
         {...others}
         hidden={!selected() && !!props.forceMount}
         style={style()}

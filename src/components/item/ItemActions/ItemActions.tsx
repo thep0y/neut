@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ItemActionsProps } from "./ItemActions.types";
 
 export const ItemActions = (props: ItemActionsProps) => {
@@ -8,7 +8,7 @@ export const ItemActions = (props: ItemActionsProps) => {
   return (
     <div
       data-slot="item-actions"
-      class={[clsx("flex items-center gap-2", props.class)]}
+      class={[cn("flex items-center gap-2", props.class)]}
       {...others}
     />
   );

@@ -1,4 +1,4 @@
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { Action } from "./Toast.types";
 import type { JSX } from "@solidjs/web";
 
@@ -33,7 +33,7 @@ export function ToastActionButton(props: ToastActionButtonProps): JSX.Element {
     <button
       type="button"
       data-slot={isAction() ? "toast-action" : "toast-cancel"}
-      class={clsx(
+      class={cn(
         "h-6 shrink-0 rounded-[min(var(--radius-md),10px)] px-2 text-xs font-medium outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring/50",
         VARIANT_CLASS[props.variant],
         props.class,

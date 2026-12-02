@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { contextMenuShortcutClass } from "../context-menu.styles";
 import type { ContextMenuShortcutProps } from "./ContextMenuShortcut.types";
 
@@ -13,7 +13,7 @@ export function ContextMenuShortcut(props: ContextMenuShortcutProps) {
   return (
     <span
       data-slot="context-menu-shortcut"
-      class={clsx(contextMenuShortcutClass, props.class)}
+      class={cn(contextMenuShortcutClass, props.class)}
       {...rest}
     >
       {props.children}

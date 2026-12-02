@@ -1,5 +1,5 @@
 import { createUniqueId, omit, onSettled, useContext } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { ContextMenuGroupContext } from "../context-menu.context";
 import { contextMenuLabelClass } from "../context-menu.styles";
 import type { ContextMenuLabelProps } from "./ContextMenuLabel.types";
@@ -29,7 +29,7 @@ export function ContextMenuLabel(props: ContextMenuLabelProps) {
       id={id}
       data-slot="context-menu-label"
       data-inset={props.inset ? "" : undefined}
-      class={clsx(contextMenuLabelClass, props.class)}
+      class={cn(contextMenuLabelClass, props.class)}
       {...rest}
     >
       {props.children}

@@ -1,6 +1,6 @@
 import { For, omit } from "solid-js";
 import { PopoverContent } from "~/components/popover";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { TimePickerColumn } from "../TimePickerColumn";
 import { useTimePickerContext } from "../TimePicker/TimePicker.context";
 import type { TimePickerContentProps } from "./TimePickerContent.types";
@@ -33,7 +33,7 @@ export function TimePickerContent(props: TimePickerContentProps): JSX.Element {
       side={props.side ?? "bottom"}
       align={props.align ?? "start"}
       sideOffset={props.sideOffset}
-      class={clsx("w-auto p-2", props.class)}
+      class={cn("w-auto p-2", props.class)}
       {...rest}
     >
       <div

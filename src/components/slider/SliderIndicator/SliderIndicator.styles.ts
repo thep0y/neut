@@ -1,6 +1,6 @@
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
-export const classes = clsx(
+export const classes = cn(
   "bg-primary select-none",
   "data-[orientation=horizontal]:relative data-[orientation=horizontal]:h-full data-[orientation=horizontal]:inset-s-(--start-position) data-[orientation=horizontal]:w-(--relative-size)",
   "data-[orientation=vertical]:absolute data-[orientation=vertical]:w-full data-[orientation=vertical]:h-(--start-position) data-[orientation=vertical]:bottom-(--relative-size)",

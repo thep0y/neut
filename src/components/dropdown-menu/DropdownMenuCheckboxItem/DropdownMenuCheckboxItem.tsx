@@ -1,6 +1,6 @@
 import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
-import { clsx, dataBoolean } from "~/utils";
+import { cn, dataBoolean } from "~/utils";
 import { useMenuCheckableItem } from "~/components/context-menu/context-menu.items";
 import {
   dropdownMenuCheckableItemClass,
@@ -52,7 +52,7 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
       onClick={handleClick}
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
-      class={clsx(dropdownMenuCheckableItemClass, props.class)}
+      class={cn(dropdownMenuCheckableItemClass, props.class)}
       {...rest}
     >
       <span class={dropdownMenuIndicatorClass}>

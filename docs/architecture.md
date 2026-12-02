@@ -27,7 +27,7 @@ src/
 │   └── DESIGN.md                # 复杂组件的设计文档（中文）
 ├── lib/index.ts                 # 兼容出口：re-export @neut/positioner
 ├── types/                       # BaseProps / PolymorphicProps 等
-├── utils/                       # clsx / mergeRefs / 事件详情 / roving navigation
+├── utils/                       # cn / mergeRefs / 事件详情 / roving navigation
 ├── hooks/                       # 跨组件 hooks
 └── styles/                      # Tailwind 入口、动画、i18n 字体
 
@@ -110,7 +110,7 @@ const Component = dynamic(() => props.component ?? "div");
 
 ## 6. 样式与状态属性
 
-- Tailwind v4；类名合并用 `clsx`（`~/utils`，底层是 `cn` 包），不要改名成 `cn`。
+- Tailwind v4；类名合并用 `cn`（`~/utils`，直接来自 `cn` 包）。
 - 变体用 `class-variance-authority`；较大的样式常量放 `*.styles.ts`。
 - 组件的公开/主要渲染元素按约定带 `data-slot="<component>-<part>"`，命名与 shadcn 对齐；
   少数内部辅助元素没有 `data-slot`，以源码为准。

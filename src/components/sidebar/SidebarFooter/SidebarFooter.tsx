@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SidebarFooterProps } from "./SidebarFooter.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export const SidebarFooter = (props: SidebarFooterProps) => {
   const others = omit(props, "class");
@@ -9,7 +9,7 @@ export const SidebarFooter = (props: SidebarFooterProps) => {
     <div
       data-slot="sidebar-footer"
       data-sidebar="footer"
-      class={[clsx("flex flex-col gap-2 p-2", props.class)]}
+      class={[cn("flex flex-col gap-2 p-2", props.class)]}
       {...others}
     />
   );

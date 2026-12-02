@@ -1,5 +1,5 @@
 import { Show, omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { DialogSurface } from "~/components/dialog";
 import { SheetClose } from "../SheetClose";
 import { closeClasses, contentBase, sideClasses } from "./SheetContent.styles";
@@ -23,7 +23,7 @@ export const SheetContent = (props: SheetContentProps) => {
       role="dialog"
       data-slot="sheet-content"
       data-side={merged.side}
-      class={[clsx(contentBase, sideClasses(merged.side), merged.class)]}
+      class={[cn(contentBase, sideClasses(merged.side), merged.class)]}
       children={() => [
         merged.children,
         <Show when={merged.showCloseButton}>

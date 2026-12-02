@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { useQuestionnaireInput } from "./useQuestionnaireInput";
 import type { QuestionnaireInputProps } from "../questionnaire.types";
 
@@ -66,7 +66,7 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
         data-empty={engine.filled() ? undefined : ""}
         data-disabled={engine.isDisabled() ? "" : undefined}
         data-invalid={engine.invalid() ? "" : undefined}
-        class={[clsx(inputClasses, props.class)]}
+        class={[cn(inputClasses, props.class)]}
       />
     </div>
   );

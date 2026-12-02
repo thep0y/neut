@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx, createRefEffect } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerContentProps } from "../message-scroller.types";
 
@@ -37,7 +37,7 @@ export function MessageScrollerContent(props: MessageScrollerContentProps) {
             ? "true"
             : "false"
       }
-      class={[clsx("flex h-max min-h-full flex-col gap-6", props.class)]}
+      class={[cn("flex h-max min-h-full flex-col gap-6", props.class)]}
     >
       {props.children}
       <div

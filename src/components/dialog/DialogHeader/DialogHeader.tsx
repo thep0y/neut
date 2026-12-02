@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { DialogHeaderProps } from "./DialogHeader.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./DialogHeader.styles";
 
 export const DialogHeader = (props: DialogHeaderProps) => {
@@ -9,7 +9,7 @@ export const DialogHeader = (props: DialogHeaderProps) => {
   return (
     <div
       data-slot="dialog-header"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     />
   );

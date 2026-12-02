@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { FieldContentProps } from "./FieldContent.types";
 
 export const FieldContent = (props: FieldContentProps) => {
@@ -9,7 +9,7 @@ export const FieldContent = (props: FieldContentProps) => {
     <div
       data-slot="field-content"
       class={[
-        clsx(
+        cn(
           "group/field-content flex flex-1 flex-col gap-0.5 leading-snug",
           props.class,
         ),

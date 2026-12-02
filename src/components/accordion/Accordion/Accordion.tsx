@@ -1,5 +1,5 @@
 import { omit, merge } from "solid-js";
-import { callEventHandler, clsx } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import { AccordionProvider } from "./Accordion.context";
 import type { AccordionProps } from "./Accordion.types";
 import { useAccordion } from "./useAccordion";
@@ -43,7 +43,7 @@ export const Accordion = (props: AccordionProps) => {
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: 键盘由容器在 trigger 之间 roving，section 自身不是交互控件
     <section
-      class={[clsx(s, merged.class)]}
+      class={[cn(s, merged.class)]}
       data-orientation={merged.orientation}
       data-slot="accordion"
       dir={merged.dir}

@@ -1,4 +1,4 @@
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { JSX } from "@solidjs/web";
 
 export function ComboboxLabel(props: {
@@ -8,7 +8,7 @@ export function ComboboxLabel(props: {
   return (
     <div
       data-slot="combobox-label"
-      class={clsx("px-2 py-1.5 text-xs text-muted-foreground", props.class)}
+      class={cn("px-2 py-1.5 text-xs text-muted-foreground", props.class)}
     >
       {props.children}
     </div>

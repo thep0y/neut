@@ -129,7 +129,7 @@ describe("Toast 渲染", () => {
   });
 
   it("class 与 classes 合并进 li 的 class", () => {
-    // 注意：clsx 内部用 tailwind-merge，形如 from-* 的名字会被判为冲突而只留最后一个
+    // 注意：cn 内部用 tailwind-merge，形如 from-* 的名字会被判为冲突而只留最后一个
     const { element } = renderToast(
       { class: "toaster-custom" },
       { class: "toast-custom", classes: { toast: "classes-custom" } },

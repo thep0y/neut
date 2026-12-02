@@ -1,6 +1,6 @@
 import { ChevronDown } from "@lucide/solid";
 import { omit } from "solid-js";
-import { callEventHandler, clsx, dataBoolean } from "~/utils";
+import { callEventHandler, cn, dataBoolean } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { useAccordionItemContext } from "../AccordionItem/AccordionItem.context";
 import type { AccordionTriggerProps } from "./AccordionTrigger.types";
@@ -36,7 +36,7 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
         aria-expanded={dataBoolean(open())}
         aria-disabled={dataBoolean(disabled())}
         data-accordion-trigger=""
-        class={[clsx(classes.button, props.class)]}
+        class={[cn(classes.button, props.class)]}
         onClick={handleClick}
         data-orientation={ctx.orientation}
         data-open={dataBoolean(open())}

@@ -4,7 +4,7 @@ import type {
   BreadcrumbLinkProps,
   ResolvedBreadcrumbLinkProps,
 } from "./BreadcrumbLink.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./BreadcrumbLink.styles";
 
 export const BreadcrumbLink = <T extends ValidComponent = "a">(
@@ -22,7 +22,7 @@ export const BreadcrumbLink = <T extends ValidComponent = "a">(
     <Component
       href={merged.href}
       data-slot="breadcrumb-link"
-      class={[clsx(classes, merged.class)]}
+      class={[cn(classes, merged.class)]}
       {...others}
     />
   );

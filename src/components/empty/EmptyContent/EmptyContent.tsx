@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { ComponentProps } from "@solidjs/web";
 
 export function EmptyContent(props: ComponentProps<"div">) {
@@ -7,7 +7,7 @@ export function EmptyContent(props: ComponentProps<"div">) {
   return (
     <div
       data-slot="empty-content"
-      class={clsx(
+      class={cn(
         "flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance",
         props.class,
       )}

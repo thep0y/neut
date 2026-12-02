@@ -1,3 +1,3 @@
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
-export const classes = clsx("size-4", "animate-spin");
+export const classes = cn("size-4", "animate-spin");

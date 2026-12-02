@@ -1,6 +1,6 @@
 import { omit, merge } from "solid-js";
 import type { DialogOverlayProps } from "./DialogOverlay.types";
-import { clsx, dataBoolean } from "~/utils";
+import { cn, dataBoolean } from "~/utils";
 import { classes } from "./DialogOverlay.styles";
 import { useDialogContext } from "../Dialog";
 
@@ -18,7 +18,7 @@ export const DialogOverlay = (props: DialogOverlayProps) => {
       role="presentation"
       aria-hidden="true"
       data-open={dataBoolean(open())}
-      class={[clsx(classes, merged.class)]}
+      class={[cn(classes, merged.class)]}
       onClick={(
         event: MouseEvent & {
           currentTarget: HTMLDivElement;

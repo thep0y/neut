@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import type { TimePickerOptionProps } from "./TimePickerOption.types";
 import type { JSX } from "@solidjs/web";
 
@@ -46,7 +46,7 @@ export function TimePickerOption(props: TimePickerOptionProps): JSX.Element {
       data-selected={props.selected ? "true" : undefined}
       data-highlighted={props.selected ? "true" : undefined}
       data-disabled={props.disabled ? "" : undefined}
-      class={clsx(
+      class={cn(
         "flex h-8 w-full cursor-pointer items-center justify-center rounded-md text-sm tabular-nums select-none",
         "hover:bg-muted",
         "data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground data-[selected=true]:hover:bg-primary",

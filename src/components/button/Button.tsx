@@ -1,7 +1,7 @@
 import { children, createMemo, createUniqueId, omit, merge } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { dynamic, type ValidComponent } from "@solidjs/web";
-import { clsx, logger } from "~/utils";
+import { cn, logger } from "~/utils";
 import s from "./Button.styles";
 import type { ButtonProps, ButtonValidElement } from "./Button.types";
 
@@ -74,7 +74,7 @@ export const Button = <T extends ButtonValidElement = "button">(
       }
       onClick={merged.onClick}
       class={[
-        clsx(
+        cn(
           s({
             variant: merged.variant,
             size: iconOnly() ? undefined : merged.size,

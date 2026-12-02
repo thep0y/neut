@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { callEventHandler } from "~/utils";
 import {
   createToggleGroupState,
@@ -75,7 +75,7 @@ export function ToggleGroup<TValue extends ToggleGroupValue = ToggleGroupValue>(
       dir={props.dir}
       // --gap 作为 spacing 的样式入口,用户 style 可覆盖
       style={{ "--gap": ctx.spacing(), ...props.style } as JSX.CSSProperties}
-      class={[clsx(toggleGroupVariants(), props.class)]}
+      class={[cn(toggleGroupVariants(), props.class)]}
       onKeyDown={(e) => {
         callEventHandler(props.onKeyDown, e);
         if (!e.defaultPrevented) handleKeyDown(e);

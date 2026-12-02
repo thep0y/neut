@@ -1,5 +1,5 @@
 import { omit, merge } from "solid-js";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { bubbleReactionsVariants } from "./BubbleReactions.styles";
 import type { BubbleReactionsProps } from "./BubbleReactions.types";
 
@@ -18,7 +18,7 @@ export function BubbleReactions(props: BubbleReactionsProps) {
       data-align={merged.align}
       data-side={merged.side}
       class={[
-        clsx(
+        cn(
           bubbleReactionsVariants({ side: merged.side, align: merged.align }),
           merged.class,
         ),

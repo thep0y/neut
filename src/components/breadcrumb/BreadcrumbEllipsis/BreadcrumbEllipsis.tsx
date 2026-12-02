@@ -1,7 +1,7 @@
 import { omit } from "solid-js";
 import type { BreadcrumbEllipsisProps } from "./BreadcrumbEllipsis.types";
 import { classes } from "./BreadcrumbEllipsis.styles";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { Ellipsis } from "@lucide/solid";
 
 export const BreadcrumbEllipsis = (props: BreadcrumbEllipsisProps) => {
@@ -12,7 +12,7 @@ export const BreadcrumbEllipsis = (props: BreadcrumbEllipsisProps) => {
       data-slot="breadcrumb-ellipsis"
       role="presentation"
       aria-hidden="true"
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     >
       <Ellipsis />

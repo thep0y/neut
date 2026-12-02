@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { ProgressProps } from "./Progress.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import { classes } from "./Progress.styles";
 import { ProgressTrack } from "../ProgressTrack";
 import { ProgressIndicator } from "../ProgressIndicator";
@@ -20,7 +20,7 @@ export const Progress = (props: ProgressProps) => {
       aria-valuetext={`${props.value}%`}
       role="progressbar"
       data-progressing={props.value > 0 && props.value < 100 ? "true" : "false"}
-      class={[clsx(classes, props.class)]}
+      class={[cn(classes, props.class)]}
       {...others}
     >
       <ProgressContext

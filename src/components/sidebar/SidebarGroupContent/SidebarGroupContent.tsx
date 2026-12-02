@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import type { SidebarGroupContentProps } from "./SidebarGroupContent.types";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 
 export const SidebarGroupContent = (props: SidebarGroupContentProps) => {
   const others = omit(props, "class");
@@ -9,7 +9,7 @@ export const SidebarGroupContent = (props: SidebarGroupContentProps) => {
     <div
       data-slot="sidebar-group-content"
       data-sidebar="group-content"
-      class={[clsx("w-full text-sm", props.class)]}
+      class={[cn("w-full text-sm", props.class)]}
       {...others}
     />
   );

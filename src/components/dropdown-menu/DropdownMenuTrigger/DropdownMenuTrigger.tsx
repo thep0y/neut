@@ -2,7 +2,7 @@ import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
 import {
-  clsx,
+  cn,
   createRefEffect,
   mergeRefs,
   dataBoolean,
@@ -40,7 +40,7 @@ export const DropdownMenuTrigger = <
       aria-controls={ctx.open() ? ctx.contentId : undefined}
       data-state={ctx.open() ? "open" : "closed"}
       data-popup-open={ctx.open() ? "" : undefined}
-      class={clsx(props.class)}
+      class={cn(props.class)}
     />
   );
 };
