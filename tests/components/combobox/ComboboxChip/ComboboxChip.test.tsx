@@ -54,6 +54,10 @@ describe("ComboboxChip", () => {
     flush();
 
     expect(bySlot("combobox-chip-remove")).not.toBeNull();
+    expect(bySlot("combobox-chip-remove")).toHaveAttribute(
+      "aria-label",
+      "Remove",
+    );
   });
 
   it("showRemove=false 时不渲染删除按钮", () => {
