@@ -29,7 +29,12 @@ export function findScroller(
   let node: Element | null = target;
   while (node && node !== popup) {
     const style = getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
+    // 脱离文档的元素（测试/SSR 构造）没有 computed style，退回 inline style；
+    // 真实浏览器中 computed style 始终可用，不会走到这条回退。
+    const inline = (node as HTMLElement).style;
+    const overflow = horizontal
+      ? style.overflowX || inline.overflowX
+      : style.overflowY || inline.overflowY;
     const scrollable =
       /auto|scroll/.test(overflow) &&
       (horizontal
