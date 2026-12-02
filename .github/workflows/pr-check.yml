@@ -17,7 +17,6 @@ on:
             - "tsconfig.json"
             - "vite.config.ts"
             - "vite.config.ssr.ts"
-            - "vite.config.dev.ts"
             - "vite.shared.ts"
             - "dev/**"
             - "docs/**"
