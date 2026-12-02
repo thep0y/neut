@@ -8,7 +8,7 @@ import { flush } from "solid-js";
  * Label 测试。
  *
  * 实现要点（决定了断言该怎么写）：
- * - 渲染原生 `<label data-slot="label">`；`class` 走 clsx 合并，`classList` 原样透传；
+ * - 渲染原生 `<label data-slot="label">`；`class` 走 cn 合并，`classList` 原样透传；
  * - 点击转发是**手动**的：`for` 存在时用 `[aria-labelledby="<for>"]` 找关联控件并
  *   `click()`；没有 `for` 时在自身子树里找 `[aria-labelledby]`，先 `preventDefault()`
  *   再手动 `click()`——把原生的 label 转发取消掉，避免叠加成两次。

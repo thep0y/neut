@@ -2,7 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import buttonStyles from "~/components/button/Button.styles";
 import { SheetClose } from "~/components/sheet/SheetClose/SheetClose";
-import { clsx } from "~/utils";
+import { cn } from "~/utils";
 import {
   dialogContextWrapper,
   fakeDialogContext,
@@ -24,7 +24,7 @@ function expectedClass(opts: {
   size?: "sm" | "lg";
   iconSize?: "sm" | "lg";
 }) {
-  return clsx(buttonStyles(opts)).split(" ");
+  return cn(buttonStyles(opts)).split(" ");
 }
 
 describe("SheetClose - 默认关闭按钮", () => {
