@@ -100,6 +100,29 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     index: number;
   } | null = null;
   let pendingFrame: number | null = null;
+  let initialVisibilityObserver: IntersectionObserver | null = null;
+
+  /** 首屏在视口外时先不测量：等滚动到附近再应用初始定位，避免整页组件同时排版 */
+  const deferredInitialViewport = (): HTMLElement | undefined => {
+    const viewport = options.viewport();
+    if (!viewport || viewport.clientHeight <= 0) return undefined;
+    if (typeof IntersectionObserver === "undefined") return undefined;
+    const rect = viewport.getBoundingClientRect();
+    if (rect.bottom > 0 && rect.top < window.innerHeight) return undefined;
+    return viewport;
+  };
+
+  const scheduleInitialMeasureWhenVisible = (viewport: HTMLElement) => {
+    if (initialVisibilityObserver) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      initialVisibilityObserver = null;
+      handleContentChange();
+    });
+    initialVisibilityObserver = observer;
+    observer.observe(viewport);
+  };
 
   const capturePrependAnchor = () => {
     const viewport = options.viewport();
@@ -399,11 +422,25 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     const list = options.measure.items();
     const previousCount = itemCount;
     const previousFirst = firstItem;
-    itemCount = list.length;
-    firstItem = list[0] ?? null;
 
     // 空会话不隐藏视口（data-pending-scroll 跳过）
     if (list.length === 0) setPendingScroll(false);
+
+    if (
+      itemCount === 0 &&
+      list.length > 0 &&
+      !defaultApplied &&
+      !pendingMessage
+    ) {
+      const deferredViewport = deferredInitialViewport();
+      if (deferredViewport) {
+        scheduleInitialMeasureWhenVisible(deferredViewport);
+        return;
+      }
+    }
+
+    itemCount = list.length;
+    firstItem = list[0] ?? null;
 
     if (flushPendingScrollToMessage()) {
       capturePrependAnchor();
@@ -476,6 +513,8 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
       if (pendingMessage?.id === id) schedulePendingFlush();
     },
     dispose() {
+      initialVisibilityObserver?.disconnect();
+      initialVisibilityObserver = null;
       if (pendingFrame !== null) {
         window.cancelAnimationFrame(pendingFrame);
         pendingFrame = null;
