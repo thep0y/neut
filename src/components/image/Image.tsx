@@ -67,18 +67,21 @@ export const Image: Component<ImageProps> = (props) => {
   const imgMeta = () => result().meta;
 
   // dev 校验与 LCP 追踪都是开发期副作用，放到 effect apply，不在 memo compute 里执行。
-  createEffect(
-    () => result().meta.runDevChecks,
-    (run) => {
-      run?.();
-    },
-  );
-  createEffect(
-    () => result().meta.lcp,
-    (lcp) => {
-      if (lcp) trackImageForLcp(lcp);
-    },
-  );
+  // 生产构建里整个分支被静态裁掉，dev-checks 不会进入 fetch/执行路径。
+  if (!import.meta.env.PROD) {
+    createEffect(
+      () => result().meta.runDevChecks,
+      (run) => {
+        run?.();
+      },
+    );
+    createEffect(
+      () => result().meta.lcp,
+      (lcp) => {
+        if (lcp) trackImageForLcp(lcp);
+      },
+    );
+  }
 
   return (
     <>

@@ -251,7 +251,7 @@ export function getImgProps(
     }),
     meta: {
       unoptimized,
-      ...(deferDevChecks ? { runDevChecks } : {}),
+      ...(deferDevChecks && !import.meta.env.PROD ? { runDevChecks } : {}),
       preload: merged.preload || merged.priority,
       placeholder: merged.placeholder,
       fill,

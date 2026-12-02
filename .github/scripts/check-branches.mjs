@@ -55,7 +55,11 @@ const UNREACHABLE = new Map([
   ],
 
   [
-    "src/components/image/Image.tsx:79",
+    "src/components/image/Image.tsx:71",
+    "import.meta.env.PROD 被 Vite 在转换期静态替换；测试环境恒为 DEV，生产侧分支不可达",
+  ],
+  [
+    "src/components/image/Image.tsx:81",
     "lcp 只在非 PROD 构建存在；生产构建由 Vite 静态替换后该分支不进入测试覆盖，dev/test 侧恒为真",
   ],
   [
