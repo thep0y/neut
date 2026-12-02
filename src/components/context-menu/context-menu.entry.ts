@@ -20,7 +20,7 @@ interface UseContextMenuEntryOptions {
   openPopup?: (reason: ContextMenuChangeEventReason, event?: Event) => void;
 }
 
-interface UseContextMenuEntryResult {
+export interface UseContextMenuEntryResult {
   popup: ContextMenuPopupContextValue;
   /** 稳定的 DOM id,直接用于 id / aria-activedescendant */
   id: string;
