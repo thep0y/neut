@@ -1,4 +1,4 @@
-import { mergeProps, splitProps } from "solid-js";
+import { omit, merge } from "solid-js";
 import { Button } from "~/components/button";
 import { clsx } from "~/utils";
 import type { MouseEventHandler } from "~/types";
@@ -26,7 +26,7 @@ function defaultLabel(kind: NavigationKind) {
 
 function NavButton(props: NavButtonProps) {
   const root = useQuestionnaireRootContext("QuestionnaireNavigation");
-  const merged = mergeProps(
+  const merged = merge(
     {
       variant: undefined,
       size: "md" as const,
@@ -34,21 +34,21 @@ function NavButton(props: NavButtonProps) {
     },
     props,
   );
-  const [local, rest] = splitProps(merged, [
+  const rest = omit(
+    merged,
     "kind",
     "class",
-    "classList",
     "variant",
     "size",
     "disabled",
     "onClick",
     "children",
     "type",
-  ]);
+  );
 
   const visible = () => {
     const state = root.state();
-    switch (local.kind) {
+    switch (merged.kind) {
       case "previous":
         return state.total > 1 && !state.first;
       case "next":
@@ -62,56 +62,57 @@ function NavButton(props: NavButtonProps) {
 
   const shortcut = () =>
     visible() &&
-    !local.disabled &&
-    (local.kind === "next" || local.kind === "submit")
+    !merged.disabled &&
+    (merged.kind === "next" || merged.kind === "submit")
       ? "Enter"
       : null;
 
   const handleClick: MouseEventHandler<"button"> = (event) => {
-    const userOnClick = local.onClick as
+    const userOnClick = merged.onClick as
       | ((e: typeof event) => void)
       | [(data: unknown, e: typeof event) => void, unknown]
       | undefined;
     if (Array.isArray(userOnClick)) userOnClick[0](userOnClick[1], event);
     else userOnClick?.(event);
     if (event?.defaultPrevented) return;
-    if (local.kind === "previous") root.goPrevious();
-    else if (local.kind === "skip") root.skipCurrent();
-    else if (local.kind === "next") root.goNext();
+    if (merged.kind === "previous") root.goPrevious();
+    else if (merged.kind === "skip") root.skipCurrent();
+    else if (merged.kind === "next") root.goNext();
   };
 
   return (
     <Button
-      {...rest}
-      type={local.type ?? (local.kind === "submit" ? "submit" : "button")}
+      {...(rest as unknown as Record<string, unknown>)}
+      type={merged.type ?? (merged.kind === "submit" ? "submit" : "button")}
       variant={
-        local.variant ??
-        (local.kind === "previous" || local.kind === "skip"
+        merged.variant ??
+        (merged.kind === "previous" || merged.kind === "skip"
           ? "outline"
           : "primary")
       }
-      size={local.size}
-      disabled={local.disabled}
+      size={merged.size}
+      disabled={merged.disabled}
       onClick={handleClick}
-      data-slot={`questionnaire-${local.kind}`}
+      data-slot={`questionnaire-${merged.kind}`}
       data-visible={visible() ? "" : undefined}
       data-hidden={visible() ? undefined : ""}
       data-status={root.activeItemStatus() ?? undefined}
       data-shortcut={shortcut() ?? undefined}
-      data-disabled={local.disabled ? "" : undefined}
-      aria-hidden={!visible() ? true : undefined}
+      data-disabled={merged.disabled ? "" : undefined}
+      aria-hidden={!visible() ? "true" : undefined}
       aria-keyshortcuts={shortcut() ?? undefined}
       hidden={!visible()}
       inert={!visible()}
-      tabIndex={visible() ? 0 : -1}
-      class={clsx(
-        local.kind === "previous" && "justify-self-start",
-        local.kind !== "previous" && "justify-self-end",
-        local.class,
-      )}
-      classList={local.classList}
+      tabindex={visible() ? 0 : -1}
+      class={[
+        clsx(
+          merged.kind === "previous" && "justify-self-start",
+          merged.kind !== "previous" && "justify-self-end",
+          merged.class,
+        ),
+      ]}
     >
-      {local.children ?? defaultLabel(local.kind)}
+      {merged.children ?? defaultLabel(merged.kind)}
     </Button>
   );
 }

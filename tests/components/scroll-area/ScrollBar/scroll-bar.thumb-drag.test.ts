@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createThumbDrag } from "~/components/scroll-area/ScrollBar/scroll-bar.thumb-drag";
 import type { Orientation } from "~/components/scroll-area/ScrollBar/ScrollBar.utils";
+import { flush } from "solid-js";
 
 function metrics<T extends HTMLElement>(
   el: T,
@@ -81,9 +82,7 @@ function setup(
   return { viewport, track, thumb, session, onDragChange, startDrag, move, up };
 }
 
-afterEach(() => {
-  document.body.innerHTML = "";
-});
+afterEach(() => {});
 
 describe("createThumbDrag 前置条件", () => {
   it("没有 viewport 时不进入拖动（但仍阻止默认行为）", () => {
@@ -91,7 +90,10 @@ describe("createThumbDrag 前置条件", () => {
 
     const event = startDrag();
 
+    flush();
+
     expect(event.defaultPrevented).toBe(true);
+    flush();
     expect(onDragChange).not.toHaveBeenCalled();
   });
 
@@ -100,6 +102,8 @@ describe("createThumbDrag 前置条件", () => {
 
     startDrag();
 
+    flush();
+
     expect(onDragChange).not.toHaveBeenCalled();
   });
 
@@ -107,6 +111,8 @@ describe("createThumbDrag 前置条件", () => {
     const { onDragChange, session } = setup({ withThumb: false });
 
     session.start(pointer("pointerdown"));
+
+    flush();
 
     expect(onDragChange).not.toHaveBeenCalled();
   });
@@ -121,8 +127,12 @@ describe("createThumbDrag 拖动", () => {
 
     const event = startDrag();
 
+    flush();
+
     expect(event.defaultPrevented).toBe(true);
+    flush();
     expect(bubbled).not.toHaveBeenCalled();
+    flush();
     expect(onDragChange).toHaveBeenCalledWith(true);
 
     document.body.removeEventListener("pointerdown", bubbled);
@@ -134,6 +144,8 @@ describe("createThumbDrag 拖动", () => {
     startDrag({ clientY: 0 });
     move({ clientY: 50 });
 
+    flush();
+
     expect(viewport.scrollTop).toBe(100);
   });
 
@@ -143,6 +155,8 @@ describe("createThumbDrag 拖动", () => {
     startDrag({ clientX: 0 });
     move({ clientX: 50 });
 
+    flush();
+
     expect(viewport.scrollLeft).toBe(100);
   });
 
@@ -151,9 +165,11 @@ describe("createThumbDrag 拖动", () => {
 
     startDrag({ clientY: 0 });
     move({ clientY: -500 });
+    flush();
     expect(viewport.scrollTop).toBe(0);
 
     move({ clientY: 5000 });
+    flush();
     expect(viewport.scrollTop).toBe(600);
   });
 
@@ -165,7 +181,10 @@ describe("createThumbDrag 拖动", () => {
     up();
     move({ clientY: 200 });
 
+    flush();
+
     expect(onDragChange).toHaveBeenLastCalledWith(false);
+    flush();
     expect(viewport.scrollTop).toBe(100);
   });
 });
@@ -178,7 +197,10 @@ describe("createThumbDrag 解绑", () => {
     session.dispose();
     move({ clientY: 100 });
 
+    flush();
+
     expect(onDragChange).toHaveBeenLastCalledWith(false);
+    flush();
     expect(viewport.scrollTop).toBe(0);
   });
 
@@ -186,6 +208,8 @@ describe("createThumbDrag 解绑", () => {
     const { session, onDragChange } = setup();
 
     session.dispose();
+
+    flush();
 
     expect(onDragChange).not.toHaveBeenCalled();
   });
@@ -196,6 +220,8 @@ describe("createThumbDrag 解绑", () => {
     startDrag({ clientY: 0 });
     up();
     session.dispose();
+
+    flush();
 
     expect(onDragChange).toHaveBeenCalledTimes(2); // true 一次、false 一次
   });

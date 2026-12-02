@@ -1,8 +1,8 @@
 import { render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { ContextMenu } from "~/components/context-menu/ContextMenu/ContextMenu";
 import { ContextMenuContent } from "~/components/context-menu/ContextMenuContent/ContextMenuContent";
 import { ContextMenuTrigger } from "~/components/context-menu/ContextMenuTrigger/ContextMenuTrigger";
+import type { JSX } from "@solidjs/web";
 
 /**
  * context-menu 组件层测试的私有脚手架。

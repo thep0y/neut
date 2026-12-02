@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DatePicker } from "~/components/date-picker/DatePicker/DatePicker";
 
@@ -22,6 +22,13 @@ function content(): HTMLElement | null {
   return document.querySelector('[data-slot="popover-content"]');
 }
 
+/** jsdom 不触发 CSS animation；派发 animationend 走完 Presence 退场。 */
+function finishExit() {
+  const el = content();
+  if (el) fireEvent.animationEnd(el);
+  flush();
+}
+
 function calendarRoot(): HTMLElement | null {
   return document.querySelector('[data-slot="calendar"]');
 }
@@ -35,10 +42,10 @@ function dayButton(day: Date): HTMLButtonElement | null {
 
 function openPicker(container: HTMLElement): void {
   fireEvent.click(triggerOf(container));
+  flush();
 }
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -48,17 +55,48 @@ describe("DatePicker - 浮层开关", () => {
       <DatePicker defaultValue={APRIL_29_2025} locale="en-US" />
     ));
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(calendarRoot()).toBeNull();
 
     openPicker(container);
 
+    flush();
+
     expect(content()).not.toBeNull();
+    flush();
     expect(calendarRoot()).not.toBeNull();
+    flush();
     expect(triggerOf(container).getAttribute("aria-expanded")).toBe("true");
+    flush();
     expect(triggerOf(container).getAttribute("data-state")).toBe("open");
     // 默认 align=start：PopoverContent 的 data-align 由最终 placement 推导
+    flush();
     expect(content()?.getAttribute("data-align")).toBe("start");
+  });
+
+  it("受控 value 变化时，打开中的日历月份跟随", () => {
+    const [value, setValue] = createSignal<Date | undefined>(
+      new Date(2025, 3, 29),
+    );
+    const { container } = render(() => (
+      <DatePicker
+        value={value()}
+        onValueChange={(next) => setValue(next as Date | undefined)}
+        locale="en-US"
+      />
+    ));
+
+    flush();
+    openPicker(container);
+    expect(document.body.textContent).toContain("April 2025");
+
+    setValue(new Date(2025, 5, 15));
+    flush();
+
+    expect(document.body.textContent).toContain("June 2025");
   });
 
   it("disabled 时点击 trigger 不打开浮层", () => {
@@ -66,7 +104,10 @@ describe("DatePicker - 浮层开关", () => {
 
     openPicker(container);
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(triggerOf(container).disabled).toBe(true);
   });
 
@@ -76,12 +117,16 @@ describe("DatePicker - 浮层开关", () => {
     ));
 
     fireEvent.keyDown(triggerOf(container), { key: "Enter" });
+    flush();
     expect(calendarRoot()).not.toBeNull();
 
     fireEvent.keyDown(triggerOf(container), { key: "Escape" });
+    flush();
+    finishExit();
     expect(content()).toBeNull();
 
     fireEvent.keyDown(triggerOf(container), { key: "ArrowDown" });
+    flush();
     expect(calendarRoot()).not.toBeNull();
   });
 });
@@ -101,10 +146,17 @@ describe("DatePicker - 选择日期", () => {
     const target = new Date(2025, 3, 15);
     fireEvent.click(dayButton(target)!);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onValueChange.mock.calls[0][0]).toEqual(target);
+    flush();
+    finishExit();
     expect(content()).toBeNull();
+    flush();
     expect(triggerOf(container).textContent).toContain("April 15, 2025");
+    flush();
     expect(triggerOf(container).hasAttribute("data-empty")).toBe(false);
   });
 
@@ -115,14 +167,19 @@ describe("DatePicker - 选择日期", () => {
 
     openPicker(container);
     fireEvent.click(dayButton(new Date(2025, 3, 15))!);
+    flush();
     openPicker(container);
+
+    flush();
 
     expect(dayButton(new Date(2025, 3, 15))?.getAttribute("aria-pressed")).toBe(
       "true",
     );
+    flush();
     expect(
       dayButton(new Date(2025, 3, 15))?.getAttribute("data-selected-single"),
     ).toBe("true");
+    flush();
     expect(triggerOf(container).textContent).toContain("April 15, 2025");
   });
 
@@ -141,10 +198,14 @@ describe("DatePicker - 选择日期", () => {
     const target = new Date(2025, 3, 10);
     fireEvent.click(dayButton(target)!);
 
+    flush();
+
     expect(onValueChange).toHaveBeenLastCalledWith(target);
+    flush();
     expect(triggerOf(container).textContent).toContain("April 29, 2025");
 
     setValue(target);
+    flush();
     expect(triggerOf(container).textContent).toContain("April 10, 2025");
   });
 
@@ -164,11 +225,15 @@ describe("DatePicker - 选择日期", () => {
     const tooEarly = dayButton(new Date(2025, 3, 5))!;
     const tooLate = dayButton(new Date(2025, 3, 25))!;
 
+    flush();
+
     expect(tooEarly.disabled).toBe(true);
+    flush();
     expect(tooLate.disabled).toBe(true);
 
     fireEvent.click(tooEarly);
     fireEvent.click(tooLate);
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });
@@ -190,13 +255,54 @@ describe("DatePicker - class 与属性透传", () => {
 
     openPicker(container);
 
+    flush();
+
     expect(content()?.className).toContain("my-content");
+    flush();
     expect(content()?.getAttribute("data-align")).toBe("end");
+    flush();
     expect(["top", "bottom", "left", "right"]).toContain(
       content()?.getAttribute("data-side"),
     );
+    flush();
     expect(calendarRoot()?.className).toContain("my-calendar");
+    flush();
     expect(calendarRoot()?.className).toContain("my-cal-root");
+    flush();
     expect(calendarRoot()?.getAttribute("dir")).toBe("rtl");
+  });
+});
+
+describe("DatePicker - 非本月日期默认值", () => {
+  it("默认显示非本月日期（与 Calendar/shadcn 一致）", () => {
+    const { container } = render(() => (
+      <DatePicker defaultValue={APRIL_29_2025} locale="en-US" />
+    ));
+
+    openPicker(container);
+    flush();
+
+    const calendar = calendarRoot()!;
+    expect(calendar.querySelectorAll(".invisible")).toHaveLength(0);
+    const outsideDays = [
+      ...calendar.querySelectorAll<HTMLButtonElement>("button[data-day]"),
+    ].filter((button) => Number(button.dataset.day?.split("/")[0]) !== 4);
+    expect(outsideDays.length).toBeGreaterThan(0);
+  });
+
+  it("showOutsideDays={false} 时隐藏非本月日期", () => {
+    const { container } = render(() => (
+      <DatePicker
+        defaultValue={APRIL_29_2025}
+        locale="en-US"
+        showOutsideDays={false}
+      />
+    ));
+
+    openPicker(container);
+    flush();
+
+    const calendar = calendarRoot()!;
+    expect(calendar.querySelectorAll(".invisible").length).toBeGreaterThan(0);
   });
 });

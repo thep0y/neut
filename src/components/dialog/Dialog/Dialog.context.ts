@@ -1,14 +1,11 @@
-import {
-  type Accessor,
-  createContext,
-  type Setter,
-  useContext,
-} from "solid-js";
+import type { Accessor } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { DialogChangeEventReason } from "./Dialog.types";
 
 interface DialogContextValue {
   show: Accessor<boolean>;
-  setShow: Setter<boolean>;
+  /** 注册真正承载退场动画的 surface，供 usePresence 等待 animationend */
+  setSurface: (el: HTMLElement | undefined) => void;
   open: Accessor<boolean>;
   /** 打开/关闭 Dialog；内部会同时处理受控与非受控模式 */
   setOpen: (
@@ -18,12 +15,8 @@ interface DialogContextValue {
   ) => void;
 }
 
-export const DialogContext = createContext<DialogContextValue>();
+export const { Context: DialogContext, use: useDialogContextBase } =
+  createRequiredContext<DialogContextValue>("Dialog");
 
-export const useDialogContext = () => {
-  const context = useContext(DialogContext);
-  if (!context) {
-    throw new Error("useDialogContext 必须用在 <Dialog> 内部");
-  }
-  return context;
-};
+export const useDialogContext = (component = "Dialog") =>
+  useDialogContextBase(component);

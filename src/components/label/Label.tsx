@@ -1,17 +1,20 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { LabelProps } from "./Label.types";
-import { clsx } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 
 export const Label = (props: LabelProps) => {
   let ref: HTMLLabelElement | undefined;
-  const [local, others] = splitProps(props, ["for", "class", "classList"]);
+  const others = omit(props, "for", "class", "onClick");
 
   const handleClick = (e: MouseEvent) => {
+    callEventHandler(props.onClick, e);
+    if (e.defaultPrevented) return;
     // 兄弟元素用 for 查找
-    const htmlFor = local.for;
+    const htmlFor = props.for;
     if (htmlFor) {
+      // id 可能含引号/反斜杠，直接拼选择器会抛 DOMException 或选错元素。
       const target = document.querySelector<HTMLElement>(
-        `[aria-labelledby="${htmlFor}"]`,
+        `[aria-labelledby="${CSS.escape(htmlFor)}"]`,
       );
       if (!target) return;
       // 这里点的是 `for` 指向的自定义控件（可见的那个），
@@ -35,15 +38,19 @@ export const Label = (props: LabelProps) => {
 
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: ignore
+    // biome-ignore lint/a11y/useKeyWithClickEvents: label 的原生点击语义用于把点击转给关联控件，键盘由控件自身处理
     <label
-      ref={ref}
-      for={local.for}
+      ref={(el) => {
+        ref = el;
+      }}
+      for={props.for}
       data-slot="label"
-      class={clsx(
-        "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
-        local.class,
-      )}
-      classList={local.classList}
+      class={[
+        clsx(
+          "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+          props.class,
+        ),
+      ]}
       onClick={handleClick}
       {...others}
     />

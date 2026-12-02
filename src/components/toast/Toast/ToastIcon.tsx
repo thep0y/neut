@@ -1,14 +1,15 @@
-import { Show, type JSX } from "solid-js";
+import { Show } from "solid-js";
 import {
   CircleCheck,
   CircleX,
   Info,
   LoaderCircle,
   TriangleAlert,
-} from "lucide-solid";
+} from "@lucide/solid";
 import { clsx } from "~/utils";
 import { toastIconVariants } from "./Toast.styles";
 import type { ToastIcons, ToastT, ToastTypes } from "./Toast.types";
+import type { JSX } from "@solidjs/web";
 
 /** 内置图标：类型 → lucide 图标；`default` 没有内置图标 */
 export function getDefaultIcon(type: ToastTypes): JSX.Element {

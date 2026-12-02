@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Tooltip } from "~/components/tooltip/Tooltip/Tooltip";
 import { TooltipContent } from "~/components/tooltip/TooltipContent/TooltipContent";
 import { TooltipTrigger } from "~/components/tooltip/TooltipTrigger/TooltipTrigger";
+import type { TooltipChangeEventDetails } from "~/components/tooltip/Tooltip/Tooltip.types";
+import { flush } from "solid-js";
 
 /**
  * Tooltip 的开关时序测试。
@@ -18,7 +20,7 @@ function renderTooltip(
   props: {
     defaultOpen?: boolean;
     open?: boolean;
-    onOpenChange?: (open: boolean) => void;
+    onOpenChange?: (open: boolean, details: TooltipChangeEventDetails) => void;
     disabled?: boolean;
     openDelay?: number;
     closeDelay?: number;
@@ -41,7 +43,8 @@ function renderTooltip(
 
 /**
  * 注意：`TooltipTrigger` 默认渲染 `<Button>`，因此 DOM 上是
- * `data-slot="button"` 而不是 `tooltip-trigger`。
+ * `data-slot="button"` 而不是 `tooltip-trigger`；传入自定义 component 时才
+ * 输出 `tooltip-trigger`。
  */
 function trigger(): HTMLElement {
   return document.querySelector("button") as HTMLElement;
@@ -57,7 +60,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -65,12 +67,17 @@ describe("Tooltip - 初始状态与 ARIA", () => {
   it("默认关闭：不渲染 content 且 trigger data-state=closed", () => {
     renderTooltip();
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
   it("关闭时 trigger 没有 aria-describedby", () => {
     renderTooltip();
+
+    flush();
 
     expect(trigger()).not.toHaveAttribute("aria-describedby");
   });
@@ -78,13 +85,19 @@ describe("Tooltip - 初始状态与 ARIA", () => {
   it("defaultOpen 时初始打开并建立 aria-describedby 关联", () => {
     renderTooltip({ defaultOpen: true });
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
+    flush();
     expect(trigger()).toHaveAttribute("aria-describedby", content()!.id);
   });
 
   it("content 是 role=tooltip", () => {
     renderTooltip({ defaultOpen: true });
+
+    flush();
 
     expect(content()).toHaveAttribute("role", "tooltip");
   });
@@ -97,7 +110,10 @@ describe("Tooltip - hover 延时", () => {
     fireEvent.pointerEnter(trigger(), { pointerType: "touch" });
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -106,9 +122,11 @@ describe("Tooltip - hover 延时", () => {
 
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(699);
+    flush();
     expect(content()).toBeNull();
 
     await vi.advanceTimersByTimeAsync(1);
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -117,9 +135,11 @@ describe("Tooltip - hover 延时", () => {
 
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(200);
+    flush();
     expect(content()).toBeNull();
 
     await vi.advanceTimersByTimeAsync(150);
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -131,6 +151,8 @@ describe("Tooltip - hover 延时", () => {
     fireEvent.pointerLeave(trigger());
     await vi.advanceTimersByTimeAsync(500);
 
+    flush();
+
     expect(content()).toBeNull();
   });
 
@@ -140,10 +162,12 @@ describe("Tooltip - hover 延时", () => {
     fireEvent.pointerLeave(trigger());
     await vi.advanceTimersByTimeAsync(100);
     // 未到 closeDelay：仍在挂载（可能已进入退场动画）
+    flush();
     expect(content()).toBeInTheDocument();
 
     await vi.advanceTimersByTimeAsync(100);
     await vi.advanceTimersByTimeAsync(0);
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -160,6 +184,7 @@ describe("Tooltip - hover 延时", () => {
     // 注意：此时 content 可能已被 Presence 逻辑卸载（mounted 已翻成 false
     // 且没有新的 false->true 边沿来触发重新挂载），因此这里不断言 content
     // 的存在性——那属于「重新进入 vs 退场动画」的产品语义问题。
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -168,6 +193,8 @@ describe("Tooltip - hover 延时", () => {
 
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(500);
+
+    flush();
 
     expect(content()).toBeNull();
   });
@@ -180,6 +207,8 @@ describe("Tooltip - 键盘与焦点（跳过延时）", () => {
     fireEvent.focus(trigger());
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -189,6 +218,8 @@ describe("Tooltip - 键盘与焦点（跳过延时）", () => {
     fireEvent.blur(trigger());
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -197,6 +228,8 @@ describe("Tooltip - 键盘与焦点（跳过延时）", () => {
 
     fireEvent.keyDown(trigger(), { key: "Escape" });
     await vi.advanceTimersByTimeAsync(0);
+
+    flush();
 
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
@@ -208,6 +241,8 @@ describe("Tooltip - 键盘与焦点（跳过延时）", () => {
     fireEvent.keyDown(trigger(), { key: "Escape" });
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -217,6 +252,8 @@ describe("Tooltip - 键盘与焦点（跳过延时）", () => {
     document.addEventListener("keydown", outer);
 
     fireEvent.keyDown(trigger(), { key: "Escape" });
+
+    flush();
 
     expect(outer).not.toHaveBeenCalled();
     document.removeEventListener("keydown", outer);
@@ -228,6 +265,8 @@ describe("Tooltip - 键盘与焦点（跳过延时）", () => {
     fireEvent.focus(trigger());
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 });
@@ -238,6 +277,8 @@ describe("Tooltip - mousedown 与自动 focus 的冲突", () => {
 
     fireEvent.mouseDown(trigger());
     await vi.advanceTimersByTimeAsync(0);
+
+    flush();
 
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
@@ -251,6 +292,7 @@ describe("Tooltip - mousedown 与自动 focus 的冲突", () => {
     await vi.advanceTimersByTimeAsync(300);
 
     // isPointerDown 标记让这次 focus 被跳过
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -263,6 +305,8 @@ describe("Tooltip - mousedown 与自动 focus 的冲突", () => {
     fireEvent.focus(trigger());
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -271,6 +315,8 @@ describe("Tooltip - mousedown 与自动 focus 的冲突", () => {
 
     fireEvent.mouseDown(trigger());
     await vi.advanceTimersByTimeAsync(0);
+
+    flush();
 
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
@@ -284,7 +330,13 @@ describe("Tooltip - 受控模式与回调", () => {
     fireEvent.pointerEnter(trigger());
     await vi.advanceTimersByTimeAsync(700);
 
-    expect(onOpenChange).toHaveBeenCalledWith(true);
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -295,7 +347,13 @@ describe("Tooltip - 受控模式与回调", () => {
     fireEvent.blur(trigger());
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
@@ -310,6 +368,60 @@ describe("Tooltip - 受控模式与回调", () => {
 
     fireEvent.click(trigger());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("TooltipTrigger - data-slot", () => {
+  it("默认 Button 保留 data-slot=button", () => {
+    render(() => (
+      <Tooltip open>
+        <TooltipTrigger>悬停我</TooltipTrigger>
+        <TooltipContent>提示内容</TooltipContent>
+      </Tooltip>
+    ));
+
+    flush();
+
+    expect(trigger()).toHaveAttribute("data-slot", "button");
+  });
+
+  it("自定义 component 时输出 tooltip-trigger", () => {
+    render(() => (
+      <Tooltip open>
+        <TooltipTrigger component="span">悬停我</TooltipTrigger>
+        <TooltipContent>提示内容</TooltipContent>
+      </Tooltip>
+    ));
+
+    flush();
+
+    expect(
+      document.querySelector('[data-slot="tooltip-trigger"]'),
+    ).not.toBeNull();
+  });
+});
+
+describe("Tooltip - ChangeEventDetails", () => {
+  it("hover 打开回调 reason=hover，cancel() 可否决", () => {
+    const onOpenChange = vi.fn(
+      (_open: boolean, details: { reason: string; cancel: () => void }) => {
+        details.cancel();
+      },
+    );
+    renderTooltip({ onOpenChange });
+    flush();
+
+    fireEvent.pointerEnter(trigger(), { pointerType: "mouse" });
+    vi.advanceTimersByTime(700);
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: "hover" }),
+    );
+    expect(content()).toBeNull();
   });
 });

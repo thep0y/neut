@@ -1,5 +1,4 @@
-import { render } from "solid-js/web";
-import "solid-devtools";
+import { render } from "@solidjs/web";
 
 // import "~/styles/index.css";
 import "./index.css";

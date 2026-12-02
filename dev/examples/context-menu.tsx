@@ -9,7 +9,7 @@ import {
   Trash,
   User,
   Users,
-} from "lucide-solid";
+} from "@lucide/solid";
 import {
   ContextMenu,
   ContextMenuCheckboxItem,

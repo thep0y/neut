@@ -31,9 +31,9 @@ const [value, setValue] = createSignal<Date | undefined>(new Date());
 | `hourCycle` | `12 \| 24` | `24` | 12 小时制额外出现 AM/PM 列 |
 | `showSeconds` | `boolean` | `false` | 显示秒列 |
 | `hourStep` / `minuteStep` / `secondStep` | `number` | `1` | 列步长 |
-| `locale` | `string` | — | 影响 AM/PM 文案 |
+| `locale` | `string` | — | 影响 AM/PM、列名与默认占位符文案 |
 | `disabled` / `readOnly` | `boolean` | `false` | 状态 |
-| `placeholder` | `string` | — | 触发器占位 |
+| `placeholder` | `string` | — | 触发器占位；缺省按 `locale` 本地化 |
 | `formatTime` | `(date) => string` | 24h `HH:mm[:ss]` | 触发器格式化 |
 | `dir` | `"ltr" \| "rtl" \| "auto"` | `"ltr"` | 左右方向键跨列方向 |
 | `open` / `defaultOpen` / `onOpenChange` | — | — | 受控开合 |

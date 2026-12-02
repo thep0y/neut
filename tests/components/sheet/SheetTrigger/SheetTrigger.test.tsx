@@ -1,11 +1,12 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { SheetTrigger } from "~/components/sheet/SheetTrigger/SheetTrigger";
 import {
   dialogContextWrapper,
   fakeDialogContext,
 } from "~tests/components/sheet/test-utils";
+import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -21,8 +22,12 @@ describe("SheetTrigger - 渲染与多态", () => {
     const { getByRole } = renderIn(() => <SheetTrigger>打开</SheetTrigger>);
     const trigger = getByRole("button", { name: "打开" });
 
+    flush();
+
     expect(trigger.tagName).toBe("BUTTON");
+    flush();
     expect(trigger).toHaveAttribute("data-slot", "sheet-trigger");
+    flush();
     expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
   });
 
@@ -34,8 +39,12 @@ describe("SheetTrigger - 渲染与多态", () => {
     ));
     const trigger = getByRole("link", { name: "打开" });
 
+    flush();
+
     expect(trigger.tagName).toBe("A");
+    flush();
     expect(trigger).toHaveAttribute("href", "#sheet");
+    flush();
     expect(trigger).toHaveAttribute("data-slot", "sheet-trigger");
   });
 
@@ -49,7 +58,10 @@ describe("SheetTrigger - 渲染与多态", () => {
 
     fireEvent.click(getByRole("button", { name: "打开" }));
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(true);
   });
 
@@ -66,6 +78,8 @@ describe("SheetTrigger - 渲染与多态", () => {
     ));
     const trigger = getByRole("button", { name: "打开" });
 
+    flush();
+
     expect(userRef).toHaveBeenCalledWith(trigger);
   });
 });
@@ -77,7 +91,10 @@ describe("SheetTrigger - 开关状态", () => {
     });
     const trigger = getByRole("button", { name: "打开" });
 
+    flush();
+
     expect(trigger).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger).toHaveAttribute("data-state", "closed");
   });
 
@@ -87,7 +104,10 @@ describe("SheetTrigger - 开关状态", () => {
     });
     const trigger = getByRole("button", { name: "打开" });
 
+    flush();
+
     expect(trigger).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(trigger).toHaveAttribute("data-state", "open");
   });
 
@@ -99,7 +119,10 @@ describe("SheetTrigger - 开关状态", () => {
 
     fireEvent.click(getByRole("button", { name: "打开" }));
 
+    flush();
+
     expect(setOpen).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(true);
   });
 
@@ -112,6 +135,8 @@ describe("SheetTrigger - 开关状态", () => {
 
     fireEvent.click(getByRole("button", { name: "打开" }));
 
+    flush();
+
     expect(setOpen).not.toHaveBeenCalled();
   });
 
@@ -119,6 +144,8 @@ describe("SheetTrigger - 开关状态", () => {
     const { getByRole } = renderIn(() => (
       <SheetTrigger disabled>打开</SheetTrigger>
     ));
+
+    flush();
 
     expect(getByRole("button", { name: "打开" })).toBeDisabled();
   });

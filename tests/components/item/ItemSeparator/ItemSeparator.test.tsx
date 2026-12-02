@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { ItemSeparator } from "~/components/item/ItemSeparator/ItemSeparator";
+import { flush } from "solid-js";
 
 /** ItemSeparator：复用 Separator 的水平分隔线，额外带 item 的 slot 标记。 */
 describe("ItemSeparator", () => {
@@ -8,17 +9,23 @@ describe("ItemSeparator", () => {
     const { container } = render(() => <ItemSeparator />);
     const element = container.querySelector('[data-slot="item-separator"]');
 
+    flush();
+
     expect(element).not.toBeNull();
+    flush();
     expect(element?.getAttribute("data-orientation")).toBe("horizontal");
   });
 
   it("合并 class / classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <ItemSeparator class="my-sep" classList={{ "is-thin": true }} />
+      <ItemSeparator class={["my-sep", { "is-thin": true }]} />
     ));
     const element = container.querySelector('[data-slot="item-separator"]')!;
 
+    flush();
+
     expect(element.className).toContain("my-sep");
+    flush();
     expect(element.className).toContain("is-thin");
   });
 });

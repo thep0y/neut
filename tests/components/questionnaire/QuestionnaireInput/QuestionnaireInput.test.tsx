@@ -1,9 +1,10 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireInput } from "~/components/questionnaire/QuestionnaireInput";
 import { QuestionnaireItem } from "~/components/questionnaire/QuestionnaireItem";
+import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 /**
  * QuestionnaireInput：自由作答输入。未选中时用 `form=""` 排除在表单之外、
@@ -43,7 +44,7 @@ function renderInput(options: {
     disabled?: boolean;
     onChange?: (event: Event) => void;
     classList?: Record<string, boolean>;
-    class?: string;
+    class?: any;
     placeholder?: string;
   };
   item?: {
@@ -63,8 +64,7 @@ function renderInput(options: {
           value={options.input?.value}
           disabled={options.input?.disabled}
           onChange={options.input?.onChange}
-          class={options.input?.class}
-          classList={options.input?.classList}
+          class={[options.input?.class, options.input?.classList]}
           placeholder={options.input?.placeholder}
         />
         {options.children}
@@ -77,20 +77,29 @@ describe("QuestionnaireInput - 渲染与可访问性", () => {
   it("默认渲染 text 输入并带 wrapper/input 两个 data-slot", () => {
     renderInput({});
 
+    flush();
+
     expect(input().type).toBe("text");
+    flush();
     expect(wrapper().tagName).toBe("DIV");
+    flush();
     expect(input()).toHaveAttribute("aria-label", "自由作答");
+    flush();
     expect(input().id).not.toBe("");
   });
 
   it("type prop 覆盖默认类型", () => {
     renderInput({ input: { type: "email" } });
 
+    flush();
+
     expect(input().type).toBe("email");
   });
 
   it("透传 placeholder 等其余属性", () => {
     renderInput({ input: { placeholder: "请输入" } });
+
+    flush();
 
     expect(input()).toHaveAttribute("placeholder", "请输入");
   });
@@ -100,45 +109,70 @@ describe("QuestionnaireInput - 选中与 FormData 参与", () => {
   it("未作答时 data-empty、form='' 排除在表单外、无 name", () => {
     renderInput({});
 
+    flush();
+
     expect(input()).toHaveAttribute("data-empty");
+    flush();
     expect(input()).not.toHaveAttribute("data-filled");
+    flush();
     expect(input()).toHaveAttribute("form", "");
+    flush();
     expect(input()).not.toHaveAttribute("name");
+    flush();
     expect(input()).not.toHaveAttribute("aria-keyshortcuts");
   });
 
   it("defaultValue 非空时初始即为已作答：data-filled、带 name、defaultValue 写入 DOM", () => {
     renderInput({ input: { defaultValue: "已有内容" } });
 
+    flush();
+
     expect(input()).toHaveAttribute("data-filled");
+    flush();
     expect(input()).not.toHaveAttribute("data-empty");
+    flush();
     expect(input()).toHaveAttribute("name", "q1");
+    flush();
     expect(input()).not.toHaveAttribute("form");
+    flush();
     expect(input().defaultValue).toBe("已有内容");
+    flush();
     expect(input().value).toBe("已有内容");
+    flush();
     expect(input()).toHaveAttribute("aria-keyshortcuts", "Enter");
   });
 
   it("空白 defaultValue 视为未作答", () => {
     renderInput({ input: { defaultValue: "   " } });
 
+    flush();
+
     expect(input()).toHaveAttribute("data-empty");
+    flush();
     expect(input()).not.toHaveAttribute("name");
   });
 
   it("受控 value 非空时显示值并参与表单", () => {
     renderInput({ input: { value: "受控值" } });
 
+    flush();
+
     expect(input().value).toBe("受控值");
+    flush();
     expect(input()).toHaveAttribute("data-filled");
+    flush();
     expect(input()).toHaveAttribute("name", "q1");
   });
 
   it("受控 value 为空串时不参与表单", () => {
     renderInput({ input: { value: "" } });
 
+    flush();
+
     expect(input().value).toBe("");
+    flush();
     expect(input()).toHaveAttribute("data-empty");
+    flush();
     expect(input()).not.toHaveAttribute("name");
   });
 });
@@ -147,22 +181,32 @@ describe("QuestionnaireInput - 禁用、无效与交互", () => {
   it("题目 disabled 时禁用输入并标记 data-disabled", () => {
     renderInput({ item: { disabled: true } });
 
+    flush();
+
     expect(input().disabled).toBe(true);
+    flush();
     expect(input()).toHaveAttribute("data-disabled");
+    flush();
     expect(input()).not.toHaveAttribute("aria-keyshortcuts");
   });
 
   it("输入自身 disabled 时同样禁用", () => {
     renderInput({ input: { disabled: true } });
 
+    flush();
+
     expect(input().disabled).toBe(true);
+    flush();
     expect(input()).toHaveAttribute("data-disabled");
   });
 
   it("题目 invalid 时标记 aria-invalid 与 data-invalid", () => {
     renderInput({ item: { invalid: true } });
 
+    flush();
+
     expect(input()).toHaveAttribute("aria-invalid", "true");
+    flush();
     expect(input()).toHaveAttribute("data-invalid");
   });
 
@@ -172,8 +216,12 @@ describe("QuestionnaireInput - 禁用、无效与交互", () => {
 
     fireEvent.change(input(), { target: { value: "新的答案" } });
 
+    flush();
+
     expect(onChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(input()).toHaveAttribute("data-filled");
+    flush();
     expect(input()).toHaveAttribute("name", "q1");
   });
 
@@ -182,7 +230,10 @@ describe("QuestionnaireInput - 禁用、无效与交互", () => {
 
     fireEvent.change(input(), { target: { value: "" } });
 
+    flush();
+
     expect(input()).toHaveAttribute("data-empty");
+    flush();
     expect(input()).not.toHaveAttribute("name");
   });
 });
@@ -190,14 +241,19 @@ describe("QuestionnaireInput - 禁用、无效与交互", () => {
 describe("QuestionnaireInput - 重置", () => {
   it("非受控：reset 后回到 defaultValue 的作答状态", () => {
     renderInput({ input: { defaultValue: "初始" } });
+    flush();
     expect(input()).toHaveAttribute("data-filled");
 
     fireEvent.change(input(), { target: { value: "" } });
+    flush();
     expect(input()).toHaveAttribute("data-empty");
 
     fireEvent.reset(form());
 
+    flush();
+
     expect(input()).toHaveAttribute("data-filled");
+    flush();
     expect(input()).toHaveAttribute("name", "q1");
   });
 
@@ -206,7 +262,10 @@ describe("QuestionnaireInput - 重置", () => {
 
     fireEvent.reset(form());
 
+    flush();
+
     expect(input().value).toBe("受控值");
+    flush();
     expect(input()).toHaveAttribute("data-filled");
   });
 });
@@ -214,14 +273,18 @@ describe("QuestionnaireInput - 重置", () => {
 describe("QuestionnaireInput - 属性透传", () => {
   it("class 与 classList 都作用到 input 上", () => {
     renderInput({
-      input: { class: "custom-input", classList: { "is-wide": true } },
+      input: { class: ["custom-input", { "is-wide": true }] },
     });
 
+    flush();
+
     expect(input().classList.contains("custom-input")).toBe(true);
+    flush();
     expect(input().classList.contains("is-wide")).toBe(true);
   });
 
   it("脱离 QuestionnaireItem 渲染时抛出中文错误", () => {
+    flush();
     expect(() => render(() => <QuestionnaireInput />)).toThrow(
       "必须渲染在 <QuestionnaireItem> 内部",
     );

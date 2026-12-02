@@ -20,13 +20,28 @@ export function TooltipArrow(props: TooltipArrowProps) {
 
   const triggerWidth = () =>
     ctx.reference?.()?.getBoundingClientRect().width ?? 0;
+  const ARROW_SIZE = 10; // size-2.5
+
+  const arrowOffset = () => {
+    const data = ctx.middlewareData().arrow;
+    const floatingWidth = ctx.floating?.()?.getBoundingClientRect().width ?? 0;
+    // CSS 类分别是 left/right + translate(-50%/+50%)，所以这里传的是箭头中心
+    // 相对 floating 左边/右边的距离。
+    if (data?.x === undefined || floatingWidth === 0 || align() === "center") {
+      return triggerWidth() / 2;
+    }
+    return align() === "start"
+      ? data.x + ARROW_SIZE / 2
+      : floatingWidth - data.x - ARROW_SIZE / 2;
+  };
 
   return (
     <div
       ref={ctx.setArrowElement}
+      data-slot="tooltip-arrow"
       data-side={side()}
       data-align={align()}
-      style={{ "--arrow-offset": `${triggerWidth() / 2}px` }}
+      style={{ "--arrow-offset": `${arrowOffset()}px` }}
       class={clsx(
         "absolute size-2.5 z-50 translate-y-[calc(-50%-2px)] rotate-45 rounded-xs bg-foreground fill-foreground",
         "data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2",

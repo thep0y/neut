@@ -6,6 +6,7 @@ import { TabsList } from "~/components/tabs/TabsList/TabsList";
 import { TabsTrigger } from "~/components/tabs/TabsTrigger/TabsTrigger";
 import { useTabsContext } from "~/components/tabs/Tabs/Tabs.context";
 import { useTabsListContext } from "~/components/tabs/TabsList/TabsList.context";
+import { createSignal, flush } from "solid-js";
 
 /**
  * 上下文约束:子组件脱离父组件渲染时必须抛出中文错误,
@@ -13,46 +14,52 @@ import { useTabsListContext } from "~/components/tabs/TabsList/TabsList.context"
  */
 describe("Tabs 上下文约束", () => {
   it("TabsTrigger 脱离 Tabs 渲染时抛出中文错误", () => {
+    flush();
     expect(() => render(() => <TabsTrigger value="a">a</TabsTrigger>)).toThrow(
-      "useTabsContext 必须用在 <Tabs> 内部",
+      "<Tabs> 必须渲染在 <Tabs> 内部",
     );
   });
 
   it("TabsContent 脱离 Tabs 渲染时抛出中文错误", () => {
+    flush();
     expect(() => render(() => <TabsContent value="a">a</TabsContent>)).toThrow(
-      "useTabsContext 必须用在 <Tabs> 内部",
+      "<Tabs> 必须渲染在 <Tabs> 内部",
     );
   });
 
   it("TabsList 脱离 Tabs 渲染时抛出中文错误", () => {
+    flush();
     expect(() =>
       render(() => (
         <TabsList>
           <TabsTrigger value="a">a</TabsTrigger>
         </TabsList>
       )),
-    ).toThrow("useTabsContext 必须用在 <Tabs> 内部");
+    ).toThrow("<Tabs> 必须渲染在 <Tabs> 内部");
   });
 
   it("TabsTrigger 脱离 TabsList 渲染时抛出中文错误", () => {
+    flush();
     expect(() =>
       render(() => (
         <Tabs>
           <TabsTrigger value="a">a</TabsTrigger>
         </Tabs>
       )),
-    ).toThrow("useTabsListContext 必须用在 <TabsList> 内部");
+    ).toThrow("<TabsList> 必须渲染在 <TabsList> 内部");
   });
 
   it("useTabsContext 在 Provider 之外返回时抛错", () => {
+    flush();
     expect(() => render(() => <Probe />)).toThrow(
-      "useTabsContext 必须用在 <Tabs> 内部",
+      "<Tabs> 必须渲染在 <Tabs> 内部",
     );
   });
 
   it("useTabsListContext 在 Provider 之外返回时抛错", () => {
+    flush();
     expect(() => render(() => <ListProbe />)).toThrow(
-      "useTabsListContext 必须用在 <TabsList> 内部",
+      "<TabsList> 必须渲染在 <TabsList> 内部",
     );
   });
 
@@ -65,6 +72,45 @@ describe("Tabs 上下文约束", () => {
     useTabsListContext();
     return <div />;
   }
+});
+
+describe("Tabs - 触发项注册表", () => {
+  it("运行时修改 trigger.value 后注册表同步更新", () => {
+    function Probe() {
+      const ctx = useTabsContext();
+      return (
+        <span data-testid="values">
+          {ctx
+            .getTriggers()
+            .map((item) => item.value)
+            .join(",")}
+        </span>
+      );
+    }
+    const [value, setValue] = createSignal("account");
+
+    render(() => (
+      <Tabs defaultValue="account">
+        <TabsList>
+          <TabsTrigger value={value()}>first</TabsTrigger>
+          <TabsTrigger value="password">second</TabsTrigger>
+        </TabsList>
+        <Probe />
+      </Tabs>
+    ));
+    flush();
+
+    expect(document.querySelector('[data-testid="values"]')).toHaveTextContent(
+      "account,password",
+    );
+
+    setValue("account-2");
+    flush();
+
+    expect(document.querySelector('[data-testid="values"]')).toHaveTextContent(
+      "account-2,password",
+    );
+  });
 });
 
 describe("TabsContent 渲染语义", () => {
@@ -80,7 +126,10 @@ describe("TabsContent 渲染语义", () => {
       </Tabs>
     ));
 
+    flush();
+
     expect(queryByText("panel-a")).toBeInTheDocument();
+    flush();
     expect(queryByText("panel-b")).not.toBeInTheDocument();
   });
 
@@ -99,9 +148,12 @@ describe("TabsContent 渲染语义", () => {
     ));
 
     const panelB = queryByText("panel-b");
+    flush();
     expect(panelB).toBeInTheDocument();
+    flush();
     expect(panelB).toHaveAttribute("hidden");
     // flex-1 的 display:flex 会覆盖 UA 的 [hidden]，必须显式 display:none
+    flush();
     expect((panelB as HTMLElement).style.display).toBe("none");
   });
 
@@ -118,7 +170,9 @@ describe("TabsContent 渲染语义", () => {
     ));
 
     const panel = getByText("panel-a");
+    flush();
     expect(panel).not.toHaveAttribute("hidden");
+    flush();
     expect((panel as HTMLElement).style.display).not.toBe("none");
   });
 
@@ -137,7 +191,9 @@ describe("TabsContent 渲染语义", () => {
     ));
 
     const panel = getByText("panel-b") as HTMLElement;
+    flush();
     expect(panel.style.display).toBe("none");
+    flush();
     expect(panel.style.color).toBe("red");
   });
 
@@ -154,7 +210,9 @@ describe("TabsContent 渲染语义", () => {
     ));
 
     const panel = getByText("panel-a") as HTMLElement;
+    flush();
     expect(panel.style.color).toBe("blue");
+    flush();
     expect(panel.style.display).not.toBe("none");
   });
 
@@ -169,7 +227,9 @@ describe("TabsContent 渲染语义", () => {
     ));
 
     const panel = getByRole("tabpanel");
+    flush();
     expect(panel).toHaveAttribute("tabindex", "0");
+    flush();
     expect(panel.getAttribute("aria-labelledby")).toBeTruthy();
   });
 });

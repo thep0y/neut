@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Alert } from "~/components/alert/Alert/Alert";
+import { flush } from "solid-js";
 
 /**
  * Alert：`role="alert"` 的容器，默认 `outline` 变体。
@@ -16,7 +17,10 @@ describe("Alert - 结构与 ARIA", () => {
     const { container } = render(() => <Alert />);
     const element = alertOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("role")).toBe("alert");
   });
 
@@ -29,9 +33,14 @@ describe("Alert - 结构与 ARIA", () => {
       render(() => <Alert variant="destructive" />).container,
     );
 
+    flush();
+
     expect(outline.className).toBe(byDefault.className);
+    flush();
     expect(destructive.className).not.toBe(outline.className);
+    flush();
     expect(destructive.className).toContain("text-destructive");
+    flush();
     expect(outline.className).not.toContain("text-destructive");
   });
 });
@@ -39,11 +48,14 @@ describe("Alert - 结构与 ARIA", () => {
 describe("Alert - class / classList / 属性透传", () => {
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <Alert class="my-alert" classList={{ "is-danger": true }} />
+      <Alert class={["my-alert", { "is-danger": true }]} />
     ));
     const element = alertOf(container);
 
+    flush();
+
     expect(element.className).toContain("my-alert");
+    flush();
     expect(element.className).toContain("is-danger");
   });
 
@@ -55,9 +67,14 @@ describe("Alert - class / classList / 属性透传", () => {
     ));
     const element = alertOf(container);
 
+    flush();
+
     expect(element.id).toBe("a1");
+    flush();
     expect(element.getAttribute("data-custom")).toBe("yes");
+    flush();
     expect(element.getAttribute("aria-label")).toBe("提示");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

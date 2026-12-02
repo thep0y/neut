@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Collapsible } from "~/components/collapsible/Collapsible/Collapsible";
 import { useCollapsibleContext } from "~/components/collapsible/Collapsible/Collapsible.context";
@@ -19,7 +19,10 @@ describe("Collapsible - 结构与状态", () => {
     const { container } = render(() => <Collapsible />);
     const root = rootOf(container);
 
+    flush();
+
     expect(root.tagName).toBe("DIV");
+    flush();
     expect(root.getAttribute("data-open")).toBe("false");
   });
 
@@ -30,12 +33,17 @@ describe("Collapsible - 结构与状态", () => {
       </Collapsible>
     ));
 
+    flush();
+
     expect(rootOf(container).getAttribute("data-open")).toBe("true");
+    flush();
     expect(getByTestId("open").textContent).toBe("true");
   });
 
   it("defaultOpen 显式为 false 时保持关闭", () => {
     const { container } = render(() => <Collapsible defaultOpen={false} />);
+
+    flush();
 
     expect(rootOf(container).getAttribute("data-open")).toBe("false");
   });
@@ -48,14 +56,20 @@ describe("Collapsible - 结构与状态", () => {
       </Collapsible>
     ));
 
+    flush();
+
     expect(rootOf(container).getAttribute("data-open")).toBe("false");
+    flush();
     expect(getByTestId("open").textContent).toBe("false");
 
     setOpen(true);
+    flush();
     expect(rootOf(container).getAttribute("data-open")).toBe("true");
+    flush();
     expect(getByTestId("open").textContent).toBe("true");
 
     setOpen(false);
+    flush();
     expect(rootOf(container).getAttribute("data-open")).toBe("false");
   });
 });
@@ -64,8 +78,7 @@ describe("Collapsible - 属性透传", () => {
   it("合并 class / classList，并透传其余属性与 children", () => {
     const { container } = render(() => (
       <Collapsible
-        class="my-collapsible"
-        classList={{ "is-nested": true }}
+        class={["my-collapsible", { "is-nested": true }]}
         id="panel"
         data-custom="yes"
         aria-label="详情"
@@ -75,11 +88,18 @@ describe("Collapsible - 属性透传", () => {
     ));
     const root = rootOf(container);
 
+    flush();
+
     expect(root.className).toContain("my-collapsible");
+    flush();
     expect(root.className).toContain("is-nested");
+    flush();
     expect(root.id).toBe("panel");
+    flush();
     expect(root.getAttribute("data-custom")).toBe("yes");
+    flush();
     expect(root.getAttribute("aria-label")).toBe("详情");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });
@@ -93,8 +113,11 @@ describe("Collapsible - onOpenChange 透传", () => {
       </Collapsible>
     ));
 
+    flush();
+
     expect(getByTestId("open").textContent).toBe("false");
     // 根组件只持有回调、不主动调用；触发交给 Trigger（见 CollapsibleTrigger 用例）
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

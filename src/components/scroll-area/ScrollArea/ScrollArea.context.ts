@@ -1,9 +1,5 @@
-import {
-  type Accessor,
-  createContext,
-  type Setter,
-  useContext,
-} from "solid-js";
+import type { Accessor, Setter } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { ScrollMetrics } from "./ScrollArea.types";
 
 interface ScrollAreaContextValue {
@@ -17,12 +13,8 @@ interface ScrollAreaContextValue {
   viewportId: string;
 }
 
-export const ScrollAreaContext = createContext<ScrollAreaContextValue>();
+export const { Context: ScrollAreaContext, use: useScrollAreaContextBase } =
+  createRequiredContext<ScrollAreaContextValue>("ScrollArea");
 
-export const useScrollAreaContext = () => {
-  const context = useContext(ScrollAreaContext);
-  if (!context) {
-    throw new Error("useScrollAreaContext 必须用在 <ScrollArea> 内部");
-  }
-  return context;
-};
+export const useScrollAreaContext = (component = "ScrollArea") =>
+  useScrollAreaContextBase(component);

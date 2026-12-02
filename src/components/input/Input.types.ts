@@ -1,4 +1,4 @@
-import type { JSX } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 type InputType =
   | "button"
@@ -26,7 +26,7 @@ type InputType =
 
 type NativeInputProps = JSX.IntrinsicElements["input"];
 
-export interface NumberInputSpecifics {
+interface NumberInputSpecifics {
   type: "number";
   onChange?: (value: number) => void;
   onInput?: (value: number) => void;

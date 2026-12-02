@@ -4,6 +4,7 @@ import {
   type TargetTopInput,
   targetTopFor,
 } from "~/components/message-scroller/message-scroller.scroll-target";
+import { flush } from "solid-js";
 
 /** 构造一份可控的测量输入，用例只覆盖自己关心的字段 */
 function input(overrides: Partial<TargetTopInput> = {}): TargetTopInput {
@@ -20,10 +21,12 @@ function input(overrides: Partial<TargetTopInput> = {}): TargetTopInput {
 
 describe("computeTargetTop - start（默认）", () => {
   it("行顶对齐可视区顶部（减内边距与留白）", () => {
+    flush();
     expect(computeTargetTop("start", input({ itemTop: 500 }))).toBe(500);
   });
 
   it("减去 padding.start 与 margin", () => {
+    flush();
     expect(
       computeTargetTop(
         "start",
@@ -33,6 +36,7 @@ describe("computeTargetTop - start（默认）", () => {
   });
 
   it("align 未指定时按 start 处理", () => {
+    flush();
     expect(computeTargetTop(undefined, input({ itemTop: 500 }))).toBe(500);
   });
 });
@@ -40,11 +44,13 @@ describe("computeTargetTop - start（默认）", () => {
 describe("computeTargetTop - center", () => {
   it("行居中于可视区", () => {
     // visible = 400；itemTop - 0 - (400 - 100)/2 = 500 - 150 = 350
+    flush();
     expect(computeTargetTop("center", input())).toBe(350);
   });
 
   it("内边距会从可视高度里扣除", () => {
     // visible = 400 - 20 - 20 = 360；500 - 20 - (360-100)/2 = 500-20-130 = 350
+    flush();
     expect(
       computeTargetTop("center", input({ padding: { start: 20, end: 20 } })),
     ).toBe(350);
@@ -52,6 +58,7 @@ describe("computeTargetTop - center", () => {
 
   it("内边距大于可视高度时 visible 夹到 0（不产生负可视区）", () => {
     // visible = max(0, 400-300-300) = 0；500 - 300 - (0-100)/2 = 250
+    flush();
     expect(
       computeTargetTop("center", input({ padding: { start: 300, end: 300 } })),
     ).toBe(250);
@@ -59,6 +66,7 @@ describe("computeTargetTop - center", () => {
 
   it("margin 参与最终偏移", () => {
     // 350 - 25 = 325
+    flush();
     expect(computeTargetTop("center", input({ margin: 25 }))).toBe(325);
   });
 });
@@ -66,11 +74,13 @@ describe("computeTargetTop - center", () => {
 describe("computeTargetTop - end", () => {
   it("行底对齐可视区底部", () => {
     // 500 - 400 + 100 + 0 + 0 = 200
+    flush();
     expect(computeTargetTop("end", input())).toBe(200);
   });
 
   it("加上 padding.end 与 margin", () => {
     // 500 - 400 + 100 + 12 + 8 = 220
+    flush();
     expect(
       computeTargetTop(
         "end",
@@ -83,22 +93,26 @@ describe("computeTargetTop - end", () => {
 describe("computeTargetTop - nearest", () => {
   it("行完全可见时保持当前 scrollTop 不动", () => {
     // viewTop = 300；viewBottom = 700；item 500..600 在其中
+    flush();
     expect(computeTargetTop("nearest", input())).toBe(300);
   });
 
   it("行在可视区上方时对齐到顶部", () => {
     // itemTop=100 < viewTop=300 → 100 - 0 - 0 = 100
+    flush();
     expect(computeTargetTop("nearest", input({ itemTop: 100 }))).toBe(100);
   });
 
   it("行在可视区下方时对齐到底部", () => {
     // bottom = 800 > viewBottom = 700
     // 800 - 400 + 0 + 0 = 400
+    flush();
     expect(computeTargetTop("nearest", input({ itemTop: 700 }))).toBe(400);
   });
 
   it("上方溢出时减 padding.start 与 margin", () => {
     // 100 - 10 - 5 = 85
+    flush();
     expect(
       computeTargetTop(
         "nearest",
@@ -109,6 +123,7 @@ describe("computeTargetTop - nearest", () => {
 
   it("下方溢出时加 padding.end 与 margin", () => {
     // 800 - 400 + 10 + 5 = 415
+    flush();
     expect(
       computeTargetTop(
         "nearest",
@@ -118,6 +133,7 @@ describe("computeTargetTop - nearest", () => {
   });
 
   it("边界：itemTop 恰好等于 viewTop 时视为可见", () => {
+    flush();
     expect(computeTargetTop("nearest", input({ itemTop: 300 }))).toBe(300);
   });
 });
@@ -171,6 +187,8 @@ describe("targetTopFor", () => {
       () => 500,
     );
 
+    flush();
+
     expect(result).toBe(500);
   });
 
@@ -186,6 +204,8 @@ describe("targetTopFor", () => {
       () => 500,
     );
 
+    flush();
+
     expect(result).toBe(200);
   });
 
@@ -195,6 +215,8 @@ describe("targetTopFor", () => {
       paddingBlockStart: "0px",
       paddingBlockEnd: "0px",
     } as unknown as CSSStyleDeclaration);
+
+    flush();
 
     expect(targetTopFor(item, undefined, 0, viewport, content, () => 500)).toBe(
       500,
@@ -207,6 +229,8 @@ describe("targetTopFor", () => {
       paddingBlockStart: "0px",
       paddingBlockEnd: "0px",
     } as unknown as CSSStyleDeclaration);
+
+    flush();
 
     expect(
       targetTopFor(item, { align: "start" }, 30, viewport, content, () => 500),

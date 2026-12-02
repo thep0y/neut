@@ -1,4 +1,4 @@
-import { type Accessor, createEffect, onCleanup } from "solid-js";
+import { type Accessor, createEffect } from "solid-js";
 import type { ResizableOrientation } from "../resizable.types";
 
 /**
@@ -13,21 +13,25 @@ export function useDragCursor(
   dragging: Accessor<boolean>,
   orientation: Accessor<ResizableOrientation>,
 ) {
-  createEffect(() => {
-    if (!dragging()) return;
+  createEffect(
+    () => (dragging() ? orientation() : undefined),
+    (activeOrientation) => {
+      if (!activeOrientation) return;
 
-    const cursor = orientation() === "horizontal" ? "ew-resize" : "ns-resize";
-    const sheet = document.createElement("style");
-    sheet.setAttribute("data-resizable-drag", "");
-    sheet.textContent = `*, *:hover { cursor: ${cursor} !important; }`;
-    document.head.appendChild(sheet);
+      const cursor =
+        activeOrientation === "horizontal" ? "ew-resize" : "ns-resize";
+      const sheet = document.createElement("style");
+      sheet.setAttribute("data-resizable-drag", "");
+      sheet.textContent = `*, *:hover { cursor: ${cursor} !important; }`;
+      document.head.appendChild(sheet);
 
-    const previousUserSelect = document.body.style.userSelect;
-    document.body.style.userSelect = "none";
+      const previousUserSelect = document.body.style.userSelect;
+      document.body.style.userSelect = "none";
 
-    onCleanup(() => {
-      sheet.remove();
-      document.body.style.userSelect = previousUserSelect;
-    });
-  });
+      return () => {
+        sheet.remove();
+        document.body.style.userSelect = previousUserSelect;
+      };
+    },
+  );
 }

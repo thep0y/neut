@@ -1,4 +1,4 @@
-import type { JSXElement } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { BaseProps, MouseEventHandler, PolymorphicProps } from "~/types";
 
 export type ButtonVariant =
@@ -9,7 +9,7 @@ export type ButtonVariant =
   | "destructive"
   | "link";
 
-export type ButtonSize = "md" | "xs" | "sm" | "lg";
+type ButtonSize = "md" | "xs" | "sm" | "lg";
 
 export interface BaseButtonProps extends BaseProps {
   variant?: ButtonVariant;
@@ -18,9 +18,9 @@ export interface BaseButtonProps extends BaseProps {
 
   id?: string;
 
-  children?: JSXElement;
+  children?: JSX.Element;
 
-  icon?: JSXElement;
+  icon?: JSX.Element;
 
   iconPosition?: "left" | "right";
 }

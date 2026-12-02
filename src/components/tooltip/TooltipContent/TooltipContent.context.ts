@@ -1,11 +1,14 @@
-import { createContext, useContext, type Accessor } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
+import type { Accessor } from "solid-js";
 import type { MiddlewareData, Placement } from "~/lib";
 
 export interface TooltipContentContextValue {
   /** createPositioner 产出的 middlewareData，TooltipArrow 从里面取 arrow 中间件算好的偏移量 */
   middlewareData: Accessor<MiddlewareData>;
-  /** 触发器元素访问器，TooltipArrow 用它计算 --arrow-offset */
+  /** 触发器元素访问器（无 arrow 数据时的兜底偏移） */
   reference: Accessor<Element | undefined>;
+  /** 浮层元素访问器，用于把 arrow middleware 的 x 换算成左右对齐偏移 */
+  floating: Accessor<HTMLElement | undefined>;
   /** 经过 flip 调整后的最终 placement，决定箭头贴哪条边、朝哪个方向 */
   placement: Accessor<Placement>;
   /** TooltipArrow 挂载时用来把自己的 DOM 节点注册给 arrow middleware（Element 而不是 HTMLElement，兼容 SVG 箭头） */
@@ -21,15 +24,7 @@ export interface TooltipContentContextValue {
   animationState: Accessor<"open" | "closed">;
 }
 
-export const TooltipContentContext =
-  createContext<TooltipContentContextValue>();
+const { Context: TooltipContentContext, use: useTooltipContentContext } =
+  createRequiredContext<TooltipContentContextValue>("TooltipContent");
 
-export function useTooltipContentContext(
-  component: string,
-): TooltipContentContextValue {
-  const ctx = useContext(TooltipContentContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <TooltipContent> 内部`);
-  }
-  return ctx;
-}
+export { TooltipContentContext, useTooltipContentContext };

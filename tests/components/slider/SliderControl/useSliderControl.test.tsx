@@ -8,6 +8,7 @@ import {
   stubPointerCapture,
   stubRect,
 } from "~tests/components/slider/test-utils";
+import { flush } from "solid-js";
 
 /** 造一个以 `el` 为 currentTarget 的 pointer 事件（jsdom 不设这个只读属性） */
 function pointerOn(
@@ -51,7 +52,10 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientX: 50 }),
     );
 
-    expect(updateValue).toHaveBeenCalledWith(0, 25);
+    flush();
+
+    expect(updateValue).toHaveBeenCalledWith(0, 25, expect.anything(), "drag");
+    flush();
     expect(setActiveThumbIndex).toHaveBeenCalledWith(0);
   });
 
@@ -73,7 +77,9 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientX: 50 }),
     );
 
-    expect(updateValue).toHaveBeenCalledWith(0, 75);
+    flush();
+
+    expect(updateValue).toHaveBeenCalledWith(0, 75, expect.anything(), "drag");
   });
 
   it("横向：clientX 超出右边界时换算值大于 max（由 updateValue 负责夹取）", () => {
@@ -92,7 +98,9 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientX: 400 }),
     );
 
-    expect(updateValue).toHaveBeenCalledWith(0, 150);
+    flush();
+
+    expect(updateValue).toHaveBeenCalledWith(0, 150, expect.anything(), "drag");
   });
 
   it("纵向：底部为 min、顶部为 max，按 clientY 换算", () => {
@@ -117,7 +125,9 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientY: 50 }),
     );
 
-    expect(updateValue).toHaveBeenCalledWith(0, 75);
+    flush();
+
+    expect(updateValue).toHaveBeenCalledWith(0, 75, expect.anything(), "drag");
   });
 
   it("track 尚未注册时退回到 min", () => {
@@ -132,7 +142,9 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientX: 50 }),
     );
 
-    expect(updateValue).toHaveBeenCalledWith(0, 10);
+    flush();
+
+    expect(updateValue).toHaveBeenCalledWith(0, 10, expect.anything(), "drag");
   });
 
   it("多 thumb：点击位置离哪个 thumb 的值更近就更新哪一个", () => {
@@ -160,8 +172,11 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientX: 85 }),
     );
 
+    flush();
+
     expect(setActiveThumbIndex).toHaveBeenCalledWith(1);
-    expect(updateValue).toHaveBeenCalledWith(1, 85);
+    flush();
+    expect(updateValue).toHaveBeenCalledWith(1, 85, expect.anything(), "drag");
   });
 
   it("disabled 时 pointerdown 不换算、不选中、不捕获指针", () => {
@@ -182,8 +197,12 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { clientX: 50 }),
     );
 
+    flush();
+
     expect(updateValue).not.toHaveBeenCalled();
+    flush();
     expect(setActiveThumbIndex).not.toHaveBeenCalled();
+    flush();
     expect(captured.size).toBe(0);
   });
 
@@ -197,6 +216,8 @@ describe("useSliderControl", () => {
       pointerOn("pointerdown", element, { button: 2, clientX: 50 }),
     );
 
+    flush();
+
     expect(updateValue).not.toHaveBeenCalled();
   });
 
@@ -209,9 +230,11 @@ describe("useSliderControl", () => {
     result.handlePointerDown(
       pointerOn("pointerdown", element, { pointerId: 7, clientX: 50 }),
     );
+    flush();
     expect(captured.has(7)).toBe(true);
 
     result.handlePointerUp(pointerOn("pointerup", element, { pointerId: 7 }));
+    flush();
     expect(captured.has(7)).toBe(false);
   });
 
@@ -222,6 +245,8 @@ describe("useSliderControl", () => {
     });
 
     result.handlePointerUp(pointerOn("pointerup", element, { pointerId: 3 }));
+
+    flush();
 
     expect(captured.size).toBe(0);
   });
@@ -250,6 +275,7 @@ describe("useSliderControl", () => {
     result.handlePointerMove(
       pointerOn("pointermove", element, { clientX: 40 }),
     );
+    flush();
     expect(updateValue).not.toHaveBeenCalled();
 
     captured.add(1);
@@ -257,7 +283,9 @@ describe("useSliderControl", () => {
       pointerOn("pointermove", element, { pointerId: 1, clientX: 40 }),
     );
 
-    expect(updateValue).toHaveBeenCalledWith(1, 20);
+    flush();
+
+    expect(updateValue).toHaveBeenCalledWith(1, 20, expect.anything(), "drag");
   });
 
   it("disabled 时 pointermove 即使已捕获也不更新", () => {
@@ -271,6 +299,8 @@ describe("useSliderControl", () => {
     result.handlePointerMove(
       pointerOn("pointermove", element, { pointerId: 1, clientX: 40 }),
     );
+
+    flush();
 
     expect(updateValue).not.toHaveBeenCalled();
   });

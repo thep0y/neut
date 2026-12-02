@@ -102,6 +102,24 @@ describe("toPlacement", () => {
     expect(toPlacement("inline-end", "end", "rtl")).toBe("left-end");
     expect(toPlacement("inline-start", "center", "rtl")).toBe("right");
   });
+
+  it("RTL 下 top/bottom 的 start/end 映射到物理对齐", () => {
+    expect(toPlacement("top", "start", "rtl")).toBe("top-end");
+    expect(toPlacement("top", "end", "rtl")).toBe("top-start");
+    expect(toPlacement("bottom", "start", "rtl")).toBe("bottom-end");
+    expect(toPlacement("bottom", "end", "rtl")).toBe("bottom-start");
+    expect(toPlacement("bottom", "center", "rtl")).toBe("bottom");
+  });
+
+  it("左右摆放的 align 是纵向的，RTL 下不变", () => {
+    expect(toPlacement("inline-start", "start", "rtl")).toBe("right-start");
+    expect(toPlacement("left", "end", "rtl")).toBe("left-end");
+  });
+
+  it("ltr / 未指定 dir 时对齐不变", () => {
+    expect(toPlacement("top", "start", "ltr")).toBe("top-start");
+    expect(toPlacement("top", "start")).toBe("top-start");
+  });
 });
 
 describe("getTransformOrigin", () => {
@@ -112,6 +130,20 @@ describe("getTransformOrigin", () => {
     expect(getTransformOrigin("top-end")).toBe("100% 100%");
     expect(getTransformOrigin("bottom")).toBe("50% 0%");
     expect(getTransformOrigin("bottom-start")).toBe("0% 0%");
+  });
+
+  it("RTL 下 top/bottom 的缩放原点落在正确的角", () => {
+    // top-start 在 RTL 是右侧对齐 => cross = 100%
+    expect(getTransformOrigin(toPlacement("top", "start", "rtl"))).toBe(
+      "100% 100%",
+    );
+    // bottom-end 在 RTL 是左侧对齐 => cross = 0%
+    expect(getTransformOrigin(toPlacement("bottom", "end", "rtl"))).toBe(
+      "0% 0%",
+    );
+    expect(getTransformOrigin(toPlacement("top", "start", "ltr"))).toBe(
+      "0% 100%",
+    );
   });
 
   it("横向：锚点落在左/右边", () => {

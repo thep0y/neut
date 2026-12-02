@@ -1,5 +1,5 @@
-import { Show, createSignal } from "solid-js";
-import { Calendar as CalendarIcon, ChevronDown } from "lucide-solid";
+import { Show, createSignal, untrack } from "solid-js";
+import { Calendar as CalendarIcon, ChevronDown } from "@lucide/solid";
 import {
   Calendar,
   Field,
@@ -204,8 +204,13 @@ function DatePickerInput() {
   const [date, setDate] = createSignal<Date | undefined>(
     new Date("2025-06-01"),
   );
-  const [month, setMonth] = createSignal<Date | undefined>(date());
-  const [value, setValue] = createSignal(formatLongDate(date()));
+  // 初始月份/文本只取一次快照，之后由 onChange 显式更新。
+  const [month, setMonth] = createSignal<Date | undefined>(
+    untrack(() => date()),
+  );
+  const [value, setValue] = createSignal(
+    untrack(() => formatLongDate(date())),
+  );
 
   return (
     <Field class="mx-auto w-48">
@@ -315,7 +320,7 @@ function DatePickerNaturalLanguage() {
   const [open, setOpen] = createSignal(false);
   const [value, setValue] = createSignal("In 2 days");
   const [date, setDate] = createSignal<Date | undefined>(
-    parseNaturalDate(value()),
+    untrack(() => parseNaturalDate(value())),
   );
 
   return (

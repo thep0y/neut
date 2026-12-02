@@ -7,7 +7,7 @@
  * 不持有拖拽状态、不读 DOM 尺寸——`stepPercent`（一次按键移动多少百分比）
  * 与 `rtl`（横向且书写方向为 RTL 时方向取反）都由调用方先算好。
  */
-export interface ResizableHandleKeysContext {
+interface ResizableHandleKeysContext {
   /** 一次按键移动的百分比（已按 keyboardResizeBy / 主轴尺寸换算） */
   stepPercent: number;
   /** 横向且 RTL：左右方向语义取反 */

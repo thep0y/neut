@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Sidebar } from "~/components/sidebar/Sidebar/Sidebar";
 import { SidebarContent } from "~/components/sidebar/SidebarContent/SidebarContent";
@@ -115,16 +115,22 @@ describe("sidebar 集成 - 初始渲染", () => {
   it("整棵树渲染完整，外壳为 expanded、icon 折叠模式", () => {
     render(() => <DemoApp />);
 
+    flush();
+
     expect(shell()).toHaveAttribute("data-state", "expanded");
+    flush();
     expect(shell()).toHaveAttribute("data-collapsible", "");
     const inner = document.querySelector('[data-slot="sidebar-inner"]');
+    flush();
     expect(
       inner?.contains(
         document.querySelector('[data-slot="sidebar-menu-button"]'),
       ),
     ).toBe(true);
     // 折叠模式的图标/轨道/内容
+    flush();
     expect(document.querySelector('[data-slot="sidebar-rail"]')).not.toBeNull();
+    flush();
     expect(
       document.querySelector('[data-slot="sidebar-inset"]'),
     ).toHaveTextContent("正文内容");
@@ -133,11 +139,14 @@ describe("sidebar 集成 - 初始渲染", () => {
   it("active 菜单按钮与子按钮都渲染出状态属性", () => {
     render(() => <DemoApp />);
 
+    flush();
+
     expect(
       document.querySelector(
         '[data-slot="sidebar-menu-button"][data-active="true"]',
       ),
     ).toHaveTextContent("首页");
+    flush();
     expect(
       document.querySelector('[data-slot="sidebar-menu-sub-button"]'),
     ).toHaveAttribute("data-active", "false");
@@ -150,8 +159,12 @@ describe("sidebar 集成 - 折叠联动", () => {
 
     fireEvent.click(trigger());
 
+    flush();
+
     expect(shell()).toHaveAttribute("data-state", "collapsed");
+    flush();
     expect(shell()).toHaveAttribute("data-collapsible", "icon");
+    flush();
     expect(document.cookie).toContain("sidebar_state=false");
   });
 
@@ -159,10 +172,14 @@ describe("sidebar 集成 - 折叠联动", () => {
     render(() => <DemoApp />);
     await Promise.resolve();
 
+    flush();
+
     expect(ctrlB().defaultPrevented).toBe(true);
+    flush();
     expect(shell()).toHaveAttribute("data-state", "collapsed");
 
     ctrlB();
+    flush();
     expect(shell()).toHaveAttribute("data-state", "expanded");
   });
 
@@ -171,10 +188,12 @@ describe("sidebar 集成 - 折叠联动", () => {
 
     fireEvent.click(rail());
 
+    flush();
+
     expect(shell()).toHaveAttribute("data-state", "collapsed");
   });
 
-  it("展开态下菜单按钮的 tooltip 浮层带 hidden", async () => {
+  it("展开态下菜单按钮不打开 tooltip", async () => {
     render(() => <DemoApp />);
 
     const settings = Array.from(
@@ -184,10 +203,8 @@ describe("sidebar 集成 - 折叠联动", () => {
     fireEvent.focus(settings);
     await new Promise((resolve) => setTimeout(resolve, 30));
 
-    const tooltip = document.querySelector('[role="tooltip"]');
-    expect(tooltip).not.toBeNull();
-    expect(tooltip).toHaveTextContent("设置");
-    expect(tooltip).toHaveAttribute("hidden");
+    flush();
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
   });
 });
 
@@ -214,8 +231,11 @@ describe("sidebar 集成 - 受控模式", () => {
 
     fireEvent.click(trigger());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
     // 外部回写后 UI 跟随
+    flush();
     expect(shell()).toHaveAttribute("data-state", "collapsed");
   });
 });

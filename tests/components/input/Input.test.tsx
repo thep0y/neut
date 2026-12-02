@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Input } from "~/components/input/Input";
+import { flush } from "solid-js";
 
 /**
  * `Input`：受控/非受控双模式的文本输入框。
@@ -16,6 +17,8 @@ describe("Input - 基础渲染", () => {
   it("渲染 input 并带 data-slot", () => {
     const { container } = render(() => <Input />);
 
+    flush();
+
     expect(inputOf(container).tagName).toBe("INPUT");
   });
 
@@ -23,7 +26,10 @@ describe("Input - 基础渲染", () => {
     const { container } = render(() => <Input />);
     const input = inputOf(container);
 
+    flush();
+
     expect(input.getAttribute("type")).toBe("text");
+    flush();
     expect(input.id).toBeTruthy();
   });
 
@@ -31,7 +37,10 @@ describe("Input - 基础渲染", () => {
     const { container } = render(() => <Input type="email" id="my-id" />);
     const input = inputOf(container);
 
+    flush();
+
     expect(input.getAttribute("type")).toBe("email");
+    flush();
     expect(input.id).toBe("my-id");
   });
 
@@ -39,12 +48,17 @@ describe("Input - 基础渲染", () => {
     const { container } = render(() => <Input placeholder="请输入" disabled />);
     const input = inputOf(container);
 
+    flush();
+
     expect(input.getAttribute("placeholder")).toBe("请输入");
+    flush();
     expect(input).toBeDisabled();
   });
 
   it("合并 class", () => {
     const { container } = render(() => <Input class="my-input" />);
+
+    flush();
 
     expect(inputOf(container).className).toContain("my-input");
   });
@@ -54,11 +68,15 @@ describe("Input - 值与双模式", () => {
   it("受控：value 决定展示值", () => {
     const { container } = render(() => <Input value="固定值" />);
 
+    flush();
+
     expect(inputOf(container).value).toBe("固定值");
   });
 
   it("非受控：defaultValue 作为初始值", () => {
     const { container } = render(() => <Input defaultValue="初始" />);
+
+    flush();
 
     expect(inputOf(container).value).toBe("初始");
   });
@@ -72,9 +90,12 @@ describe("Input - 值与双模式", () => {
     const input = inputOf(container);
 
     fireEvent.input(input, { target: { value: "修改后" } });
+    flush();
     expect(input.value).toBe("修改后");
 
     container.querySelector("form")!.reset();
+
+    flush();
 
     expect(input.value).toBe("初始");
   });
@@ -83,6 +104,8 @@ describe("Input - 值与双模式", () => {
     const { container } = render(() => (
       <Input value="受控" defaultValue="默认" />
     ));
+
+    flush();
 
     expect(inputOf(container).value).toBe("受控");
   });
@@ -97,6 +120,8 @@ describe("Input - 值与双模式", () => {
 
     fireEvent.input(inputOf(container), { target: { value: "新值" } });
 
+    flush();
+
     expect(onInput).toHaveBeenCalledWith("新值");
   });
 });
@@ -108,6 +133,8 @@ describe("Input - onInput / onChange 的值转换", () => {
 
     fireEvent.input(inputOf(container), { target: { value: "abc" } });
 
+    flush();
+
     expect(onInput).toHaveBeenCalledWith("abc");
   });
 
@@ -118,6 +145,8 @@ describe("Input - onInput / onChange 的值转换", () => {
     ));
 
     fireEvent.input(inputOf(container), { target: { value: "42" } });
+
+    flush();
 
     expect(onInput).toHaveBeenCalledWith(42);
   });
@@ -133,11 +162,16 @@ describe("Input - onInput / onChange 的值转换", () => {
     fireEvent.input(input, { target: { value: "-" } });
     fireEvent.input(input, { target: { value: "1." } });
 
+    flush();
+
     expect(onInput).not.toHaveBeenCalled();
 
     fireEvent.input(input, { target: { value: "-1.5" } });
 
+    flush();
+
     expect(onInput).toHaveBeenCalledTimes(1);
+    flush();
     expect(onInput).toHaveBeenCalledWith(-1.5);
   });
 
@@ -146,6 +180,8 @@ describe("Input - onInput / onChange 的值转换", () => {
     const { container } = render(() => <Input onChange={onChange} />);
 
     fireEvent.change(inputOf(container), { target: { value: "hello" } });
+
+    flush();
 
     expect(onChange).toHaveBeenCalledWith("hello");
   });
@@ -158,15 +194,20 @@ describe("Input - onInput / onChange 的值转换", () => {
 
     fireEvent.change(inputOf(container), { target: { value: "7" } });
 
+    flush();
+
     expect(onChange).toHaveBeenCalledWith(7);
   });
 
   it("没有传回调时输入不会报错", () => {
     const { container } = render(() => <Input />);
 
+    flush();
+
     expect(() =>
       fireEvent.input(inputOf(container), { target: { value: "x" } }),
     ).not.toThrow();
+    flush();
     expect(() =>
       fireEvent.change(inputOf(container), { target: { value: "x" } }),
     ).not.toThrow();

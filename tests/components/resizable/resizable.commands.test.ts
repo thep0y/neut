@@ -3,6 +3,7 @@ import { createPanelCommands } from "~/components/resizable/resizable.commands";
 import type { PanelRegistry } from "~/components/resizable/resizable.registry";
 import { createPanelSizes } from "~/components/resizable/resizable.sizes";
 import type { ResizablePanelMeta } from "~/components/resizable/resizable.types";
+import { flush } from "solid-js";
 
 function meta(id: string, overrides: Partial<ResizablePanelMeta> = {}) {
   return {
@@ -61,6 +62,7 @@ function setup(options: {
     false,
   );
 
+  flush();
   const commands = createPanelCommands({
     metas: () => options.metas,
     registry,
@@ -87,9 +89,14 @@ describe("createPanelCommands collapsePanel", () => {
       initial: { a: 50, b: 50 },
     });
 
+    flush();
+
     expect(commands.collapsePanel("a")).toBe(true);
+    flush();
     expect(sizes.sizeOf("a")).toBe(5);
+    flush();
     expect(sizes.sizeOf("b")).toBe(95);
+    flush();
     expect(commit).toHaveBeenCalledTimes(1);
   });
 
@@ -100,8 +107,12 @@ describe("createPanelCommands collapsePanel", () => {
       initial: { a: 50, b: 50 },
     });
 
+    flush();
+
     expect(commands.collapsePanel("a")).toBe(false);
+    flush();
     expect(sizes.sizeOf("a")).toBe(50);
+    flush();
     expect(commit).not.toHaveBeenCalled();
   });
 
@@ -112,7 +123,10 @@ describe("createPanelCommands collapsePanel", () => {
       initial: { a: 5, b: 95 },
     });
 
+    flush();
+
     expect(commands.collapsePanel("a")).toBe(false);
+    flush();
     expect(commit).not.toHaveBeenCalled();
   });
 
@@ -123,7 +137,10 @@ describe("createPanelCommands collapsePanel", () => {
       initial: { a: 50, b: 50 },
     });
 
+    flush();
+
     expect(commands.collapsePanel("missing")).toBe(false);
+    flush();
     expect(commit).not.toHaveBeenCalled();
   });
 });
@@ -137,8 +154,12 @@ describe("createPanelCommands expandPanel", () => {
     });
     commands.collapsePanel("a");
 
+    flush();
+
     expect(commands.expandPanel("a")).toBe(true);
+    flush();
     expect(sizes.sizeOf("a")).toBe(50);
+    flush();
     expect(sizes.sizeOf("b")).toBe(50);
   });
 
@@ -152,7 +173,10 @@ describe("createPanelCommands expandPanel", () => {
       initial: { a: 5, b: 95 },
     });
 
+    flush();
+
     expect(commands.expandPanel("a")).toBe(true);
+    flush();
     expect(sizes.sizeOf("a")).toBe(25);
   });
 
@@ -164,7 +188,10 @@ describe("createPanelCommands expandPanel", () => {
     });
     commands.collapsePanel("a");
 
+    flush();
+
     expect(commands.expandPanel("a")).toBe(true);
+    flush();
     expect(sizes.sizeOf("a")).toBe(40);
   });
 
@@ -175,7 +202,10 @@ describe("createPanelCommands expandPanel", () => {
       initial: { a: 5, b: 95 },
     });
 
+    flush();
+
     expect(commands.expandPanel("a")).toBe(false);
+    flush();
     expect(commit).not.toHaveBeenCalled();
   });
 
@@ -186,7 +216,10 @@ describe("createPanelCommands expandPanel", () => {
       initial: { a: 50, b: 50 },
     });
 
+    flush();
+
     expect(commands.expandPanel("a")).toBe(false);
+    flush();
     expect(commit).not.toHaveBeenCalled();
   });
 
@@ -196,6 +229,8 @@ describe("createPanelCommands expandPanel", () => {
       metas: [...metas],
       initial: { a: 50, b: 50 },
     });
+
+    flush();
 
     expect(commands.expandPanel("missing")).toBe(false);
   });
@@ -211,8 +246,12 @@ describe("createPanelCommands setPanelSize", () => {
 
     commands.setPanelSize("a", 30);
 
+    flush();
+
     expect(sizes.sizeOf("a")).toBe(30);
+    flush();
     expect(sizes.sizeOf("b")).toBe(70);
+    flush();
     expect(commit).toHaveBeenCalledTimes(1);
   });
 
@@ -224,6 +263,8 @@ describe("createPanelCommands setPanelSize", () => {
     });
 
     commands.setPanelSize("missing", 30);
+
+    flush();
 
     expect(commit).not.toHaveBeenCalled();
   });
@@ -237,6 +278,8 @@ describe("createPanelCommands isPanelCollapsed", () => {
       initial: { a: 5, b: 95 },
     });
 
+    flush();
+
     expect(commands.isPanelCollapsed("a")).toBe(true);
   });
 
@@ -247,6 +290,8 @@ describe("createPanelCommands isPanelCollapsed", () => {
       initial: { a: 50, b: 50 },
     });
 
+    flush();
+
     expect(commands.isPanelCollapsed("a")).toBe(false);
   });
 
@@ -256,6 +301,8 @@ describe("createPanelCommands isPanelCollapsed", () => {
       metas: [...metas],
       initial: { a: 5, b: 95 },
     });
+
+    flush();
 
     expect(commands.isPanelCollapsed("missing")).toBe(false);
   });
@@ -274,6 +321,8 @@ describe("createPanelCommands toggleHandleCollapse", () => {
 
     commands.toggleHandleCollapse(handle);
 
+    flush();
+
     expect(commit).not.toHaveBeenCalled();
   });
 
@@ -288,6 +337,8 @@ describe("createPanelCommands toggleHandleCollapse", () => {
 
     commands.toggleHandleCollapse(handle);
 
+    flush();
+
     expect(commit).not.toHaveBeenCalled();
   });
 
@@ -301,7 +352,10 @@ describe("createPanelCommands toggleHandleCollapse", () => {
 
     commands.toggleHandleCollapse(handle);
 
+    flush();
+
     expect(commands.isPanelCollapsed("a")).toBe(false);
+    flush();
     expect(sizes.sizeOf("a")).toBeGreaterThan(0);
   });
 
@@ -314,6 +368,8 @@ describe("createPanelCommands toggleHandleCollapse", () => {
     });
 
     commands.toggleHandleCollapse(handle);
+
+    flush();
 
     expect(commands.isPanelCollapsed("a")).toBe(true);
   });

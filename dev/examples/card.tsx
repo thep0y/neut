@@ -1,4 +1,4 @@
-import { MoreHorizontal } from "lucide-solid";
+import { MoreHorizontal } from "@lucide/solid";
 import {
   Button,
   Card,

@@ -1,16 +1,21 @@
 import {
-  createSignal,
-  createMemo,
-  createUniqueId,
   createEffect,
-  onCleanup,
-  type JSX,
+  createMemo,
+  createSignal,
+  createUniqueId,
 } from "solid-js";
+import { useHoverIntent } from "~/hooks";
 import { TooltipContext } from "./Tooltip.context";
 import { useTooltipProviderContext } from "../TooltipProvider/TooltipProvider.context";
 import { useTooltipGroupContext } from "../TooltipGroup/TooltipGroup.context";
-import type { TooltipContextValue, TooltipProps } from "./Tooltip.types";
+import { createChangeEventDetails } from "~/utils";
+import type {
+  TooltipChangeEventReason,
+  TooltipContextValue,
+  TooltipProps,
+} from "./Tooltip.types";
 import type { Rect } from "~/lib";
+import type { JSX } from "@solidjs/web";
 
 const DEFAULT_OPEN_DELAY = 700;
 const DEFAULT_CLOSE_DELAY = 150;
@@ -38,7 +43,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   const provider = useTooltipProviderContext();
 
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    () => props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
@@ -50,101 +55,81 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   const [pendingSlideFrom, setPendingSlideFrom] = createSignal<Rect>();
   const [suppressExitAnimation, setSuppressExitAnimation] = createSignal(false);
 
-  const commit = (next: boolean) => {
+  const commit = (
+    next: boolean,
+    reason: TooltipChangeEventReason = "none",
+    event?: Event,
+  ) => {
     // 已处于目标状态时不再回调：requestClose 可能在从未打开时被调用，
     // openImmediate 也可能在已打开时重复触发。
     if (next === open()) return;
+    const details = createChangeEventDetails(reason, event);
+    props.onOpenChange?.(next, details);
+    if (details.isCanceled) return;
     if (props.open === undefined) setInternalOpen(next);
-    props.onOpenChange?.(next);
   };
 
-  // 用 window.setTimeout/clearTimeout（而不是裸的全局 setTimeout）显式拿到
-  // DOM lib 的重载（返回 number），避免和 @types/node 的 NodeJS.Timeout 重载冲突。
-  let openTimer: number | undefined;
-  let closeTimer: number | undefined;
-
-  const clearTimers = () => {
-    if (openTimer !== undefined) {
-      window.clearTimeout(openTimer);
-      openTimer = undefined;
-    }
-    if (closeTimer !== undefined) {
-      window.clearTimeout(closeTimer);
-      closeTimer = undefined;
-    }
-  };
-
-  const requestOpen = () => {
-    clearTimers();
-    if (disabled() || open()) return;
-
-    // 组内抢占：如果当前组里已经有一个活跃的 tooltip（哪怕它还在自己的
-    // closeDelay 倒计时里，还没真正关闭），claim() 会立即强制关闭它、
-    // 把它此刻的矩形要回来——这里直接跳过 openDelay，走"滑入"路径。
-    const claimedRect = group?.claim();
-    if (claimedRect) {
-      setPendingSlideFrom(claimedRect);
-      commit(true);
-      return;
-    }
-
-    openTimer = window.setTimeout(
-      () => commit(true),
-      props.openDelay ?? provider?.delay() ?? DEFAULT_OPEN_DELAY,
-    );
-  };
-
-  const requestClose = () => {
-    clearTimers();
-    closeTimer = window.setTimeout(
-      () => commit(false),
+  const intent = useHoverIntent<TooltipChangeEventReason>({
+    open,
+    disabled,
+    commit,
+    openDelay: () => props.openDelay ?? provider?.delay() ?? DEFAULT_OPEN_DELAY,
+    closeDelay: () =>
       props.closeDelay ?? provider?.closeDelay() ?? DEFAULT_CLOSE_DELAY,
-    );
-  };
+    onBeforeOpen: (_reason, event) => {
+      // 组内抢占：如果当前组里已经有一个活跃的 tooltip（哪怕它还在自己的
+      // closeDelay 倒计时里），claim() 会立即强制关闭它、把它此刻的矩形要回来。
+      const claimedRect = group?.claim();
+      if (!claimedRect) return false;
+      setPendingSlideFrom(claimedRect);
+      commit(true, "group-claim", event);
+      return true;
+    },
+  });
 
-  const openImmediate = () => {
-    if (disabled()) return;
-    clearTimers();
-    commit(true);
-  };
+  const requestOpen = (
+    reason: TooltipChangeEventReason = "none",
+    event?: Event,
+  ) => intent.requestOpen(reason, event);
 
-  const closeImmediate = () => {
-    clearTimers();
-    commit(false);
-  };
+  const requestClose = (
+    reason: TooltipChangeEventReason = "none",
+    event?: Event,
+  ) => intent.requestClose(reason, event);
+
+  const openImmediate = (
+    reason: TooltipChangeEventReason = "none",
+    event?: Event,
+  ) => intent.openImmediate(reason, event);
+
+  const closeImmediate = (
+    reason: TooltipChangeEventReason = "none",
+    event?: Event,
+  ) => intent.closeImmediate(reason, event);
 
   /**
    * 专门给 <TooltipGroup> 抢占用的关闭方式：和 closeImmediate 的区别是，
    * 这里会额外标记 suppressExitAnimation，告诉 TooltipContent 的 Presence
-   * 逻辑跳过退场动画、立即卸载——因为这次关闭是"被新 tooltip 取代"，而不是
-   * 用户主动关闭，旧的应该立刻让位，不该和正在滑入的新 tooltip 同时可见。
-   * Escape/blur 等正常关闭场景依然走 closeImmediate，退场动画不受影响。
+   * 逻辑跳过退场动画、立即卸载。
    */
   const forceCloseForGroup = () => {
     setSuppressExitAnimation(true);
-    clearTimers();
-    commit(false);
+    intent.clearTimers();
+    commit(false, "group-claim");
   };
 
-  const keepOpen = () => {
-    if (closeTimer !== undefined) {
-      window.clearTimeout(closeTimer);
-      closeTimer = undefined;
-    }
-  };
-
-  onCleanup(clearTimers);
+  const keepOpen = intent.keepOpen;
 
   // 打开期间把自己登记成"组内当前活跃的 tooltip"，供其他 trigger 打开时
-  // claim 走（触发平移过渡）。关闭或卸载时自动取消登记。
-  createEffect(() => {
-    if (!group || !open()) return;
-    const unregister = group.registerActive({
-      rect: () => floating()?.getBoundingClientRect(),
-      forceClose: forceCloseForGroup,
-    });
-    onCleanup(unregister);
-  });
+  // claim 走（触发平移过渡）。关闭或卸载时由 effect cleanup 自动取消登记。
+  createEffect(
+    () => (group && open() ? group : undefined),
+    (activeGroup) =>
+      activeGroup?.registerActive({
+        rect: () => floating()?.getBoundingClientRect(),
+        forceClose: forceCloseForGroup,
+      }),
+  );
 
   const contentId = `tooltip-${createUniqueId()}`;
 
@@ -164,16 +149,8 @@ export function Tooltip(props: TooltipProps): JSX.Element {
     pendingSlideFrom,
     clearPendingSlideFrom: () => setPendingSlideFrom(undefined),
     suppressExitAnimation,
-    consumeSuppressExitAnimation: () => {
-      const value = suppressExitAnimation();
-      if (value) setSuppressExitAnimation(false);
-      return value;
-    },
+    clearSuppressExitAnimation: () => setSuppressExitAnimation(false),
   };
 
-  return (
-    <TooltipContext.Provider value={ctx}>
-      {props.children}
-    </TooltipContext.Provider>
-  );
+  return <TooltipContext value={ctx}>{props.children}</TooltipContext>;
 }

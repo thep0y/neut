@@ -1,39 +1,34 @@
-import { mergeProps, splitProps } from "solid-js";
+import { omit, merge } from "solid-js";
 import type { PaginationLinkProps } from "./PaginationLink.types";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
 import { Button } from "~/components/button";
 
 export const PaginationLink = (props: PaginationLinkProps) => {
-  const merged = mergeProps({ size: "md" } as const, props);
+  const merged = merge({ size: "md" } as const, props);
 
-  const [local, others] = splitProps(merged, [
-    "size",
-    "isActive",
-    "class",
-    "classList",
-    "page",
-    "children",
-  ]);
+  // props 是 page/children 的判别联合，merge 后省略出来的类型与 Button 的
+  // 多态 props 无法直接对齐（id 等属性含 RemoveAttribute），这里沿用原有的
+  // 类型断言；运行期只是把剩余属性透传给 <Button>。
+  const others = omit(merged, "size", "isActive", "class", "page", "children");
 
   return (
     <Button
       component="a"
-      variant={local.isActive ? "outline" : "ghost"}
-      size={local.size}
-      aria-current={local.isActive ? "page" : undefined}
+      variant={merged.isActive ? "outline" : "ghost"}
+      size={merged.size}
+      aria-current={merged.isActive ? "page" : undefined}
       data-slot="pagination-link"
-      data-active={local.isActive}
-      class={clsx(local.class)}
-      classList={local.classList}
-      icon={local.page}
+      data-active={dataBoolean(merged.isActive)}
+      class={[clsx(merged.class)]}
+      icon={merged.page === undefined ? undefined : String(merged.page)}
       aria-label={
-        local.page !== undefined && !local.children
-          ? `Page ${local.page}`
+        merged.page !== undefined && !merged.children
+          ? `Page ${merged.page}`
           : undefined
       }
-      {...others}
+      {...(others as unknown as Record<string, unknown>)}
     >
-      {local.page === undefined && local.children}
+      {merged.page === undefined && merged.children}
     </Button>
   );
 };

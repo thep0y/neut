@@ -1,19 +1,62 @@
+import { createEffect, createSignal, onCleanup } from "solid-js";
+
+/**
+ * 把一个"给元素挂监听器并返回清理函数"的 setup 函数适配成 ref 回调。
+ *
+ * Solid 2 禁止在 ref 回调里调用 `onCleanup`（ref 回调不拥有 owner），
+ * 因此这里用 signal 记录元素，再在组件 body 的 tracked effect 里执行 setup，
+ * 由 effect 的返回值负责解绑。
+ */
+export function createRefEffect<T extends HTMLElement = HTMLElement>(
+  setup: (el: T) => () => void,
+) {
+  const [element, setElement] = createSignal<T | undefined>(undefined);
+
+  // compute 只负责读取元素；effect 阶段挂监听并返回 cleanup。
+  createEffect(
+    () => element(),
+    (el) => {
+      if (!el) return;
+      return setup(el);
+    },
+  );
+
+  // owner 卸载时清掉元素引用，避免遗留已 detached 节点（effect 自身的
+  // cleanup 会执行 setup 返回的 teardown，这里只负责释放 signal 引用）。
+  onCleanup(() => setElement(undefined));
+
+  return (el: T) => setElement(() => el);
+}
+
+/**
+ * Solid 2 的 ref 类型是递归的：`Ref<T> = T | ((el: T) => void) | undefined | Ref<T>[]`，
+ * 调用方可以写 `ref={[a, b]}` 组合多个回调（迁移指南推荐的替代 `use:` 的方式）。
+ */
+/**
+ * 任意 ref 回调。写成 `(...args: never[]) => unknown` 是为了让
+ * `(el: HTMLElement) => void` 这类具体签名可以直接传入（参数逆变），
+ * 避免为了「能赋值」而重新引入 `any`。
+ */
+type RefCallback = (...args: never[]) => unknown;
+type RefLike = Element | RefCallback | undefined | RefLike[];
+
 /**
  * 合并多个 ref，依次调用，谁都不会覆盖谁。
  *
- * 类型上写成 `Element | ((el: Element) => void)`，是为了匹配 Solid 的 ref
- * 类型约定（调用方在 JSX 里可以写 `ref={myVar}` 也可以写 `ref={(el) => ...}`）。
- * 但组件内部实际拿到的 props.ref，无论调用方是哪种写法，Solid 编译器都会
- * 统一规整成回调函数再转发进来（这是官方文档明确说明的行为：
- * https://docs.solidjs.com/concepts/refs#forwarding-refs），所以这里直接
- * 当函数调用即可，不需要再判断类型。
+ * 数组形式的 ref（Solid 2 的 `Ref<T>[]`）会先摊平再逐个调用；非函数项
+ * （变量 ref、undefined）按 Solid 的约定忽略。
  */
-export function mergeRefs(
-  ...refs: Array<Element | ((el: Element) => void) | undefined>
-) {
+export function mergeRefs(...refs: RefLike[]) {
   return (el: Element) => {
-    for (const ref of refs) {
-      if (typeof ref === "function") ref(el);
+    // 先转成 unknown[] 再 flat：递归的 RefLike 类型直接交给 flat 会触发
+    // TS2589（类型实例化过深）。
+    const flat = (refs as unknown[]).flat(Infinity) as Array<
+      Element | RefCallback | undefined
+    >;
+    for (const ref of flat) {
+      if (typeof ref === "function") {
+        (ref as (el: Element) => void)(el);
+      }
     }
   };
 }

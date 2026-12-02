@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Marker } from "~/components/marker/Marker/Marker";
+import { flush } from "solid-js";
 
 function markerOf(container: HTMLElement): HTMLElement {
   return container.querySelector('[data-slot="marker"]') as HTMLElement;
@@ -13,9 +14,14 @@ describe("Marker - 默认值与变体", () => {
     const { container } = render(() => <Marker />);
     const element = markerOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("marker");
+    flush();
     expect(element.getAttribute("data-variant")).toBe("default");
+    flush();
     expect(element.classList.contains("group/marker")).toBe(true);
   });
 
@@ -25,9 +31,14 @@ describe("Marker - 默认值与变体", () => {
       render(() => <Marker variant="separator" />).container,
     );
 
+    flush();
+
     expect(separator.getAttribute("data-variant")).toBe("separator");
+    flush();
     expect(separator.classList.contains("before:flex-1")).toBe(true);
+    flush();
     expect(separator.classList.contains("after:flex-1")).toBe(true);
+    flush();
     expect(plain.classList.contains("before:flex-1")).toBe(false);
   });
 
@@ -36,8 +47,12 @@ describe("Marker - 默认值与变体", () => {
       render(() => <Marker variant="border" />).container,
     );
 
+    flush();
+
     expect(border.getAttribute("data-variant")).toBe("border");
+    flush();
     expect(border.classList.contains("border-b")).toBe(true);
+    flush();
     expect(
       markerOf(
         render(() => <Marker variant="default" />).container,
@@ -67,13 +82,20 @@ describe("Marker - 多态", () => {
     ));
     const link = getByRole("link", { name: "查看计划 9" });
 
+    flush();
+
     expect(link.tagName).toBe("A");
+    flush();
     expect(link.getAttribute("href")).toBe("/plans/9");
+    flush();
     expect(link.getAttribute("data-slot")).toBe("marker");
+    flush();
     expect(link.getAttribute("data-variant")).toBe("default");
+    flush();
     expect(element).toBe(link);
 
     await user.click(link);
+    flush();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
@@ -85,7 +107,10 @@ describe("Marker - 多态", () => {
     ));
     const button = getByRole("button", { name: "重新生成" });
 
+    flush();
+
     expect(button.tagName).toBe("BUTTON");
+    flush();
     expect(button.getAttribute("data-variant")).toBe("border");
   });
 });
@@ -93,13 +118,18 @@ describe("Marker - 多态", () => {
 describe("Marker - 透传", () => {
   it("合并 class 与 classList，且内置类名不被顶掉", () => {
     const { container } = render(() => (
-      <Marker class="my-marker" classList={{ "is-streaming": true }} />
+      <Marker class={["my-marker", { "is-streaming": true }]} />
     ));
     const element = markerOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-marker")).toBe(true);
+    flush();
     expect(element.classList.contains("is-streaming")).toBe(true);
+    flush();
     expect(element.classList.contains("min-h-4")).toBe(true);
+    flush();
     expect(element.classList.contains("text-muted-foreground")).toBe(true);
   });
 
@@ -111,9 +141,14 @@ describe("Marker - 透传", () => {
     ));
     const element = getByRole("status");
 
+    flush();
+
     expect(element).toBe(markerOf(container));
+    flush();
     expect(element.getAttribute("aria-live")).toBe("polite");
+    flush();
     expect(element.getAttribute("data-marker-id")).toBe("mk-1");
+    flush();
     expect(element.textContent).toBe("正在压缩会话");
   });
 });

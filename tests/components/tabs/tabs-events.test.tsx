@@ -5,6 +5,7 @@ import { Tabs } from "~/components/tabs/Tabs/Tabs";
 import { TabsContent } from "~/components/tabs/TabsContent/TabsContent";
 import { TabsList } from "~/components/tabs/TabsList/TabsList";
 import { TabsTrigger } from "~/components/tabs/TabsTrigger/TabsTrigger";
+import { flush } from "solid-js";
 
 /**
  * 用户事件处理器不丢:组件内部事件与用户 `onClick` / `onKeyDown` / `onFocus`
@@ -29,7 +30,10 @@ describe("Tabs 用户事件处理器", () => {
 
     await user.click(getAllByRole("tab")[1]);
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(getByText("panel-b")).toBeInTheDocument();
   });
 
@@ -54,8 +58,12 @@ describe("Tabs 用户事件处理器", () => {
 
     await user.click(getAllByRole("tab")[1]);
 
+    flush();
+
     expect(handler).toHaveBeenCalledTimes(1);
+    flush();
     expect(handler.mock.calls[0][0]).toEqual({ id: 7 });
+    flush();
     expect(handler.mock.calls[0][1]).toBeInstanceOf(MouseEvent);
   });
 
@@ -76,7 +84,10 @@ describe("Tabs 用户事件处理器", () => {
 
     getAllByRole("tab")[1].focus();
 
+    flush();
+
     expect(onFocus).toHaveBeenCalledTimes(1);
+    flush();
     expect(getAllByRole("tab")[1]).toHaveAttribute("data-highlighted", "");
   });
 
@@ -97,6 +108,8 @@ describe("Tabs 用户事件处理器", () => {
 
     fireEvent.click(getAllByRole("tab")[1]);
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -115,6 +128,8 @@ describe("Tabs 用户事件处理器", () => {
     ));
 
     fireEvent.focus(getAllByRole("tab")[1]);
+
+    flush();
 
     expect(getAllByRole("tab")[1]).not.toHaveAttribute("data-highlighted");
   });
@@ -137,7 +152,10 @@ describe("Tabs 用户事件处理器", () => {
     triggers[0].focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(onKeyDown).toHaveBeenCalled();
+    flush();
     expect(document.activeElement).toBe(triggers[1]);
   });
 
@@ -161,6 +179,8 @@ describe("Tabs 用户事件处理器", () => {
     triggers[0].focus();
     fireEvent.keyDown(triggers[0], { key: "ArrowRight" });
 
+    flush();
+
     expect(document.activeElement).toBe(triggers[0]);
   });
 
@@ -177,6 +197,7 @@ describe("Tabs 用户事件处理器", () => {
     ));
 
     const root = container.querySelector('[data-slot="tabs"]');
+    flush();
     expect(root?.tagName).toBe("DIV");
   });
 
@@ -184,8 +205,7 @@ describe("Tabs 用户事件处理器", () => {
     const { container } = render(() => (
       <Tabs
         defaultValue="a"
-        class="my-tabs"
-        classList={{ extra: true, missing: false }}
+        class={["my-tabs", { extra: true, missing: false }]}
       >
         <TabsList>
           <TabsTrigger value="a">a</TabsTrigger>
@@ -195,8 +215,11 @@ describe("Tabs 用户事件处理器", () => {
     ));
 
     const root = container.querySelector('[data-slot="tabs"]');
+    flush();
     expect(root).toHaveClass("my-tabs");
+    flush();
     expect(root).toHaveClass("extra");
+    flush();
     expect(root).not.toHaveClass("missing");
   });
 });

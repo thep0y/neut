@@ -1,16 +1,15 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import type { AlertActionProps } from "./AlertAction.types";
 import { clsx } from "~/utils";
 import classes from "./AlertAction.styles";
 
 export const AlertAction = (props: AlertActionProps) => {
-  const [local, others] = splitProps(props, ["class", "classList"]);
+  const others = omit(props, "class");
 
   return (
     <div
       data-slot="alert-action"
-      class={clsx(classes, local.class)}
-      classList={local.classList}
+      class={[clsx(classes, props.class)]}
       {...others}
     />
   );

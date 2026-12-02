@@ -1,11 +1,12 @@
-import { mergeProps, onCleanup, onMount, splitProps, type JSX } from "solid-js";
-import { clsx } from "~/utils";
+import { onSettled, omit, merge } from "solid-js";
+import { clsx, dataBoolean } from "~/utils";
 import { toggleVariants } from "~/components/toggle/Toggle/Toggle.styles";
 import { callEventHandler } from "~/utils";
 import { useToggleGroupContext } from "../ToggleGroup/ToggleGroup.context";
 import type { ToggleGroupValue } from "../ToggleGroup/ToggleGroup.types";
 import { toggleGroupItemVariants } from "./ToggleGroupItem.styles";
 import type { ToggleGroupItemProps } from "./ToggleGroupItem.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * ToggleGroupItem:ToggleGroup 内的两态按钮。
@@ -20,52 +21,57 @@ export function ToggleGroupItem<
   // context 用宽值类型读取:item 无法从父级推导 group 的值类型,
   // 自己的 TValue 始终可以传给宽类型参数
   const ctx = useToggleGroupContext("ToggleGroupItem");
-  const merged = mergeProps({ type: "button" as const }, props);
+  const merged = merge({ type: "button" as const }, props);
 
-  const [local, rest] = splitProps(merged, [
+  const rest = omit(
+    merged,
     "value",
     "variant",
     "size",
     "class",
-    "classList",
     "disabled",
     "type",
     "onClick",
     "onFocus",
     "children",
-  ]);
+  );
 
   let elementRef: HTMLButtonElement | undefined;
 
   // 组级未显式指定 variant/size 时,item 可单独覆盖
-  const variant = () => ctx.variant() ?? local.variant ?? "default";
-  const size = () => ctx.size() ?? local.size ?? "default";
-  const pressed = () => ctx.isPressed(local.value);
-  const disabled = () => ctx.disabled() || !!local.disabled;
+  const variant = () => ctx.variant() ?? merged.variant ?? "default";
+  const size = () => ctx.size() ?? merged.size ?? "default";
+  const pressed = () => ctx.isPressed(merged.value);
+  const disabled = () => ctx.disabled() || !!merged.disabled;
 
   // roving tabindex:高亮 item 持 0;高亮缺失或指向不可用 item(disabled/卸载)时,
   // 首个可用 item 持 0 作为键盘起点,避免整组键盘不可达
-  const tabIndex = () => {
+  const tabindex = () => {
     if (disabled()) return -1;
     const highlighted = ctx.highlightedValue();
-    if (highlighted === local.value && ctx.isUsable(local.value)) return 0;
+    if (highlighted === merged.value && ctx.isUsable(merged.value)) return 0;
     if (
       (highlighted === undefined || !ctx.isUsable(highlighted)) &&
-      ctx.isFirstEnabled(local.value)
+      ctx.isFirstEnabled(merged.value)
     ) {
       return 0;
     }
     return -1;
   };
 
-  onMount(() => {
-    onCleanup(
+  onSettled(() => {
+    const cleanupFns: (() => void)[] = [];
+    cleanupFns.push(
       ctx.registerItem({
-        value: local.value,
+        value: merged.value,
         disabled,
         element: elementRef!,
       }),
     );
+
+    return () => {
+      for (const cleanup of cleanupFns) cleanup();
+    };
   });
 
   return (
@@ -73,9 +79,9 @@ export function ToggleGroupItem<
       ref={(el) => {
         elementRef = el;
       }}
-      type={local.type}
+      type={merged.type}
       disabled={disabled()}
-      tabindex={tabIndex()}
+      tabindex={tabindex()}
       data-slot="toggle-group-item"
       data-variant={variant()}
       data-size={size()}
@@ -83,28 +89,29 @@ export function ToggleGroupItem<
       data-pressed={pressed() ? "" : null}
       data-disabled={disabled() ? "" : null}
       data-state={pressed() ? "on" : "off"}
-      aria-pressed={pressed()}
-      class={clsx(
-        toggleVariants({ variant: variant(), size: size() }),
-        toggleGroupItemVariants(),
-        local.class,
-      )}
-      classList={local.classList}
+      aria-pressed={dataBoolean(pressed())}
+      class={[
+        clsx(
+          toggleVariants({ variant: variant(), size: size() }),
+          toggleGroupItemVariants(),
+          merged.class,
+        ),
+      ]}
       onClick={(e) => {
         // 用户回调优先,可用 preventDefault() 阻止本次选中
-        callEventHandler(local.onClick, e);
+        callEventHandler(merged.onClick, e);
         if (!e.defaultPrevented && !disabled()) {
-          ctx.toggleItem(local.value, e, e.currentTarget);
+          ctx.toggleItem(merged.value, e, e.currentTarget);
         }
       }}
       onFocus={(e) => {
         // 聚焦更新高亮(roving focus 起点)
-        if (!disabled()) ctx.setHighlightedValue(local.value);
-        callEventHandler(local.onFocus, e);
+        if (!disabled()) ctx.setHighlightedValue(merged.value);
+        callEventHandler(merged.onFocus, e);
       }}
       {...rest}
     >
-      {local.children}
+      {merged.children}
     </button>
   );
 }

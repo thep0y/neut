@@ -27,7 +27,7 @@ import {
   User,
   Users,
   Wallet,
-} from "lucide-solid";
+} from "@lucide/solid";
 import {
   Avatar,
   AvatarFallback,

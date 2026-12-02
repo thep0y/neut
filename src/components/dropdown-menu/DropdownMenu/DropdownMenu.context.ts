@@ -1,14 +1,7 @@
-import { createContext, useContext } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { DropdownMenuContextValue } from "./DropdownMenu.types";
 
-export const DropdownMenuContext = createContext<DropdownMenuContextValue>();
+const { Context: DropdownMenuContext, use: useDropdownMenuContext } =
+  createRequiredContext<DropdownMenuContextValue>("DropdownMenu");
 
-export function useDropdownMenuContext(
-  component: string,
-): DropdownMenuContextValue {
-  const ctx = useContext(DropdownMenuContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <DropdownMenu> 内部`);
-  }
-  return ctx;
-}
+export { DropdownMenuContext, useDropdownMenuContext };

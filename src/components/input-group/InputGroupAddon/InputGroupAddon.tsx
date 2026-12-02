@@ -1,25 +1,27 @@
 import type { InputGroupAddonProps } from "./InputGroupAddon.types";
 import { inputGroupAddonVariants } from "./InputGroupAddon.styles";
-import { mergeProps, splitProps } from "solid-js";
-import { clsx } from "~/utils";
+import { omit, merge } from "solid-js";
+import { callEventHandler, clsx } from "~/utils";
 
 export const InputGroupAddon = (props: InputGroupAddonProps) => {
-  const merged = mergeProps({ align: "inline-start" } as const, props);
+  const merged = merge({ align: "inline-start" } as const, props);
 
-  const [local, others] = splitProps(merged, ["align", "class", "classList"]);
+  const others = omit(merged, "align", "class", "onClick");
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: addon 是输入框的附属容器，点击只是把焦点交给内部控件；键盘路径由内部 input 提供
     <div
       role="group"
       data-slot="input-group-addon"
-      data-align={local.align}
-      class={clsx(inputGroupAddonVariants({ align: local.align }), local.class)}
-      classList={local.classList}
-      onClick={(e) => {
-        if ((e.target as HTMLElement).closest("button")) {
-          return;
-        }
-        e.currentTarget.parentElement?.querySelector("input")?.focus();
+      data-align={merged.align}
+      class={[
+        clsx(inputGroupAddonVariants({ align: merged.align }), merged.class),
+      ]}
+      onClick={(event) => {
+        callEventHandler(merged.onClick, event);
+        if (event.defaultPrevented) return;
+        if ((event.target as HTMLElement).closest("button")) return;
+        event.currentTarget.parentElement?.querySelector("input")?.focus();
       }}
       {...others}
     />

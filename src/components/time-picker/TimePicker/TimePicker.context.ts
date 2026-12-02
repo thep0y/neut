@@ -1,7 +1,9 @@
-import { createContext, createSignal, useContext } from "solid-js";
-import { createTimePickerChangeEventDetails } from "./create-change-event-details";
+import { createSignal } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
+import { createChangeEventDetails } from "~/utils";
 import {
   formatTime as formatTimeValue,
+  getTimePickerPlaceholder,
   getUnitLabel,
   getUnitOptions,
   getUnitValue as getUnitValueFromDate,
@@ -11,6 +13,7 @@ import {
 } from "./time-picker.utils";
 import type {
   TimePickerChangeEventDetails,
+  TimePickerChangeReason,
   TimePickerContextValue,
   TimePickerHourCycle,
   TimePickerUnit,
@@ -40,15 +43,16 @@ export interface TimePickerStateProps {
 /**
  * TimePicker 的唯一状态源:选中时间(受控/非受控)与列交互所需的派生数据。
  *
- * 传入的 `props` 是响应式代理(直接传根组件的 props 或 splitProps 结果),
- * 所有 accessor 读取到的都是最新值。组件根只负责组装 Provider,
+ * 传入的 `props` 是响应式代理(直接传根组件的 props),所有 accessor 读取到
+ * 的都是最新值。组件根只负责组装 Provider,
  * 时间换算等纯逻辑收敛在 time-picker.utils.ts。
  */
 export function createTimePickerState(
   props: TimePickerStateProps,
 ): TimePickerContextValue {
+  // defaultValue 用 writable derived signal：默认值变化可重新派生。
   const [internalValue, setInternalValue] = createSignal<Date | undefined>(
-    props.defaultValue,
+    () => props.defaultValue,
   );
   const isControlled = () => props.value !== undefined;
   const value = () => (isControlled() ? props.value : internalValue());
@@ -85,7 +89,7 @@ export function createTimePickerState(
     const next = withUnit(current, unit, unitValue, hourCycle());
 
     // 先通知外部:onValueChange 中 cancel() 可阻止组件提交本次变更
-    const details = createTimePickerChangeEventDetails(
+    const details = createChangeEventDetails<TimePickerChangeReason>(
       options?.reason ?? "none",
       options?.event,
       options?.trigger,
@@ -104,7 +108,8 @@ export function createTimePickerState(
     units,
     disabled: () => props.disabled === true,
     readOnly: () => props.readOnly === true,
-    placeholder: () => props.placeholder,
+    placeholder: () =>
+      props.placeholder ?? getTimePickerPlaceholder(props.locale),
     dir: () => props.dir,
     formatTime: (date) =>
       props.formatTime
@@ -112,7 +117,7 @@ export function createTimePickerState(
         : formatTimeValue(date, config()),
     getOptions: (unit) => getUnitOptions(unit, config()),
     getUnitValue: (unit) => getUnitValueFromDate(value(), unit, hourCycle()),
-    getUnitLabel,
+    getUnitLabel: (unit) => getUnitLabel(unit, props.locale),
     activeUnit,
     setActiveUnit,
     registerColumn: (unit, element) => {
@@ -125,16 +130,13 @@ export function createTimePickerState(
   };
 }
 
-const TimePickerContext = createContext<TimePickerContextValue>();
+const { Context: TimePickerContext, use: useTimePickerContextBase } =
+  createRequiredContext<TimePickerContextValue>("TimePicker");
 
 export function useTimePickerContext(
   component: string,
 ): TimePickerContextValue {
-  const ctx = useContext(TimePickerContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <TimePicker> 内部`);
-  }
-  return ctx;
+  return useTimePickerContextBase(component);
 }
 
 export { TimePickerContext };

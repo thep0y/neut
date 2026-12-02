@@ -14,7 +14,7 @@ import {
 } from "./questionnaire.utils";
 
 /** 键盘派发需要的能力（注入即可脱离 Solid 与 DOM 状态单独测试） */
-export interface QuestionnaireKeyboardContext {
+interface QuestionnaireKeyboardContext {
   /** 当前激活的题目 */
   item: QuestionnaireItemHandle;
   /** 当前题目的作答状态（未作答时 ArrowRight 不前进） */
@@ -66,6 +66,13 @@ export function handleQuestionnaireKeyDown(
     return;
   }
   if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+  // Esc 退出输入焦点：文档承诺的行为，输入框内按 Esc 不应该触发其它导航。
+  if (event.key === "Escape" && isTypingElement(target)) {
+    event.preventDefault();
+    (target as HTMLElement).blur();
+    return;
+  }
 
   if (
     (event.key === "ArrowUp" || event.key === "ArrowDown") &&

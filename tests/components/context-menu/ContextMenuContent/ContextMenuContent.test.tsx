@@ -4,6 +4,7 @@ import { ContextMenu } from "~/components/context-menu/ContextMenu/ContextMenu";
 import { ContextMenuContent } from "~/components/context-menu/ContextMenuContent/ContextMenuContent";
 import { ContextMenuItem } from "~/components/context-menu/ContextMenuItem/ContextMenuItem";
 import { ContextMenuTrigger } from "~/components/context-menu/ContextMenuTrigger/ContextMenuTrigger";
+import { flush } from "solid-js";
 
 function content(): HTMLElement | null {
   return document.querySelector('[data-slot="context-menu-content"]');
@@ -51,7 +52,10 @@ describe("ContextMenuContent - 挂载与结构", () => {
       </ContextMenu>
     ));
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(positioner()).toBeNull();
   });
 
@@ -59,13 +63,20 @@ describe("ContextMenuContent - 挂载与结构", () => {
     renderMenu();
 
     const popup = content()!;
+    flush();
     expect(popup).toBeInTheDocument();
+    flush();
     expect(document.body.contains(popup)).toBe(true);
     // Portal 把浮层渲染到组件树之外（不在触发器所在的容器里）
+    flush();
     expect(trigger().parentElement!.contains(popup)).toBe(false);
+    flush();
     expect(popup).toHaveAttribute("role", "menu");
+    flush();
     expect(popup).toHaveAttribute("tabindex", "-1");
+    flush();
     expect(popup).toHaveAttribute("data-slot", "context-menu-content");
+    flush();
     expect(popup.id).toMatch(/^context-menu-content-/);
   });
 
@@ -73,22 +84,32 @@ describe("ContextMenuContent - 挂载与结构", () => {
     renderMenu({ side: "bottom", align: "center" });
 
     const outer = positioner()!;
+    flush();
     expect(outer).toHaveAttribute("data-slot", "context-menu-positioner");
+    flush();
     expect(outer).toHaveAttribute("data-side", "bottom");
+    flush();
     expect(outer).toHaveAttribute("data-align", "center");
+    flush();
     expect(content()).toHaveAttribute("data-side", "bottom");
+    flush();
     expect(content()).toHaveAttribute("data-align", "center");
   });
 
   it("默认 side=right / align=start", () => {
     renderMenu();
 
+    flush();
+
     expect(content()).toHaveAttribute("data-side", "right");
+    flush();
     expect(content()).toHaveAttribute("data-align", "start");
   });
 
   it("逻辑方向在未被翻转时回写逻辑值", () => {
     renderMenu({ side: "inline-end", align: "start", dir: "ltr" });
+
+    flush();
 
     expect(content()).toHaveAttribute("data-side", "inline-end");
   });
@@ -96,7 +117,10 @@ describe("ContextMenuContent - 挂载与结构", () => {
   it("渲染子菜单项内容", () => {
     renderMenu();
 
+    flush();
+
     expect(items()).toHaveLength(2);
+    flush();
     expect(items()[0]).toHaveTextContent("复制");
   });
 
@@ -104,8 +128,11 @@ describe("ContextMenuContent - 挂载与结构", () => {
     renderMenu({ class: "my-content", style: { color: "red" }, "data-x": "1" });
 
     const popup = content()!;
+    flush();
     expect(popup.className).toContain("my-content");
+    flush();
     expect(popup.style.color).toBe("red");
+    flush();
     expect(popup).toHaveAttribute("data-x", "1");
   });
 });
@@ -115,6 +142,8 @@ describe("ContextMenuContent - 高亮与键盘", () => {
     renderMenu();
     await Promise.resolve();
     await Promise.resolve();
+
+    flush();
 
     expect(content()).toHaveAttribute("aria-activedescendant", items()[0]!.id);
   });
@@ -126,8 +155,12 @@ describe("ContextMenuContent - 高亮与键盘", () => {
 
     fireEvent.keyDown(content()!, { key: "ArrowDown" });
 
+    flush();
+
     expect(content()).toHaveAttribute("aria-activedescendant", items()[1]!.id);
+    flush();
     expect(items()[0]).not.toHaveAttribute("data-highlighted");
+    flush();
     expect(items()[1]).toHaveAttribute("data-highlighted", "");
   });
 
@@ -138,6 +171,8 @@ describe("ContextMenuContent - 高亮与键盘", () => {
 
     fireEvent.keyDown(content()!, { key: "ArrowDown" });
 
+    flush();
+
     expect(onKeyDown).toHaveBeenCalledTimes(1);
   });
 
@@ -145,6 +180,8 @@ describe("ContextMenuContent - 高亮与键盘", () => {
     renderMenu();
     await Promise.resolve();
     await Promise.resolve();
+
+    flush();
 
     expect(document.activeElement).toBe(content());
   });
@@ -154,6 +191,8 @@ describe("ContextMenuContent - 定位与动画", () => {
   it("defaultOpen 没有鼠标坐标时回退到 trigger 中心并完成定位", async () => {
     renderMenu();
     await Promise.resolve();
+
+    flush();
 
     expect(positioner()!.style.opacity).toBe("1");
   });
@@ -173,7 +212,9 @@ describe("ContextMenuContent - 定位与动画", () => {
     await Promise.resolve();
 
     const outer = positioner()!;
+    flush();
     expect(outer.style.opacity).toBe("1");
+    flush();
     expect(content()!.style.getPropertyValue("--available-height")).not.toBe(
       "",
     );
@@ -184,9 +225,13 @@ describe("ContextMenuContent - 定位与动画", () => {
     renderMenu();
     await vi.advanceTimersByTimeAsync(0);
 
+    flush();
+
     expect(content()).not.toHaveAttribute("data-open");
 
     await vi.advanceTimersByTimeAsync(16);
+
+    flush();
 
     expect(content()).toHaveAttribute("data-open", "");
   });
@@ -202,11 +247,14 @@ describe("ContextMenuContent - 定位与动画", () => {
       </ContextMenu>
     ));
     await vi.advanceTimersByTimeAsync(16);
+    flush();
     expect(content()).toHaveAttribute("data-open", "");
 
     const onKeyDown = vi.fn();
     void onKeyDown;
     fireEvent.keyDown(document, { key: "Escape" });
+
+    flush();
 
     expect(content()).toBeNull();
   });

@@ -8,6 +8,7 @@ import {
   CarouselItem,
   CarouselPrevious,
 } from "~/components/carousel";
+import { flush } from "solid-js";
 
 /** `CarouselPrevious`：位置类名随方向切换，禁用态由 canScrollPrev 决定 */
 
@@ -16,7 +17,7 @@ function setup(
     orientation?: Orientation;
     count?: number;
     loop?: boolean;
-    class?: string;
+    class?: any;
     classList?: Record<string, boolean | undefined>;
     onClick?: unknown;
     "aria-label"?: string;
@@ -35,8 +36,7 @@ function setup(
       </CarouselContent>
       <CarouselDots />
       <CarouselPrevious
-        class={options.class}
-        classList={options.classList}
+        class={[options.class, options.classList]}
         onClick={options.onClick as never}
         aria-label={options["aria-label"]}
       />
@@ -46,7 +46,11 @@ function setup(
 
 const previous = () => screen.getByRole("button", { name: "Previous slide" });
 const selected = () =>
-  screen.getAllByRole("tab").map((tab) => tab.getAttribute("aria-selected"));
+  screen
+    .getAllByRole("button", { name: /^Go to slide/ })
+    .map((tab) =>
+      tab.getAttribute("aria-current") === "true" ? "true" : "false",
+    );
 const root = () =>
   document.querySelector('[data-slot="carousel"]') as HTMLElement;
 
@@ -54,23 +58,33 @@ describe("CarouselPrevious - 语义与方向类名", () => {
   it("是名为 Previous slide 的 carousel-previous 按钮", () => {
     setup();
 
+    flush();
+
     expect(previous()).toHaveAttribute("data-slot", "carousel-previous");
   });
 
   it("水平方向使用左侧居中定位与 active 位移修正", () => {
     setup({ orientation: "horizontal" });
-    fireEvent.click(screen.getByRole("tab", { name: "Go to slide 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 2" }));
+    flush();
+
+    flush();
 
     expect(previous()).toHaveClass("top-1/2", "-left-12", "-translate-y-1/2");
+    flush();
     expect(previous()).toHaveClass(
       "active:data-[slot=carousel-previous]:translate-y-[calc(-50%+1px)]",
     );
+    flush();
     expect(previous()).not.toHaveClass("-top-12");
   });
 
   it("垂直方向使用顶部居中定位并旋转图标", () => {
     setup({ orientation: "vertical" });
-    fireEvent.click(screen.getByRole("tab", { name: "Go to slide 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 2" }));
+    flush();
+
+    flush();
 
     expect(previous()).toHaveClass(
       "-top-12",
@@ -78,7 +92,9 @@ describe("CarouselPrevious - 语义与方向类名", () => {
       "-translate-x-1/2",
       "rotate-90",
     );
+    flush();
     expect(previous()).not.toHaveClass("-left-12");
+    flush();
     expect(previous()).not.toHaveClass(
       "active:data-[slot=carousel-previous]:translate-y-[calc(-50%+1px)]",
     );
@@ -86,11 +102,13 @@ describe("CarouselPrevious - 语义与方向类名", () => {
 
   it("自定义 class 与 classList 都生效", () => {
     setup({
-      class: "text-lg",
-      classList: { "opacity-50": true, hidden: false },
+      class: ["text-lg", { "opacity-50": true, hidden: false }],
     });
 
+    flush();
+
     expect(previous()).toHaveClass("text-lg", "opacity-50", "rounded-full");
+    flush();
     expect(previous()).not.toHaveClass("hidden");
   });
 });
@@ -98,9 +116,14 @@ describe("CarouselPrevious - 语义与方向类名", () => {
 describe("CarouselPrevious - 行为与边界", () => {
   it("点击后后退一项", () => {
     setup({ count: 3 });
-    fireEvent.click(screen.getByRole("tab", { name: "Go to slide 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go to slide 3" }));
+    flush();
 
     fireEvent.click(previous());
+
+    flush();
+
+    flush();
 
     expect(selected()).toEqual(["false", "true", "false"]);
   });
@@ -108,15 +131,22 @@ describe("CarouselPrevious - 行为与边界", () => {
   it("非循环时第一项禁用", () => {
     setup({ count: 3 });
 
+    flush();
+
     expect(previous()).toBeDisabled();
   });
 
   it("循环时第一项仍可用，点击回到最后一项", () => {
     setup({ count: 3, loop: true });
 
+    flush();
+
     expect(previous()).toBeEnabled();
 
     fireEvent.click(previous());
+
+    flush();
+    flush();
     expect(selected()).toEqual(["false", "false", "true"]);
   });
 });
@@ -127,11 +157,18 @@ describe("CarouselPrevious - 用户 onClick（回归）", () => {
     setup({ onClick: () => (clicked += 1) });
     // 第一张时"上一张"是禁用的，先让根元素的键盘导航把它挪到第二张
     fireEvent.keyDown(root(), { key: "ArrowRight" });
+    flush();
+    flush();
     expect(selected()).toEqual(["false", "true", "false"]);
 
     fireEvent.click(previous());
 
+    flush();
+
+    flush();
+
     expect(clicked).toBe(1);
+    flush();
     expect(selected()).toEqual(["true", "false", "false"]);
   });
 
@@ -141,21 +178,32 @@ describe("CarouselPrevious - 用户 onClick（回归）", () => {
       onClick: [(data: unknown) => seen.push(data), { reason: "previous" }],
     });
     fireEvent.keyDown(root(), { key: "ArrowRight" });
+    flush();
 
     fireEvent.click(previous());
 
+    flush();
+
+    flush();
+
     expect(seen).toEqual([{ reason: "previous" }]);
+    flush();
     expect(selected()).toEqual(["true", "false", "false"]);
   });
 
   it("用户在 onClick 里 preventDefault 时不再翻页", () => {
     setup({ onClick: (event: MouseEvent) => event.preventDefault() });
     fireEvent.keyDown(root(), { key: "ArrowRight" });
+    flush();
+    flush();
     expect(selected()).toEqual(["false", "true", "false"]);
 
     fireEvent.click(previous());
 
+    flush();
+
     // preventDefault 之后内部 scrollPrev 不应执行，仍停在第二张
+    flush();
     expect(selected()).toEqual(["false", "true", "false"]);
   });
 
@@ -165,6 +213,7 @@ describe("CarouselPrevious - 用户 onClick（回归）", () => {
     const button = document.querySelector(
       '[data-slot="carousel-previous"]',
     ) as HTMLElement;
+    flush();
     expect(button.getAttribute("aria-label")).toBe("自定义上一张");
   });
 });

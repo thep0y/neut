@@ -1,7 +1,7 @@
-import { type Accessor, createEffect, onCleanup } from "solid-js";
+import { type Accessor, createEffect } from "solid-js";
 import type { Orientation } from "./Carousel.types";
 
-export interface KeyboardNavigationOptions {
+interface KeyboardNavigationOptions {
   /** 根元素 accessor：必须响应式，否则 ref 回调赋值后监听器不会补挂 */
   ref: Accessor<HTMLElement | undefined>;
   orientation: Accessor<Orientation>;
@@ -15,7 +15,17 @@ export interface KeyboardNavigationOptions {
 export function useKeyboardNavigation(options: KeyboardNavigationOptions) {
   const { orientation, scrollPrev, scrollNext } = options;
 
+  const isEditableTarget = (target: EventTarget | null): boolean => {
+    if (!(target instanceof HTMLElement)) return false;
+    return (
+      target.isContentEditable ||
+      target.closest("input, textarea, select, [contenteditable=true]") !== null
+    );
+  };
+
   const handleKeyDown = (e: KeyboardEvent) => {
+    // 轮播内的输入框/可编辑区域自己处理方向键与 Home/End，不能当成翻页。
+    if (e.defaultPrevented || isEditableTarget(e.target)) return;
     const isH = orientation() === "horizontal";
     if ((isH && e.key === "ArrowLeft") || (!isH && e.key === "ArrowUp")) {
       e.preventDefault();
@@ -35,10 +45,12 @@ export function useKeyboardNavigation(options: KeyboardNavigationOptions) {
     }
   };
 
-  createEffect(() => {
-    const element = options.ref();
-    if (!element) return;
-    element.addEventListener("keydown", handleKeyDown);
-    onCleanup(() => element.removeEventListener("keydown", handleKeyDown));
-  });
+  createEffect(
+    () => options.ref(),
+    (element) => {
+      if (!element) return;
+      element.addEventListener("keydown", handleKeyDown);
+      return () => element.removeEventListener("keydown", handleKeyDown);
+    },
+  );
 }

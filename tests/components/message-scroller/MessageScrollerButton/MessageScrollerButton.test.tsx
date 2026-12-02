@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { MessageScrollerButton } from "~/components/message-scroller/MessageScrollerButton/MessageScrollerButton";
 import type { MessageScrollerContextValue } from "~/components/message-scroller/message-scroller.types";
@@ -29,7 +29,10 @@ describe("MessageScrollerButton - 结构与默认值", () => {
   it("默认渲染 button 元素", () => {
     const { container } = renderButton();
 
+    flush();
+
     expect(buttonOf(container)?.tagName).toBe("BUTTON");
+    flush();
     expect(buttonOf(container)?.getAttribute("type")).toBe("button");
   });
 
@@ -37,8 +40,12 @@ describe("MessageScrollerButton - 结构与默认值", () => {
     const { container } = renderButton();
     const element = buttonOf(container);
 
+    flush();
+
     expect(element?.getAttribute("data-direction")).toBe("end");
+    flush();
     expect(element?.getAttribute("data-variant")).toBe("secondary");
+    flush();
     expect(element?.getAttribute("data-size")).toBe("icon-sm");
   });
 
@@ -46,32 +53,52 @@ describe("MessageScrollerButton - 结构与默认值", () => {
     const { container } = renderButton({
       variant: "outline",
       size: "icon",
-      class: "my-button",
-      classList: { "is-floating": true },
+      class: ["my-button", { "is-floating": true }],
     });
     const element = buttonOf(container);
 
+    flush();
+
     expect(element?.getAttribute("data-variant")).toBe("outline");
+    flush();
     expect(element?.getAttribute("data-size")).toBe("icon");
+    flush();
     expect(element?.className).toContain("my-button");
+    flush();
     expect(element?.className).toContain("is-floating");
   });
 
   it("未传 children 时渲染箭头图标 + sr-only 文案", () => {
     const { container } = renderButton();
 
+    flush();
+
     expect(container.querySelector("svg")).not.toBeNull();
+    flush();
     expect(container.querySelector(".sr-only")?.textContent).toBe(
       "Scroll to end",
+    );
+  });
+
+  it("用户 aria-label 覆盖默认文案", () => {
+    const { container } = renderButton({ "aria-label": "跳到最新消息" });
+
+    flush();
+
+    expect(buttonOf(container)?.getAttribute("aria-label")).toBe(
+      "跳到最新消息",
     );
   });
 
   it("direction=start 时 sr-only 文案与 aria-label 指向起点", () => {
     const { container } = renderButton({ direction: "start" });
 
+    flush();
+
     expect(container.querySelector(".sr-only")?.textContent).toBe(
       "Scroll to start",
     );
+    flush();
     expect(buttonOf(container)?.getAttribute("aria-label")).toBe(
       "Scroll to start",
     );
@@ -82,12 +109,17 @@ describe("MessageScrollerButton - 结构与默认值", () => {
       children: <span data-testid="custom">Jump to latest</span>,
     });
 
+    flush();
+
     expect(container.querySelector('[data-testid="custom"]')).not.toBeNull();
+    flush();
     expect(container.querySelector("svg")).toBeNull();
   });
 
   it("component 可指定渲染成别的元素（多态）", () => {
     const { container } = renderButton({ component: "div" } as never);
+
+    flush();
 
     expect(buttonOf(container)?.tagName).toBe("DIV");
   });
@@ -96,11 +128,13 @@ describe("MessageScrollerButton - 结构与默认值", () => {
 describe("MessageScrollerButton - active 与可访问性", () => {
   it("direction=end 时跟随 scrollableEnd", () => {
     const inactive = renderButton({}, { scrollableEnd: () => false });
+    flush();
     expect(buttonOf(inactive.container)?.getAttribute("data-active")).toBe(
       "false",
     );
 
     const active = renderButton({}, { scrollableEnd: () => true });
+    flush();
     expect(buttonOf(active.container)?.getAttribute("data-active")).toBe(
       "true",
     );
@@ -112,44 +146,59 @@ describe("MessageScrollerButton - active 与可访问性", () => {
       { scrollableStart: () => true, scrollableEnd: () => false },
     );
 
+    flush();
+
     expect(buttonOf(container)?.getAttribute("data-active")).toBe("true");
   });
 
-  it("不可滚时 inert 且 tabIndex=-1", () => {
+  it("不可滚时 inert 且 tabindex=-1", () => {
     const { container } = renderButton({}, { scrollableEnd: () => false });
     const element = buttonOf(container);
 
-    expect(element?.inert).toBe(true);
+    flush();
+
+    expect(element?.hasAttribute("inert")).toBe(true);
+    flush();
     expect(element?.getAttribute("tabindex")).toBe("-1");
   });
 
-  it("可滚时取消 inert，tabIndex 默认 0", () => {
+  it("可滚时取消 inert，tabindex 默认 0", () => {
     const { container } = renderButton({}, { scrollableEnd: () => true });
     const element = buttonOf(container);
 
-    expect(element?.inert).toBe(false);
+    flush();
+
+    expect(element?.hasAttribute("inert")).toBe(false);
+    flush();
     expect(element?.getAttribute("tabindex")).toBe("0");
   });
 
-  it("可滚时可用 tabIndex 自定义", () => {
+  it("可滚时可用 tabindex 自定义", () => {
     const { container } = renderButton(
-      { tabIndex: 3 },
+      { tabindex: 3 },
       { scrollableEnd: () => true },
     );
+
+    flush();
 
     expect(buttonOf(container)?.getAttribute("tabindex")).toBe("3");
   });
 
-  it("可滚性变化时 inert / data-active / tabIndex 一起更新", () => {
+  it("可滚性变化时 inert / data-active / tabindex 一起更新", () => {
     const [end, setEnd] = createSignal(false);
     const { container } = renderButton({}, { scrollableEnd: end });
     const element = buttonOf(container);
-    expect(element?.inert).toBe(true);
+    flush();
+    expect(element?.hasAttribute("inert")).toBe(true);
 
     setEnd(true);
 
-    expect(element?.inert).toBe(false);
+    flush();
+
+    expect(element?.hasAttribute("inert")).toBe(false);
+    flush();
     expect(element?.getAttribute("data-active")).toBe("true");
+    flush();
     expect(element?.getAttribute("tabindex")).toBe("0");
   });
 });
@@ -163,12 +212,35 @@ describe("MessageScrollerButton - 点击行为", () => {
     );
     const element = buttonOf(container)!;
     element.focus();
+    flush();
     expect(document.activeElement).toBe(element);
 
-    element.click();
+    element.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, detail: 1 }),
+    );
+
+    flush();
 
     expect(scrollToEnd).toHaveBeenCalledWith({ behavior: "smooth" });
+    flush();
     expect(document.activeElement).not.toBe(element);
+  });
+
+  it("键盘激活（detail=0）保留焦点，便于继续滚动视口", () => {
+    const scrollToEnd = vi.fn(() => true);
+    const { container } = renderButton(
+      {},
+      { scrollableEnd: () => true, scrollToEnd },
+    );
+    const element = buttonOf(container)!;
+    element.focus();
+    flush();
+
+    element.click();
+    flush();
+
+    expect(scrollToEnd).toHaveBeenCalled();
+    expect(document.activeElement).toBe(element);
   });
 
   it("direction=start 时调用 scrollToStart", () => {
@@ -179,6 +251,8 @@ describe("MessageScrollerButton - 点击行为", () => {
     );
 
     buttonOf(container)!.click();
+
+    flush();
 
     expect(scrollToStart).toHaveBeenCalledWith({ behavior: "smooth" });
   });
@@ -192,6 +266,8 @@ describe("MessageScrollerButton - 点击行为", () => {
 
     buttonOf(container)!.click();
 
+    flush();
+
     expect(scrollToEnd).toHaveBeenCalledWith({ behavior: "auto" });
   });
 
@@ -203,6 +279,8 @@ describe("MessageScrollerButton - 点击行为", () => {
     );
 
     buttonOf(container)!.click();
+
+    flush();
 
     expect(scrollToEnd).not.toHaveBeenCalled();
   });
@@ -220,6 +298,8 @@ describe("MessageScrollerButton - 点击行为", () => {
 
     buttonOf(container)!.click();
 
+    flush();
+
     expect(calls).toEqual(["click", "scroll"]);
   });
 
@@ -234,6 +314,8 @@ describe("MessageScrollerButton - 点击行为", () => {
 
     buttonOf(container)!.click();
 
+    flush();
+
     expect(scrollToEnd).not.toHaveBeenCalled();
   });
 
@@ -246,8 +328,12 @@ describe("MessageScrollerButton - 点击行为", () => {
 
     buttonOf(container)!.click();
 
+    flush();
+
     expect(handler).toHaveBeenCalledTimes(1);
+    flush();
     expect(handler.mock.calls[0]?.[0]).toEqual({ reason: "button" });
+    flush();
     expect(handler.mock.calls[0]?.[1]).toBeInstanceOf(MouseEvent);
   });
 });
@@ -255,6 +341,8 @@ describe("MessageScrollerButton - 点击行为", () => {
 describe("MessageScrollerButton - 脱离 Provider", () => {
   it("抛中文错误", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => render(() => <MessageScrollerButton />)).toThrow(
       /<MessageScrollerButton> 必须渲染在 <MessageScrollerProvider> 内部/,
@@ -275,6 +363,24 @@ describe("MessageScrollerButton - context 兼容", () => {
     };
     renderButton({}, context);
 
+    flush();
+
     expect(readEnd.length).toBeGreaterThan(0);
+  });
+});
+
+describe("MessageScrollerButton - 文案覆盖", () => {
+  it("自定义 aria-label 同时用于 sr-only 文案", () => {
+    const { container } = renderButton(
+      { "aria-label": "回到最新" },
+      { scrollableEnd: () => true, scrollToEnd: vi.fn(() => true) },
+    );
+
+    flush();
+
+    const button = buttonOf(container)!;
+    expect(button.getAttribute("aria-label")).toBe("回到最新");
+    flush();
+    expect(button.querySelector(".sr-only")?.textContent).toBe("回到最新");
   });
 });

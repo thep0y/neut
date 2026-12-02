@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHandleDrag } from "~/components/resizable/ResizableHandle/resizable.handle-drag";
 import type { ResizableOrientation } from "~/components/resizable/resizable.types";
+import { flush } from "solid-js";
 
 /** jsdom 没有 Pointer Events 的 capture API，按元素补一份最小实现 */
 function stubPointerCapture(element: HTMLElement) {
@@ -82,9 +83,16 @@ function setup(
   handle.addEventListener("pointerdown", drag.onPointerDown);
   handle.addEventListener("pointermove", drag.onPointerMove);
   handle.addEventListener("pointerup", drag.onPointerUp);
+  handle.addEventListener("pointercancel", drag.onPointerCancel);
+  handle.addEventListener("lostpointercapture", drag.onLostPointerCapture);
 
   const dispatch = (
-    type: "pointerdown" | "pointermove" | "pointerup",
+    type:
+      | "pointerdown"
+      | "pointermove"
+      | "pointerup"
+      | "pointercancel"
+      | "lostpointercapture",
     init: Parameters<typeof pointerEvent>[1] = {},
   ) => {
     const event = pointerEvent(type, init);
@@ -117,10 +125,16 @@ describe("createHandleDrag 进入拖拽", () => {
 
     const event = dispatch("pointerdown", { pointerId: 7, clientX: 100 });
 
+    flush();
+
     expect(event.defaultPrevented).toBe(true);
+    flush();
     expect(captured.has(7)).toBe(true);
+    flush();
     expect(ctx.beginDrag).toHaveBeenCalledTimes(1);
+    flush();
     expect(onDragging).toHaveBeenCalledWith(true);
+    flush();
     expect(ctx.resolveAdjacent).toHaveBeenCalledWith(handle);
   });
 
@@ -129,7 +143,10 @@ describe("createHandleDrag 进入拖拽", () => {
 
     dispatch("pointerdown");
 
+    flush();
+
     expect(ctx.beginDrag).not.toHaveBeenCalled();
+    flush();
     expect(onDragging).not.toHaveBeenCalled();
   });
 
@@ -137,6 +154,8 @@ describe("createHandleDrag 进入拖拽", () => {
     const { dispatch, ctx } = setup();
 
     dispatch("pointerdown", { button: 2 });
+
+    flush();
 
     expect(ctx.beginDrag).not.toHaveBeenCalled();
   });
@@ -146,13 +165,18 @@ describe("createHandleDrag 进入拖拽", () => {
 
     dispatch("pointerdown");
 
+    flush();
+
     expect(ctx.beginDrag).not.toHaveBeenCalled();
   });
 
   it("没有 onDragging 回调时也不报错", () => {
     const { dispatch, ctx } = setup({ withCallback: false });
 
+    flush();
+
     expect(() => dispatch("pointerdown")).not.toThrow();
+    flush();
     expect(ctx.beginDrag).toHaveBeenCalledTimes(1);
   });
 });
@@ -163,6 +187,8 @@ describe("createHandleDrag 拖拽中", () => {
 
     dispatch("pointermove", { clientX: 200 });
 
+    flush();
+
     expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
   });
 
@@ -172,6 +198,8 @@ describe("createHandleDrag 拖拽中", () => {
 
     dispatch("pointermove", { pointerId: 2, clientX: 300 });
     flushFrames();
+
+    flush();
 
     expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
   });
@@ -184,6 +212,8 @@ describe("createHandleDrag 拖拽中", () => {
     dispatch("pointermove", { pointerId: 1, clientX: 300 });
     flushFrames();
 
+    flush();
+
     expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
   });
 
@@ -193,9 +223,11 @@ describe("createHandleDrag 拖拽中", () => {
 
     dispatch("pointermove", { clientX: 140 });
     // 还没到帧回调
+    flush();
     expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
 
     flushFrames();
+    flush();
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(handle, 60);
   });
 
@@ -207,7 +239,10 @@ describe("createHandleDrag 拖拽中", () => {
     dispatch("pointermove", { clientX: 160 });
     flushFrames();
 
+    flush();
+
     expect(ctx.setAdjacentSize).toHaveBeenCalledTimes(1);
+    flush();
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(handle, 65);
   });
 
@@ -217,6 +252,8 @@ describe("createHandleDrag 拖拽中", () => {
 
     dispatch("pointermove", { clientX: 140 });
     flushFrames();
+
+    flush();
 
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(handle, 40);
   });
@@ -228,6 +265,8 @@ describe("createHandleDrag 拖拽中", () => {
     dispatch("pointermove", { clientY: 140 });
     flushFrames();
 
+    flush();
+
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(handle, 60);
   });
 
@@ -237,6 +276,8 @@ describe("createHandleDrag 拖拽中", () => {
 
     dispatch("pointermove", { clientX: 101 });
     flushFrames();
+
+    flush();
 
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(
       expect.any(HTMLElement),
@@ -253,10 +294,16 @@ describe("createHandleDrag 结束与清理", () => {
 
     dispatch("pointerup", { pointerId: 5 });
 
+    flush();
+
     expect(ctx.setAdjacentSize).toHaveBeenCalledWith(handle, 60);
+    flush();
     expect(captured.has(5)).toBe(false);
+    flush();
     expect(ctx.endDrag).toHaveBeenCalledTimes(1);
+    flush();
     expect(onDragging).toHaveBeenLastCalledWith(false);
+    flush();
     expect(ctx.commitLayout).toHaveBeenCalledTimes(1);
   });
 
@@ -266,7 +313,10 @@ describe("createHandleDrag 结束与清理", () => {
 
     dispatch("pointerup", { pointerId: 2 });
 
+    flush();
+
     expect(ctx.endDrag).not.toHaveBeenCalled();
+    flush();
     expect(ctx.commitLayout).not.toHaveBeenCalled();
   });
 
@@ -277,6 +327,8 @@ describe("createHandleDrag 结束与清理", () => {
     flushFrames();
 
     dispatch("pointerup");
+
+    flush();
 
     expect(ctx.setAdjacentSize).toHaveBeenCalledTimes(1);
   });
@@ -290,7 +342,9 @@ describe("createHandleDrag 结束与清理", () => {
     dispatch("pointerup");
 
     const callsAfterUp = ctx.setAdjacentSize.mock.calls.length;
+    flush();
     expect(() => flushFrames()).not.toThrow();
+    flush();
     expect(ctx.setAdjacentSize.mock.calls.length).toBe(callsAfterUp);
   });
 
@@ -302,9 +356,85 @@ describe("createHandleDrag 结束与清理", () => {
 
     dispatch("pointerup", { pointerId: 3 });
 
+    flush();
+
     expect(release).not.toHaveBeenCalled();
+    flush();
+    expect(ctx.endDrag).toHaveBeenCalledTimes(1);
+    flush();
+    expect(ctx.commitLayout).toHaveBeenCalledTimes(1);
+  });
+
+  it("pointercancel 结束拖拽并落最后一帧", () => {
+    const { dispatch, ctx, onDragging } = setup();
+    dispatch("pointerdown", { clientX: 100 });
+    dispatch("pointermove", { clientX: 140 });
+    dispatch("pointercancel");
+
+    flush();
+
+    expect(ctx.endDrag).toHaveBeenCalledTimes(1);
+    expect(onDragging).toHaveBeenLastCalledWith(false);
+    expect(ctx.commitLayout).toHaveBeenCalledTimes(1);
+    expect(ctx.setAdjacentSize).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.any(Number),
+    );
+  });
+
+  it("lostpointercapture 结束拖拽", () => {
+    const { dispatch, drag, ctx } = setup();
+    dispatch("pointerdown", { clientX: 100 });
+    drag.onLostPointerCapture(
+      pointerEvent("lostpointercapture", { pointerId: 1 }),
+    );
+
+    flush();
+
     expect(ctx.endDrag).toHaveBeenCalledTimes(1);
     expect(ctx.commitLayout).toHaveBeenCalledTimes(1);
+  });
+
+  it("lostpointercapture 在没有拖拽时是空操作", () => {
+    const { drag } = setup();
+
+    expect(() =>
+      drag.onLostPointerCapture(
+        pointerEvent("lostpointercapture", { pointerId: 1 }),
+      ),
+    ).not.toThrow();
+  });
+
+  it("pointercancel 在没有 pending 帧时也能收尾", () => {
+    const { dispatch, ctx } = setup();
+    dispatch("pointerdown", { clientX: 100 });
+    dispatch("pointercancel");
+
+    flush();
+
+    expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
+    expect(ctx.endDrag).toHaveBeenCalledTimes(1);
+  });
+
+  it("pointercancel 的 pointerId 不匹配时忽略", () => {
+    const { dispatch, ctx } = setup();
+    dispatch("pointerdown", { clientX: 100 });
+    dispatch("pointercancel", { pointerId: 9 });
+
+    flush();
+
+    expect(ctx.endDrag).not.toHaveBeenCalled();
+  });
+
+  it("拖拽中 dispose 会复位 dragging", () => {
+    const { dispatch, drag, ctx, onDragging } = setup();
+    dispatch("pointerdown", { clientX: 100 });
+
+    drag.dispose();
+    flush();
+
+    expect(ctx.endDrag).toHaveBeenCalledTimes(1);
+    expect(onDragging).toHaveBeenLastCalledWith(false);
   });
 
   it("dispose 会取消尚未落地的帧", () => {
@@ -315,11 +445,15 @@ describe("createHandleDrag 结束与清理", () => {
     drag.dispose();
     flushFrames();
 
+    flush();
+
     expect(ctx.setAdjacentSize).not.toHaveBeenCalled();
   });
 
   it("未进入拖拽时 dispose 是空操作", () => {
     const { drag } = setup();
+
+    flush();
 
     expect(() => drag.dispose()).not.toThrow();
   });

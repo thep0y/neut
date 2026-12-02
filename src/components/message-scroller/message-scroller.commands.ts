@@ -22,7 +22,7 @@ type EngineOptions = Required<Omit<MessageScrollerProviderProps, "children">>;
  * `setScrollTop` 的两条路径对应上游语义：位移在容差内就直接赋值（避免一次毫无
  * 意义的滚动动画），否则交给浏览器滚动并在下一帧提交状态。
  */
-export interface ScrollCommandsOptions {
+interface ScrollCommandsOptions {
   viewport: Accessor<HTMLElement | undefined>;
   content: Accessor<HTMLElement | undefined>;
   /** 尾部 spacer 元素（信号由引擎持有，与 `dom-measure` 共用） */

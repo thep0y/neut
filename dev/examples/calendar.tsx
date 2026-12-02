@@ -1,5 +1,5 @@
 import { For, createSignal } from "solid-js";
-import { Clock2Icon } from "lucide-solid";
+import { Clock2Icon } from "@lucide/solid";
 import {
   Button,
   Calendar,

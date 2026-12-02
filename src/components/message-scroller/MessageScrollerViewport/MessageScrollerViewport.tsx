@@ -1,5 +1,5 @@
-import { createEffect, onCleanup, splitProps } from "solid-js";
-import { clsx, mergeRefs } from "~/utils";
+import { createEffect, omit } from "solid-js";
+import { clsx, createRefEffect, mergeRefs, forwardRef } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import { scrollableData } from "../message-scroller.utils";
 import type { MessageScrollerViewportProps } from "../message-scroller.types";
@@ -10,18 +10,24 @@ import type { MessageScrollerViewportProps } from "../message-scroller.types";
  */
 export function MessageScrollerViewport(props: MessageScrollerViewportProps) {
   const ctx = useMessageScrollerContext("MessageScrollerViewport");
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "class",
-    "classList",
     "aria-label",
     "preserveScrollOnPrepend",
     "ref",
     "role",
-    "tabIndex",
-  ]);
+    "tabindex",
+  );
 
-  createEffect(() =>
-    ctx.setPreserveScrollOnPrepend(local.preserveScrollOnPrepend ?? true),
+  // 把 preserveScrollOnPrepend 同步给引擎：compute 只取布尔快照，
+  // 写状态放在未跟踪的 effect 阶段（Solid 2 禁止在追踪域里写）。
+  createEffect(
+    () => props.preserveScrollOnPrepend ?? true,
+    (preserve) => {
+      // effect 回调的返回值会被当作 cleanup，因此这里显式写成语句块
+      ctx.setPreserveScrollOnPrepend(preserve);
+    },
   );
 
   return (
@@ -29,26 +35,27 @@ export function MessageScrollerViewport(props: MessageScrollerViewportProps) {
     <div
       {...rest}
       ref={mergeRefs(
-        (el) => {
-          ctx.setViewport(el as HTMLElement);
-          onCleanup(() => ctx.setViewport(undefined));
-        },
-        local.ref as ((el: Element) => void) | undefined,
+        createRefEffect((el) => {
+          ctx.setViewport(el);
+          return () => ctx.setViewport(undefined);
+        }),
+        forwardRef(() => props.ref),
       )}
       data-slot="message-scroller-viewport"
-      role={local.role ?? "region"}
-      aria-label={local["aria-label"] ?? "Messages"}
-      tabindex={local.tabIndex ?? 0}
+      role={props.role ?? "region"}
+      aria-label={props["aria-label"] ?? "Messages"}
+      tabindex={props.tabindex ?? 0}
       data-scrollable={scrollableData(ctx.scrollableStart, ctx.scrollableEnd)}
       data-pending-scroll={ctx.pendingScroll() ? "" : undefined}
       data-autoscrolling={ctx.autoscrolling() ? "" : undefined}
-      class={clsx(
-        "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-        "data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent",
-        "data-pending-scroll:invisible",
-        local.class,
-      )}
-      classList={local.classList}
+      class={[
+        clsx(
+          "size-full min-h-0 min-w-0 scroll-fade-b scrollbar-thin scrollbar-gutter-stable overflow-y-auto overscroll-contain contain-content outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+          "data-autoscrolling:scrollbar-thumb-transparent data-autoscrolling:scrollbar-track-transparent",
+          "data-pending-scroll:invisible",
+          props.class,
+        ),
+      ]}
     />
   );
 }

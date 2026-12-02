@@ -5,6 +5,7 @@ import { ComboboxItem } from "~/components/combobox/ComboboxItem/ComboboxItem";
 import { ComboboxList } from "~/components/combobox/ComboboxList/ComboboxList";
 import { ComboboxTrigger } from "~/components/combobox/ComboboxTrigger/ComboboxTrigger";
 import { bySlot, renderCombobox } from "../test-utils";
+import { flush } from "solid-js";
 
 /**
  * `ComboboxTrigger`：弹层（Popup）模式的按钮触发器。
@@ -13,7 +14,11 @@ import { bySlot, renderCombobox } from "../test-utils";
  */
 function renderTrigger(
   options: Parameters<typeof renderCombobox>[0] = {},
-  triggerProps: { disabled?: boolean; class?: string } = {},
+  triggerProps: {
+    disabled?: boolean;
+    class?: any;
+    "aria-label"?: string;
+  } = {},
 ) {
   return renderCombobox({ ...options }, () => (
     <>
@@ -32,12 +37,16 @@ describe("ComboboxTrigger", () => {
     renderTrigger();
 
     const trigger = bySlot("combobox-trigger");
+    flush();
     expect(trigger?.tagName).toBe("BUTTON");
+    flush();
     expect(trigger).toHaveTextContent("选择水果");
   });
 
   it("渲染下拉图标", () => {
     renderTrigger();
+
+    flush();
 
     expect(bySlot("combobox-trigger-icon")).not.toBeNull();
   });
@@ -49,6 +58,8 @@ describe("ComboboxTrigger", () => {
 
     await user.click(bySlot("combobox-trigger") as HTMLElement);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -59,15 +70,20 @@ describe("ComboboxTrigger", () => {
 
     await user.click(bySlot("combobox-trigger") as HTMLElement);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
   it("非受控下点击真正打开面板", async () => {
     renderTrigger({ defaultOpen: false });
     const user = userEvent.setup();
+    flush();
     expect(bySlot("combobox-content")).toBeNull();
 
     await user.click(bySlot("combobox-trigger") as HTMLElement);
+
+    flush();
 
     expect(bySlot("combobox-content")).not.toBeNull();
   });
@@ -75,11 +91,15 @@ describe("ComboboxTrigger", () => {
   it("根组件 disabled 时按钮禁用", () => {
     renderTrigger({ disabled: true });
 
+    flush();
+
     expect(bySlot("combobox-trigger")).toBeDisabled();
   });
 
   it("自身 disabled 时按钮禁用", () => {
     renderTrigger({}, { disabled: true });
+
+    flush();
 
     expect(bySlot("combobox-trigger")).toBeDisabled();
   });
@@ -87,6 +107,32 @@ describe("ComboboxTrigger", () => {
   it("class 透传到按钮", () => {
     renderTrigger({}, { class: "my-trigger" });
 
+    flush();
+
     expect(bySlot("combobox-trigger")).toHaveClass("my-trigger");
+  });
+});
+
+describe("ComboboxTrigger - 可访问名称", () => {
+  it("默认 aria-label=Toggle options（图标按钮必须有名称）", () => {
+    renderTrigger();
+
+    flush();
+
+    expect(bySlot("combobox-trigger")).toHaveAttribute(
+      "aria-label",
+      "Toggle options",
+    );
+  });
+
+  it("用户 aria-label 覆盖默认值", () => {
+    renderTrigger({}, { "aria-label": "切换选项" });
+
+    flush();
+
+    expect(bySlot("combobox-trigger")).toHaveAttribute(
+      "aria-label",
+      "切换选项",
+    );
   });
 });

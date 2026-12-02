@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { createTableRows } from "~/components/data-table/createTableRows";
 import { createTableState } from "~/components/data-table/createTableState";
@@ -44,6 +44,8 @@ describe("createTableRows - 标识与缓存", () => {
   it("默认用下标作为行 id", () => {
     const result = setup([{ name: "a", age: 1 }]);
 
+    flush();
+
     expect(result.rows.coreRows().map((row) => row.id)).toEqual(["0"]);
   });
 
@@ -51,6 +53,8 @@ describe("createTableRows - 标识与缓存", () => {
     const result = setup([{ name: "a", age: 1 }], {
       getRowId: (row) => row.name,
     });
+
+    flush();
 
     expect(result.rows.coreRows()[0]?.id).toBe("a");
   });
@@ -61,6 +65,8 @@ describe("createTableRows - 标识与缓存", () => {
     const first = result.rows.coreRows()[0];
     const again = result.rows.coreRows()[0];
 
+    flush();
+
     expect(again).toBe(first);
   });
 
@@ -70,7 +76,10 @@ describe("createTableRows - 标识与缓存", () => {
 
     result.setData([{ name: "a", age: 2 }]);
 
+    flush();
+
     expect(result.rows.coreRows()[0]).not.toBe(before);
+    flush();
     expect(result.rows.coreRows()[0]?.original.age).toBe(2);
   });
 
@@ -83,14 +92,19 @@ describe("createTableRows - 标识与缓存", () => {
 
     // 移除 a：缓存里应淘汰 "a"
     result.setData([b]);
+    flush();
     expect(result.rows.coreRows().map((row) => row.id)).toEqual(["b"]);
     // b 没动，身份保持
+    flush();
     expect(result.rows.coreRows()[0]).toBe(rowB);
 
     // a 回来（同一个对象）：因为缓存已淘汰，必须重建
     result.setData([b, a]);
+    flush();
     expect(result.rows.coreRows().map((row) => row.id)).toEqual(["b", "a"]);
+    flush();
     expect(result.rows.coreRows()[1]).not.toBe(rowA);
+    flush();
     expect(result.rows.coreRows()[1]?.original).toBe(a);
   });
 
@@ -102,7 +116,10 @@ describe("createTableRows - 标识与缓存", () => {
 
     result.setData([{ name: "a", age: 99 }]);
 
+    flush();
+
     expect(result.rows.coreRows()[0]).not.toBe(before);
+    flush();
     expect(result.rows.coreRows()[0]?.original.age).toBe(99);
   });
 });
@@ -112,8 +129,12 @@ describe("createTableRows - 取值与选中", () => {
     const result = setup([{ name: "a", age: 7 }]);
     const row = result.rows.coreRows()[0]!;
 
+    flush();
+
     expect(row.getValue("name")).toBe("a");
+    flush();
     expect(row.getValue("age")).toBe(7);
+    flush();
     expect(row.getValue("unknown")).toBeUndefined();
   });
 
@@ -121,16 +142,22 @@ describe("createTableRows - 取值与选中", () => {
     const result = setup([{ name: "a", age: 1 }]);
     const row = result.rows.coreRows()[0]!;
 
+    flush();
+
     expect(row.getIsSelected()).toBe(false);
 
     row.toggleSelected();
+    flush();
     expect(row.getIsSelected()).toBe(true);
+    flush();
     expect(result.state.rowSelection()).toEqual({ "0": true });
 
     row.toggleSelected();
+    flush();
     expect(row.getIsSelected()).toBe(false);
 
     row.toggleSelected(true);
+    flush();
     expect(row.getIsSelected()).toBe(true);
   });
 
@@ -139,6 +166,8 @@ describe("createTableRows - 取值与选中", () => {
     const row = result.rows.coreRows()[0]!;
 
     row.toggleSelected();
+
+    flush();
 
     expect(result.rows.coreRows()[0]).toBe(row);
   });
@@ -151,7 +180,9 @@ describe("createTableRows - 取值与选中", () => {
 
     // id 仍是 "0"，因此新行继承了该位置的选中态——这是"用下标做 id"的代价，
     // 需要按内容区分时请传 getRowId
+    flush();
     expect(result.state.rowSelection()).toEqual({ "0": true });
+    flush();
     expect(result.rows.coreRows()[0]?.getIsSelected()).toBe(true);
   });
 
@@ -160,11 +191,15 @@ describe("createTableRows - 取值与选中", () => {
       getRowId: (row) => row.name,
     });
     result.rows.coreRows()[0]?.toggleSelected();
+    flush();
     expect(result.state.rowSelection()).toEqual({ a: true });
 
     result.setData([{ name: "b", age: 2 }]);
 
+    flush();
+
     expect(result.rows.coreRows()[0]?.id).toBe("b");
+    flush();
     expect(result.rows.coreRows()[0]?.getIsSelected()).toBe(false);
   });
 });
@@ -175,8 +210,12 @@ describe("createTableRows - 单元格", () => {
     result.state.setColumnVisibility({ age: false });
     const row = result.rows.coreRows()[0]!;
 
+    flush();
+
     expect(row.getVisibleCells().map((cell) => cell.id)).toEqual(["0:name"]);
+    flush();
     expect(row.getVisibleCells()[0]?.column.id).toBe("name");
+    flush();
     expect(row.getVisibleCells()[0]?.row).toBe(row);
   });
 
@@ -185,7 +224,10 @@ describe("createTableRows - 单元格", () => {
     const row = result.rows.coreRows()[0]!;
     const cells = row.getVisibleCells();
 
+    flush();
+
     expect(cells[0]?.render()).toBe("a");
+    flush();
     expect(cells[0]?.getValue()).toBe("a");
   });
 
@@ -217,6 +259,7 @@ describe("createTableRows - 单元格", () => {
     });
 
     const cell = result.coreRows()[0]!.getVisibleCells()[0]!;
+    flush();
     expect(cell.render()).toBe("0-name-a");
   });
 
@@ -241,6 +284,7 @@ describe("createTableRows - 单元格", () => {
     });
 
     const cell = result.coreRows()[0]!.getVisibleCells()[0]!;
+    flush();
     expect(cell.render()).toBeNull();
   });
 
@@ -248,9 +292,39 @@ describe("createTableRows - 单元格", () => {
     const result = setup([{ name: "a", age: 1 }]);
     const row = result.rows.coreRows()[0]!;
 
+    flush();
+
     expect(row.getVisibleCells()).toHaveLength(2);
 
     result.state.setColumnVisibility({ age: false });
+    flush();
     expect(row.getVisibleCells()).toHaveLength(1);
+  });
+});
+
+describe("createTableRows - 单元格身份", () => {
+  it("同一行重复读取可见单元格时复用 Cell 对象", () => {
+    const result = setup([{ name: "a", age: 1 }]);
+    const row = result.rows.coreRows()[0]!;
+
+    const first = row.getVisibleCells();
+    const second = row.getVisibleCells();
+
+    expect(second[0]).toBe(first[0]);
+    expect(second[1]).toBe(first[1]);
+  });
+
+  it("隐藏再显示列时仍复用已有 Cell", () => {
+    const result = setup([{ name: "a", age: 1 }]);
+    const row = result.rows.coreRows()[0]!;
+    const nameCell = row.getVisibleCells()[0];
+
+    result.state.setColumnVisibility({ age: false });
+    flush();
+    expect(row.getVisibleCells()).toEqual([nameCell]);
+
+    result.state.setColumnVisibility({});
+    flush();
+    expect(row.getVisibleCells()[0]).toBe(nameCell);
   });
 });

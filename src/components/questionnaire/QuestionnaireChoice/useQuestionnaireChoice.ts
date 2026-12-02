@@ -2,11 +2,16 @@ import {
   createEffect,
   createSignal,
   createUniqueId,
-  onCleanup,
+  onSettled,
+  untrack,
   type Accessor,
 } from "solid-js";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
-import { keyShortcutText } from "../questionnaire.utils";
+
+import {
+  createQuestionnaireChangeDetails,
+  keyShortcutText,
+} from "../questionnaire.utils";
 import {
   decideChoiceSelectionChange,
   isChoiceRequired,
@@ -20,7 +25,10 @@ interface Options {
   checked?: Accessor<boolean | undefined>;
   defaultChecked?: Accessor<boolean>;
   disabled?: Accessor<boolean>;
-  onChange?: (event: Event) => void;
+  onChange?: (
+    event: Event,
+    details: { cancel: () => void; readonly isCanceled: boolean },
+  ) => void;
 }
 
 /**
@@ -51,22 +59,36 @@ export function useQuestionnaireChoice(options: Options) {
 
   const name = () => resolveChoiceName(item.status(), item.name);
 
-  onCleanup(item.registerAnswerSelection(id, !!options.defaultChecked?.()));
-  createEffect(() => item.setAnswerDefault(id, !!options.defaultChecked?.()));
+  // defaultChecked 同时驱动"选中集合"与"默认值"两处注册，合并成一个
+  // effect：同一个 accessor 只订阅一次，长问卷不再产生 2N 个 relay。
+  createEffect(
+    () => !!options.defaultChecked?.(),
+    (selected) => {
+      item.registerAnswerSelection(id, selected);
+      item.setAnswerDefault(id, selected);
+    },
+  );
 
-  createEffect(() => {
-    const element = input();
-    if (!element) return;
-    const unregister = item.registerAnswerControl({
-      id,
-      element,
-      type: "choice",
-      value: options.value,
-      disabled: isDisabled(),
-      ownDisabled: !!options.disabled?.(),
-    });
-    onCleanup(unregister);
-  });
+  createEffect(
+    () => ({ element: input(), type: type() }),
+    (state) => {
+      if (!state.element) return;
+      return item.registerAnswerControl({
+        id,
+        element: state.element,
+        type: "choice",
+        value: options.value,
+        // 禁用态由 status memo 直接读取值器；这里的快照只给命令式路径
+        // （焦点/原生校验）兜底，读当前值用 untrack 声明"不进依赖图"。
+        disabled: untrack(() => isDisabled()),
+        ownDisabled: untrack(() => !!options.disabled?.()),
+      });
+    },
+  );
+
+  // 受控 disabled 变化时不再回写 answers（否则 runtime 变化会先按旧
+  // answers 渲染一帧再补写，触发 EFFECT_RELAY_TEAR）。
+  onSettled(() => item.registerAnswerDisabled(id, isDisabled));
 
   const checkedResolved = () =>
     resolveChoiceChecked({
@@ -76,22 +98,24 @@ export function useQuestionnaireChoice(options: Options) {
       id,
     });
 
-  // 受控同步 + reset 后强制同步 DOM checked
-  createEffect(() => {
-    const element = input();
-    const controlled = options.checked?.();
-    item.resetVersion();
-    if (element && controlled !== undefined) {
-      item.syncControlledAnswerSelection(id, controlled);
-    }
-    if (element) element.checked = checkedResolved();
-  });
+  // 受控选中态由 Item 的 selections memo 直接读取本 createAccessor 派生：
+  // 不再用 effect 把 checked 回写成选中集合（否则 runtime/checked 变化时，
+  // 子组件会先按新 checked + 旧 selections 渲染一帧，触发 EFFECT_RELAY_TEAR）。
+  onSettled(() => item.registerControlledAnswer(id, () => options.checked?.()));
+
+  createEffect(
+    () => ({ element: input(), checked: checkedResolved() }),
+    (state) => {
+      if (state.element) state.element.checked = state.checked;
+    },
+  );
 
   const handleChange = (event: Event) => {
     const target = event.target as HTMLInputElement;
-    options.onChange?.(event);
+    const details = createQuestionnaireChangeDetails();
+    options.onChange?.(event, details);
     const next = decideChoiceSelectionChange({
-      canceled: event.defaultPrevented,
+      canceled: event.defaultPrevented || details.isCanceled,
       controlled: options.checked?.(),
       status: item.status(),
       checked: target.checked,

@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { ItemTitle } from "~/components/item/ItemTitle/ItemTitle";
+import { flush } from "solid-js";
 
 /** ItemTitle：`data-slot="item-title"` 的 div 包装层。 */
 describe("ItemTitle", () => {
@@ -8,16 +9,21 @@ describe("ItemTitle", () => {
     const { container } = render(() => <ItemTitle />);
     const element = container.querySelector('[data-slot="item-title"]');
 
+    flush();
+
     expect(element?.tagName).toBe("DIV");
   });
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <ItemTitle class="my-class" classList={{ "is-on": true }} />
+      <ItemTitle class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="item-title"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("ItemTitle", () => {
     ));
     const element = container.querySelector('[data-slot="item-title"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("标签");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

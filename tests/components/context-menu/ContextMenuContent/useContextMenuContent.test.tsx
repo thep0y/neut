@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createContextMenuPopupRuntime } from "~/components/context-menu/ContextMenuContent/useContextMenuContent";
 import type {
@@ -120,9 +120,14 @@ describe("createContextMenuPopupRuntime - 上下文", () => {
   it("弹出上下文携带 root / menuId / isSubmenu", () => {
     const { result, root } = setup();
 
+    flush();
+
     expect(result.popupCtx.root).toBe(root);
+    flush();
     expect(result.popupCtx.isSubmenu).toBe(false);
+    flush();
     expect(result.popupCtx.parent).toBeUndefined();
+    flush();
     expect(result.popupCtx.menuId).toMatch(/^context-menu-popup-/);
   });
 
@@ -155,13 +160,18 @@ describe("createContextMenuPopupRuntime - 上下文", () => {
       }),
     );
 
+    flush();
+
     expect(result.popupCtx.isSubmenu).toBe(true);
+    flush();
     expect(result.popupCtx.parent).toBe(parent);
+    flush();
     expect(result.popupCtx.submenu).toBe(submenu);
   });
 
   it("loopFocus / orientation / highlightItemOnHover 缺省回退到 root，显式传入可覆盖", () => {
     const fallback = setup({ root: { loopFocus: () => false } });
+    flush();
     expect(fallback.result.popupCtx.highlightItemOnHover()).toBe(true);
 
     const overridden = setup({
@@ -169,6 +179,7 @@ describe("createContextMenuPopupRuntime - 上下文", () => {
       orientation: "horizontal",
       highlightItemOnHover: false,
     });
+    flush();
     expect(overridden.result.popupCtx.highlightItemOnHover()).toBe(false);
   });
 });
@@ -181,8 +192,13 @@ describe("createContextMenuPopupRuntime - 菜单项集合", () => {
     const disabled = entry("c", { disabled: true });
     // 注册顺序刻意与 DOM 顺序不同
     result.popupCtx.registerItem(second);
+    flush();
     result.popupCtx.registerItem(first);
+    flush();
     result.popupCtx.registerItem(disabled);
+    flush();
+
+    flush();
 
     expect(result.popupCtx.items().map((item) => item.id)).toEqual([
       "b",
@@ -195,16 +211,22 @@ describe("createContextMenuPopupRuntime - 菜单项集合", () => {
     const { result } = setup();
     const item = entry("a");
     result.popupCtx.registerItem(item);
+    flush();
     result.popupCtx.openPopup("a", "trigger-hover");
     const openState = result.popupCtx.openPopupState;
 
     result.popupCtx.highlight("a");
+    flush();
     expect(result.popupCtx.activeId()).toBe("a");
+    flush();
     expect(openState()?.id).toBe("a");
 
     result.popupCtx.highlight("b");
 
+    flush();
+
     expect(result.popupCtx.activeId()).toBe("b");
+    flush();
     expect(openState()).toBeUndefined();
   });
 
@@ -214,6 +236,8 @@ describe("createContextMenuPopupRuntime - 菜单项集合", () => {
 
     result.popupCtx.closeOpenPopup();
 
+    flush();
+
     expect(result.popupCtx.openPopupState()).toBeUndefined();
   });
 });
@@ -222,14 +246,20 @@ describe("createContextMenuPopupRuntime - 键盘", () => {
   it("方向键移动高亮，Escape 关闭整棵菜单", () => {
     const { result, closeAll } = setup();
     result.popupCtx.registerItem(entry("a"));
+    flush();
     result.popupCtx.registerItem(entry("b"));
+    flush();
     result.popupCtx.focusFirst();
+    flush();
 
     result.onKeyDown(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    flush();
     expect(result.popupCtx.activeId()).toBe("b");
 
     const escapeEvent = new KeyboardEvent("keydown", { key: "Escape" });
     result.onKeyDown(escapeEvent);
+
+    flush();
 
     expect(closeAll).toHaveBeenCalledWith("escape-key", escapeEvent);
   });
@@ -237,9 +267,13 @@ describe("createContextMenuPopupRuntime - 键盘", () => {
   it("字符导航把高亮移到匹配项", () => {
     const { result } = setup();
     result.popupCtx.registerItem({ ...entry("a"), label: () => "复制" });
+    flush();
     result.popupCtx.registerItem({ ...entry("b"), label: () => "粘贴" });
+    flush();
 
     result.onKeyDown(new KeyboardEvent("keydown", { key: "粘" }));
+
+    flush();
 
     expect(result.popupCtx.activeId()).toBe("b");
   });
@@ -251,12 +285,16 @@ describe("createContextMenuPopupRuntime - 打开收尾", () => {
     const popup = document.createElement("div");
     const focus = vi.spyOn(popup, "focus");
     result.popupCtx.registerItem(entry("a"));
+    flush();
     result.setPopupEl(popup);
 
     result.setupOnOpen();
     await Promise.resolve();
 
+    flush();
+
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    flush();
     expect(result.popupCtx.activeId()).toBe("a");
   });
 
@@ -269,18 +307,24 @@ describe("createContextMenuPopupRuntime - 打开收尾", () => {
     result.setupOnOpen();
     await Promise.resolve();
 
+    flush();
+
     expect(focus).not.toHaveBeenCalled();
   });
 
   it("已有高亮时 setupOnOpen 不再重置到第一项", async () => {
     const { result } = setup();
     result.popupCtx.registerItem(entry("a"));
+    flush();
     result.popupCtx.registerItem(entry("b"));
+    flush();
     result.popupCtx.setActiveId("b");
     result.setPopupEl(document.createElement("div"));
 
     result.setupOnOpen();
     await Promise.resolve();
+
+    flush();
 
     expect(result.popupCtx.activeId()).toBe("b");
   });
@@ -288,9 +332,12 @@ describe("createContextMenuPopupRuntime - 打开收尾", () => {
   it("popup 元素缺失时跳过着焦但依旧完成首项高亮", async () => {
     const { result } = setup();
     result.popupCtx.registerItem(entry("a"));
+    flush();
 
     result.setupOnOpen();
     await Promise.resolve();
+
+    flush();
 
     expect(result.popupCtx.activeId()).toBe("a");
   });
@@ -300,16 +347,22 @@ describe("createContextMenuPopupRuntime - 定位与清理", () => {
   it("初始未定位、无可用高度", () => {
     const { result } = setup();
 
+    flush();
+
     expect(result.pos.isPositioned()).toBe(false);
+    flush();
     expect(result.availableHeight()).toBeUndefined();
   });
 
   it("卸载时释放 typeahead 资源", async () => {
     const { result, cleanup } = setup();
     result.popupCtx.registerItem(entry("a"));
+    flush();
 
     cleanup();
     await Promise.resolve();
+
+    flush();
 
     expect(result.popupCtx.activeId()).toBeUndefined();
   });
@@ -319,6 +372,8 @@ describe("createContextMenuPopupRuntime - 定位与清理", () => {
     const el = document.createElement("div");
 
     result.setPositionerEl(el);
+
+    flush();
 
     expect(result.positionerEl()).toBe(el);
   });
@@ -330,6 +385,8 @@ describe("createContextMenuPopupRuntime - setPopup 转发", () => {
     const el = document.createElement("div");
 
     result.popupCtx.setPopup(el);
+
+    flush();
 
     expect(result.popupEl()).toBe(el);
   });

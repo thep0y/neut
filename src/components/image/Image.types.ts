@@ -1,7 +1,6 @@
 // ─── 图片加载器 ───────────────────────────────────────────────────────────────
-
-import type { JSX } from "solid-js";
 import type { VALID_LOADING_VALUES } from "./Image.utils";
+import type { JSX } from "@solidjs/web";
 
 export interface StaticImageData {
   src: string;
@@ -29,9 +28,9 @@ export type ImageConfig = ImageConfigComplete & {
   output?: "standalone" | "export";
 };
 
-export type ImageLoader = (props: ImageLoaderProps) => string;
+type ImageLoader = (props: ImageLoaderProps) => string;
 
-export type ImageLoaderPropsWithConfig = ImageLoaderProps & {
+type ImageLoaderPropsWithConfig = ImageLoaderProps & {
   config: Readonly<ImageConfig>;
 };
 // Do not export - this is an internal type only
@@ -80,7 +79,7 @@ export interface ImageConfigComplete {
   allSizes?: number[];
 }
 
-export interface RemotePattern {
+interface RemotePattern {
   protocol?: "http" | "https";
   hostname: string;
   port?: string;
@@ -88,14 +87,14 @@ export interface RemotePattern {
   search?: string;
 }
 
-export interface LocalPattern {
+interface LocalPattern {
   pathname?: string;
   search?: string;
 }
 
 // ─── 组件 Props ───────────────────────────────────────────────────────────────
 
-export type LoadingValue = (typeof VALID_LOADING_VALUES)[number];
+type LoadingValue = (typeof VALID_LOADING_VALUES)[number];
 
 /** 公开的 <Image> 组件 Props */
 export interface ImageProps
@@ -177,6 +176,16 @@ export interface ImgPropsResult {
     placeholder: PlaceholderValue;
     fill: boolean;
     preload: boolean;
+    /** @internal applyImageLoadState 重算样式所需的原始输入 */
+    state?: unknown;
+    /** @internal 延迟执行的开发期校验，由组件在 effect 中执行 */
+    runDevChecks?: () => void;
+    /** @internal 开发期 LCP 追踪数据，由组件在 effect 中上报 */
+    lcp?: {
+      src: string;
+      loading: "eager" | "lazy" | undefined;
+      placeholder: string;
+    };
   };
 }
 

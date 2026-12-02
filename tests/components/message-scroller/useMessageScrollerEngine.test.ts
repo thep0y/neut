@@ -9,24 +9,27 @@ import {
   setScrollMetrics,
   setupDom,
 } from "~tests/components/message-scroller/test-utils";
+import { flush } from "solid-js";
 
 describe("useMessageScrollerEngine - 基础接线", () => {
   beforeEach(() => {
-    document.body.innerHTML = "";
     vi.useFakeTimers();
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    document.body.innerHTML = "";
     vi.restoreAllMocks();
   });
 
   it("初始没有 viewport / content 时不可滚动", () => {
     const { result, cleanup } = renderEngine();
 
+    flush();
+
     expect(result.viewport()).toBeUndefined();
+    flush();
     expect(result.scrollableStart()).toBe(false);
+    flush();
     expect(result.scrollableEnd()).toBe(false);
 
     cleanup();
@@ -39,7 +42,10 @@ describe("useMessageScrollerEngine - 基础接线", () => {
     result.setViewport(viewport);
     result.setContent(content);
 
+    flush();
+
     expect(result.viewport()).toBe(viewport);
+    flush();
     expect(result.content()).toBe(content);
 
     cleanup();
@@ -48,6 +54,8 @@ describe("useMessageScrollerEngine - 基础接线", () => {
   it("options 原样透出", () => {
     const { result, cleanup } = renderEngine({ scrollEdgeThreshold: 12 });
 
+    flush();
+
     expect(result.options().scrollEdgeThreshold).toBe(12);
 
     cleanup();
@@ -55,6 +63,8 @@ describe("useMessageScrollerEngine - 基础接线", () => {
 
   it("defaultScrollPosition 非 start 时 pendingScroll 初始为 true", () => {
     const { result, cleanup } = renderEngine({ defaultScrollPosition: "end" });
+
+    flush();
 
     expect(result.pendingScroll()).toBe(true);
 
@@ -66,6 +76,8 @@ describe("useMessageScrollerEngine - 基础接线", () => {
       defaultScrollPosition: "start",
     });
 
+    flush();
+
     expect(result.pendingScroll()).toBe(false);
 
     cleanup();
@@ -74,7 +86,10 @@ describe("useMessageScrollerEngine - 基础接线", () => {
   it("未挂载 viewport 时 scrollToStart / scrollToEnd 返回 false", () => {
     const { result, cleanup } = renderEngine();
 
+    flush();
+
     expect(result.scrollToStart()).toBe(false);
+    flush();
     expect(result.scrollToEnd()).toBe(false);
 
     cleanup();
@@ -85,6 +100,7 @@ describe("useMessageScrollerEngine - 基础接线", () => {
 
     // 一行都没挂载时，引擎把请求排队，等行出现后再跳转 ——
     // 这是客户端解析永久链接的路径，因此返回 true 而不是 false。
+    flush();
     expect(result.scrollToMessage("m1")).toBe(true);
 
     cleanup();
@@ -101,6 +117,8 @@ describe("useMessageScrollerEngine - 基础接线", () => {
     addRow(content, "existing", { top: 0, bottom: 50 });
     await Promise.resolve();
 
+    flush();
+
     expect(result.scrollToMessage("missing")).toBe(false);
 
     cleanup();
@@ -109,7 +127,10 @@ describe("useMessageScrollerEngine - 基础接线", () => {
   it("初始没有可见消息与锚点", () => {
     const { result, cleanup } = renderEngine();
 
+    flush();
+
     expect(result.visibleMessageIds()).toEqual([]);
+    flush();
     expect(result.currentAnchorId()).toBeNull();
 
     cleanup();
@@ -117,6 +138,8 @@ describe("useMessageScrollerEngine - 基础接线", () => {
 
   it("初始不在 autoscrolling 状态", () => {
     const { result, cleanup } = renderEngine();
+
+    flush();
 
     expect(result.autoscrolling()).toBe(false);
 
@@ -126,13 +149,11 @@ describe("useMessageScrollerEngine - 基础接线", () => {
 
 describe("useMessageScrollerEngine - 可滚动状态", () => {
   beforeEach(() => {
-    document.body.innerHTML = "";
     vi.useFakeTimers();
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    document.body.innerHTML = "";
     vi.restoreAllMocks();
   });
 
@@ -189,7 +210,10 @@ describe("useMessageScrollerEngine - 可滚动状态", () => {
     result.setContent(content);
     await flushState();
 
+    flush();
+
     expect(result.scrollableStart()).toBe(false);
+    flush();
     expect(result.scrollableEnd()).toBe(false);
 
     cleanup();
@@ -198,7 +222,10 @@ describe("useMessageScrollerEngine - 可滚动状态", () => {
   it("内容超出且停在顶部时只能向下滚", async () => {
     const { result, cleanup } = await scrollableAt(0);
 
+    flush();
+
     expect(result.scrollableStart()).toBe(false);
+    flush();
     expect(result.scrollableEnd()).toBe(true);
 
     cleanup();
@@ -207,7 +234,10 @@ describe("useMessageScrollerEngine - 可滚动状态", () => {
   it("滚到中间时两个方向都可滚", async () => {
     const { result, cleanup } = await scrollableAt(300);
 
+    flush();
+
     expect(result.scrollableStart()).toBe(true);
+    flush();
     expect(result.scrollableEnd()).toBe(true);
 
     cleanup();
@@ -217,7 +247,10 @@ describe("useMessageScrollerEngine - 可滚动状态", () => {
     // maxScrollTop = 1000 - 400 = 600
     const { result, cleanup } = await scrollableAt(600);
 
+    flush();
+
     expect(result.scrollableStart()).toBe(true);
+    flush();
     expect(result.scrollableEnd()).toBe(false);
 
     cleanup();
@@ -227,6 +260,8 @@ describe("useMessageScrollerEngine - 可滚动状态", () => {
     // 阈值 8 > scrollTop 5 => 仍算在顶部
     const { result, cleanup } = await scrollableAt(5);
 
+    flush();
+
     expect(result.scrollableStart()).toBe(false);
 
     cleanup();
@@ -234,6 +269,8 @@ describe("useMessageScrollerEngine - 可滚动状态", () => {
 
   it("超过阈值时算可向上滚", async () => {
     const { result, cleanup } = await scrollableAt(20);
+
+    flush();
 
     expect(result.scrollableStart()).toBe(true);
 
@@ -249,6 +286,8 @@ describe("useMessageScrollerEngine - 可滚动状态", () => {
     result.setViewport(viewport);
     result.setContent(content);
     await flushState();
+
+    flush();
 
     expect(result.scrollableEnd()).toBe(false);
 
@@ -273,6 +312,7 @@ describe("useMessageScrollerEngine - 可滚动状态", () => {
     await flushState();
 
     // 真实内容 300 < 400 => 放得下
+    flush();
     expect(result.scrollableEnd()).toBe(false);
 
     cleanup();
@@ -281,13 +321,11 @@ describe("useMessageScrollerEngine - 可滚动状态", () => {
 
 describe("useMessageScrollerEngine - 滚动方法", () => {
   beforeEach(() => {
-    document.body.innerHTML = "";
     vi.useFakeTimers();
   });
 
   afterEach(() => {
     vi.useRealTimers();
-    document.body.innerHTML = "";
     vi.restoreAllMocks();
   });
 
@@ -310,8 +348,12 @@ describe("useMessageScrollerEngine - 滚动方法", () => {
   it("scrollToStart 把视口滚到 0 并返回 true", async () => {
     const { result, cleanup, viewport } = await mount();
 
+    flush();
+
     expect(result.scrollToStart()).toBe(true);
     await flushState();
+
+    flush();
 
     expect(viewport.scrollTop).toBe(0);
 
@@ -337,6 +379,7 @@ describe("useMessageScrollerEngine - 滚动方法", () => {
       }) as DOMRect;
     viewport.dispatchEvent(new Event("scroll"));
     await flushState();
+    flush();
     expect(result.scrollableStart()).toBe(true);
 
     result.scrollToStart();
@@ -359,6 +402,8 @@ describe("useMessageScrollerEngine - 滚动方法", () => {
     viewport.dispatchEvent(new Event("scroll"));
     await flushState();
 
+    flush();
+
     expect(result.scrollableStart()).toBe(false);
 
     cleanup();
@@ -367,10 +412,13 @@ describe("useMessageScrollerEngine - 滚动方法", () => {
   it("scrollToEnd 把视口滚到最大位置", async () => {
     const { result, cleanup, viewport } = await mount();
 
+    flush();
+
     expect(result.scrollToEnd()).toBe(true);
     await flushState();
 
     // maxScrollTop = 1000 - 400 = 600
+    flush();
     expect(viewport.scrollTop).toBe(600);
 
     cleanup();
@@ -381,6 +429,8 @@ describe("useMessageScrollerEngine - 滚动方法", () => {
 
     result.scrollToEnd({ behavior: "smooth" });
     await flushState();
+
+    flush();
 
     expect(scrollToCalls.at(-1)).toMatchObject({
       top: 600,
@@ -394,10 +444,13 @@ describe("useMessageScrollerEngine - 滚动方法", () => {
     const { result, cleanup } = await mount();
 
     result.scrollToEnd();
+    flush();
     expect(result.autoscrolling()).toBe(true);
 
     // AUTO_SCROLLING_TIMEOUT_MS = 180
     await vi.advanceTimersByTimeAsync(200);
+
+    flush();
 
     expect(result.autoscrolling()).toBe(false);
 
@@ -409,6 +462,8 @@ describe("useMessageScrollerEngine - 滚动方法", () => {
 
     result.scrollToStart();
 
+    flush();
+
     expect(result.autoscrolling()).toBe(false);
 
     cleanup();
@@ -418,6 +473,8 @@ describe("useMessageScrollerEngine - 滚动方法", () => {
     const { result, cleanup } = await mount();
     result.setViewport(undefined);
 
+    flush();
+
     expect(result.scrollToStart()).toBe(false);
 
     cleanup();
@@ -426,6 +483,8 @@ describe("useMessageScrollerEngine - 滚动方法", () => {
   it("viewport 被移除后 scrollToEnd 返回 false", async () => {
     const { result, cleanup } = await mount();
     result.setViewport(undefined);
+
+    flush();
 
     expect(result.scrollToEnd()).toBe(false);
 

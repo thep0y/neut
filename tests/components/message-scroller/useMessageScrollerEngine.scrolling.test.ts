@@ -8,22 +8,21 @@ import {
   stubResizeObserver,
   syncRow,
 } from "~tests/components/message-scroller/test-utils";
+import { flush } from "solid-js";
 
 /**
  * 引擎的「跟随 / 让位 / 命令 / spacer」行为。
  *
- * 这些用例按 REFACTOR-PLAN.md §4 b-c 编写：先固定行为，再把实现拆成
+ * 这些用例按 docs/refactors/message-scroller-engine.md §4 b-c 编写：先固定行为，再把实现拆成
  * `scroll-state`（块 A）与 `commands`（块 B）——拆分时它们必须保持全绿。
  */
 
 beforeEach(() => {
-  document.body.innerHTML = "";
   vi.useFakeTimers();
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -74,6 +73,7 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
   it("autoScroll 关闭时：追加内容不跟着滚", async () => {
     const fixture = await mount({ autoScroll: false });
     await scrollTo(fixture, 600);
+    flush();
     expect(fixture.viewport.scrollTop).toBe(600);
 
     addRowAtOffset(fixture.content, "m2", {
@@ -83,6 +83,8 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
     });
     await flushState();
 
+    flush();
+
     expect(fixture.viewport.scrollTop).toBe(600);
     fixture.cleanup();
   });
@@ -91,6 +93,7 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
     const fixture = await mount({ autoScroll: true, scrollHeight: 1300 });
     await scrollTo(fixture, 600);
     // 跟随时对 UI 隐藏「还能向下滚」
+    flush();
     expect(fixture.result.scrollableEnd()).toBe(false);
 
     addRowAtOffset(fixture.content, "m2", {
@@ -101,6 +104,7 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
     await flushState();
 
     // 新 maxScrollTop = 1300 - 400 = 900
+    flush();
     expect(fixture.viewport.scrollTop).toBe(900);
     fixture.cleanup();
   });
@@ -111,6 +115,8 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
 
     await scrollTo(fixture, 300);
 
+    flush();
+
     expect(fixture.result.scrollableEnd()).toBe(true);
     fixture.cleanup();
   });
@@ -118,11 +124,13 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
   it("autoscrolling 期间的上移不会放弃跟随", async () => {
     const fixture = await mount({ autoScroll: true, scrollHeight: 1300 });
     fixture.result.scrollToEnd();
+    flush();
     expect(fixture.result.autoscrolling()).toBe(true);
 
     await scrollTo(fixture, 300);
 
     // 仍在 following-bottom：end 继续被隐藏
+    flush();
     expect(fixture.result.scrollableEnd()).toBe(false);
     fixture.cleanup();
   });
@@ -138,6 +146,8 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
       scrollTop: 600,
     });
     await flushState();
+
+    flush();
 
     expect(fixture.viewport.scrollTop).toBe(600);
     fixture.cleanup();
@@ -158,6 +168,8 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
     });
     await flushState();
 
+    flush();
+
     expect(fixture.viewport.scrollTop).toBe(600);
     fixture.cleanup();
   });
@@ -176,6 +188,8 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
     });
     await flushState();
 
+    flush();
+
     expect(fixture.viewport.scrollTop).toBe(900);
     fixture.cleanup();
   });
@@ -183,17 +197,22 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
   it("让位会立即清掉 autoscrolling 计时器", async () => {
     const fixture = await mount({ autoScroll: true });
     fixture.result.scrollToEnd();
+    flush();
     expect(fixture.result.autoscrolling()).toBe(true);
 
     await vi.advanceTimersByTimeAsync(100);
+    flush();
     expect(fixture.result.autoscrolling()).toBe(true);
 
     // 滚轮让位：applyAutoscrolling(false) 走 clearTimeout 分支
     fixture.viewport.dispatchEvent(new Event("wheel"));
 
+    flush();
+
     expect(fixture.result.autoscrolling()).toBe(false);
     // 原先的定时器已清掉，越过 180ms 也不会再改状态
     await vi.advanceTimersByTimeAsync(200);
+    flush();
     expect(fixture.result.autoscrolling()).toBe(false);
     fixture.cleanup();
   });
@@ -209,7 +228,10 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
       scrollTop: 400,
     });
     fixture.result.registerItem({ id: "m1", element: tall });
+    flush();
     await scrollTo(fixture, 400);
+
+    flush();
 
     expect(fixture.result.scrollableEnd()).toBe(false);
 
@@ -217,6 +239,8 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
     syncRow(tall, { offset: 0, height: 809, scrollTop: 400 });
     fixture.viewport.dispatchEvent(new Event("scroll"));
     await flushState();
+
+    flush();
 
     expect(fixture.result.scrollableEnd()).toBe(true);
     fixture.cleanup();
@@ -226,9 +250,14 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
 describe("useMessageScrollerEngine - 命令与 spacer", () => {
   it("已在目标位置时直接赋值，不发起动画滚动（0.5px 容差）", async () => {
     const fixture = await mount();
+    flush();
     expect(fixture.viewport.scrollTop).toBe(0);
 
+    flush();
+
     expect(fixture.result.scrollToStart()).toBe(true);
+
+    flush();
 
     expect(fixture.scrollToCalls).toHaveLength(0);
     fixture.cleanup();
@@ -239,7 +268,11 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     await scrollTo(fixture, 300);
     fixture.scrollToCalls.length = 0;
 
+    flush();
+
     expect(fixture.result.scrollToStart()).toBe(true);
+
+    flush();
 
     expect(fixture.scrollToCalls).toEqual([{ top: 0, behavior: "auto" }]);
     fixture.cleanup();
@@ -250,6 +283,7 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     const spacer = document.createElement("div");
     fixture.content.appendChild(spacer);
     fixture.result.setSpacer(spacer);
+    flush();
 
     // 第二行放在内容末尾（offset 900、高 200 → 内容底部 1100）
     const last = addRowAtOffset(fixture.content, "m2", {
@@ -258,11 +292,16 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
       scrollTop: 0,
     });
     fixture.result.registerItem({ id: "m2", element: last });
+    flush();
+
+    flush();
 
     expect(fixture.result.scrollToMessage("m2", { align: "start" })).toBe(true);
 
     // spacer = target(900) + clientHeight(400) - contentBottom(1100) = 200
+    flush();
     expect(spacer.hidden).toBe(false);
+    flush();
     expect(spacer.style.height).toBe("200px");
     fixture.cleanup();
   });
@@ -283,6 +322,7 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     const spacer = document.createElement("div");
     fixture.content.appendChild(spacer);
     fixture.result.setSpacer(spacer);
+    flush();
 
     const last = addRowAtOffset(fixture.content, "m2", {
       offset: 900,
@@ -290,7 +330,10 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
       scrollTop: 0,
     });
     fixture.result.registerItem({ id: "m2", element: last });
+    flush();
     fixture.result.scrollToMessage("m2", { align: "start" });
+
+    flush();
 
     expect(spacer.style.marginTop).toBe("-16px");
     fixture.cleanup();
@@ -301,19 +344,26 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     const spacer = document.createElement("div");
     fixture.content.appendChild(spacer);
     fixture.result.setSpacer(spacer);
+    flush();
     const last = addRowAtOffset(fixture.content, "m2", {
       offset: 900,
       height: 200,
       scrollTop: 0,
     });
     fixture.result.registerItem({ id: "m2", element: last });
+    flush();
     fixture.result.scrollToMessage("m2", { align: "start" });
+    flush();
     expect(spacer.hidden).toBe(false);
 
     fixture.result.scrollToStart();
 
+    flush();
+
     expect(spacer.hidden).toBe(true);
+    flush();
     expect(spacer.style.height).toBe("0px");
+    flush();
     expect(spacer.style.marginTop).toBe("");
     fixture.cleanup();
   });
@@ -323,15 +373,21 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     const outsider = document.createElement("div");
     measured(outsider, { top: 0, bottom: 10 });
 
+    flush();
+
     expect(fixture.result.scrollToMessage("m1")).toBe(true);
     fixture.result.registerItem({ id: "ghost", element: outsider });
+    flush();
     // 已注册但不在 content 内 → scrollToElement 返回 false → 排队
+    flush();
     expect(fixture.result.scrollToMessage("ghost")).toBe(true);
     fixture.cleanup();
   });
 
   it("scrollToMessage：已挂载且 id 缺失返回 false", async () => {
     const fixture = await mount();
+
+    flush();
 
     expect(fixture.result.scrollToMessage("missing")).toBe(false);
     fixture.cleanup();
@@ -341,15 +397,19 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     const dom = setupDom();
     const hook = renderEngine({ defaultScrollPosition: "end" });
     // 空会话会让引擎把 pendingScroll 关掉，因此先断言初始值
+    flush();
     expect(hook.result.pendingScroll()).toBe(true);
 
     hook.result.setViewport(dom.viewport);
     hook.result.setContent(dom.content);
     await flushState();
+    flush();
     expect(hook.result.pendingScroll()).toBe(false);
 
     // 队列里没有行 → 排队等待客户端解析永久链接
+    flush();
     expect(hook.result.scrollToMessage("later")).toBe(true);
+    flush();
     expect(hook.result.pendingScroll()).toBe(false);
     hook.cleanup();
   });
@@ -360,6 +420,7 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     const spacer = document.createElement("div");
     fixture.content.appendChild(spacer);
     fixture.result.setSpacer(spacer);
+    flush();
     const anchor = addRowAtOffset(fixture.content, "m3", {
       offset: 900,
       height: 200,
@@ -367,6 +428,7 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
       anchor: true,
     } as never);
     fixture.result.registerItem({ id: "m3", element: anchor });
+    flush();
 
     fixture.result.scrollToMessage("m3", { align: "start" });
     await flushState();
@@ -376,7 +438,9 @@ describe("useMessageScrollerEngine - 命令与 spacer", () => {
     await flushState();
 
     // 原地重锚定：位置基本不变（而不是跳到 maxScrollTop）
+    flush();
     expect(Math.abs(fixture.viewport.scrollTop - afterAnchor)).toBeLessThan(1);
+    flush();
     expect(fixture.viewport.scrollTop).toBeLessThan(1600 - 400);
     fixture.cleanup();
   });

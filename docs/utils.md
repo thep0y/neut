@@ -40,18 +40,8 @@ bound handler 的调用约定是：`handler[0]` 先接收绑定的 data、再接
 const details = createChangeEventDetails("item-press", event, trigger);
 ```
 
-返回 `{ reason, event, trigger, cancel, allowPropagation, get isCanceled, get isPropagationAllowed }`。
-`isCanceled` / `isPropagationAllowed` 是 getter，回调中读取的是最新值。
-
-## getStyleValue
-
-读取元素的计算样式，属性名支持驼峰或连字符：
-
-```ts
-getStyleValue(el, "backgroundColor"); // 等价于 "background-color"
-```
-
-无 DOM/无效元素/空属性名时输出警告并返回 `null`。
+返回 `{ reason, event, trigger, cancel, get isCanceled }`。
+`isCanceled` 是 getter，回调中读取的是最新值。
 
 ## toKebabCase
 

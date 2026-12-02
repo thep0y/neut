@@ -113,8 +113,8 @@ interface TabsContextValue {
 }
 ```
 
-- **受控/非受控**:`props.value` 存在即受控(只通知外部),否则内部 signal + 回调;`props` 经 `mergeProps` 为响应式 getter。
-- **注册表**:`TriggerEntry.disabled` 存 accessor(支持运行时翻转),`element` 由 trigger 的 ref 提供;`onCleanup` 注销,支持动态增删。
+- **受控/非受控**:`props.value` 存在即受控(只通知外部),否则内部 signal + 回调;`props` 经 `merge` 为响应式 getter。
+- **注册表**:`TriggerEntry.disabled` 存 accessor(支持运行时翻转),`element` 由 trigger 的 ref 提供;注册在 `onSettled` 里完成并返回 cleanup 负责注销,支持动态增删。
 - **id 关联**:`createUniqueId` + 按 `value` 键注册 triggerId/contentId,响应式交叉读取。
 - 嵌套场景:Context 就近取用,天然支持嵌套 tabs。
 
@@ -151,7 +151,7 @@ loop=false 边界停止,loop=true 环绕;跳过 disabled
 **roving tabindex**(`TabsTrigger` 内计算):
 
 ```ts
-tabIndex = disabled
+tabindex = disabled
   ? -1
   : highlighted === value && isUsable(value)
     ? 0 // 焦点所在且可用
@@ -182,7 +182,7 @@ tabIndex = disabled
 
 - `Tabs` 根:`data-orientation` 之外,同时渲染 `data-vertical` / `data-horizontal`,使现有 `group-data-vertical/tabs:`、`group-data-horizontal/tabs:` 选择器生效(实现时发现并补齐的不一致)。
 - `TabsContent`:默认 `<Show>` 惰性渲染(未激活不挂载);`forceMount` 时挂载但隐藏——因 `flex-1`(display:flex)会覆盖 UA 的 `[hidden]`,隐藏必须显式 `display:none`(内联 style,合并用户 style)。
-- 事件处理:组件内部事件与用户事件通过 `callEventHandler` 组合,互不覆盖(splitProps restKeys 提取用户处理器)。
+- 事件处理:组件内部事件与用户事件通过 `callEventHandler` 组合,互不覆盖(`omit` 提取 rest props 里的用户处理器)。
 
 ## 9. 边界情况与决策记录
 

@@ -1,4 +1,4 @@
-import type { JSXElement } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { PromiseData, PromiseT } from "../Toast/Toast.types";
 import type { CreateToastInput } from "./store";
 
@@ -12,7 +12,7 @@ type PromiseOutcome = "success" | "error";
 
 async function resolveValue(resolver: unknown, value: unknown) {
   return typeof resolver === "function"
-    ? await (resolver as (input: unknown) => JSXElement | string)(value)
+    ? await (resolver as (input: unknown) => JSX.Element | string)(value)
     : resolver;
 }
 
@@ -25,7 +25,7 @@ async function resolveValue(resolver: unknown, value: unknown) {
  * 返回 loading 那条 toast 的 id（没有 loading 时为 `undefined`；公开 API 的
  * 返回类型仍按历史约定标成 `string`，故调用方做了断言）。
  */
-export function createPromiseToast<Data = any>(
+export function createPromiseToast<Data = unknown>(
   promise: PromiseT<Data>,
   data: PromiseData<Data> | undefined,
   ports: PromiseToastPorts,
@@ -55,11 +55,11 @@ export function createPromiseToast<Data = any>(
     ports.show({
       id,
       type,
-      message: message as JSXElement,
+      message: message as JSX.Element,
       description: (await resolveValue(
         data.description,
         outcome,
-      )) as JSXElement,
+      )) as JSX.Element,
     });
   };
 

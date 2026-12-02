@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { asDOMRect, rect } from "~tests/test-utils";
 import { createPositioner } from "@neut/positioner/create-positioner";
@@ -201,6 +201,7 @@ describe("createPositioner", () => {
 
     floating.getBoundingClientRect = () => asDOMRect(rect(0, 0, 200, 200));
     result.update();
+    flush();
 
     // cy - 200/2 = 110 - 100 = 10
     expect(result.y()).toBe(10);
@@ -220,7 +221,10 @@ describe("createPositioner", () => {
     expect(result.isPositioned()).toBe(true);
 
     setReference(undefined);
+
+    flush();
     result.update();
+    flush();
 
     expect(result.isPositioned()).toBe(false);
 
@@ -240,6 +244,8 @@ describe("createPositioner", () => {
     expect(result.placement()).toBe("bottom");
 
     setPlacement("top");
+
+    flush();
 
     // top 时 y = 100 - 80 = 20
     expect(result.placement()).toBe("top");
@@ -264,6 +270,8 @@ describe("createPositioner", () => {
 
     setStrategy("fixed");
 
+    flush();
+
     expect(result.strategy()).toBe("fixed");
 
     cleanup();
@@ -283,8 +291,92 @@ describe("createPositioner", () => {
 
     setMws([offset(30)]);
 
+    flush();
+
     expect(result.y()).toBe(150);
 
+    cleanup();
+  });
+
+  it("arrow 中间件的 data 通过 arrow 访问器暴露", () => {
+    const { result, cleanup } = renderHook(() =>
+      createPositioner(
+        () => elementWithRect(REF),
+        () => elementWithRect(FLOATING),
+        {
+          middleware: [
+            { name: "arrow", fn: () => ({ data: { x: 12, side: "top" } }) },
+          ],
+        },
+      ),
+    );
+
+    expect(result.arrow()).toEqual({ x: 12, side: "top" });
+    cleanup();
+  });
+
+  it("响应式 strategy 变化会反映到返回的 strategy", () => {
+    const [strategy, setStrategy] = createSignal<"fixed" | "absolute">("fixed");
+    const { result, cleanup } = renderHook(() =>
+      createPositioner(
+        () => elementWithRect(REF),
+        () => elementWithRect(FLOATING),
+        { strategy },
+      ),
+    );
+
+    expect(result.strategy()).toBe("fixed");
+    setStrategy("absolute");
+    flush();
+    expect(result.strategy()).toBe("absolute");
+    cleanup();
+  });
+
+  it("响应式 middleware 变化时不重挂 autoUpdate", () => {
+    const [mws, setMws] = createSignal([offset(0)]);
+    const addSpy = vi.spyOn(window, "addEventListener");
+    const { result, cleanup } = renderHook(() =>
+      createPositioner(
+        () => elementWithRect(REF),
+        () => elementWithRect(FLOATING),
+        { placement: "bottom", middleware: mws },
+      ),
+    );
+    const resizeCalls = () =>
+      addSpy.mock.calls.filter(([type]) => type === "resize").length;
+    const before = resizeCalls();
+
+    setMws([offset(30)]);
+    flush();
+
+    expect(result.y()).toBe(150);
+    expect(resizeCalls()).toBe(before);
+
+    cleanup();
+  });
+
+  it("middlewareData 派生细粒度访问器", () => {
+    const { result, cleanup } = renderHook(() =>
+      createPositioner(
+        () => elementWithRect(REF),
+        () => elementWithRect(FLOATING),
+        {
+          middleware: [
+            {
+              name: "hide",
+              fn: () => ({ data: { referenceHidden: true, escaped: true } }),
+            },
+            { name: "matchWidth", fn: () => ({ data: { width: 320 } }) },
+            { name: "itemAlign", fn: () => ({ data: { panelHeight: 240 } }) },
+          ],
+        },
+      ),
+    );
+
+    expect(result.referenceHidden()).toBe(true);
+    expect(result.escaped()).toBe(true);
+    expect(result.matchWidth()).toBe(320);
+    expect(result.itemAlignPanelHeight()).toBe(240);
     cleanup();
   });
 

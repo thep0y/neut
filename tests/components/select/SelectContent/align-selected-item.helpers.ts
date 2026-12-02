@@ -61,11 +61,10 @@ export function setupScrollElement(options: {
   };
 }
 
-/** 取出 createSelectMiddleware 里的 itemAlign 并执行 */
-export function runItemAlign(options: {
+/** 取出 createSelectMiddleware 里的 itemAlign，可复用于多次调用 */
+export function createItemAlign(options: {
   selectedValue: string | number | null | undefined;
   scrollEl: HTMLElement | undefined;
-  referenceRect: ReturnType<typeof rect>;
 }) {
   const middleware = createSelectMiddleware({
     useItemAlign: true,
@@ -76,14 +75,19 @@ export function runItemAlign(options: {
     collisionPadding: 8,
     onAvailableHeightChange: () => {},
   });
-  const itemAlign = middleware.find((m) => m.name === "itemAlign")!;
+  return middleware.find((m) => m.name === "itemAlign")!;
+}
 
-  return itemAlign.fn({
+/** 构造 itemAlign 需要的 MiddlewareState */
+export function itemAlignState(options: {
+  referenceRect: ReturnType<typeof rect>;
+}) {
+  return {
     x: 0,
     y: 0,
-    placement: "bottom",
-    initialPlacement: "bottom",
-    strategy: "fixed",
+    placement: "bottom" as const,
+    initialPlacement: "bottom" as const,
+    strategy: "fixed" as const,
     rects: {
       reference: options.referenceRect,
       floating: rect(0, 0, 200, 320),
@@ -93,7 +97,16 @@ export function runItemAlign(options: {
       floating: {} as HTMLElement,
     },
     middlewareData: {},
-  });
+  };
+}
+
+/** 取出 createSelectMiddleware 里的 itemAlign 并执行 */
+export function runItemAlign(options: {
+  selectedValue: string | number | null | undefined;
+  scrollEl: HTMLElement | undefined;
+  referenceRect: ReturnType<typeof rect>;
+}) {
+  return createItemAlign(options).fn(itemAlignState(options));
 }
 
 /** jsdom 下视口尺寸默认 0，显式给一个足够大的视口 */

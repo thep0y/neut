@@ -1,5 +1,5 @@
-import { onCleanup, splitProps } from "solid-js";
-import { clsx } from "~/utils";
+import { omit } from "solid-js";
+import { clsx, createRefEffect } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerContentProps } from "../message-scroller.types";
 
@@ -9,40 +9,47 @@ import type { MessageScrollerContentProps } from "../message-scroller.types";
  */
 export function MessageScrollerContent(props: MessageScrollerContentProps) {
   const ctx = useMessageScrollerContext("MessageScrollerContent");
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "class",
-    "classList",
     "aria-busy",
     "spacerClassName",
     "role",
     "aria-relevant",
     "children",
-  ]);
+  );
 
   return (
     <div
       {...rest}
-      ref={(el) => {
+      ref={createRefEffect((el) => {
         ctx.setContent(el);
-        onCleanup(() => ctx.setContent(undefined));
-      }}
+
+        return () => ctx.setContent(undefined);
+      })}
       data-slot="message-scroller-content"
-      role={local.role ?? "log"}
-      aria-relevant={local["aria-relevant"] ?? "additions"}
-      aria-busy={local["aria-busy"]}
-      class={clsx("flex h-max min-h-full flex-col gap-6", local.class)}
-      classList={local.classList}
+      role={props.role ?? "log"}
+      aria-relevant={props["aria-relevant"] ?? "additions"}
+      aria-busy={
+        props["aria-busy"] === undefined
+          ? undefined
+          : props["aria-busy"]
+            ? "true"
+            : "false"
+      }
+      class={[clsx("flex h-max min-h-full flex-col gap-6", props.class)]}
     >
-      {local.children}
+      {props.children}
       <div
-        ref={(el) => {
+        ref={createRefEffect((el) => {
           ctx.setSpacer(el);
-          onCleanup(() => ctx.setSpacer(undefined));
-        }}
+
+          return () => ctx.setSpacer(undefined);
+        })}
         aria-hidden="true"
         data-message-scroller-spacer=""
         hidden
-        class={local.spacerClassName}
+        class={props.spacerClassName}
       />
     </div>
   );

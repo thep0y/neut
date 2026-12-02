@@ -14,6 +14,7 @@ import {
 } from "~/components/questionnaire/QuestionnaireNavigation";
 import { QuestionnaireProgress } from "~/components/questionnaire/QuestionnaireProgress";
 import { QuestionnaireTitle } from "~/components/questionnaire/QuestionnaireTitle";
+import { flush as solidFlush } from "solid-js";
 import { flush } from "~tests/components/questionnaire/test-utils";
 
 /**
@@ -55,6 +56,7 @@ async function renderTwoItems(
     defaultItem?: string;
     onSubmit?: (event: SubmitEvent) => void;
     onReset?: (event: Event) => void;
+    onKeyDown?: (event: KeyboardEvent) => void;
   } = {},
 ) {
   render(() => (
@@ -62,6 +64,7 @@ async function renderTwoItems(
       defaultItem={options.defaultItem ?? "q1"}
       onSubmit={options.onSubmit}
       onReset={options.onReset}
+      onKeyDown={options.onKeyDown}
     >
       <QuestionnaireProgress />
       <QuestionnaireItem name="q1" required>
@@ -90,6 +93,7 @@ async function renderTwoItems(
       </QuestionnaireActions>
     </Questionnaire>
   ));
+  solidFlush();
 }
 
 describe("Questionnaire 整机 - 提交与 FormData", () => {
@@ -97,13 +101,17 @@ describe("Questionnaire 整机 - 提交与 FormData", () => {
     await renderTwoItems();
 
     fireEvent.click(inputIn(0, 'input[value="a"]')!);
+
+    solidFlush();
     fireEvent.click(nav("next"));
+    solidFlush();
     await flush();
     expect(activeIndex()).toBe(1);
 
     fireEvent.change(inputIn(1, '[data-slot="questionnaire-input"]')!, {
       target: { value: "补充内容" },
     });
+    solidFlush();
 
     const data = new FormData(form());
     expect(data.get("q1")).toBe("a");
@@ -165,7 +173,9 @@ describe("Questionnaire 整机 - 键盘导航", () => {
     await renderTwoItems({ onSubmit });
     // 先作答第一题再前进到最后一题，保证提交时整张表单有效
     fireEvent.click(inputIn(0, 'input[value="a"]')!);
+    solidFlush();
     fireEvent.click(nav("next"));
+    solidFlush();
     await flush();
     // jsdom 未实现 requestSubmit：补一个会真正派发 submit 的边界实现
     const requestSubmit = vi
@@ -176,6 +186,8 @@ describe("Questionnaire 整机 - 键盘导航", () => {
 
     fireEvent.keyDown(form(), { key: "Enter", metaKey: true });
 
+    solidFlush();
+
     expect(requestSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledTimes(1);
     requestSubmit.mockRestore();
@@ -184,24 +196,60 @@ describe("Questionnaire 整机 - 键盘导航", () => {
   it("非最后一题按 Mod+Enter 前进到下一题", async () => {
     await renderTwoItems();
     fireEvent.click(inputIn(0, 'input[value="a"]')!);
+    solidFlush();
 
     fireEvent.keyDown(form(), { key: "Enter", ctrlKey: true });
+
+    solidFlush();
     await flush();
 
     expect(activeIndex()).toBe(1);
   });
 
+  it("用户 onKeyDown 先执行，且可 preventDefault 阻止内部导航", () => {
+    const onKeyDown = vi.fn((event: KeyboardEvent) => event.preventDefault());
+    render(() => (
+      <Questionnaire defaultItem="q1" onKeyDown={onKeyDown}>
+        <QuestionnaireItem name="q1">
+          <QuestionnaireTitle>第一题</QuestionnaireTitle>
+          <QuestionnaireChoices>
+            <QuestionnaireChoice value="a">A</QuestionnaireChoice>
+            <QuestionnaireChoice value="b">B</QuestionnaireChoice>
+          </QuestionnaireChoices>
+        </QuestionnaireItem>
+        <QuestionnaireItem name="q2">
+          <QuestionnaireTitle>第二题</QuestionnaireTitle>
+          <QuestionnaireChoices>
+            <QuestionnaireChoice value="x">X</QuestionnaireChoice>
+          </QuestionnaireChoices>
+        </QuestionnaireItem>
+      </Questionnaire>
+    ));
+    flush();
+
+    fireEvent.keyDown(form(), { key: "ArrowRight" });
+
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    flush();
+    expect(activeIndex()).toBe(0);
+  });
+
   it("已作答时右箭头前进、左箭头回退（含导航后聚焦）", async () => {
     await renderTwoItems();
     fireEvent.click(inputIn(0, 'input[value="a"]')!);
+    solidFlush();
 
     fireEvent.keyDown(form(), { key: "ArrowRight" });
+
+    solidFlush();
     await flush();
     expect(activeIndex()).toBe(1);
     // focusItem 退到题目内第一个可聚焦控件（q2 是多选，第一个是 checkbox）
     expect(document.activeElement).toBe(inputIn(1, 'input[value="x"]'));
 
     fireEvent.keyDown(form(), { key: "ArrowLeft" });
+
+    solidFlush();
     await flush();
     expect(activeIndex()).toBe(0);
     expect(document.activeElement).toBe(inputIn(0, 'input[value="a"]'));
@@ -211,6 +259,8 @@ describe("Questionnaire 整机 - 键盘导航", () => {
     await renderTwoItems();
 
     fireEvent.keyDown(form(), { key: "ArrowRight" });
+
+    solidFlush();
     await flush();
 
     expect(activeIndex()).toBe(0);
@@ -220,8 +270,11 @@ describe("Questionnaire 整机 - 键盘导航", () => {
     await renderTwoItems();
     const radio = inputIn(0, 'input[value="a"]')!;
     fireEvent.click(radio);
+    solidFlush();
 
     fireEvent.keyDown(radio, { key: "Enter" });
+
+    solidFlush();
     await flush();
 
     expect(activeIndex()).toBe(1);
@@ -281,6 +334,8 @@ describe("Questionnaire 整机 - 重置与跳过", () => {
     expect(x.checked).toBe(true);
 
     fireEvent.click(y);
+
+    solidFlush();
     expect(y.checked).toBe(true);
     expect(x.checked).toBe(true);
 
@@ -300,6 +355,8 @@ describe("Questionnaire 整机 - 重置与跳过", () => {
     const y = items()[1]!.querySelector<HTMLInputElement>('input[value="y"]')!;
 
     fireEvent.click(y);
+
+    solidFlush();
     fireEvent.reset(form());
     await flush();
 
@@ -314,6 +371,8 @@ describe("Questionnaire 整机 - 重置与跳过", () => {
     expect(x).toHaveAttribute("name", "q2");
 
     fireEvent.click(nav("skip"));
+
+    solidFlush();
     await flush();
 
     // 跳过最后一题后自动请求提交

@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { SidebarMenuItem } from "~/components/sidebar/SidebarMenuItem/SidebarMenuItem";
+import { flush } from "solid-js";
 
 function item(): HTMLElement {
   return document.querySelector(
@@ -12,22 +13,30 @@ describe("SidebarMenuItem", () => {
   it("渲染为 li 并带 data-sidebar", () => {
     render(() => <SidebarMenuItem />);
 
+    flush();
+
     expect(item().tagName).toBe("LI");
+    flush();
     expect(item()).toHaveAttribute("data-sidebar", "menu-item");
   });
 
   it("class 参与合并", () => {
     render(() => <SidebarMenuItem class="mt-1" />);
 
+    flush();
+
     expect(item()).toHaveClass("group/menu-item", "relative", "mt-1");
   });
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarMenuItem classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarMenuItem class={{ "keep-me": true, "drop-me": false }} />
     ));
 
+    flush();
+
     expect(item()).toHaveClass("keep-me");
+    flush();
     expect(item()).not.toHaveClass("drop-me");
   });
 
@@ -38,7 +47,10 @@ describe("SidebarMenuItem", () => {
       </SidebarMenuItem>
     ));
 
+    flush();
+
     expect(item()).toHaveAttribute("id", "item-id");
+    flush();
     expect(item()).toHaveTextContent("条目");
   });
 });

@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { AlertDialog } from "~/components/alert-dialog/AlertDialog/AlertDialog";
 import { AlertDialogAction } from "~/components/alert-dialog/AlertDialogAction/AlertDialogAction";
@@ -63,9 +63,14 @@ describe("alert-dialog 集成 - 打开与关闭流程", () => {
   it("初始关闭：不渲染内容与遮罩，trigger 状态为 closed", () => {
     render(() => <Composed />);
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(overlay()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
@@ -76,14 +81,23 @@ describe("alert-dialog 集成 - 打开与关闭流程", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(content()).not.toBeNull();
+    flush();
     expect(overlay()).not.toBeNull();
+    flush();
     expect(surface()).toHaveAttribute("role", "alertdialog");
+    flush();
     expect(surface()).toHaveAttribute("data-open", "true");
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
     // 关闭状态变化只回调一次，且不带事件详情对象（当前 API：单参数 boolean）
+    flush();
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -102,6 +116,7 @@ describe("alert-dialog 集成 - 打开与关闭流程", () => {
       "alert-dialog-cancel",
       "alert-dialog-action",
     ]) {
+      flush();
       expect(document.querySelector(`[data-slot="${slot}"]`)).not.toBeNull();
     }
 
@@ -109,7 +124,9 @@ describe("alert-dialog 集成 - 打开与关闭流程", () => {
     const description = document.querySelector(
       '[data-slot="alert-dialog-description"]',
     )!;
+    flush();
     expect(surface().getAttribute("aria-labelledby")).toBe(title.id);
+    flush();
     expect(surface().getAttribute("aria-describedby")).toBe(description.id);
   });
 
@@ -132,12 +149,19 @@ describe("alert-dialog 集成 - 打开与关闭流程", () => {
       ) as HTMLElement,
     );
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
+    flush();
     expect(surface()).toHaveAttribute("data-open", "false");
     // 仍在挂载中，等待退场动画
+    flush();
     expect(content()).toBe(mounted);
   });
 
@@ -150,9 +174,13 @@ describe("alert-dialog 集成 - 打开与关闭流程", () => {
         '[data-slot="alert-dialog-action"]',
       ) as HTMLElement,
     );
+    flush();
     fireEvent.animationEnd(mounted);
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(overlay()).toBeNull();
   });
 
@@ -160,6 +188,8 @@ describe("alert-dialog 集成 - 打开与关闭流程", () => {
     render(() => <Composed dialog={{ defaultOpen: true }} />);
 
     fireEvent.animationEnd(surface());
+
+    flush();
 
     expect(content()).not.toBeNull();
   });
@@ -174,16 +204,22 @@ describe("alert-dialog 集成 - 打开与关闭流程", () => {
       ) as HTMLElement,
     );
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
   it("AlertDialog 不渲染任何内置关闭按钮（必须显式选择）", () => {
     render(() => <Composed dialog={{ defaultOpen: true }} />);
 
+    flush();
+
     expect(
       document.querySelector('[data-slot="alert-dialog-close"]'),
     ).toBeNull();
+    flush();
     expect(document.querySelector('[data-slot="dialog-close"]')).toBeNull();
   });
 });
@@ -197,8 +233,12 @@ describe("alert-dialog 集成 - 必须显式选择", () => {
     fireEvent.pointerDown(mask);
     fireEvent.click(mask);
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(content()).not.toBeNull();
+    flush();
     expect(surface()).toHaveAttribute("data-open", "true");
   });
 
@@ -209,7 +249,10 @@ describe("alert-dialog 集成 - 必须显式选择", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.keyDown(surface(), { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(content()).not.toBeNull();
   });
 
@@ -228,8 +271,10 @@ describe("alert-dialog 集成 - 必须显式选择", () => {
     ));
 
     const mask = overlay() as HTMLElement;
+    flush();
     expect(mask).toHaveClass("my-overlay");
     fireEvent.click(mask);
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });
@@ -237,6 +282,7 @@ describe("alert-dialog 集成 - 必须显式选择", () => {
 describe("alert-dialog 集成 - 受控与非受控", () => {
   it("非受控：defaultOpen 初始化 + 交互写内部状态", () => {
     render(() => <Composed dialog={{ defaultOpen: true }} />);
+    flush();
     expect(content()).not.toBeNull();
 
     fireEvent.click(
@@ -244,6 +290,7 @@ describe("alert-dialog 集成 - 受控与非受控", () => {
         '[data-slot="alert-dialog-action"]',
       ) as HTMLElement,
     );
+    flush();
     expect(surface()).toHaveAttribute("data-open", "false");
   });
 
@@ -254,7 +301,10 @@ describe("alert-dialog 集成 - 受控与非受控", () => {
 
     await user.click(trigger());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+    flush();
     expect(content()).toBeNull();
   });
 
@@ -268,9 +318,14 @@ describe("alert-dialog 集成 - 受控与非受控", () => {
       ) as HTMLElement,
     );
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(content()).not.toBeNull();
+    flush();
     expect(surface()).toHaveAttribute("data-open", "true");
   });
 
@@ -283,10 +338,14 @@ describe("alert-dialog 集成 - 受控与非受控", () => {
       </AlertDialog>
     ));
 
+    flush();
+
     expect(content()).toBeNull();
 
     setOpen(true);
     await Promise.resolve();
+
+    flush();
 
     expect(content()).not.toBeNull();
   });
@@ -296,10 +355,13 @@ describe("alert-dialog 集成 - 根节点", () => {
   it("根节点是 data-slot=alert-dialog 的容器", () => {
     render(() => <Composed />);
 
+    flush();
+
     expect(
       document.querySelector('[data-slot="alert-dialog"]'),
     ).toBeInTheDocument();
     // 不再出现 Dialog 的 data-slot
+    flush();
     expect(document.querySelector('[data-slot="dialog"]')).toBeNull();
   });
 
@@ -310,7 +372,10 @@ describe("alert-dialog 集成 - 根节点", () => {
       </AlertDialog>
     ));
 
+    flush();
+
     expect(surface()).not.toHaveAttribute("aria-labelledby");
+    flush();
     expect(surface()).not.toHaveAttribute("aria-describedby");
   });
 
@@ -318,10 +383,12 @@ describe("alert-dialog 集成 - 根节点", () => {
     const { unmount } = render(() => (
       <Composed dialog={{ defaultOpen: true, lockScroll: false }} />
     ));
+    flush();
     expect(document.body.style.overflowY).toBe("");
 
     unmount();
     render(() => <Composed dialog={{ defaultOpen: true }} />);
+    flush();
     expect(document.body.style.overflowY).toBe("hidden");
   });
 });

@@ -1,12 +1,12 @@
-import { mergeProps, splitProps } from "solid-js";
-import { clsx } from "~/utils";
+import { omit, merge } from "solid-js";
+import { callEventHandler, clsx } from "~/utils";
 import { AccordionProvider } from "./Accordion.context";
 import type { AccordionProps } from "./Accordion.types";
 import { useAccordion } from "./useAccordion";
 import s from "./Accordion.styles";
 
 export const Accordion = (props: AccordionProps) => {
-  const merged = mergeProps(
+  const merged = merge(
     {
       hiddenUntilFound: false,
       loopFocus: true,
@@ -14,12 +14,12 @@ export const Accordion = (props: AccordionProps) => {
       disabled: false,
       orientation: "vertical",
       keepMounted: false,
-      dir: "ltr",
     } as const,
     props,
   );
 
-  const [local, others] = splitProps(merged, [
+  const others = omit(
+    merged,
     "defaultValue",
     "value",
     "onValueChange",
@@ -29,38 +29,42 @@ export const Accordion = (props: AccordionProps) => {
     "disabled",
     "orientation",
     "class",
-    "classList",
     "keepMounted",
     "dir",
     "children",
-  ]);
+    "onKeyDown",
+  );
 
   const { handleKeyDown } = useAccordion({
-    loopFocus: () => local.loopFocus,
+    loopFocus: () => merged.loopFocus,
+    orientation: () => merged.orientation,
   });
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: 键盘由容器在 trigger 之间 roving，section 自身不是交互控件
     <section
-      class={clsx(s, local.class)}
-      classList={local.classList}
-      data-orientation={local.orientation}
+      class={[clsx(s, merged.class)]}
+      data-orientation={merged.orientation}
       data-slot="accordion"
-      dir={local.dir}
-      onKeyDown={handleKeyDown}
+      dir={merged.dir}
+      onKeyDown={(event) => {
+        callEventHandler(merged.onKeyDown, event);
+        if (!event.defaultPrevented) handleKeyDown(event);
+      }}
       {...others}
     >
       <AccordionProvider
-        orientation={local.orientation}
-        disabled={local.disabled}
-        keepMounted={local.keepMounted}
-        hiddenUntilFound={local.hiddenUntilFound}
+        orientation={merged.orientation}
+        disabled={merged.disabled}
+        keepMounted={merged.keepMounted}
+        hiddenUntilFound={merged.hiddenUntilFound}
         defaultValue={props.defaultValue}
         value={props.value}
         multiple={props.multiple}
         onValueChange={props.onValueChange}
       >
         {/* children 是1个以上 AccordionItem */}
-        {local.children}
+        {merged.children}
       </AccordionProvider>
     </section>
   );

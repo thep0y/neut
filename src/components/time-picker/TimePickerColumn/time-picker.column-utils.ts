@@ -7,7 +7,7 @@
  */
 
 /** 按键意图：move/moveColumn 是推进，commitBoundary 跳到两端，consume 只吞掉按键 */
-export type ColumnKeyAction =
+type ColumnKeyAction =
   | { type: "move"; direction: 1 | -1 }
   | { type: "moveColumn"; direction: 1 | -1 }
   | { type: "commitBoundary"; boundary: "first" | "last" }

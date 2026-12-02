@@ -1,4 +1,5 @@
-import { For, mergeProps, splitProps } from "solid-js";
+import { For, omit, merge } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type { SliderProps } from "./Slider.types";
 import { clsx } from "~/utils";
 import { classes } from "./Slider.styles";
@@ -10,7 +11,7 @@ import { useSlider } from "./useSlider";
 import { SliderContext } from "./Slider.context";
 
 export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
-  const merged = mergeProps(
+  const merged = merge(
     {
       orientation: "horizontal",
       dir: "ltr",
@@ -22,7 +23,8 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
     props,
   );
 
-  const [local, others] = splitProps(merged, [
+  const others = omit(
+    merged,
     "defaultValue",
     "value",
     "max",
@@ -33,35 +35,55 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
     "onValueChange",
     "disabled",
     "class",
-    "classList",
-  ]);
+    "children",
+  );
+
+  // 组合式用法（shadcn 风格）由调用方提供 SliderControl/Thumb，此时才能给
+  // 每个 thumb 单独命名；不传 children 时组件自动布局，并用根 aria-label
+  // 给每个 thumb 合成名称（role="slider" 必须有可访问名称）。
+  const hasChildren = () => (props as { children?: unknown }).children != null;
+  const thumbLabel = (index: number) => {
+    const label = merged["aria-label"];
+    if (!label) return undefined;
+    const count = context.values().length;
+    return count > 1 ? `${label} ${index + 1}` : label;
+  };
+  const hasAccessibleName = () =>
+    merged["aria-label"] !== undefined ||
+    merged["aria-labelledby"] !== undefined;
 
   const { context } = useSlider({
     get local() {
-      return local;
+      return merged;
     },
   });
 
   return (
-    <SliderContext.Provider value={context}>
+    <SliderContext value={context}>
       <div
         data-slot="slider"
-        data-orientation={local.orientation}
-        dir={local.dir}
-        class={clsx(classes, local.class)}
-        classList={local.classList}
+        data-orientation={merged.orientation}
+        role={hasAccessibleName() ? "group" : undefined}
+        dir={merged.dir}
+        class={[clsx(classes, merged.class)]}
         {...others}
       >
-        <SliderControl>
-          <SliderTrack>
-            <SliderIndicator />
-          </SliderTrack>
+        {hasChildren() ? (
+          (props as { children?: JSX.Element }).children
+        ) : (
+          <SliderControl>
+            <SliderTrack>
+              <SliderIndicator />
+            </SliderTrack>
 
-          <For each={Array.from({ length: context.values().length })}>
-            {(_, idx) => <SliderThumb index={idx()} />}
-          </For>
-        </SliderControl>
+            <For each={Array.from({ length: context.values().length })}>
+              {(_, idx) => (
+                <SliderThumb index={idx()} aria-label={thumbLabel(idx())} />
+              )}
+            </For>
+          </SliderControl>
+        )}
       </div>
-    </SliderContext.Provider>
+    </SliderContext>
   );
 };

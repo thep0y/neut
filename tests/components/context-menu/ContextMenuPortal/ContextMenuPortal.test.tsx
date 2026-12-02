@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { ContextMenuPortal } from "~/components/context-menu/ContextMenuPortal/ContextMenuPortal";
+import { flush } from "solid-js";
 
 describe("ContextMenuPortal", () => {
   it("默认把子节点挂到 body", () => {
@@ -11,8 +12,11 @@ describe("ContextMenuPortal", () => {
     ));
 
     const portaled = document.querySelector('[data-x="portaled"]')!;
+    flush();
     expect(portaled).toBeInTheDocument();
+    flush();
     expect(portaled).toHaveTextContent("浮层内容");
+    flush();
     expect(container.contains(portaled)).toBe(false);
   });
 
@@ -27,6 +31,7 @@ describe("ContextMenuPortal", () => {
     ));
 
     const portaled = document.querySelector('[data-x="portaled"]')!;
+    flush();
     expect(target.contains(portaled)).toBe(true);
   });
 });

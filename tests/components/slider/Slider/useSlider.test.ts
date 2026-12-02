@@ -1,6 +1,7 @@
 import { renderHook } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { useSlider } from "~/components/slider/Slider/useSlider";
+import { flush } from "solid-js";
 
 type Local = Parameters<typeof useSlider>[0]["local"];
 
@@ -24,7 +25,10 @@ describe("useSlider", () => {
       useSlider({ local: local({ min: 10 }) }),
     );
 
+    flush();
+
     expect(result.context.values()).toEqual([10]);
+    flush();
     expect(result.context.min()).toBe(10);
   });
 
@@ -35,10 +39,16 @@ describe("useSlider", () => {
       }),
     );
 
+    flush();
+
     expect(result.context.values()).toEqual([30]);
+    flush();
     expect(result.context.step()).toBe(5);
+    flush();
     expect(result.context.max()).toBe(100);
+    flush();
     expect(result.context.orientation()).toBe("vertical");
+    flush();
     expect(result.context.disabled()).toBe(false);
   });
 
@@ -50,9 +60,13 @@ describe("useSlider", () => {
 
     result.context.updateValue(0, 55);
 
+    flush();
+
     expect(result.context.values()).toEqual([55]);
+    flush();
     expect(onValueChange).toHaveBeenCalledTimes(1);
-    expect(onValueChange).toHaveBeenCalledWith(55);
+    flush();
+    expect(onValueChange).toHaveBeenCalledWith(55, expect.anything());
   });
 
   it("非受控数组：updateValue 写内部状态，并以数组形式回调", () => {
@@ -65,8 +79,11 @@ describe("useSlider", () => {
 
     result.context.updateValue(1, 35);
 
+    flush();
+
     expect(result.context.values()).toEqual([10, 35]);
-    expect(onValueChange).toHaveBeenCalledWith([10, 35]);
+    flush();
+    expect(onValueChange).toHaveBeenCalledWith([10, 35], expect.anything());
   });
 
   it("受控模式下 updateValue 只回调，不改内部状态", () => {
@@ -77,8 +94,11 @@ describe("useSlider", () => {
 
     result.context.updateValue(0, 50);
 
+    flush();
+
     expect(result.context.values()).toEqual([20]);
-    expect(onValueChange).toHaveBeenCalledWith(50);
+    flush();
+    expect(onValueChange).toHaveBeenCalledWith(50, expect.anything());
   });
 
   it("受控数组模式下 updateValue 只回调，不改内部状态", () => {
@@ -91,8 +111,11 @@ describe("useSlider", () => {
 
     result.context.updateValue(0, 40);
 
+    flush();
+
     expect(result.context.values()).toEqual([10, 80]);
-    expect(onValueChange).toHaveBeenCalledWith([40, 80]);
+    flush();
+    expect(onValueChange).toHaveBeenCalledWith([40, 80], expect.anything());
   });
 
   it("没有 onValueChange 时更新值不报错", () => {
@@ -101,6 +124,8 @@ describe("useSlider", () => {
     );
 
     result.context.updateValue(0, 60);
+
+    flush();
 
     expect(result.context.values()).toEqual([60]);
   });
@@ -111,12 +136,15 @@ describe("useSlider", () => {
     );
 
     result.context.updateValue(0, 23);
+    flush();
     expect(result.context.values()).toEqual([20]);
 
     result.context.updateValue(0, 999);
+    flush();
     expect(result.context.values()).toEqual([100]);
 
     result.context.updateValue(0, -999);
+    flush();
     expect(result.context.values()).toEqual([0]);
   });
 
@@ -126,6 +154,8 @@ describe("useSlider", () => {
     );
 
     result.context.updateValue(0, 0.333);
+
+    flush();
 
     expect(result.context.values()).toEqual([0.35]);
   });
@@ -140,8 +170,11 @@ describe("useSlider", () => {
 
     result.context.updateValue(1, 10);
 
+    flush();
+
     expect(result.context.values()).toEqual([20, 21]);
-    expect(onValueChange).toHaveBeenCalledWith([20, 21]);
+    flush();
+    expect(onValueChange).toHaveBeenCalledWith([20, 21], expect.anything());
   });
 
   it("多 thumb：前面的 thumb 不允许越过后一个（夹到后值 - 一步）", () => {
@@ -150,6 +183,8 @@ describe("useSlider", () => {
     );
 
     result.context.updateValue(0, 90);
+
+    flush();
 
     expect(result.context.values()).toEqual([59, 60]);
   });
@@ -161,6 +196,8 @@ describe("useSlider", () => {
 
     result.context.updateValue(1, 90);
 
+    flush();
+
     expect(result.context.values()).toEqual([20, 90]);
   });
 
@@ -168,10 +205,13 @@ describe("useSlider", () => {
     const { result } = renderHook(() =>
       useSlider({ local: local({ defaultValue: 0 }) }),
     );
+    flush();
     expect(result.context.trackRef()).toBeUndefined();
 
     const track = document.createElement("div");
     result.context.setTrackRef(track);
+
+    flush();
 
     expect(result.context.trackRef()).toBe(track);
   });
@@ -180,9 +220,12 @@ describe("useSlider", () => {
     const { result } = renderHook(() =>
       useSlider({ local: local({ defaultValue: [10, 20] }) }),
     );
+    flush();
     expect(result.context.activeThumbIndex()).toBe(0);
 
     result.context.setActiveThumbIndex(1);
+
+    flush();
 
     expect(result.context.activeThumbIndex()).toBe(1);
   });

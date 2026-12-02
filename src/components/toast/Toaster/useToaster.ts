@@ -3,12 +3,11 @@ import {
   type Setter,
   createMemo,
   createSignal,
-  onCleanup,
-  onMount,
+  onSettled,
 } from "solid-js";
 import type { Position, ToastT } from "../Toast/Toast.types";
 
-export interface UseToasterOptions {
+interface UseToasterOptions {
   /** 当前 Toaster 要展示的全部 toast（由 state 层提供，便于独立测试） */
   toasts: Accessor<ToastT[]>;
   /** 只展示属于该 toasterId 的 toast；缺省时展示无归属的 toast */
@@ -19,7 +18,7 @@ export interface UseToasterOptions {
   hotkey: Accessor<string[]>;
 }
 
-export interface ToasterState {
+interface ToasterState {
   /** 展开态：悬停、热键或 `expand` 置位时为 true */
   expanded: Accessor<boolean>;
   setExpanded: Setter<boolean>;
@@ -76,19 +75,22 @@ export function useToaster(options: UseToasterOptions): ToasterState {
     return list.slice(0, options.visibleToasts());
   };
 
-  onMount(() => {
+  onSettled(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const hotkeyPressed =
         options.hotkey().length > 0 &&
         options
           .hotkey()
-          .every((key) => (event as any)[key] || event.code === key);
+          .every(
+            (key) =>
+              Boolean(event[key as keyof KeyboardEvent]) || event.code === key,
+          );
       if (hotkeyPressed) setExpanded((value) => !value);
       if (event.code === "Escape") setExpanded(false);
     };
 
     document.addEventListener("keydown", onKeyDown);
-    onCleanup(() => document.removeEventListener("keydown", onKeyDown));
+    return () => document.removeEventListener("keydown", onKeyDown);
   });
 
   return { expanded, setExpanded, possiblePositions, visibleToastsForPosition };

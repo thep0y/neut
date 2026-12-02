@@ -1,4 +1,4 @@
-import type { JSX, JSXElement } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 export type ToastTypes =
   | "success"
@@ -28,18 +28,18 @@ export type Theme = "light" | "dark";
 export type SwipeDirection = "top" | "right" | "bottom" | "left";
 
 export interface Action {
-  label: JSXElement;
+  label: JSX.Element;
   onClick: JSX.EventHandler<HTMLButtonElement, MouseEvent>;
   actionButtonStyle?: JSX.CSSProperties;
 }
 
 export interface ToastIcons {
-  success?: JSXElement;
-  info?: JSXElement;
-  warning?: JSXElement;
-  error?: JSXElement;
-  loading?: JSXElement;
-  close?: JSXElement;
+  success?: JSX.Element;
+  info?: JSX.Element;
+  warning?: JSX.Element;
+  error?: JSX.Element;
+  loading?: JSX.Element;
+  close?: JSX.Element;
 }
 
 export interface ToastClassnames {
@@ -60,15 +60,15 @@ export interface ToastClassnames {
   icon?: string;
 }
 
-export type PromiseT<Data = any> = Promise<Data> | (() => Promise<Data>);
+export type PromiseT<Data = unknown> = Promise<Data> | (() => Promise<Data>);
 
-export type PromiseTResult<Data = any> =
+export type PromiseTResult<Data = never> =
   | string
-  | JSXElement
-  | ((data: Data) => JSXElement | string | Promise<JSXElement | string>);
+  | JSX.Element
+  | ((data: Data) => JSX.Element | string | Promise<JSX.Element | string>);
 
-export interface PromiseData<ToastData = any> {
-  loading?: string | JSXElement;
+export interface PromiseData<ToastData = never> {
+  loading?: string | JSX.Element;
   success?: PromiseTResult<ToastData>;
   error?: PromiseTResult;
   description?: PromiseTResult;
@@ -78,11 +78,11 @@ export interface PromiseData<ToastData = any> {
 export interface ToastT {
   id: string;
   toasterId?: string;
-  title?: JSXElement | (() => JSXElement);
-  description?: JSXElement | (() => JSXElement);
+  title?: JSX.Element | (() => JSX.Element);
+  description?: JSX.Element | (() => JSX.Element);
   type?: ToastTypes;
-  icon?: JSXElement;
-  jsx?: JSXElement;
+  icon?: JSX.Element;
+  jsx?: JSX.Element;
   /** 表面样式，默认 `popover`；单条优先于 Toaster */
   variant?: ToastVariant;
   /**
@@ -94,8 +94,8 @@ export interface ToastT {
   dismissible?: boolean;
   duration?: number;
   delete?: boolean;
-  action?: Action | JSXElement;
-  cancel?: Action | JSXElement;
+  action?: Action | JSX.Element;
+  cancel?: Action | JSX.Element;
   onDismiss?: (toast: ToastT) => void;
   onAutoClose?: (toast: ToastT) => void;
   promise?: PromiseT;
@@ -120,6 +120,17 @@ export interface ToastProps {
   closeButton: boolean;
   duration?: number;
   class?: string;
+  /** Toaster 级（toastOptions）样式，单条 toast.style 优先 */
+  style?: JSX.CSSProperties;
+  /** Toaster 级类名集合，单条 toast.classes 按 key 覆盖 */
+  classes?: ToastClassnames;
+  descriptionClass?: string;
+  actionButtonStyle?: JSX.CSSProperties;
+  cancelButtonStyle?: JSX.CSSProperties;
+  /** 可滑动关闭的方向；空数组表示禁用滑动 */
+  swipeDirections?: SwipeDirection[];
+  /** 反色表面（Toaster.invert / toast.invert） */
+  invert?: boolean;
   icons?: ToastIcons;
   closeButtonAriaLabel?: string;
   /** Toaster 级的表面样式（`variant` 已显式指定时忽略） */
@@ -134,7 +145,7 @@ export interface ToastProps {
 }
 
 export const isAction = (
-  action: Action | JSXElement | undefined,
+  action: Action | JSX.Element | undefined,
 ): action is Action => {
   return (action as Action)?.label !== undefined;
 };

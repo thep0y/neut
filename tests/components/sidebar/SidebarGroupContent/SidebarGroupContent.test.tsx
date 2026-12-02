@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { SidebarGroupContent } from "~/components/sidebar/SidebarGroupContent/SidebarGroupContent";
+import { flush } from "solid-js";
 
 function root(): HTMLElement {
   return document.querySelector(
@@ -12,22 +13,30 @@ describe("SidebarGroupContent", () => {
   it("渲染 data-slot / data-sidebar 标识", () => {
     render(() => <SidebarGroupContent />);
 
+    flush();
+
     expect(root()).toHaveAttribute("data-sidebar", "group-content");
   });
 
   it("class 参与合并", () => {
     render(() => <SidebarGroupContent class="text-xs" />);
 
+    flush();
+
     expect(root()).toHaveClass("w-full", "text-xs");
+    flush();
     expect(root()).not.toHaveClass("text-sm");
   });
 
   it("classList 以布尔条件增删 class", () => {
     render(() => (
-      <SidebarGroupContent classList={{ "keep-me": true, "drop-me": false }} />
+      <SidebarGroupContent class={{ "keep-me": true, "drop-me": false }} />
     ));
 
+    flush();
+
     expect(root()).toHaveClass("keep-me");
+    flush();
     expect(root()).not.toHaveClass("drop-me");
   });
 
@@ -38,7 +47,10 @@ describe("SidebarGroupContent", () => {
       </SidebarGroupContent>
     ));
 
+    flush();
+
     expect(root()).toHaveAttribute("id", "gc-id");
+    flush();
     expect(root()).toHaveTextContent("组内容");
   });
 });

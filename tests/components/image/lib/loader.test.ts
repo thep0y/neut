@@ -6,36 +6,43 @@ import {
   generateImgAttrs,
   getWidths,
 } from "~/components/image/lib/loader";
+import { flush } from "solid-js";
 
 describe("defaultLoader", () => {
   it("本地图片追加 url / w / q 参数", () => {
+    flush();
     expect(defaultLoader({ src: "/a.jpg", width: 640, quality: 75 })).toBe(
       "/_image?url=%2Fa.jpg&w=640&q=75",
     );
   });
 
   it("未传 quality 时省略 q 参数", () => {
+    flush();
     expect(defaultLoader({ src: "/a.jpg", width: 640 })).toBe(
       "/_image?url=%2Fa.jpg&w=640",
     );
   });
 
   it("quality 为 0 时同样省略（falsy）", () => {
+    flush();
     expect(defaultLoader({ src: "/a.jpg", width: 640, quality: 0 })).toBe(
       "/_image?url=%2Fa.jpg&w=640",
     );
   });
 
   it("http / https 外部地址原样返回", () => {
+    flush();
     expect(defaultLoader({ src: "http://example.com/a.jpg", width: 640 })).toBe(
       "http://example.com/a.jpg",
     );
+    flush();
     expect(
       defaultLoader({ src: "https://example.com/a.jpg", width: 640 }),
     ).toBe("https://example.com/a.jpg");
   });
 
   it("相对路径中的特殊字符被正确编码", () => {
+    flush();
     expect(defaultLoader({ src: "/a b.jpg", width: 100 })).toBe(
       "/_image?url=%2Fa+b.jpg&w=100",
     );
@@ -43,6 +50,8 @@ describe("defaultLoader", () => {
 
   it("开发环境缺少 src 时抛错并列出缺失项", () => {
     vi.stubEnv("DEV", true);
+
+    flush();
 
     expect(() => defaultLoader({ src: "", width: 640 })).toThrow(
       "[defaultLoader] 缺少必要属性：src。",
@@ -52,6 +61,8 @@ describe("defaultLoader", () => {
   it("开发环境同时缺少 src 与 width 时一并列出", () => {
     vi.stubEnv("DEV", true);
 
+    flush();
+
     expect(() => defaultLoader({ src: "", width: 0 })).toThrow(
       "[defaultLoader] 缺少必要属性：src, width。",
     );
@@ -59,6 +70,8 @@ describe("defaultLoader", () => {
 
   it("开发环境 width 为 0 视为缺失", () => {
     vi.stubEnv("DEV", true);
+
+    flush();
 
     expect(() => defaultLoader({ src: "/a.jpg", width: 0 })).toThrow(
       "[defaultLoader] 缺少必要属性：width。",
@@ -69,12 +82,16 @@ describe("defaultLoader", () => {
     vi.stubEnv("DEV", false);
     vi.stubEnv("PROD", true);
 
+    flush();
+
     expect(defaultLoader({ src: "", width: 0 })).toBe("/_image?url=&w=0");
   });
 
   it("空 src 且生产环境下不抛错，仍返回可用的优化 URL", () => {
     vi.stubEnv("DEV", false);
     vi.stubEnv("PROD", true);
+
+    flush();
 
     expect(defaultLoader({ src: "", width: 100 })).toBe("/_image?url=&w=100");
   });
@@ -86,39 +103,56 @@ describe("getWidths", () => {
   it("无 sizes 且给了 width 时用 width / 2x，描述符为 x", () => {
     const { widths, kind } = getWidths(cfg, 640, undefined);
 
+    flush();
+
     expect(kind).toBe("x");
     // 640 命中 allSizes 的 640；1280 命中 1920（第一个 >= 1280 的值）
+    flush();
     expect(widths).toEqual([640, 1920]);
   });
 
   it("width 超过最大档位时落在最大档位（去重后只有一个）", () => {
     const { widths, kind } = getWidths(cfg, 5000, undefined);
 
+    flush();
+
     expect(kind).toBe("x");
+    flush();
     expect(widths).toEqual([3840]);
   });
 
   it("既无 sizes 也无 width 时直接用 deviceSizes，描述符为 w", () => {
     const { widths, kind } = getWidths(cfg, undefined, undefined);
 
+    flush();
+
     expect(kind).toBe("w");
+    flush();
     expect(widths).toEqual(imageConfigDefault.deviceSizes);
   });
 
   it("sizes 含 vw 百分比时按最小比例过滤 allSizes，描述符为 w", () => {
     const { widths, kind } = getWidths(cfg, 100, "50vw");
 
+    flush();
+
     expect(kind).toBe("w");
     // 最小比例 0.5 → 过滤掉小于 deviceSizes[0] * 0.5 = 320 的档位
+    flush();
     expect(widths.every((w) => w >= 320)).toBe(true);
+    flush();
     expect(widths).not.toContain(256);
+    flush();
     expect(widths).toContain(384);
   });
 
   it("sizes 不含 vw 时返回全部 allSizes", () => {
     const { widths, kind } = getWidths(cfg, 100, "640px");
 
+    flush();
+
     expect(kind).toBe("w");
+    flush();
     expect(widths).toEqual(
       [
         ...imageConfigDefault.deviceSizes,
@@ -135,6 +169,7 @@ describe("getWidths", () => {
     );
 
     // 25vw → deviceSizes[0] * 0.25 = 160
+    flush();
     expect(widths.every((w) => w >= 160)).toBe(true);
   });
 });
@@ -144,6 +179,7 @@ describe("generateImgAttrs", () => {
   const loader = ({ width }: { width: number }) => `/img?w=${width}`;
 
   it("unoptimized 时不生成 srcSet / sizes，src 原样", () => {
+    flush();
     expect(
       generateImgAttrs({
         config: cfg,
@@ -164,9 +200,13 @@ describe("generateImgAttrs", () => {
       quality: 75,
     });
 
+    flush();
+
     expect(result.sizes).toBe("100vw");
+    flush();
     expect(result.srcSet).toContain("640w");
     // src 取最大档位
+    flush();
     expect(result.src).toBe(`/img?w=${imageConfigDefault.deviceSizes.at(-1)}`);
   });
 
@@ -178,6 +218,8 @@ describe("generateImgAttrs", () => {
       loader: loader as never,
       sizes: "50vw",
     });
+
+    flush();
 
     expect(result.sizes).toBe("50vw");
   });
@@ -191,8 +233,12 @@ describe("generateImgAttrs", () => {
       width: 640,
     });
 
+    flush();
+
     expect(result.srcSet).toBe("/img?w=640 1x, /img?w=1920 2x");
+    flush();
     expect(result.sizes).toBeUndefined();
+    flush();
     expect(result.src).toBe("/img?w=1920");
   });
 
@@ -210,7 +256,10 @@ describe("generateImgAttrs", () => {
       }) as never,
     });
 
+    flush();
+
     expect(seen.length).toBeGreaterThan(0);
+    flush();
     expect(seen.every((q) => q === 60)).toBe(true);
   });
 });

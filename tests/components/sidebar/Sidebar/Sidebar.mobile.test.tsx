@@ -4,6 +4,7 @@ import { Sidebar } from "~/components/sidebar/Sidebar/Sidebar";
 import { SidebarContent } from "~/components/sidebar/SidebarContent/SidebarContent";
 import { SidebarProvider } from "~/components/sidebar/SidebarProvider/SidebarProvider";
 import { useSidebar } from "~/components/sidebar/SidebarProvider";
+import { flush } from "solid-js";
 
 function stubMobileMatchMedia() {
   const media = {
@@ -40,7 +41,10 @@ function MobileSidebar(props: {
   return (
     <SidebarProvider>
       <OpenButton />
-      <Sidebar side={props.side} collapsible={props.collapsible ?? "offcanvas"}>
+      <Sidebar
+        {...(props.side === undefined ? {} : { side: props.side })}
+        collapsible={props.collapsible ?? "offcanvas"}
+      >
         <SidebarContent>
           <span data-testid="sidebar-child">导航内容</span>
         </SidebarContent>
@@ -51,7 +55,6 @@ function MobileSidebar(props: {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  document.body.innerHTML = "";
 });
 
 describe("Sidebar - 移动端 Sheet", () => {
@@ -59,7 +62,10 @@ describe("Sidebar - 移动端 Sheet", () => {
     stubMobileMatchMedia();
     render(() => <MobileSidebar />);
 
+    flush();
+
     expect(document.querySelector('[data-slot="sidebar"]')).toBeNull();
+    flush();
     expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull();
   });
 
@@ -68,14 +74,20 @@ describe("Sidebar - 移动端 Sheet", () => {
     render(() => <MobileSidebar />);
 
     fireEvent.click(document.querySelector('[data-testid="open-mobile"]')!);
+    flush();
 
     const sheet = document.querySelector(
       '[data-slot="sheet-content"]',
     ) as HTMLElement;
+    flush();
     expect(sheet).not.toBeNull();
+    flush();
     expect(sheet).toHaveAttribute("data-mobile", "true");
+    flush();
     expect(sheet).toHaveAttribute("data-sidebar", "sidebar");
+    flush();
     expect(sheet).toHaveAttribute("data-side", "left");
+    flush();
     expect(
       sheet.querySelector('[data-testid="sidebar-child"]'),
     ).toHaveTextContent("导航内容");
@@ -86,10 +98,12 @@ describe("Sidebar - 移动端 Sheet", () => {
     render(() => <MobileSidebar side="right" />);
 
     fireEvent.click(document.querySelector('[data-testid="open-mobile"]')!);
+    flush();
 
     const sheet = document.querySelector(
       '[data-slot="sheet-content"]',
     ) as HTMLElement;
+    flush();
     expect(sheet).toHaveAttribute("data-side", "right");
   });
 
@@ -100,8 +114,11 @@ describe("Sidebar - 移动端 Sheet", () => {
     const shell = document.querySelector(
       '[data-slot="sidebar"]',
     ) as HTMLElement;
+    flush();
     expect(shell).not.toBeNull();
+    flush();
     expect(shell).toHaveTextContent("导航内容");
+    flush();
     expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull();
   });
 });

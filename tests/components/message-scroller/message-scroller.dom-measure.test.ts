@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDomMeasure } from "~/components/message-scroller/message-scroller.dom-measure";
 import {
@@ -15,12 +15,9 @@ import {
  * （TESTING.md §4.5：只 mock 系统边界）。
  */
 
-beforeEach(() => {
-  document.body.innerHTML = "";
-});
+beforeEach(() => {});
 
 afterEach(() => {
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -52,6 +49,8 @@ describe("createDomMeasure items", () => {
   it("没有 content 时为空", () => {
     const { result } = setup();
 
+    flush();
+
     expect(result.items()).toEqual([]);
   });
 
@@ -62,6 +61,8 @@ describe("createDomMeasure items", () => {
     content.append(row, spacer, document.createTextNode("orphan"));
     const { result } = setup({ content, spacer });
 
+    flush();
+
     expect(result.items()).toEqual([row]);
   });
 
@@ -70,6 +71,8 @@ describe("createDomMeasure items", () => {
     const row = document.createElement("div");
     content.append(row);
     const { result } = setup({ content });
+
+    flush();
 
     expect(result.items()).toEqual([row]);
   });
@@ -81,7 +84,10 @@ describe("createDomMeasure itemOffsetTop / itemTopInViewport", () => {
     stubRect(row, { top: 120, bottom: 220 });
     const { result } = setup();
 
+    flush();
+
     expect(result.itemOffsetTop(row)).toBe(0);
+    flush();
     expect(result.itemTopInViewport(row)).toBe(0);
   });
 
@@ -98,7 +104,9 @@ describe("createDomMeasure itemOffsetTop / itemTopInViewport", () => {
     const { result } = setup({ viewport });
 
     // -100 - 0 + 300 = 200
+    flush();
     expect(result.itemOffsetTop(row)).toBe(200);
+    flush();
     expect(result.itemTopInViewport(row)).toBe(-100);
   });
 
@@ -114,7 +122,10 @@ describe("createDomMeasure itemOffsetTop / itemTopInViewport", () => {
     stubRect(row, { top: 150, bottom: 250 });
     const { result } = setup({ viewport });
 
+    flush();
+
     expect(result.itemOffsetTop(row)).toBe(100);
+    flush();
     expect(result.itemTopInViewport(row)).toBe(100);
   });
 });
@@ -123,10 +134,12 @@ describe("createDomMeasure contentBottom", () => {
   it("没有 viewport 或 content 时返回 0", () => {
     const content = document.createElement("div");
     const { result } = setup({ content });
+    flush();
     expect(result.contentBottom()).toBe(0);
 
     const viewport = document.createElement("div");
     const other = setup({ viewport });
+    flush();
     expect(other.result.contentBottom()).toBe(0);
   });
 
@@ -150,6 +163,8 @@ describe("createDomMeasure contentBottom", () => {
     );
     const { result } = setup({ viewport, content });
 
+    flush();
+
     expect(result.contentBottom()).toBe(20);
   });
 
@@ -170,7 +185,58 @@ describe("createDomMeasure contentBottom", () => {
     const { result } = setup({ viewport, content });
 
     // 800 - 0 + 200 = 1000
+    flush();
     expect(result.contentBottom()).toBe(1000);
+  });
+
+  it("只测量最后一行（O(1)）", () => {
+    const viewport = document.createElement("div");
+    measured(viewport, { top: 0, bottom: 400 });
+    Object.defineProperty(viewport, "scrollTop", {
+      configurable: true,
+      writable: true,
+      value: 0,
+    });
+    const content = document.createElement("div");
+    const a = document.createElement("div");
+    stubRect(a, { top: 0, bottom: 100 });
+    const b = document.createElement("div");
+    stubRect(b, { top: 100, bottom: 200 });
+    const c = document.createElement("div");
+    stubRect(c, { top: 200, bottom: 300 });
+    content.append(a, b, c);
+    const { result } = setup({ viewport, content });
+
+    const aSpy = vi.spyOn(a, "getBoundingClientRect");
+    const bSpy = vi.spyOn(b, "getBoundingClientRect");
+    flush();
+    expect(result.contentBottom()).toBe(300);
+
+    expect(aSpy).not.toHaveBeenCalled();
+    expect(bSpy).not.toHaveBeenCalled();
+  });
+
+  it("同一 content 重复测量只读一次 padding 样式", () => {
+    const viewport = document.createElement("div");
+    measured(viewport, { top: 0, bottom: 400 });
+    Object.defineProperty(viewport, "scrollTop", {
+      configurable: true,
+      writable: true,
+      value: 0,
+    });
+    const content = document.createElement("div");
+    const row = document.createElement("div");
+    stubRect(row, { top: 0, bottom: 300 });
+    content.append(row);
+    const { result } = setup({ viewport, content });
+    flush();
+
+    const spy = vi.spyOn(window, "getComputedStyle");
+    result.contentBottom();
+    result.contentBottom();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
   });
 
   it("排除 spacer 的高度", () => {
@@ -189,6 +255,8 @@ describe("createDomMeasure contentBottom", () => {
     content.append(row, spacer);
     const { result } = setup({ viewport, content, spacer });
 
+    flush();
+
     expect(result.contentBottom()).toBe(300);
   });
 });
@@ -196,6 +264,8 @@ describe("createDomMeasure contentBottom", () => {
 describe("createDomMeasure maxScrollTop", () => {
   it("没有 viewport 时返回 0", () => {
     const { result } = setup();
+
+    flush();
 
     expect(result.maxScrollTop()).toBe(0);
   });
@@ -205,6 +275,8 @@ describe("createDomMeasure maxScrollTop", () => {
     setScrollMetrics(viewport, { scrollHeight: 1000, clientHeight: 400 });
     const { result } = setup({ viewport });
 
+    flush();
+
     expect(result.maxScrollTop()).toBe(600);
   });
 
@@ -212,6 +284,8 @@ describe("createDomMeasure maxScrollTop", () => {
     const viewport = document.createElement("div");
     setScrollMetrics(viewport, { scrollHeight: 200, clientHeight: 400 });
     const { result } = setup({ viewport });
+
+    flush();
 
     expect(result.maxScrollTop()).toBe(0);
   });

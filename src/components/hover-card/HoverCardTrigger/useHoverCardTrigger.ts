@@ -1,4 +1,3 @@
-import { onCleanup } from "solid-js";
 import { useHoverCardContext } from "../hover-card.context";
 
 interface Options {
@@ -28,23 +27,29 @@ export function useHoverCardTrigger(options: Options) {
       // 在点按时误开、随后又被 pointerleave/外部点击立刻关掉。
       if ((event as PointerEvent).pointerType === "touch") return;
       if (isDisabled()) return;
-      ctx.requestOpen(options.delay());
+      ctx.requestOpen(options.delay(), "hover", event);
     };
-    const onPointerLeave = () => {
-      ctx.requestClose(options.closeDelay());
+    const onPointerLeave = (event: Event) => {
+      ctx.requestClose(options.closeDelay(), "hover", event);
     };
-    const onFocus = () => {
+    const onFocus = (event: Event) => {
       if (pointerDown || isDisabled()) return;
-      ctx.openImmediate();
+      ctx.openImmediate("focus", event);
     };
-    const onBlur = () => {
-      ctx.closeImmediate();
+    const onBlur = (event: Event) => {
+      // 焦点从 trigger 移到卡片内的链接时不能关闭，否则键盘用户无法使用内容。
+      const related = (event as FocusEvent).relatedTarget as Node | null;
+      if (related && ctx.floating()?.contains(related)) {
+        ctx.keepOpen();
+        return;
+      }
+      ctx.closeImmediate("focus", event);
     };
     const onKeyDown = (event: Event) => {
       const keyboard = event as KeyboardEvent;
       if (keyboard.key === "Escape" && ctx.open()) {
         keyboard.stopPropagation();
-        ctx.closeImmediate();
+        ctx.closeImmediate("escape-key", event);
       }
     };
     const onMouseDown = () => {
@@ -62,7 +67,7 @@ export function useHoverCardTrigger(options: Options) {
     el.addEventListener("mousedown", onMouseDown);
     document.addEventListener("mouseup", onDocumentMouseUp);
 
-    onCleanup(() => {
+    return () => {
       el.removeEventListener("pointerenter", onPointerEnter);
       el.removeEventListener("pointerleave", onPointerLeave);
       el.removeEventListener("focus", onFocus);
@@ -70,7 +75,7 @@ export function useHoverCardTrigger(options: Options) {
       el.removeEventListener("keydown", onKeyDown);
       el.removeEventListener("mousedown", onMouseDown);
       document.removeEventListener("mouseup", onDocumentMouseUp);
-    });
+    };
   };
 
   return { ctx, attachListeners };

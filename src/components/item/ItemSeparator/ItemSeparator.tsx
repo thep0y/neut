@@ -1,17 +1,16 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { ItemSeparatorProps } from "./ItemSeparator.types";
 import { Separator } from "~/components/separator";
 
 export const ItemSeparator = (props: ItemSeparatorProps) => {
-  const [local, others] = splitProps(props, ["class", "classList"]);
+  const others = omit(props, "class");
 
   return (
     <Separator
       data-slot="item-separator"
       orientation="horizontal"
-      class={clsx("my-2", local.class)}
-      classList={local.classList}
+      class={[clsx("my-2", props.class)]}
       {...others}
     />
   );

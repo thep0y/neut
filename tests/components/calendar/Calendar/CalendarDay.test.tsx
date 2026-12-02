@@ -5,6 +5,7 @@ import {
   type CalendarDayProps,
 } from "~/components/calendar/Calendar/CalendarDay";
 import type { CalendarClassNames } from "~/components/calendar/Calendar/Calendar.types";
+import { flush } from "solid-js";
 
 /** 用可辨识的标记代替 Tailwind 类名，断言"命中了哪个插槽" */
 function slotClass(key: keyof CalendarClassNames) {
@@ -38,7 +39,10 @@ describe("CalendarDay 基本渲染", () => {
   it("渲染日期数字与 data-day", () => {
     const { button, day } = renderDay();
 
+    flush();
+
     expect(button()).toHaveTextContent("15");
+    flush();
     expect(button()).toHaveAttribute(
       "data-day",
       day.toLocaleDateString("zh-CN"),
@@ -48,13 +52,19 @@ describe("CalendarDay 基本渲染", () => {
   it("未选中时没有选中相关属性", () => {
     const { cell, button } = renderDay();
 
+    flush();
+
     expect(cell()).not.toHaveAttribute("data-selected");
+    flush();
     expect(button()).toHaveAttribute("aria-pressed", "false");
+    flush();
     expect(button()).not.toHaveAttribute("data-selected-single");
   });
 
   it("当天套用 today 插槽", () => {
     const { cell } = renderDay({ day: new Date() });
+
+    flush();
 
     expect(cell()).toHaveClass("slot-today");
   });
@@ -65,8 +75,12 @@ describe("CalendarDay 选中态", () => {
     const day = new Date(2024, 4, 15);
     const { cell, button } = renderDay({ mode: "single", selected: day });
 
+    flush();
+
     expect(cell()).toHaveAttribute("data-selected", "true");
+    flush();
     expect(button()).toHaveAttribute("aria-pressed", "true");
+    flush();
     expect(button()).toHaveAttribute("data-selected-single", "true");
   });
 
@@ -76,7 +90,10 @@ describe("CalendarDay 选中态", () => {
       selected: [new Date(2024, 4, 15), new Date(2024, 4, 20)],
     });
 
+    flush();
+
     expect(cell()).toHaveAttribute("data-selected", "true");
+    flush();
     expect(button()).not.toHaveAttribute("data-selected-single");
   });
 
@@ -88,7 +105,9 @@ describe("CalendarDay 选中态", () => {
       selected,
       day: new Date(2024, 4, 13),
     });
+    flush();
     expect(start.button()).toHaveAttribute("data-range-start", "true");
+    flush();
     expect(start.cell()).toHaveClass("slot-range_start");
 
     const middle = renderDay({
@@ -96,7 +115,9 @@ describe("CalendarDay 选中态", () => {
       selected,
       day: new Date(2024, 4, 15),
     });
+    flush();
     expect(middle.button()).toHaveAttribute("data-range-middle", "true");
+    flush();
     expect(middle.cell()).toHaveClass("slot-range_middle");
 
     const end = renderDay({
@@ -104,7 +125,9 @@ describe("CalendarDay 选中态", () => {
       selected,
       day: new Date(2024, 4, 17),
     });
+    flush();
     expect(end.button()).toHaveAttribute("data-range-end", "true");
+    flush();
     expect(end.cell()).toHaveClass("slot-range_end");
   });
 });
@@ -113,11 +136,16 @@ describe("CalendarDay 禁用与边界", () => {
   it("disabled=true 时按钮禁用并标记 aria-disabled", () => {
     const { cell, button, onSelect } = renderDay({ disabled: true });
 
+    flush();
+
     expect(button()).toBeDisabled();
+    flush();
     expect(cell()).toHaveAttribute("aria-disabled", "true");
+    flush();
     expect(cell()).toHaveClass("slot-disabled");
 
     fireEvent.click(button());
+    flush();
     expect(onSelect).not.toHaveBeenCalled();
   });
 
@@ -126,6 +154,8 @@ describe("CalendarDay 禁用与边界", () => {
       disabled: (date) => date.getDate() === 15,
     });
 
+    flush();
+
     expect(button()).toBeDisabled();
   });
 
@@ -133,10 +163,13 @@ describe("CalendarDay 禁用与边界", () => {
     // 闭包变量而不是信号：按钮不会重渲染，模拟"按钮刚被点下、判定已变为禁用"
     let disabled = false;
     const { button, onSelect } = renderDay({ disabled: () => disabled });
+    flush();
     expect(button()).not.toBeDisabled();
 
     disabled = true;
     fireEvent.click(button());
+
+    flush();
 
     expect(onSelect).not.toHaveBeenCalled();
   });
@@ -146,12 +179,14 @@ describe("CalendarDay 禁用与边界", () => {
       day: new Date(2024, 4, 1),
       min: new Date(2024, 4, 10),
     });
+    flush();
     expect(before.button()).toBeDisabled();
 
     const after = renderDay({
       day: new Date(2024, 4, 20),
       max: new Date(2024, 4, 10),
     });
+    flush();
     expect(after.button()).toBeDisabled();
   });
 });
@@ -160,7 +195,10 @@ describe("CalendarDay 非本月日期与点击", () => {
   it("非本月日期套用 outside（muted）", () => {
     const { cell, button } = renderDay({ day: new Date(2024, 3, 30) });
 
+    flush();
+
     expect(cell()).toHaveClass("slot-outside");
+    flush();
     expect(button()).toHaveClass("text-muted-foreground");
   });
 
@@ -170,6 +208,8 @@ describe("CalendarDay 非本月日期与点击", () => {
       showOutsideDays: false,
     });
 
+    flush();
+
     expect(cell()).toHaveClass("slot-hidden");
   });
 
@@ -178,6 +218,8 @@ describe("CalendarDay 非本月日期与点击", () => {
     const { button, onSelect } = renderDay({ day });
 
     fireEvent.click(button());
+
+    flush();
 
     expect(onSelect).toHaveBeenCalledWith(day);
   });
@@ -191,6 +233,7 @@ describe("CalendarDay 非本月日期与点击", () => {
     });
 
     // toLocaleDateString() 的默认区域，不断言具体格式，只断言属性存在
+    flush();
     expect(button().getAttribute("data-day")).toBeTruthy();
   });
 });

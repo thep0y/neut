@@ -1,2 +1,4 @@
-@import "tailwindcss";
-@import "../node_modules/@neut/ui/dist/ui.css";
+/* 直接复用仓库的 Tailwind 主题与动画，避免示例与组件库样式漂移 */
+@import "../../src/styles/index.css";
+
+@source "../../src";

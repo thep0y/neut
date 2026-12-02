@@ -1,5 +1,5 @@
-import { createUniqueId, onCleanup, onMount, splitProps } from "solid-js";
-import { clsx } from "~/utils";
+import { createEffect, createUniqueId, onSettled, omit } from "solid-js";
+import { clsx, dataBoolean } from "~/utils";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import { useTabsListContext } from "../TabsList/TabsList.context";
 import { callEventHandler } from "~/utils";
@@ -7,10 +7,13 @@ import { tabsTriggerStyles } from "./TabsTrigger.styles";
 import type { TabsTriggerProps } from "./TabsTrigger.types";
 
 export const TabsTrigger = (props: TabsTriggerProps) => {
-  const [local, events, others] = splitProps(
+  const others = omit(
     props,
-    ["value", "class", "classList", "disabled"],
-    ["onClick", "onFocus"],
+    "value",
+    "class",
+    "disabled",
+    "onClick",
+    "onFocus",
   );
   const ctx = useTabsContext();
   const listCtx = useTabsListContext();
@@ -20,35 +23,41 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
 
   let elementRef: HTMLButtonElement | undefined;
 
-  const disabled = () => !!local.disabled;
-  const selected = () => ctx.isSelected(local.value);
+  const disabled = () => !!props.disabled;
+  const selected = () => ctx.isSelected(props.value);
 
   // roving tabindex 跟随焦点高亮:高亮 tab 持 0;
   // 高亮为空或高亮指向的 trigger 不可用(disabled/卸载)时,
   // 首个可用 tab 持 0 作为键盘起点,避免 tablist 键盘不可达
-  const tabIndex = () => {
+  const tabindex = () => {
     if (disabled()) return -1;
     const highlighted = ctx.highlightedValue();
-    if (highlighted === local.value && ctx.isUsable(local.value)) return 0;
+    if (highlighted === props.value && ctx.isUsable(props.value)) return 0;
     if (
       (highlighted === undefined || !ctx.isUsable(highlighted)) &&
-      ctx.isFirstEnabled(local.value)
+      ctx.isFirstEnabled(props.value)
     ) {
       return 0;
     }
     return -1;
   };
 
-  onMount(() => {
-    ctx.setTriggerId(local.value, triggerId);
-    onCleanup(
-      ctx.registerTrigger({
-        value: local.value,
-        disabled,
-        element: elementRef!,
-      }),
-    );
-  });
+  // value 运行时可改：id 注册跟着最新值走，旧值在 cleanup 里注销。
+  createEffect(
+    () => props.value,
+    (value) => {
+      ctx.setTriggerId(value, triggerId);
+      return () => ctx.setTriggerId(value, undefined);
+    },
+  );
+
+  onSettled(() =>
+    ctx.registerTrigger({
+      value: () => props.value,
+      disabled,
+      element: elementRef!,
+    }),
+  );
 
   return (
     <button
@@ -60,28 +69,27 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
       id={triggerId}
       data-slot="tabs-trigger"
       data-active={selected() ? "" : null}
-      data-highlighted={ctx.highlightedValue() === local.value ? "" : null}
-      aria-selected={selected()}
-      aria-controls={ctx.getContentId(local.value)}
+      data-highlighted={ctx.highlightedValue() === props.value ? "" : null}
+      aria-selected={dataBoolean(selected())}
+      aria-controls={ctx.getContentId(props.value)}
       aria-disabled={disabled() ? "true" : undefined}
-      tabindex={tabIndex()}
-      disabled={local.disabled}
-      class={clsx(tabsTriggerStyles, local.class)}
-      classList={local.classList}
+      tabindex={tabindex()}
+      disabled={props.disabled}
+      class={[clsx(tabsTriggerStyles, props.class)]}
       {...others}
       onClick={(e) => {
         // base-ui 语义:激活发生在点击(鼠标抬起/Enter/Space)时,
         // mousedown 触发的 focus 不激活
-        if (!disabled()) ctx.setValue(local.value);
-        callEventHandler(events.onClick, e);
+        if (!disabled()) ctx.setValue(props.value);
+        callEventHandler(props.onClick, e);
       }}
       onFocus={(e) => {
         // 聚焦只更新高亮(roving focus);activateOnFocus 时聚焦即激活
         if (!disabled()) {
-          ctx.setHighlightedValue(local.value);
-          if (listCtx.activateOnFocus) ctx.setValue(local.value);
+          ctx.setHighlightedValue(props.value);
+          if (listCtx.activateOnFocus) ctx.setValue(props.value);
         }
-        callEventHandler(events.onFocus, e);
+        callEventHandler(props.onFocus, e);
       }}
     />
   );

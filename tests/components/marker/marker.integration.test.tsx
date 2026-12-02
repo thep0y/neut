@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Marker } from "~/components/marker/Marker/Marker";
 import { MarkerContent } from "~/components/marker/MarkerContent/MarkerContent";
 import { MarkerIcon } from "~/components/marker/MarkerIcon/MarkerIcon";
+import { flush } from "solid-js";
 
 /**
  * Marker 集成测试：真实组合「标记 → 图标 + 内容」，验证顺序、无障碍分工
@@ -22,15 +23,22 @@ describe("Marker 集成 - 结构", () => {
     ));
     const marker = getByRole("status");
 
+    flush();
+
     expect(marker.children).toHaveLength(2);
+    flush();
     expect(marker.children[0].getAttribute("data-slot")).toBe("marker-icon");
+    flush();
     expect(marker.children[1].getAttribute("data-slot")).toBe("marker-content");
+    flush();
     expect(
       container
         .querySelector('[data-slot="marker-icon"]')!
         .getAttribute("aria-hidden"),
     ).toBe("true");
+    flush();
     expect(marker.textContent).toBe("◌正在压缩会话");
+    flush();
     expect(
       container.querySelector('[data-slot="marker-content"]')?.textContent,
     ).toBe("正在压缩会话");
@@ -44,8 +52,12 @@ describe("Marker 集成 - 结构", () => {
     ));
     const marker = container.querySelector('[data-slot="marker"]')!;
 
+    flush();
+
     expect(marker.getAttribute("data-variant")).toBe("separator");
+    flush();
     expect(marker.hasAttribute("role")).toBe(false);
+    flush();
     expect(marker.textContent).toBe("今天");
   });
 });
@@ -70,43 +82,55 @@ describe("Marker 集成 - 多态与样式钩子", () => {
     ));
     const link = getByRole("link", { name: "打开会话 7" });
 
+    flush();
+
     expect(link.getAttribute("href")).toBe("/sessions/7");
+    flush();
     expect(link.getAttribute("data-variant")).toBe("border");
+    flush();
     expect(link.querySelector('[data-slot="marker-icon"]')).not.toBeNull();
+    flush();
     expect(
       link.querySelector('[data-slot="marker-content"]')?.textContent,
     ).toBe("打开会话 7");
 
     await user.click(link);
+    flush();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
   it("class 钩子分别落在 marker / icon / content 上", () => {
     const { container } = render(() => (
-      <Marker class="my-marker" classList={{ "is-muted": true }}>
-        <MarkerIcon class="my-icon" classList={{ "is-spinning": true }} />
-        <MarkerContent class="my-text" classList={{ "is-long": true }} />
+      <Marker class={["my-marker", { "is-muted": true }]}>
+        <MarkerIcon class={["my-icon", { "is-spinning": true }]} />
+        <MarkerContent class={["my-text", { "is-long": true }]} />
       </Marker>
     ));
 
     const marker = container.querySelector('[data-slot="marker"]')!;
+    flush();
     expect(marker.classList.contains("my-marker")).toBe(true);
+    flush();
     expect(marker.classList.contains("is-muted")).toBe(true);
+    flush();
     expect(
       container
         .querySelector('[data-slot="marker-icon"]')!
         .classList.contains("is-spinning"),
     ).toBe(true);
+    flush();
     expect(
       container
         .querySelector('[data-slot="marker-icon"]')!
         .classList.contains("my-icon"),
     ).toBe(true);
+    flush();
     expect(
       container
         .querySelector('[data-slot="marker-content"]')!
         .classList.contains("my-text"),
     ).toBe(true);
+    flush();
     expect(
       container
         .querySelector('[data-slot="marker-content"]')!

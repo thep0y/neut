@@ -2,7 +2,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  onCleanup,
+  untrack,
   type Accessor,
 } from "solid-js";
 import type {
@@ -49,7 +49,22 @@ export interface Positioner {
   middlewareData: Accessor<MiddlewareData>;
   /** 是否已完成至少一次定位计算，可用于首次渲染前隐藏 floating 元素避免闪烁 */
   isPositioned: Accessor<boolean>;
-  /** 手动触发一次重新计算 */
+  /** hide 中间件：reference 是否被裁剪；比 middlewareData() 粒度更细 */
+  referenceHidden: Accessor<boolean>;
+  /** hide 中间件：floating 是否逃逸出边界 */
+  escaped: Accessor<boolean>;
+  /** matchWidth 中间件测量出的宽度 */
+  matchWidth: Accessor<number | undefined>;
+  /** arrow 中间件算出的箭头偏移（x/y + side） */
+  arrow: Accessor<MiddlewareData["arrow"]>;
+  /** Select 选中项对齐的 panelHeight */
+  itemAlignPanelHeight: Accessor<number | undefined>;
+  /**
+   * 手动触发一次重新计算。
+   *
+   * 只能在事件处理器 / effect apply 中调用；不要在组件体或 memo/effect compute
+   * 中直接调用（会触发 REACTIVE_WRITE_IN_OWNED_SCOPE）。
+   */
   update: () => void;
   /** 可直接展开到 style 上的便捷样式对象 */
   floatingStyles: Accessor<{
@@ -91,69 +106,81 @@ export function createPositioner(
 ): Positioner {
   const [x, setX] = createSignal(0);
   const [y, setY] = createSignal(0);
+  // 初始 placement/strategy 只是首帧种子，随后由下面的 effect 计算覆盖；
+  // options 若是响应式访问器，在组件体里读会被判为 STRICT_READ_UNTRACKED，
+  // 因此这里用 untrack 显式声明“只取一次”。
   const [placement, setPlacement] = createSignal<Placement>(
-    unwrap(options.placement, "bottom"),
+    untrack(() => unwrap(options.placement, "bottom")),
   );
-  const [strategy, setStrategy] = createSignal<Strategy>(
-    unwrap(options.strategy, "absolute"),
-  );
+  // strategy 只是 options 的纯派生：computePosition 不会改写它，
+  // 不再维护一份可写信号镜像。
+  const strategy = createMemo(() => unwrap(options.strategy, "absolute"));
   const [middlewareData, setMiddlewareData] = createSignal<MiddlewareData>({});
   const [isPositioned, setIsPositioned] = createSignal(false);
+  const referenceHidden = createMemo(
+    () => !!middlewareData().hide?.referenceHidden,
+  );
+  const escaped = createMemo(() => !!middlewareData().hide?.escaped);
+  const matchWidth = createMemo(() => middlewareData().matchWidth?.width);
+  const arrow = createMemo(() => middlewareData().arrow);
+  const itemAlignPanelHeight = createMemo(
+    () => middlewareData().itemAlign?.panelHeight,
+  );
 
-  const update = () => {
-    const refEl = reference();
-    const floatEl = floating();
-    if (!refEl || !floatEl) {
-      setIsPositioned(false);
-      // 元素卸载后不能保留上一轮的 middlewareData：Tooltip/HoverCard 会把
-      // hide.referenceHidden 当作挂载门，残留 true 会让浮层永久无法重新挂载。
-      setMiddlewareData({});
-      return;
-    }
+  const update = () =>
+    untrack(() => {
+      const refEl = reference();
+      const floatEl = floating();
+      if (!refEl || !floatEl) {
+        setIsPositioned(false);
+        // 元素卸载后不能保留上一轮的 middlewareData：Tooltip/HoverCard 会把
+        // hide.referenceHidden 当作挂载门，残留 true 会让浮层永久无法重新挂载。
+        setMiddlewareData({});
+        return;
+      }
 
-    const result = computePosition(refEl, floatEl, {
+      const result = computePosition(refEl, floatEl, {
+        placement: unwrap(options.placement, "bottom"),
+        strategy: unwrap(options.strategy, "absolute"),
+        middleware: unwrap(options.middleware, []),
+      });
+
+      // 每个 setter 只有在值真正变化时才会触发下游更新（Solid 信号默认行为），
+      // 这就是“细粒度”的关键：只订阅 x 的节点不会因为 middlewareData 变化而重跑。
+      setX(result.x);
+      setY(result.y);
+      setPlacement(result.placement);
+      setMiddlewareData(result.middlewareData);
+      setIsPositioned(true);
+    });
+
+  // 配置变化只重算，不重挂 autoUpdate；订阅生命周期只跟 reference/floating。
+  createEffect(
+    () => ({
+      refEl: reference(),
+      floatEl: floating(),
       placement: unwrap(options.placement, "bottom"),
       strategy: unwrap(options.strategy, "absolute"),
       middleware: unwrap(options.middleware, []),
-    });
+    }),
+    () => {
+      // 空元素分支由 update() 统一处理，避免两处重复 reset。
+      update();
+    },
+  );
 
-    // 每个 setter 只有在值真正变化时才会触发下游更新（Solid 信号默认行为），
-    // 这就是“细粒度”的关键：只订阅 x 的节点不会因为 middlewareData 变化而重跑。
-    setX(result.x);
-    setY(result.y);
-    setPlacement(result.placement);
-    setStrategy(result.strategy);
-    setMiddlewareData(result.middlewareData);
-    setIsPositioned(true);
-  };
-
-  createEffect(() => {
-    const refEl = reference();
-    const floatEl = floating();
-    // 主动读取，建立依赖：placement/strategy/middleware 若是响应式访问器，
-    // 变化时也会重新进入这个 effect 并重新计算 + 重新挂 autoUpdate。
-    unwrap(options.placement, "bottom");
-    unwrap(options.strategy, "absolute");
-    unwrap(options.middleware, []);
-
-    if (!refEl || !floatEl) {
-      setIsPositioned(false);
-      setMiddlewareData({});
-      return;
-    }
-
-    update();
-
-    if (options.autoUpdate !== false) {
-      const cleanup = attachAutoUpdate(
+  createEffect(
+    () => ({ refEl: reference(), floatEl: floating() }),
+    ({ refEl, floatEl }) => {
+      if (!refEl || !floatEl || options.autoUpdate === false) return;
+      return attachAutoUpdate(
         refEl,
         floatEl,
         update,
         typeof options.autoUpdate === "object" ? options.autoUpdate : {},
       );
-      onCleanup(cleanup);
-    }
-  });
+    },
+  );
 
   const floatingStyles = createMemo(() => ({
     position: strategy(),
@@ -170,6 +197,11 @@ export function createPositioner(
     strategy,
     middlewareData,
     isPositioned,
+    referenceHidden,
+    escaped,
+    matchWidth,
+    arrow,
+    itemAlignPanelHeight,
     update,
     floatingStyles,
   };

@@ -7,7 +7,7 @@ import {
 import type { ResizableLayout, ResizablePanelMeta } from "./resizable.types";
 import { roundPercent } from "./resizable.utils";
 
-export interface LayoutReportingContext {
+interface LayoutReportingContext {
   /** 按 DOM 顺序排列的面板元数据 */
   metas: () => readonly ResizablePanelMeta[];
   /** 读取某个面板当前的百分比尺寸 */
@@ -18,13 +18,13 @@ export interface LayoutReportingContext {
   persist: () => PersistContext;
 }
 
-export interface LayoutReporting {
+interface LayoutReporting {
   /** 把 store 里的尺寸整理成对外的布局快照 */
   snapshot: () => ResizableLayout;
   /** 只通知布局变化，不写 storage（拖拽的每一帧） */
   notify: () => void;
-  /** 通知 + 持久化（离散操作与拖拽结束） */
-  commit: () => void;
+  /** 通知 + 持久化（离散操作与拖拽结束），可传入显式布局 */
+  commit: (layout?: ResizableLayout) => void;
   /** 读回已保存的布局 */
   readSaved: () => ResizableLayout | undefined;
   /**
@@ -62,10 +62,14 @@ export function createLayoutReporting(
     notify() {
       ctx.onLayoutChange(snapshot());
     },
-    commit() {
-      const next = snapshot();
+    commit(layout) {
+      const next = layout ?? snapshot();
       ctx.onLayoutChange(next);
-      persistLayout(ctx.persist(), next);
+      // 初始化提交可能早于面板尺寸落盘，此时快照全是 0；不要用 0 覆盖
+      // storage 里有效的旧布局。
+      if (Object.values(next).some((size) => size > 0)) {
+        persistLayout(ctx.persist(), next);
+      }
     },
     readSaved() {
       return readSavedLayout(ctx.persist());

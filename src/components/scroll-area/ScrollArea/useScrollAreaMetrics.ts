@@ -1,4 +1,4 @@
-import { type Accessor, createSignal, onCleanup, onMount } from "solid-js";
+import { type Accessor, createSignal, onSettled } from "solid-js";
 import type { ScrollMetrics } from "./ScrollArea.types";
 import { computeMetrics } from "./ScrollArea.utils";
 
@@ -8,7 +8,7 @@ const EMPTY_METRICS: ScrollMetrics = {
   scrollable: false,
 };
 
-export interface ScrollAreaMetrics {
+interface ScrollAreaMetrics {
   vertical: Accessor<ScrollMetrics>;
   horizontal: Accessor<ScrollMetrics>;
   /** 视口元素访问器（供 ScrollBar 读写滚动位置） */
@@ -26,12 +26,22 @@ export interface ScrollAreaMetrics {
  * 注意：内容元素必须等 Solid 挂载完成后才能拿到——`ref` 回调执行时子节点
  * 尚未插入（Solid 延迟创建 children），此时读 `firstElementChild` 会拿到一个
  * 随后被替换掉的占位节点，导致内容尺寸变化永远不触发刷新。因此这里在
- * `onMount` 里才去观察内容元素。
+ * `onSettled` 里才去观察内容元素。
  */
 export function useScrollAreaMetrics(): ScrollAreaMetrics {
-  const [vertical, setVertical] = createSignal<ScrollMetrics>(EMPTY_METRICS);
-  const [horizontal, setHorizontal] =
-    createSignal<ScrollMetrics>(EMPTY_METRICS);
+  // metrics 每次都是新对象；用字段比较避免"纵向滚动也通知横向订阅者"。
+  const sameMetrics = (a: ScrollMetrics, b: ScrollMetrics) =>
+    a.thumbRatio === b.thumbRatio &&
+    a.thumbOffset === b.thumbOffset &&
+    a.scrollable === b.scrollable;
+
+  const [vertical, setVertical] = createSignal<ScrollMetrics>(EMPTY_METRICS, {
+    equals: sameMetrics,
+  });
+  const [horizontal, setHorizontal] = createSignal<ScrollMetrics>(
+    EMPTY_METRICS,
+    { equals: sameMetrics },
+  );
 
   let viewport: HTMLDivElement | undefined;
   let content: Element | null = null;
@@ -72,7 +82,7 @@ export function useScrollAreaMetrics(): ScrollAreaMetrics {
     observer = new ResizeObserver(() => measure());
     observer.observe(el);
     content = null;
-    // 内容还没挂载，先不观察；onMount 时再观察真实的内容元素
+    // 内容还没挂载，先不观察；onSettled 时再观察真实的内容元素
     observeContent();
 
     el.addEventListener("scroll", measure, { passive: true });
@@ -88,22 +98,25 @@ export function useScrollAreaMetrics(): ScrollAreaMetrics {
     }
   };
 
-  // 注意：cleanup 必须注册在 hook 作用域，不能写进 ref 回调里——
-  // ref 回调执行时 owner 已经脱离，`onCleanup` 注册的清理函数永远不会被调用，
+  // 内容元素要等挂载完成才拿得到（ref 回调执行时子节点还没插入），
+  // 所以 setup 放在 onSettled；teardown 由同一次 onSettled 返回，随组件销毁执行。
+  // 不能写进 ref 回调里——ref 回调不拥有 owner，在那里注册的清理永远不会被调用，
   // 结果就是 ResizeObserver 与 scroll 监听泄漏。
-  onCleanup(() => {
-    observer?.disconnect();
-    observer = null;
-    mutations?.disconnect();
-    mutations = null;
-    content = null;
-    viewport?.removeEventListener("scroll", measure);
-    viewport = undefined;
-  });
-
-  onMount(() => {
+  onSettled(() => {
     observeContent();
     measure();
+
+    return () => {
+      observer?.disconnect();
+      observer = null;
+      mutations?.disconnect();
+      mutations = null;
+      content = null;
+      viewport?.removeEventListener("scroll", measure);
+      viewport = undefined;
+      setVertical(EMPTY_METRICS);
+      setHorizontal(EMPTY_METRICS);
+    };
   });
 
   return { vertical, horizontal, viewportRef: () => viewport, setup };

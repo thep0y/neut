@@ -1,6 +1,7 @@
 import { renderHook } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { useComboboxAnchor } from "~/components/combobox/useComboboxAnchor/useComboboxAnchor";
+import { flush } from "solid-js";
 
 /**
  * `useComboboxAnchor`：给调用方一个"把任意元素登记为锚点"的信号对。
@@ -9,6 +10,8 @@ import { useComboboxAnchor } from "~/components/combobox/useComboboxAnchor/useCo
 describe("useComboboxAnchor", () => {
   it("初始值为 undefined", () => {
     const { result } = renderHook(() => useComboboxAnchor());
+
+    flush();
 
     expect(result[0]()).toBeUndefined();
   });
@@ -19,6 +22,8 @@ describe("useComboboxAnchor", () => {
 
     result[1](anchor);
 
+    flush();
+
     expect(result[0]()).toBe(anchor);
   });
 
@@ -27,6 +32,8 @@ describe("useComboboxAnchor", () => {
     result[1](document.createElement("div"));
 
     result[1](undefined);
+
+    flush();
 
     expect(result[0]()).toBeUndefined();
   });

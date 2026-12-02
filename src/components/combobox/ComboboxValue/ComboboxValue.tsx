@@ -1,14 +1,15 @@
-import { children, createMemo, type JSX } from "solid-js";
+import { children, createMemo } from "solid-js";
 import { useComboboxContext } from "../Combobox/Combobox.context";
+import type { JSX } from "@solidjs/web";
 
-export function ComboboxValue(props: {
+export function ComboboxValue<T = unknown>(props: {
   placeholder?: string;
-  children?: JSX.Element | ((values: any[]) => JSX.Element);
+  children?: JSX.Element | ((values: T[]) => JSX.Element);
 }): JSX.Element {
-  const ctx = useComboboxContext("ComboboxValue");
+  const ctx = useComboboxContext<T>("ComboboxValue");
   const selected = createMemo(() => {
     const current = ctx.value();
-    if (current == null) return [] as any[];
+    if (current == null) return [] as T[];
     return Array.isArray(current) ? current : [current];
   });
 
@@ -17,9 +18,9 @@ export function ComboboxValue(props: {
     if (selected().length > 0) {
       return selected()
         .map((item) => ctx.itemToStringValue(item))
-        .join(", ") as unknown as JSX.Element;
+        .join(", ");
     }
-    return (props.placeholder ?? "") as unknown as JSX.Element;
+    return props.placeholder ?? "";
   });
 
   return <>{render()}</>;

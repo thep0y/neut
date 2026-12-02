@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal, type JSX } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Drawer } from "~/components/drawer/Drawer/Drawer";
 import type { DrawerProps } from "~/components/drawer/Drawer/Drawer.types";
@@ -11,6 +11,7 @@ import { DrawerHeader } from "~/components/drawer/DrawerHeader/DrawerHeader";
 import { DrawerTitle } from "~/components/drawer/DrawerTitle/DrawerTitle";
 import { DrawerTrigger } from "~/components/drawer/DrawerTrigger/DrawerTrigger";
 import { nextFrame } from "~tests/components/drawer/test-utils";
+import type { JSX } from "@solidjs/web";
 
 /**
  * Drawer 整机集成：真实组件树（Trigger + Content + Overlay + 各结构部件）。
@@ -63,10 +64,16 @@ describe("drawer 集成 - 打开与关闭流程", () => {
   it("初始关闭：只渲染 trigger，状态属性为 closed", () => {
     render(() => <Composed />);
 
+    flush();
+
     expect(popup()).toBeNull();
+    flush();
     expect(overlay()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
+    flush();
     expect(trigger()).not.toHaveAttribute("aria-controls");
   });
 
@@ -76,11 +83,18 @@ describe("drawer 集成 - 打开与关闭流程", () => {
 
     fireEvent.click(trigger());
 
+    flush();
+
     expect(popup()).not.toBeNull();
+    flush();
     expect(overlay()).not.toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "open");
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "open");
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: "trigger-press" }),
@@ -91,6 +105,8 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     render(() => <Composed />);
 
     fireEvent.click(trigger());
+
+    flush();
 
     expect(trigger()).toHaveAttribute("aria-controls", popupEl().id);
   });
@@ -104,17 +120,76 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     const description = document.querySelector(
       '[data-slot="drawer-description"]',
     );
+    flush();
     expect(popupEl()).toHaveAttribute("role", "dialog");
+    flush();
     expect(popupEl()).toHaveAttribute("aria-modal", "true");
+    flush();
     expect(popupEl()).toHaveAttribute("aria-labelledby", title?.id);
+    flush();
     expect(popupEl()).toHaveAttribute("aria-describedby", description?.id);
+    flush();
     expect(popupEl()).toHaveAttribute("tabindex", "-1");
+  });
+
+  it("用户 onKeyDown preventDefault 时不再执行内部 Tab 循环", async () => {
+    const onKeyDown = vi.fn((event: KeyboardEvent) => event.preventDefault());
+    render(() => (
+      <Drawer defaultOpen modal>
+        <DrawerContent onKeyDown={onKeyDown}>
+          <button type="button" data-testid="first">
+            第一个
+          </button>
+          <button type="button" data-testid="last">
+            第二个
+          </button>
+        </DrawerContent>
+      </Drawer>
+    ));
+    await nextFrame();
+    flush();
+
+    const last = document.querySelector<HTMLElement>('[data-testid="last"]')!;
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(last);
+  });
+
+  it("modal 抽屉 Tab 在面板内首尾循环", async () => {
+    render(() => (
+      <Drawer defaultOpen modal>
+        <DrawerContent>
+          <button type="button" data-testid="first">
+            第一个
+          </button>
+          <button type="button" data-testid="last">
+            第二个
+          </button>
+        </DrawerContent>
+      </Drawer>
+    ));
+    await nextFrame();
+    flush();
+
+    const first = document.querySelector<HTMLElement>('[data-testid="first"]')!;
+    const last = document.querySelector<HTMLElement>('[data-testid="last"]')!;
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(document.activeElement).toBe(first);
+
+    first.focus();
+    fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(last);
   });
 
   it("打开后焦点落在面板上", async () => {
     render(() => <Composed />);
 
     await openWithClick();
+
+    flush();
 
     expect(document.activeElement).toBe(popupEl());
   });
@@ -127,14 +202,78 @@ describe("drawer 集成 - 打开与关闭流程", () => {
       document.querySelector('[data-slot="drawer-close"]') as HTMLElement,
     );
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "close-press" }),
     );
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "closed");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
     // 仍保留挂载，等待退场动画
+    flush();
     expect(popup()).not.toBeNull();
+  });
+
+  it("触发器已移除时把焦点还给打开前的元素", async () => {
+    const [open, setOpen] = createSignal(false);
+    render(() => (
+      <>
+        <button type="button" data-testid="outside">
+          外部按钮
+        </button>
+        <Drawer open={open()}>
+          <DrawerContent>
+            <p>正文</p>
+          </DrawerContent>
+        </Drawer>
+      </>
+    ));
+    const outside = document.querySelector<HTMLElement>(
+      '[data-testid="outside"]',
+    )!;
+    outside.focus();
+    setOpen(true);
+    await nextFrame();
+    flush();
+    (document.activeElement as HTMLElement).blur();
+    trigger()?.remove();
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("触发器与打开前元素都已移除时焦点留在 body", async () => {
+    const [open, setOpen] = createSignal(false);
+    render(() => (
+      <>
+        <button type="button" data-testid="outside">
+          外部按钮
+        </button>
+        <Drawer open={open()}>
+          <DrawerContent>
+            <p>正文</p>
+          </DrawerContent>
+        </Drawer>
+      </>
+    ));
+    const outside = document.querySelector<HTMLElement>(
+      '[data-testid="outside"]',
+    )!;
+    outside.focus();
+    setOpen(true);
+    await nextFrame();
+    flush();
+    (document.activeElement as HTMLElement).blur();
+    trigger()?.remove();
+    outside.remove();
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).toBe(document.body);
   });
 
   it("退场 transitionend 后卸载面板并把焦点还给 trigger", () => {
@@ -144,12 +283,61 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     fireEvent.click(
       document.querySelector('[data-slot="drawer-close"]') as HTMLElement,
     );
+    flush();
     const focus = vi.spyOn(trigger(), "focus");
     fireEvent.transitionEnd(opened);
 
+    flush();
+
     expect(popup()).toBeNull();
+    flush();
     expect(overlay()).toBeNull();
+    flush();
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it("关闭时保持滚动锁定，退场 transition 结束后才释放", () => {
+    render(() => <Composed drawer={{ defaultOpen: true }} />);
+
+    flush();
+    expect(document.body.style.overflowY).toBe("hidden");
+
+    fireEvent.click(
+      document.querySelector('[data-slot="drawer-close"]') as HTMLElement,
+    );
+    flush();
+
+    // 退场过程中不能提前解锁，否则正文滚动条会在面板滑出时出现（闪一下）
+    expect(document.body.style.overflowY).toBe("hidden");
+
+    fireEvent.transitionEnd(popupEl());
+    flush();
+
+    expect(document.body.style.overflowY).toBe("");
+  });
+
+  it("退场 transition 不触发时，300ms 兜底卸载并释放滚动锁定", () => {
+    vi.useFakeTimers();
+    render(() => <Composed drawer={{ defaultOpen: true }} />);
+
+    flush();
+    expect(document.body.style.overflowY).toBe("hidden");
+
+    fireEvent.click(
+      document.querySelector('[data-slot="drawer-close"]') as HTMLElement,
+    );
+    flush();
+
+    const mounted = popupEl();
+    expect(mounted).not.toBeNull();
+    expect(document.body.style.overflowY).toBe("hidden");
+
+    vi.advanceTimersByTime(300);
+    flush();
+
+    expect(popup()).toBeNull();
+    expect(document.body.style.overflowY).toBe("");
+    vi.useRealTimers();
   });
 
   it("Esc 关闭抽屉，reason=escape-key", async () => {
@@ -158,10 +346,13 @@ describe("drawer 集成 - 打开与关闭流程", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "escape-key" }),
     );
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "closed");
   });
 
@@ -171,20 +362,28 @@ describe("drawer 集成 - 打开与关闭流程", () => {
 
     // 真实浏览器一次点击 = pointerdown + click：两条路径曾经各关一次
     fireEvent.pointerDown(overlay()!);
+    flush();
     fireEvent.click(overlay()!);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "outside-press" }),
     );
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "closed");
   });
 
   it("modal=false 时不渲染遮罩、不输出 aria-modal", () => {
     render(() => <Composed drawer={{ defaultOpen: true, modal: false }} />);
 
+    flush();
+
     expect(overlay()).toBeNull();
+    flush();
     expect(popupEl()).not.toHaveAttribute("aria-modal");
   });
 
@@ -202,10 +401,16 @@ describe("drawer 集成 - 打开与关闭流程", () => {
 
     fireEvent.pointerDown(document.body);
 
+    flush();
+
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "open");
 
     fireEvent.keyDown(document, { key: "Escape" });
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "escape-key" }),
@@ -220,17 +425,22 @@ describe("drawer 集成 - 受控模式", () => {
     render(() => <Composed drawer={{ open: open(), onOpenChange }} />);
 
     fireEvent.click(trigger());
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: "trigger-press" }),
     );
+    flush();
     expect(popup()).toBeNull();
 
     setOpen(true);
     await Promise.resolve();
     await nextFrame();
 
+    flush();
+
     expect(popup()).not.toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -240,10 +450,13 @@ describe("drawer 集成 - 受控模式", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "escape-key" }),
     );
+    flush();
     expect(popupEl()).toHaveAttribute("data-state", "open");
   });
 });
@@ -255,15 +468,24 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const panel = popupEl();
 
     fireEvent.pointerDown(panel, { button: 0, clientX: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 120 });
+    flush();
+    flush();
     expect(panel).toHaveAttribute("data-swiping", "");
 
     fireEvent.pointerUp(window, { clientY: 120 });
+
+    flush();
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "swipe" }),
     );
+    flush();
     expect(panel).not.toHaveAttribute("data-swiping");
   });
 
@@ -273,11 +495,19 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const panel = popupEl();
 
     fireEvent.pointerDown(panel, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 40 });
+    flush();
     fireEvent.pointerUp(window, { clientY: 40 });
+    flush();
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(panel).toHaveAttribute("data-state", "open");
+    flush();
     expect(panel).not.toHaveAttribute("data-swiping");
   });
 
@@ -287,8 +517,14 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const panel = popupEl();
 
     fireEvent.pointerDown(panel, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: -200 });
+    flush();
     fireEvent.pointerUp(window, { clientY: -200 });
+    flush();
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -299,10 +535,17 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const panel = popupEl();
 
     fireEvent.pointerDown(panel, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 30 });
+    flush();
     fireEvent.pointerCancel(window, { clientY: 30 });
+    flush();
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(panel).toHaveAttribute("data-state", "open");
   });
 
@@ -316,13 +559,20 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const panel = popupEl();
 
     fireEvent.pointerDown(panel, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: -120 });
+    flush();
     fireEvent.pointerUp(window, { clientY: -120 });
+    flush();
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "swipe" }),
     );
+    flush();
     expect(panel).toHaveAttribute("data-swipe-direction", "up");
   });
 
@@ -338,8 +588,14 @@ describe("drawer 集成 - 拖拽关闭", () => {
     const noSwipe = panel.querySelector("[data-drawer-no-swipe]")!;
 
     fireEvent.pointerDown(noSwipe, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 200 });
+    flush();
     fireEvent.pointerUp(window, { clientY: 200 });
+    flush();
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -356,8 +612,14 @@ describe("drawer 集成 - 拖拽关闭", () => {
     ) as HTMLElement;
 
     fireEvent.pointerDown(handle, { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 120 });
+    flush();
     fireEvent.pointerUp(window, { clientY: 120 });
+    flush();
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(
       false,

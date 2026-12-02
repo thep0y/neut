@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireDescription } from "~/components/questionnaire/QuestionnaireDescription";
 import { QuestionnaireItem } from "~/components/questionnaire/QuestionnaireItem";
+import { flush } from "solid-js";
 
 /**
  * QuestionnaireDescription：题目描述，默认 `<p>`，id 注册给 QuestionnaireItem，
@@ -30,7 +31,10 @@ describe("QuestionnaireDescription - 渲染与注册", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(description().tagName).toBe("P");
+    flush();
     expect(description()).toHaveTextContent("说明文字");
   });
 
@@ -44,7 +48,9 @@ describe("QuestionnaireDescription - 渲染与注册", () => {
     ));
 
     const id = description().id;
+    flush();
     expect(id).not.toBe("");
+    flush();
     expect(itemFieldset()).toHaveAttribute("aria-describedby", id);
   });
 
@@ -57,7 +63,10 @@ describe("QuestionnaireDescription - 渲染与注册", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(description().id).toBe("desc-1");
+    flush();
     expect(itemFieldset()).toHaveAttribute("aria-describedby", "desc-1");
   });
 
@@ -70,6 +79,8 @@ describe("QuestionnaireDescription - 渲染与注册", () => {
         </QuestionnaireItem>
       </Questionnaire>
     ));
+
+    flush();
 
     expect(itemFieldset()).toHaveAttribute("aria-describedby", "d1 d2");
   });
@@ -85,6 +96,8 @@ describe("QuestionnaireDescription - 渲染与注册", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(description().tagName).toBe("SPAN");
   });
 
@@ -93,18 +106,21 @@ describe("QuestionnaireDescription - 渲染与注册", () => {
       <Questionnaire>
         <QuestionnaireItem name="q1">
           <QuestionnaireDescription
-            class="custom-desc"
-            classList={{ "is-muted": true }}
+            class={["custom-desc", { "is-muted": true }]}
           />
         </QuestionnaireItem>
       </Questionnaire>
     ));
 
+    flush();
+
     expect(description().classList.contains("custom-desc")).toBe(true);
+    flush();
     expect(description().classList.contains("is-muted")).toBe(true);
   });
 
   it("脱离 QuestionnaireItem 渲染时抛出中文错误", () => {
+    flush();
     expect(() => render(() => <QuestionnaireDescription />)).toThrow(
       "必须渲染在 <QuestionnaireItem> 内部",
     );

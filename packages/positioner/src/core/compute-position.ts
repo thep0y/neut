@@ -41,7 +41,7 @@ export function computePosition(
   let statePlacement: Placement = placement;
   let rects = getElementRects(elements, strategy);
   let { x, y } = computeCoordsFromPlacement(rects, statePlacement);
-  let middlewareData: Record<string, any> = {};
+  let middlewareData: Record<string, unknown> = {};
 
   let passes = 0;
   let i = 0;
@@ -60,11 +60,25 @@ export function computePosition(
 
     if (result.x !== undefined) x = result.x;
     if (result.y !== undefined) y = result.y;
-    if (result.data !== undefined) {
+
+    // 超过重置上限后不再采纳这次 reset 的 data：placement 已经不再变化，
+    // 再让消费方看到 flipped 等数据会与最终结果不一致。
+    const canReset = !!result.reset && passes < MAX_MIDDLEWARE_PASSES;
+    if (result.data !== undefined && (!result.reset || canReset)) {
       middlewareData = { ...middlewareData, [name]: result.data };
     }
 
-    if (result.reset && passes < MAX_MIDDLEWARE_PASSES) {
+    if (result.reset && !canReset) {
+      if (result.data !== undefined) {
+        const nextData = { ...middlewareData };
+        delete nextData[name];
+        middlewareData = nextData;
+      }
+      i++;
+      continue;
+    }
+
+    if (result.reset) {
       passes++;
       if (typeof result.reset === "object" && result.reset.placement) {
         statePlacement = result.reset.placement;

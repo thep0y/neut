@@ -72,7 +72,7 @@ const table = createTable({
 - `getHeaderGroups()` / `getRowModel()` / `getFilteredRowModel()` / `getFilteredSelectedRowModel()`
 - `getColumn(id)` / `getAllColumns()`
 - 选择：`getIsAllPageRowsSelected()`、`getIsSomePageRowsSelected()`、`toggleAllPageRowsSelected(value?)`
-- 分页：`getCanPreviousPage()`、`getCanNextPage()`、`getPageCount()`、`previousPage()`、`nextPage()`、
+- 分页：`getCanPreviousPage()`、`getCanNextPage()`、`getPageCount()`（空表为 0）、`previousPage()`、`nextPage()`、
   `setPageIndex(index)`、`setPageSize(size)`
 - `state`：`sorting`、`columnFilters`、`columnVisibility`、`rowSelection`、`pagination`
 
@@ -81,6 +81,6 @@ const table = createTable({
 - 行模型是 `core → filtered → sorted → page` 的记忆化流水线；选中态变化不会重算排序/过滤。
 - `Row` 按 id 缓存，数据不变时复用同一对象，配合 `<For>` 只搬 DOM、不重建。
 - 未实现虚拟化、列固定/列宽/列分组、可编辑单元格、faceted/global 过滤、服务端分页。
-- 头部 Checkbox 暂不支持 `indeterminate`（半选用 `getIsSomePageRowsSelected` 判断后自行渲染）。
+- DataTable 是 headless 的，不渲染表头；半选状态由调用方给自定义表头 `Checkbox` 传 `indeterminate={table.getIsSomePageRowsSelected()}` 表达。
 
 完整设计见 [DataTable DESIGN](../../src/components/data-table/DESIGN.md)。

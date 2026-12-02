@@ -9,7 +9,7 @@ import { paddingBox } from "./message-scroller.measure";
  * （jsdom 不做布局，测试里用可控坐标系 stub 矩形即可）。
  */
 
-export interface DomMeasureOptions {
+interface DomMeasureOptions {
   /** 滚动容器 */
   viewport: Accessor<HTMLElement | undefined>;
   /** 会话容器（`role="log"` 的那一层） */
@@ -60,22 +60,37 @@ export function createDomMeasure(options: DomMeasureOptions): DomMeasure {
     );
   };
 
+  // padding 与 content 元素绑定，滚动热路径重复调用时不必每帧 getComputedStyle。
+  let paddingEl: HTMLElement | undefined;
+  let paddingCache = { start: 0, end: 0 };
+  const contentPadding = (root: HTMLElement) => {
+    if (root !== paddingEl) {
+      paddingCache = paddingBox(root);
+      paddingEl = root;
+    }
+    return paddingCache;
+  };
+
   const contentBottom = () => {
     const viewport = options.viewport();
     const root = options.content();
     if (!viewport || !root) return 0;
 
-    const pad = paddingBox(root);
+    const pad = contentPadding(root);
     const viewportRect = viewport.getBoundingClientRect();
-    let bottom = pad.start + pad.end;
-    for (const item of items()) {
-      const rect = item.getBoundingClientRect();
-      bottom = Math.max(
-        bottom,
-        rect.bottom - viewportRect.top + viewport.scrollTop + pad.end,
-      );
+    // 行按 DOM 顺序排列，最后一行底边就是内容底边；不需要每帧遍历全部行
+    // 做 getBoundingClientRect（长会话滚动热路径）。
+    const base = pad.start + pad.end;
+    // 从尾部找第一个有正高度的行；尾部可能有尚未测量的占位/spacer 节点
+    // （元素已从注册表移除但还没从 DOM 摘掉），不能被它的 0 矩形带偏。
+    const list = items();
+    for (let index = list.length - 1; index >= 0; index--) {
+      const rect = list[index]!.getBoundingClientRect();
+      const bottom =
+        rect.bottom - viewportRect.top + viewport.scrollTop + pad.end;
+      if (bottom > base) return bottom;
     }
-    return bottom;
+    return base;
   };
 
   const maxScrollTop = () => {

@@ -1,4 +1,4 @@
-import { mergeProps, splitProps } from "solid-js";
+import { omit, merge } from "solid-js";
 import { clsx } from "~/utils";
 import { attachmentVariants } from "./Attachment.styles";
 import type { AttachmentProps } from "./Attachment.types";
@@ -8,7 +8,7 @@ import type { AttachmentProps } from "./Attachment.types";
  * 移植自 shadcn Base UI 版 Attachment。
  */
 export const Attachment = (props: AttachmentProps) => {
-  const merged = mergeProps(
+  const merged = merge(
     {
       state: "done",
       size: "default",
@@ -17,29 +17,24 @@ export const Attachment = (props: AttachmentProps) => {
     props,
   );
 
-  const [local, rest] = splitProps(merged, [
-    "state",
-    "size",
-    "orientation",
-    "class",
-    "classList",
-  ]);
+  const rest = omit(merged, "state", "size", "orientation", "class");
 
   return (
     <div
       {...rest}
       data-slot="attachment"
-      data-state={local.state}
-      data-size={local.size}
-      data-orientation={local.orientation}
-      class={clsx(
-        attachmentVariants({
-          size: local.size,
-          orientation: local.orientation,
-        }),
-        local.class,
-      )}
-      classList={local.classList}
+      data-state={merged.state}
+      data-size={merged.size}
+      data-orientation={merged.orientation}
+      class={[
+        clsx(
+          attachmentVariants({
+            size: merged.size,
+            orientation: merged.orientation,
+          }),
+          merged.class,
+        ),
+      ]}
     />
   );
 };

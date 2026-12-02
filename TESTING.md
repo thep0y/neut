@@ -332,10 +332,10 @@ jsdom 无法构造的场景（真实布局、滚动尺寸、`ResizeObserver` 回
 
 ### 5.6 响应式与异步
 
-- Solid 的更新是同步的，但 `onMount` / `createEffect` 需要在渲染后触发：
+- Solid 的更新是同步的，但 `onSettled` / `createEffect` 需要在渲染后触发：
   用 `await Promise.resolve()` 或 `await waitFor(...)` 让微任务落地，
   不要靠 `setTimeout(0)` 猜时序；
-- **`render()` 后立刻交互可能被丢掉**：依赖 `onMount` 注册（如菜单项把 id 登记到
+- **`render()` 后立刻交互可能被丢掉**：依赖 `onSettled` 注册（如菜单项把 id 登记到
   父浮层）的组件，`openSubmenu` 之类的方法在注册完成前会直接 return。
   真实浏览器里用户点击必然晚于挂载，但测试里 `render()` 与 `fireEvent` 可能在同一
   tick 内。因此**先 `await Promise.resolve()` 一到两轮再交互**（参考
@@ -346,6 +346,33 @@ jsdom 无法构造的场景（真实布局、滚动尺寸、`ResizeObserver` 回
   `logger.hot` 有节流状态）——在 setup 里 `afterEach(cleanup)` +
   必要时 `vi.resetModules()` 重新 import 模块，避免测试互相污染。
   这类**模块级可变状态**是最容易产生"顺序相关失败"的地方，必须显式重置。
+
+### 5.8 Solid 诊断守卫与示例交互冒烟
+
+Solid 2 的 dev 诊断（`[EFFECT_RELAY_TEAR]` / `[UNSTABLE_LIST_IDENTITY]` /
+`[IMMUTABLE_UPDATE_IN_STORE]` / `[EFFECT_WRITES_OWN_SOURCE]` /
+`[STRICT_READ_UNTRACKED]` 等）是**非功能契约**，功能断言全绿并不代表没有告警。
+本仓库用两层守卫：
+
+1. **每个用例的诊断守卫**：`tests/utils/diagnostics.ts` 由 `vitest.setup.ts`
+   自动安装，捕获用例执行期间的 `console.warn` / `console.error`，用例结束后
+   任何 `[CODE]` 诊断都会让用例失败。
+   - 默认只豁免 `REACTIVITY_HALTED`（专门的错误边界用例会主动让它抛错）。
+   - 确属**测试替身/夹具自身缺陷**（不是组件库源码问题）的，才可在
+     `tests/diagnostics.allowlist.ts` 按测试文件登记 `code` 与原因；
+     禁止用豁免表掩盖组件库告警（与 `check:branches` 的 UNREACHABLE 同理，
+     条目失效会被要求清理）。
+2. **dev 示例两侧冒烟**：
+   - 静态：`tests/dev-examples.test.tsx` —— 全部 Section 挂载即断言零诊断；
+   - 交互：`tests/dev-interactions.test.tsx` —— 对每个 Section 通用驱动
+     触发器/下拉选项/日历翻页/选项勾选/消息滚动，再断言零诊断。
+     本轮修过的告警多数只在交互中出现（展开、关闭、切换受控 props），
+     静态渲染查不到。
+
+注意：jsdom 没有真实布局与动画帧，一部分布局/时序类诊断（如定位测量、
+`UNSTABLE_MEMO_OUTPUT`）在 jsdom 不触发；这些仍需浏览器端验证（见 §9）。
+但**不要**因为"交互冒烟暂时没抓到"就删掉它——它是静态渲染与浏览器之间
+唯一能自动化的反馈层。
 
 ### 5.7 测试名用中文，描述行为与场景
 
@@ -403,7 +430,7 @@ it("test handleKeyDown", () => {});
 | `components/tooltip`                   | `openDelay`/`closeDelay`（含取消待关闭）、**focus/blur 跳过延时**、Escape 关闭并阻止冒泡、**mousedown 关闭与自动 focus 的冲突**、受控模式、ARIA（`aria-describedby`/`role=tooltip`） | ✅ `tooltip-trigger.integration.test.tsx`                                                                  |
 | `components/select`                     | 值/开关双维度受控与非受控、trigger 开关与键盘（含 Escape）、item 注册/选中/高亮、选中后关闭并还焦、跳过 disabled 作为初始高亮、ARIA（`role=option`/`aria-selected`） | ✅ `select.integration.test.tsx`（含 `SelectContent.utils` / `align-selected-item` 单测）                  |
 | `components/combobox`                   | 过滤（大小写不敏感 / 空白忽略 / 自定义 `itemToStringValue`）、单选关面板与多选累加/移除/不关面板、键盘（ArrowDown/Up 环绕、Enter 选中 active、Escape 关闭）、ARIA（`role=option`/`aria-selected`）、受控与非受控 | ✅ `combobox.integration.test.tsx`                                                                         |
-| `components/checkbox`                   | `role=checkbox` + sr-only 原生 input 的镜像同步、`aria-checked`/`data-checked` 双向、`aria-labelledby` 成对关联、id/name 自动生成与回退、点击切换、受控/非受控/disabled、`class`/`classList` 透传 | ✅ `checkbox.test.tsx`（100% stmts/funcs/lines）                                                           |
+| `components/checkbox`                   | `role=checkbox` + sr-only 原生 input 的镜像同步、`aria-checked`/`data-checked` 双向、`aria-labelledby` 成对关联、id/name 自动生成与回退、点击切换、受控/非受控/disabled、`class` 透传 | ✅ `checkbox.test.tsx`（100% stmts/funcs/lines）                                                           |
 | `components/hover-card`                 | 默认延时 700/300ms、trigger 的 `delay`/`closeDelay` 优先于根、focus/blur 跳过延时、Escape 阻止冒泡、mousedown 只设标记（不主动关闭）、受控模式、多态 `component` | ✅ `hover-card.integration.test.tsx`                                                                       |
 | `components/dialog`                    | 挂载/卸载动画两阶段、overlay 点击关闭与 `dismissOnOverlayClick`、`DialogClose`、受控模式、`aria-labelledby`/`describedby` 关联、结构子组件 | ✅ `dialog.integration.test.tsx`                                                                           |
 | `components/scroll-arrows` | 箭头显隐（`useScrollEdges` 的迟滞阈值、上下边界与内容放得下）、箭头恒为装饰层（`pointer-events-none` / `aria-hidden` / 不可聚焦，不抢边缘点击）、悬停滚动在**滚动容器**上按指针坐标驱动（上/下 24px 边缘带、停留 150ms、带内移动重置计时、指针居中停止、`canScroll*` 同源门控、`pointerdown`/`touchstart`/`wheel`/`keydown`/`pointerleave`/到边界全部停止、禁用与卸载、迟到帧不继续滚） | ✅ `useHoverScroll.test.ts`（19 条，四项 100%）、`ScrollArrows.test.tsx`（10 条）、`ScrollArrowButton.test.tsx`（8 条） |
@@ -543,11 +570,6 @@ Solid 会把模板提升到模块顶层。V8 覆盖率把 `solid-js/web` 内部�
     `bun run test:coverage` 把关四项百分比阈值（函数 **100%**，其余见 §1.1 的表）；
     `bun run check:branches` 把关「真实源码构造零遗漏」——任何未覆盖的语句/分支/函数，
     若不对应 Solid 的 JSX 编译归因产物、也不是已登记原因的不可达防御代码，即失败；
-1.1 组件约定守卫 `node .github/scripts/check-classlist.mjs`：凡在 `splitProps` 里
-   拿走 `classList` 的文件，必须在元素上写 `classList={...}`，否则报错——
-   `classList` 是 `BaseProps` 的公开 prop，被摘掉却不应用等于**静默丢弃**
-   （仓库里曾一次性存在 119 个这样的文件）。确实不支持时写
-   `// classlist-opt-out: <原因>` 显式豁免。写新组件时最容易漏这一条；
 2. 机械检查 `.only` / `.skip` / `.todo` 与覆盖率屏蔽注释（只扫 `tests/`，
    源码目录里本就不该有测试）；
 3. `bun run build` 仍必须通过，且 `dist/` 里不得出现 `*.test.*`
@@ -588,7 +610,7 @@ bun run test:affected -- --dry-run       # 只打印将跑哪些文件
 选择逻辑（`.github/scripts/test-affected.mjs`）：
 
 1. **触碰全局基础设施就全量**：`vitest.config.ts` / `vitest.setup.ts` /
-   `tsconfig.json` / `package.json` / `biome.json` / `check-classlist.mjs` /
+   `tsconfig.json` / `package.json` / `biome.json` /
    `TESTING.md` 等一旦变动，影响面是全局的，模块图推不出来。这是**精确清单**
    而不是整个 `.github/scripts/` 目录——`coverage-comment.mjs` 只生成 PR 评论，
    不参与测试，没必要因此触发全量。
@@ -596,50 +618,3 @@ bun run test:affected -- --dry-run       # 只打印将跑哪些文件
    （`test-utils.ts` 等）自己不匹配测试 glob，vitest 的 `--changed` 也不认识
    「脚手架 → 引用者」这条边，脚本会扫描 import 把它引用者一并加上。
    匹配的是**具体 import 别名**（`~tests/...`，TESTING.md §3 规定）而不是子串，
-   否则会把名字里恰好含 `test-utils` 的其它模块一起拖进来
-   （实测会从 18 个误扩到 100 个）。
-3. 其余情况交给 vitest 的 `--changed`，它按模块图找出导入了改动文件的测试。
-
-### 与覆盖率门禁的关系（重要）
-
-**增量跑不校验覆盖率**，只用于开发时的快速反馈。只跑一部分测试时，
-全仓四项 100% 的门槛必然失败——那个门槛衡量的是"整个仓库的测试是否完整"，
-而这正是它的意义所在。
-
-因此：
-
-- **提交前与 CI 一律跑全量** `bun run test:coverage`，门禁不做任何放宽；
-- 增量结果**不能**用来判断"可以提交了"，只能用来快速发现"跑挂了"；
-- CI 里增量步骤是 `continue-on-error: true`，它只是提前给反馈，
-  红/绿都不影响真正的门禁。
-
-### 两个看似更快的做法，实测不可用
-
-- **`isolate: false`**（复用 jsdom 实例，实测 1m51s → 30s）**不可用**：
-  同一个 `window` 跨文件共享，而本仓库有测试会删掉 `window` / `matchMedia`
-  来模拟 SSR，状态泄漏会导致**随机文件失败**——同一条命令连续跑两次，
-  失败的集合不一样。这类"偶发红"比慢更伤。
-- **`pool: 'vmThreads'`**（保留每文件隔离、只共享环境）同样**不可用**：
-  实测 4 个 SSR 用例失败，原因同上。
-
-也就是说，这个仓库为了保住"每文件隔离"必须接受环境重建的成本；真正的省时
-手段是**少跑**（本节的增量），而不是**少隔离**。按当前规模，改单个组件的
-反馈循环从 ~110s 降到 ~7s。
-
----
-
-## 11. 一页速查：PR 自查清单
-
-提交前逐条打勾，任何一条打不上就是没做完：
-
-- [ ] 新增/修改的每个源文件都在 `tests/` 下有镜像路径的同名 `.test.ts(x)`（源码目录里不放测试），四项阈值达标（函数 100%），且 `bun run check:branches` 通过；
-- [ ] 受控/非受控两条路径都有独立用例；
-- [ ] 每个 `data-*` 状态属性都有"设置"与"清除"双向断言；
-- [ ] ARIA 交叉引用成对断言，查询用 `getByRole` 而非 class；
-- [ ] 键盘交互每个按键分支都有用例，包含 disabled 跳过与 loop 两侧；
-- [ ] 事件回调的第二个参数（事件详情）被断言，含 `cancel()` 语义；
-- [ ] 期望值是手写常量/具体值，不是重算一遍的公式；
-- [ ] 没有 `toMatchSnapshot`、没有 `it.only` / `.skip`、没有 `istanbul ignore`；
-- [ ] 模块级可变状态（ref 计数、warn 缓存、定时器）在每个用例后重置；
-- [ ] bug 修复附带一个先失败后通过的回归用例；
-- [ ] `DESIGN.md` 的 `## 测试计划` 与实际测试文件一致。

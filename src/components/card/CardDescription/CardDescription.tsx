@@ -1,16 +1,15 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import classes from "./CardDescription.styles";
 import type { CardDescriptionProps } from "./CardDescription.types";
 
 export const CardDescription = (props: CardDescriptionProps) => {
-  const [local, rest] = splitProps(props, ["class", "classList"]);
+  const rest = omit(props, "class");
 
   return (
     <div
       data-slot="card-description"
-      class={clsx(classes, local.class)}
-      classList={local.classList}
+      class={[clsx(classes, props.class)]}
       {...rest}
     />
   );

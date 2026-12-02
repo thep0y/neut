@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireItem } from "~/components/questionnaire/QuestionnaireItem";
@@ -19,17 +19,23 @@ describe("Questionnaire - 渲染与 form 属性", () => {
   it("渲染 form 元素并带 data-slot", () => {
     render(() => <Questionnaire />);
 
+    flush();
+
     expect(form().tagName).toBe("FORM");
   });
 
-  it("默认 noValidate=true，关闭浏览器原生校验", () => {
+  it("默认 novalidate=true，关闭浏览器原生校验", () => {
     render(() => <Questionnaire />);
+
+    flush();
 
     expect(form().noValidate).toBe(true);
   });
 
-  it("noValidate=false 时保留浏览器原生校验", () => {
-    render(() => <Questionnaire noValidate={false} />);
+  it("novalidate=false 时保留浏览器原生校验", () => {
+    render(() => <Questionnaire novalidate={false} />);
+
+    flush();
 
     expect(form().noValidate).toBe(false);
   });
@@ -37,29 +43,40 @@ describe("Questionnaire - 渲染与 form 属性", () => {
   it("shortcuts 通过 data-shortcuts 暴露给子组件样式", () => {
     render(() => <Questionnaire shortcuts="numbers" />);
 
+    flush();
+
     expect(form()).toHaveAttribute("data-shortcuts", "numbers");
   });
 
   it("未配置 shortcuts 时不输出 data-shortcuts", () => {
     render(() => <Questionnaire />);
 
+    flush();
+
     expect(form()).not.toHaveAttribute("data-shortcuts");
   });
 
   it("class 与 classList 都作用到 form 上", () => {
     render(() => (
-      <Questionnaire class="custom-form" classList={{ "is-compact": true }} />
+      <Questionnaire class={["custom-form", { "is-compact": true }]} />
     ));
 
+    flush();
+
     expect(form().classList.contains("custom-form")).toBe(true);
+    flush();
     expect(form().classList.contains("is-compact")).toBe(true);
   });
 
   it("其余原生属性透传到 form", () => {
     render(() => <Questionnaire id="q-form" action="/submit" name="survey" />);
 
+    flush();
+
     expect(form()).toHaveAttribute("id", "q-form");
+    flush();
     expect(form()).toHaveAttribute("action", "/submit");
+    flush();
     expect(form()).toHaveAttribute("name", "survey");
   });
 
@@ -69,6 +86,8 @@ describe("Questionnaire - 渲染与 form 属性", () => {
         <QuestionnaireProgress />
       </Questionnaire>
     ));
+
+    flush();
 
     expect(
       form().querySelector('[data-slot="questionnaire-progress"]'),
@@ -83,7 +102,10 @@ describe("Questionnaire - 提交与重置事件", () => {
 
     fireEvent.submit(form());
 
+    flush();
+
     expect(onSubmit).toHaveBeenCalledTimes(1);
+    flush();
     expect(onSubmit.mock.calls[0]![0]).toBeInstanceOf(Event);
   });
 
@@ -93,7 +115,10 @@ describe("Questionnaire - 提交与重置事件", () => {
 
     fireEvent.reset(form());
 
+    flush();
+
     expect(onReset).toHaveBeenCalledTimes(1);
+    flush();
     expect(onReset.mock.calls[0]![0]).toBeInstanceOf(Event);
   });
 
@@ -109,7 +134,21 @@ describe("Questionnaire - 提交与重置事件", () => {
 
     fireEvent.submit(form());
 
+    flush();
+
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("children 变化时内容响应式更新", () => {
+    const [child, setChild] = createSignal("first");
+    render(() => <Questionnaire>{child()}</Questionnaire>);
+    flush();
+    expect(form().textContent).toContain("first");
+
+    setChild("second");
+    flush();
+
+    expect(form().textContent).toContain("second");
   });
 
   it("受控 item 变化时通过 onItemChange 通知外部", async () => {
@@ -125,7 +164,9 @@ describe("Questionnaire - 提交与重置事件", () => {
     setItem("q2");
 
     // 受控模式下由外部值驱动，内部不额外回调
+    flush();
     expect(onItemChange).not.toHaveBeenCalled();
+    flush();
     expect(
       document.querySelectorAll('[data-slot="questionnaire-item"]')[1],
     ).toHaveAttribute("data-active");

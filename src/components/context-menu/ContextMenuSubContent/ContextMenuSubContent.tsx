@@ -1,4 +1,4 @@
-import { createEffect, on, splitProps } from "solid-js";
+import { createEffect, omit, untrack } from "solid-js";
 import { clsx } from "~/utils";
 import { ContextMenuPopupSurface } from "../ContextMenuContent/ContextMenuPopupSurface";
 import { createContextMenuPopupRuntime } from "../ContextMenuContent/useContextMenuContent";
@@ -12,7 +12,8 @@ import type { ContextMenuSubContentProps } from "./ContextMenuSubContent.types";
  */
 export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
   const submenu = useContextMenuSubmenu("ContextMenuSubContent");
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "class",
     "style",
     "children",
@@ -26,10 +27,10 @@ export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
     "onKeyDown",
     "onPointerEnter",
     "onPointerLeave",
-  ]);
+  );
 
-  const side = () => local.side ?? "right";
-  const align = () => local.align ?? "start";
+  const side = () => props.side ?? "inline-end";
+  const align = () => props.align ?? "start";
 
   const runtime = createContextMenuPopupRuntime({
     root: submenu.root,
@@ -43,27 +44,37 @@ export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
     highlightItemOnHover: submenu.highlightItemOnHover,
     side,
     align,
-    sideOffset: () => local.sideOffset ?? 0,
-    alignOffset: () => local.alignOffset ?? 4,
-    collisionPadding: () => local.collisionPadding ?? 5,
-    dir: () => local.dir,
+    sideOffset: () => props.sideOffset ?? 0,
+    alignOffset: () => props.alignOffset ?? 4,
+    collisionPadding: () => props.collisionPadding ?? 5,
+    dir: () => props.dir,
   });
 
   // 子菜单关闭后把焦点还给父浮层,并重新高亮触发器。
   // (通过鼠标移出/高亮切换关闭时不会走 closeSubmenu 的 focusTrigger 分支)
+  // compute 收集边沿判断所需的全部响应式输入；apply 只在 open 的 true→false
+  // 边沿做焦点回收。动作内部的 setActiveId 会读父浮层状态，显式 untrack。
+  let previousOpen: boolean | undefined;
   createEffect(
-    on(
-      submenu.open,
-      (isOpen, previous) => {
-        if (!previous || isOpen) return;
-        if (!submenu.root.open()) return;
-        const id = submenu.itemId();
-        if (!id) return;
+    () => ({
+      open: submenu.open(),
+      rootOpen: submenu.root.open(),
+      id: submenu.itemId(),
+      // 兄弟子菜单已经接手时不要抢回高亮：setActiveId 会触发“切项即关子菜单”，
+      // 把刚打开的新子菜单又关掉。
+      parentOpenId: submenu.parentPopup.openPopupState?.()?.id,
+    }),
+    ({ open, rootOpen, id, parentOpenId }) => {
+      const previous = previousOpen;
+      previousOpen = open;
+      if (previous === undefined || previous === open || open) return;
+      if (!rootOpen || !id) return;
+      if (parentOpenId && parentOpenId !== id) return;
+      untrack(() => {
         submenu.parentPopup.setActiveId(id);
         submenu.parentPopup.popup()?.focus({ preventScroll: true });
-      },
-      { defer: true },
-    ),
+      });
+    },
   );
 
   return (
@@ -71,24 +82,27 @@ export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
       runtime={runtime}
       dataSlot="context-menu-sub-content"
       contentId={runtime.popupCtx.menuId}
+      labelledBy={submenu.root.triggerId}
+      orientation={submenu.orientation}
+      disabled={submenu.root.disabled}
       open={submenu.open}
       side={side}
-      dir={() => local.dir}
+      dir={() => props.dir}
       registerMenuElement={submenu.root.registerMenuElement}
-      class={clsx("shadow-lg", local.class)}
-      style={local.style}
-      onKeyDown={local.onKeyDown}
+      class={clsx("shadow-lg", props.class)}
+      style={props.style}
+      onKeyDown={props.onKeyDown}
       onPointerEnter={() => {
         cancelSubmenuCloseChain(submenu);
-        local.onPointerEnter?.();
+        props.onPointerEnter?.();
       }}
       onPointerLeave={() => {
         submenu.scheduleClose();
-        local.onPointerLeave?.();
+        props.onPointerLeave?.();
       }}
       rest={rest}
     >
-      {local.children}
+      {props.children}
     </ContextMenuPopupSurface>
   );
 }

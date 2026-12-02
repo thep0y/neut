@@ -1,12 +1,7 @@
-import { createContext, useContext } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { TooltipContextValue } from "./Tooltip.types";
 
-export const TooltipContext = createContext<TooltipContextValue>();
+const { Context: TooltipContext, use: useTooltipContext } =
+  createRequiredContext<TooltipContextValue>("Tooltip");
 
-export function useTooltipContext(component: string): TooltipContextValue {
-  const ctx = useContext(TooltipContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <Tooltip> 内部`);
-  }
-  return ctx;
-}
+export { TooltipContext, useTooltipContext };

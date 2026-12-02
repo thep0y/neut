@@ -63,6 +63,11 @@ function withOverflow(el: Element, overflow: string) {
   };
 }
 
+/** 等待下一个 rAF：scroll 更新已合并到帧任务。 */
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+}
+
 describe("autoUpdate", () => {
   const originalResizeObserver = globalThis.ResizeObserver;
 
@@ -124,7 +129,7 @@ describe("autoUpdate", () => {
     });
   });
 
-  it("监听可滚动祖先的 scroll 事件", () => {
+  it("监听可滚动祖先的 scroll 事件", async () => {
     const update = vi.fn();
     const scroller = elementWithRect(rect(0, 0, 100, 100));
     const restore = withOverflow(scroller, "auto");
@@ -136,10 +141,54 @@ describe("autoUpdate", () => {
     try {
       const cleanup = autoUpdate(reference, floating, update);
       scroller.dispatchEvent(new Event("scroll"));
+      await nextFrame();
 
       expect(update).toHaveBeenCalledTimes(1);
 
       cleanup();
+    } finally {
+      restore();
+    }
+  });
+
+  it("同一帧内多个祖先 scroll 只重算一次", async () => {
+    const update = vi.fn();
+    const scroller = elementWithRect(rect(0, 0, 100, 100));
+    const restore = withOverflow(scroller, "auto");
+
+    const reference = document.createElement("div");
+    scroller.appendChild(reference);
+    const floating = elementWithRect(rect(0, 0, 10, 10));
+
+    try {
+      const cleanup = autoUpdate(reference, floating, update);
+      scroller.dispatchEvent(new Event("scroll"));
+      scroller.dispatchEvent(new Event("scroll"));
+      await nextFrame();
+
+      expect(update).toHaveBeenCalledTimes(1);
+      cleanup();
+    } finally {
+      restore();
+    }
+  });
+
+  it("待执行帧在 cleanup 时取消", async () => {
+    const update = vi.fn();
+    const scroller = elementWithRect(rect(0, 0, 100, 100));
+    const restore = withOverflow(scroller, "auto");
+
+    const reference = document.createElement("div");
+    scroller.appendChild(reference);
+    const floating = elementWithRect(rect(0, 0, 10, 10));
+
+    try {
+      const cleanup = autoUpdate(reference, floating, update);
+      scroller.dispatchEvent(new Event("scroll"));
+      cleanup();
+      await nextFrame();
+
+      expect(update).not.toHaveBeenCalled();
     } finally {
       restore();
     }
@@ -240,7 +289,7 @@ describe("autoUpdate", () => {
     cleanup();
   });
 
-  it("虚拟参照元素带 contextElement 时用它查找滚动祖先", () => {
+  it("虚拟参照元素带 contextElement 时用它查找滚动祖先", async () => {
     const update = vi.fn();
     const scroller = elementWithRect(rect(0, 0, 100, 100));
     const restore = withOverflow(scroller, "auto");
@@ -257,6 +306,7 @@ describe("autoUpdate", () => {
     try {
       const cleanup = autoUpdate(virtual, floating, update);
       scroller.dispatchEvent(new Event("scroll"));
+      await nextFrame();
 
       expect(update).toHaveBeenCalledTimes(1);
 
@@ -417,5 +467,43 @@ describe("autoUpdate - elementResize 与 ancestorResize 的组合", () => {
     } finally {
       restore();
     }
+  });
+});
+
+describe("autoUpdate - 非浏览器环境", () => {
+  it("window/document 不存在时返回 no-op", () => {
+    const update = vi.fn();
+    const reference = elementWithRect(rect(0, 0, 10, 10));
+    const floating = elementWithRect(rect(0, 0, 10, 10));
+
+    vi.stubGlobal("window", undefined);
+    vi.stubGlobal("document", undefined);
+    try {
+      const cleanup = autoUpdate(reference, floating, update);
+      expect(() => cleanup()).not.toThrow();
+      expect(update).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe("autoUpdate - 能力开关", () => {
+  it("windowResize=false 时不监听 window resize", () => {
+    const update = vi.fn();
+    const reference = elementWithRect(rect(0, 0, 10, 10));
+    const floating = elementWithRect(rect(0, 0, 10, 10));
+    const addSpy = vi.spyOn(window, "addEventListener");
+
+    const cleanup = autoUpdate(reference, floating, update, {
+      windowResize: false,
+      visualViewport: false,
+    });
+    window.dispatchEvent(new Event("resize"));
+
+    expect(update).not.toHaveBeenCalled();
+    expect(addSpy.mock.calls.some(([type]) => type === "resize")).toBe(false);
+    cleanup();
+    addSpy.mockRestore();
   });
 });

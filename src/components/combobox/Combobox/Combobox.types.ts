@@ -21,7 +21,7 @@ export type ComboboxOpenChangeReason =
   | "outside-press"
   | "none";
 
-export interface ComboboxProps<T = any> extends ParentProps {
+export interface ComboboxProps<T = unknown> extends ParentProps {
   items: T[];
   value?: T | T[] | null;
   defaultValue?: T | T[];
@@ -46,7 +46,7 @@ export interface ComboboxProps<T = any> extends ParentProps {
   ) => void;
 }
 
-export interface ComboboxContextValue<T = any> {
+export interface ComboboxContextValue<T = unknown> {
   items: Accessor<T[]>;
   /** 分组展开后的全部叶子项（未过滤） */
   flatItems: Accessor<T[]>;
@@ -73,6 +73,12 @@ export interface ComboboxContextValue<T = any> {
   ) => void;
   selectItem: (item: T, event?: Event) => void;
   isSelected: (item: T) => boolean;
+  /** 按 item 读取高亮标记（store 投影，只通知变化的项） */
+  isItemActive: (item: T) => boolean;
+  /** 当前过滤结果里某项的下标；O(1)，供 hover 高亮使用 */
+  getItemIndex: (item: T) => number | undefined;
+  /** 按 item 读取选中标记（store 投影，只通知变化的项） */
+  isItemSelected: (item: T) => boolean;
   /** 选项自身是否 disabled（供键盘跳过与提交守卫） */
   isItemDisabled: (item: T) => boolean;
   /** ComboboxItem 挂载时登记 disabled 状态，返回取消登记函数 */
@@ -80,6 +86,8 @@ export interface ComboboxContextValue<T = any> {
   itemToStringValue: (item: T) => string;
   activeIndex: Accessor<number>;
   setActiveIndex: (index: number) => void;
+  /** 打开/过滤时是否自动高亮第一个可用项 */
+  autoHighlight: Accessor<boolean>;
   reference: Accessor<HTMLElement | undefined>;
   setReference: (el: HTMLElement | undefined) => void;
   floating: Accessor<HTMLElement | undefined>;

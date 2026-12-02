@@ -1,3 +1,5 @@
+import "../../tests/utils/diagnostics";
+
 import { cleanup } from "@solidjs/testing-library";
 import { afterEach, vi } from "vitest";
 

@@ -7,6 +7,7 @@ import {
   STORAGE_PREFIX,
   storageKey,
 } from "~/components/resizable/resizable.storage";
+import { flush } from "solid-js";
 
 /** 一个内存版 Storage，用于断言读写的键值 */
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -36,18 +37,22 @@ afterEach(() => {
 
 describe("storageKey", () => {
   it("有 autoSaveId 时加上前缀", () => {
+    flush();
     expect(storageKey("my-id")).toBe(`${STORAGE_PREFIX}my-id`);
   });
 
   it("空字符串视为未配置", () => {
+    flush();
     expect(storageKey("")).toBeUndefined();
   });
 
   it("undefined 返回 undefined（表示不持久化）", () => {
+    flush();
     expect(storageKey(undefined)).toBeUndefined();
   });
 
   it("前缀常量稳定", () => {
+    flush();
     expect(STORAGE_PREFIX).toBe("neut-resizable:");
   });
 });
@@ -56,6 +61,8 @@ describe("resolveStorage", () => {
   it("显式传入时优先使用", () => {
     const storage = memoryStorage();
 
+    flush();
+
     expect(resolveStorage(storage)).toBe(storage);
   });
 
@@ -63,11 +70,15 @@ describe("resolveStorage", () => {
     const storage = memoryStorage();
     vi.stubGlobal("localStorage", storage);
 
+    flush();
+
     expect(resolveStorage(undefined)).toBe(storage);
   });
 
   it("两者都没有（SSR）时返回 undefined", () => {
     vi.stubGlobal("localStorage", undefined);
+
+    flush();
 
     expect(resolveStorage(undefined)).toBeUndefined();
   });
@@ -83,6 +94,8 @@ describe("persistLayout", () => {
 
     persistLayout(context, { a: 30, b: 70 });
 
+    flush();
+
     expect(storage.getItem(`${STORAGE_PREFIX}my-id`)).toBe(
       JSON.stringify({ a: 30, b: 70 }),
     );
@@ -94,11 +107,15 @@ describe("persistLayout", () => {
 
     persistLayout({ autoSaveId: undefined, storage }, { a: 30 });
 
+    flush();
+
     expect(setItem).not.toHaveBeenCalled();
   });
 
   it("没有可用 storage 时不写入（不抛错）", () => {
     vi.stubGlobal("localStorage", undefined);
+
+    flush();
 
     expect(() =>
       persistLayout({ autoSaveId: "x", storage: undefined }, { a: 30 }),
@@ -111,6 +128,8 @@ describe("persistLayout", () => {
       throw new Error("QuotaExceededError");
     });
 
+    flush();
+
     expect(() =>
       persistLayout({ autoSaveId: "x", storage }, { a: 30 }),
     ).not.toThrow();
@@ -122,6 +141,8 @@ describe("persistLayout", () => {
 
     persistLayout({ autoSaveId: "fallback", storage: undefined }, { a: 100 });
 
+    flush();
+
     expect(storage.getItem(`${STORAGE_PREFIX}fallback`)).toBe('{"a":100}');
   });
 });
@@ -132,6 +153,8 @@ describe("readSavedLayout", () => {
       [`${STORAGE_PREFIX}my-id`]: JSON.stringify({ a: 25, b: 75 }),
     });
 
+    flush();
+
     expect(readSavedLayout({ autoSaveId: "my-id", storage })).toEqual({
       a: 25,
       b: 75,
@@ -141,11 +164,15 @@ describe("readSavedLayout", () => {
   it("没有 autoSaveId 时返回 undefined", () => {
     const storage = memoryStorage();
 
+    flush();
+
     expect(readSavedLayout({ autoSaveId: undefined, storage })).toBeUndefined();
   });
 
   it("没有可用 storage 时返回 undefined", () => {
     vi.stubGlobal("localStorage", undefined);
+
+    flush();
 
     expect(
       readSavedLayout({ autoSaveId: "x", storage: undefined }),
@@ -153,6 +180,7 @@ describe("readSavedLayout", () => {
   });
 
   it("key 不存在时返回 undefined", () => {
+    flush();
     expect(
       readSavedLayout({ autoSaveId: "missing", storage: memoryStorage() }),
     ).toBeUndefined();
@@ -163,6 +191,8 @@ describe("readSavedLayout", () => {
       [`${STORAGE_PREFIX}bad`]: "{not json",
     });
 
+    flush();
+
     expect(readSavedLayout({ autoSaveId: "bad", storage })).toBeUndefined();
   });
 
@@ -172,11 +202,15 @@ describe("readSavedLayout", () => {
       throw new Error("SecurityError");
     });
 
+    flush();
+
     expect(readSavedLayout({ autoSaveId: "x", storage })).toBeUndefined();
   });
 
   it("存的是字面量 null 时返回 undefined", () => {
     const storage = memoryStorage({ [`${STORAGE_PREFIX}n`]: "null" });
+
+    flush();
 
     expect(readSavedLayout({ autoSaveId: "n", storage })).toBeUndefined();
   });
@@ -187,7 +221,10 @@ describe("readSavedLayout", () => {
       [`${STORAGE_PREFIX}str`]: '"hi"',
     });
 
+    flush();
+
     expect(readSavedLayout({ autoSaveId: "num", storage })).toBeUndefined();
+    flush();
     expect(readSavedLayout({ autoSaveId: "str", storage })).toBeUndefined();
   });
 });

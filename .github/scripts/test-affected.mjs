@@ -50,7 +50,7 @@ const GLOBAL_TRIGGERS = [
   "bun.lockb",
   "biome.json",
   ".github/workflows/pr-check.yml",
-  ".github/scripts/check-classlist.mjs",
+  ".github/scripts/check-no-tracked-effect.mjs",
   "TESTING.md",
 ];
 
@@ -90,7 +90,9 @@ function changedFiles(base) {
   const committed =
     base === "HEAD"
       ? []
-      : git(["diff", "--name-only", `${base}...HEAD`]).split("\n").filter(Boolean);
+      : git(["diff", "--name-only", `${base}...HEAD`])
+          .split("\n")
+          .filter(Boolean);
   const working = git(["status", "--porcelain"])
     .split("\n")
     .filter(Boolean)
@@ -106,9 +108,7 @@ function changedFiles(base) {
 /** 是否触碰了全局基础设施 */
 function touchesGlobal(files) {
   return files.filter((f) =>
-    GLOBAL_TRIGGERS.some((t) =>
-      t.endsWith("/") ? f.startsWith(t) : f === t,
-    ),
+    GLOBAL_TRIGGERS.some((t) => (t.endsWith("/") ? f.startsWith(t) : f === t)),
   );
 }
 
@@ -131,7 +131,9 @@ function testsDependingOnHelpers(helperFiles) {
     .filter((f) => /\.(test|spec)\.(ts|tsx)$/.test(f));
 
   // 去扩展名的别名形式：tests/a/b.ts -> ~tests/a/b
-  const aliases = helperFiles.map((f) => `~tests/${f.replace(/^tests\//, "").replace(/\.(ts|tsx)$/, "")}`);
+  const aliases = helperFiles.map(
+    (f) => `~tests/${f.replace(/^tests\//, "").replace(/\.(ts|tsx)$/, "")}`,
+  );
 
   const hits = [];
   for (const test of allTests) {
@@ -170,7 +172,9 @@ function main() {
       global.length > 0
         ? `触碰了全局基础设施：${global.join(", ")}`
         : "指定了 --fallback-full";
-    console.log(`\n${reason} → 跑**全量**测试（覆盖率门禁请用 bun run test:coverage）`);
+    console.log(
+      `\n${reason} → 跑**全量**测试（覆盖率门禁请用 bun run test:coverage）`,
+    );
     if (dryRun) return;
     const run = spawnSync("bunx", ["vitest", "run"], { stdio: "inherit" });
     process.exit(run.status ?? 1);
@@ -182,6 +186,10 @@ function main() {
   );
   const helperDependents = testsDependingOnHelpers(helperFiles);
 
+  // 脚手架改动与源码改动可能同时出现：两批都要跑，取并集而不是二选一。
+  // vitest 的 --changed 不认识「脚手架 → 引用者」，所以先单独跑引用者，
+  // 再跑 --changed 覆盖源码改动波及的测试。
+  const runs = [];
   if (helperDependents.length > 0) {
     console.log(
       `\n有 ${helperFiles.length} 个测试脚手架被改动，额外选中 ${helperDependents.length} 个引用它的测试文件：`,
@@ -190,21 +198,19 @@ function main() {
     if (helperDependents.length > 10) {
       console.log(`  …（其余 ${helperDependents.length - 10} 个）`);
     }
-    // vitest 的 --changed 不认识"脚手架 → 引用者"，这里显式把它们加进过滤器
-    const args = ["vitest", "run", ...helperDependents];
-    if (dryRun) {
-      console.log(`\n将运行：bunx vitest run <上述 ${helperDependents.length} 个文件>`);
-      return;
-    }
-    const run = spawnSync("bunx", args, { stdio: "inherit" });
-    process.exit(run.status ?? 1);
+    runs.push(["vitest", "run", ...helperDependents]);
   }
+  runs.push(["vitest", "run", "--changed", base]);
 
-  const args = ["vitest", "run", "--changed", base];
-  console.log(`\n按模块图增量运行：bunx ${args.join(" ")}（不校验覆盖率）`);
+  for (const args of runs) {
+    console.log(
+      `\n运行：bunx ${args.join(" ")}${args.includes("--changed") ? "（不校验覆盖率）" : ""}`,
+    );
+    if (dryRun) continue;
+    const run = spawnSync("bunx", args, { stdio: "inherit" });
+    if ((run.status ?? 1) !== 0) process.exit(run.status ?? 1);
+  }
   if (dryRun) return;
-  const run = spawnSync("bunx", args, { stdio: "inherit" });
-  process.exit(run.status ?? 1);
+  process.exit(0);
 }
-
 main();

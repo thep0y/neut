@@ -1,15 +1,14 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import type { TableHeaderProps } from "./TableHeader.types";
 
 export function TableHeader(props: TableHeaderProps) {
-  const [local, rest] = splitProps(props, ["class", "classList"]);
+  const rest = omit(props, "class");
   return (
     <thead
       {...rest}
       data-slot="table-header"
-      class={clsx("[&_tr]:border-b", local.class)}
-      classList={local.classList}
+      class={[clsx("[&_tr]:border-b", props.class)]}
     />
   );
 }

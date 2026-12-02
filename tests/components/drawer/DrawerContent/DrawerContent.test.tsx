@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { DrawerContent } from "~/components/drawer/DrawerContent/DrawerContent";
 import {
@@ -82,8 +82,7 @@ describe("DrawerContent - 挂载与结构", () => {
 
   it("合并外部 class 与 classList，并透传其余属性", () => {
     renderContent({
-      class: "my-popup",
-      classList: { "is-wide": true },
+      class: ["my-popup", { "is-wide": true }],
       "data-testid": "popup-extra",
     } as never);
 
@@ -155,6 +154,8 @@ describe("DrawerContent - 出入场过渡", () => {
 
     frames.flush();
 
+    flush();
+
     expect(popup().style.transform).toBe("translate3d(0, 0, 0)");
     expect(popup().style.transition).toBe(
       "transform 450ms cubic-bezier(0.32, 0.72, 0, 1)",
@@ -184,6 +185,7 @@ describe("DrawerContent - 出入场过渡", () => {
 
     setShow(false);
     frames.flush();
+    flush();
 
     // show=false 后组件被 Show 卸载，这里只验证帧已被取消
     expect(frames.pending()).toBe(0);
@@ -194,7 +196,10 @@ describe("DrawerContent - 出入场过渡", () => {
     renderContent();
 
     fireEvent.pointerDown(popup(), { button: 0, clientY: 0 });
+
+    flush();
     fireEvent.pointerMove(window, { clientY: 40 });
+    flush();
 
     expect(popup()).toHaveAttribute("data-swiping", "");
     expect(popup().style.transform).toBe("translate3d(0px, 40px, 0)");
@@ -204,37 +209,34 @@ describe("DrawerContent - 出入场过渡", () => {
 
 describe("DrawerContent - 退场收尾", () => {
   it("transitionend 来自子元素时不处理", () => {
-    const setShow = vi.fn();
-    renderContent({ children: <span>子元素</span> }, { setShow });
+    const restoreFocus = vi.fn();
+    renderContent({ children: <span>子元素</span> }, { restoreFocus });
 
     fireEvent.transitionEnd(popup().querySelector("span")!);
 
-    expect(setShow).not.toHaveBeenCalled();
+    expect(restoreFocus).not.toHaveBeenCalled();
   });
 
   it("仍处于打开状态时的 transitionend 不卸载", () => {
-    const setShow = vi.fn();
-    renderContent(undefined, { setShow });
+    const restoreFocus = vi.fn();
+    renderContent(undefined, { restoreFocus });
 
     fireEvent.transitionEnd(popup());
 
-    expect(setShow).not.toHaveBeenCalled();
+    expect(restoreFocus).not.toHaveBeenCalled();
   });
 
-  it("关闭动画结束后还焦并卸载面板", () => {
-    const setShow = vi.fn();
+  it("关闭动画结束后归还焦点", () => {
     const restoreFocus = vi.fn();
     renderContent(undefined, {
       open: () => false,
       show: () => true,
-      setShow,
       restoreFocus,
     });
 
     fireEvent.transitionEnd(popup());
 
     expect(restoreFocus).toHaveBeenCalledTimes(1);
-    expect(setShow).toHaveBeenCalledWith(false);
   });
 });
 
@@ -247,6 +249,8 @@ describe("DrawerContent - 焦点", () => {
     expect(document.activeElement).not.toBe(popup());
 
     frames.flush();
+
+    flush();
 
     expect(document.activeElement).toBe(popup());
   });

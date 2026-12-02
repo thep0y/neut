@@ -7,6 +7,7 @@ import {
   useImageConfig,
 } from "~/components/image/Image.config";
 import type { ImageConfigComplete } from "~/components/image/Image.types";
+import { flush } from "solid-js";
 
 /** 读回 context 的探针 */
 function Probe(props: { capture: (config: ImageConfigComplete) => void }) {
@@ -19,8 +20,12 @@ describe("useImageConfig / ImageConfigContext", () => {
     let config!: ImageConfigComplete;
     render(() => <Probe capture={(value) => (config = value)} />);
 
+    flush();
+
     expect(config.loader).toBe("default");
+    flush();
     expect(config.path).toBe("/_next/image");
+    flush();
     expect(config.deviceSizes).toEqual(imageConfigDefault.deviceSizes);
   });
 
@@ -28,10 +33,12 @@ describe("useImageConfig / ImageConfigContext", () => {
     const custom = { ...imageConfigDefault, path: "/custom/image" };
     let config!: ImageConfigComplete;
     render(() => (
-      <ImageConfigContext.Provider value={custom}>
+      <ImageConfigContext value={custom}>
         <Probe capture={(value) => (config = value)} />
-      </ImageConfigContext.Provider>
+      </ImageConfigContext>
     ));
+
+    flush();
 
     expect(config.path).toBe("/custom/image");
   });
@@ -44,7 +51,10 @@ describe("resolveConfig", () => {
       imageSizes: [64, 16],
     });
 
+    flush();
+
     expect(resolved.deviceSizes).toEqual([640, 1080]);
+    flush();
     expect(resolved.allSizes).toEqual([16, 64, 640, 1080]);
   });
 
@@ -55,7 +65,10 @@ describe("resolveConfig", () => {
       imageSizes: [50, 10],
     });
 
+    flush();
+
     expect(resolved.deviceSizes).toEqual([500, 1000]);
+    flush();
     expect(resolved.allSizes).toEqual([10, 50, 500, 1000]);
   });
 
@@ -63,9 +76,11 @@ describe("resolveConfig", () => {
     const withQualities = resolveConfig(imageConfigDefault, {
       qualities: [90, 50, 75],
     });
+    flush();
     expect(withQualities.qualities).toEqual([50, 75, 90]);
 
     const without = resolveConfig(imageConfigDefault);
+    flush();
     expect(without.qualities).toBeUndefined();
   });
 });

@@ -1,4 +1,4 @@
-import { onCleanup } from "solid-js";
+import { onSettled } from "solid-js";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { createHandleDrag } from "./resizable.handle-drag";
 import { handleResizableHandleKeyDown } from "./resizable.handle-keys";
@@ -30,7 +30,8 @@ export function useResizableHandle(options: Options) {
     options,
   );
 
-  onCleanup(drag.dispose);
+  // 组件级 teardown：用 onSettled 返回值注册，拖拽会话随组件销毁一起解绑
+  onSettled(() => () => drag.dispose());
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (options.disabled()) return;
@@ -51,6 +52,8 @@ export function useResizableHandle(options: Options) {
     onPointerDown: drag.onPointerDown,
     onPointerMove: drag.onPointerMove,
     onPointerUp: drag.onPointerUp,
+    onPointerCancel: drag.onPointerCancel,
+    onLostPointerCapture: drag.onLostPointerCapture,
     onKeyDown,
   };
 }

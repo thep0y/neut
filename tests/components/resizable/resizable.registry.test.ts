@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createPanelRegistry } from "~/components/resizable/resizable.registry";
 import type { ResizablePanelMeta } from "~/components/resizable/resizable.types";
+import { flush } from "solid-js";
 
 function makeMeta(id: string): ResizablePanelMeta {
   return {
@@ -35,6 +36,8 @@ describe("PanelRegistry 注册顺序", () => {
     registry.add(a);
     registry.add(b);
 
+    flush();
+
     expect(registry.ordered().map((meta) => meta.id)).toEqual(["a", "b"]);
   });
 
@@ -49,6 +52,8 @@ describe("PanelRegistry 注册顺序", () => {
     registry.add(c);
     registry.remove(b);
 
+    flush();
+
     expect(registry.ordered().map((meta) => meta.id)).toEqual(["a", "c"]);
   });
 
@@ -58,6 +63,8 @@ describe("PanelRegistry 注册顺序", () => {
 
     registry.add(a);
     registry.add(a);
+
+    flush();
 
     expect(registry.ordered()).toHaveLength(2);
   });
@@ -75,13 +82,17 @@ describe("PanelRegistry 相邻解析", () => {
 
     const getSize = vi.fn((id: string) => (id === "prev" ? 30 : 20));
 
+    flush();
+
     expect(registry.adjacent(handle, getSize)).toEqual({
       prev,
       next,
       prevSize: 30,
       total: 50,
     });
+    flush();
     expect(getSize).toHaveBeenCalledWith("prev");
+    flush();
     expect(getSize).toHaveBeenCalledWith("next");
   });
 
@@ -96,6 +107,8 @@ describe("PanelRegistry 相邻解析", () => {
     registry.add(prev);
     registry.add(next);
 
+    flush();
+
     expect(registry.adjacent(handle, () => 10)?.prev.id).toBe("prev");
   });
 
@@ -109,7 +122,10 @@ describe("PanelRegistry 相邻解析", () => {
     registry.add(prev);
     registry.add(next);
 
+    flush();
+
     expect(registry.adjacent(firstHandle, () => 10)).toBeUndefined();
+    flush();
     expect(registry.adjacent(lastHandle, () => 10)).toBeUndefined();
   });
 
@@ -119,6 +135,8 @@ describe("PanelRegistry 相邻解析", () => {
     const handle = document.createElement("div");
     mount(only.element, handle);
     registry.add(only);
+
+    flush();
 
     expect(registry.adjacent(handle, () => 100)).toBeUndefined();
   });
@@ -131,6 +149,8 @@ describe("PanelRegistry 相邻解析", () => {
     mount(prev.element, handle, next.element);
     registry.add(prev);
     registry.add(next);
+
+    flush();
 
     expect(registry.adjacent(handle, () => 0)?.total).toBe(0);
   });
@@ -146,6 +166,8 @@ describe("PanelRegistry 前后邻居", () => {
     registry.add(b);
     registry.add(c);
 
+    flush();
+
     expect(registry.neighbors(b)).toEqual({ prev: a, next: c });
   });
 
@@ -155,6 +177,8 @@ describe("PanelRegistry 前后邻居", () => {
     const b = makeMeta("b");
     registry.add(a);
     registry.add(b);
+
+    flush();
 
     expect(registry.neighbors(a)).toEqual({ prev: undefined, next: b });
   });
@@ -166,6 +190,8 @@ describe("PanelRegistry 前后邻居", () => {
     registry.add(a);
     registry.add(b);
 
+    flush();
+
     expect(registry.neighbors(b)).toEqual({ prev: a, next: undefined });
   });
 
@@ -173,6 +199,8 @@ describe("PanelRegistry 前后邻居", () => {
     const registry = createPanelRegistry();
     const a = makeMeta("a");
     registry.add(a);
+
+    flush();
 
     expect(registry.neighbors(a)).toEqual({ prev: undefined, next: undefined });
   });
@@ -186,6 +214,7 @@ describe("PanelRegistry 前后邻居", () => {
     registry.add(b);
 
     // indexOf 返回 -1 → order[0] 成为「后邻居」，与前实现一致
+    flush();
     expect(registry.neighbors(orphan)).toEqual({ prev: undefined, next: a });
   });
 });

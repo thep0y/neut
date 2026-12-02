@@ -1,4 +1,4 @@
-import { createSignal, type Accessor } from "solid-js";
+import { createSignal, untrack, type Accessor } from "solid-js";
 import type { MessageScrollerProviderProps } from "./message-scroller.types";
 import { AT_EDGE_TOLERANCE } from "./message-scroller.utils";
 
@@ -11,7 +11,7 @@ type EngineOptions = Required<Omit<MessageScrollerProviderProps, "children">>;
  * - `anchored-to-message`：把某个锚点行固定在阅读线上（新回合锚定）
  * - `settling-jump`：一次显式跳转后的过渡态
  */
-export type ScrollMode =
+type ScrollMode =
   | "following-bottom"
   | "free-scrolling"
   | "anchored-to-message"
@@ -20,7 +20,7 @@ export type ScrollMode =
 /** 「滚动到最新」后 data-autoscrolling 的持续时间（ms） */
 const AUTO_SCROLLING_TIMEOUT_MS = 180;
 
-export interface ScrollStateOptions {
+interface ScrollStateOptions {
   viewport: Accessor<HTMLElement | undefined>;
   options: () => EngineOptions;
   /** 内容底部（不含 spacer），由 `dom-measure` 提供 */
@@ -70,11 +70,16 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
   const [scrollableEnd, setScrollableEnd] = createSignal(false);
   const [autoscrolling, setAutoscrolling] = createSignal(false);
 
-  let mode: ScrollMode = options.options().autoScroll
+  // 初始模式同理：只读一次 autoScroll 作为起点，之后模式迁移一律走语义化方法
+  // （untrack 显式声明"这不是需要跟随的响应式读"，避免 STRICT_READ_UNTRACKED）。
+  let mode: ScrollMode = untrack(() => options.options().autoScroll)
     ? "following-bottom"
     : "free-scrolling";
   let lastScrollTop = 0;
   let autoscrollingTimer: number | null = null;
+  // Solid 2 的 signal 写入是 staged 的；同一 tick 内 begin/end 必须用同步标记判断，
+  // 否则 endAutoScroll 会读到尚未落盘的 false，留下一个不会结束的“自动滚动中”。
+  let autoscrollingFlag = false;
   let stateFrame: number | null = null;
 
   const computeScrollable = () => {
@@ -109,7 +114,7 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
       mode === "following-bottom" &&
       state.end &&
       movedUp &&
-      !autoscrolling()
+      !autoscrollingFlag
     ) {
       // 读者主动往回滚：交出控制权
       mode = "free-scrolling";
@@ -140,7 +145,8 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
       autoscrollingTimer = null;
     }
     // 与 beginAutoScroll 对称：值真的变了才提交一次状态
-    if (autoscrolling()) {
+    if (autoscrollingFlag) {
+      autoscrollingFlag = false;
       setAutoscrolling(false);
       commit();
     }
@@ -151,12 +157,14 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
       window.clearTimeout(autoscrollingTimer);
       autoscrollingTimer = null;
     }
-    if (!autoscrolling()) {
+    if (!autoscrollingFlag) {
+      autoscrollingFlag = true;
       setAutoscrolling(true);
       commit();
     }
     autoscrollingTimer = window.setTimeout(() => {
       autoscrollingTimer = null;
+      autoscrollingFlag = false;
       setAutoscrolling(false);
       commit();
     }, AUTO_SCROLLING_TIMEOUT_MS);

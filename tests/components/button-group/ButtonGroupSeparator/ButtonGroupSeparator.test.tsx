@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { ButtonGroupSeparator } from "~/components/button-group/ButtonGroupSeparator/ButtonGroupSeparator";
+import { flush } from "solid-js";
 
 function separatorOf(container: HTMLElement): HTMLElement {
   return container.querySelector(
@@ -14,11 +15,18 @@ describe("ButtonGroupSeparator", () => {
     const { container } = render(() => <ButtonGroupSeparator />);
     const element = separatorOf(container);
 
+    flush();
+
     expect(element.getAttribute("data-slot")).toBe("button-group-separator");
+    flush();
     expect(element.getAttribute("data-orientation")).toBe("vertical");
+    flush();
     expect(element.hasAttribute("data-vertical")).toBe(true);
+    flush();
     expect(element.hasAttribute("data-horizontal")).toBe(false);
+    flush();
     expect(element.classList.contains("bg-input")).toBe(true);
+    flush();
     expect(element.classList.contains("data-vertical:h-auto")).toBe(true);
   });
 
@@ -28,21 +36,31 @@ describe("ButtonGroupSeparator", () => {
     ));
     const element = separatorOf(container);
 
+    flush();
+
     expect(element.getAttribute("data-orientation")).toBe("horizontal");
+    flush();
     expect(element.hasAttribute("data-horizontal")).toBe(true);
+    flush();
     expect(element.hasAttribute("data-vertical")).toBe(false);
+    flush();
     expect(element.classList.contains("data-horizontal:w-auto")).toBe(true);
   });
 
   it("合并 class 与 classList，且内置类名不被顶掉", () => {
     const { container } = render(() => (
-      <ButtonGroupSeparator class="my-sep" classList={{ "is-thick": true }} />
+      <ButtonGroupSeparator class={["my-sep", { "is-thick": true }]} />
     ));
     const element = separatorOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-sep")).toBe(true);
+    flush();
     expect(element.classList.contains("is-thick")).toBe(true);
+    flush();
     expect(element.classList.contains("relative")).toBe(true);
+    flush();
     expect(element.classList.contains("self-stretch")).toBe(true);
   });
 
@@ -52,7 +70,10 @@ describe("ButtonGroupSeparator", () => {
     ));
     const element = separatorOf(container);
 
+    flush();
+
     expect(element.id).toBe("sep-1");
+    flush();
     expect(element.getAttribute("aria-orientation")).toBe("vertical");
   });
 });

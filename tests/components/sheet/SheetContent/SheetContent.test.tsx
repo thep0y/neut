@@ -1,5 +1,4 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { SheetContent } from "~/components/sheet/SheetContent/SheetContent";
 import type { SheetSide } from "~/components/sheet/sheet.types";
@@ -7,6 +6,8 @@ import {
   dialogContextWrapper,
   fakeDialogContext,
 } from "~tests/components/sheet/test-utils";
+import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -32,10 +33,16 @@ describe("SheetContent - 渲染与 side 变体", () => {
       open: true,
     });
 
+    flush();
+
     expect(surface().tagName).toBe("DIV");
+    flush();
     expect(surface()).toHaveAttribute("role", "dialog");
+    flush();
     expect(surface()).toHaveAttribute("data-slot", "sheet-content");
+    flush();
     expect(surface()).toHaveAttribute("data-side", "right");
+    flush();
     expect(surface()).toHaveTextContent("正文");
   });
 
@@ -56,7 +63,10 @@ describe("SheetContent - 渲染与 side 变体", () => {
         },
       );
 
+      flush();
+
       expect(surface()).toHaveAttribute("data-side", side);
+      flush();
       expect(surface()).toHaveClass(directionClass);
       unmount();
     }
@@ -67,6 +77,7 @@ describe("SheetContent - 渲染与 side 变体", () => {
       show: true,
       open: true,
     });
+    flush();
     expect(surface()).toHaveAttribute("data-open", "true");
 
     unmount();
@@ -74,20 +85,24 @@ describe("SheetContent - 渲染与 side 变体", () => {
       show: true,
       open: false,
     });
+    flush();
     expect(surface()).toHaveAttribute("data-open", "false");
   });
 
   it("合并外部 class 与 classList", () => {
     renderIn(
       () => (
-        <SheetContent class="my-sheet-content" classList={{ "is-wide": true }}>
+        <SheetContent class={["my-sheet-content", { "is-wide": true }]}>
           正文
         </SheetContent>
       ),
       { show: true, open: true },
     );
 
+    flush();
+
     expect(surface()).toHaveClass("my-sheet-content");
+    flush();
     expect(surface()).toHaveClass("is-wide");
   });
 
@@ -96,6 +111,8 @@ describe("SheetContent - 渲染与 side 变体", () => {
       show: true,
       open: true,
     });
+
+    flush();
 
     expect(document.querySelector('[data-slot="sheet-close"]')).toBeNull();
   });
@@ -111,11 +128,16 @@ describe("SheetContent - 关闭按钮", () => {
     const close = document.querySelector(
       '[data-slot="sheet-close"]',
     ) as HTMLElement;
+    flush();
     expect(close).not.toBeNull();
+    flush();
     expect(close).toHaveClass("absolute");
+    flush();
     expect(close).toHaveClass("top-4");
+    flush();
     expect(close).toHaveClass("right-4");
     // surface 内的关闭按钮不参与面板内容
+    flush();
     expect(surface().contains(close)).toBe(true);
   });
 
@@ -130,6 +152,8 @@ describe("SheetContent - 关闭按钮", () => {
     fireEvent.click(
       document.querySelector('[data-slot="sheet-close"]') as HTMLElement,
     );
+
+    flush();
 
     expect(setOpen).toHaveBeenCalledWith(false);
   });
@@ -146,7 +170,10 @@ describe("SheetContent - 遮罩与语义", () => {
 
     fireEvent.click(overlay());
 
+    flush();
+
     expect(setOpen).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 
@@ -159,6 +186,8 @@ describe("SheetContent - 遮罩与语义", () => {
 
     fireEvent.click(overlay());
 
+    flush();
+
     expect(setOpen).not.toHaveBeenCalled();
   });
 
@@ -170,6 +199,8 @@ describe("SheetContent - 遮罩与语义", () => {
         open: true,
       },
     );
+
+    flush();
 
     expect(overlay()).toHaveClass("my-overlay");
   });

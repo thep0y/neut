@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createPopupPositioner } from "~/components/context-menu/ContextMenuContent/context-menu.positioner";
 import type {
@@ -83,13 +83,18 @@ describe("createPopupPositioner", () => {
   it("首选 placement 由 side/align/dir 推导", () => {
     const { result } = setup();
 
+    flush();
+
     expect(result.placement()).toBe("right-start");
   });
 
   it("尚未拿到两个元素时没有可用高度", () => {
     const { result } = setup();
 
+    flush();
+
     expect(result.availableHeight()).toBeUndefined();
+    flush();
     expect(result.pos.isPositioned()).toBe(false);
   });
 
@@ -100,7 +105,10 @@ describe("createPopupPositioner", () => {
     setReference({ getBoundingClientRect: () => rect(300, 200, 10, 10) });
     result.pos.update();
 
+    flush();
+
     expect(result.pos.isPositioned()).toBe(true);
+    flush();
     expect(typeof result.availableHeight()).toBe("number");
   });
 
@@ -117,11 +125,14 @@ describe("createPopupPositioner", () => {
     setPositionerElement(floating);
     setReference({ getBoundingClientRect: () => rect(300, 200, 10, 10) });
     result.pos.update();
+    flush();
     expect(result.placement()).toBe("right-start");
 
     setAlign("center");
     setSide("bottom");
     result.pos.update();
+
+    flush();
 
     expect(result.placement()).toBe("bottom");
   });

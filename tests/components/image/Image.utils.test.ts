@@ -6,6 +6,7 @@ import type {
   ImageProps,
   StaticImport,
 } from "~/components/image/Image.types";
+import { flush } from "solid-js";
 
 /**
  * `getImgProps` 是 Image 的纯逻辑入口（无 JSX、无 DOM），
@@ -40,11 +41,15 @@ describe("getImgProps - 基础属性", () => {
   it("字符串 src 直接透传", () => {
     const { props } = getProps({ src: "/photo.jpg", width: 100, height: 50 });
 
+    flush();
+
     expect(props.src).toContain("url=%2Fphoto.jpg");
   });
 
   it("默认 decoding 为 async", () => {
     const { props } = getProps({ src: "/a.jpg", width: 100, height: 50 });
+
+    flush();
 
     expect(props.decoding).toBe("async");
   });
@@ -52,11 +57,15 @@ describe("getImgProps - 基础属性", () => {
   it("默认 placeholder 为 empty", () => {
     const { meta } = getProps({ src: "/a.jpg", width: 100, height: 50 });
 
+    flush();
+
     expect(meta.placeholder).toBe("empty");
   });
 
   it("默认不是 fill", () => {
     const { props } = getProps({ src: "/a.jpg", width: 100, height: 50 });
+
+    flush();
 
     expect(props.style).not.toMatchObject({
       position: "absolute",
@@ -66,7 +75,10 @@ describe("getImgProps - 基础属性", () => {
   it("width / height 原样写入", () => {
     const { props } = getProps({ src: "/a.jpg", width: 640, height: 480 });
 
+    flush();
+
     expect(props.width).toBe(640);
+    flush();
     expect(props.height).toBe(480);
   });
 
@@ -77,7 +89,10 @@ describe("getImgProps - 基础属性", () => {
       height: "480" as never,
     });
 
+    flush();
+
     expect(props.width).toBe(640);
+    flush();
     expect(props.height).toBe(480);
   });
 
@@ -88,6 +103,8 @@ describe("getImgProps - 基础属性", () => {
       height: 50,
       alt: "描述",
     });
+
+    flush();
 
     expect(props.alt).toBe("描述");
   });
@@ -100,6 +117,8 @@ describe("getImgProps - 基础属性", () => {
       class: "rounded",
     });
 
+    flush();
+
     expect(props.class).toBe("rounded");
   });
 });
@@ -107,6 +126,8 @@ describe("getImgProps - 基础属性", () => {
 describe("getImgProps - loading / priority", () => {
   it("默认懒加载", () => {
     const { props } = getProps({ src: "/a.jpg", width: 100, height: 50 });
+
+    flush();
 
     expect(props.loading).toBe("lazy");
   });
@@ -121,6 +142,7 @@ describe("getImgProps - loading / priority", () => {
 
     // 注意：实现是 `isLazy ? "lazy" : local.loading`，priority 时只是取消懒加载，
     // 不会显式写 "eager"（除非调用方自己传了 loading="eager"）。
+    flush();
     expect(props.loading).toBeUndefined();
   });
 
@@ -133,6 +155,8 @@ describe("getImgProps - loading / priority", () => {
       loading: "eager",
     });
 
+    flush();
+
     expect(props.loading).toBe("eager");
   });
 
@@ -143,6 +167,8 @@ describe("getImgProps - loading / priority", () => {
       height: 50,
       preload: true,
     });
+
+    flush();
 
     expect(props.loading).toBeUndefined();
   });
@@ -155,10 +181,13 @@ describe("getImgProps - loading / priority", () => {
       loading: "lazy",
     });
 
+    flush();
+
     expect(props.loading).toBe("lazy");
   });
 
   it("priority + loading=lazy 直接抛错（不允许同时使用）", () => {
+    flush();
     expect(() =>
       getProps({
         src: "/a.jpg",
@@ -171,6 +200,7 @@ describe("getImgProps - loading / priority", () => {
   });
 
   it("preload + loading=lazy 直接抛错", () => {
+    flush();
     expect(() =>
       getProps({
         src: "/a.jpg",
@@ -183,6 +213,7 @@ describe("getImgProps - loading / priority", () => {
   });
 
   it("preload + priority 直接抛错", () => {
+    flush();
     expect(() =>
       getProps({
         src: "/a.jpg",
@@ -201,6 +232,8 @@ describe("getImgProps - loading / priority", () => {
       height: 50,
     });
 
+    flush();
+
     expect(props.loading).toBeUndefined();
   });
 
@@ -211,6 +244,8 @@ describe("getImgProps - loading / priority", () => {
       height: 50,
     });
 
+    flush();
+
     expect(props.loading).toBeUndefined();
   });
 });
@@ -219,7 +254,10 @@ describe("getImgProps - srcSet 与 sizes", () => {
   it("相对路径生成 /_image 的 srcSet", () => {
     const { props } = getProps({ src: "/a.jpg", width: 640, height: 480 });
 
+    flush();
+
     expect(props.src).toContain("url=%2Fa.jpg");
+    flush();
     expect(props.srcSet).toContain("url=%2Fa.jpg");
   });
 
@@ -229,6 +267,8 @@ describe("getImgProps - srcSet 与 sizes", () => {
       width: 640,
       height: 480,
     });
+
+    flush();
 
     expect(props.src).toBe("https://cdn.example.com/a.jpg");
   });
@@ -241,7 +281,10 @@ describe("getImgProps - srcSet 与 sizes", () => {
       unoptimized: true,
     });
 
+    flush();
+
     expect(props.srcSet).toBeUndefined();
+    flush();
     expect(props.sizes).toBeUndefined();
   });
 
@@ -252,6 +295,8 @@ describe("getImgProps - srcSet 与 sizes", () => {
       height: 480,
       unoptimized: true,
     });
+
+    flush();
 
     expect(props.src).toBe("/a.jpg");
   });
@@ -267,6 +312,8 @@ describe("getImgProps - srcSet 与 sizes", () => {
       loader: loader as never,
     });
 
+    flush();
+
     expect(props.src).toContain("/custom//a.jpg");
   });
 
@@ -278,12 +325,16 @@ describe("getImgProps - srcSet 与 sizes", () => {
       sizes: "(max-width: 600px) 100vw, 600px",
     });
 
+    flush();
+
     expect(props.sizes).toBe("(max-width: 600px) 100vw, 600px");
   });
 
   it("没有 sizes 且按宽度生成时默认 sizes 为 100vw", () => {
     // 带 width 且无 sizes => kind 由 getWidths 决定为 "x"，此时 sizes 保持 undefined
     const { props } = getProps({ src: "/a.jpg", width: 640, height: 480 });
+
+    flush();
 
     expect(props.sizes).toBeUndefined();
   });
@@ -296,11 +347,15 @@ describe("getImgProps - srcSet 与 sizes", () => {
       quality: 50,
     });
 
+    flush();
+
     expect(props.src).toContain("q=50");
   });
 
   it("未传 quality 时 loader 不带 q 参数（qualityInt 为 undefined）", () => {
     const { props } = getProps({ src: "/a.jpg", width: 640, height: 480 });
+
+    flush();
 
     expect(props.src).not.toContain("q=");
   });
@@ -310,12 +365,17 @@ describe("getImgProps - fill", () => {
   it("fill 时宽度高度被省略", () => {
     const { props } = getProps({ src: "/a.jpg", fill: true, sizes: "100vw" });
 
+    flush();
+
     expect(props.width).toBeUndefined();
+    flush();
     expect(props.height).toBeUndefined();
   });
 
   it("fill 时写入绝对定位样式", () => {
     const { props } = getProps({ src: "/a.jpg", fill: true, sizes: "100vw" });
+
+    flush();
 
     expect(props.style).toMatchObject({
       position: "absolute",
@@ -325,6 +385,7 @@ describe("getImgProps - fill", () => {
   });
 
   it("fill + sizes=100vw 时不报错", () => {
+    flush();
     expect(() =>
       getProps({ src: "/a.jpg", fill: true, sizes: "100vw" }),
     ).not.toThrow();
@@ -333,6 +394,7 @@ describe("getImgProps - fill", () => {
   it("fill 缺少 sizes 在 getImgProps 层不抛错（由 handleLoading 发开发警告）", () => {
     // 注意：sizes 的缺失是**运行时警告**（见 handleLoading 里的 warnFillUsage），
     // 不是解析阶段的错误。这里锁定分层职责，避免误以为 getImgProps 会拦。
+    flush();
     expect(() =>
       getProps({ src: "/a.jpg", fill: true, sizes: "100vw" }),
     ).not.toThrow();
@@ -345,6 +407,8 @@ describe("getImgProps - fill", () => {
       sizes: "100vw",
     });
 
+    flush();
+
     expect(props.style).toMatchObject({ position: "absolute" });
   });
 
@@ -356,6 +420,8 @@ describe("getImgProps - fill", () => {
       layout: "intrinsic",
     });
 
+    flush();
+
     expect(props.style).toMatchObject({ maxWidth: "100%", height: "auto" });
   });
 
@@ -366,6 +432,8 @@ describe("getImgProps - fill", () => {
       height: 480,
       layout: "responsive",
     });
+
+    flush();
 
     expect(props.style).toMatchObject({ width: "100%", height: "auto" });
   });
@@ -381,13 +449,18 @@ describe("getImgProps - 静态导入（StaticImport）", () => {
   it("直接传 StaticImageData 时使用其 src", () => {
     const { props } = getProps({ src: staticImage as StaticImport });
 
+    flush();
+
     expect(props.src).toContain("url=%2Fstatic.jpg");
   });
 
   it("未传 width/height 时从静态数据推导", () => {
     const { props } = getProps({ src: staticImage as StaticImport });
 
+    flush();
+
     expect(props.width).toBe(1200);
+    flush();
     expect(props.height).toBe(600);
   });
 
@@ -395,6 +468,8 @@ describe("getImgProps - 静态导入（StaticImport）", () => {
     const { props } = getProps({
       src: { default: staticImage } as never,
     });
+
+    flush();
 
     expect(props.width).toBe(1200);
   });
@@ -406,7 +481,9 @@ describe("getImgProps - 静态导入（StaticImport）", () => {
     });
 
     // 600 / 1200 = 0.5 => height = 300
+    flush();
     expect(props.width).toBe(600);
+    flush();
     expect(props.height).toBe(300);
   });
 
@@ -417,7 +494,9 @@ describe("getImgProps - 静态导入（StaticImport）", () => {
     });
 
     // 300 / 600 = 0.5 => width = 600
+    flush();
     expect(props.height).toBe(300);
+    flush();
     expect(props.width).toBe(600);
   });
 
@@ -428,7 +507,10 @@ describe("getImgProps - 静态导入（StaticImport）", () => {
       height: 50,
     });
 
+    flush();
+
     expect(props.width).toBe(100);
+    flush();
     expect(props.height).toBe(50);
   });
 
@@ -439,7 +521,10 @@ describe("getImgProps - 静态导入（StaticImport）", () => {
       sizes: "100vw",
     });
 
+    flush();
+
     expect(props.width).toBeUndefined();
+    flush();
     expect(props.height).toBeUndefined();
   });
 
@@ -452,6 +537,8 @@ describe("getImgProps - 静态导入（StaticImport）", () => {
       placeholder: "blur",
     });
 
+    flush();
+
     expect(meta.placeholder).toBe("blur");
   });
 
@@ -462,24 +549,29 @@ describe("getImgProps - 静态导入（StaticImport）", () => {
       placeholder: "blur",
     });
 
+    flush();
+
     expect(meta.placeholder).toBe("blur");
   });
 
   it("对象既不认识 src 也不认识 default 时按普通 src 处理（不抛错）", () => {
     // `isStaticImport` 要求存在 src 或 default；两者都没有时不会被当成静态导入，
     // 于是走普通路径（src 变成空串 => 自动 unoptimized）。
+    flush();
     expect(() =>
       getProps({ src: { width: 1, height: 1 } as never }),
     ).not.toThrow();
   });
 
   it("对象缺少 width/height 时抛错", () => {
+    flush();
     expect(() => getProps({ src: { src: "/a.jpg" } as never })).toThrow(
       "It must include height and width",
     );
   });
 
   it("StaticImageData 的 src 为空字符串时抛错", () => {
+    flush();
     expect(() =>
       getProps({ src: { src: "", width: 10, height: 10 } as never }),
     ).toThrow("It must include src");
@@ -496,10 +588,13 @@ describe("getImgProps - placeholder", () => {
       blurDataURL: "data:image/png;base64,AAAA",
     });
 
+    flush();
+
     expect(meta.placeholder).toBe("blur");
   });
 
   it("非法 placeholder 抛错", () => {
+    flush();
     expect(() =>
       getProps({
         src: "/a.jpg",
@@ -511,6 +606,7 @@ describe("getImgProps - placeholder", () => {
   });
 
   it("data:image/ 开头的 placeholder 被接受", () => {
+    flush();
     expect(() =>
       getProps({
         src: "/a.jpg",
@@ -524,6 +620,7 @@ describe("getImgProps - placeholder", () => {
 
 describe("getImgProps - 参数校验", () => {
   it("width 为非数字字符串时抛错", () => {
+    flush();
     expect(() =>
       getProps({ src: "/a.jpg", width: "abc" as never, height: 50 }),
     ).toThrow('invalid "width"');
@@ -532,18 +629,21 @@ describe("getImgProps - 参数校验", () => {
   it("width 为「数字+别的内容」时也抛错（必须整体是数字）", () => {
     // 这条能区分实现是否用 /^[0-9]+$/ 做整体校验：
     // parseInt 会宽容地解析出 120，但实现应当判定为非法。
+    flush();
     expect(() =>
       getProps({ src: "/a.jpg", width: "120px" as never, height: 50 }),
     ).toThrow('invalid "width"');
   });
 
   it("height 为非数字字符串时抛错", () => {
+    flush();
     expect(() =>
       getProps({ src: "/a.jpg", width: 100, height: "abc" as never }),
     ).toThrow('invalid "height"');
   });
 
   it("非法 loading 值抛错", () => {
+    flush();
     expect(() =>
       getProps({
         src: "/a.jpg",
@@ -555,18 +655,21 @@ describe("getImgProps - 参数校验", () => {
   });
 
   it("src 以空格开头时抛错", () => {
+    flush();
     expect(() => getProps({ src: " /a.jpg", width: 100, height: 50 })).toThrow(
       "cannot start with a space",
     );
   });
 
   it("src 以空格结尾时抛错", () => {
+    flush();
     expect(() => getProps({ src: "/a.jpg ", width: 100, height: 50 })).toThrow(
       "cannot end with a space",
     );
   });
 
   it("height=auto 时按 width 与静态比例推导（不抛错）", () => {
+    flush();
     expect(() =>
       getProps({
         src: { src: "/a.jpg", width: 1200, height: 600 } as never,
@@ -590,6 +693,8 @@ describe("getImgProps - 用户 style 不覆盖 layout", () => {
       style: { maxWidth: "50%", color: "red" } as never,
     });
 
+    flush();
+
     expect(props.style).toMatchObject({
       // layout 覆盖了用户的 maxWidth
       maxWidth: "100%",
@@ -607,7 +712,10 @@ describe("normalizeConfig", () => {
       deviceSizes: [2, 1],
     });
 
+    flush();
+
     expect(normalized.allSizes).toEqual([1, 2]);
+    flush();
     expect(normalized.deviceSizes).toEqual([2, 1]);
   });
 
@@ -619,14 +727,20 @@ describe("normalizeConfig", () => {
     };
     const normalized = normalizeConfig(input);
 
+    flush();
+
     expect(normalized.allSizes).toEqual([16, 64, 640, 1080]);
+    flush();
     expect(normalized.deviceSizes).toEqual([640, 1080]);
     // 入参保持原样
+    flush();
     expect(input.deviceSizes).toEqual([1080, 640]);
   });
 
   it("qualities 存在时升序排序", () => {
     const normalized = normalizeConfig({ ...conf(), qualities: [90, 50] });
+
+    flush();
 
     expect(normalized.qualities).toEqual([50, 90]);
   });
@@ -641,6 +755,8 @@ describe("computeUnoptimized - SVG 分支", () => {
       height: 10,
     });
 
+    flush();
+
     expect(props.meta.unoptimized).toBe(true);
   });
 
@@ -653,6 +769,8 @@ describe("computeUnoptimized - SVG 分支", () => {
         showAltText: false,
       },
     );
+
+    flush();
 
     expect(props.meta.unoptimized).toBe(false);
   });
@@ -670,7 +788,10 @@ describe("getImgProps - 可选配置与分支覆盖（回归）", () => {
       fill: true,
     });
 
+    flush();
+
     expect(withoutFill.meta.fill).toBe(false);
+    flush();
     expect(withFill.meta.fill).toBe(true);
   });
 
@@ -689,6 +810,8 @@ describe("getImgProps - 可选配置与分支覆盖（回归）", () => {
       },
     );
 
+    flush();
+
     expect(props.meta.unoptimized).toBe(true);
   });
 
@@ -703,7 +826,10 @@ describe("getImgProps - 可选配置与分支覆盖（回归）", () => {
       loading: "eager",
     });
 
+    flush();
+
     expect(props.props.loading).toBe("eager");
+    flush();
     expect(props.props.sizes).toBeUndefined();
 
     // 对照：显式传入的 sizes 仍如实透传
@@ -714,6 +840,7 @@ describe("getImgProps - 可选配置与分支覆盖（回归）", () => {
       loading: "eager",
       sizes: "100vw",
     });
+    flush();
     expect(withSizes.props.sizes).toBe("100vw");
   });
 
@@ -730,11 +857,16 @@ describe("getImgProps - 可选配置与分支覆盖（回归）", () => {
 
     // 注意 style 用的是 CSS 的 kebab-case 键名
     const style = (props.props.style ?? {}) as Record<string, string>;
+    flush();
     expect(style["background-image"]).toContain("data:image/svg+xml");
+    flush();
     expect(style["background-image"]).toContain("feGaussianBlur");
     // 原始 data URL 被嵌在 SVG 的 <image href> 里
+    flush();
     expect(style["background-image"]).toContain("data:image/png;base64,AAAA");
+    flush();
     expect(style["background-size"]).toBe("cover");
+    flush();
     expect(style.color).toBe("transparent");
   });
 });
@@ -758,7 +890,10 @@ describe("getImgProps - 配置省略（回归）", () => {
       imgConf: imageConfigDefault,
     });
 
+    flush();
+
     expect(implicit.props).toEqual(explicit.props);
+    flush();
     expect(implicit.meta).toEqual(explicit.meta);
   });
 
@@ -773,13 +908,15 @@ describe("getImgProps - 配置省略（回归）", () => {
       { blurComplete: false, showAltText: false },
     );
 
+    flush();
+
     expect(result.meta.unoptimized).toBe(imageConfigDefault.unoptimized);
   });
 });
 
 describe("computeUnoptimized - 配置优先（回归）", () => {
   it("config.unoptimized 为 true 时，即使 props 显式传 false 也不走优化服务", () => {
-    // `computeUnoptimized` 先看 local.unoptimized（mergeProps 里默认取 config 的值），
+    // `computeUnoptimized` 先看 local.unoptimized（merge 里默认取 config 的值），
     // 但调用方可以显式覆盖成 false；此时必须仍然由 config 决定 —— 这一侧此前没被覆盖。
     const result = getImgProps(
       {
@@ -795,6 +932,8 @@ describe("computeUnoptimized - 配置优先（回归）", () => {
         showAltText: false,
       },
     );
+
+    flush();
 
     expect(result.meta.unoptimized).toBe(true);
   });

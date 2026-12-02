@@ -1,56 +1,52 @@
-import { ChevronDown } from "lucide-solid";
-import { splitProps } from "solid-js";
-import { clsx } from "~/utils";
+import { ChevronDown } from "@lucide/solid";
+import { omit } from "solid-js";
+import { callEventHandler, clsx, dataBoolean } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { useAccordionItemContext } from "../AccordionItem/AccordionItem.context";
 import type { AccordionTriggerProps } from "./AccordionTrigger.types";
 import classes from "./AccordionTrigger.styles";
 
 export const AccordionTrigger = (props: AccordionTriggerProps) => {
-  const { orientation, toggle } = useAccordionContext();
-  const { value, open, disabled, onOpenChange, triggerId, contentId } =
-    useAccordionItemContext();
+  const ctx = useAccordionContext("AccordionTrigger");
+  const item = useAccordionItemContext("AccordionTrigger");
+  const { open, disabled, onOpenChange, triggerId, contentId } = item;
 
-  const [local, others] = splitProps(props, [
-    "nativeButton",
-    "class",
-    "classList",
-    "children",
-  ]);
+  const others = omit(props, "nativeButton", "class", "children", "onClick");
 
-  const handleClick = () => {
-    if (disabled()) return;
+  const handleClick = (event: MouseEvent) => {
+    callEventHandler(props.onClick, event);
+    if (event.defaultPrevented || disabled()) return;
     onOpenChange?.(!open());
-    toggle(value);
+    ctx.toggle(item.value);
   };
 
   return (
     <h3
       class={classes.title}
-      data-orientation={orientation}
-      data-open={open()}
+      data-orientation={ctx.orientation}
+      data-open={dataBoolean(open())}
       data-disabled={disabled() ? "" : null}
       {...others}
     >
       <button
         type="button"
         id={triggerId}
+        data-slot="accordion-trigger"
         aria-controls={contentId}
-        aria-expanded={open()}
-        aria-disabled={disabled()}
+        aria-expanded={dataBoolean(open())}
+        aria-disabled={dataBoolean(disabled())}
         data-accordion-trigger=""
-        class={clsx(classes.button, local.class)}
-        classList={local.classList}
+        class={[clsx(classes.button, props.class)]}
         onClick={handleClick}
-        data-orientation={orientation}
-        data-open={open()}
+        data-orientation={ctx.orientation}
+        data-open={dataBoolean(open())}
         disabled={disabled()}
       >
-        {local.children}
+        {props.children}
         <ChevronDown
           class={classes.chevron}
           data-slot="accordion-trigger-icon"
-          data-open={open()}
+          data-open={dataBoolean(open())}
         />
       </button>
     </h3>

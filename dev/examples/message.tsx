@@ -1,4 +1,4 @@
-import { Copy, Download, FileText, RefreshCcw } from "lucide-solid";
+import { Copy, Download, FileText, RefreshCcw } from "@lucide/solid";
 import {
   Attachment,
   AttachmentAction,

@@ -2,6 +2,7 @@ import { renderHook } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import type { QuestionnaireItemHandle } from "~/components/questionnaire/questionnaire.context";
 import { createItemRegistry } from "~/components/questionnaire/questionnaire.registry";
+import { flush } from "solid-js";
 
 function handle(name: string, element = document.createElement("fieldset")) {
   return {
@@ -25,6 +26,8 @@ describe("createItemRegistry", () => {
   it("初始没有任何题目", () => {
     const { result } = renderHook(() => createItemRegistry());
 
+    flush();
+
     expect(result.items()).toEqual([]);
   });
 
@@ -35,6 +38,8 @@ describe("createItemRegistry", () => {
 
     result.register(a);
     result.register(b);
+
+    flush();
 
     expect(result.items()).toEqual([a, b]);
   });
@@ -47,6 +52,8 @@ describe("createItemRegistry", () => {
     result.register(b);
 
     unregisterA();
+
+    flush();
 
     expect(result.items()).toEqual([b]);
   });
@@ -62,6 +69,8 @@ describe("createItemRegistry", () => {
 
     result.register(second);
 
+    flush();
+
     expect(result.items()).toEqual([second, other]);
   });
 
@@ -75,6 +84,8 @@ describe("createItemRegistry", () => {
 
     unregisterFirst();
 
+    flush();
+
     expect(result.items()).toEqual([second]);
   });
 
@@ -83,7 +94,9 @@ describe("createItemRegistry", () => {
     const unregister = result.register(handle("a"));
 
     unregister();
+    flush();
     expect(() => unregister()).not.toThrow();
+    flush();
     expect(result.items()).toEqual([]);
   });
 });

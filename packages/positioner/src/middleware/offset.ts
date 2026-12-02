@@ -28,9 +28,15 @@ export function offset(value: OffsetOptions = 0): Middleware {
 
       const diffMain = mainAxis * mainSign;
 
-      return vertical
-        ? { x: x + crossAxis, y: y + diffMain }
-        : { x: x + diffMain, y: y + crossAxis };
+      // 同时把偏移量放进 data：flip 需要它来判断候选 placement 的真实溢出。
+      // 候选坐标不能直接用「理想坐标」，否则当前方向含 offset、候选方向不含，
+      // 两者比较不对称，可能翻到更差的一侧。
+      return {
+        ...(vertical
+          ? { x: x + crossAxis, y: y + diffMain }
+          : { x: x + diffMain, y: y + crossAxis }),
+        data: { mainAxis, crossAxis },
+      };
     },
   };
 }

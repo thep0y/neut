@@ -38,6 +38,14 @@ export interface CalendarClassNames {
   range_end?: string;
 }
 
+/** react-day-picker 风格的日期匹配器（可组合成数组，命中任一即禁用） */
+export type CalendarDayMatcher =
+  | Date
+  | ((date: Date) => boolean)
+  | { from?: Date; to?: Date }
+  | { before?: Date; after?: Date }
+  | { dayOfWeek?: number[] };
+
 export interface CalendarProps extends BaseProps {
   /** 选择模式，默认 'single' */
   mode?: CalendarMode;
@@ -59,7 +67,7 @@ export interface CalendarProps extends BaseProps {
   locale?: string | { code?: string };
   buttonVariant?: ButtonVariant;
   classNames?: Partial<CalendarClassNames>;
-  disabled?: boolean | ((date: Date) => boolean);
+  disabled?: boolean | CalendarDayMatcher | CalendarDayMatcher[];
   min?: Date;
   max?: Date;
 }

@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { MessageScrollerViewport } from "~/components/message-scroller/MessageScrollerViewport/MessageScrollerViewport";
 import {
@@ -28,20 +28,27 @@ describe("MessageScrollerViewport - 结构", () => {
   it("渲染一个带 data-slot 的 div", () => {
     const { container } = renderViewport();
 
+    flush();
+
     expect(viewportOf(container)?.tagName).toBe("DIV");
   });
 
   it("合并布局类名与外部 class", () => {
     const { container } = renderViewport({ class: "my-viewport" });
 
+    flush();
+
     expect(viewportOf(container)?.className).toContain("scroll-fade-b");
+    flush();
     expect(viewportOf(container)?.className).toContain("my-viewport");
   });
 
   it("应用 classList", () => {
     const { container } = renderViewport({
-      classList: { "is-scrolling": true },
+      class: { "is-scrolling": true },
     });
+
+    flush();
 
     expect(viewportOf(container)?.className).toContain("is-scrolling");
   });
@@ -53,8 +60,12 @@ describe("MessageScrollerViewport - 结构", () => {
       style: { "border-color": "red" },
     });
 
+    flush();
+
     expect(viewportOf(container)?.id).toBe("vp");
+    flush();
     expect(viewportOf(container)?.getAttribute("dir")).toBe("rtl");
+    flush();
     expect(viewportOf(container)?.style.borderColor).toBe("red");
   });
 });
@@ -64,21 +75,29 @@ describe("MessageScrollerViewport - 无障碍默认值", () => {
     const { container } = renderViewport();
     const element = viewportOf(container);
 
+    flush();
+
     expect(element?.getAttribute("role")).toBe("region");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("Messages");
+    flush();
     expect(element?.getAttribute("tabindex")).toBe("0");
   });
 
-  it("role / aria-label / tabIndex 可被覆盖", () => {
+  it("role / aria-label / tabindex 可被覆盖", () => {
     const { container } = renderViewport({
       role: "group",
       "aria-label": "聊天记录",
-      tabIndex: -1,
+      tabindex: -1,
     });
     const element = viewportOf(container);
 
+    flush();
+
     expect(element?.getAttribute("role")).toBe("group");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("聊天记录");
+    flush();
     expect(element?.getAttribute("tabindex")).toBe("-1");
   });
 });
@@ -90,6 +109,8 @@ describe("MessageScrollerViewport - 状态属性", () => {
       { scrollableStart: () => true, scrollableEnd: () => true },
     );
 
+    flush();
+
     expect(viewportOf(container)?.getAttribute("data-scrollable")).toBe(
       "start end",
     );
@@ -97,6 +118,8 @@ describe("MessageScrollerViewport - 状态属性", () => {
 
   it("不可滚时属性缺失", () => {
     const { container } = renderViewport();
+
+    flush();
 
     expect(viewportOf(container)?.hasAttribute("data-scrollable")).toBe(false);
   });
@@ -106,17 +129,21 @@ describe("MessageScrollerViewport - 状态属性", () => {
       {},
       { autoscrolling: () => true, pendingScroll: () => true },
     );
+    flush();
     expect(viewportOf(on.container)?.getAttribute("data-autoscrolling")).toBe(
       "",
     );
+    flush();
     expect(viewportOf(on.container)?.getAttribute("data-pending-scroll")).toBe(
       "",
     );
 
     const off = renderViewport();
+    flush();
     expect(viewportOf(off.container)?.hasAttribute("data-autoscrolling")).toBe(
       false,
     );
+    flush();
     expect(viewportOf(off.container)?.hasAttribute("data-pending-scroll")).toBe(
       false,
     );
@@ -127,8 +154,11 @@ describe("MessageScrollerViewport - 状态属性", () => {
     const { container } = renderViewport({}, { scrollableEnd: end });
     const element = viewportOf(container);
 
+    flush();
+
     expect(element?.hasAttribute("data-scrollable")).toBe(false);
     setEnd(true);
+    flush();
     expect(element?.getAttribute("data-scrollable")).toBe("end");
   });
 });
@@ -139,9 +169,12 @@ describe("MessageScrollerViewport - 与引擎的接线", () => {
     const { container, unmount } = renderViewport({}, { setViewport });
     const element = viewportOf(container);
 
+    flush();
+
     expect(setViewport).toHaveBeenCalledWith(element);
 
     unmount();
+    flush();
     expect(setViewport).toHaveBeenLastCalledWith(undefined);
   });
 
@@ -149,6 +182,8 @@ describe("MessageScrollerViewport - 与引擎的接线", () => {
     const setPreserveScrollOnPrepend = vi.fn();
 
     renderViewport({}, { setPreserveScrollOnPrepend });
+
+    flush();
 
     expect(setPreserveScrollOnPrepend).toHaveBeenCalledWith(true);
   });
@@ -163,6 +198,8 @@ describe("MessageScrollerViewport - 与引擎的接线", () => {
       },
     );
 
+    flush();
+
     expect(setPreserveScrollOnPrepend).toHaveBeenCalledWith(false);
   });
 
@@ -174,9 +211,11 @@ describe("MessageScrollerViewport - 与引擎的接线", () => {
       () => <MessageScrollerViewport preserveScrollOnPrepend={preserve()} />,
       { wrapper: contextWrapper(fakeContext({ setPreserveScrollOnPrepend })) },
     );
+    flush();
     expect(setPreserveScrollOnPrepend).toHaveBeenLastCalledWith(true);
 
     setPreserve(false);
+    flush();
     expect(setPreserveScrollOnPrepend).toHaveBeenLastCalledWith(false);
   });
 
@@ -186,7 +225,10 @@ describe("MessageScrollerViewport - 与引擎的接线", () => {
 
     const { container } = renderViewport({ ref: external }, { setViewport });
 
+    flush();
+
     expect(external).toHaveBeenCalledWith(viewportOf(container));
+    flush();
     expect(setViewport).toHaveBeenCalledWith(viewportOf(container));
   });
 });
@@ -194,6 +236,8 @@ describe("MessageScrollerViewport - 与引擎的接线", () => {
 describe("MessageScrollerViewport - 脱离 Provider", () => {
   it("抛中文错误", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => render(() => <MessageScrollerViewport />)).toThrow(
       /<MessageScrollerViewport> 必须渲染在 <MessageScrollerProvider> 内部/,

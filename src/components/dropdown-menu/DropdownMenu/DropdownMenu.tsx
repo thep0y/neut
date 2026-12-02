@@ -3,10 +3,13 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup,
-  type JSX,
 } from "solid-js";
-import { useEscapeLayer, useScrollLock } from "~/hooks";
+import {
+  useEscapeLayer,
+  useMenuFocusReturn,
+  useOutsidePress,
+  useScrollLock,
+} from "~/hooks";
 import { ContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import type {
   ContextMenuChangeEventReason,
@@ -15,6 +18,7 @@ import type {
 import { createChangeEventDetails } from "~/components/context-menu/context-menu.utils";
 import { DropdownMenuContext } from "./DropdownMenu.context";
 import type { DropdownMenuProps } from "./DropdownMenu.types";
+import type { JSX } from "@solidjs/web";
 
 /** 菜单自身（根菜单/子菜单）的 popup 容器，允许在锁滚动期间继续在菜单内部滚动 */
 const MENU_POPUP_SELECTOR =
@@ -27,8 +31,9 @@ const MENU_POPUP_SELECTOR =
  * 与 ContextMenu 的区别：锚点是触发器元素（不是鼠标坐标），通过点击/键盘打开。
  */
 export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
+  // 默认开关用 writable derived signal，setter 覆盖成本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    () => props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
@@ -51,15 +56,15 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   >();
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const contentId = `dropdown-menu-content-${createUniqueId()}`;
+  const triggerId = `dropdown-menu-trigger-${createUniqueId()}`;
 
   const menuElements = new Set<HTMLElement>();
 
-  const restoreFocus = () => {
-    const el = trigger();
-    if (el && typeof el.focus === "function") {
-      el.focus({ preventScroll: true });
-    }
-  };
+  const { restoreFocus, markClosedInternally } = useMenuFocusReturn({
+    open,
+    finalFocus,
+    trigger,
+  });
 
   const commit = (
     next: boolean,
@@ -79,9 +84,10 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
     if (!open()) return;
     const wasOpen = open();
     if (!commit(false, reason, event)) return;
-    // 受控模式下调用方可能不采纳本次变更；菜单实际还开着时不能抢焦点。
-    if (open() === wasOpen) return;
-    if (reason !== "outside-press" && finalFocus()) restoreFocus();
+    markClosedInternally();
+    // staged signal 下 open() 此时仍是旧值，不能拿它判断受控调用方是否采纳；
+    // commit() 返回 false 已经覆盖 cancel() 的情况。
+    if (wasOpen && reason !== "outside-press" && finalFocus()) restoreFocus();
   };
 
   const setOpen = (next: boolean, event?: Event) => {
@@ -97,9 +103,12 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   };
 
   // 关闭后清掉待消费的高亮，避免下一次点击打开沿用上次的 ArrowUp。
-  createEffect(() => {
-    if (!open()) setPendingHighlight(undefined);
-  });
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) setPendingHighlight(undefined);
+    },
+  );
 
   const toggle = (event?: Event) => {
     if (disabled()) return;
@@ -133,19 +142,13 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   });
 
   // 打开期间：点击菜单与触发器之外关闭。
-  createEffect(() => {
-    if (!open()) return;
-
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node | null;
-      if (isInsideMenu(target) || isInsideTrigger(target)) return;
-      closeAll("outside-press", e);
-    };
-
-    document.addEventListener("pointerdown", onPointerDown, true);
-    onCleanup(() => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-    });
+  useOutsidePress({
+    enabled: () => open(),
+    isOutside: (event) => {
+      const target = event.target as Node | null;
+      return !isInsideMenu(target) && !isInsideTrigger(target);
+    },
+    onOutside: (event) => closeAll("outside-press", event),
   });
 
   // 复用 context-menu 运行时的 root 契约；dropdown 不使用坐标锚点。
@@ -159,6 +162,7 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
     setTrigger,
     anchor: () => undefined,
     contentId,
+    triggerId,
     finalFocus,
     setFinalFocus,
     openAt: () => {},
@@ -168,8 +172,8 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
   };
 
   return (
-    <ContextMenuContext.Provider value={rootCtx}>
-      <DropdownMenuContext.Provider
+    <ContextMenuContext value={rootCtx}>
+      <DropdownMenuContext
         value={{
           open,
           disabled,
@@ -180,10 +184,11 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
           trigger,
           setTrigger,
           contentId,
+          triggerId,
         }}
       >
         {props.children}
-      </DropdownMenuContext.Provider>
-    </ContextMenuContext.Provider>
+      </DropdownMenuContext>
+    </ContextMenuContext>
   );
 }

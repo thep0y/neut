@@ -3,13 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import { ComboboxClear } from "~/components/combobox/ComboboxClear/ComboboxClear";
 import { ComboboxInput } from "~/components/combobox/ComboboxInput/ComboboxInput";
 import { bySlot, comboboxInput, renderCombobox } from "../test-utils";
+import { flush } from "solid-js";
 
 /**
  * `ComboboxClear`：清空按钮。一次点击要同时清空值、输入框、过滤词并关闭面板。
  */
 function renderClear(
   options: Parameters<typeof renderCombobox>[0] = {},
-  clearProps: { disabled?: boolean; class?: string } = {},
+  clearProps: { disabled?: boolean; class?: any } = {},
 ) {
   return renderCombobox(
     { open: true, defaultValue: "apple", ...options },
@@ -27,7 +28,9 @@ describe("ComboboxClear", () => {
     renderClear();
 
     const clear = bySlot("combobox-clear");
+    flush();
     expect(clear?.tagName).toBe("BUTTON");
+    flush();
     expect(clear).toHaveAttribute("aria-label", "Clear");
   });
 
@@ -49,18 +52,26 @@ describe("ComboboxClear", () => {
       ),
     );
     const user = userEvent.setup();
+    flush();
     expect(comboboxInput().value).toBe("apple");
 
     await user.click(bySlot("combobox-clear") as HTMLElement);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onValueChange).toHaveBeenCalledWith(null, expect.anything());
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(comboboxInput().value).toBe("");
   });
 
   it("class 透传到按钮", () => {
     renderClear({}, { class: "my-clear" });
+
+    flush();
 
     expect(bySlot("combobox-clear")).toHaveClass("my-clear");
   });
@@ -68,11 +79,15 @@ describe("ComboboxClear", () => {
   it("根组件 disabled 时按钮禁用", () => {
     renderClear({ disabled: true });
 
+    flush();
+
     expect(bySlot("combobox-clear")).toBeDisabled();
   });
 
   it("自身 disabled 时按钮禁用", () => {
     renderClear({}, { disabled: true });
+
+    flush();
 
     expect(bySlot("combobox-clear")).toBeDisabled();
   });
@@ -83,6 +98,8 @@ describe("ComboboxClear", () => {
     const user = userEvent.setup();
 
     await user.click(bySlot("combobox-clear") as HTMLElement);
+
+    flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
   });

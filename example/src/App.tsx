@@ -10,15 +10,16 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@neut/ui";
-import { CornerLeftUp, MoveUp } from "lucide-solid";
-import { For, type JSXElement } from "solid-js";
+import { CornerLeftUp, MoveUp } from "@lucide/solid";
+import { For } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 function App() {
   const tooltipSides = ["top", "right", "bottom", "left"] as const;
   const tooltipAligns = ["start", "center", "end"] as const;
   const arrows: Record<
     `${(typeof tooltipSides)[number]}-${(typeof tooltipAligns)[number]}`,
-    JSXElement
+    JSX.Element
   > = {
     "top-start": <CornerLeftUp />,
     "top-center": <MoveUp />,

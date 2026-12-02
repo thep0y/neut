@@ -3,6 +3,7 @@ import {
   getImageBlurSvg,
   getPlaceholderStyle,
 } from "~/components/image/lib/blur";
+import { flush } from "solid-js";
 
 describe("getImageBlurSvg", () => {
   it("有宽高时写入 viewBox，且 preserveAspectRatio 为 none", () => {
@@ -12,7 +13,10 @@ describe("getImageBlurSvg", () => {
       blurDataURL: "data:image/png;base64,AAA",
     });
 
+    flush();
+
     expect(svg).toContain("viewBox='0 0 640 480'");
+    flush();
     expect(svg).toContain("preserveAspectRatio='none'");
   });
 
@@ -24,6 +28,8 @@ describe("getImageBlurSvg", () => {
       blurHeight: 6,
       blurDataURL: "data:image/png;base64,AAA",
     });
+
+    flush();
 
     expect(svg).toContain("viewBox='0 0 320 240'");
   });
@@ -42,9 +48,14 @@ describe("getImageBlurSvg", () => {
       objectFit: "fill",
     });
 
+    flush();
+
     expect(contain).not.toContain("viewBox=");
+    flush();
     expect(contain).toContain("preserveAspectRatio='xMidYMid'");
+    flush();
     expect(cover).toContain("preserveAspectRatio='xMidYMid slice'");
+    flush();
     expect(other).toContain("preserveAspectRatio='none'");
   });
 
@@ -53,6 +64,8 @@ describe("getImageBlurSvg", () => {
       widthInt: 640,
       blurDataURL: "data:image/png;base64,AAA",
     });
+
+    flush();
 
     expect(svg).not.toContain("viewBox=");
   });
@@ -64,6 +77,8 @@ describe("getImageBlurSvg", () => {
       blurDataURL: "data:image/webp;base64,ZZZ",
     });
 
+    flush();
+
     expect(svg).toContain("href='data:image/webp;base64,ZZZ'");
   });
 
@@ -74,7 +89,10 @@ describe("getImageBlurSvg", () => {
       blurDataURL: "data:image/png;base64,AAA",
     });
 
+    flush();
+
     expect(svg.startsWith("%3Csvg")).toBe(true);
+    flush();
     expect(svg).not.toContain("<svg");
   });
 });
@@ -88,6 +106,7 @@ describe("getPlaceholderStyle", () => {
   };
 
   it("没有背景图时返回空对象", () => {
+    flush();
     expect(getPlaceholderStyle({ ...base, backgroundImage: null })).toEqual({});
   });
 
@@ -97,6 +116,8 @@ describe("getPlaceholderStyle", () => {
       objectFit: "contain",
       backgroundImage: 'url("x")',
     });
+
+    flush();
 
     expect(style["background-size"]).toBe("contain");
   });
@@ -108,6 +129,8 @@ describe("getPlaceholderStyle", () => {
       backgroundImage: 'url("x")',
     });
 
+    flush();
+
     expect(style["background-size"]).toBe("100% 100%");
   });
 
@@ -118,17 +141,23 @@ describe("getPlaceholderStyle", () => {
       backgroundImage: 'url("x")',
     });
 
+    flush();
+
     expect(style["background-size"]).toBe("cover");
   });
 
   it("未传 objectFit 时回退为 cover", () => {
     const style = getPlaceholderStyle({ ...base, backgroundImage: 'url("x")' });
 
+    flush();
+
     expect(style["background-size"]).toBe("cover");
   });
 
   it("objectPosition 缺省为 50% 50%", () => {
     const style = getPlaceholderStyle({ ...base, backgroundImage: 'url("x")' });
+
+    flush();
 
     expect(style["background-position"]).toBe("50% 50%");
   });
@@ -140,6 +169,8 @@ describe("getPlaceholderStyle", () => {
       backgroundImage: 'url("x")',
     });
 
+    flush();
+
     expect(style["background-position"]).toBe("top left");
   });
 
@@ -149,7 +180,10 @@ describe("getPlaceholderStyle", () => {
       backgroundImage: 'url("y")',
     });
 
+    flush();
+
     expect(style["background-image"]).toBe('url("y")');
+    flush();
     expect(style["background-repeat"]).toBe("no-repeat");
   });
 });
@@ -161,11 +195,15 @@ describe("getImageBlurSvg - blurDataURL 省略（回归）", () => {
     // 默认值下沉到声明它可选的这个函数里，因此这条路径可以在不经 dev-checks 的情况下直接覆盖。
     const svg = getImageBlurSvg({ widthInt: 100, heightInt: 100 });
 
+    flush();
+
     expect(svg).toContain("href=''");
+    flush();
     expect(svg).toContain("feGaussianBlur");
   });
 
   it("显式传空串与省略等价", () => {
+    flush();
     expect(
       getImageBlurSvg({ widthInt: 8, heightInt: 8, blurDataURL: "" }),
     ).toBe(getImageBlurSvg({ widthInt: 8, heightInt: 8 }));

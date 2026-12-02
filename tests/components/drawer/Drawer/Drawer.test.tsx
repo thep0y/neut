@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Drawer } from "~/components/drawer/Drawer/Drawer";
 import { useDrawerContext } from "~/components/drawer/Drawer/Drawer.context";
@@ -88,19 +88,27 @@ describe("Drawer - 基础状态", () => {
   it("默认关闭：open 与 show 都为 false", () => {
     renderDrawer();
 
+    flush();
+
     expect(stateOf("open-state")).toBe("false");
+    flush();
     expect(stateOf("show-state")).toBe("false");
   });
 
   it("defaultOpen 时初始 open 与 show 都为 true", () => {
     renderDrawer({ defaultOpen: true });
 
+    flush();
+
     expect(stateOf("open-state")).toBe("true");
+    flush();
     expect(stateOf("show-state")).toBe("true");
   });
 
   it("contentId 带固定前缀，供 Trigger 的 aria-controls 引用", () => {
     renderDrawer();
+
+    flush();
 
     expect(stateOf("content-id")).toMatch(/^drawer-content-/);
   });
@@ -113,8 +121,12 @@ describe("Drawer - 非受控交互", () => {
 
     fireEvent.click(testId("open"));
 
+    flush();
+
     expect(stateOf("open-state")).toBe("true");
+    flush();
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: "none" }),
@@ -126,9 +138,13 @@ describe("Drawer - 非受控交互", () => {
     renderDrawer({ onOpenChange });
 
     fireEvent.click(testId("open"));
+    flush();
     fireEvent.click(testId("open"));
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange.mock.calls[0][0]).toBe(true);
   });
 
@@ -137,17 +153,23 @@ describe("Drawer - 非受控交互", () => {
 
     fireEvent.click(testId("close"));
 
+    flush();
+
     expect(stateOf("open-state")).toBe("false");
+    flush();
     expect(stateOf("show-state")).toBe("true");
   });
 
   it("未传 onOpenChange 时开关不报错", () => {
     renderDrawer();
 
+    flush();
+
     expect(() => {
       fireEvent.click(testId("open"));
       fireEvent.click(testId("close"));
     }).not.toThrow();
+    flush();
     expect(stateOf("open-state")).toBe("false");
   });
 });
@@ -155,16 +177,19 @@ describe("Drawer - 非受控交互", () => {
 describe("Drawer - 选项透出", () => {
   it("modal 默认 true，传 false 时透出 false", () => {
     renderDrawer();
+    flush();
     expect(stateOf("modal-state")).toBe("true");
   });
 
   it("modal=false 透出 false", () => {
     renderDrawer({ modal: false });
+    flush();
     expect(stateOf("modal-state")).toBe("false");
   });
 
   it("swipeDirection 默认 down", () => {
     renderDrawer();
+    flush();
     expect(stateOf("direction")).toBe("down");
   });
 
@@ -172,48 +197,56 @@ describe("Drawer - 选项透出", () => {
     "swipeDirection=%s 时透出该方向",
     (direction) => {
       renderDrawer({ swipeDirection: direction });
+      flush();
       expect(stateOf("direction")).toBe(direction);
     },
   );
 
   it("showSwipeHandle 默认 false，传 true 时透出 true", () => {
     renderDrawer();
+    flush();
     expect(stateOf("handle-state")).toBe("false");
   });
 
   it("showSwipeHandle=true 透出 true", () => {
     renderDrawer({ showSwipeHandle: true });
+    flush();
     expect(stateOf("handle-state")).toBe("true");
   });
 
   it("disablePointerDismissal 默认 false，传 true 时透出 true", () => {
     renderDrawer();
+    flush();
     expect(stateOf("dismissal-state")).toBe("false");
   });
 
   it("disablePointerDismissal=true 透出 true", () => {
     renderDrawer({ disablePointerDismissal: true });
+    flush();
     expect(stateOf("dismissal-state")).toBe("true");
   });
 });
 
 describe("Drawer - onOpenChange 事件详情", () => {
-  it("details 暴露 reason、trigger 与 cancel()/allowPropagation() 语义", () => {
+  it("details 暴露 reason、trigger 与 cancel() 语义", () => {
     const onOpenChange = vi.fn();
     renderDrawer({ onOpenChange });
 
     fireEvent.click(testId("open"));
     const details = onOpenChange.mock.calls[0][1];
 
-    expect(details.reason).toBe("none");
-    expect(details.trigger).toBe(testId("trigger"));
-    expect(details.isCanceled).toBe(false);
-    expect(details.isPropagationAllowed).toBe(false);
+    flush();
 
-    details.allowPropagation();
+    expect(details.reason).toBe("none");
+    flush();
+    expect(details.trigger).toBe(testId("trigger"));
+    flush();
+    expect(details.isCanceled).toBe(false);
+
     details.cancel();
 
-    expect(details.isPropagationAllowed).toBe(true);
+    flush();
+
     expect(details.isCanceled).toBe(true);
   });
 
@@ -227,7 +260,10 @@ describe("Drawer - onOpenChange 事件详情", () => {
 
     fireEvent(document, new KeyboardEvent("keydown", { key: "Escape" }));
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(testId("open-state")).toHaveTextContent("true");
   });
 
@@ -239,7 +275,10 @@ describe("Drawer - onOpenChange 事件详情", () => {
 
     fireEvent(document, new KeyboardEvent("keydown", { key: "Escape" }));
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(testId("open-state")).toHaveTextContent("true");
   });
 
@@ -255,8 +294,11 @@ describe("Drawer - onOpenChange 事件详情", () => {
     fireEvent(document, event);
 
     const details = onOpenChange.mock.calls[0][1];
+    flush();
     expect(details.reason).toBe("escape-key");
+    flush();
     expect(details.event).toBe(event);
+    flush();
     expect(event.defaultPrevented).toBe(true);
   });
 });
@@ -272,7 +314,10 @@ describe("Drawer - 受控模式", () => {
 
     fireEvent.click(testId("open"));
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+    flush();
     expect(stateOf("open-state")).toBe("false");
   });
 
@@ -286,12 +331,16 @@ describe("Drawer - 受控模式", () => {
     ));
 
     fireEvent.click(testId("open"));
+    flush();
     expect(stateOf("open-state")).toBe("false");
 
     setOpen(true);
     await Promise.resolve();
 
+    flush();
+
     expect(stateOf("open-state")).toBe("true");
+    flush();
     expect(stateOf("show-state")).toBe("true");
   });
 
@@ -305,7 +354,10 @@ describe("Drawer - 受控模式", () => {
 
     fireEvent.click(testId("close"));
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(stateOf("open-state")).toBe("true");
   });
 });
@@ -317,7 +369,10 @@ describe("Drawer - Escape 键", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
 
+    flush();
+
     expect(stateOf("open-state")).toBe("false");
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "escape-key" }),
@@ -336,7 +391,10 @@ describe("Drawer - Escape 键", () => {
     event.preventDefault();
     fireEvent(document, event);
 
+    flush();
+
     expect(stateOf("open-state")).toBe("true");
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -346,7 +404,10 @@ describe("Drawer - Escape 键", () => {
 
     fireEvent.keyDown(document, { key: "Enter" });
 
+    flush();
+
     expect(stateOf("open-state")).toBe("true");
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -355,6 +416,8 @@ describe("Drawer - Escape 键", () => {
     renderDrawer({ onOpenChange });
 
     fireEvent.keyDown(document, { key: "Escape" });
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -367,7 +430,10 @@ describe("Drawer - 点击外部关闭", () => {
 
     fireEvent.pointerDown(document.body);
 
+    flush();
+
     expect(stateOf("open-state")).toBe("false");
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "outside-press" }),
@@ -380,7 +446,10 @@ describe("Drawer - 点击外部关闭", () => {
 
     fireEvent.pointerDown(testId("popup"));
 
+    flush();
+
     expect(stateOf("open-state")).toBe("true");
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -396,7 +465,10 @@ describe("Drawer - 点击外部关闭", () => {
 
       fireEvent.pointerDown(nested);
 
+      flush();
+
       expect(stateOf("open-state")).toBe("true");
+      flush();
       expect(onOpenChange).not.toHaveBeenCalled();
       nested.remove();
     },
@@ -408,7 +480,10 @@ describe("Drawer - 点击外部关闭", () => {
 
     fireEvent.pointerDown(document);
 
+    flush();
+
     expect(stateOf("open-state")).toBe("false");
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "outside-press" }),
@@ -421,7 +496,10 @@ describe("Drawer - 点击外部关闭", () => {
 
     fireEvent.pointerDown(testId("trigger"));
 
+    flush();
+
     expect(stateOf("open-state")).toBe("true");
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -435,7 +513,10 @@ describe("Drawer - 点击外部关闭", () => {
 
     fireEvent.pointerDown(document.body);
 
+    flush();
+
     expect(stateOf("open-state")).toBe("true");
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -444,6 +525,8 @@ describe("Drawer - 点击外部关闭", () => {
     renderDrawer({ onOpenChange });
 
     fireEvent.pointerDown(document.body);
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -457,6 +540,8 @@ describe("Drawer - 焦点还原", () => {
 
     fireEvent.click(testId("restore"));
 
+    flush();
+
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 
@@ -467,6 +552,8 @@ describe("Drawer - 焦点还原", () => {
       </Drawer>
     ));
 
+    flush();
+
     expect(() => fireEvent.click(testId("restore"))).not.toThrow();
   });
 
@@ -474,6 +561,8 @@ describe("Drawer - 焦点还原", () => {
     renderDrawer();
 
     fireEvent.click(testId("unfocusable-trigger"));
+
+    flush();
 
     expect(() => fireEvent.click(testId("restore"))).not.toThrow();
   });
@@ -483,12 +572,36 @@ describe("Drawer - modal 锁滚动", () => {
   it("modal 打开时锁定页面滚动", () => {
     renderDrawer({ defaultOpen: true });
 
+    flush();
+
     expect(document.body.style.overflowY).toBe("hidden");
   });
 
   it("modal=false 时不锁定页面滚动", () => {
     renderDrawer({ defaultOpen: true, modal: false });
 
+    flush();
+
     expect(document.body.style.overflowY).not.toBe("hidden");
+  });
+});
+
+describe("Drawer - 焦点还原（无 trigger）", () => {
+  it("没有注册 trigger 时，restoreFocus 回到打开前的焦点", () => {
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    outside.focus();
+
+    render(() => (
+      <Drawer defaultOpen>
+        <Probe registerTrigger={false} />
+      </Drawer>
+    ));
+    flush();
+
+    fireEvent.click(testId("restore"));
+    flush();
+
+    expect(document.activeElement).toBe(outside);
   });
 });

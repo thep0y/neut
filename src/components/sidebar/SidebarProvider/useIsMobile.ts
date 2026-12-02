@@ -1,4 +1,4 @@
-import { createSignal, onCleanup } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 /** 与 Tailwind 的 md 断点一致：小于 768px 视为移动端 */
 export const MOBILE_BREAKPOINT = 768;
@@ -17,12 +17,19 @@ export function useIsMobile(): () => boolean {
       ? window.matchMedia(query)
       : undefined;
 
-  const [isMobile, setIsMobile] = createSignal(list?.matches ?? false);
+  // SSR 与客户端首帧统一按 false 渲染，避免移动端 hydration 时
+  // 服务端 false / 客户端 matchMedia 真值导致的首帧 DOM 分叉。
+  // 真正的断点值在 onSettled（首个 settle，hydration 已完成）再写入。
+  const [isMobile, setIsMobile] = createSignal(false);
+
   if (list) {
-    const handleChange = (event: MediaQueryListEvent) =>
-      setIsMobile(event.matches);
-    list.addEventListener("change", handleChange);
-    onCleanup(() => list.removeEventListener("change", handleChange));
+    onSettled(() => {
+      setIsMobile(list.matches);
+      const handleChange = (event: MediaQueryListEvent) =>
+        setIsMobile(event.matches);
+      list.addEventListener("change", handleChange);
+      return () => list.removeEventListener("change", handleChange);
+    });
   }
 
   return isMobile;

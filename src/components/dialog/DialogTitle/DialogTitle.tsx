@@ -1,4 +1,4 @@
-import { createUniqueId, onCleanup, onMount, splitProps } from "solid-js";
+import { createUniqueId, onSettled, omit } from "solid-js";
 import type { DialogTitleProps } from "./DialogTitle.types";
 import { clsx } from "~/utils";
 import { classes } from "./DialogTitle.styles";
@@ -7,22 +7,22 @@ import { useDialogContentContext } from "../DialogContent";
 export const DialogTitle = (props: DialogTitleProps) => {
   const { setTitleID } = useDialogContentContext();
 
-  const [local, others] = splitProps(props, ["class", "classList"]);
+  const others = omit(props, "class");
 
   const id = createUniqueId();
 
-  onMount(() => {
+  // 挂载后把 id 注册给 DialogSurface（Solid 2 不允许在组件 body 里直接写信号，
+  // 用 onSettled 作为一次性的 setup/teardown）。
+  onSettled(() => {
     setTitleID(id);
+    return () => setTitleID(undefined);
   });
-  // 条件卸载标题时清掉自己写入的 id，避免 aria-labelledby 指向已移除节点。
-  onCleanup(() => setTitleID(undefined));
 
   return (
     <h2
       id={id}
       data-slot="dialog-title"
-      class={clsx(classes, local.class)}
-      classList={local.classList}
+      class={[clsx(classes, props.class)]}
       {...others}
     />
   );

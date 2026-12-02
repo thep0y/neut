@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { rect } from "~tests/lib/positioner/test-utils";
 import { createSelectMiddleware } from "~/components/select/SelectContent/SelectContent.utils";
+import { flush } from "solid-js";
 
 /**
  * `SelectContent.utils` 的定位管线按「是否启用选中项对齐」分成两套配方。
@@ -30,6 +31,7 @@ describe("createSelectMiddleware 配方", () => {
 
     // 关键:选中项对齐时不能有 size —— itemAlign 自己算面板高度，
     // 两套算法同时存在会互相打架（注释里记录的踩坑点）。
+    flush();
     expect(names(middleware)).toEqual([
       "matchWidth",
       "itemAlign",
@@ -37,11 +39,14 @@ describe("createSelectMiddleware 配方", () => {
       "hide",
       "containingBlockOffset",
     ]);
+    flush();
     expect(names(middleware)).not.toContain("size");
   });
 
   it("普通贴边时:offset → flip → shift → matchWidth → size → hide → containingBlockOffset", () => {
     const middleware = createSelectMiddleware(options(false));
+
+    flush();
 
     expect(names(middleware)).toEqual([
       "offset",
@@ -58,6 +63,8 @@ describe("createSelectMiddleware 配方", () => {
     for (const useItemAlign of [true, false]) {
       const middleware = createSelectMiddleware(options(useItemAlign));
 
+      flush();
+
       expect(middleware.at(-1)?.name).toBe("containingBlockOffset");
     }
   });
@@ -66,6 +73,7 @@ describe("createSelectMiddleware 配方", () => {
     const middleware = createSelectMiddleware(options(true));
 
     const shift = middleware.find((m) => m.name === "shift");
+    flush();
     expect(shift).toBeDefined();
   });
 
@@ -107,8 +115,10 @@ describe("createSelectMiddleware 配方", () => {
       });
 
       // apply 回调把可用高度透传给上层（用于设置 max-height）
+      flush();
       expect(onAvailableHeightChange).toHaveBeenCalledTimes(1);
       // 视口高 800，浮层顶在 200 => 可用 600
+      flush();
       expect(onAvailableHeightChange).toHaveBeenCalledWith(600);
     } finally {
       Reflect.deleteProperty(document.documentElement, "clientWidth");
@@ -138,6 +148,8 @@ describe("matchReferenceWidth", () => {
       },
       middlewareData: {},
     });
+
+    flush();
 
     expect(result.data).toEqual({ width: 240 });
   });

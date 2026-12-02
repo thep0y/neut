@@ -1,9 +1,10 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { For } from "solid-js";
+import { For, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TimePickerContext } from "~/components/time-picker/TimePicker/TimePicker.context";
 import type { TimePickerUnit } from "~/components/time-picker/TimePicker/TimePicker.types";
 import { useTimePickerColumn } from "~/components/time-picker/TimePickerColumn/useTimePickerColumn";
+import { createRefEffect } from "~/utils";
 import {
   createFakeTimePickerContext,
   type FakeTimePickerContextOptions,
@@ -24,11 +25,11 @@ function ColumnProbe(props: { unit: TimePickerUnit }) {
 
   return (
     <div
-      ref={hook.attachList}
+      ref={createRefEffect(hook.attachList)}
       role="listbox"
       data-unit={props.unit}
       aria-activedescendant={hook.activeOptionId()}
-      tabIndex={0}
+      tabindex={0}
     >
       <For each={hook.options()}>
         {(option) => (
@@ -63,9 +64,9 @@ function mountColumns(
   }
 
   const view = render(() => (
-    <TimePickerContext.Provider value={fake.ctx}>
+    <TimePickerContext value={fake.ctx}>
       <For each={fake.ctx.units()}>{(unit) => <ColumnProbe unit={unit} />}</For>
-    </TimePickerContext.Provider>
+    </TimePickerContext>
   ));
 
   const list = (unit: TimePickerUnit): HTMLElement =>
@@ -82,6 +83,8 @@ describe("useTimePickerColumn - 选项与高亮", () => {
   it("选项来自 ctx.getOptions，并按 unit 渲染", () => {
     const { list } = mountColumns();
 
+    flush();
+
     expect(
       Array.from(list("hour").querySelectorAll("[data-value]")).map((el) =>
         el.getAttribute("data-value"),
@@ -93,11 +96,15 @@ describe("useTimePickerColumn - 选项与高亮", () => {
     const { list } = mountColumns({ initialValues: { hour: 1 } });
     const selected = list("hour").querySelector('[data-value="1"]')!;
 
+    flush();
+
     expect(list("hour")).toHaveAttribute("aria-activedescendant", selected.id);
   });
 
   it("无值时不做悬空的高亮", () => {
     const { list } = mountColumns();
+
+    flush();
 
     expect(list("hour")).not.toHaveAttribute("aria-activedescendant");
   });
@@ -113,6 +120,8 @@ describe("useTimePickerColumn - 选项与高亮", () => {
       initialValues: { minute: 7 },
     });
 
+    flush();
+
     expect(list("minute")).not.toHaveAttribute("aria-activedescendant");
   });
 });
@@ -125,11 +134,18 @@ describe("useTimePickerColumn - 方向键", () => {
       key: "ArrowDown",
     });
 
+    flush();
+
     expect(notPrevented).toBe(false);
+    flush();
     expect(fake.commits).toHaveLength(1);
+    flush();
     expect(fake.commits[0]!.unit).toBe("hour");
+    flush();
     expect(fake.commits[0]!.value).toBe(0);
+    flush();
     expect(fake.commits[0]!.options?.reason).toBe("keyboard");
+    flush();
     expect(fake.commits[0]!.options?.trigger).toBe(list("hour"));
   });
 
@@ -137,6 +153,8 @@ describe("useTimePickerColumn - 方向键", () => {
     const { fake, list } = mountColumns({ initialValues: { hour: 1 } });
 
     fireEvent.keyDown(list("hour"), { key: "ArrowDown" });
+
+    flush();
 
     expect(fake.commits[0]!.value).toBe(2);
   });
@@ -146,6 +164,8 @@ describe("useTimePickerColumn - 方向键", () => {
 
     fireEvent.keyDown(list("hour"), { key: "ArrowDown" });
 
+    flush();
+
     expect(fake.commits[0]!.value).toBe(0);
   });
 
@@ -154,6 +174,8 @@ describe("useTimePickerColumn - 方向键", () => {
 
     fireEvent.keyDown(list("hour"), { key: "ArrowUp" });
 
+    flush();
+
     expect(fake.commits[0]!.value).toBe(2);
   });
 
@@ -161,6 +183,8 @@ describe("useTimePickerColumn - 方向键", () => {
     const { fake, list } = mountColumns({ initialValues: { hour: 0 } });
 
     fireEvent.keyDown(list("hour"), { key: "ArrowUp" });
+
+    flush();
 
     expect(fake.commits[0]!.value).toBe(2);
   });
@@ -172,6 +196,8 @@ describe("useTimePickerColumn - 方向键", () => {
     });
 
     fireEvent.keyDown(list("hour"), { key: "ArrowDown" });
+
+    flush();
 
     expect(fake.commits).toHaveLength(0);
   });
@@ -185,6 +211,8 @@ describe("useTimePickerColumn - 方向键", () => {
     fireEvent.keyDown(list("hour"), { key: "Home" });
     fireEvent.keyDown(list("hour"), { key: "End" });
 
+    flush();
+
     expect(fake.commits).toHaveLength(0);
   });
 
@@ -194,21 +222,30 @@ describe("useTimePickerColumn - 方向键", () => {
     fireEvent.keyDown(list("hour"), { key: "Home" });
     fireEvent.keyDown(list("hour"), { key: "End" });
 
+    flush();
+
     expect(fake.commits.map((c) => c.value)).toEqual([0, 2]);
   });
 
   it("Enter / Space 只阻止默认滚动，不重复提交", () => {
     const { fake, list } = mountColumns({ initialValues: { hour: 1 } });
 
+    flush();
+
     expect(fireEvent.keyDown(list("hour"), { key: "Enter" })).toBe(false);
+    flush();
     expect(fireEvent.keyDown(list("hour"), { key: " " })).toBe(false);
+    flush();
     expect(fake.commits).toHaveLength(0);
   });
 
   it("无法识别的按键不拦截也不提交", () => {
     const { fake, list } = mountColumns({ initialValues: { hour: 1 } });
 
+    flush();
+
     expect(fireEvent.keyDown(list("hour"), { key: "a" })).toBe(true);
+    flush();
     expect(fake.commits).toHaveLength(0);
   });
 
@@ -218,7 +255,10 @@ describe("useTimePickerColumn - 方向键", () => {
       initialValues: { hour: 1 },
     });
 
+    flush();
+
     expect(fireEvent.keyDown(list("hour"), { key: "ArrowDown" })).toBe(true);
+    flush();
     expect(fake.commits).toHaveLength(0);
   });
 
@@ -228,7 +268,10 @@ describe("useTimePickerColumn - 方向键", () => {
       initialValues: { hour: 1 },
     });
 
+    flush();
+
     expect(fireEvent.keyDown(list("hour"), { key: "ArrowDown" })).toBe(true);
+    flush();
     expect(fake.commits).toHaveLength(0);
   });
 });
@@ -241,7 +284,10 @@ describe("useTimePickerColumn - 跨列移动", () => {
 
     fireEvent.keyDown(list("hour"), { key: "ArrowRight" });
 
+    flush();
+
     expect(fake.ctx.activeUnit()).toBe("minute");
+    flush();
     expect(document.activeElement).toBe(list("minute"));
   });
 
@@ -253,7 +299,10 @@ describe("useTimePickerColumn - 跨列移动", () => {
 
     fireEvent.keyDown(list("hour"), { key: "ArrowLeft" });
 
+    flush();
+
     expect(fake.ctx.activeUnit()).toBe("second");
+    flush();
     expect(document.activeElement).toBe(list("second"));
   });
 
@@ -265,7 +314,10 @@ describe("useTimePickerColumn - 跨列移动", () => {
 
     fireEvent.keyDown(list("hour"), { key: "ArrowRight" });
 
+    flush();
+
     expect(fake.ctx.activeUnit()).toBe("second");
+    flush();
     expect(document.activeElement).toBe(list("second"));
   });
 
@@ -275,9 +327,9 @@ describe("useTimePickerColumn - 跨列移动", () => {
       options: smallOptions(),
     });
     const view = render(() => (
-      <TimePickerContext.Provider value={fake.ctx}>
+      <TimePickerContext value={fake.ctx}>
         <ColumnProbe unit="meridiem" />
-      </TimePickerContext.Provider>
+      </TimePickerContext>
     ));
     const list = view.container.querySelector(
       '[data-unit="meridiem"]',
@@ -285,7 +337,10 @@ describe("useTimePickerColumn - 跨列移动", () => {
 
     fireEvent.keyDown(list, { key: "ArrowRight" });
 
+    flush();
+
     expect(fake.ctx.activeUnit()).toBeUndefined();
+    flush();
     expect(document.activeElement).not.toBe(list);
   });
 
@@ -294,53 +349,101 @@ describe("useTimePickerColumn - 跨列移动", () => {
 
     fireEvent.focus(list("minute"));
 
+    flush();
+
     expect(fake.ctx.activeUnit()).toBe("minute");
   });
 });
 
 describe("useTimePickerColumn - 滚动入视与注册", () => {
-  it("挂载后选中值对应的选项会被滚入视野", () => {
-    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+  function mockScrollLayout(
+    list: HTMLElement,
+    option: HTMLElement,
+    layout: {
+      offsetTop: number;
+      offsetHeight: number;
+      clientHeight: number;
+      scrollTop?: number;
+    },
+  ) {
+    Object.defineProperty(option, "offsetTop", {
+      configurable: true,
+      value: layout.offsetTop,
+    });
+    Object.defineProperty(option, "offsetHeight", {
+      configurable: true,
+      value: layout.offsetHeight,
+    });
+    Object.defineProperty(list, "clientHeight", {
+      configurable: true,
+      value: layout.clientHeight,
+    });
+    list.scrollTop = layout.scrollTop ?? 0;
+  }
 
-    mountColumns({ initialValues: { hour: 2 } });
+  it("选中项在视口上方时把列滚到该项顶部", () => {
+    const { fake, list } = mountColumns({ initialValues: { hour: 0 } });
+    const hourList = list("hour");
+    const option = hourList.querySelector<HTMLElement>('[data-value="1"]')!;
 
-    expect(spy).toHaveBeenCalledWith({ block: "nearest" });
-  });
-
-  it("选中值变化时重新滚入视野", () => {
-    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
-    const { fake } = mountColumns({ initialValues: { hour: 0 } });
-
-    spy.mockClear();
+    mockScrollLayout(hourList, option, {
+      offsetTop: 10,
+      offsetHeight: 20,
+      clientHeight: 100,
+      scrollTop: 40,
+    });
     fake.setSelected("hour", 1);
+    flush();
 
-    expect(spy).toHaveBeenCalledTimes(1);
+    expect(hourList.scrollTop).toBe(10);
   });
 
-  it("选中值没有对应选项时不滚动（可选链兜底）", () => {
-    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
-    const { fake } = mountColumns({ initialValues: { hour: 0 } });
+  it("选中项在视口下方时把列滚到该项底部可见", () => {
+    const { fake, list } = mountColumns({ initialValues: { hour: 0 } });
+    const hourList = list("hour");
+    const option = hourList.querySelector<HTMLElement>('[data-value="1"]')!;
 
-    spy.mockClear();
+    mockScrollLayout(hourList, option, {
+      offsetTop: 150,
+      offsetHeight: 20,
+      clientHeight: 100,
+      scrollTop: 0,
+    });
+    fake.setSelected("hour", 1);
+    flush();
+
+    expect(hourList.scrollTop).toBe(70);
+  });
+
+  it("选中值没有对应选项时不改变列滚动", () => {
+    const { fake, list } = mountColumns({ initialValues: { hour: 0 } });
+    const hourList = list("hour");
+    hourList.scrollTop = 30;
+
     fake.setSelected("hour", 99);
+    flush();
 
-    expect(spy).not.toHaveBeenCalled();
+    expect(hourList.scrollTop).toBe(30);
   });
 
-  it("无值时不做滚动查询", () => {
-    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+  it("无值时不做滚动", () => {
+    const { list } = mountColumns();
 
-    mountColumns();
+    flush();
 
-    expect(spy).not.toHaveBeenCalled();
+    expect(list("hour").scrollTop).toBe(0);
   });
 
   it("卸载时注销列元素", () => {
     const { fake, unmount } = mountColumns({ units: ["hour"] });
 
+    flush();
+
     expect(fake.ctx.getColumnElement("hour")).toBeDefined();
 
     unmount();
+
+    flush();
 
     expect(fake.ctx.getColumnElement("hour")).toBeUndefined();
   });

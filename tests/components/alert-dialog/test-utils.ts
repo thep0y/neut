@@ -22,14 +22,12 @@ export interface FakeDialogContextOverrides {
 
 export function fakeDialogContext(overrides: FakeDialogContextOverrides = {}) {
   const [open, setOpen] = createSignal(overrides.open ?? false);
-  const [show, setShow] = createSignal(
-    overrides.show ?? overrides.open ?? false,
-  );
+  const [show] = createSignal(overrides.show ?? overrides.open ?? false);
 
   return {
     open,
     show,
-    setShow,
+    setSurface: () => {},
     setOpen: (next: boolean) => {
       setOpen(next);
       overrides.setOpen?.(next);
@@ -41,7 +39,7 @@ export function dialogContextWrapper(
   value: ReturnType<typeof fakeDialogContext>,
 ) {
   return (props: ParentProps) =>
-    createComponent(DialogContext.Provider, {
+    createComponent(DialogContext, {
       value,
       get children() {
         return props.children;
@@ -64,7 +62,7 @@ export function dialogContentWrapper(
   value: ReturnType<typeof fakeDialogContentContext>,
 ) {
   return (props: ParentProps) =>
-    createComponent(DialogContentContext.Provider, {
+    createComponent(DialogContentContext, {
       value,
       get children() {
         return props.children;

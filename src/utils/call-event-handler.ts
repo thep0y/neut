@@ -1,11 +1,11 @@
 /**
- * 调用用户传入的事件处理器（兼容 Solid 的 `EventHandlerUnion`）。
+ * 调用用户传入的事件处理器（兼容 Solid 2 的 `EventHandlerUnion`）。
  *
- * 为什么需要它：`splitProps` 的 restKeys 提取出的处理器类型是 `EventHandlerUnion`，
+ * 为什么需要它：`omit` 提取出的 rest props 里的处理器类型是 `EventHandlerUnion`，
  * 可能是普通函数，也可能是 Solid 的 **bound handler**，不能直接 `handler(event)` 调用；
  * 而组件内部又必须把"自己的默认行为"和"用户回调"都执行一遍，不能互相覆盖。
  *
- * `EventHandlerUnion` 的两种形态（见 solid-js 的 `jsx.d.ts`）：
+ * `EventHandlerUnion` 的两种形态（见 `@solidjs/web` 的 `jsx.d.ts`）：
  * - 普通函数：`(event) => void`
  * - bound handler：`{ 0: (data, event) => void; 1: data }`——
  *   JSX 里写 `onClick={[handler, data]}` 得到的就是它，调用约定是

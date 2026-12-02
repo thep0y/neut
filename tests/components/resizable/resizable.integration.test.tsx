@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal, Show } from "solid-js";
+import { createSignal, Show, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ResizableHandle } from "~/components/resizable/ResizableHandle";
 import { ResizablePanel } from "~/components/resizable/ResizablePanel";
@@ -64,19 +64,29 @@ interface LayoutOptions {
 }
 
 /** 两面板 + 一分隔条的最小组合 */
+function defined<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => entry !== undefined),
+  ) as Partial<T>;
+}
+
 function renderLayout(options: LayoutOptions = {}) {
   const result = render(() => (
     <ResizablePanelGroup
-      orientation={options.orientation}
-      onLayoutChange={options.onLayoutChange}
+      {...defined({
+        orientation: options.orientation,
+        onLayoutChange: options.onLayoutChange,
+      })}
     >
       <ResizablePanel id="a" defaultSize={50}>
         面板 A
       </ResizablePanel>
       <ResizableHandle
-        disabled={options.disabled}
-        withHandle={options.withHandle}
-        onDragging={options.onDragging}
+        {...defined({
+          disabled: options.disabled,
+          withHandle: options.withHandle,
+          onDragging: options.onDragging,
+        })}
         aria-label="调整"
       />
       <ResizablePanel id="b" defaultSize={50}>
@@ -145,14 +155,21 @@ describe("ResizablePanelGroup", () => {
   it("默认横向：role / data-slot / data-orientation / 类名", () => {
     const { group } = renderLayout();
 
+    flush();
+
     expect(group()).toHaveAttribute("role", "group");
+    flush();
     expect(group()).toHaveAttribute("data-slot", "resizable-panel-group");
+    flush();
     expect(group()).toHaveAttribute("data-orientation", "horizontal");
+    flush();
     expect(group()).toHaveClass("flex");
   });
 
   it("vertical 时写进 data-orientation", () => {
     const { group } = renderLayout({ orientation: "vertical" });
+
+    flush();
 
     expect(group()).toHaveAttribute("data-orientation", "vertical");
   });
@@ -165,7 +182,10 @@ describe("ResizablePanelGroup", () => {
       '[data-slot="resizable-panel-group"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(group).toHaveAttribute("data-testid", "group");
+    flush();
     expect(group).toHaveClass("my-class");
   });
 
@@ -173,19 +193,29 @@ describe("ResizablePanelGroup", () => {
     const { group, handle } = renderLayout();
     await flushInit();
 
+    flush();
+
     expect(document.querySelector("[data-resizable-drag]")).toBeNull();
 
     pointerDown(handle());
+    flush();
 
     const sheet = document.querySelector("[data-resizable-drag]");
+    flush();
     expect(sheet).not.toBeNull();
+    flush();
     expect(sheet?.textContent).toContain("cursor: ew-resize !important");
+    flush();
     expect(document.body.style.userSelect).toBe("none");
+    flush();
     expect(group()).toHaveAttribute("data-dragging", "");
 
     pointerUp(handle());
 
+    flush();
+
     expect(document.querySelector("[data-resizable-drag]")).toBeNull();
+    flush();
     expect(document.body.style.userSelect).toBe("");
   });
 
@@ -194,6 +224,8 @@ describe("ResizablePanelGroup", () => {
     await flushInit();
 
     pointerDown(handle());
+
+    flush();
 
     expect(
       document.querySelector("[data-resizable-drag]")?.textContent,
@@ -206,8 +238,12 @@ describe("ResizablePanel", () => {
     const { panels } = renderLayout();
     await flushInit();
 
+    flush();
+
     expect(panels()[0]).toHaveAttribute("data-panel-id", "a");
+    flush();
     expect(panels()[0]).toHaveAttribute("id", "a");
+    flush();
     expect(panels()[1]).toHaveAttribute("data-panel-id", "b");
   });
 
@@ -215,12 +251,17 @@ describe("ResizablePanel", () => {
     const { panels } = renderLayout();
     await flushInit();
 
+    flush();
+
     expect(panels()[0]).toHaveAttribute("data-panel-size", "50");
+    flush();
     expect(panels()[0].style.flexGrow).toBe("50");
   });
 
   it("初始化前用 defaultSize 作为 fallback", () => {
     const { panels } = renderLayout();
+
+    flush();
 
     expect(panels()[0]).toHaveAttribute("data-panel-size", "50");
   });
@@ -237,8 +278,10 @@ describe("ResizablePanel", () => {
     ) as HTMLElement;
 
     const id = panel.getAttribute("data-panel-id");
+    flush();
     expect(id).toBeTruthy();
     // 自动 id 不写到 DOM 的 id 属性上（只有显式传入才透传）
+    flush();
     expect(panel).not.toHaveAttribute("id");
   });
 
@@ -248,6 +291,8 @@ describe("ResizablePanel", () => {
         <ResizablePanel id="only">A</ResizablePanel>
       </ResizablePanelGroup>
     ));
+
+    flush();
 
     expect(
       container.querySelector('[data-slot="resizable-panel"]'),
@@ -267,8 +312,12 @@ describe("ResizablePanel", () => {
       '[data-slot="resizable-panel"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(panel.style.background).toBe("red");
+    flush();
     expect(panel.style.flexShrink).toBe("1");
+    flush();
     expect(panel.style.flexBasis).toBe("0%");
   });
 
@@ -292,12 +341,17 @@ describe("ResizablePanel", () => {
       '[data-slot="resizable-panel"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(panel.style.backgroundColor).toBe("red");
+    flush();
     expect(panel.getAttribute("style")).not.toContain("border-top-width");
   });
 
   it("脱离 ResizablePanelGroup 使用时抛出中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() =>
       render(() => <ResizablePanel id="a">A</ResizablePanel>),
@@ -345,22 +399,37 @@ describe("ResizablePanel 命令式句柄", () => {
     const { handle, panel } = renderHandleFixture();
     await flushInit();
 
+    flush();
+
     expect(handle()?.getSize()).toBe(50);
+    flush();
     expect(handle()?.isCollapsed()).toBe(false);
+    flush();
     expect(handle()?.isExpanded()).toBe(true);
 
+    flush();
+
     expect(handle()?.collapse()).toBe(true);
+    flush();
     expect(handle()?.isCollapsed()).toBe(true);
+    flush();
     expect(panel()).toHaveAttribute("data-panel-collapsed", "");
+    flush();
     expect(handle()?.getSize()).toBe(0);
 
+    flush();
+
     expect(handle()?.expand()).toBe(true);
+    flush();
     expect(handle()?.isCollapsed()).toBe(false);
+    flush();
     expect(panel()).not.toHaveAttribute("data-panel-collapsed");
     // 折叠前记忆的尺寸
+    flush();
     expect(handle()?.getSize()).toBe(50);
 
     handle()?.resize(20);
+    flush();
     expect(handle()?.getSize()).toBe(20);
   });
 
@@ -369,7 +438,10 @@ describe("ResizablePanel 命令式句柄", () => {
     await flushInit();
 
     handle()?.collapse();
+    flush();
     handle()?.expand();
+
+    flush();
 
     expect(events).toEqual(["resize:0", "collapse", "resize:50", "expand"]);
   });
@@ -386,6 +458,8 @@ describe("ResizablePanel 命令式句柄", () => {
     await flushInit();
 
     handle()?.resize(30);
+
+    flush();
 
     expect(
       container.querySelector('[data-slot="resizable-panel"]'),
@@ -410,7 +484,9 @@ describe("ResizablePanel 命令式句柄", () => {
     handle()?.resize(30);
 
     const panels = container.querySelectorAll('[data-slot="resizable-panel"]');
+    flush();
     expect(panels[0]).toHaveAttribute("data-panel-size", "70");
+    flush();
     expect(panels[1]).toHaveAttribute("data-panel-size", "30");
   });
 
@@ -424,7 +500,10 @@ describe("ResizablePanel 命令式句柄", () => {
       </ResizablePanelGroup>
     ));
 
+    flush();
+
     expect(handle()?.collapse()).toBe(false);
+    flush();
     expect(handle()?.expand()).toBe(false);
   });
 
@@ -433,6 +512,8 @@ describe("ResizablePanel 命令式句柄", () => {
     await flushInit();
 
     unmount();
+
+    flush();
 
     expect(handle()).toBeUndefined();
   });
@@ -443,36 +524,53 @@ describe("ResizableHandle 无障碍契约", () => {
     const { handle } = renderLayout();
     await flushInit();
 
+    flush();
+
     expect(handle()).toHaveAttribute("role", "separator");
+    flush();
     expect(handle()).toHaveAttribute("aria-orientation", "vertical");
+    flush();
     expect(handle()).toHaveAttribute("aria-valuenow", "50");
+    flush();
     expect(handle()).toHaveAttribute("aria-valuemin", "0");
+    flush();
     expect(handle()).toHaveAttribute("aria-valuemax", "100");
+    flush();
     expect(handle()).toHaveAttribute("tabindex", "0");
   });
 
   it("纵向 group 里分隔条是 horizontal", () => {
     const { handle } = renderLayout({ orientation: "vertical" });
 
+    flush();
+
     expect(handle()).toHaveAttribute("aria-orientation", "horizontal");
+    flush();
     expect(handle()).toHaveAttribute("data-orientation", "vertical");
   });
 
   it("disabled 时不可聚焦并标记 data-disabled", () => {
     const { handle } = renderLayout({ disabled: true });
 
+    flush();
+
     expect(handle()).toHaveAttribute("tabindex", "-1");
+    flush();
     expect(handle()).toHaveAttribute("data-disabled", "");
   });
 
   it("withHandle 时渲染抓手", () => {
     const { handle } = renderLayout({ withHandle: true });
 
+    flush();
+
     expect(handle().querySelector("div")).not.toBeNull();
   });
 
   it("默认不渲染抓手", () => {
     const { handle } = renderLayout();
+
+    flush();
 
     expect(handle().querySelector("div")).toBeNull();
   });
@@ -487,7 +585,10 @@ describe("ResizableHandle 无障碍契约", () => {
       '[data-slot="resizable-handle"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(handle).toHaveAttribute("aria-valuenow", "0");
+    flush();
     expect(handle).toHaveAttribute("aria-valuemax", "100");
   });
 });
@@ -504,9 +605,13 @@ describe("ResizableHandle 键盘调整", () => {
 
     fireEvent.keyDown(handle(), { key: "ArrowRight" });
 
+    flush();
+
     expect(panels()[0]).toHaveAttribute("data-panel-size", "52.5");
+    flush();
     expect(panels()[1]).toHaveAttribute("data-panel-size", "47.5");
     // 回归：aria-valuenow 必须跟随尺寸（注册表变化 + store 更新都要能重算）
+    flush();
     expect(handle()).toHaveAttribute("aria-valuenow", "53");
   });
 
@@ -515,6 +620,8 @@ describe("ResizableHandle 键盘调整", () => {
 
     fireEvent.keyDown(handle(), { key: "ArrowLeft" });
 
+    flush();
+
     expect(panels()[0]).toHaveAttribute("data-panel-size", "47.5");
   });
 
@@ -522,9 +629,11 @@ describe("ResizableHandle 键盘调整", () => {
     const { handle, panels } = await setup({ orientation: "vertical" });
 
     fireEvent.keyDown(handle(), { key: "ArrowDown" });
+    flush();
     expect(panels()[0]).toHaveAttribute("data-panel-size", "52.5");
 
     fireEvent.keyDown(handle(), { key: "ArrowUp" });
+    flush();
     expect(panels()[0]).toHaveAttribute("data-panel-size", "50");
   });
 
@@ -534,6 +643,8 @@ describe("ResizableHandle 键盘调整", () => {
 
     fireEvent.keyDown(handle(), { key: "ArrowRight" });
 
+    flush();
+
     expect(panels()[0]).toHaveAttribute("data-panel-size", "47.5");
   });
 
@@ -541,11 +652,15 @@ describe("ResizableHandle 键盘调整", () => {
     const { handle, panels } = await setup();
 
     fireEvent.keyDown(handle(), { key: "Home" });
+    flush();
     expect(panels()[0]).toHaveAttribute("data-panel-size", "0");
+    flush();
     expect(panels()[1]).toHaveAttribute("data-panel-size", "100");
 
     fireEvent.keyDown(handle(), { key: "End" });
+    flush();
     expect(panels()[0]).toHaveAttribute("data-panel-size", "100");
+    flush();
     expect(panels()[1]).toHaveAttribute("data-panel-size", "0");
   });
 
@@ -570,9 +685,11 @@ describe("ResizableHandle 键盘调整", () => {
     ) as HTMLElement;
 
     fireEvent.keyDown(handle, { key: "Enter" });
+    flush();
     expect(panel).toHaveAttribute("data-panel-collapsed", "");
 
     fireEvent.keyDown(handle, { key: " " });
+    flush();
     expect(panel).not.toHaveAttribute("data-panel-collapsed");
   });
 
@@ -597,10 +714,13 @@ describe("ResizableHandle 键盘调整", () => {
     );
 
     fireEvent.keyDown(handle, { key: "Enter" });
+    flush();
     expect(panels[1]).toHaveAttribute("data-panel-collapsed", "");
 
     fireEvent.keyDown(handle, { key: "Enter" });
+    flush();
     expect(panels[1]).not.toHaveAttribute("data-panel-collapsed");
+    flush();
     expect(panels[1]).toHaveAttribute("data-panel-size", "50");
   });
 
@@ -609,7 +729,10 @@ describe("ResizableHandle 键盘调整", () => {
 
     fireEvent.keyDown(handle(), { key: "Enter" });
 
+    flush();
+
     expect(panels()[0]).toHaveAttribute("data-panel-size", "50");
+    flush();
     expect(panels()[1]).toHaveAttribute("data-panel-size", "50");
   });
 
@@ -623,6 +746,8 @@ describe("ResizableHandle 键盘调整", () => {
     });
     handle().dispatchEvent(event);
 
+    flush();
+
     expect(event.defaultPrevented).toBe(false);
   });
 
@@ -630,6 +755,8 @@ describe("ResizableHandle 键盘调整", () => {
     const { handle, panels } = await setup({ disabled: true });
 
     fireEvent.keyDown(handle(), { key: "ArrowRight" });
+
+    flush();
 
     expect(panels()[0]).toHaveAttribute("data-panel-size", "50");
   });
@@ -639,6 +766,8 @@ describe("ResizableHandle 键盘调整", () => {
     group().style.direction = "rtl";
 
     fireEvent.keyDown(handle(), { key: "ArrowLeft" });
+
+    flush();
 
     expect(panels()[0]).toHaveAttribute("data-panel-size", "52.5");
   });
@@ -655,6 +784,8 @@ describe("ResizableHandle 键盘调整", () => {
 
     fireEvent.keyDown(handle, { key: "Home" });
     fireEvent.keyDown(handle, { key: "End" });
+
+    flush();
 
     expect(container.querySelector('[data-slot="resizable-panel"]')).toBeNull();
   });
@@ -673,17 +804,22 @@ describe("ResizableHandle 指针拖拽", () => {
     const { handle, panels } = await setup({ onLayoutChange, onDragging });
 
     pointerDown(handle(), { clientX: 100 });
+    flush();
     expect(onDragging).toHaveBeenCalledWith(true);
 
     pointerMove(handle(), { clientX: 140 });
     // 还没到帧回调：布局未变
+    flush();
     expect(panels()[0]).toHaveAttribute("data-panel-size", "50");
 
     flushFrames();
+    flush();
     expect(panels()[0]).toHaveAttribute("data-panel-size", "60");
 
     pointerUp(handle());
+    flush();
     expect(onDragging).toHaveBeenLastCalledWith(false);
+    flush();
     expect(onLayoutChange).toHaveBeenCalled();
   });
 
@@ -696,6 +832,8 @@ describe("ResizableHandle 指针拖拽", () => {
 
     flushFrames();
 
+    flush();
+
     expect(panels()[0]).toHaveAttribute("data-panel-size", "65");
   });
 
@@ -705,6 +843,8 @@ describe("ResizableHandle 指针拖拽", () => {
     pointerDown(handle(), { clientX: 100 });
     pointerMove(handle(), { clientX: 140 });
     pointerUp(handle());
+
+    flush();
 
     expect(panels()[0]).toHaveAttribute("data-panel-size", "60");
   });
@@ -716,6 +856,8 @@ describe("ResizableHandle 指针拖拽", () => {
     pointerMove(handle(), { clientY: 140 });
     flushFrames();
 
+    flush();
+
     expect(panels()[0]).toHaveAttribute("data-panel-size", "60");
   });
 
@@ -726,6 +868,8 @@ describe("ResizableHandle 指针拖拽", () => {
     pointerDown(handle(), { clientX: 100 });
     pointerMove(handle(), { clientX: 140 });
     flushFrames();
+
+    flush();
 
     expect(panels()[0]).toHaveAttribute("data-panel-size", "40");
   });
@@ -742,6 +886,7 @@ describe("ResizableHandle 指针拖拽", () => {
     flushFrames();
 
     // 1px / 1px * 100 = 100% 增量，但被上一个面板的 max 约束到 100
+    flush();
     expect(panels()[0]).toHaveAttribute("data-panel-size", "100");
   });
 
@@ -751,6 +896,8 @@ describe("ResizableHandle 指针拖拽", () => {
 
     pointerDown(handle());
 
+    flush();
+
     expect(onDragging).not.toHaveBeenCalled();
   });
 
@@ -759,6 +906,8 @@ describe("ResizableHandle 指针拖拽", () => {
     const { handle } = await setup({ onDragging });
 
     pointerDown(handle(), { button: 2 });
+
+    flush();
 
     expect(onDragging).not.toHaveBeenCalled();
   });
@@ -776,6 +925,8 @@ describe("ResizableHandle 指针拖拽", () => {
 
     pointerDown(handle);
 
+    flush();
+
     expect(onDragging).not.toHaveBeenCalled();
   });
 
@@ -785,10 +936,13 @@ describe("ResizableHandle 指针拖拽", () => {
     pointerDown(handle(), { clientX: 100 });
     pointerMove(handle(), { clientX: 140 });
     pointerUp(handle());
+    flush();
     expect(panels()[0]).toHaveAttribute("data-panel-size", "60");
 
     // 测试桩不真正取消帧：这一帧代表「拖拽已结束才到达」的回调
     flushFrames();
+
+    flush();
 
     expect(panels()[0]).toHaveAttribute("data-panel-size", "60");
   });
@@ -798,6 +952,8 @@ describe("ResizableHandle 指针拖拽", () => {
 
     pointerDown(handle(), { clientX: 100 });
     pointerMove(handle(), { clientX: 140 });
+
+    flush();
 
     expect(() => unmount()).not.toThrow();
     flushFrames();
@@ -810,6 +966,8 @@ describe("ResizableHandle 指针拖拽", () => {
     pointerUp(handle());
     flushFrames();
 
+    flush();
+
     expect(panels()[0]).toHaveAttribute("data-panel-size", "50");
   });
 
@@ -819,6 +977,8 @@ describe("ResizableHandle 指针拖拽", () => {
     pointerDown(handle(), { pointerId: 1, clientX: 100 });
     pointerMove(handle(), { pointerId: 2, clientX: 300 });
     flushFrames();
+
+    flush();
 
     expect(panels()[0]).toHaveAttribute("data-panel-size", "50");
   });
@@ -830,6 +990,8 @@ describe("ResizableHandle 指针拖拽", () => {
     captured.clear();
     pointerMove(handle(), { clientX: 140 });
     flushFrames();
+
+    flush();
 
     expect(panels()[0]).toHaveAttribute("data-panel-size", "50");
   });
@@ -872,10 +1034,14 @@ describe("ResizableHandle - 没有相邻面板（回归）", () => {
     await flushInit();
     onLayoutChange.mockClear();
 
+    flush();
+
     expect(() => {
       fireEvent.keyDown(handle, { key: "ArrowRight" });
       fireEvent.keyDown(handle, { key: "ArrowLeft" });
     }).not.toThrow();
+
+    flush();
 
     expect(onLayoutChange).not.toHaveBeenCalled();
   });
@@ -913,6 +1079,8 @@ describe("ResizableHandle - 没有相邻面板（回归）", () => {
     pointerMove(handle, { clientX: 260 });
     flushFrames();
     pointerUp(handle);
+
+    flush();
 
     expect(onLayoutChange).not.toHaveBeenCalled();
   });
@@ -963,7 +1131,10 @@ describe("ResizableHandle - 拖拽中途面板卸载（回归）", () => {
     setShowB(false);
     await flushInit();
 
+    flush();
+
     expect(() => flushFrames()).not.toThrow();
+    flush();
     expect(() => pointerUp(handle)).not.toThrow();
   });
 });

@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Slider } from "~/components/slider/Slider";
 import {
@@ -44,14 +44,19 @@ describe("Slider 组合行为", () => {
       clientX: 50,
     });
 
+    flush();
+
     expect(positionOf(slider.thumbs()[0])).toBe("25%");
-    expect(onValueChange).toHaveBeenCalledWith(25);
+    flush();
+    expect(onValueChange).toHaveBeenCalledWith(25, expect.anything());
   });
 
   it("RTL：根节点带 dir，指针从右往左递增", () => {
     const onValueChange = vi.fn();
     const slider = setup({ defaultValue: 0, dir: "rtl", onValueChange });
     slider.layout();
+
+    flush();
 
     expect(
       slider.container.querySelector('[data-slot="slider"]'),
@@ -63,7 +68,10 @@ describe("Slider 组合行为", () => {
       clientX: 50,
     });
 
-    expect(onValueChange).toHaveBeenCalledWith(75);
+    flush();
+
+    expect(onValueChange).toHaveBeenCalledWith(75, expect.anything());
+    flush();
     expect(positionOf(slider.thumbs()[0])).toBe("75%");
   });
 
@@ -79,8 +87,11 @@ describe("Slider 组合行为", () => {
     });
     fireEvent.pointerMove(slider.control(), { pointerId: 1, clientX: 150 });
 
+    flush();
+
     expect(positionOf(slider.thumbs()[0])).toBe("75%");
-    expect(onValueChange).toHaveBeenLastCalledWith(75);
+    flush();
+    expect(onValueChange).toHaveBeenLastCalledWith(75, expect.anything());
   });
 
   it("没有先 pointerdown（未捕获）时 pointermove 不改变值", () => {
@@ -90,7 +101,10 @@ describe("Slider 组合行为", () => {
 
     fireEvent.pointerMove(slider.control(), { pointerId: 1, clientX: 150 });
 
+    flush();
+
     expect(positionOf(slider.thumbs()[0])).toBe("0%");
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -106,6 +120,8 @@ describe("Slider 组合行为", () => {
     fireEvent.pointerUp(slider.control(), { pointerId: 1 });
     fireEvent.pointerMove(slider.control(), { pointerId: 1, clientX: 150 });
 
+    flush();
+
     expect(positionOf(slider.thumbs()[0])).toBe("25%");
   });
 
@@ -115,9 +131,11 @@ describe("Slider 组合行为", () => {
     const control = slider.control();
 
     fireEvent.pointerDown(control, { button: 0, pointerId: 1, clientX: 30 });
+    flush();
     expect(positionOf(slider.thumbs()[0])).toBe("20%");
 
     fireEvent.pointerMove(control, { pointerId: 1, clientX: 999 });
+    flush();
     expect(positionOf(slider.thumbs()[0])).toBe("100%");
   });
 
@@ -133,9 +151,13 @@ describe("Slider 组合行为", () => {
       clientX: 170,
     });
 
+    flush();
+
     expect(positionOf(slider.thumbs()[0])).toBe("20%");
+    flush();
     expect(positionOf(slider.thumbs()[1])).toBe("85%");
-    expect(onValueChange).toHaveBeenCalledWith([20, 85]);
+    flush();
+    expect(onValueChange).toHaveBeenCalledWith([20, 85], expect.anything());
   });
 
   it("多 thumb：两个 thumb 不允许交叉，被夹在相邻 thumb 旁边一步", () => {
@@ -148,9 +170,13 @@ describe("Slider 组合行为", () => {
       pointerId: 1,
       clientX: 170,
     });
+    flush();
     fireEvent.pointerMove(slider.control(), { pointerId: 1, clientX: 2 });
 
+    flush();
+
     expect(positionOf(slider.thumbs()[0])).toBe("20%");
+    flush();
     expect(positionOf(slider.thumbs()[1])).toBe("21%");
   });
 
@@ -166,8 +192,12 @@ describe("Slider 组合行为", () => {
       clientX: 50,
     });
 
-    expect(onValueChange).toHaveBeenCalledWith([25, 60]);
+    flush();
+
+    expect(onValueChange).toHaveBeenCalledWith([25, 60], expect.anything());
+    flush();
     expect(positionOf(slider.thumbs()[0])).toBe("25%");
+    flush();
     expect(positionOf(slider.thumbs()[1])).toBe("60%");
   });
 
@@ -186,8 +216,12 @@ describe("Slider 组合行为", () => {
       clientY: 50,
     });
 
+    flush();
+
     expect(positionOf(slider.thumbs()[0])).toBe("75%");
-    expect(onValueChange).toHaveBeenCalledWith(75);
+    flush();
+    expect(onValueChange).toHaveBeenCalledWith(75, expect.anything());
+    flush();
     expect(slider.thumbs()[0]).toHaveAttribute("data-orientation", "vertical");
   });
 
@@ -202,26 +236,66 @@ describe("Slider 组合行为", () => {
       cancelable: true,
     });
     fireEvent(thumb, right);
+    flush();
     expect(right.defaultPrevented).toBe(true);
+    flush();
     expect(positionOf(thumb)).toBe("41%");
 
     fireEvent.keyDown(thumb, { key: "ArrowUp" });
+    flush();
     expect(positionOf(thumb)).toBe("42%");
 
     fireEvent.keyDown(thumb, { key: "ArrowLeft" });
+    flush();
     expect(positionOf(thumb)).toBe("41%");
 
     fireEvent.keyDown(thumb, { key: "ArrowDown" });
+    flush();
     expect(positionOf(thumb)).toBe("40%");
 
     fireEvent.keyDown(thumb, { key: "Home" });
+    flush();
     expect(positionOf(thumb)).toBe("0%");
 
     fireEvent.keyDown(thumb, { key: "End" });
+    flush();
     expect(positionOf(thumb)).toBe("100%");
 
-    expect(onValueChange).toHaveBeenNthCalledWith(1, 41);
-    expect(onValueChange).toHaveBeenLastCalledWith(100);
+    flush();
+
+    expect(onValueChange).toHaveBeenNthCalledWith(1, 41, expect.anything());
+    flush();
+    expect(onValueChange).toHaveBeenLastCalledWith(100, expect.anything());
+  });
+
+  it("onValueChange cancel 时拖动不更新值，且 reason=drag", () => {
+    const onValueChange = vi.fn((_v: number | number[], details: any) =>
+      details.cancel(),
+    );
+    const slider = setup({ defaultValue: 40, onValueChange });
+    slider.layout();
+
+    fireEvent.pointerDown(slider.control(), {
+      button: 0,
+      pointerId: 1,
+      clientX: 80,
+    });
+    flush();
+
+    expect(positionOf(slider.thumbs()[0])).toBe("40%");
+    flush();
+    expect(onValueChange.mock.calls[0][1].reason).toBe("drag");
+  });
+
+  it("键盘更新 reason=keyboard", () => {
+    const onValueChange = vi.fn();
+    const slider = setup({ defaultValue: 40, onValueChange });
+    const thumb = slider.thumbs()[0];
+
+    fireEvent.keyDown(thumb, { key: "ArrowRight" });
+    flush();
+
+    expect(onValueChange.mock.calls[0][1].reason).toBe("keyboard");
   });
 
   it("键盘：Shift + 方向键走 10 倍步长", () => {
@@ -229,6 +303,8 @@ describe("Slider 组合行为", () => {
     const thumb = slider.thumbs()[0];
 
     fireEvent.keyDown(thumb, { key: "ArrowRight", shiftKey: true });
+
+    flush();
 
     expect(positionOf(thumb)).toBe("60%");
   });
@@ -243,14 +319,18 @@ describe("Slider 组合行为", () => {
     const thumb = slider.thumbs()[0];
 
     fireEvent.keyDown(thumb, { key: "ArrowUp" });
+    flush();
     expect(positionOf(thumb)).toBe("41%");
 
     fireEvent.keyDown(thumb, { key: "ArrowDown" });
+    flush();
     expect(positionOf(thumb)).toBe("40%");
 
     fireEvent.keyDown(thumb, { key: "ArrowRight" });
     fireEvent.keyDown(thumb, { key: "ArrowLeft" });
+    flush();
     expect(positionOf(thumb)).toBe("40%");
+    flush();
     expect(onValueChange).toHaveBeenCalledTimes(2);
   });
 
@@ -260,9 +340,14 @@ describe("Slider 组合行为", () => {
     slider.layout();
     const thumb = slider.thumbs()[0];
 
+    flush();
+
     expect(slider.control()).toHaveAttribute("data-disabled", "true");
+    flush();
     expect(thumb).toHaveAttribute("data-disabled", "true");
+    flush();
     expect(thumb).toHaveAttribute("aria-disabled", "true");
+    flush();
     expect(thumb).toHaveAttribute("tabindex", "-1");
 
     fireEvent.pointerDown(slider.control(), {
@@ -272,7 +357,10 @@ describe("Slider 组合行为", () => {
     });
     fireEvent.keyDown(thumb, { key: "ArrowRight" });
 
+    flush();
+
     expect(positionOf(thumb)).toBe("40%");
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -287,7 +375,10 @@ describe("Slider 组合行为", () => {
       clientX: 100,
     });
 
-    expect(onValueChange).toHaveBeenCalledWith(50);
+    flush();
+
+    expect(onValueChange).toHaveBeenCalledWith(50, expect.anything());
+    flush();
     expect(positionOf(slider.thumbs()[0])).toBe("20%");
   });
 
@@ -300,9 +391,13 @@ describe("Slider 组合行为", () => {
     });
     slider.layout();
 
+    flush();
+
     expect(positionOf(slider.thumbs()[0])).toBe("20%");
 
     setValue(70);
+
+    flush();
 
     expect(positionOf(slider.thumbs()[0])).toBe("70%");
   });
@@ -328,10 +423,14 @@ describe("Slider 组合行为", () => {
     });
 
     // 拖动坐标 40/200 → 值 20；控件没有把 20 写进内部状态，而是由外部回调回写为 30
+    flush();
     expect(calls).toEqual([20]);
+    flush();
     expect(positionOf(slider.thumbs()[0])).toBe("30%");
 
     setValue(20);
+
+    flush();
 
     expect(positionOf(slider.thumbs()[0])).toBe("20%");
   });
@@ -339,14 +438,19 @@ describe("Slider 组合行为", () => {
   it("indicator 跟随：单 thumb 从 0 拉到当前值", () => {
     const slider = setup({ defaultValue: 30 });
 
+    flush();
+
     expect(slider.indicator().style.getPropertyValue("--start-position")).toBe(
       "0%",
     );
+    flush();
     expect(slider.indicator().style.getPropertyValue("--relative-size")).toBe(
       "30%",
     );
 
     fireEvent.keyDown(slider.thumbs()[0], { key: "End" });
+
+    flush();
 
     expect(slider.indicator().style.getPropertyValue("--relative-size")).toBe(
       "100%",
@@ -356,14 +460,19 @@ describe("Slider 组合行为", () => {
   it("indicator 跟随：双 thumb 覆盖首尾之间的区间", () => {
     const slider = setup({ defaultValue: [20, 60] });
 
+    flush();
+
     expect(slider.indicator().style.getPropertyValue("--start-position")).toBe(
       "20%",
     );
+    flush();
     expect(slider.indicator().style.getPropertyValue("--relative-size")).toBe(
       "40%",
     );
 
     fireEvent.keyDown(slider.thumbs()[1], { key: "ArrowRight" });
+
+    flush();
 
     expect(slider.indicator().style.getPropertyValue("--relative-size")).toBe(
       "41%",

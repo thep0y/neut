@@ -5,6 +5,7 @@ import {
   createRovingNavigation,
   type RovingNavItem,
 } from "~/utils/roving-navigation";
+import { flush } from "solid-js";
 
 /** 构造一批按钮并返回可导航的 item 列表 */
 function buildItems(
@@ -62,6 +63,7 @@ function createKeyboardEvent(
 
 describe("ROVING_NAV_KEYS", () => {
   it("包含四个方向键与 Home/End", () => {
+    flush();
     expect([...ROVING_NAV_KEYS].sort()).toEqual([
       "ArrowDown",
       "ArrowLeft",
@@ -80,49 +82,60 @@ describe("computeNextIndex", () => {
 
   describe("horizontal + ltr", () => {
     it("ArrowRight 前进", () => {
+      flush();
       expect(computeNextIndex("ArrowRight", 0, 3, ltr)).toBe(1);
     });
 
     it("ArrowLeft 后退", () => {
+      flush();
       expect(computeNextIndex("ArrowLeft", 2, 3, ltr)).toBe(1);
     });
 
     it("loop=false 时在末尾按 ArrowRight 停在原地", () => {
+      flush();
       expect(computeNextIndex("ArrowRight", 2, 3, ltr)).toBe(2);
     });
 
     it("loop=false 时在开头按 ArrowLeft 停在原地", () => {
+      flush();
       expect(computeNextIndex("ArrowLeft", 0, 3, ltr)).toBe(0);
     });
 
     it("loop=true 时末尾按 ArrowRight 回到开头", () => {
+      flush();
       expect(computeNextIndex("ArrowRight", 2, 3, { ...ltr, loop: true })).toBe(
         0,
       );
     });
 
     it("loop=true 时开头按 ArrowLeft 跳到末尾", () => {
+      flush();
       expect(computeNextIndex("ArrowLeft", 0, 3, { ...ltr, loop: true })).toBe(
         2,
       );
     });
 
     it("竖直方向键在 horizontal 布局下不接管", () => {
+      flush();
       expect(computeNextIndex("ArrowUp", 1, 3, ltr)).toBeUndefined();
+      flush();
       expect(computeNextIndex("ArrowDown", 1, 3, ltr)).toBeUndefined();
     });
   });
 
   describe("horizontal + rtl", () => {
     it("ArrowLeft 前进（方向反转）", () => {
+      flush();
       expect(computeNextIndex("ArrowLeft", 0, 3, rtl)).toBe(1);
     });
 
     it("ArrowRight 后退（方向反转）", () => {
+      flush();
       expect(computeNextIndex("ArrowRight", 2, 3, rtl)).toBe(1);
     });
 
     it("loop=true 时同样环绕", () => {
+      flush();
       expect(computeNextIndex("ArrowLeft", 2, 3, { ...rtl, loop: true })).toBe(
         0,
       );
@@ -131,64 +144,81 @@ describe("computeNextIndex", () => {
 
   describe("vertical", () => {
     it("ArrowDown 前进", () => {
+      flush();
       expect(computeNextIndex("ArrowDown", 0, 3, vertical)).toBe(1);
     });
 
     it("ArrowUp 后退", () => {
+      flush();
       expect(computeNextIndex("ArrowUp", 2, 3, vertical)).toBe(1);
     });
 
     it("水平方向键在 vertical 布局下不接管", () => {
+      flush();
       expect(computeNextIndex("ArrowLeft", 1, 3, vertical)).toBeUndefined();
+      flush();
       expect(computeNextIndex("ArrowRight", 1, 3, vertical)).toBeUndefined();
     });
   });
 
   describe("Home / End", () => {
     it("Home 跳到第一个", () => {
+      flush();
       expect(computeNextIndex("Home", 2, 5, ltr)).toBe(0);
     });
 
     it("End 跳到最后一个", () => {
+      flush();
       expect(computeNextIndex("End", 0, 5, ltr)).toBe(4);
     });
 
     it("Home/End 在竖直布局下同样生效", () => {
+      flush();
       expect(computeNextIndex("Home", 2, 5, vertical)).toBe(0);
+      flush();
       expect(computeNextIndex("End", 2, 5, vertical)).toBe(4);
     });
 
     it("Home/End 在 rtl 下不受方向影响", () => {
+      flush();
       expect(computeNextIndex("Home", 2, 5, rtl)).toBe(0);
+      flush();
       expect(computeNextIndex("End", 2, 5, rtl)).toBe(4);
     });
   });
 
   it("非导航按键返回 undefined（不接管）", () => {
+    flush();
     expect(computeNextIndex("Enter", 0, 3, ltr)).toBeUndefined();
+    flush();
     expect(computeNextIndex("a", 0, 3, ltr)).toBeUndefined();
+    flush();
     expect(computeNextIndex("Tab", 0, 3, ltr)).toBeUndefined();
   });
 
   it("只有一项时导航始终停在 0", () => {
+    flush();
     expect(computeNextIndex("ArrowRight", 0, 1, ltr)).toBe(0);
+    flush();
     expect(computeNextIndex("ArrowLeft", 0, 1, { ...ltr, loop: true })).toBe(0);
+    flush();
     expect(computeNextIndex("End", 0, 1, ltr)).toBe(0);
   });
 
   it("loop=true 时越界的负数索引被归一到最后一项", () => {
     // ltr + ArrowLeft 从 0：next = -1，环绕后应为 2
+    flush();
     expect(computeNextIndex("ArrowLeft", 0, 3, { ...ltr, loop: true })).toBe(2);
   });
 
   it("rtl + ArrowLeft 从 0 时前进到 1（不越界）", () => {
+    flush();
     expect(computeNextIndex("ArrowLeft", 0, 3, { ...rtl, loop: true })).toBe(1);
   });
 });
 
 describe("createRovingNavigation", () => {
   afterEach(() => {
-    document.body.innerHTML = "";
     vi.restoreAllMocks();
   });
 
@@ -200,7 +230,10 @@ describe("createRovingNavigation", () => {
     elements[0].focus();
     nav.handleKeyDown(createKeyboardEvent(elements[0], "ArrowRight"));
 
+    flush();
+
     expect(document.activeElement).toBe(elements[1]);
+    flush();
     expect(onHighlight).toHaveBeenCalledWith("b");
   });
 
@@ -215,7 +248,10 @@ describe("createRovingNavigation", () => {
 
     nav.handleKeyDown(createKeyboardEvent(elements[0], "ArrowRight"));
 
+    flush();
+
     expect(document.activeElement).toBe(outside);
+    flush();
     expect(onHighlight).not.toHaveBeenCalled();
   });
 
@@ -228,8 +264,12 @@ describe("createRovingNavigation", () => {
     const event = createKeyboardEvent(elements[0], "Enter");
     nav.handleKeyDown(event);
 
+    flush();
+
     expect(document.activeElement).toBe(elements[0]);
+    flush();
     expect(event.defaultPrevented).toBe(false);
+    flush();
     expect(onHighlight).not.toHaveBeenCalled();
   });
 
@@ -240,6 +280,8 @@ describe("createRovingNavigation", () => {
     elements[0].focus();
     const event = createKeyboardEvent(elements[0], "ArrowRight");
     nav.handleKeyDown(event);
+
+    flush();
 
     expect(event.defaultPrevented).toBe(true);
   });
@@ -252,7 +294,10 @@ describe("createRovingNavigation", () => {
     const event = createKeyboardEvent(elements[0], "ArrowRight");
     nav.handleKeyDown(event);
 
+    flush();
+
     expect(event.defaultPrevented).toBe(false);
+    flush();
     expect(document.activeElement).toBe(elements[0]);
   });
 
@@ -264,7 +309,10 @@ describe("createRovingNavigation", () => {
     elements[0].focus();
     nav.handleKeyDown(createKeyboardEvent(elements[0], "ArrowRight"));
 
+    flush();
+
     expect(document.activeElement).toBe(elements[2]);
+    flush();
     expect(onHighlight).toHaveBeenCalledWith("c");
   });
 
@@ -277,7 +325,10 @@ describe("createRovingNavigation", () => {
     const event = createKeyboardEvent(elements[0], "ArrowRight");
     nav.handleKeyDown(event);
 
+    flush();
+
     expect(event.defaultPrevented).toBe(false);
+    flush();
     expect(onHighlight).not.toHaveBeenCalled();
   });
 
@@ -290,8 +341,12 @@ describe("createRovingNavigation", () => {
     const event = createKeyboardEvent(elements[0], "ArrowRight");
     nav.handleKeyDown(event);
 
+    flush();
+
     expect(event.defaultPrevented).toBe(false);
+    flush();
     expect(document.activeElement).toBe(elements[0]);
+    flush();
     expect(onHighlight).not.toHaveBeenCalled();
   });
 
@@ -302,6 +357,8 @@ describe("createRovingNavigation", () => {
     elements[0].focus();
     nav.handleKeyDown(createKeyboardEvent(elements[0], "ArrowRight"));
 
+    flush();
+
     expect(document.activeElement).toBe(elements[1]);
   });
 
@@ -311,9 +368,11 @@ describe("createRovingNavigation", () => {
 
     elements[1].focus();
     nav.handleKeyDown(createKeyboardEvent(elements[1], "End"));
+    flush();
     expect(document.activeElement).toBe(elements[2]);
 
     nav.handleKeyDown(createKeyboardEvent(elements[2], "Home"));
+    flush();
     expect(document.activeElement).toBe(elements[0]);
   });
 
@@ -324,6 +383,8 @@ describe("createRovingNavigation", () => {
     elements[1].focus();
     nav.handleKeyDown(createKeyboardEvent(elements[1], "ArrowRight"));
 
+    flush();
+
     expect(document.activeElement).toBe(elements[1]);
   });
 
@@ -333,6 +394,8 @@ describe("createRovingNavigation", () => {
 
     elements[1].focus();
     nav.handleKeyDown(createKeyboardEvent(elements[1], "ArrowRight"));
+
+    flush();
 
     expect(document.activeElement).toBe(elements[0]);
   });
@@ -359,6 +422,8 @@ describe("createRovingNavigation", () => {
     first.focus();
     nav.handleKeyDown(createKeyboardEvent(first, "ArrowRight"));
 
+    flush();
+
     expect(document.activeElement).toBe(second);
   });
 
@@ -370,6 +435,8 @@ describe("createRovingNavigation", () => {
       elements[0].focus();
       nav.handleKeyDown(createKeyboardEvent(elements[0], "ArrowRight"));
 
+      flush();
+
       expect(document.activeElement).toBe(elements[1]);
     });
 
@@ -379,6 +446,8 @@ describe("createRovingNavigation", () => {
 
       elements[0].focus();
       nav.handleKeyDown(createKeyboardEvent(elements[0], "ArrowLeft"));
+
+      flush();
 
       expect(document.activeElement).toBe(elements[1]);
     });
@@ -392,6 +461,7 @@ describe("createRovingNavigation", () => {
         elements[0].focus();
         // rtl 下 ArrowLeft 前进
         nav.handleKeyDown(createKeyboardEvent(elements[0], "ArrowLeft"));
+        flush();
         expect(document.activeElement).toBe(elements[1]);
       } finally {
         document.documentElement.removeAttribute("dir");
@@ -413,6 +483,8 @@ describe("createRovingNavigation", () => {
       elements[0].focus();
       nav.handleKeyDown(createKeyboardEvent(elements[0], "ArrowLeft"));
 
+      flush();
+
       expect(document.activeElement).toBe(elements[1]);
     });
 
@@ -424,6 +496,7 @@ describe("createRovingNavigation", () => {
       try {
         elements[0].focus();
         nav.handleKeyDown(createKeyboardEvent(elements[0], "ArrowLeft"));
+        flush();
         expect(document.activeElement).toBe(elements[1]);
       } finally {
         document.documentElement.removeAttribute("dir");
@@ -436,6 +509,8 @@ describe("createRovingNavigation", () => {
 
       elements[1].focus();
       nav.handleKeyDown(createKeyboardEvent(elements[1], "ArrowLeft"));
+
+      flush();
 
       expect(document.activeElement).toBe(elements[0]);
     });
@@ -452,6 +527,7 @@ describe("createRovingNavigation", () => {
       try {
         elements[0].focus();
         nav.handleKeyDown(createKeyboardEvent(elements[0], "ArrowLeft"));
+        flush();
         expect(document.activeElement).toBe(elements[1]);
       } finally {
         document.documentElement.removeAttribute("dir");

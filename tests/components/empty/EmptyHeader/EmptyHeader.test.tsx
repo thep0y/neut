@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { EmptyHeader } from "~/components/empty/EmptyHeader/EmptyHeader";
+import { flush } from "solid-js";
 
 /** EmptyHeader：`data-slot="empty-header"` 的 div 部件。 */
 describe("EmptyHeader", () => {
@@ -8,16 +9,21 @@ describe("EmptyHeader", () => {
     const { container } = render(() => <EmptyHeader />);
     const element = container.querySelector('[data-slot="empty-header"]');
 
+    flush();
+
     expect(element?.tagName).toBe("DIV");
   });
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <EmptyHeader class="my-class" classList={{ "is-on": true }} />
+      <EmptyHeader class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="empty-header"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("EmptyHeader", () => {
     ));
     const element = container.querySelector('[data-slot="empty-header"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("空状态");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

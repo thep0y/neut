@@ -12,6 +12,7 @@ import {
   comboboxOptions,
   renderCombobox,
 } from "../test-utils";
+import { flush } from "solid-js";
 
 /**
  * `ComboboxInput`：`InputGroup` + 原生 input 的搜索框。
@@ -40,12 +41,16 @@ describe("ComboboxInput - 渲染", () => {
     renderInput();
 
     const input = bySlot("input-group-control");
+    flush();
     expect(input?.tagName).toBe("INPUT");
+    flush();
     expect(input).toHaveAttribute("placeholder", "搜索");
   });
 
   it("class 透传到 InputGroup 容器", () => {
     renderInput({}, { class: "my-input" });
+
+    flush();
 
     expect(bySlot("input-group")).toHaveClass("my-input");
   });
@@ -53,11 +58,15 @@ describe("ComboboxInput - 渲染", () => {
   it("aria-invalid 透传到输入框", () => {
     renderInput({}, { "aria-invalid": true });
 
+    flush();
+
     expect(comboboxInput()).toHaveAttribute("aria-invalid", "true");
   });
 
   it("children 渲染在输入组末尾", () => {
     renderInput({}, { children: <span data-slot="trailing">尾槽</span> });
+
+    flush();
 
     expect(bySlot("trailing")).toHaveTextContent("尾槽");
   });
@@ -65,11 +74,15 @@ describe("ComboboxInput - 渲染", () => {
   it("根组件 disabled 时输入框禁用", () => {
     renderInput({ disabled: true });
 
+    flush();
+
     expect(comboboxInput()).toBeDisabled();
   });
 
   it("自身 disabled 时输入框禁用", () => {
     renderInput({}, { disabled: true });
+
+    flush();
 
     expect(comboboxInput()).toBeDisabled();
   });
@@ -79,11 +92,15 @@ describe("ComboboxInput - 清空按钮显隐", () => {
   it("showClear 默认 false 时不渲染清空按钮", () => {
     renderInput({ defaultValue: "apple" });
 
+    flush();
+
     expect(bySlot("combobox-clear")).toBeNull();
   });
 
   it("showClear 且有字符串值时渲染清空按钮", () => {
     renderInput({ defaultValue: "apple" }, { showClear: true });
+
+    flush();
 
     expect(bySlot("combobox-clear")).not.toBeNull();
   });
@@ -91,17 +108,23 @@ describe("ComboboxInput - 清空按钮显隐", () => {
   it("showClear 但值为 null 时不渲染", () => {
     renderInput({ value: null }, { showClear: true });
 
+    flush();
+
     expect(bySlot("combobox-clear")).toBeNull();
   });
 
   it("showClear 但值为空字符串时不渲染", () => {
     renderInput({ value: "" }, { showClear: true });
 
+    flush();
+
     expect(bySlot("combobox-clear")).toBeNull();
   });
 
   it("showClear 且多选值为空数组时不渲染", () => {
     renderInput({ multiple: true, defaultValue: [] }, { showClear: true });
+
+    flush();
 
     expect(bySlot("combobox-clear")).toBeNull();
   });
@@ -112,11 +135,15 @@ describe("ComboboxInput - 清空按钮显隐", () => {
       { showClear: true },
     );
 
+    flush();
+
     expect(bySlot("combobox-clear")).not.toBeNull();
   });
 
   it("showClear 但 disabled 时不渲染", () => {
     renderInput({ disabled: true, defaultValue: "apple" }, { showClear: true });
+
+    flush();
 
     expect(bySlot("combobox-clear")).toBeNull();
   });
@@ -129,6 +156,8 @@ describe("ComboboxInput - 输入与开关", () => {
 
     await user.type(comboboxInput(), "ban");
 
+    flush();
+
     expect(comboboxOptions().map((o) => o.textContent)).toEqual(["banana"]);
   });
 
@@ -139,6 +168,8 @@ describe("ComboboxInput - 输入与开关", () => {
 
     await user.type(comboboxInput(), "a");
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -148,6 +179,8 @@ describe("ComboboxInput - 输入与开关", () => {
 
     fireEvent.focus(comboboxInput());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -156,6 +189,8 @@ describe("ComboboxInput - 输入与开关", () => {
     renderInput({ open: false, onOpenChange });
 
     fireEvent.click(comboboxInput());
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
@@ -167,7 +202,10 @@ describe("ComboboxInput - 输入与开关", () => {
 
     await user.clear(comboboxInput());
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith(null, expect.anything());
+    flush();
     expect(comboboxInput().value).toBe("");
   });
 
@@ -177,6 +215,8 @@ describe("ComboboxInput - 输入与开关", () => {
     const user = userEvent.setup();
 
     await user.type(comboboxInput(), "b");
+
+    flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
@@ -188,6 +228,8 @@ describe("ComboboxInput - 输入与开关", () => {
 
     await user.type(comboboxInput(), "a");
     await user.clear(comboboxInput());
+
+    flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
@@ -202,7 +244,10 @@ describe("ComboboxInput - 键盘", () => {
       key: "ArrowDown",
     });
 
+    flush();
+
     expect(notCanceled).toBe(false);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
@@ -210,6 +255,10 @@ describe("ComboboxInput - 键盘", () => {
     renderInput({ open: true });
 
     fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+
+    flush();
+
+    flush();
 
     expect(comboboxOptions()[0]).toHaveAttribute("data-highlighted", "");
   });
@@ -226,9 +275,14 @@ describe("ComboboxInput - 键盘", () => {
 
     const notCanceled = fireEvent.keyDown(comboboxInput(), { key: "ArrowUp" });
 
+    flush();
+
     expect(notCanceled).toBe(false);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+    flush();
     expect(comboboxOptions()[2]).toHaveAttribute("data-highlighted", "");
+    flush();
     expect(comboboxOptions()[1]).not.toHaveAttribute("data-highlighted");
   });
 
@@ -236,9 +290,15 @@ describe("ComboboxInput - 键盘", () => {
     renderInput({ open: true, items: ["apple", "banana", "cherry"] });
 
     fireEvent.keyDown(comboboxInput(), { key: "End" });
+
+    flush();
+    flush();
     expect(comboboxOptions()[2]).toHaveAttribute("data-highlighted", "");
 
     fireEvent.keyDown(comboboxInput(), { key: "Home" });
+
+    flush();
+    flush();
     expect(comboboxOptions()[0]).toHaveAttribute("data-highlighted", "");
   });
 
@@ -246,6 +306,10 @@ describe("ComboboxInput - 键盘", () => {
     renderInput({ open: true, items: ["apple", "banana"] });
 
     fireEvent.keyDown(comboboxInput(), { key: "ArrowUp" });
+
+    flush();
+
+    flush();
 
     expect(comboboxOptions()[1]).toHaveAttribute("data-highlighted", "");
   });
@@ -255,7 +319,12 @@ describe("ComboboxInput - 键盘", () => {
 
     fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
 
+    flush();
+
+    flush();
+
     expect(comboboxOptions()).toHaveLength(0);
+    flush();
     expect(document.querySelector("[data-highlighted]")).toBeNull();
   });
 
@@ -264,7 +333,12 @@ describe("ComboboxInput - 键盘", () => {
 
     fireEvent.keyDown(comboboxInput(), { key: "ArrowUp" });
 
+    flush();
+
+    flush();
+
     expect(comboboxOptions()).toHaveLength(0);
+    flush();
     expect(document.querySelector("[data-highlighted]")).toBeNull();
   });
 
@@ -273,7 +347,12 @@ describe("ComboboxInput - 键盘", () => {
     renderInput({ open: true, onValueChange });
 
     fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+
+    flush();
     fireEvent.keyDown(comboboxInput(), { key: "Enter" });
+    flush();
+
+    flush();
 
     expect(onValueChange).toHaveBeenCalledWith("apple", expect.anything());
   });
@@ -284,6 +363,10 @@ describe("ComboboxInput - 键盘", () => {
 
     fireEvent.keyDown(comboboxInput(), { key: "Enter" });
 
+    flush();
+
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -292,6 +375,10 @@ describe("ComboboxInput - 键盘", () => {
     renderInput({ open: false, onValueChange });
 
     fireEvent.keyDown(comboboxInput(), { key: "Enter" });
+
+    flush();
+
+    flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
@@ -302,7 +389,10 @@ describe("ComboboxInput - 键盘", () => {
 
     const notCanceled = fireEvent.keyDown(comboboxInput(), { key: "Escape" });
 
+    flush();
+
     expect(notCanceled).toBe(false);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -312,6 +402,10 @@ describe("ComboboxInput - 键盘", () => {
 
     fireEvent.keyDown(comboboxInput(), { key: "Escape" });
 
+    flush();
+
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -320,6 +414,10 @@ describe("ComboboxInput - 键盘", () => {
     renderInput({ open: false, disabled: true, onOpenChange });
 
     fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+
+    flush();
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -340,12 +438,16 @@ describe("ComboboxInput - Popup 模式自动聚焦", () => {
     ));
     await Promise.resolve();
 
+    flush();
+
     expect(document.activeElement).toBe(comboboxInput());
   });
 
   it("没有外部锚点时不抢焦点", async () => {
     renderCombobox({ open: true, items: ["apple"] }, () => <ComboboxInput />);
     await Promise.resolve();
+
+    flush();
 
     expect(document.activeElement).not.toBe(comboboxInput());
   });
@@ -358,6 +460,8 @@ describe("ComboboxInput - 空列表与边界（回归新增分支）", () => {
 
     for (const key of ["Home", "End", "ArrowDown", "ArrowUp"]) {
       fireEvent.keyDown(target, { key });
+      flush();
+      flush();
       expect(target.getAttribute("aria-activedescendant"), key).toBeNull();
     }
   });
@@ -366,7 +470,12 @@ describe("ComboboxInput - 空列表与边界（回归新增分支）", () => {
     renderInput({ open: true, items: ["apple", "banana", "cherry"] });
 
     fireEvent.keyDown(comboboxInput(), { key: "End" });
+
+    flush();
     fireEvent.keyDown(comboboxInput(), { key: "ArrowUp" });
+    flush();
+
+    flush();
 
     expect(comboboxOptions()[1]).toHaveAttribute("data-highlighted", "");
   });
@@ -375,7 +484,12 @@ describe("ComboboxInput - 空列表与边界（回归新增分支）", () => {
     renderInput({ open: true, items: ["apple", "banana", "cherry"] });
 
     fireEvent.keyDown(comboboxInput(), { key: "Home" });
+
+    flush();
     fireEvent.keyDown(comboboxInput(), { key: "ArrowUp" });
+    flush();
+
+    flush();
 
     expect(comboboxOptions()[2]).toHaveAttribute("data-highlighted", "");
   });
@@ -384,7 +498,12 @@ describe("ComboboxInput - 空列表与边界（回归新增分支）", () => {
     renderInput({ open: true, items: ["apple", "banana", "cherry"] });
 
     fireEvent.keyDown(comboboxInput(), { key: "End" });
+
+    flush();
     fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+    flush();
+
+    flush();
 
     expect(comboboxOptions()[0]).toHaveAttribute("data-highlighted", "");
   });
@@ -393,6 +512,10 @@ describe("ComboboxInput - 空列表与边界（回归新增分支）", () => {
     renderInput({ open: true, items: ["apple", "banana"], disabled: true });
 
     fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+
+    flush();
+
+    flush();
 
     expect(
       comboboxOptions().every(

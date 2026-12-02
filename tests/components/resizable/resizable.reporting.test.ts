@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createLayoutReporting } from "~/components/resizable/resizable.reporting";
 import type { ResizablePanelMeta } from "~/components/resizable/resizable.types";
+import { flush } from "solid-js";
 
 function meta(
   id: string,
@@ -59,11 +60,15 @@ describe("createLayoutReporting snapshot", () => {
   it("按面板顺序整理出布局，并把尺寸四舍五入", () => {
     const { reporting } = setup({ sizes: { a: 33.333333, b: 66.666667 } });
 
+    flush();
+
     expect(reporting.snapshot()).toEqual({ a: 33.33, b: 66.67 });
   });
 
   it("尺寸缺失时按 0 处理", () => {
     const { reporting } = setup({ sizes: {} });
+
+    flush();
 
     expect(reporting.snapshot()).toEqual({ a: 0, b: 0 });
   });
@@ -71,6 +76,8 @@ describe("createLayoutReporting snapshot", () => {
   it("没有面板时得到空布局", () => {
     const { reporting, ctx } = setup();
     ctx.metas = () => [];
+
+    flush();
 
     expect(reporting.snapshot()).toEqual({});
   });
@@ -82,6 +89,8 @@ describe("createLayoutReporting notify / commit", () => {
 
     reporting.notify();
 
+    flush();
+
     expect(onLayoutChange).toHaveBeenCalledWith({ a: 30, b: 70 });
   });
 
@@ -90,6 +99,8 @@ describe("createLayoutReporting notify / commit", () => {
     const { reporting } = setup({ autoSaveId: "g1", storage });
 
     reporting.notify();
+
+    flush();
 
     expect(storage.data.size).toBe(0);
   });
@@ -103,10 +114,24 @@ describe("createLayoutReporting notify / commit", () => {
 
     reporting.commit();
 
+    flush();
+
     expect(onLayoutChange).toHaveBeenCalledWith({ a: 30, b: 70 });
+    flush();
     expect(storage.getItem("neut-resizable:g1")).toBe(
       JSON.stringify({ a: 30, b: 70 }),
     );
+  });
+
+  it("全 0 布局不覆盖已持久化的有效布局", () => {
+    const storage = fakeStorage({ "neut-resizable:g1": '{"a":50,"b":50}' });
+    const { reporting } = setup({ autoSaveId: "g1", storage });
+
+    reporting.commit({ a: 0, b: 0 });
+
+    flush();
+
+    expect(storage.getItem("neut-resizable:g1")).toBe('{"a":50,"b":50}');
   });
 
   it("没有 autoSaveId 时 commit 只回调", () => {
@@ -115,7 +140,10 @@ describe("createLayoutReporting notify / commit", () => {
 
     reporting.commit();
 
+    flush();
+
     expect(onLayoutChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(storage.data.size).toBe(0);
   });
 });
@@ -127,11 +155,15 @@ describe("createLayoutReporting readSaved", () => {
     });
     const { reporting } = setup({ autoSaveId: "g1", storage });
 
+    flush();
+
     expect(reporting.readSaved()).toEqual({ a: 40, b: 60 });
   });
 
   it("没有保存过时返回 undefined", () => {
     const { reporting } = setup({ autoSaveId: "g1", storage: fakeStorage() });
+
+    flush();
 
     expect(reporting.readSaved()).toBeUndefined();
   });
@@ -144,7 +176,10 @@ describe("createLayoutReporting readSaved", () => {
     } as unknown as Storage;
     const { reporting } = setup({ autoSaveId: "g1", storage });
 
+    flush();
+
     expect(() => reporting.readSaved()).not.toThrow();
+    flush();
     expect(reporting.readSaved()).toBeUndefined();
   });
 });
@@ -156,6 +191,8 @@ describe("createLayoutReporting reportSizeChange", () => {
     const target = meta("a", { onResize });
 
     reporting.reportSizeChange(target, 30, 33.333333);
+
+    flush();
 
     expect(onResize).toHaveBeenCalledWith(33.33);
   });
@@ -173,7 +210,10 @@ describe("createLayoutReporting reportSizeChange", () => {
 
     reporting.reportSizeChange(target, 50, 10);
 
+    flush();
+
     expect(onCollapse).not.toHaveBeenCalled();
+    flush();
     expect(onExpand).not.toHaveBeenCalled();
   });
 
@@ -190,7 +230,10 @@ describe("createLayoutReporting reportSizeChange", () => {
 
     reporting.reportSizeChange(target, 50, 10);
 
+    flush();
+
     expect(onCollapse).toHaveBeenCalledTimes(1);
+    flush();
     expect(onExpand).not.toHaveBeenCalled();
   });
 
@@ -207,7 +250,10 @@ describe("createLayoutReporting reportSizeChange", () => {
 
     reporting.reportSizeChange(target, 10, 50);
 
+    flush();
+
     expect(onExpand).toHaveBeenCalledTimes(1);
+    flush();
     expect(onCollapse).not.toHaveBeenCalled();
   });
 
@@ -225,7 +271,10 @@ describe("createLayoutReporting reportSizeChange", () => {
     reporting.reportSizeChange(target, 40, 60); // 展开 → 展开
     reporting.reportSizeChange(target, 10, 10); // 折叠 → 折叠
 
+    flush();
+
     expect(onCollapse).not.toHaveBeenCalled();
+    flush();
     expect(onExpand).not.toHaveBeenCalled();
   });
 });

@@ -47,3 +47,78 @@ useFontLoader({
 - 模块级缓存已加载字体族，避免重复插入 `<link>`。
 - 卸载时恢复 `data-lang` 原值。
 - 非生产环境遇到未知语言会 `console.warn`。
+
+## useOutsidePress
+
+浮层外部点击关闭的统一入口。只负责开关监听与“是否在外部”的判断，不调用
+`stopPropagation`，外部点击仍会到达真实目标。
+
+```ts
+useOutsidePress({
+  enabled: () => open(),
+  isOutside: (event) => !trigger()?.contains(event.target as Node),
+  onOutside: (event) => close(event),
+  eventName: "pointerdown", // 可选：pointerdown | contextmenu | mousedown
+  capture: true,            // 默认捕获阶段
+});
+```
+
+## usePresence
+
+浮层退出动画期间保持挂载，等待 `animationend` / `transitionend` 或兜底超时后
+再返回 `false`，供 `<Show>` 卸载内容。
+
+```ts
+const mounted = usePresence({
+  visible: () => open(),
+  element: () => contentEl(),
+  waitFor: "animation",   // 默认 animation；Drawer 用 transition
+  fallbackMs: 300,        // 可选，默认 EXIT_FALLBACK_MS
+  suppressExitAnimation: () => skipExit(), // 可选：抢占时立即卸载
+  clearSuppressExitAnimation: () => clearSkipExit(),
+});
+```
+
+- 首次渲染 `visible=false` 时立即视为已退出；元素还没挂载时也不等待。
+- 兜底卸载优先按元素自身的 `animation/transition duration + delay` 计算（加 50ms 缓冲），
+  没有有效时长时才用 `fallbackMs`（默认 300ms），自定义长动画不会被提前卸载。
+- `skipWhenNoAnimation` 为 `true` 时，若元素没有实际 CSS animation 则立即卸载。
+
+## useHoverIntent
+
+Tooltip / HoverCard 共用的 hover 延迟状态机，管理 open/close 定时器与立即开关；
+定时器随组件 owner 释放。
+
+```ts
+const intent = useHoverIntent({
+  open,
+  disabled,
+  commit: (next, reason, event) => setOpen(next, reason, event),
+  openDelay: () => 700,
+  closeDelay: () => 150,
+});
+```
+
+## useMenuFocusReturn
+
+菜单关闭后归还焦点：内部关闭路径由调用方 `restoreFocus()`；受控 open 被外部
+置 false 时 effect 兜底，焦点掉到 body 或仍在即将卸载的内容里才归还。
+
+```ts
+const { restoreFocus, markClosedInternally } = useMenuFocusReturn({
+  open,
+  finalFocus,
+  trigger,
+});
+```
+
+## useFocusTrap
+
+模态浮层的焦点边界：`Tab` / `Shift+Tab` 在容器内首尾循环；打开时记住来源，
+关闭时按 `restoreFocus` 决定是否归还。
+
+```ts
+const { handleKeyDown } = useFocusTrap(open, { restoreFocus: true });
+```
+
+把 `handleKeyDown` 绑到浮层容器的 `onKeyDown` 上即可。

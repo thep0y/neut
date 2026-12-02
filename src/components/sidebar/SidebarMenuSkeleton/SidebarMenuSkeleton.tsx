@@ -1,16 +1,12 @@
-import { mergeProps, Show, splitProps } from "solid-js";
+import { Show, omit, merge } from "solid-js";
 import type { SidebarMenuSkeletonProps } from "./SidebarMenuSkeleton.types";
 import { clsx } from "~/utils";
 import { Skeleton } from "~/components/skeleton";
 
 export const SidebarMenuSkeleton = (props: SidebarMenuSkeletonProps) => {
-  const merged = mergeProps({ showIcon: false } as const, props);
+  const merged = merge({ showIcon: false } as const, props);
 
-  const [local, others] = splitProps(merged, [
-    "showIcon",
-    "class",
-    "classList",
-  ]);
+  const others = omit(merged, "showIcon", "class");
 
   const width = () => `${Math.floor(Math.random() * 40) + 50}%`;
 
@@ -18,11 +14,12 @@ export const SidebarMenuSkeleton = (props: SidebarMenuSkeletonProps) => {
     <div
       data-slot="sidebar-menu-skeleton"
       data-sidebar="menu-skeleton"
-      class={clsx("flex h-8 items-center gap-2 rounded-md px-2", local.class)}
-      classList={local.classList}
+      class={[
+        clsx("flex h-8 items-center gap-2 rounded-md px-2", merged.class),
+      ]}
       {...others}
     >
-      <Show when={local.showIcon}>
+      <Show when={merged.showIcon}>
         <Skeleton class="size-4 rounded-md" data-sidebar="menu-skeleton-icon" />
       </Show>
 

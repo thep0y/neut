@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createComponent, type JSX } from "solid-js";
+import { createComponent } from "solid-js";
 import { vi } from "vitest";
 import { MessageScrollerContext } from "~/components/message-scroller/message-scroller.context";
 import type {
@@ -7,6 +7,7 @@ import type {
   MessageScrollerProviderProps,
 } from "~/components/message-scroller/message-scroller.types";
 import { useMessageScrollerEngine } from "~/components/message-scroller/useMessageScrollerEngine";
+import type { JSX } from "@solidjs/web";
 
 /**
  * `useMessageScrollerEngine` 的测试脚手架。
@@ -21,7 +22,7 @@ export type EngineOptions = Required<
 >;
 
 /**
- * 与 `MessageScrollerProvider` 的 `mergeProps` 默认值保持一致。
+ * 与 `MessageScrollerProvider` 的 `merge` 默认值保持一致。
  * 默认值定义在 Provider 里（引擎本身要求调用方给全），因此测试侧显式复刻一份；
  * 若哪天 Provider 改了默认值，这里的断言会提醒同步（TESTING.md §7 文档联动）。
  */
@@ -381,7 +382,7 @@ export function fakeContext(
 /** Provider 的 wrapper（用 createComponent 以免把 JSX 带进 .ts 文件） */
 export function contextWrapper(value: MessageScrollerContextValue) {
   return (props: { children: JSX.Element }) =>
-    createComponent(MessageScrollerContext.Provider, {
+    createComponent(MessageScrollerContext, {
       value,
       get children() {
         return props.children;

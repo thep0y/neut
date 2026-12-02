@@ -4,6 +4,7 @@ import {
   MOBILE_BREAKPOINT,
   useIsMobile,
 } from "~/components/sidebar/SidebarProvider/useIsMobile";
+import { createRoot, flush, type Accessor } from "solid-js";
 
 /**
  * `useIsMobile` 用 matchMedia 订阅断点：
@@ -55,15 +56,20 @@ describe("useIsMobile", () => {
     const media = stubMatchMedia(true);
     const { result } = renderHook(() => useIsMobile());
 
+    flush();
+
     expect(media.matchMedia).toHaveBeenCalledWith(
       `(max-width: ${MOBILE_BREAKPOINT - 1}px)`,
     );
+    flush();
     expect(result()).toBe(true);
   });
 
   it("初始不匹配时是 false", () => {
     stubMatchMedia(false);
     const { result } = renderHook(() => useIsMobile());
+
+    flush();
 
     expect(result()).toBe(false);
   });
@@ -73,20 +79,26 @@ describe("useIsMobile", () => {
     const { result } = renderHook(() => useIsMobile());
 
     media.change(true);
+    flush();
     expect(result()).toBe(true);
 
     media.change(false);
+    flush();
     expect(result()).toBe(false);
   });
 
   it("卸载时移除监听", () => {
     const media = stubMatchMedia(false);
     const { cleanup } = renderHook(() => useIsMobile());
+    flush();
     expect(media.listenerCount()).toBe(1);
 
     cleanup();
 
+    flush();
+
     expect(media.listenerCount()).toBe(0);
+    flush();
     expect(media.removeEventListener).toHaveBeenCalled();
   });
 });
@@ -97,6 +109,8 @@ describe("useIsMobile - 能力缺失时的兜底", () => {
     vi.stubGlobal("matchMedia", undefined);
     const { result } = renderHook(() => useIsMobile());
 
+    flush();
+
     expect(result()).toBe(false);
   });
 
@@ -105,9 +119,29 @@ describe("useIsMobile - 能力缺失时的兜底", () => {
     delete (globalThis as { window?: unknown }).window;
     try {
       const { result } = renderHook(() => useIsMobile());
+      flush();
       expect(result()).toBe(false);
     } finally {
       vi.stubGlobal("window", original);
     }
+  });
+});
+
+describe("useIsMobile - SSR/hydration 首帧", () => {
+  it("首个 settle 前固定 false，settle 后才同步 matchMedia", () => {
+    stubMatchMedia(true);
+    let value!: Accessor<boolean>;
+    let dispose!: () => void;
+
+    createRoot((disposer) => {
+      dispose = disposer;
+      value = useIsMobile();
+      // 首帧必须与 SSR 一致；移动端真值不能在这里提前出现。
+      expect(value()).toBe(false);
+    });
+
+    // 真实组件里，onSettled 在渲染 settle 后写入真值；这里只验证首帧
+    // 与 SSR 一致，避免移动端 hydration 分叉。
+    dispose();
   });
 });

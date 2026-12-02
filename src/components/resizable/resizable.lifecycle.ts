@@ -5,7 +5,7 @@ import type { PanelSizes } from "./resizable.sizes";
 import type { ResizableLayout, ResizablePanelMeta } from "./resizable.types";
 import { normalizeSizes } from "./resizable.utils";
 
-export interface PanelLifecycleContext {
+interface PanelLifecycleContext {
   /** 按 DOM 顺序排列的面板 */
   metas: () => ResizablePanelMeta[];
   registry: PanelRegistry;
@@ -14,19 +14,21 @@ export interface PanelLifecycleContext {
   readSaved: () => ResizableLayout | undefined;
   /** props 上传入的初始布局 */
   defaultLayout: () => ResizableLayout | undefined;
-  /** 通知 + 持久化 */
-  commit: () => void;
+  /** 通知 + 持久化；可传入刚算出的布局，避免 staged store 读到旧值 */
+  commit: (layout?: ResizableLayout) => void;
   /** 注册表发生变化（挂载/卸载）时的通知，用于让消费方重算 */
   onRegistryChange: () => void;
 }
 
-export interface PanelLifecycle {
+interface PanelLifecycle {
   /** 注册面板并返回注销函数；首个面板挂载会在微任务里做一次初始化 */
   registerPanel: (meta: ResizablePanelMeta) => () => void;
   /** 首次布局：分配初始尺寸并归一化（SSR 与空列表下不动作） */
   initialize: () => void;
   /** 是否已经初始化过 */
   isInitialized: () => boolean;
+  /** 组件卸载：阻止未执行的微任务再写状态 */
+  dispose: () => void;
 }
 
 /**
@@ -42,6 +44,8 @@ export function createPanelLifecycle(
   ctx: PanelLifecycleContext,
 ): PanelLifecycle {
   let initialized = false;
+  let disposed = false;
+  let initializeScheduled = false;
 
   const bounds = () => constraintBounds(ctx.metas());
 
@@ -56,20 +60,28 @@ export function createPanelLifecycle(
   };
 
   const initialize = () => {
-    if (initialized) return;
+    if (initialized || disposed) return;
     // SSR 不计算布局：首屏由 Panel 的 defaultSize fallback 撑起，客户端再归一化
     if (typeof window === "undefined") return;
     if (ctx.metas().length === 0) return;
 
     initialized = true;
-    ctx.sizes.applyAll(normalizeSizes(buildInitial(), bounds()), false);
-    ctx.commit();
+    const values = normalizeSizes(buildInitial(), bounds());
+    ctx.sizes.applyAll(values, false);
+    // store 写入是 staged 的；把刚算出的值直接交给 commit，避免快照读到全 0。
+    const layout: ResizableLayout = {};
+    ctx.metas().forEach((meta, index) => {
+      layout[meta.id] = values[index]!;
+    });
+    ctx.commit(layout);
   };
 
   const scheduleInitialize = () => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || initializeScheduled) return;
+    initializeScheduled = true;
     queueMicrotask(() => {
-      if (!initialized) initialize();
+      initializeScheduled = false;
+      if (!disposed && !initialized) initialize();
     });
   };
 
@@ -88,7 +100,11 @@ export function createPanelLifecycle(
   return {
     initialize,
     isInitialized: () => initialized,
+    dispose() {
+      disposed = true;
+    },
     registerPanel(meta) {
+      if (disposed) return () => {};
       ctx.registry.add(meta);
       ctx.onRegistryChange();
 

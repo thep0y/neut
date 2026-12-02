@@ -2,7 +2,8 @@ import {
   createEffect,
   createSignal,
   createUniqueId,
-  onCleanup,
+  onFlush,
+  onSettled,
   type Accessor,
 } from "solid-js";
 import type { Placement, Positioner, ReferenceElement } from "~/lib";
@@ -19,9 +20,9 @@ import { handleMenuKeyDown } from "../context-menu.keyboard";
 import { createHighlight } from "./context-menu.highlight";
 import { createPopupPositioner } from "./context-menu.positioner";
 import { createItemCollection } from "./context-menu.popup-items";
-import { createTypeahead } from "../context-menu.typeahead";
+import { createTypeahead } from "~/utils/typeahead";
 
-export interface CreateContextMenuPopupOptions {
+interface CreateContextMenuPopupOptions {
   root: ContextMenuContextValue;
   /** 该浮层自身的打开状态(根菜单 = root.open,子菜单 = submenu.open) */
   open: Accessor<boolean>;
@@ -84,7 +85,8 @@ export function createContextMenuPopupRuntime(
 
   const [popupEl, setPopupEl] = createSignal<HTMLElement>();
   const [positionerEl, setPositionerEl] = createSignal<HTMLElement>();
-  const { registerItem, orderedItems, enabledItems } = createItemCollection();
+  const { items, registerItem, orderedItems, enabledItems } =
+    createItemCollection();
   const [openPopupState, setOpenPopupState] =
     createSignal<ContextMenuOpenPopupState>();
   const menuId = `context-menu-popup-${createUniqueId()}`;
@@ -103,6 +105,7 @@ export function createContextMenuPopupRuntime(
   const closeOpenPopup = () => setOpenPopupState(undefined);
 
   const highlight = createHighlight({
+    items,
     orderedItems,
     enabledItems,
     loopFocus,
@@ -128,11 +131,15 @@ export function createContextMenuPopupRuntime(
   });
 
   // 关闭时清空前缀缓冲：500ms 内重新打开不能继续吃旧输入。
-  createEffect(() => {
-    if (!options.open()) typeahead.reset();
-  });
+  createEffect(
+    () => options.open(),
+    (open) => {
+      if (!open) typeahead.reset();
+    },
+  );
 
-  onCleanup(() => typeahead.dispose());
+  // 卸载时清理未到期的定时器；onSettled 的返回值就是 owner 释放时的 teardown。
+  onSettled(() => typeahead.dispose);
 
   const onKeyDown = (event: KeyboardEvent) =>
     handleMenuKeyDown(event, {
@@ -172,7 +179,7 @@ export function createContextMenuPopupRuntime(
 
   /** 浮层挂载完成后的收尾:聚焦 popup(键盘事件依赖它)并高亮第一项 */
   const setupOnOpen = () => {
-    queueMicrotask(() => {
+    onFlush(() => {
       if (!options.open()) return;
       popupEl()?.focus({ preventScroll: true });
       if (activeId() === undefined) {

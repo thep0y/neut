@@ -1,4 +1,4 @@
-import { For, Show, createSignal, onCleanup, onMount } from "solid-js";
+import { For, Show, createSignal, onSettled } from "solid-js";
 import {
   ArrowUp,
   Globe,
@@ -8,7 +8,7 @@ import {
   Plus,
   RotateCw,
   Telescope,
-} from "lucide-solid";
+} from "@lucide/solid";
 import {
   Bubble,
   BubbleContent,
@@ -64,7 +64,7 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-  clsx,
+  createRefEffect,
   useMessageScroller,
   useMessageScrollerScrollable,
   useMessageScrollerVisibility,
@@ -230,7 +230,7 @@ const demoChat = createChat()
 const demoInitialMessages = demoChat.get(0);
 
 function MessageScrollerDemo() {
-  const { messages, status, isBusy, nextMessage, sendMessage, reset } =
+  const { messages, isBusy, nextMessage, sendMessage, reset } =
     useScriptedChat(demoChat, { initialMessages: demoInitialMessages, delayMs: 20 });
 
   return (
@@ -771,7 +771,7 @@ function MessageScrollerPreviousContext() {
 /* --------------------------- Following the Live Edge ------------------------- */
 
 function MessageScrollerStreaming() {
-  const { messages, status, isBusy, nextMessage, sendMessage, reset } =
+  const { messages, isBusy, nextMessage, sendMessage, reset } =
     useScriptedChat(demoChat, { initialMessages: demoInitialMessages, delayMs: 20 });
 
   return (
@@ -880,7 +880,7 @@ function OpeningPositionScroller(props: {
 }) {
   const { scrollToStart, scrollToEnd, scrollToMessage } = useMessageScroller();
 
-  onMount(() => {
+  onSettled(() => {
     const frame = requestAnimationFrame(() => {
       if (props.position === "start") {
         scrollToStart({ behavior: "auto" });
@@ -896,7 +896,7 @@ function OpeningPositionScroller(props: {
         scrollMargin: 64,
       });
     });
-    onCleanup(() => cancelAnimationFrame(frame));
+    return () => cancelAnimationFrame(frame);
   });
 
   return (
@@ -1336,7 +1336,7 @@ function TranscriptOutline() {
         <For each={visibilityUserMessages}>
           {(message) => (
             <span
-              data-current={currentAnchorId() === message.id}
+              data-current={currentAnchorId() === message.id ? "true" : "false"}
               class="h-0.5 w-4 rounded-full bg-muted-foreground/40 data-[current=true]:bg-foreground"
             />
           )}
@@ -1508,13 +1508,13 @@ function StatusBar() {
   ];
   return (
     <div class="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-wrap gap-1.5">
-      <For each={states()}>
+      <For each={states()} keyed={(state) => state.label}>
         {(state) => (
           <span
-            data-on={state.on}
+            data-on={state().on === undefined ? undefined : state().on ? "true" : "false"}
             class="rounded-full border bg-background px-2 py-0.5 text-xs text-muted-foreground data-[on=true]:border-transparent data-[on=true]:bg-primary data-[on=true]:text-primary-foreground"
           >
-            {state.label}
+            {state().label}
           </span>
         )}
       </For>
@@ -1597,18 +1597,20 @@ function VirtualizedTranscript() {
     setViewportHeight(element.clientHeight);
   };
 
-  const attachRef = (node: Element) => {
+  // ref 回调不能注册 onCleanup：用 createRefEffect 的工厂形式返回解绑函数。
+  const attachRef = createRefEffect((node: Element) => {
     element = node as HTMLElement;
     measure();
-    const onScroll = () => element && setScrollTop(element.scrollTop);
-    element.addEventListener("scroll", onScroll, { passive: true });
+    const scroller = element;
+    const onScroll = () => scroller && setScrollTop(scroller.scrollTop);
+    scroller.addEventListener("scroll", onScroll, { passive: true });
     const resize = new ResizeObserver(measure);
-    resize.observe(element);
-    onCleanup(() => {
-      element?.removeEventListener("scroll", onScroll);
+    resize.observe(scroller);
+    return () => {
+      scroller.removeEventListener("scroll", onScroll);
       resize.disconnect();
-    });
-  };
+    };
+  });
 
   const total = virtualMessages.length;
   const startIndex = () =>

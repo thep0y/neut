@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { ItemDescription } from "~/components/item/ItemDescription/ItemDescription";
+import { flush } from "solid-js";
 
 /** ItemDescription：`data-slot="item-description"` 的 p 包装层。 */
 describe("ItemDescription", () => {
@@ -8,16 +9,21 @@ describe("ItemDescription", () => {
     const { container } = render(() => <ItemDescription />);
     const element = container.querySelector('[data-slot="item-description"]');
 
+    flush();
+
     expect(element?.tagName).toBe("P");
   });
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <ItemDescription class="my-class" classList={{ "is-on": true }} />
+      <ItemDescription class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="item-description"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("ItemDescription", () => {
     ));
     const element = container.querySelector('[data-slot="item-description"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("标签");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

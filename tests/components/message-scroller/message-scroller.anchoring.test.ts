@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createAnchoring } from "~/components/message-scroller/message-scroller.anchoring";
 import { createScrollCommands } from "~/components/message-scroller/message-scroller.commands";
@@ -21,13 +21,11 @@ import {
  */
 
 beforeEach(() => {
-  document.body.innerHTML = "";
   vi.useFakeTimers();
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -138,6 +136,8 @@ describe("createAnchoring handleContentChange 守卫", () => {
     const { result, setContent } = setup();
     setContent(undefined);
 
+    flush();
+
     expect(() => result.anchoring.handleContentChange()).not.toThrow();
   });
 
@@ -145,15 +145,21 @@ describe("createAnchoring handleContentChange 守卫", () => {
     const { result, content } = setup({ withViewport: false });
     addRowAtOffset(content, "m1", { offset: 0, height: 900, scrollTop: 0 });
 
+    flush();
+
     expect(() => result.anchoring.handleContentChange()).not.toThrow();
+    flush();
     expect(result.state.scrollableEnd()).toBe(false);
   });
 
   it("会话为空时清掉 pendingScroll", () => {
     const { result } = setup({ defaultScrollPosition: "end" });
+    flush();
     expect(result.anchoring.pendingScroll()).toBe(true);
 
     result.anchoring.handleContentChange();
+
+    flush();
 
     expect(result.anchoring.pendingScroll()).toBe(false);
   });
@@ -163,6 +169,8 @@ describe("createAnchoring handleContentChange 守卫", () => {
     addRowAtOffset(content, "m1", { offset: 0, height: 900, scrollTop: 0 });
 
     result.anchoring.handleContentChange();
+
+    flush();
 
     expect(result.anchoring.pendingScroll()).toBe(false);
   });
@@ -178,6 +186,7 @@ describe("createAnchoring handleContentChange 守卫", () => {
     result.anchoring.handleContentChange();
 
     // 还是停在读者所在位置（不会再被拉回顶部）
+    flush();
     expect(viewport.scrollTop).toBe(300);
   });
 });
@@ -191,6 +200,8 @@ describe("createAnchoring 无 id 子节点", () => {
     addRowAtOffset(content, "m1", { offset: 50, height: 200, scrollTop: 0 });
     // 把无 id 的子节点挪到最前面，保证 find 的回调先访问到它
     content.insertBefore(stray, content.firstElementChild);
+
+    flush();
 
     expect(() => result.anchoring.handleContentChange()).not.toThrow();
   });
@@ -216,7 +227,10 @@ describe("createAnchoring prepend 保位守卫", () => {
     content.insertBefore(m1, content.firstElementChild);
     viewport.scrollTop = 0;
 
+    flush();
+
     expect(() => result.anchoring.handleContentChange()).not.toThrow();
+    flush();
     expect(viewport.scrollTop).toBe(0);
   });
 
@@ -237,7 +251,10 @@ describe("createAnchoring prepend 保位守卫", () => {
     content.insertBefore(history, hidden);
     syncRow(hidden, { offset: 800, height: 200, scrollTop: 0 });
 
+    flush();
+
     expect(() => result.anchoring.handleContentChange()).not.toThrow();
+    flush();
     expect(viewport.scrollTop).toBe(0);
   });
 
@@ -253,6 +270,8 @@ describe("createAnchoring prepend 保位守卫", () => {
     history.setAttribute("data-scroll-anchor", "false");
     stubRect(history, { top: 0, bottom: 200 });
     content.insertBefore(history, content.firstElementChild);
+
+    flush();
 
     expect(() => result.anchoring.handleContentChange()).not.toThrow();
   });
@@ -277,6 +296,8 @@ describe("createAnchoring prepend 保位守卫", () => {
 
     result.anchoring.handleContentChange();
 
+    flush();
+
     expect(viewport.scrollTop).toBe(0);
   });
 });
@@ -288,12 +309,15 @@ describe("createAnchoring 排队补滚守卫", () => {
     result.anchoring.notifyMessageRegistered("unknown");
     await flushFrames();
 
+    flush();
+
     expect(result.anchoring.pendingScroll()).toBe(true);
   });
 
   it("重复通知同一个 id 只排一帧", async () => {
     const { result, registered } = setup({ defaultScrollPosition: "start" });
     result.anchoring.handleContentChange();
+    flush();
     expect(result.anchoring.scrollToMessage("later")).toBe(true);
 
     const raf = vi.spyOn(window, "requestAnimationFrame");
@@ -301,6 +325,8 @@ describe("createAnchoring 排队补滚守卫", () => {
     result.anchoring.notifyMessageRegistered("later");
     const afterFirst = raf.mock.calls.length;
     result.anchoring.notifyMessageRegistered("later");
+
+    flush();
 
     expect(raf.mock.calls.length).toBe(afterFirst);
     await flushFrames();
@@ -317,6 +343,8 @@ describe("createAnchoring scrollToMessage 排队", () => {
     stubRect(ghost, { top: 0, bottom: 10 });
     registered.set("ghost", ghost);
 
+    flush();
+
     expect(result.anchoring.scrollToMessage("ghost")).toBe(true);
   });
 
@@ -324,6 +352,8 @@ describe("createAnchoring scrollToMessage 排队", () => {
     const { result, content } = setup();
     addRowAtOffset(content, "m1", { offset: 0, height: 300, scrollTop: 0 });
     result.anchoring.handleContentChange();
+
+    flush();
 
     expect(result.anchoring.scrollToMessage("missing")).toBe(false);
   });
@@ -337,12 +367,16 @@ describe("createAnchoring dispose", () => {
 
     result.anchoring.dispose();
 
+    flush();
+
     expect(() => result.anchoring.handleContentChange()).not.toThrow();
     await flushFrames();
   });
 
   it("没有待取消的帧时是空操作", () => {
     const { result } = setup();
+
+    flush();
 
     expect(() => result.anchoring.dispose()).not.toThrow();
   });

@@ -14,9 +14,15 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
 
     /* Linting */
+    "paths": {
+      "@neut/ui": ["../src/index.ts"],
+      "~/*": ["../src/*"],
+      "@neut/positioner": ["../packages/positioner/src/index.ts"],
+      "@neut/positioner/*": ["../packages/positioner/src/*"]
+    },
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,

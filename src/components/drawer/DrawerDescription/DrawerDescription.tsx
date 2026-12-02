@@ -1,16 +1,16 @@
-import { createUniqueId, onCleanup, onMount, splitProps } from "solid-js";
+import { createUniqueId, onSettled, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerDescriptionProps } from "./DrawerDescription.types";
 
 export function DrawerDescription(props: DrawerDescriptionProps) {
   const ctx = useDrawerContext("DrawerDescription");
-  const [local, rest] = splitProps(props, ["class", "classList"]);
+  const rest = omit(props, "class");
   const id = `drawer-description-${createUniqueId()}`;
 
-  onMount(() => {
+  onSettled(() => {
     ctx.setDescriptionId(id);
-    onCleanup(() => ctx.setDescriptionId(undefined));
+    return () => ctx.setDescriptionId(undefined);
   });
 
   return (
@@ -18,8 +18,7 @@ export function DrawerDescription(props: DrawerDescriptionProps) {
       {...rest}
       id={id}
       data-slot="drawer-description"
-      class={clsx("text-sm text-balance text-muted-foreground", local.class)}
-      classList={local.classList}
+      class={[clsx("text-sm text-balance text-muted-foreground", props.class)]}
     />
   );
 }

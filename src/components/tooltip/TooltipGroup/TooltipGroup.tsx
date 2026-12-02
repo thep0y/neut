@@ -40,8 +40,6 @@ export function TooltipGroup(props: TooltipGroupProps) {
   const ctx: TooltipGroupContextValue = { registerActive, claim };
 
   return (
-    <TooltipGroupContext.Provider value={ctx}>
-      {props.children}
-    </TooltipGroupContext.Provider>
+    <TooltipGroupContext value={ctx}>{props.children}</TooltipGroupContext>
   );
 }

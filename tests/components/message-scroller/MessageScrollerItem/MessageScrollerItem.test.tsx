@@ -5,6 +5,7 @@ import {
   contextWrapper,
   fakeContext,
 } from "~tests/components/message-scroller/test-utils";
+import { flush } from "solid-js";
 
 /**
  * 一行：把 `messageId` / `scrollAnchor` 映射成引擎读取的 data 属性，
@@ -27,18 +28,23 @@ describe("MessageScrollerItem - 结构", () => {
   it("渲染带 data-slot 的一行", () => {
     const { container } = renderItem({ messageId: "m1" });
 
+    flush();
+
     expect(itemOf(container)?.tagName).toBe("DIV");
   });
 
   it("合并布局类名与外部 class，并应用 classList", () => {
     const { container } = renderItem({
       messageId: "m1",
-      class: "my-row",
-      classList: { "row-active": true },
+      class: ["my-row", { "row-active": true }],
     });
 
+    flush();
+
     expect(itemOf(container)?.className).toContain("[content-visibility:auto]");
+    flush();
     expect(itemOf(container)?.className).toContain("my-row");
+    flush();
     expect(itemOf(container)?.className).toContain("row-active");
   });
 
@@ -48,6 +54,8 @@ describe("MessageScrollerItem - 结构", () => {
       children: <span data-testid="bubble">x</span>,
     });
 
+    flush();
+
     expect(container.querySelector('[data-testid="bubble"]')).not.toBeNull();
   });
 });
@@ -56,11 +64,15 @@ describe("MessageScrollerItem - data 属性", () => {
   it("messageId 映射成 data-message-id", () => {
     const { container } = renderItem({ messageId: "turn-42" });
 
+    flush();
+
     expect(itemOf(container)?.getAttribute("data-message-id")).toBe("turn-42");
   });
 
   it("没有 messageId 时属性缺失（引擎会跳过这类子节点）", () => {
     const { container } = renderItem();
+
+    flush();
 
     expect(itemOf(container)?.hasAttribute("data-message-id")).toBe(false);
   });
@@ -68,16 +80,20 @@ describe("MessageScrollerItem - data 属性", () => {
   it("scrollAnchor 为 true 时输出 'true'（引擎按此字符串判断锚点）", () => {
     const { container } = renderItem({ messageId: "m1", scrollAnchor: true });
 
+    flush();
+
     expect(itemOf(container)?.getAttribute("data-scroll-anchor")).toBe("true");
   });
 
   it("scrollAnchor 为 false 或省略时输出 'false'", () => {
     const explicit = renderItem({ messageId: "m1", scrollAnchor: false });
+    flush();
     expect(itemOf(explicit.container)?.getAttribute("data-scroll-anchor")).toBe(
       "false",
     );
 
     const omitted = renderItem({ messageId: "m2" });
+    flush();
     expect(itemOf(omitted.container)?.getAttribute("data-scroll-anchor")).toBe(
       "false",
     );
@@ -94,12 +110,15 @@ describe("MessageScrollerItem - 与引擎的接线", () => {
       { registerItem },
     );
 
+    flush();
+
     expect(registerItem).toHaveBeenCalledWith({
       id: "m1",
       element: itemOf(container),
     });
 
     unmount();
+    flush();
     expect(unregister).toHaveBeenCalledTimes(1);
   });
 
@@ -107,6 +126,8 @@ describe("MessageScrollerItem - 与引擎的接线", () => {
     const registerItem = vi.fn(() => () => {});
 
     renderItem({}, { registerItem });
+
+    flush();
 
     expect(registerItem).toHaveBeenCalledWith({
       id: undefined,
@@ -118,6 +139,8 @@ describe("MessageScrollerItem - 与引擎的接线", () => {
 describe("MessageScrollerItem - 脱离 Provider", () => {
   it("抛中文错误", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => render(() => <MessageScrollerItem />)).toThrow(
       /<MessageScrollerItem> 必须渲染在 <MessageScrollerProvider> 内部/,

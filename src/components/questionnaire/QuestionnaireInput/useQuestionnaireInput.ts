@@ -2,18 +2,26 @@ import {
   createEffect,
   createSignal,
   createUniqueId,
-  onCleanup,
+  onSettled,
+  untrack,
   type Accessor,
 } from "solid-js";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
-import { hasText, keyShortcutText } from "../questionnaire.utils";
+import {
+  createQuestionnaireChangeDetails,
+  hasText,
+  keyShortcutText,
+} from "../questionnaire.utils";
 
 interface Options {
   type: Accessor<string>;
   defaultValue: Accessor<string | undefined>;
   value: Accessor<string | undefined>;
   disabled: Accessor<boolean | undefined>;
-  onChange?: (event: Event) => void;
+  onChange?: (
+    event: Event,
+    details: { cancel: () => void; readonly isCanceled: boolean },
+  ) => void;
 }
 
 /**
@@ -24,8 +32,9 @@ export function useQuestionnaireInput(options: Options) {
   const item = useQuestionnaireItemContext("QuestionnaireInput");
   const id = createUniqueId();
   const [input, setInput] = createSignal<HTMLInputElement>();
-  const initialFilled = hasText(options.defaultValue());
-  const [internalFilled, setInternalFilled] = createSignal(initialFilled);
+  // 默认填充值用 writable derived signal：允许本地编辑覆盖，默认值变化时可重新派生。
+  const defaultFilled = () => hasText(options.defaultValue());
+  const [internalFilled, setInternalFilled] = createSignal(defaultFilled);
   const [resetSeen, setResetSeen] = createSignal(0);
 
   const controlled = () => options.value() !== undefined;
@@ -34,45 +43,60 @@ export function useQuestionnaireInput(options: Options) {
   const filled = () =>
     controlled() ? hasText(options.value()) : internalFilled();
 
-  onCleanup(item.registerAnswerSelection(id, initialFilled));
-  createEffect(() => item.setAnswerDefault(id, initialFilled));
+  // 初始选中与默认值都是"挂载时登记一次、卸载时注销"的生命周期工作：
+  // 用 onSettled 的 setup + 返回清理函数表达（registerAnswerSelection 返回注销函数）。
+  onSettled(() => item.registerAnswerSelection(id, internalFilled()));
+  onSettled(() => item.setAnswerDefault(id, internalFilled()));
 
-  createEffect(() => {
-    const element = input();
-    if (!element) return;
-    const unregister = item.registerAnswerControl({
-      id,
-      element,
-      type: "input",
-      disabled: isDisabled(),
-    });
-    onCleanup(unregister);
-  });
+  createEffect(
+    () => input(),
+    (element) => {
+      if (!element) return;
+      return item.registerAnswerControl({
+        id,
+        element,
+        type: "input",
+        // 同 Choice：禁用态由 status memo 读取值器，这里只存命令式兜底快照
+        disabled: untrack(isDisabled),
+      });
+    },
+  );
 
-  createEffect(() => {
-    const version = item.resetVersion();
-    if (version === resetSeen()) return;
-    setResetSeen(version);
-    if (!controlled()) setInternalFilled(initialFilled);
-  });
+  // 受控 disabled 变化不再回写 answers，避免 EFFECT_RELAY_TEAR
+  onSettled(() => item.registerAnswerDisabled(id, isDisabled));
 
-  createEffect(() => {
-    const element = input();
-    const value = options.value();
-    if (!element) return;
-    if (controlled()) {
-      item.syncControlledAnswerSelection(id, hasText(value));
-      return;
-    }
-    // 非受控：value 恒为 undefined（受控/非受控由同一个 accessor 判定），
-    // 因此这里没有"按 value 写 defaultValue"的分支——之前那句
-    // `else if (value !== undefined)` 永远不成立，已删除。
-  });
+  createEffect(
+    () => ({
+      version: item.resetVersion(),
+      seen: resetSeen(),
+      controlled: controlled(),
+      element: input(),
+      value: options.value(),
+    }),
+    (state) => {
+      if (state.version === state.seen) return;
+      setResetSeen(state.version);
+      if (!state.controlled) {
+        setInternalFilled(defaultFilled());
+        return;
+      }
+      // 受控值在 reset 后通常没变，JSX 不会重新赋值；显式把 DOM 拉回
+      // 受控值，避免「输入框显示旧文字、FormData 却为空」。
+      if (state.element) state.element.value = state.value!;
+    },
+  );
+
+  // 受控填充态同样改为登记取值器，由 Item 的 selections memo 在同一次
+  // flush 内派生（effect 回写会让读取该题状态的子组件多渲染一帧）。
+  const controlledChecked = () =>
+    controlled() ? hasText(options.value()) : undefined;
+  onSettled(() => item.registerControlledAnswer(id, controlledChecked));
 
   const handleChange = (event: Event) => {
     const target = event.target as HTMLInputElement;
-    options.onChange?.(event);
-    if (event.defaultPrevented) return;
+    const details = createQuestionnaireChangeDetails();
+    options.onChange?.(event, details);
+    if (event.defaultPrevented || details.isCanceled) return;
     const nextFilled = hasText(target.value);
     if (!controlled()) setInternalFilled(nextFilled);
     item.setAnswerSelectionFromInteraction(id, nextFilled);

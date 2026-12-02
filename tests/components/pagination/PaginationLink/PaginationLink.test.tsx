@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { PaginationLink } from "~/components/pagination/PaginationLink/PaginationLink";
+import { createSignal, flush } from "solid-js";
 
 /**
  * PaginationLink：按钮外观的链接。激活态用 outline 变体 + `aria-current=page`，
@@ -15,9 +16,13 @@ describe("PaginationLink - 结构与状态", () => {
     const { container } = render(() => <PaginationLink>1</PaginationLink>);
     const link = linkOf(container)!;
 
+    flush();
+
     expect(link.tagName).toBe("A");
     // isActive 为 undefined → 属性被移除
+    flush();
     expect(link.hasAttribute("data-active")).toBe(false);
+    flush();
     expect(link.hasAttribute("aria-current")).toBe(false);
   });
 
@@ -27,7 +32,10 @@ describe("PaginationLink - 结构与状态", () => {
     ));
     const link = linkOf(container)!;
 
+    flush();
+
     expect(link.getAttribute("aria-current")).toBe("page");
+    flush();
     expect(link.className).toContain("border-border");
   });
 
@@ -35,15 +43,20 @@ describe("PaginationLink - 结构与状态", () => {
     const { container } = render(() => <PaginationLink>3</PaginationLink>);
     const link = linkOf(container)!;
 
+    flush();
+
     expect(link.className).toContain("hover:bg-muted");
+    flush();
     expect(link.className).not.toContain("border-border");
   });
 
   it("size 默认 md，可覆盖（体现在类名上）", () => {
     const medium = render(() => <PaginationLink>4</PaginationLink>);
+    flush();
     expect(linkOf(medium.container)?.className).toContain("h-8");
 
     const small = render(() => <PaginationLink size="sm">4</PaginationLink>);
+    flush();
     expect(linkOf(small.container)?.className).toContain("h-7");
   });
 });
@@ -54,7 +67,10 @@ describe("PaginationLink - page 与 children", () => {
     const { container } = render(() => <PaginationLink page={3} />);
     const link = linkOf(container)!;
 
+    flush();
+
     expect(link.getAttribute("aria-label")).toBe("Page 3");
+    flush();
     expect(link.textContent).toContain("3");
   });
 
@@ -65,6 +81,8 @@ describe("PaginationLink - page 与 children", () => {
       </PaginationLink>
     ));
 
+    flush();
+
     expect(container.querySelector('[data-testid="label"]')).not.toBeNull();
   });
 });
@@ -74,15 +92,18 @@ describe("PaginationLink - 属性透传", () => {
     const { container } = render(() => (
       <PaginationLink
         page={2}
-        class="my-link"
-        classList={{ "is-wide": true }}
+        class={["my-link", { "is-wide": true }]}
         href="/page/2"
       />
     ));
     const link = linkOf(container)!;
 
+    flush();
+
     expect(link.className).toContain("my-link");
+    flush();
     expect(link.className).toContain("is-wide");
+    flush();
     expect(link.getAttribute("href")).toBe("/page/2");
   });
 
@@ -94,6 +115,24 @@ describe("PaginationLink - 属性透传", () => {
 
     linkOf(container)!.click();
 
+    flush();
+
     expect(clicked).toBe(1);
+  });
+});
+
+describe("PaginationLink - 响应式属性", () => {
+  it("外部 href 变化后链接目标跟随更新", () => {
+    const [href, setHref] = createSignal("/page/1");
+    const { container } = render(() => (
+      <PaginationLink href={href()}>1</PaginationLink>
+    ));
+
+    flush();
+    expect(linkOf(container)!.getAttribute("href")).toBe("/page/1");
+
+    setHref("/page/2");
+    flush();
+    expect(linkOf(container)!.getAttribute("href")).toBe("/page/2");
   });
 });

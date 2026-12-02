@@ -18,6 +18,7 @@ import {
   TRACK_PADDING_PX,
   thumbDragRatio,
 } from "~/components/scroll-area/ScrollBar/ScrollBar.utils";
+import { flush } from "solid-js";
 
 /** 构造一个已知的 metrics 快照 */
 function metrics(overrides: Partial<ScrollMetrics> = {}): ScrollMetrics {
@@ -52,19 +53,24 @@ function pointer(coords: { clientX?: number; clientY?: number }): PointerEvent {
 
 describe("ScrollBar.utils - 常量与轴向判断", () => {
   it("最小滑块长度是 20px", () => {
+    flush();
     expect(MIN_THUMB_PX).toBe(20);
   });
 
   it("track 内边距是 2px（对应 p-px）", () => {
+    flush();
     expect(TRACK_PADDING_PX).toBe(2);
   });
 
   it("键盘步长是 40px", () => {
+    flush();
     expect(KEYBOARD_STEP_PX).toBe(40);
   });
 
   it("vertical 判定 true，horizontal 判定 false", () => {
+    flush();
     expect(isVertical("vertical")).toBe(true);
+    flush();
     expect(isVertical("horizontal")).toBe(false);
   });
 });
@@ -78,6 +84,8 @@ describe("ScrollBar.utils - computeThumbStyle", () => {
       202,
     );
 
+    flush();
+
     expect(style).toEqual({ height: "100px", transform: "translateY(50px)" });
   });
 
@@ -89,6 +97,7 @@ describe("ScrollBar.utils - computeThumbStyle", () => {
     );
 
     // 内容区 100px；滑块 25px；偏移 1 → (100-25)*1 = 75
+    flush();
     expect(style).toEqual({ width: "25px", transform: "translateX(75px)" });
   });
 
@@ -100,6 +109,8 @@ describe("ScrollBar.utils - computeThumbStyle", () => {
       1002,
     );
 
+    flush();
+
     expect(style).toEqual({ height: "20px", transform: "translateY(490px)" });
   });
 
@@ -110,6 +121,8 @@ describe("ScrollBar.utils - computeThumbStyle", () => {
       metrics({ thumbRatio: 1, thumbOffset: 1 }),
       0,
     );
+
+    flush();
 
     expect(style).toEqual({ height: "20px", transform: "translateY(0px)" });
   });
@@ -126,25 +139,32 @@ describe("ScrollBar.utils - computeThumbStyle", () => {
       202,
     );
 
+    flush();
+
     expect(atStart.transform).toBe("translateY(0px)");
+    flush();
     expect(atEnd.transform).toBe("translateY(100px)");
   });
 });
 
 describe("ScrollBar.utils - computeAriaValueNow", () => {
   it("0% 滚动位置得到 0", () => {
+    flush();
     expect(computeAriaValueNow(metrics({ thumbOffset: 0 }))).toBe(0);
   });
 
   it("100% 滚动位置得到 100", () => {
+    flush();
     expect(computeAriaValueNow(metrics({ thumbOffset: 1 }))).toBe(100);
   });
 
   it("四舍五入到整数（0.336 → 34）", () => {
+    flush();
     expect(computeAriaValueNow(metrics({ thumbOffset: 0.336 }))).toBe(34);
   });
 
   it("临界向下取整（0.334 → 33）", () => {
+    flush();
     expect(computeAriaValueNow(metrics({ thumbOffset: 0.334 }))).toBe(33);
   });
 });
@@ -160,10 +180,14 @@ describe("ScrollBar.utils - 轴向读写", () => {
       scrollLeft: 40,
     });
 
+    flush();
+
     expect(pointerCoord("vertical", pointer({ clientX: 1, clientY: 7 }))).toBe(
       7,
     );
+    flush();
     expect(scrollPosOf("vertical", vp)).toBe(120);
+    flush();
     expect(maxScrollOf("vertical", vp)).toBe(600);
   });
 
@@ -177,10 +201,14 @@ describe("ScrollBar.utils - 轴向读写", () => {
       scrollLeft: 40,
     });
 
+    flush();
+
     expect(
       pointerCoord("horizontal", pointer({ clientX: 1, clientY: 7 })),
     ).toBe(1);
+    flush();
     expect(scrollPosOf("horizontal", vp)).toBe(40);
+    flush();
     expect(maxScrollOf("horizontal", vp)).toBe(600);
   });
 
@@ -189,7 +217,10 @@ describe("ScrollBar.utils - 轴向读写", () => {
 
     applyScrollPos("vertical", vp, 88);
 
+    flush();
+
     expect(vp.scrollTop).toBe(88);
+    flush();
     expect(vp.scrollLeft).toBe(0);
   });
 
@@ -198,7 +229,10 @@ describe("ScrollBar.utils - 轴向读写", () => {
 
     applyScrollPos("horizontal", vp, 55);
 
+    flush();
+
     expect(vp.scrollLeft).toBe(55);
+    flush();
     expect(vp.scrollTop).toBe(0);
   });
 });
@@ -206,20 +240,25 @@ describe("ScrollBar.utils - 轴向读写", () => {
 describe("ScrollBar.utils - 拖动换算", () => {
   it("比例 = 可滚动距离 / 可用轨道长度", () => {
     // 可用轨道 = 202 - 2 - 100 = 100px；600 / 100 = 6
+    flush();
     expect(thumbDragRatio(600, 202, 100)).toBe(6);
   });
 
   it("滑块占满可用轨道时分母为 0，退化为 1 而不是 Infinity", () => {
     // 可用轨道 = 102 - 2 - 100 = 0
+    flush();
     expect(thumbDragRatio(600, 102, 100)).toBe(1);
   });
 
   it("位移按比例放大后叠加到起始滚动位置", () => {
+    flush();
     expect(scrollFromDrag(100, 10, 6, 600)).toBe(160);
   });
 
   it("结果夹在 [0, maxScroll] 两端", () => {
+    flush();
     expect(scrollFromDrag(100, -1000, 6, 600)).toBe(0);
+    flush();
     expect(scrollFromDrag(100, 1000, 6, 600)).toBe(600);
   });
 });
@@ -229,10 +268,12 @@ describe("ScrollBar.utils - scrollFromTrackClick", () => {
     const rect = { top: 100, left: 0, height: 200, width: 20 };
 
     // (300 - 100) / 200 = 1 → 600
+    flush();
     expect(
       scrollFromTrackClick("vertical", rect, pointer({ clientY: 300 }), 600),
     ).toBe(600);
     // (200 - 100) / 200 = 0.5 → 300
+    flush();
     expect(
       scrollFromTrackClick("vertical", rect, pointer({ clientY: 200 }), 600),
     ).toBe(300);
@@ -242,6 +283,7 @@ describe("ScrollBar.utils - scrollFromTrackClick", () => {
     const rect = { top: 0, left: 50, height: 20, width: 100 };
 
     // (100 - 50) / 100 = 0.5 → 300
+    flush();
     expect(
       scrollFromTrackClick("horizontal", rect, pointer({ clientX: 100 }), 600),
     ).toBe(300);
@@ -249,6 +291,8 @@ describe("ScrollBar.utils - scrollFromTrackClick", () => {
 
   it("track 尺寸为 0（jsdom 无布局）时返回 0，不产生 NaN", () => {
     const rect = { top: 0, left: 0, height: 0, width: 0 };
+
+    flush();
 
     expect(
       scrollFromTrackClick("vertical", rect, pointer({ clientY: 5 }), 600),
@@ -258,60 +302,79 @@ describe("ScrollBar.utils - scrollFromTrackClick", () => {
 
 describe("ScrollBar.utils - keyboardScrollDelta", () => {
   it("方向键按固定步长返回正负值", () => {
+    flush();
     expect(keyboardScrollDelta("ArrowDown", 400)).toBe(40);
+    flush();
     expect(keyboardScrollDelta("ArrowRight", 400)).toBe(40);
+    flush();
     expect(keyboardScrollDelta("ArrowUp", 400)).toBe(-40);
+    flush();
     expect(keyboardScrollDelta("ArrowLeft", 400)).toBe(-40);
   });
 
   it("PageUp / PageDown 用传入的页大小", () => {
+    flush();
     expect(keyboardScrollDelta("PageDown", 400)).toBe(400);
+    flush();
     expect(keyboardScrollDelta("PageUp", 400)).toBe(-400);
   });
 
   it("Home / End 用 ±Infinity 表示两端", () => {
+    flush();
     expect(keyboardScrollDelta("Home", 400)).toBe(-Infinity);
+    flush();
     expect(keyboardScrollDelta("End", 400)).toBe(Infinity);
   });
 
   it("未识别的按键返回 undefined", () => {
+    flush();
     expect(keyboardScrollDelta("Enter", 400)).toBeUndefined();
   });
 });
 
 describe("ScrollBar.utils - scrollFromKeyboard", () => {
   it("普通增量叠加到当前位置并夹在 [0, max]", () => {
+    flush();
     expect(scrollFromKeyboard(100, 40, 600, 1000)).toBe(140);
+    flush();
     expect(scrollFromKeyboard(0, -40, 600, 1000)).toBe(0);
+    flush();
     expect(scrollFromKeyboard(590, 40, 600, 1000)).toBe(600);
   });
 
   it("End(Infinity) 落到内容长度，Home(-Infinity) 落到 0", () => {
+    flush();
     expect(scrollFromKeyboard(100, Infinity, 600, 1000)).toBe(1000);
+    flush();
     expect(scrollFromKeyboard(100, -Infinity, 600, 1000)).toBe(0);
   });
 });
 
 describe("ScrollBar.utils - isScrollBarVisible", () => {
   it("悬停时可见", () => {
+    flush();
     expect(isScrollBarVisible(true, null, "vertical", false)).toBe(true);
   });
 
   it("拖动当前轴时可见", () => {
+    flush();
     expect(isScrollBarVisible(false, "vertical", "vertical", false)).toBe(true);
   });
 
   it("拖动的是另一个轴时不可见", () => {
+    flush();
     expect(isScrollBarVisible(false, "horizontal", "vertical", false)).toBe(
       false,
     );
   });
 
   it("滑块被按压（active）时可见", () => {
+    flush();
     expect(isScrollBarVisible(false, null, "vertical", true)).toBe(true);
   });
 
   it("三者都不满足时不可见", () => {
+    flush();
     expect(isScrollBarVisible(false, null, "vertical", false)).toBe(false);
   });
 });

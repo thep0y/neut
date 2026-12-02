@@ -1,15 +1,14 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { SliderContext } from "~/components/slider/Slider/Slider.context";
 import { SliderThumb } from "~/components/slider/SliderThumb";
 import { type SliderCtx, fakeCtx } from "~tests/components/slider/test-utils";
+import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function wrapper(value: SliderCtx) {
   return (props: { children: JSX.Element }) => (
-    <SliderContext.Provider value={value}>
-      {props.children}
-    </SliderContext.Provider>
+    <SliderContext value={value}>{props.children}</SliderContext>
   );
 }
 
@@ -25,8 +24,12 @@ describe("SliderThumb", () => {
       ),
     });
 
+    flush();
+
     expect(thumb(container)).toHaveAttribute("data-slot", "slider-thumb");
+    flush();
     expect(thumb(container)).toHaveAttribute("data-index", "1");
+    flush();
     expect(thumb(container)).toHaveAttribute("data-orientation", "vertical");
   });
 
@@ -42,10 +45,16 @@ describe("SliderThumb", () => {
       ),
     });
 
+    flush();
+
     expect(thumb(container)).toHaveAttribute("role", "slider");
+    flush();
     expect(thumb(container)).toHaveAttribute("aria-valuenow", "30");
+    flush();
     expect(thumb(container)).toHaveAttribute("aria-valuemin", "10");
+    flush();
     expect(thumb(container)).toHaveAttribute("aria-valuemax", "90");
+    flush();
     expect(thumb(container)).toHaveAttribute("aria-orientation", "horizontal");
   });
 
@@ -56,7 +65,10 @@ describe("SliderThumb", () => {
       ),
     });
 
+    flush();
+
     expect(thumb(container)).toHaveAttribute("aria-orientation", "vertical");
+    flush();
     expect(thumb(container)).toHaveAttribute("aria-valuenow", "60");
   });
 
@@ -64,6 +76,8 @@ describe("SliderThumb", () => {
     const { container } = render(() => <SliderThumb index={1} />, {
       wrapper: wrapper(fakeCtx({ values: () => [20, 60] })),
     });
+
+    flush();
 
     expect(thumb(container).style.getPropertyValue("--position")).toBe("60%");
   });
@@ -73,8 +87,12 @@ describe("SliderThumb", () => {
       wrapper: wrapper(fakeCtx()),
     });
 
+    flush();
+
     expect(thumb(container)).toHaveAttribute("tabindex", "0");
+    flush();
     expect(thumb(container)).toHaveAttribute("aria-disabled", "false");
+    flush();
     expect(thumb(container)).toHaveAttribute("data-disabled", "false");
   });
 
@@ -83,8 +101,12 @@ describe("SliderThumb", () => {
       wrapper: wrapper(fakeCtx({ disabled: () => true })),
     });
 
+    flush();
+
     expect(thumb(container)).toHaveAttribute("tabindex", "-1");
+    flush();
     expect(thumb(container)).toHaveAttribute("aria-disabled", "true");
+    flush();
     expect(thumb(container)).toHaveAttribute("data-disabled", "true");
   });
 
@@ -98,6 +120,8 @@ describe("SliderThumb", () => {
 
     fireEvent.focus(thumb(container));
 
+    flush();
+
     expect(setActiveThumbIndex).toHaveBeenCalledWith(1);
   });
 
@@ -109,7 +133,47 @@ describe("SliderThumb", () => {
 
     fireEvent.keyDown(thumb(container), { key: "ArrowRight" });
 
-    expect(updateValue).toHaveBeenCalledWith(0, 41);
+    flush();
+
+    expect(updateValue).toHaveBeenCalledWith(
+      0,
+      41,
+      expect.anything(),
+      "keyboard",
+    );
+  });
+
+  it("用户 style 与 --position 合并，不被覆盖", () => {
+    const { container } = render(
+      () => <SliderThumb index={0} style={{ color: "red" }} />,
+      {
+        wrapper: wrapper(
+          fakeCtx({ values: () => [40], orientation: () => "horizontal" }),
+        ),
+      },
+    );
+    flush();
+
+    const el = thumb(container);
+    expect(el.style.getPropertyValue("--position")).not.toBe("");
+    expect(el.style.color).toBe("red");
+  });
+
+  it("用户 onKeyDown 先执行，preventDefault 后不再走内部步进", () => {
+    const onKeyDown = vi.fn((event: KeyboardEvent) => event.preventDefault());
+    const updateValue = vi.fn();
+    const { container } = render(
+      () => <SliderThumb index={0} onKeyDown={onKeyDown} />,
+      {
+        wrapper: wrapper(fakeCtx({ values: () => [40], updateValue })),
+      },
+    );
+
+    fireEvent.keyDown(thumb(container), { key: "ArrowRight" });
+    flush();
+
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(updateValue).not.toHaveBeenCalled();
   });
 
   it("透传 class、classList 与其余属性", () => {
@@ -117,16 +181,19 @@ describe("SliderThumb", () => {
       () => (
         <SliderThumb
           index={0}
-          class="my-thumb"
-          classList={{ "is-active": true }}
+          class={["my-thumb", { "is-active": true }]}
           data-testid="thumb"
         />
       ),
       { wrapper: wrapper(fakeCtx()) },
     );
 
+    flush();
+
     expect(thumb(container)).toHaveClass("my-thumb");
+    flush();
     expect(thumb(container)).toHaveClass("is-active");
+    flush();
     expect(thumb(container)).toHaveAttribute("data-testid", "thumb");
   });
 });

@@ -23,7 +23,7 @@ import { cva } from "class-variance-authority";
  * 不会生成对应工具类。
  */
 const toastBase =
-  "pointer-events-auto relative flex w-full items-center gap-2 rounded-lg bg-popover px-3 py-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-200";
+  "pointer-events-auto relative flex w-full items-center gap-2 rounded-lg bg-popover px-3 py-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-[var(--toast-exit-duration)]";
 
 const semanticSuccess =
   "bg-[color-mix(in_oklab,var(--popover),var(--success)_10%)] text-success [&_[data-slot=toast-description]]:text-success/80";

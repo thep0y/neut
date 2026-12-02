@@ -2,6 +2,7 @@ import { fireEvent } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DropdownMenuCheckboxItem } from "~/components/dropdown-menu/DropdownMenuCheckboxItem/DropdownMenuCheckboxItem";
 import { renderOpenMenu, slot, slots, waitForMount } from "../test-utils";
+import { flush } from "solid-js";
 
 function item(): HTMLElement {
   return slot("dropdown-menu-checkbox-item")!;
@@ -19,8 +20,12 @@ describe("DropdownMenuCheckboxItem - 状态属性", () => {
       </DropdownMenuCheckboxItem>
     ));
 
+    flush();
+
     expect(item()).toHaveAttribute("data-inset", "");
+    flush();
     expect(item()).toHaveAttribute("data-disabled", "");
+    flush();
     expect(item()).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -29,8 +34,12 @@ describe("DropdownMenuCheckboxItem - 状态属性", () => {
       <DropdownMenuCheckboxItem>显示工具栏</DropdownMenuCheckboxItem>
     ));
 
+    flush();
+
     expect(item()).toHaveAttribute("data-unchecked", "");
+    flush();
     expect(item()).not.toHaveAttribute("data-checked");
+    flush();
     expect(item().querySelector("svg")).toBeNull();
   });
 });
@@ -47,14 +56,21 @@ describe("DropdownMenuCheckboxItem - 非受控切换", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(item()).toHaveAttribute("data-checked", "");
+    flush();
     expect(item()).not.toHaveAttribute("data-unchecked");
+    flush();
     expect(item().querySelector("svg")).not.toBeNull();
+    flush();
     expect(onCheckedChange).toHaveBeenCalledWith(
       true,
       expect.objectContaining({ reason: "item-press" }),
     );
+    flush();
     expect(slot("dropdown-menu-content")).toBeInTheDocument();
   });
 
@@ -71,7 +87,10 @@ describe("DropdownMenuCheckboxItem - 非受控切换", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(slot("dropdown-menu-content")).toBeInTheDocument();
   });
 
@@ -89,7 +108,10 @@ describe("DropdownMenuCheckboxItem - 非受控切换", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(item()).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(onCheckedChange).toHaveBeenCalledWith(false, expect.anything());
   });
 });
@@ -106,7 +128,10 @@ describe("DropdownMenuCheckboxItem - 阻断与关闭", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onCheckedChange).not.toHaveBeenCalled();
+    flush();
     expect(item()).toHaveAttribute("aria-checked", "false");
   });
 
@@ -124,7 +149,10 @@ describe("DropdownMenuCheckboxItem - 阻断与关闭", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onCheckedChange).not.toHaveBeenCalled();
+    flush();
     expect(item()).toHaveAttribute("aria-checked", "false");
   });
 
@@ -142,10 +170,13 @@ describe("DropdownMenuCheckboxItem - 阻断与关闭", () => {
 
     fireEvent.click(item());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "item-press" }),
     );
+    flush();
     expect(slot("dropdown-menu-content")).toBeNull();
   });
 });
@@ -165,7 +196,9 @@ describe("DropdownMenuCheckboxItem - 字符导航", () => {
     fireEvent.keyDown(slot("dropdown-menu-content")!, { key: "网" });
 
     const items = slots("dropdown-menu-checkbox-item");
+    flush();
     expect(items[0]).toHaveAttribute("data-highlighted", "");
+    flush();
     expect(items[1]).not.toHaveAttribute("data-highlighted");
   });
 });

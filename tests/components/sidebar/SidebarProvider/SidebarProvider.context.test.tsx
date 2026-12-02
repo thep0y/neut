@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarProvider } from "~/components/sidebar/SidebarProvider/SidebarProvider";
 import { useSidebar } from "~/components/sidebar/SidebarProvider/SidebarProvider.context";
+import { flush } from "solid-js";
 
 type SidebarContextValue = ReturnType<typeof useSidebar>;
 
@@ -20,19 +21,24 @@ describe("useSidebar", () => {
       </SidebarProvider>
     ));
 
+    flush();
+
     expect(seen?.open()).toBe(true);
+    flush();
     expect(seen?.state()).toBe("expanded");
   });
 
   it("脱离 SidebarProvider 使用时抛出带信息的错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
 
+    flush();
+
     expect(() =>
       render(() => {
         useSidebar();
         return <div />;
       }),
-    ).toThrow("useSidebar 必须用在 <SidebarProvider> 内部");
+    ).toThrow("<SidebarProvider> 必须渲染在 <SidebarProvider> 内部");
 
     spy.mockRestore();
   });

@@ -32,7 +32,9 @@ toast (state/toast.ts)      # 命令式入口:toast()/success/error/promise/cust
 
 - 全局只有一个 `createStore<ToastT[]>`；`createToast` 是唯一写入入口。
 - 同 id 再次调用：`Object.assign` 原地更新（`message` 缺省时保留原标题），不新增。
-- 新 toast `unshift` 到队首，列表顺序天然为“新 → 旧”。
+- 新 toast 追加到 store 数组末尾（插入队首会用新对象替换 index 0，触发
+  IMMUTABLE_UPDATE_IN_STORE）；对外由 memo 反转，仍保持“新 → 旧”，
+  已有 toast 的对象身份不变。
 - `dismissToast` 只标记 `delete = true`；真正 `removeToast` 在退场动画结束后。
 - `promise`：有 `loading` 时先建 loading；settle 后用同一 id 更新为 success/error；
   resolver 返回 `undefined` 表示“不留提示”，收起 loading。

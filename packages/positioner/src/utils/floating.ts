@@ -18,14 +18,34 @@ export function toPhysicalSide(side: LogicalSide, dir?: string): Side {
   return side;
 }
 
-/** shadcn/Base UI 风格的 side + align 组合成核心库的 Placement */
+/** start/end 在 RTL 下互换（只对上下摆放有意义，左右摆放的 align 是纵向的） */
+function toPhysicalAlignment(
+  align: Alignment | "center",
+  physicalSide: Side,
+  dir?: string,
+): Alignment | "center" {
+  if (align === "center" || dir !== "rtl") return align;
+  if (physicalSide !== "top" && physicalSide !== "bottom") return align;
+  return align === "start" ? "end" : "start";
+}
+
+/**
+ * shadcn/Base UI 风格的 side + align 组合成核心库的 Placement。
+ *
+ * RTL 下 top/bottom 的 `align="start"` 指的是阅读方向的起点（右侧），
+ * 因此必须同时把 align 映射成物理对齐；只映射 side 会让浮层在 RTL 里
+ * 贴到相反的一边（并且 transform-origin 也会跟着错位）。
+ */
 export function toPlacement(
   side: LogicalSide,
   align: Alignment | "center",
   dir?: string,
 ): Placement {
   const physical = toPhysicalSide(side, dir);
-  return align === "center" ? physical : (`${physical}-${align}` as Placement);
+  const physicalAlign = toPhysicalAlignment(align, physical, dir);
+  return physicalAlign === "center"
+    ? physical
+    : (`${physical}-${physicalAlign}` as Placement);
 }
 
 /** 缩放动画锚点落在贴近 trigger 的那条边(不是几何中心) */

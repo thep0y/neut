@@ -1,8 +1,7 @@
-import { Show, splitProps } from "solid-js";
-import { Check } from "lucide-solid";
-import { clsx } from "~/utils";
-import { useContextMenuRadioGroup } from "~/components/context-menu/context-menu.context";
-import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";
+import { Show, omit } from "solid-js";
+import { Check } from "@lucide/solid";
+import { clsx, dataBoolean } from "~/utils";
+import { useMenuRadioItem } from "~/components/context-menu/context-menu.items";
 import {
   dropdownMenuCheckableItemClass,
   dropdownMenuIndicatorClass,
@@ -10,8 +9,8 @@ import {
 import type { DropdownMenuRadioItemProps } from "./DropdownMenuRadioItem.types";
 
 export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
-  const group = useContextMenuRadioGroup("DropdownMenuRadioItem");
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "class",
     "children",
     "value",
@@ -20,41 +19,28 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
     "label",
     "closeOnClick",
     "onClick",
-  ]);
+  );
 
-  const disabled = () => !!local.disabled || group.disabled();
-  const checked = () => group.value() === props.value;
-
-  let element: HTMLDivElement | undefined;
-
-  const entry = useContextMenuEntry({
-    component: "DropdownMenuRadioItem",
-    element: () => element,
-    disabled,
-    label: () => local.label,
-  });
-
-  const handleClick = (e: MouseEvent) => {
-    if (disabled()) return;
-    local.onClick?.(e);
-    if (e.defaultPrevented) return;
-
-    if (!group.setValue(props.value, e)) return;
-
-    if (local.closeOnClick) entry.popup.closeAll("item-press", e);
-  };
+  const { entry, checked, disabled, handleClick, setElement } =
+    useMenuRadioItem({
+      component: "DropdownMenuRadioItem",
+      value: props.value,
+      disabled: () => !!props.disabled,
+      label: () => props.label,
+      shouldClose: () => !!props.closeOnClick,
+      onClick: (event) => props.onClick?.(event),
+    });
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: 菜单项/选项的键盘由外层容器统一处理（焦点留在容器上、用 aria-activedescendant 高亮），条目自身不持有焦点
     <div
-      ref={(el) => {
-        element = el;
-      }}
+      ref={setElement}
       id={entry.id}
       role="menuitemradio"
-      tabIndex={-1}
-      aria-checked={checked()}
+      tabindex={-1}
+      aria-checked={dataBoolean(checked())}
       data-slot="dropdown-menu-radio-item"
-      data-inset={local.inset ? "" : undefined}
+      data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}
       data-unchecked={checked() ? undefined : ""}
       data-highlighted={entry.isActive() ? "" : undefined}
@@ -63,7 +49,7 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
       onClick={handleClick}
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
-      class={clsx(dropdownMenuCheckableItemClass, local.class)}
+      class={clsx(dropdownMenuCheckableItemClass, props.class)}
       {...rest}
     >
       <span class={dropdownMenuIndicatorClass}>
@@ -71,7 +57,7 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
           <Check />
         </Show>
       </span>
-      {local.children}
+      {props.children}
     </div>
   );
 }

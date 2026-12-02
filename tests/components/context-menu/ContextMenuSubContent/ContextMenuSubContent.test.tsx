@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContextMenu } from "~/components/context-menu/ContextMenu/ContextMenu";
 import { ContextMenuContent } from "~/components/context-menu/ContextMenuContent/ContextMenuContent";
@@ -48,6 +48,7 @@ function renderSubMenu(
 
 function openSubmenu() {
   fireEvent.click(subTrigger());
+  flush();
 }
 
 beforeEach(() => {
@@ -65,12 +66,17 @@ describe("ContextMenuSubContent - 渲染与 ARIA", () => {
     await waitForMount();
     openSubmenu();
 
+    flush();
+
     expect(subContent()).toHaveAttribute("role", "menu");
+    flush();
     expect(subContent()).toHaveAttribute(
       "data-slot",
       "context-menu-sub-content",
     );
-    expect(subContent()).toHaveAttribute("data-side", "right");
+    flush();
+    expect(subContent()).toHaveAttribute("data-side", "inline-end");
+    flush();
     expect(subContent()).toHaveAttribute("data-align", "start");
   });
 
@@ -85,8 +91,12 @@ describe("ContextMenuSubContent - 渲染与 ARIA", () => {
     await waitForMount();
     openSubmenu();
 
+    flush();
+
     expect(subContent()!.className).toContain("my-sub");
+    flush();
     expect(subContent()!.style.color).toBe("red");
+    flush();
     expect(subContent()).toHaveAttribute("data-x", "1");
   });
 
@@ -103,6 +113,7 @@ describe("ContextMenuSubContent - 渲染与 ARIA", () => {
       '[data-slot="context-menu-positioner"]',
     );
     // 根菜单的 positioner 先挂载，子菜单的后挂载
+    flush();
     expect(positioners[positioners.length - 1]!.style.opacity).toBe("1");
   });
 
@@ -113,6 +124,8 @@ describe("ContextMenuSubContent - 渲染与 ARIA", () => {
     openSubmenu();
 
     fireEvent.keyDown(subContent()!, { key: "ArrowDown" });
+
+    flush();
 
     expect(onKeyDown).toHaveBeenCalledTimes(1);
   });
@@ -128,16 +141,22 @@ describe("ContextMenuSubContent - 键盘退出", () => {
     const triggerId = subTrigger().id;
     fireEvent.keyDown(subContent()!, { key: "Escape" });
 
+    flush();
+
     expect(subContent()).toBeNull();
+    flush();
     expect(slot("context-menu-content")).toBeInTheDocument();
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "escape-key" }),
     );
+    flush();
     expect(slot("context-menu-content")).toHaveAttribute(
       "aria-activedescendant",
       triggerId,
     );
+    flush();
     expect(document.activeElement).toBe(slot("context-menu-content"));
   });
 
@@ -161,10 +180,13 @@ describe("ContextMenuSubContent - 键盘退出", () => {
 
     fireEvent.keyDown(subContent()!, { key: "Escape" });
 
+    flush();
+
     expect(onRootOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "escape-key" }),
     );
+    flush();
     expect(slot("context-menu-content")).toBeNull();
   });
 
@@ -176,7 +198,10 @@ describe("ContextMenuSubContent - 键盘退出", () => {
 
     fireEvent.keyDown(subContent()!, { key: "ArrowLeft" });
 
+    flush();
+
     expect(subContent()).toBeNull();
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "list-navigation" }),
@@ -194,6 +219,8 @@ describe("ContextMenuSubContent - 指针进出", () => {
     fireEvent.pointerEnter(subContent()!);
     await vi.advanceTimersByTimeAsync(200);
 
+    flush();
+
     expect(subContent()).toBeInTheDocument();
   });
 
@@ -204,6 +231,8 @@ describe("ContextMenuSubContent - 指针进出", () => {
 
     fireEvent.pointerLeave(subContent()!);
     await vi.advanceTimersByTimeAsync(100);
+
+    flush();
 
     expect(subContent()).toBeNull();
   });
@@ -218,7 +247,10 @@ describe("ContextMenuSubContent - 指针进出", () => {
     fireEvent.pointerEnter(subContent()!);
     fireEvent.pointerLeave(subContent()!);
 
+    flush();
+
     expect(onPointerEnter).toHaveBeenCalledTimes(1);
+    flush();
     expect(onPointerLeave).toHaveBeenCalledTimes(1);
   });
 });
@@ -275,11 +307,11 @@ describe("ContextMenuSubContent - 关闭后焦点归还的守卫（假子菜单�
     } as unknown as ContextMenuSubmenuContextValue;
 
     render(() => (
-      <ContextMenuSubmenuContext.Provider value={submenu}>
+      <ContextMenuSubmenuContext value={submenu}>
         <ContextMenuSubContent>
           <ContextMenuItem>子项</ContextMenuItem>
         </ContextMenuSubContent>
-      </ContextMenuSubmenuContext.Provider>
+      </ContextMenuSubmenuContext>
     ));
 
     return { setOpen, setRootOpen, setItemId, setActiveId, focus };
@@ -289,10 +321,15 @@ describe("ContextMenuSubContent - 关闭后焦点归还的守卫（假子菜单�
     const h = fakeHarness();
 
     h.setOpen(true);
+
+    flush();
     h.setRootOpen(false);
     h.setOpen(false);
 
+    flush();
+
     expect(h.setActiveId).not.toHaveBeenCalled();
+    flush();
     expect(h.focus).not.toHaveBeenCalled();
   });
 
@@ -300,7 +337,11 @@ describe("ContextMenuSubContent - 关闭后焦点归还的守卫（假子菜单�
     const h = fakeHarness();
 
     h.setOpen(true);
+
+    flush();
     h.setOpen(false);
+
+    flush();
 
     expect(h.setActiveId).not.toHaveBeenCalled();
   });
@@ -310,9 +351,13 @@ describe("ContextMenuSubContent - 关闭后焦点归还的守卫（假子菜单�
 
     h.setItemId("item-1");
     h.setOpen(true);
+    flush();
     h.setOpen(false);
 
+    flush();
+
     expect(h.setActiveId).toHaveBeenCalledWith("item-1");
+    flush();
     expect(h.focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 });

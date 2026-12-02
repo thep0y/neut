@@ -1,5 +1,16 @@
 # 快速上手
 
+## 开发期诊断
+
+发布产物是 production 构建，`import.meta.env.DEV` 守卫的开发期检查（例如 `<Image>` 的非法用法
+报错、icon-only `<Button>` 缺少 `aria-label` 的提醒、`logger.hot` 节流警告）默认会被裁掉。
+包内同时提供 `dist/dev` 构建，`package.json` 的 `development` export 条件指向它：
+Vite / Webpack 在 dev 模式下会命中该条件，开发期即可看到这些提示；Node / SSR 仍走
+`dist/server`，样式统一使用 `@neut/ui/ui.css`。
+
+> 打包器不识别 `development` 条件时（例如部分自研构建），可显式 alias：
+> `@neut/ui` → `@neut/ui/dist/dev/index.js`。
+
 ## 环境要求
 
 - SolidJS `^1.9.15`
@@ -43,10 +54,10 @@ export default defineConfig({
 ```css
 /* src/index.css */
 @import "tailwindcss";
-@import "../node_modules/@neut/ui/dist/ui.css";
+@import "@neut/ui/ui.css";
 ```
 
-`dist/ui.css` 已包含：
+`@neut/ui/ui.css` 已包含：
 
 - 设计 token（`:root` / `[data-theme="dark"]`）
 - `@theme inline` 的颜色、圆角、动画映射
@@ -55,7 +66,7 @@ export default defineConfig({
 - `i18n-font.css` 里的 `data-lang` 字体与行高规则
 
 > 不再需要单独引入 `toast.css` / `animate.css`。当前只有 `src/styles/index.css` 一个样式入口，
-> 它引入了 `animate.css`、`effects.css`、`i18n-font.css`；构建后统一输出为 `dist/ui.css`。
+> 它引入了 `animate.css`、`effects.css`、`i18n-font.css`；构建后统一输出为 `dist/ui.css`，安装包通过 `@neut/ui/ui.css` 导出。
 
 ## 主题 token
 
@@ -187,7 +198,7 @@ resolve: { alias: { "~": path.resolve(__dirname, "./src") } }
 
 4. 把该组件的样式依赖（`data-slot`、Tailwind 类）一起复制；不要只复制 `.tsx`。
 5. 引入样式：复制 `src/styles/` 并在入口 `@import "./styles/index.css"`，或改用
-   `@import "../node_modules/@neut/ui/dist/ui.css"`。缺少 token/动画工具类时组件仍能渲染，
+   `@import "@neut/ui/ui.css"`。缺少 token/动画工具类时组件仍能渲染，
    但主题色、圆角与进出场动效会缺失。
 
 组件各有独立入口，可以单独使用；少数组件内部会复用其他组件（例如 `AlertDialog` 复用 `Dialog` 的内部实现），复制源码时把被复用的组件一起复制即可，不需要带上无关组件。

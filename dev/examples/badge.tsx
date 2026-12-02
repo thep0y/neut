@@ -1,4 +1,4 @@
-import { Check } from "lucide-solid";
+import { Check } from "@lucide/solid";
 import { Badge } from "~/index";
 import type { Section } from "./shared";
 

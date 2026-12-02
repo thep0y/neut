@@ -1,4 +1,10 @@
-import { createContext, createSignal, useContext } from "solid-js";
+import {
+  createContext,
+  createMemo,
+  createProjection,
+  createSignal,
+  useContext,
+} from "solid-js";
 import { createChangeEventDetails } from "./create-change-event-details";
 import type {
   ToggleGroupChangeHandler,
@@ -12,7 +18,7 @@ import type {
   ToggleGroupVariant,
 } from "./ToggleGroup.types";
 
-const ToggleGroupContext = createContext<ToggleGroupContextValue>();
+const ToggleGroupContext = createContext<ToggleGroupContextValue | null>(null);
 
 /** 单选/多选的 onValueChange 签名(从 props 类型派生,保持单一事实来源) */
 type SingleChangeHandler<TValue extends ToggleGroupValue> = NonNullable<
@@ -28,7 +34,7 @@ type MultipleChangeHandler<TValue extends ToggleGroupValue> = NonNullable<
  * 受控值时单选给标量、多选给数组,内部统一规范化成数组;
  * `multiple` 同时决定 onValueChange 用哪种签名回调。
  */
-export interface ToggleGroupStateProps<
+interface ToggleGroupStateProps<
   TValue extends ToggleGroupValue = ToggleGroupValue,
 > {
   value?: TValue | readonly TValue[];
@@ -48,7 +54,7 @@ export interface ToggleGroupStateProps<
  * ToggleGroup 的唯一状态源:选中值(受控/非受控)、焦点高亮、item 注册表。
  *
  * 返回的 context 值里所有字段都是 accessor,因此传入的 `props` 可以是
- * splitProps 得到的响应式代理,读取始终是最新值。
+ * `omit` / `merge` 得到的响应式视图,读取始终是最新值。
  * 组件根只负责输出 DOM 与 data-* 样式钩子,状态与交互算法收敛在这里。
  *
  * 值类型由泛型参数决定;内部只用 `===` / `includes` 做同一性比较,
@@ -80,7 +86,19 @@ export function createToggleGroupState<
   const value = (): readonly TValue[] =>
     isControlled() ? toArray(props.value) : internalValue();
 
-  const isPressed = (v: TValue) => value().includes(v);
+  // 选中标记按值分片：切换一项只通知对应 leaf，不再让所有 item 因
+  // value() 数组变化全部重跑。
+  const flagKey = (v: TValue) => `${typeof v}:${String(v)}`;
+  const pressedFlags = createProjection<Record<string, boolean>>((draft) => {
+    const next = new Set(value().map(flagKey));
+    for (const key of Object.keys(draft)) {
+      if (!next.has(key) && draft[key]) draft[key] = false;
+    }
+    for (const key of next) {
+      if (!draft[key]) draft[key] = true;
+    }
+  }, {});
+  const isPressed = (v: TValue) => pressedFlags[flagKey(v)] === true;
 
   const toggleItem = (
     itemValue: TValue,
@@ -125,11 +143,15 @@ export function createToggleGroupState<
     return () => setItemOrder((prev) => prev.filter((item) => item !== entry));
   };
 
-  const isFirstEnabled = (v: TValue) =>
-    itemOrder().find((item) => !item.disabled())?.value === v;
-
-  const isUsable = (v: TValue) =>
-    itemOrder().some((item) => item.value === v && !item.disabled());
+  const enabledItems = createMemo(() =>
+    itemOrder().filter((item) => !item.disabled()),
+  );
+  const firstEnabledValue = createMemo(() => enabledItems()[0]?.value);
+  const usableValues = createMemo(
+    () => new Set(enabledItems().map((item) => item.value)),
+  );
+  const isFirstEnabled = (v: TValue) => firstEnabledValue() === v;
+  const isUsable = (v: TValue) => usableValues().has(v);
 
   return {
     value,

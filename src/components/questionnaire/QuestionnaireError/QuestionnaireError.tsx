@@ -1,11 +1,5 @@
-import {
-  createUniqueId,
-  onCleanup,
-  onMount,
-  splitProps,
-  type ValidComponent,
-} from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { createUniqueId, onSettled, omit } from "solid-js";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
 import type { QuestionnaireErrorProps } from "../questionnaire.types";
@@ -15,32 +9,25 @@ export function QuestionnaireError<T extends ValidComponent = "p">(
   props: QuestionnaireErrorProps<T>,
 ) {
   const item = useQuestionnaireItemContext("QuestionnaireError");
-  const [local, rest] = splitProps(props, [
-    "id",
-    "class",
-    "classList",
-    "component",
-    "children",
-  ]);
-  const id = local.id ?? createUniqueId();
-  onMount(() => onCleanup(item.registerError(id)));
+  const rest = omit(props, "id", "class", "component", "children");
+  const id = props.id ?? createUniqueId();
+  onSettled(() => item.registerError(id));
+  const Component = dynamic(() => (props.component as ValidComponent) ?? "p");
 
   return (
-    <Dynamic
+    <Component
       {...rest}
-      component={(local.component as ValidComponent) ?? "p"}
       id={id}
       role={item.invalid() ? "alert" : undefined}
       hidden={!item.invalid()}
       data-slot="questionnaire-error"
       data-invalid={item.invalid() ? "" : undefined}
-      class={clsx("mt-2 text-sm text-destructive", local.class)}
-      classList={local.classList}
+      class={[clsx("mt-2 text-sm text-destructive", props.class)]}
     >
-      {local.children ??
+      {props.children ??
         (item.required()
           ? "Choose an answer to continue."
           : "Choose an answer or skip this question.")}
-    </Dynamic>
+    </Component>
   );
 }

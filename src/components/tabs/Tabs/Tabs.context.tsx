@@ -1,17 +1,23 @@
 import {
-  createContext,
   createEffect,
+  createMemo,
   createSignal,
   type Accessor,
   type ParentProps,
-  useContext,
 } from "solid-js";
-import { createStore } from "solid-js/store";
+import { createStore } from "solid-js";
 import type { TabsValue } from "./Tabs.types";
+import { createRequiredContext } from "~/utils/context";
 
 interface TriggerEntry {
+  /** accessor,支持运行时 value / disabled 翻转 */
+  value: () => TabsValue;
+  disabled: () => boolean;
+  element: HTMLElement;
+}
+
+interface TriggerView {
   value: TabsValue;
-  /** accessor,支持运行时 disabled 翻转 */
   disabled: () => boolean;
   element: HTMLElement;
 }
@@ -34,19 +40,20 @@ export interface TabsContextValue {
   /** 按挂载顺序注册 trigger,返回注销函数;仅用于渲染期推导与键盘导航 */
   registerTrigger: (entry: TriggerEntry) => () => void;
   /** 已注册的 trigger 列表(挂载顺序) */
-  getTriggers: () => TriggerEntry[];
+  getTriggers: () => TriggerView[];
   /** 无高亮时,该 value 是否为第一个可用 trigger(键盘 tabindex 起点) */
   isFirstEnabled: (value: TabsValue) => boolean;
   /** 该 value 对应的 trigger 当前是否可用(已注册且未 disabled) */
   isUsable: (value: TabsValue) => boolean;
   /** value -> triggerId / contentId 交叉注册,供 aria-controls / aria-labelledby 使用 */
-  setTriggerId: (value: TabsValue, id: string) => void;
+  setTriggerId: (value: TabsValue, id: string | undefined) => void;
   getTriggerId: (value: TabsValue) => string | undefined;
-  setContentId: (value: TabsValue, id: string) => void;
+  setContentId: (value: TabsValue, id: string | undefined) => void;
   getContentId: (value: TabsValue) => string | undefined;
 }
 
-const TabsContext = createContext<TabsContextValue>();
+const { Context: TabsContext, use: useTabsContextBase } =
+  createRequiredContext<TabsContextValue>("Tabs");
 
 export function TabsProvider(
   props: ParentProps & {
@@ -58,12 +65,15 @@ export function TabsProvider(
     loop: boolean;
   },
 ) {
+  // defaultValue 用 writable derived signal，setter 覆盖成本地激活项。
   const [internalValue, setInternalValue] = createSignal<TabsValue | undefined>(
-    props.defaultValue,
+    () => props.defaultValue,
   );
-  const [highlightedValue, setHighlightedValue] = createSignal<
-    TabsValue | undefined
-  >();
+  // 高亮 = “用户最近一次 roving 导航到的 tab”覆盖，否则跟随激活值。
+  // 不再用 effect 从 value 回写 highlightedValue（EFFECT_RELAY_TEAR / 晚一拍）。
+  const [navigatedValue, setNavigatedValue] = createSignal<TabsValue | null>(
+    null,
+  );
   const [triggerOrder, setTriggerOrder] = createSignal<TriggerEntry[]>([]);
   const [ids, setIds] = createStore<{
     trigger: Record<string, string>;
@@ -85,36 +95,64 @@ export function TabsProvider(
 
   const isSelected = (v: TabsValue) => value() === v;
 
-  // 对齐 base-ui:激活值变化时,若焦点不在 tab 上,将高亮同步到激活 tab
-  // (键盘 roving focus 过程中不覆盖,保持相对当前位置导航)
-  createEffect(() => {
-    const current = value();
-    if (current === undefined) return;
-    const active = document.activeElement as HTMLElement | null;
-    if (active?.getAttribute("role") !== "tab") {
-      setHighlightedValue(current);
-    }
-  });
+  // 高亮派生：有本地导航覆盖时用覆盖值，否则直接用激活值（同一 flush 一致）。
+  const highlightedValue = createMemo<TabsValue | undefined>(
+    () => navigatedValue() ?? value(),
+  );
+  const setHighlightedValue = (next: TabsValue) => setNavigatedValue(next);
+
+  // 激活值由外部/程序化改动时，只有焦点仍在本 tablist 的 tab 上才保留导航覆盖；
+  // 焦点在别的 tablist 或页面上时清掉覆盖，让高亮跟随激活值。
+  createEffect(
+    () => ({ value: value(), triggers: triggerOrder() }),
+    ({ value: current, triggers }) => {
+      if (current === undefined) return;
+      const active = document.activeElement;
+      const focusInThisList = triggers.some(
+        (entry) => entry.element === active,
+      );
+      if (!focusInThisList) setNavigatedValue(null);
+    },
+  );
 
   const registerTrigger = (entry: TriggerEntry) => {
     setTriggerOrder((prev) => [...prev, entry]);
-    return () =>
-      setTriggerOrder((prev) => prev.filter((t) => t.value !== entry.value));
+    // 按 entry 身份注销：value 是 accessor，运行时变化不能拿旧值匹配。
+    return () => setTriggerOrder((prev) => prev.filter((t) => t !== entry));
   };
 
-  const isFirstEnabled = (v: TabsValue) => {
-    const first = triggerOrder().find((t) => !t.disabled());
-    return first?.value === v;
-  };
+  const triggers = createMemo(() =>
+    triggerOrder().map((entry) => ({
+      value: entry.value(),
+      disabled: entry.disabled,
+      element: entry.element,
+    })),
+  );
 
-  const isUsable = (v: TabsValue) =>
-    triggerOrder().some((t) => t.value === v && !t.disabled());
+  // 组级派生：禁用状态变化时只重算一次，而不是每个 trigger 的 tabindex
+  // 都各自全表 find/some。
+  const enabledTriggers = createMemo(() =>
+    triggerOrder().filter((entry) => !entry.disabled()),
+  );
+  const firstEnabledValue = createMemo(() => enabledTriggers()[0]?.value());
+  const usableValues = createMemo(
+    () => new Set(enabledTriggers().map((entry) => entry.value())),
+  );
 
-  const setTriggerId = (v: TabsValue, id: string) =>
-    setIds("trigger", String(v), id);
+  const isFirstEnabled = (v: TabsValue) => firstEnabledValue() === v;
+  const isUsable = (v: TabsValue) => usableValues().has(v);
+
+  const setTriggerId = (v: TabsValue, id: string | undefined) =>
+    setIds((draft) => {
+      if (id === undefined) delete draft.trigger[String(v)];
+      else draft.trigger[String(v)] = id;
+    });
   const getTriggerId = (v: TabsValue) => ids.trigger[String(v)];
-  const setContentId = (v: TabsValue, id: string) =>
-    setIds("content", String(v), id);
+  const setContentId = (v: TabsValue, id: string | undefined) =>
+    setIds((draft) => {
+      if (id === undefined) delete draft.content[String(v)];
+      else draft.content[String(v)] = id;
+    });
   const getContentId = (v: TabsValue) => ids.content[String(v)];
 
   const contextValue: TabsContextValue = {
@@ -127,7 +165,7 @@ export function TabsProvider(
     highlightedValue,
     setHighlightedValue,
     registerTrigger,
-    getTriggers: () => triggerOrder(),
+    getTriggers: triggers,
     isFirstEnabled,
     isUsable,
     setTriggerId,
@@ -136,15 +174,8 @@ export function TabsProvider(
     getContentId,
   };
 
-  return (
-    <TabsContext.Provider value={contextValue}>
-      {props.children}
-    </TabsContext.Provider>
-  );
+  return <TabsContext value={contextValue}>{props.children}</TabsContext>;
 }
 
-export const useTabsContext = () => {
-  const context = useContext(TabsContext);
-  if (!context) throw new Error("useTabsContext 必须用在 <Tabs> 内部");
-  return context;
-};
+export const useTabsContext = (component = "Tabs") =>
+  useTabsContextBase(component);

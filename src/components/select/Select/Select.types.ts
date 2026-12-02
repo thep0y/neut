@@ -30,6 +30,11 @@ export interface SelectProps<T extends SelectOptionValue = string>
    * 滚轮/触摸滚动，面板自身仍可滚动。
    */
   lockScroll?: boolean;
+  /**
+   * 已选项的标签表。选项延迟挂载（`SelectContent deferItems`）或选项尚未
+   * 挂载时，`SelectValue` 仍能据此显示 label，而不是退回原始 value。
+   */
+  items?: SelectItemMeta<T>[];
 }
 
 export interface SelectContextValue<
@@ -43,17 +48,38 @@ export interface SelectContextValue<
   contentId: string;
   /** trigger 元素的 id，供 listbox 的 aria-labelledby 引用 */
   triggerId: string;
+  /** SelectValue 元素的 id：role="combobox" 不允许从内容取名，trigger 用它做 aria-labelledby */
+  valueId: string;
+  /** 是否有 SelectValue 挂载（决定 trigger 用 labelledby 还是 aria-label 兜底） */
+  valueMounted: Accessor<boolean>;
+  /** SelectValue 挂载/卸载时登记，供 trigger 计算可访问名称 */
+  setValueMounted: (mounted: boolean) => void;
   reference: Accessor<Element | undefined>;
   setReference: (el: Element | undefined) => void;
   floating: Accessor<HTMLElement | undefined>;
   setFloating: (el: HTMLElement | undefined) => void;
   /** 已注册的选项列表（响应式 store），SelectContent/SelectValue 都要读 */
   items: SelectItemMeta<T>[];
-  /** SelectItem 挂载时注册自己，返回取消注册函数（卸载时调用） */
-  registerItem: (item: SelectItemMeta<T>) => () => void;
+  /**
+   * 取某个 value 的展示 label：已注册项优先，其次 `items` prop，
+   * 再次最近一次注册过的缓存（选项卸载后仍保留，供 SelectValue 使用）。
+   */
+  labelOf: (value: T) => string | undefined;
+  /**
+   * 登记/更新一个选项：同 value 已存在时就地更新 label/disabled（不替换容器），
+   * 否则追加。就地更新避免 store 里出现"字段等价的新对象"，那会让所有读取该
+   * 选项的部件重跑（Solid 2 报 IMMUTABLE_UPDATE_IN_STORE）。
+   */
+  upsertItem: (item: SelectItemMeta<T>) => void;
+  /** 按 value 注销选项（组件卸载时调用） */
+  unregisterItem: (value: T) => void;
   /** 键盘/鼠标悬停高亮的项 */
   activeValue: Accessor<T | undefined>;
   setActiveValue: (v: T | undefined) => void;
+  /** 按 value 读取选中标记（store 投影，只通知变化的项） */
+  isSelected: (v: T) => boolean;
+  /** 按 value 读取高亮标记（store 投影，只通知变化的项） */
+  isActive: (v: T) => boolean;
   /** 选中某项后调用：设值、关闭、把 focus 还给 trigger */
   selectValue: (v: T) => void;
   /** 单纯关闭（不选择任何值），键盘 Esc / 点击外部时用 */

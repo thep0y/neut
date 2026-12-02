@@ -6,6 +6,7 @@ import {
   createFakeTimePickerContext,
   smallOptions,
 } from "~tests/components/time-picker/test-utils";
+import { flush } from "solid-js";
 
 /**
  * `TimePickerColumn` 把 `useTimePickerColumn` 的结果渲染成
@@ -16,7 +17,7 @@ function renderColumn(
   options: {
     unit?: "hour" | "minute" | "second" | "meridiem";
     label?: string;
-    class?: string;
+    class?: any;
     selected?: number;
   } = {},
 ) {
@@ -30,13 +31,13 @@ function renderColumn(
   }
 
   const view = render(() => (
-    <TimePickerContext.Provider value={fake.ctx}>
+    <TimePickerContext value={fake.ctx}>
       <TimePickerColumn
         unit={options.unit ?? "hour"}
         label={options.label}
         class={options.class}
       />
-    </TimePickerContext.Provider>
+    </TimePickerContext>
   ));
 
   return { fake, ...view };
@@ -55,9 +56,14 @@ describe("TimePickerColumn - 渲染与 ARIA", () => {
     ) as HTMLElement;
     const list = screen.getByRole("listbox");
 
+    flush();
+
     expect(column).toHaveAttribute("data-unit", "hour");
+    flush();
     expect(column.contains(list)).toBe(true);
+    flush();
     expect(list).toHaveAttribute("tabindex", "0");
+    flush();
     expect(
       container.querySelector('[data-slot="time-picker-columns"]'),
     ).toBeNull();
@@ -66,11 +72,15 @@ describe("TimePickerColumn - 渲染与 ARIA", () => {
   it("未传 label 时用 ctx.getUnitLabel 作为 aria-label", () => {
     renderColumn({ unit: "minute" });
 
+    flush();
+
     expect(screen.getByRole("listbox")).toHaveAttribute("aria-label", "Minute");
   });
 
   it("传了 label 时覆盖单位名称", () => {
     renderColumn({ label: "小时" });
+
+    flush();
 
     expect(screen.getByRole("listbox")).toHaveAttribute("aria-label", "小时");
   });
@@ -80,9 +90,14 @@ describe("TimePickerColumn - 渲染与 ARIA", () => {
 
     const options = within(screen.getByRole("listbox")).getAllByRole("option");
 
+    flush();
+
     expect(options.map((o) => o.textContent)).toEqual(["00", "01", "02"]);
+    flush();
     expect(options[0]).toHaveAttribute("aria-selected", "false");
+    flush();
     expect(options[1]).toHaveAttribute("aria-selected", "true");
+    flush();
     expect(options[1]).toHaveAttribute("data-selected", "true");
   });
 
@@ -92,7 +107,10 @@ describe("TimePickerColumn - 渲染与 ARIA", () => {
     const list = screen.getByRole("listbox");
     const selected = within(list).getByRole("option", { name: "02" });
 
+    flush();
+
     expect(list).toHaveAttribute("aria-activedescendant", selected.id);
+    flush();
     expect(selected.id).not.toBe("");
   });
 
@@ -103,7 +121,10 @@ describe("TimePickerColumn - 渲染与 ARIA", () => {
       '[data-slot="time-picker-column"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(column).toHaveClass("my-column");
+    flush();
     expect(column).toHaveClass("relative");
   });
 });
@@ -117,10 +138,16 @@ describe("TimePickerColumn - 点击选项", () => {
     });
     fireEvent.click(option);
 
+    flush();
+
     expect(fake.commits).toHaveLength(1);
+    flush();
     expect(fake.commits[0]!.unit).toBe("hour");
+    flush();
     expect(fake.commits[0]!.value).toBe(2);
+    flush();
     expect(fake.commits[0]!.options?.reason).toBe("option-press");
+    flush();
     expect(fake.commits[0]!.options?.trigger).toBe(option);
   });
 
@@ -132,7 +159,10 @@ describe("TimePickerColumn - 点击选项", () => {
     });
     fireEvent.click(option);
 
+    flush();
+
     expect(fake.commits).toHaveLength(1);
+    flush();
     expect(fake.commits[0]!.value).toBe(1);
   });
 });

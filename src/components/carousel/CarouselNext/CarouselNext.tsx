@@ -1,5 +1,5 @@
-import { ChevronRight } from "lucide-solid";
-import { mergeProps, splitProps } from "solid-js";
+import { ChevronRight } from "@lucide/solid";
+import { omit, merge } from "solid-js";
 import { Button } from "~/components/button";
 import type { MouseEventHandler } from "~/types";
 import { callEventHandler, clsx } from "~/utils";
@@ -8,13 +8,8 @@ import type { CarouselNextProps } from "./CarouselNext.types";
 
 export const CarouselNext = (props: CarouselNextProps) => {
   const { scrollNext, canScrollNext, orientation } = useCarouselContext();
-  const merged = mergeProps({ variant: "outline", size: "sm" } as const, props);
-  const [local, others] = splitProps(merged, [
-    "class",
-    "classList",
-    "onClick",
-    "aria-label",
-  ]);
+  const merged = merge({ variant: "outline", size: "sm" } as const, props);
+  const others = omit(merged, "class", "onClick", "aria-label");
 
   /**
    * 先调用调用方的 onClick（支持 Solid 的 [handler, data] 形式），
@@ -24,7 +19,7 @@ export const CarouselNext = (props: CarouselNextProps) => {
   const handleClick: MouseEventHandler<"button"> = (event) => {
     // event 在类型上已必填（Solid 的点击事件一定有事件对象），
     // 因此不再需要 `if (!event) return` 这种永远不成立的守卫。
-    callEventHandler(local.onClick, event);
+    callEventHandler(merged.onClick, event);
     if (event.defaultPrevented) return;
     scrollNext();
   };
@@ -32,17 +27,18 @@ export const CarouselNext = (props: CarouselNextProps) => {
   return (
     <Button
       data-slot="carousel-next"
-      class={clsx(
-        "absolute touch-manipulation rounded-full",
-        orientation() === "horizontal" &&
-          "active:data-[slot=carousel-next]:translate-y-[calc(-50%+1px)]", // 修复shadcn中存在的bug，active状态会出现异常位移
-        orientation() === "horizontal"
-          ? "top-1/2 -right-12 -translate-y-1/2"
-          : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
-        local.class,
-      )}
-      classList={local.classList}
-      aria-label={local["aria-label"] ?? "Next slide"}
+      class={[
+        clsx(
+          "absolute touch-manipulation rounded-full",
+          orientation() === "horizontal" &&
+            "active:data-[slot=carousel-next]:translate-y-[calc(-50%+1px)]", // 修复shadcn中存在的bug，active状态会出现异常位移
+          orientation() === "horizontal"
+            ? "top-1/2 -right-12 -translate-y-1/2"
+            : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
+          merged.class,
+        ),
+      ]}
+      aria-label={merged["aria-label"] ?? "Next slide"}
       disabled={!canScrollNext()}
       onClick={handleClick}
       icon={<ChevronRight class="cn-rtl-flip" />}

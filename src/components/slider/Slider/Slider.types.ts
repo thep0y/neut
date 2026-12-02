@@ -1,4 +1,8 @@
+import type { ChangeEventDetails } from "~/utils";
 import type { BaseProps, PolymorphicProps } from "~/types";
+
+type SliderChangeReason = "drag" | "keyboard";
+type SliderChangeEventDetails = ChangeEventDetails<SliderChangeReason>;
 
 interface BaseSliderProps<T> {
   defaultValue?: T;
@@ -9,7 +13,8 @@ interface BaseSliderProps<T> {
   orientation?: "horizontal" | "vertical";
   /** 阅读方向；RTL 下水平滑块从右往左递增 */
   dir?: "ltr" | "rtl";
-  onValueChange?: (value: T) => void;
+  /** 值变化；第二参对齐 Base UI 的 ChangeEventDetails */
+  onValueChange?: (value: T, details: SliderChangeEventDetails) => void;
   disabled?: boolean;
 }
 

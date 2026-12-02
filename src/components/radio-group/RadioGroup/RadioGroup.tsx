@@ -1,10 +1,11 @@
-import { Show, createMemo, createSignal, splitProps, type JSX } from "solid-js";
-import { clsx } from "~/utils";
+import { Show, createMemo, createSignal, omit } from "solid-js";
+import { clsx, createChangeEventDetails } from "~/utils";
 import { RadioGroupContext } from "./RadioGroup.context";
 import type {
   RadioGroupContextValue,
   RadioGroupProps,
 } from "./RadioGroup.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * RadioGroup 根组件：渲染一个 <div role="radiogroup">，并向下提供选中值、
@@ -19,51 +20,90 @@ import type {
  * ```
  */
 export function RadioGroup(props: RadioGroupProps): JSX.Element {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "value",
     "defaultValue",
     "onValueChange",
     "disabled",
     "name",
     "class",
-    "classList",
     "style",
     "dir",
     "children",
-  ]);
-
-  const [internalValue, setInternalValue] = createSignal(local.defaultValue);
-  const value = createMemo(() =>
-    local.value !== undefined ? local.value : internalValue(),
   );
-  const disabled = createMemo(() => !!local.disabled);
 
-  const itemElements = new Map<string, HTMLElement>();
+  const [internalValue, setInternalValue] = createSignal(props.defaultValue);
+  const value = createMemo(() =>
+    props.value !== undefined ? props.value : internalValue(),
+  );
+  const disabled = createMemo(() => !!props.disabled);
 
-  const setValue = (next: string) => {
-    if (local.value === undefined) setInternalValue(next);
-    local.onValueChange?.(next);
+  const itemElements = new Map<
+    string,
+    { element: HTMLElement; disabled: () => boolean }
+  >();
+  const [registryVersion, setRegistryVersion] = createSignal(0);
+
+  const setValue = (
+    next: string,
+    event?: Event,
+    reason: "item-press" | "keyboard" = "item-press",
+  ) => {
+    const details = createChangeEventDetails(
+      reason,
+      event,
+      event?.currentTarget as Element | undefined,
+    );
+    props.onValueChange?.(next, details);
+    if (details.isCanceled) return;
+    if (props.value === undefined) setInternalValue(next);
   };
 
-  const registerItem = (itemValue: string, element: HTMLElement) => {
-    itemElements.set(itemValue, element);
+  const registerItem = (
+    itemValue: string,
+    element: HTMLElement,
+    disabled: () => boolean = () => false,
+  ) => {
+    itemElements.set(itemValue, { element, disabled });
+    setRegistryVersion((version) => version + 1);
     return () => {
-      if (itemElements.get(itemValue) === element) {
+      if (itemElements.get(itemValue)?.element === element) {
         itemElements.delete(itemValue);
+        setRegistryVersion((version) => version + 1);
       }
     };
   };
 
+  // 组级 roving tabindex：只有选中项（或第一个可用项）是唯一 Tab 停靠点。
+  // 每个 item 只读这个 memo，不再各自 querySelectorAll 整个组。
+  const tabStop = createMemo(() => {
+    registryVersion();
+    const enabled = [...itemElements.entries()].filter(
+      ([, item]) => !item.disabled(),
+    );
+    if (enabled.length === 0) return undefined;
+    const current = value();
+    if (
+      current !== undefined &&
+      enabled.some(([itemValue]) => itemValue === current)
+    ) {
+      return current;
+    }
+    return enabled[0]?.[0];
+  });
+
   const focusItem = (itemValue: string) => {
-    itemElements.get(itemValue)?.focus();
+    itemElements.get(itemValue)?.element.focus();
   };
 
   const ctx: RadioGroupContextValue = {
     value,
     setValue,
     disabled,
-    name: local.name,
+    name: props.name,
     registerItem,
+    tabStop,
     focusItem,
   };
 
@@ -71,20 +111,17 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     <div
       role="radiogroup"
       data-slot="radio-group"
-      class={clsx("grid w-full gap-2", local.class)}
-      classList={local.classList}
-      style={local.style}
-      dir={local.dir}
+      class={[clsx("grid w-full gap-2", props.class)]}
+      style={props.style}
+      dir={props.dir}
       {...rest}
     >
-      <RadioGroupContext.Provider value={ctx}>
-        {local.children}
-      </RadioGroupContext.Provider>
+      <RadioGroupContext value={ctx}>{props.children}</RadioGroupContext>
       {/* 用单个隐藏 input 把选中值带进原生表单；radio 的 name 属于组而不是项 */}
-      <Show when={local.name !== undefined && value() !== undefined}>
+      <Show when={props.name !== undefined && value() !== undefined}>
         <input
           type="hidden"
-          name={local.name}
+          name={props.name}
           value={value()}
           disabled={disabled()}
         />

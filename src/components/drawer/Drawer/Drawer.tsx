@@ -3,26 +3,33 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
-  onCleanup,
-  type JSX,
 } from "solid-js";
-import { useEscapeLayer, useScrollLock } from "~/hooks";
+import { useEscapeLayer, usePresence, useScrollLock } from "~/hooks";
+import { createChangeEventDetails } from "~/utils";
 import { DrawerContext } from "./Drawer.context";
-import { createDrawerChangeEventDetails } from "./create-change-event-details";
-import type { DrawerProps } from "./Drawer.types";
+import type { DrawerChangeReason, DrawerProps } from "./Drawer.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * Drawer 根组件：不渲染 DOM，负责开关状态、modal 锁滚动与外部交互，
  * 通过 context 驱动 Trigger/Content 等子部件。
  */
 export function Drawer(props: DrawerProps): JSX.Element {
+  // defaultOpen 用 writable derived signal，setter 覆盖成本地开关状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    () => props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
   );
-  const [show, setShow] = createSignal(open());
+  const [popup, setPopup] = createSignal<HTMLElement>();
+  // 退场（transform transition）结束后再卸载；统一走共享 usePresence。
+  const show = usePresence({
+    visible: open,
+    element: popup,
+    waitFor: "transition",
+    skipWhenNoAnimation: false,
+  });
 
   const modal = createMemo(() => props.modal ?? true);
   const swipeDirection = createMemo(() => props.swipeDirection ?? "down");
@@ -32,30 +39,55 @@ export function Drawer(props: DrawerProps): JSX.Element {
   );
 
   const [trigger, setTrigger] = createSignal<HTMLElement>();
-  const [popup, setPopup] = createSignal<HTMLElement>();
   const [titleId, setTitleId] = createSignal<string>();
   const [descriptionId, setDescriptionId] = createSignal<string>();
   const contentId = `drawer-content-${createUniqueId()}`;
 
-  // 打开时立刻挂载；关闭时保留到退场动画结束（由 Content 的 transitionend 收尾）
-  createEffect(() => {
-    if (open()) setShow(true);
-  });
-
+  // 受控打开/外部置 false 时没有 trigger 可还；记录打开前的焦点作为兜底。
+  // SSR 下组件体没有 document：这里只声明，赋值放到 effect apply（仅客户端）。
+  let previouslyFocused: HTMLElement | undefined;
   const restoreFocus = () => {
-    const el = trigger();
-    if (el && typeof el.focus === "function") {
-      el.focus({ preventScroll: true });
-    }
+    const triggerEl = trigger();
+    const el = triggerEl?.isConnected
+      ? triggerEl
+      : previouslyFocused?.isConnected
+        ? previouslyFocused
+        : undefined;
+    el?.focus({ preventScroll: true });
   };
+
+  let previousOpen: boolean | undefined;
+  createEffect(
+    () => ({ open: open(), trigger: trigger() }),
+    ({ open: isOpen, trigger: triggerEl }) => {
+      const wasOpen = previousOpen;
+      previousOpen = isOpen;
+      if (isOpen) {
+        // activeElement 在浏览器里是 Element（通常是 HTMLElement/body）；
+        // 这里只用于关闭时把焦点还回去，按 HTMLElement 处理即可。
+        previouslyFocused = document.activeElement as HTMLElement;
+        return;
+      }
+      if (wasOpen !== true) return;
+      // 外部点击时焦点已经落在用户点击的目标上，不能抢回来；
+      // 只有焦点掉到 body（受控关闭/程序化关闭）才执行兜底。
+      if (document.activeElement !== document.body) return;
+      const el = triggerEl?.isConnected
+        ? triggerEl
+        : previouslyFocused?.isConnected
+          ? previouslyFocused
+          : undefined;
+      el?.focus({ preventScroll: true });
+    },
+  );
 
   const setOpen = (
     next: boolean,
-    reason: Parameters<typeof createDrawerChangeEventDetails>[0],
+    reason: DrawerChangeReason,
     event?: Event,
   ) => {
     if (next === open() && next) return;
-    const details = createDrawerChangeEventDetails(reason, event, trigger());
+    const details = createChangeEventDetails(reason, event, trigger());
     // 先回调再落状态：调用方可以在 details.cancel() 里否决本次变更
     // （对齐 Base UI 的 ChangeEventDetails 语义，与 ToggleGroup / TimePicker 一致）
     props.onOpenChange?.(next, details);
@@ -63,8 +95,10 @@ export function Drawer(props: DrawerProps): JSX.Element {
     if (props.open === undefined) setInternalOpen(next);
   };
 
-  // Modal 打开时锁定页面滚动，浮层内部仍可滚动
-  useScrollLock(() => open() && modal(), {
+  // Modal 打开时锁定页面滚动，浮层内部仍可滚动。
+  // 用 `show` 而不是 `open`：退场动画期间保持锁滚动，否则正文滚动条会在
+  // 面板还在滑出时出现，页面位移看起来像"闪一下"。
+  useScrollLock(() => show() && modal(), {
     allowedSelector: '[data-slot="drawer-popup"]',
   });
 
@@ -94,31 +128,32 @@ export function Drawer(props: DrawerProps): JSX.Element {
   });
 
   // （非 disablePointerDismissal）点击外部关闭
-  createEffect(() => {
-    if (!open()) return;
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) return;
 
-    const onPointerDown = (e: PointerEvent) => {
-      if (disablePointerDismissal()) return;
-      const target = e.target as Node | null;
-      if (popup()?.contains(target)) return;
-      if (trigger()?.contains(target)) return;
-      const targetElement =
-        target instanceof Element ? target : target?.parentElement;
-      if (targetElement?.closest(NESTED_FLOATING_SELECTOR)) return;
-      setOpen(false, "outside-press", e);
-    };
+      const onPointerDown = (e: PointerEvent) => {
+        if (disablePointerDismissal()) return;
+        const target = e.target as Node | null;
+        if (popup()?.contains(target)) return;
+        if (trigger()?.contains(target)) return;
+        const targetElement =
+          target instanceof Element ? target : target?.parentElement;
+        if (targetElement?.closest(NESTED_FLOATING_SELECTOR)) return;
+        setOpen(false, "outside-press", e);
+      };
 
-    document.addEventListener("pointerdown", onPointerDown, true);
-    onCleanup(() => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-    });
-  });
+      document.addEventListener("pointerdown", onPointerDown, true);
+      return () =>
+        document.removeEventListener("pointerdown", onPointerDown, true);
+    },
+  );
 
   const ctx = {
     open,
     setOpen,
     show,
-    setShow,
     modal,
     swipeDirection,
     showSwipeHandle,
@@ -135,9 +170,5 @@ export function Drawer(props: DrawerProps): JSX.Element {
     restoreFocus,
   };
 
-  return (
-    <DrawerContext.Provider value={ctx}>
-      {props.children}
-    </DrawerContext.Provider>
-  );
+  return <DrawerContext value={ctx}>{props.children}</DrawerContext>;
 }

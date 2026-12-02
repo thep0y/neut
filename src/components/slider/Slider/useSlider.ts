@@ -1,5 +1,6 @@
 import { createMemo, createSignal } from "solid-js";
 import type { SliderProps } from "./Slider.types";
+import { createChangeEventDetails } from "~/utils";
 import type { NonNullableProps } from "~/types";
 
 export const useSlider = <T extends number | number[]>({
@@ -21,8 +22,8 @@ export const useSlider = <T extends number | number[]>({
     "max" | "min" | "step" | "orientation" | "dir" | "disabled"
   >;
 }) => {
-  // 由初始传入的类型一次性决定，运行时不再改变
-  const isArray = Array.isArray(local.value ?? local.defaultValue);
+  // 以下两项都由初始传入值一次性决定，运行时不再改变（后续变化由 values() 派生）。
+  const isArray = () => Array.isArray(local.value ?? local.defaultValue);
 
   // 将外部的 T 统一转为内部 number[]
   const toArray = (v: T | undefined): number[] => {
@@ -33,7 +34,7 @@ export const useSlider = <T extends number | number[]>({
   // 受控 / 非受控模式
   const isControlled = () => local.value !== undefined;
 
-  const [internalValues, setInternalValues] = createSignal<number[]>(
+  const [internalValues, setInternalValues] = createSignal<number[]>(() =>
     toArray(local.defaultValue),
   );
 
@@ -42,7 +43,7 @@ export const useSlider = <T extends number | number[]>({
   );
 
   // 将内部 number[] 还原为外部类型 T
-  const toExternal = (arr: number[]): T => (isArray ? arr : arr[0]) as T;
+  const toExternal = (arr: number[]): T => (isArray() ? arr : arr[0]) as T;
 
   // 当前被拖拽的 thumb 索引
   const [activeThumbIndex, setActiveThumbIndex] = createSignal(0);
@@ -69,7 +70,12 @@ export const useSlider = <T extends number | number[]>({
     return Math.min(max, Math.max(min, fixed));
   };
 
-  const updateValue = (index: number, rawValue: number) => {
+  const updateValue = (
+    index: number,
+    rawValue: number,
+    event?: Event,
+    reason: "drag" | "keyboard" = "drag",
+  ) => {
     const next = values().slice();
     let snapped = snapValue(rawValue);
 
@@ -83,8 +89,13 @@ export const useSlider = <T extends number | number[]>({
 
     next[index] = snapped;
 
-    if (!isControlled()) setInternalValues(next);
-    local.onValueChange?.(toExternal(next));
+    const details = createChangeEventDetails(
+      reason,
+      event,
+      event?.currentTarget as Element | undefined,
+    );
+    local.onValueChange?.(toExternal(next), details);
+    if (!details.isCanceled && !isControlled()) setInternalValues(next);
   };
 
   const context = {

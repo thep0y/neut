@@ -16,10 +16,13 @@ export function compareItemElements(
 ): number {
   if (a.element === b.element) return 0;
   const relation = a.element.compareDocumentPosition(b.element);
+  // 两个节点都不在同一文档树时 compareDocumentPosition 只返回 DISCONNECTED，
+  // 此时无法判断先后；返回 0 保持注册顺序，避免排序比较器不自洽。
+  if (relation & Node.DOCUMENT_POSITION_DISCONNECTED) return 0;
   return relation & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
-export interface ItemCollection {
+interface ItemCollection {
   /** 按注册时机排列的原始列表（`orderedItems` 之前的状态） */
   items: Accessor<ContextMenuItemEntry[]>;
   registerItem: (entry: ContextMenuItemEntry) => () => void;
@@ -41,8 +44,11 @@ export function createItemCollection(): ItemCollection {
   return {
     items,
     orderedItems,
+    // 先过滤再排序：禁用项不参与键盘导航，没必要进入排序。
     enabledItems: createMemo(() =>
-      orderedItems().filter((item) => !item.disabled()),
+      items()
+        .filter((item) => !item.disabled())
+        .sort(compareItemElements),
     ),
     registerItem(entry) {
       setItems((list) => [...list, entry]);

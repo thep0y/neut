@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { VIEWPORT, middlewareState, rect } from "~tests/test-utils";
+import { VIEWPORT, asDOMRect, middlewareState, rect } from "~tests/test-utils";
 import { hide } from "@neut/positioner/middleware/hide";
 
 /** hide 默认走 referenceHidden 策略，读取 elements.reference 的 rect */
@@ -195,5 +195,118 @@ describe("hide", () => {
       Reflect.deleteProperty(document.documentElement, "clientWidth");
       Reflect.deleteProperty(document.documentElement, "clientHeight");
     }
+  });
+});
+
+describe("hide - 裁剪祖先", () => {
+  /**
+   * 构造「参照物在 overflow:hidden 容器里被裁掉、但坐标仍在视口内」的场景。
+   * jsdom 不布局，因此手动 stub 两个元素的 getBoundingClientRect。
+   */
+  function clippedState(options: {
+    referenceRect: ReturnType<typeof rect>;
+    containerRect: ReturnType<typeof rect>;
+    overflow?: string;
+  }) {
+    const container = document.createElement("div");
+    container.style.overflow = options.overflow ?? "hidden";
+    container.getBoundingClientRect = () => asDOMRect(options.containerRect);
+    const reference = document.createElement("button");
+    reference.getBoundingClientRect = () => asDOMRect(options.referenceRect);
+    container.appendChild(reference);
+    document.body.appendChild(container);
+
+    const state = middlewareState({
+      x: 0,
+      y: 0,
+      placement: "bottom",
+      reference: options.referenceRect,
+    });
+    state.elements.reference = reference;
+
+    return {
+      state,
+      cleanup: () => {
+        container.remove();
+      },
+    };
+  }
+
+  it("参照物被 overflow 祖先完全裁掉时 referenceHidden 为 true（坐标仍在视口内）", () => {
+    // 容器在 y=300..400，参照物虽在视口内（y=350..370）但完全在容器外
+    const { state, cleanup } = clippedState({
+      containerRect: rect(100, 300, 200, 100),
+      referenceRect: rect(120, 500, 50, 20),
+    });
+
+    try {
+      const result = hide({ boundary: VIEWPORT }).fn(state);
+      expect(result.data).toEqual({ referenceHidden: true });
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("参照物在裁剪祖先内时仍视为可见", () => {
+    const { state, cleanup } = clippedState({
+      containerRect: rect(100, 300, 200, 100),
+      referenceRect: rect(120, 320, 50, 20),
+    });
+
+    try {
+      const result = hide({ boundary: VIEWPORT }).fn(state);
+      expect(result.data).toEqual({ referenceHidden: false });
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("非溢出祖先不参与裁剪", () => {
+    const { state, cleanup } = clippedState({
+      containerRect: rect(100, 300, 200, 100),
+      referenceRect: rect(120, 500, 50, 20),
+      overflow: "visible",
+    });
+
+    try {
+      const result = hide({ boundary: VIEWPORT }).fn(state);
+      expect(result.data).toEqual({ referenceHidden: false });
+    } finally {
+      cleanup();
+    }
+  });
+
+  it("虚拟参照元素用 contextElement 的裁剪祖先判断", () => {
+    const container = document.createElement("div");
+    container.style.overflow = "hidden";
+    container.getBoundingClientRect = () => asDOMRect(rect(0, 0, 100, 100));
+    const contextElement = document.createElement("div");
+    container.appendChild(contextElement);
+    document.body.appendChild(container);
+
+    const state = middlewareState({ x: 0, y: 0, placement: "bottom" });
+    state.elements.reference = {
+      getBoundingClientRect: () => asDOMRect(rect(200, 200, 10, 10)),
+      contextElement,
+    };
+
+    try {
+      const result = hide({ boundary: VIEWPORT }).fn(state);
+      expect(result.data).toEqual({ referenceHidden: true });
+    } finally {
+      container.remove();
+    }
+  });
+
+  it("虚拟参照元素没有 contextElement 时退回视口边界", () => {
+    const state = middlewareState({ x: 0, y: 0, placement: "bottom" });
+    state.elements.reference = {
+      getBoundingClientRect: () => asDOMRect(rect(100, 100, 10, 10)),
+    };
+
+    expect(() => hide({ boundary: VIEWPORT }).fn(state)).not.toThrow();
+    expect(hide({ boundary: VIEWPORT }).fn(state).data).toEqual({
+      referenceHidden: false,
+    });
   });
 });

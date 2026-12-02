@@ -30,10 +30,19 @@ Select                 # 根:value/open/disabled + 选项注册表 + context
 ## 3. 值模型
 
 - `value === undefined` = 非受控；`null` = 受控清空。
-- 每个 `SelectItem` 在 `onMount` 注册 `{ value, label, disabled }`，卸载注销；
-  `SelectValue` 从注册表里取 label（取不到时回退 value）。
-- `SelectContent` 关闭时**不卸载子节点**，只用 `visibility/pointer-events` 隐藏：
-  否则 item 注销会让已选值失去 label。
+- 每个 `SelectItem` 在首帧 effect 里登记 `{ value, label, disabled }`，卸载时在
+  `onSettled` 的 teardown 里注销；注册时同时写入 label 缓存（卸载后仍保留最近一次 label）。
+- 登记/更新走 `upsertItem`：同 value 已存在时**就地写 label/disabled 叶子**，不
+  remove+push。后者会让 store 里出现"字段等价的新对象"，读取该选项的部件全部重跑
+  （Solid 2 报 `IMMUTABLE_UPDATE_IN_STORE`）。只有 value 变化才注销旧项、登记新项。
+  `SelectValue` 取 label 的顺序：已注册项 → 根组件的 `items` 表 → label 缓存，
+  都取不到才回退 value。
+- `SelectContent` 外层 Portal 常驻挂载，关闭时用 `visibility/pointer-events` 隐藏，
+  保证 `aria-controls` 指向的 listbox 一直存在。
+- 选项本身可选延迟挂载：`<SelectContent deferItems>` 首次打开时才渲染 `children`，
+  并在空闲帧（`requestIdleCallback`，无则 `setTimeout 0`）预热；之后保持挂载。
+  用于年份这类上百项、且页面上会同时存在多个实例的场景，避免初始渲染与每次
+  开合都重建/测量大量节点。
 - `onValueChange` 只回调值，没有事件详情（与 Combobox 不同）。
 
 ## 4. 定位：side/align + 选中项对齐
@@ -59,7 +68,7 @@ Select                 # 根:value/open/disabled + 选项注册表 + context
   ↑↓ 移动 `activeValue`，Enter/Space 选择，Escape 关闭，Tab 关闭。
 - `SelectItem`：`role="option"`、`aria-selected`、`aria-disabled`、`data-value`；
   高亮用样式类（未使用 `aria-activedescendant`，这是与菜单/时间列不同的地方）。
-- 点击外部在**捕获阶段**监听并 `stopPropagation`，避免点击穿透到浮层下的元素。
+- 点击外部在**捕获阶段**监听并关闭，但不 `stopPropagation`：外部点击必须继续到达真实目标。
 - `lockScroll` 默认 true；放行 `[data-slot="select-content"]` 内部滚动。
 
 ## 6. 后续

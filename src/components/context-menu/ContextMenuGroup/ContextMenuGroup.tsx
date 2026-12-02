@@ -1,4 +1,4 @@
-import { createSignal, splitProps } from "solid-js";
+import { createSignal, omit } from "solid-js";
 import { ContextMenuGroupContext } from "../context-menu.context";
 import type { ContextMenuGroupContextValue } from "../context-menu.types";
 import type { ContextMenuGroupProps } from "./ContextMenuGroup.types";
@@ -8,22 +8,22 @@ import type { ContextMenuGroupProps } from "./ContextMenuGroup.types";
  * 组与标签之间通过 `aria-labelledby` 建立无障碍关联。
  */
 export function ContextMenuGroup(props: ContextMenuGroupProps) {
-  const [local, rest] = splitProps(props, ["class", "children"]);
+  const rest = omit(props, "class", "children");
 
   const [labelId, setLabelId] = createSignal<string>();
   const ctx: ContextMenuGroupContextValue = { labelId, setLabelId };
 
   return (
-    <ContextMenuGroupContext.Provider value={ctx}>
+    <ContextMenuGroupContext value={ctx}>
       <div
         role="group"
         aria-labelledby={labelId()}
         data-slot="context-menu-group"
-        class={local.class}
+        class={props.class}
         {...rest}
       >
-        {local.children}
+        {props.children}
       </div>
-    </ContextMenuGroupContext.Provider>
+    </ContextMenuGroupContext>
   );
 }

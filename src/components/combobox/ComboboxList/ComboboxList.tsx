@@ -1,24 +1,30 @@
-import { For, createEffect, createSignal, type JSX } from "solid-js";
+import { For, createEffect, createMemo, createSignal } from "solid-js";
 import { clsx } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import { useComboboxContext } from "../Combobox/Combobox.context";
+import type { JSX } from "@solidjs/web";
 
-export function ComboboxList(props: {
-  children?: JSX.Element | ((item: any, index: number) => JSX.Element);
+// biome-ignore lint/suspicious/noExplicitAny: 默认 any 保留既有调用方 DX；显式传 T 时 render-prop 参数可获得类型
+export function ComboboxList<T = any>(props: {
+  children?: JSX.Element | ((item: T, index: number) => JSX.Element);
   class?: string;
 }) {
-  const ctx = useComboboxContext("ComboboxList");
+  const ctx = useComboboxContext<T>("ComboboxList");
   const [listElement, setListElement] = createSignal<HTMLElement>();
-  const listItems = () => (ctx.isGrouped() ? ctx.items() : ctx.filteredItems());
+  const listItems = createMemo(() =>
+    ctx.isGrouped() ? ctx.items() : ctx.filteredItems(),
+  );
 
   // 高亮项可能滚出可视区；列表自己负责把当前项带入视野。
-  createEffect(() => {
-    const index = ctx.activeIndex();
-    const list = listElement();
-    if (index < 0 || !list) return;
-    const option = list.querySelectorAll<HTMLElement>('[role="option"]')[index];
-    option?.scrollIntoView?.({ block: "nearest" });
-  });
+  createEffect(
+    () => ({ index: ctx.activeIndex(), list: listElement() }),
+    ({ index, list }) => {
+      if (index < 0 || !list) return;
+      const option =
+        list.querySelectorAll<HTMLElement>('[role="option"]')[index];
+      option?.scrollIntoView?.({ block: "nearest" });
+    },
+  );
 
   return (
     // 外层只做相对定位，供滚动箭头贴住列表上下沿；自身不滚动
@@ -35,11 +41,13 @@ export function ComboboxList(props: {
         role="listbox"
       >
         <For each={listItems()}>
-          {(item, index) =>
-            typeof props.children === "function"
-              ? props.children(item, index())
-              : props.children
-          }
+          {(item, index) => (
+            <>
+              {typeof props.children === "function"
+                ? props.children(item, index())
+                : props.children}
+            </>
+          )}
         </For>
       </div>
       <ScrollArrows target={listElement} />

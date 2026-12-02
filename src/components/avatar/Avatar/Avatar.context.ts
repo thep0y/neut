@@ -1,9 +1,5 @@
-import {
-  createContext,
-  useContext,
-  type Accessor,
-  type Setter,
-} from "solid-js";
+import type { Accessor, Setter } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 
 interface AvatarContextValue {
   imageLoadFailed: Accessor<boolean>;
@@ -17,13 +13,8 @@ interface AvatarContextValue {
   setImagePresent: Setter<boolean>;
 }
 
-export const AvatarContext = createContext<AvatarContextValue>();
+export const { Context: AvatarContext, use: useAvatarContextBase } =
+  createRequiredContext<AvatarContextValue>("Avatar");
 
-export const useAvatarContext = () => {
-  const ctx = useContext(AvatarContext);
-  if (!ctx) {
-    throw new Error("useAvatarContext 必须用在 <Avatar> 内部");
-  }
-
-  return ctx;
-};
+export const useAvatarContext = (component = "Avatar") =>
+  useAvatarContextBase(component);

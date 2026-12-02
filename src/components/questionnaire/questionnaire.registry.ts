@@ -1,7 +1,7 @@
 import { createSignal, type Accessor } from "solid-js";
 import type { QuestionnaireItemHandle } from "./questionnaire.context";
 
-export interface ItemRegistry {
+interface ItemRegistry {
   /** 已注册的题目句柄（未排序，顺序为注册顺序） */
   items: Accessor<QuestionnaireItemHandle[]>;
   /**
@@ -21,12 +21,15 @@ export interface ItemRegistry {
  * 不排序、不判可用性、不读答案——那些是消费方的事。
  */
 export function createItemRegistry(): ItemRegistry {
-  const [items, setItems] = createSignal<QuestionnaireItemHandle[]>([]);
+  // 用函数式 setter 合并同一 tick 内的连续注册；每次返回新数组，
+  // 下游 memo 不会因为 === 相等门吞掉更新。
+  const [current, setCurrent] = createSignal<QuestionnaireItemHandle[]>([]);
+  const items = () => current();
 
   return {
     items,
     register(handle) {
-      setItems((prev) => {
+      setCurrent((prev) => {
         const exists = prev.some((item) => item.element === handle.element);
         return exists
           ? prev.map((item) =>
@@ -34,7 +37,11 @@ export function createItemRegistry(): ItemRegistry {
             )
           : [...prev, handle];
       });
-      return () => setItems((prev) => prev.filter((item) => item !== handle));
+      return () => {
+        setCurrent((prev) =>
+          prev.includes(handle) ? prev.filter((item) => item !== handle) : prev,
+        );
+      };
     },
   };
 }

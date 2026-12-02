@@ -1,6 +1,6 @@
-import type { JSX } from "solid-js";
 import { clsx } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
+import type { JSX } from "@solidjs/web";
 
 export function ComboboxChips(props: {
   children?: JSX.Element;

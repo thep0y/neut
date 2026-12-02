@@ -1,4 +1,4 @@
-import { ArrowRight, Plus } from "lucide-solid";
+import { ArrowRight, Plus } from "@lucide/solid";
 import { Button } from "~/index";
 import type { Section } from "./shared";
 

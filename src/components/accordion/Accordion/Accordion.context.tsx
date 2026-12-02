@@ -1,6 +1,6 @@
-import { createContext, type ParentProps, useContext } from "solid-js";
+import { createStore, type ParentProps, untrack } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { AccordionValue } from "./Accordion.types";
-import { createStore, produce } from "solid-js/store";
 
 interface AccordionContextValue {
   orientation: "horizontal" | "vertical";
@@ -11,7 +11,8 @@ interface AccordionContextValue {
   toggle: (value: string | number) => void;
 }
 
-const AccordionContext = createContext<AccordionContextValue>();
+const { Context: AccordionContext, use: useAccordionContextBase } =
+  createRequiredContext<AccordionContextValue>("Accordion");
 
 export function AccordionProvider(
   props: ParentProps & {
@@ -25,15 +26,19 @@ export function AccordionProvider(
     onValueChange?: (value: (string | number)[]) => void;
   },
 ) {
+  // defaultValue 只是初始值：untrack 表示这是一次性快照，
+  // 之后 props.defaultValue 变化不应重置用户已经切换过的展开项。
   const [openMap, setOpenMap] = createStore<
     Record<string, AccordionValue | undefined>
   >(
-    (props.defaultValue ?? []).reduce(
-      (acc, val) => {
-        acc[String(val)] = val;
-        return acc;
-      },
-      {} as Record<string, AccordionValue | undefined>,
+    untrack(() =>
+      (props.defaultValue ?? []).reduce(
+        (acc, val) => {
+          acc[String(val)] = val;
+          return acc;
+        },
+        {} as Record<string, AccordionValue | undefined>,
+      ),
     ),
   );
 
@@ -62,30 +67,32 @@ export function AccordionProvider(
     // 非受控模式：细粒度更新，只改动涉及的 key
     const key = String(value);
 
+    const isCurrentlyOpen = openMap[key] !== undefined;
+    const current = Object.values(openMap).filter(
+      (v): v is AccordionValue => v !== undefined,
+    );
+    const next = isCurrentlyOpen
+      ? current.filter((v) => v !== value)
+      : props.multiple
+        ? [...current, value]
+        : [value];
+
     if (!props.multiple) {
-      // 单选：关闭其他，切换自己
-      setOpenMap(
-        produce((draft) => {
-          const isCurrentlyOpen = draft[key] !== undefined;
-
-          for (const k in draft) {
-            draft[k] = undefined;
-          }
-
-          if (!isCurrentlyOpen) {
-            draft[key] = value;
-          }
-        }),
-      );
+      setOpenMap((draft) => {
+        for (const k in draft) {
+          draft[k] = undefined;
+        }
+        if (!isCurrentlyOpen) {
+          draft[key] = value;
+        }
+      });
     } else {
-      // 多选：切换自己
-      setOpenMap(key, (prev) => (prev !== undefined ? undefined : value));
+      setOpenMap((draft) => {
+        draft[key] = isCurrentlyOpen ? undefined : value;
+      });
     }
 
     // 通知外部
-    const next = Object.values(openMap).filter(
-      (v): v is AccordionValue => v !== undefined,
-    );
     props.onValueChange?.(next);
   };
 
@@ -102,16 +109,9 @@ export function AccordionProvider(
   };
 
   return (
-    <AccordionContext.Provider value={contextValue}>
-      {props.children}
-    </AccordionContext.Provider>
+    <AccordionContext value={contextValue}>{props.children}</AccordionContext>
   );
 }
 
-export const useAccordionContext = () => {
-  const context = useContext(AccordionContext);
-  if (!context)
-    throw new Error("useAccordionContext must be used in AccordionProvider");
-
-  return context;
-};
+export const useAccordionContext = (component = "Accordion") =>
+  useAccordionContextBase(component);

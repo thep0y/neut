@@ -1,4 +1,4 @@
-import { ChevronRight, Inbox } from "lucide-solid";
+import { ChevronRight, Inbox } from "@lucide/solid";
 import {
   Button,
   Item,

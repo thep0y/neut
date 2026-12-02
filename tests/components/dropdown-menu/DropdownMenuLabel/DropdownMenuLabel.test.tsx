@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal, Show } from "solid-js";
+import { createSignal, Show, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { DropdownMenuGroup } from "~/components/dropdown-menu/DropdownMenuGroup/DropdownMenuGroup";
 import { DropdownMenuLabel } from "~/components/dropdown-menu/DropdownMenuLabel/DropdownMenuLabel";
@@ -14,11 +14,17 @@ describe("DropdownMenuLabel", () => {
     ));
 
     const label = slot("dropdown-menu-label")!;
+    flush();
     expect(label.id).toMatch(/^dropdown-menu-label-/);
+    flush();
     expect(label).toHaveAttribute("data-slot", "dropdown-menu-label");
+    flush();
     expect(label).toHaveAttribute("data-inset", "");
+    flush();
     expect(label).toHaveAttribute("data-x", "1");
+    flush();
     expect(label.className).toContain("my-label");
+    flush();
     expect(label).toHaveTextContent("分组标题");
   });
 
@@ -26,7 +32,9 @@ describe("DropdownMenuLabel", () => {
     render(() => <DropdownMenuLabel>独立标题</DropdownMenuLabel>);
 
     const label = slot("dropdown-menu-label")!;
+    flush();
     expect(label).toHaveTextContent("独立标题");
+    flush();
     expect(label).not.toHaveAttribute("data-inset");
   });
 
@@ -43,6 +51,7 @@ describe("DropdownMenuLabel", () => {
         '[data-slot="dropdown-menu-label"]',
       ),
     );
+    flush();
     expect(slot("dropdown-menu-group")).toHaveAttribute(
       "aria-labelledby",
       labels[1]!.id,
@@ -58,11 +67,15 @@ describe("DropdownMenuLabel", () => {
         </Show>
       </DropdownMenuGroup>
     ));
+    flush();
     expect(slot("dropdown-menu-group")).toHaveAttribute("aria-labelledby");
 
     setShow(false);
 
+    flush();
+
     expect(slot("dropdown-menu-label")).toBeNull();
+    flush();
     expect(slot("dropdown-menu-group")).not.toHaveAttribute("aria-labelledby");
   });
 });

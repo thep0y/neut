@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireError } from "~/components/questionnaire/QuestionnaireError";
 import { QuestionnaireItem } from "~/components/questionnaire/QuestionnaireItem";
+import { flush } from "solid-js";
 
 /**
  * QuestionnaireError：校验错误提示，默认 `<p>`。仅当题目 invalid 时可见
@@ -40,28 +41,41 @@ describe("QuestionnaireError - 渲染与无效态", () => {
   it("题目无效时可见、role=alert、带 data-invalid 并登记到 aria-describedby", () => {
     renderError({ required: true, invalid: true });
 
+    flush();
+
     expect(error()).not.toHaveAttribute("hidden");
+    flush();
     expect(error()).toHaveAttribute("role", "alert");
+    flush();
     expect(error()).toHaveAttribute("data-invalid");
+    flush();
     expect(itemFieldset()).toHaveAttribute("aria-describedby", error().id);
   });
 
   it("题目有效时隐藏且不带 role/data-invalid", () => {
     renderError();
 
+    flush();
+
     expect(error()).toHaveAttribute("hidden");
+    flush();
     expect(error()).not.toHaveAttribute("role");
+    flush();
     expect(error()).not.toHaveAttribute("data-invalid");
   });
 
   it("必填题使用必填文案", () => {
     renderError({ required: true, invalid: true });
 
+    flush();
+
     expect(error()).toHaveTextContent("Choose an answer to continue.");
   });
 
   it("非必填题使用可跳过的文案", () => {
     renderError();
+
+    flush();
 
     expect(error()).toHaveTextContent(
       "Choose an answer or skip this question.",
@@ -76,6 +90,8 @@ describe("QuestionnaireError - 渲染与无效态", () => {
         </QuestionnaireItem>
       </Questionnaire>
     ));
+
+    flush();
 
     expect(error()).toHaveTextContent("请选择一个选项");
   });
@@ -93,7 +109,9 @@ describe("QuestionnaireError - 渲染与无效态", () => {
     const [first, second] = document.querySelectorAll(
       '[data-slot="questionnaire-error"]',
     );
+    flush();
     expect(first!.id).toBe("err-1");
+    flush();
     expect(second!.id).not.toBe("");
   });
 
@@ -106,6 +124,8 @@ describe("QuestionnaireError - 渲染与无效态", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(error().tagName).toBe("DIV");
   });
 
@@ -113,19 +133,20 @@ describe("QuestionnaireError - 渲染与无效态", () => {
     render(() => (
       <Questionnaire>
         <QuestionnaireItem name="q1">
-          <QuestionnaireError
-            class="custom-error"
-            classList={{ "is-bold": true }}
-          />
+          <QuestionnaireError class={["custom-error", { "is-bold": true }]} />
         </QuestionnaireItem>
       </Questionnaire>
     ));
 
+    flush();
+
     expect(error().classList.contains("custom-error")).toBe(true);
+    flush();
     expect(error().classList.contains("is-bold")).toBe(true);
   });
 
   it("脱离 QuestionnaireItem 渲染时抛出中文错误", () => {
+    flush();
     expect(() => render(() => <QuestionnaireError />)).toThrow(
       "必须渲染在 <QuestionnaireItem> 内部",
     );

@@ -1,4 +1,4 @@
-import { CircleAlert, Terminal } from "lucide-solid";
+import { CircleAlert, Terminal } from "@lucide/solid";
 import {
   Alert,
   AlertAction,

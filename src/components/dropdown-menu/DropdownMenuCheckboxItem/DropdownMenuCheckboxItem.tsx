@@ -1,8 +1,7 @@
-import { createSignal, Show, splitProps } from "solid-js";
-import { Check } from "lucide-solid";
-import { clsx } from "~/utils";
-import { useContextMenuEntry } from "~/components/context-menu/context-menu.entry";
-import { createChangeEventDetails } from "~/components/context-menu/context-menu.utils";
+import { Show, omit } from "solid-js";
+import { Check } from "@lucide/solid";
+import { clsx, dataBoolean } from "~/utils";
+import { useMenuCheckableItem } from "~/components/context-menu/context-menu.items";
 import {
   dropdownMenuCheckableItemClass,
   dropdownMenuIndicatorClass,
@@ -10,7 +9,8 @@ import {
 import type { DropdownMenuCheckboxItemProps } from "./DropdownMenuCheckboxItem.types";
 
 export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "class",
     "children",
     "checked",
@@ -21,58 +21,38 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
     "label",
     "closeOnClick",
     "onClick",
-  ]);
-
-  const [internalChecked, setInternalChecked] = createSignal(
-    props.defaultChecked ?? false,
   );
-  const checked = () =>
-    props.checked !== undefined ? props.checked : internalChecked();
 
-  let element: HTMLDivElement | undefined;
-
-  const entry = useContextMenuEntry({
+  const { entry, checked, handleClick, setElement } = useMenuCheckableItem({
     component: "DropdownMenuCheckboxItem",
-    element: () => element,
-    disabled: () => !!local.disabled,
-    label: () => local.label,
+    checked: () => props.checked,
+    defaultChecked: () => props.defaultChecked ?? false,
+    onCheckedChange: (next, details) => props.onCheckedChange?.(next, details),
+    disabled: () => !!props.disabled,
+    label: () => props.label,
+    shouldClose: () => !!props.closeOnClick,
+    onClick: (event) => props.onClick?.(event),
   });
 
-  const handleClick = (e: MouseEvent) => {
-    if (local.disabled) return;
-    local.onClick?.(e);
-    if (e.defaultPrevented) return;
-
-    const next = !checked();
-    const details = createChangeEventDetails("item-press", e, element);
-    props.onCheckedChange?.(next, details);
-    if (details.isCanceled) return;
-
-    if (props.checked === undefined) setInternalChecked(next);
-
-    if (local.closeOnClick) entry.popup.closeAll("item-press", e);
-  };
-
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: 菜单项/选项的键盘由外层容器统一处理（焦点留在容器上、用 aria-activedescendant 高亮），条目自身不持有焦点
     <div
-      ref={(el) => {
-        element = el;
-      }}
+      ref={setElement}
       id={entry.id}
       role="menuitemcheckbox"
-      tabIndex={-1}
-      aria-checked={checked()}
+      tabindex={-1}
+      aria-checked={dataBoolean(checked())}
       data-slot="dropdown-menu-checkbox-item"
-      data-inset={local.inset ? "" : undefined}
+      data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}
       data-unchecked={checked() ? undefined : ""}
       data-highlighted={entry.isActive() ? "" : undefined}
-      data-disabled={local.disabled ? "" : undefined}
-      aria-disabled={local.disabled ? "true" : undefined}
+      data-disabled={props.disabled ? "" : undefined}
+      aria-disabled={props.disabled ? "true" : undefined}
       onClick={handleClick}
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
-      class={clsx(dropdownMenuCheckableItemClass, local.class)}
+      class={clsx(dropdownMenuCheckableItemClass, props.class)}
       {...rest}
     >
       <span class={dropdownMenuIndicatorClass}>
@@ -80,7 +60,7 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
           <Check />
         </Show>
       </span>
-      {local.children}
+      {props.children}
     </div>
   );
 }

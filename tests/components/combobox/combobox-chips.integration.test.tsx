@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { For } from "solid-js";
+import { For, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { ComboboxChip } from "~/components/combobox/ComboboxChip/ComboboxChip";
 import { ComboboxChips } from "~/components/combobox/ComboboxChips/ComboboxChips";
@@ -48,21 +48,25 @@ describe("combobox chips 集成 - 增删", () => {
     const onValueChange = vi.fn();
     renderChips({ defaultValue: ["apple"], onValueChange });
     const user = userEvent.setup();
+    flush();
     expect(allBySlot("combobox-chip")).toHaveLength(1);
 
     await user.type(comboboxInput(), "ban");
+    flush();
     expect(comboboxOptions().map((o) => o.textContent)).toEqual(["banana"]);
 
     await user.click(comboboxOptions()[0]);
+
+    flush();
 
     expect(onValueChange).toHaveBeenCalledWith(
       ["apple", "banana"],
       expect.anything(),
     );
-    expect(allBySlot("combobox-chip").map((c) => c.textContent)).toEqual([
-      "apple",
-      "banana",
-    ]);
+    flush();
+    expect(
+      allBySlot("combobox-chip").map((c) => c.firstChild?.textContent),
+    ).toEqual(["apple", "banana"]);
   });
 
   it("多选下点选后不关闭面板", async () => {
@@ -71,6 +75,8 @@ describe("combobox chips 集成 - 增删", () => {
     const user = userEvent.setup();
 
     await user.click(comboboxOptions()[0]);
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -81,14 +87,18 @@ describe("combobox chips 集成 - 增删", () => {
     const user = userEvent.setup();
 
     const removeButtons = allBySlot("combobox-chip-remove");
+    flush();
     expect(removeButtons).toHaveLength(2);
 
     await user.click(removeButtons[0]);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith(["banana"], expect.anything());
-    expect(allBySlot("combobox-chip").map((c) => c.textContent)).toEqual([
-      "banana",
-    ]);
+    flush();
+    expect(
+      allBySlot("combobox-chip").map((c) => c.firstChild?.textContent),
+    ).toEqual(["banana"]);
   });
 
   it("chips 输入框与选项过滤联动，输入清空后恢复全部", async () => {
@@ -96,9 +106,11 @@ describe("combobox chips 集成 - 增删", () => {
     const user = userEvent.setup();
 
     await user.type(comboboxInput(), "cher");
+    flush();
     expect(comboboxOptions().map((o) => o.textContent)).toEqual(["cherry"]);
 
     await user.clear(comboboxInput());
+    flush();
     expect(comboboxOptions()).toHaveLength(3);
   });
 
@@ -106,26 +118,33 @@ describe("combobox chips 集成 - 增删", () => {
     const onValueChange = vi.fn();
     renderChips({ value: ["apple"], onValueChange });
     const user = userEvent.setup();
-    expect(allBySlot("combobox-chip").map((c) => c.textContent)).toEqual([
-      "apple",
-    ]);
+    flush();
+    expect(
+      allBySlot("combobox-chip").map((c) => c.firstChild?.textContent),
+    ).toEqual(["apple"]);
 
     await user.click(comboboxOptions()[1]);
+
+    flush();
 
     expect(onValueChange).toHaveBeenCalledWith(
       ["apple", "banana"],
       expect.anything(),
     );
     // 受控：内部不写状态，chips 仍只有外部给的 apple
-    expect(allBySlot("combobox-chip").map((c) => c.textContent)).toEqual([
-      "apple",
-    ]);
+    flush();
+    expect(
+      allBySlot("combobox-chip").map((c) => c.firstChild?.textContent),
+    ).toEqual(["apple"]);
   });
 
   it("chips 容器既是锚点也是 toolbar，删除按钮带 combobox-chip-remove 标识", () => {
     renderChips({ defaultValue: ["apple"] });
 
+    flush();
+
     expect(bySlot("combobox-chips")).toHaveAttribute("role", "toolbar");
+    flush();
     expect(bySlot("combobox-chip-remove")).not.toBeNull();
   });
 });

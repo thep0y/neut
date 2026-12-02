@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TimePicker } from "~/components/time-picker/TimePicker/TimePicker";
 import type {
@@ -21,6 +21,13 @@ const trigger = (): HTMLElement =>
   document.querySelector('[data-slot="popover-trigger"]') as HTMLElement;
 const content = (): HTMLElement | null =>
   document.querySelector('[data-slot="popover-content"]');
+
+/** jsdom 不触发 CSS animation；派发 animationend 走完 Presence 退场。 */
+function finishExit(): void {
+  const el = content();
+  if (el) fireEvent.animationEnd(el);
+  flush();
+}
 const listbox = (name: string): HTMLElement =>
   screen.getByRole("listbox", { name });
 const optionAt = (name: string, label: string): HTMLElement =>
@@ -53,15 +60,24 @@ describe("TimePicker 集成 - 打开与关闭", () => {
   it("点击触发器打开浮层，ARIA 与 data-state 联动", () => {
     renderTimePicker();
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
 
     fireEvent.click(trigger());
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(content()).toHaveAttribute("role", "dialog");
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
+    flush();
     expect(trigger()).toHaveAttribute("aria-controls", content()!.id);
   });
 
@@ -69,6 +85,8 @@ describe("TimePicker 集成 - 打开与关闭", () => {
     renderTimePicker({ defaultOpen: true });
 
     await advanceFrame();
+
+    flush();
 
     expect(document.activeElement).toBe(listbox("Hour"));
   });
@@ -78,7 +96,11 @@ describe("TimePicker 集成 - 打开与关闭", () => {
 
     fireEvent.keyDown(listbox("Hour"), { key: "Escape" });
 
+    flush();
+    finishExit();
+
     expect(content()).toBeNull();
+    flush();
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -86,6 +108,9 @@ describe("TimePicker 集成 - 打开与关闭", () => {
     renderTimePicker({ defaultOpen: true });
 
     fireEvent.pointerDown(document.body);
+
+    flush();
+    finishExit();
 
     expect(content()).toBeNull();
   });
@@ -95,7 +120,23 @@ describe("TimePicker 集成 - 打开与关闭", () => {
 
     fireEvent.click(trigger());
 
+    flush();
+    finishExit();
+
     expect(content()).toBeNull();
+  });
+});
+
+describe("TimePicker 集成 - locale", () => {
+  it("locale=zh 时占位符与列名本地化", () => {
+    renderTimePicker({ locale: "zh", defaultOpen: true });
+    flush();
+
+    expect(trigger()).toHaveTextContent("选择时间");
+    flush();
+    expect(listbox("小时")).toBeInTheDocument();
+    flush();
+    expect(listbox("分钟")).toBeInTheDocument();
   });
 });
 
@@ -103,14 +144,20 @@ describe("TimePicker 集成 - 默认 24 小时制", () => {
   it("渲染 Hour / Minute 两列，选项数量与 aria-label 正确", () => {
     renderTimePicker({ defaultOpen: true });
 
+    flush();
+
     expect(within(listbox("Hour")).getAllByRole("option")).toHaveLength(24);
+    flush();
     expect(within(listbox("Minute")).getAllByRole("option")).toHaveLength(60);
   });
 
   it("触发器展示格式化时间，有值时 data-empty=false", () => {
     renderTimePicker({ defaultOpen: true, defaultValue: morning() });
 
+    flush();
+
     expect(trigger()).toHaveTextContent("09:05");
+    flush();
     expect(trigger()).toHaveAttribute("data-empty", "false");
   });
 
@@ -120,7 +167,10 @@ describe("TimePicker 集成 - 默认 24 小时制", () => {
     const hour = listbox("Hour");
     const selected = optionAt("Hour", "09");
 
+    flush();
+
     expect(selected).toHaveAttribute("aria-selected", "true");
+    flush();
     expect(hour).toHaveAttribute("aria-activedescendant", selected.id);
   });
 });
@@ -141,10 +191,15 @@ describe("TimePicker 集成 - 选择与事件详情", () => {
       Date,
       TimePickerChangeEventDetails,
     ];
+    flush();
     expect(value.getHours()).toBe(10);
+    flush();
     expect(value.getMinutes()).toBe(5);
+    flush();
     expect(details.reason).toBe("option-press");
+    flush();
     expect(details.trigger).toBe(option);
+    flush();
     expect(details.isCanceled).toBe(false);
   });
 
@@ -153,8 +208,12 @@ describe("TimePicker 集成 - 选择与事件详情", () => {
 
     fireEvent.click(optionAt("Hour", "10"));
 
+    flush();
+
     expect(trigger()).toHaveTextContent("10:05");
+    flush();
     expect(optionAt("Hour", "10")).toHaveAttribute("aria-selected", "true");
+    flush();
     expect(optionAt("Hour", "09")).toHaveAttribute("aria-selected", "false");
   });
 
@@ -167,7 +226,10 @@ describe("TimePicker 集成 - 选择与事件详情", () => {
 
     fireEvent.click(optionAt("Hour", "10"));
 
+    flush();
+
     expect(trigger()).toHaveTextContent("09:05");
+    flush();
     expect(optionAt("Hour", "09")).toHaveAttribute("aria-selected", "true");
   });
 
@@ -182,9 +244,13 @@ describe("TimePicker 集成 - 选择与事件详情", () => {
     fireEvent.click(optionAt("Minute", "45"));
 
     const value = onValueChange.mock.calls[0]![0] as Date;
+    flush();
     expect(value.getDate()).toBe(1);
+    flush();
     expect(value.getHours()).toBe(9);
+    flush();
     expect(value.getMinutes()).toBe(45);
+    flush();
     expect(trigger()).toHaveTextContent("09:45");
   });
 });
@@ -202,12 +268,19 @@ describe("TimePicker 集成 - 键盘", () => {
     hour.focus();
     fireEvent.keyDown(hour, { key: "ArrowDown" });
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledTimes(1);
+    flush();
     expect((onValueChange.mock.calls[0]![0] as Date).getHours()).toBe(10);
+    flush();
     expect(onValueChange.mock.calls[0]![1].reason).toBe("keyboard");
+    flush();
     expect(onValueChange.mock.calls[0]![1].trigger).toBe(hour);
 
     fireEvent.keyDown(hour, { key: "ArrowUp" });
+
+    flush();
 
     expect((onValueChange.mock.calls[1]![0] as Date).getHours()).toBe(9);
   });
@@ -218,9 +291,11 @@ describe("TimePicker 集成 - 键盘", () => {
     const hour = listbox("Hour");
     hour.focus();
     fireEvent.keyDown(hour, { key: "Home" });
+    flush();
     expect(trigger()).toHaveTextContent("00:05");
 
     fireEvent.keyDown(hour, { key: "End" });
+    flush();
     expect(trigger()).toHaveTextContent("23:05");
   });
 
@@ -231,9 +306,11 @@ describe("TimePicker 集成 - 键盘", () => {
     hour.focus();
 
     fireEvent.keyDown(hour, { key: "ArrowRight" });
+    flush();
     expect(document.activeElement).toBe(listbox("Minute"));
 
     fireEvent.keyDown(listbox("Minute"), { key: "ArrowLeft" });
+    flush();
     expect(document.activeElement).toBe(listbox("Hour"));
   });
 
@@ -248,6 +325,8 @@ describe("TimePicker 集成 - 键盘", () => {
     const hour = listbox("Hour");
     hour.focus();
     fireEvent.keyDown(hour, { key: "ArrowRight" });
+
+    flush();
 
     expect(document.activeElement).toBe(listbox("AM/PM"));
   });
@@ -265,6 +344,8 @@ describe("TimePicker 集成 - 键盘", () => {
     fireEvent.keyDown(hour, { key: "Enter" });
     fireEvent.keyDown(hour, { key: " " });
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });
@@ -278,9 +359,14 @@ describe("TimePicker 集成 - 12 小时制与秒", () => {
       defaultValue: morning(),
     });
 
+    flush();
+
     expect(within(listbox("Hour")).getAllByRole("option")).toHaveLength(12);
+    flush();
     expect(within(listbox("AM/PM")).getAllByRole("option")).toHaveLength(2);
+    flush();
     expect(optionAt("AM/PM", "AM")).toHaveAttribute("aria-selected", "true");
+    flush();
     expect(trigger()).toHaveTextContent("9:05 AM");
   });
 
@@ -294,7 +380,10 @@ describe("TimePicker 集成 - 12 小时制与秒", () => {
 
     fireEvent.click(optionAt("AM/PM", "PM"));
 
+    flush();
+
     expect(trigger()).toHaveTextContent("9:05 PM");
+    flush();
     expect(optionAt("Hour", "09")).toHaveAttribute("aria-selected", "true");
   });
 
@@ -305,10 +394,14 @@ describe("TimePicker 集成 - 12 小时制与秒", () => {
       defaultValue: new Date(2024, 0, 1, 9, 5, 7),
     });
 
+    flush();
+
     expect(within(listbox("Second")).getAllByRole("option")).toHaveLength(60);
+    flush();
     expect(trigger()).toHaveTextContent("09:05:07");
 
     fireEvent.click(optionAt("Second", "30"));
+    flush();
     expect(trigger()).toHaveTextContent("09:05:30");
   });
 
@@ -319,7 +412,10 @@ describe("TimePicker 集成 - 12 小时制与秒", () => {
       defaultValue: new Date(2024, 0, 1, 9, 7),
     });
 
+    flush();
+
     expect(within(listbox("Minute")).getAllByRole("option")).toHaveLength(4);
+    flush();
     expect(listbox("Minute")).not.toHaveAttribute("aria-activedescendant");
   });
 });
@@ -335,9 +431,14 @@ describe("TimePicker 集成 - 受控模式", () => {
 
     fireEvent.click(optionAt("Hour", "10"));
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledTimes(1);
+    flush();
     expect((onValueChange.mock.calls[0]![0] as Date).getHours()).toBe(10);
+    flush();
     expect(trigger()).toHaveTextContent("09:05");
+    flush();
     expect(optionAt("Hour", "09")).toHaveAttribute("aria-selected", "true");
   });
 
@@ -353,7 +454,10 @@ describe("TimePicker 集成 - 受控模式", () => {
 
     fireEvent.click(optionAt("Hour", "10"));
 
+    flush();
+
     expect(trigger()).toHaveTextContent("10:05");
+    flush();
     expect(optionAt("Hour", "10")).toHaveAttribute("aria-selected", "true");
   });
 });
@@ -362,8 +466,11 @@ describe("TimePicker 集成 - 禁用与只读", () => {
   it("disabled：触发器禁用，无法打开", () => {
     renderTimePicker({ disabled: true });
 
+    flush();
+
     expect(trigger()).toBeDisabled();
     fireEvent.click(trigger());
+    flush();
     expect(content()).toBeNull();
   });
 
@@ -378,12 +485,16 @@ describe("TimePicker 集成 - 禁用与只读", () => {
 
     await advanceFrame();
     const hour = listbox("Hour");
+    flush();
     expect(document.activeElement).toBe(hour);
 
     fireEvent.keyDown(hour, { key: "ArrowDown" });
     fireEvent.click(optionAt("Hour", "10"));
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
+    flush();
     expect(trigger()).toHaveTextContent("09:05");
   });
 });
@@ -399,11 +510,15 @@ describe("TimePicker 集成 - 组合式用法与初始聚焦", () => {
     ));
 
     fireEvent.click(trigger());
+    flush();
     expect(content()).toBeInTheDocument();
 
     fireEvent.click(optionAt("Minute", "30"));
 
+    flush();
+
     expect((onValueChange.mock.calls[0]![0] as Date).getMinutes()).toBe(30);
+    flush();
     expect(trigger()).toHaveTextContent("09:30");
   });
 });

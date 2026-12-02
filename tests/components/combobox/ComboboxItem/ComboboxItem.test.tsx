@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ComboboxItem } from "~/components/combobox/ComboboxItem/ComboboxItem";
 import { comboboxOptions, renderCombobox } from "../test-utils";
+import { flush } from "solid-js";
 
 /**
  * `ComboboxItem`：`role=option` 的行。
@@ -26,8 +27,11 @@ describe("ComboboxItem - 渲染与选中", () => {
     renderItem();
 
     const option = comboboxOptions()[0];
+    flush();
     expect(option).toHaveAttribute("data-slot", "combobox-item");
+    flush();
     expect(option).toHaveAttribute("aria-selected", "false");
+    flush();
     expect(option).toHaveAttribute("tabindex", "-1");
   });
 
@@ -35,18 +39,24 @@ describe("ComboboxItem - 渲染与选中", () => {
     renderItem({ defaultValue: "apple" });
 
     const option = comboboxOptions()[0];
+    flush();
     expect(option).toHaveAttribute("aria-selected", "true");
+    flush();
     expect(option.querySelector("svg")).not.toBeNull();
   });
 
   it("未选中项没有选中标记", () => {
     renderItem({ defaultValue: "banana", items: ["apple", "banana"] });
 
+    flush();
+
     expect(comboboxOptions()[0].querySelector("svg")).toBeNull();
   });
 
   it("class 透传到行", () => {
     renderItem({}, { class: "my-item" });
+
+    flush();
 
     expect(comboboxOptions()[0]).toHaveClass("my-item");
   });
@@ -60,17 +70,23 @@ describe("ComboboxItem - 点击选中", () => {
 
     await user.click(comboboxOptions()[0]);
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("apple", expect.anything());
   });
 
-  it("禁用项 tabIndex=-1 且点击不回调", async () => {
+  it("禁用项 tabindex=-1 且点击不回调", async () => {
     const onValueChange = vi.fn();
     renderItem({ items: ["apple"], onValueChange }, { disabled: true });
     const user = userEvent.setup();
 
+    flush();
+
     expect(comboboxOptions()[0]).toHaveAttribute("tabindex", "-1");
 
     await user.click(comboboxOptions()[0]);
+
+    flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
@@ -82,10 +98,12 @@ describe("ComboboxItem - 高亮状态", () => {
     const apple = comboboxOptions()[0];
 
     fireEvent.mouseEnter(apple);
+    flush();
     expect(apple).toHaveAttribute("data-highlighted", "");
 
     // mouseleave 只清 hovered；activeIndex 已被 hover 写成 0，因此仍高亮
     fireEvent.mouseLeave(apple);
+    flush();
     expect(apple).toHaveAttribute("data-highlighted", "");
   });
 
@@ -102,7 +120,10 @@ describe("ComboboxItem - 高亮状态", () => {
     await user.hover(apple);
     await user.hover(banana);
 
+    flush();
+
     expect(apple).not.toHaveAttribute("data-highlighted");
+    flush();
     expect(banana).toHaveAttribute("data-highlighted", "");
   });
 
@@ -113,9 +134,11 @@ describe("ComboboxItem - 高亮状态", () => {
     fireEvent.mouseEnter(ghost);
 
     // indexOf 返回 -1，activeIndex 未被改写；ghost 只因 hovered 高亮
+    flush();
     expect(ghost).toHaveAttribute("data-highlighted", "");
 
     fireEvent.mouseLeave(ghost);
+    flush();
     expect(ghost).not.toHaveAttribute("data-highlighted");
   });
 
@@ -129,6 +152,8 @@ describe("ComboboxItem - 高亮状态", () => {
     const [apple, ghost] = comboboxOptions();
 
     fireEvent.mouseEnter(ghost);
+
+    flush();
 
     expect(apple).not.toHaveAttribute("data-highlighted");
   });

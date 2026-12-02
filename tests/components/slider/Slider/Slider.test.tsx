@@ -1,6 +1,9 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Slider } from "~/components/slider/Slider";
+import { SliderControl } from "~/components/slider/SliderControl";
+import { SliderThumb } from "~/components/slider/SliderThumb";
+import { flush } from "solid-js";
 
 /** 取根元素 */
 function root(container: HTMLElement): HTMLElement {
@@ -17,7 +20,10 @@ describe("Slider", () => {
   it("默认横向渲染根节点，并写出 data-slot / data-orientation", () => {
     const { container } = render(() => <Slider defaultValue={30} />);
 
+    flush();
+
     expect(root(container)).toHaveAttribute("data-slot", "slider");
+    flush();
     expect(root(container)).toHaveAttribute("data-orientation", "horizontal");
   });
 
@@ -26,19 +32,25 @@ describe("Slider", () => {
       <Slider defaultValue={30} orientation="vertical" />
     ));
 
+    flush();
+
     expect(root(container)).toHaveAttribute("data-orientation", "vertical");
   });
 
   it("单值渲染 1 个 thumb，数组值渲染同等数量的 thumb", () => {
     const single = render(() => <Slider defaultValue={30} />);
+    flush();
     expect(thumbs(single.container)).toHaveLength(1);
 
     const range = render(() => <Slider defaultValue={[20, 60]} />);
+    flush();
     expect(thumbs(range.container)).toHaveLength(2);
   });
 
   it("thumb 按索引递增排列，并带上自己的 data-index", () => {
     const { container } = render(() => <Slider defaultValue={[20, 60]} />);
+
+    flush();
 
     expect(thumbs(container).map((el) => el.dataset.index)).toEqual(["0", "1"]);
   });
@@ -49,11 +61,14 @@ describe("Slider", () => {
     const track = container.querySelector(
       '[data-slot="slider-track"]',
     ) as HTMLElement;
+    flush();
     expect(track).not.toBeNull();
+    flush();
     expect(track.parentElement).toHaveAttribute(
       "data-orientation",
       "horizontal",
     );
+    flush();
     expect(
       container.querySelector('[data-slot="slider-range"]'),
     ).toBeInTheDocument();
@@ -63,17 +78,78 @@ describe("Slider", () => {
     const { container } = render(() => (
       <Slider
         defaultValue={30}
-        class="my-slider"
-        classList={{ "is-active": true, "is-off": false }}
+        class={["my-slider", { "is-active": true, "is-off": false }]}
         data-testid="volume"
         aria-label="音量"
       />
     ));
 
+    flush();
+
     expect(root(container)).toHaveClass("my-slider");
+    flush();
     expect(root(container)).toHaveClass("is-active");
+    flush();
     expect(root(container)).not.toHaveClass("is-off");
+    flush();
     expect(root(container)).toHaveAttribute("data-testid", "volume");
+    flush();
     expect(root(container)).toHaveAttribute("aria-label", "音量");
+  });
+});
+
+describe("Slider - 可访问名称", () => {
+  it("根 aria-label 时写 role=group，并给自动生成的 thumb 合成名称", () => {
+    const { container } = render(() => (
+      <Slider defaultValue={30} aria-label="音量" />
+    ));
+
+    flush();
+
+    expect(root(container)).toHaveAttribute("role", "group");
+    flush();
+    expect(thumbs(container)[0]).toHaveAttribute("aria-label", "音量");
+  });
+
+  it("多 thumb 时名称带序号，避免同名", () => {
+    const { container } = render(() => (
+      <Slider defaultValue={[20, 60]} aria-label="价格区间" />
+    ));
+
+    flush();
+
+    expect(
+      thumbs(container).map((el) => el.getAttribute("aria-label")),
+    ).toEqual(["价格区间 1", "价格区间 2"]);
+  });
+
+  it("没有可访问名称时不加 role=group", () => {
+    const { container } = render(() => <Slider defaultValue={30} />);
+
+    flush();
+
+    expect(root(container)).not.toHaveAttribute("role");
+  });
+});
+
+describe("Slider - 组合式用法", () => {
+  it("传 children 时按调用方的结构渲染，不再自动生成 thumb", () => {
+    const { container } = render(() => (
+      <Slider defaultValue={30} aria-label="音量">
+        <SliderControl class="custom-control">
+          <SliderThumb index={0} aria-label="音量" class="custom-thumb" />
+        </SliderControl>
+      </Slider>
+    ));
+
+    flush();
+
+    expect(container.querySelector(".custom-control")).not.toBeNull();
+    flush();
+    expect(thumbs(container)).toHaveLength(1);
+    flush();
+    expect(thumbs(container)[0]).toHaveClass("custom-thumb");
+    flush();
+    expect(container.querySelector('[data-slot="slider-track"]')).toBeNull();
   });
 });

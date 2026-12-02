@@ -5,6 +5,7 @@ import {
   drawerContextWrapper,
   fakeDrawerContext,
 } from "~tests/components/drawer/test-utils";
+import { flush } from "solid-js";
 
 function renderOverlay(
   props: Parameters<typeof DrawerOverlay>[0] = {},
@@ -23,29 +24,38 @@ describe("DrawerOverlay - 渲染", () => {
   it("渲染 aria-hidden 的装饰层，并带 data-slot", () => {
     renderOverlay();
 
+    flush();
+
     expect(overlay()).toHaveAttribute("data-slot", "drawer-overlay");
+    flush();
     expect(overlay()).toHaveAttribute("aria-hidden", "true");
   });
 
   it("data-state 跟随开关：打开 open、关闭 closed", () => {
     const { unmount } = renderOverlay(undefined, { open: () => true });
+    flush();
     expect(overlay()).toHaveAttribute("data-state", "open");
 
     unmount();
     renderOverlay(undefined, { open: () => false });
+    flush();
     expect(overlay()).toHaveAttribute("data-state", "closed");
   });
 
   it("合并外部 class 与 classList，并透传其余属性", () => {
     renderOverlay({
-      class: "my-overlay",
-      classList: { "is-visible": true, "is-hidden": false },
+      class: ["my-overlay", { "is-visible": true, "is-hidden": false }],
       "data-testid": "overlay-extra",
     } as never);
 
+    flush();
+
     expect(overlay()).toHaveClass("my-overlay");
+    flush();
     expect(overlay()).toHaveClass("is-visible");
+    flush();
     expect(overlay()).not.toHaveClass("is-hidden");
+    flush();
     expect(overlay()).toHaveAttribute("data-testid", "overlay-extra");
   });
 });
@@ -58,8 +68,11 @@ describe("DrawerOverlay - 点击关闭", () => {
 
     fireEvent.click(overlay());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
     // 关闭统一由 Drawer 根组件在 document 上的 pointerdown 捕获处理
+    flush();
     expect(setOpen).not.toHaveBeenCalled();
   });
 
@@ -67,7 +80,10 @@ describe("DrawerOverlay - 点击关闭", () => {
     const setOpen = vi.fn();
     renderOverlay(undefined, { open: () => true, setOpen });
 
+    flush();
+
     expect(() => fireEvent.click(overlay())).not.toThrow();
+    flush();
     expect(setOpen).not.toHaveBeenCalled();
   });
 
@@ -82,7 +98,10 @@ describe("DrawerOverlay - 点击关闭", () => {
 
     fireEvent.click(overlay());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).not.toHaveBeenCalled();
   });
 });

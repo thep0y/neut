@@ -1,9 +1,10 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireChoice } from "~/components/questionnaire/QuestionnaireChoice";
 import { QuestionnaireItem } from "~/components/questionnaire/QuestionnaireItem";
+import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 /**
  * QuestionnaireChoice：固定选项 = 视觉隐藏的原生 radio/checkbox + 自绘指示器 +
@@ -64,10 +65,16 @@ describe("QuestionnaireChoice - 单选与多选渲染", () => {
   it("默认渲染 radio，未选中时带 data-unchecked、无指示器圆点", () => {
     renderChoice({});
 
+    flush();
+
     expect(input().type).toBe("radio");
+    flush();
     expect(label()).toHaveAttribute("data-type", "radio");
+    flush();
     expect(label()).toHaveAttribute("data-unchecked");
+    flush();
     expect(label()).not.toHaveAttribute("data-checked");
+    flush();
     expect(
       document.querySelector(
         '[data-slot="questionnaire-choice-indicator-dot"]',
@@ -78,26 +85,38 @@ describe("QuestionnaireChoice - 单选与多选渲染", () => {
   it("multiple 题目渲染 checkbox", () => {
     renderChoice({ item: { multiple: true } });
 
+    flush();
+
     expect(input().type).toBe("checkbox");
+    flush();
     expect(label()).toHaveAttribute("data-type", "checkbox");
   });
 
   it("文本渲染在 content 槽位中", () => {
     renderChoice({ children: <span>自定义内容</span> });
 
+    flush();
+
     expect(
       document.querySelector('[data-slot="questionnaire-choice-content"]'),
     ).toHaveTextContent("自定义内容");
+    flush();
     expect(label()).toHaveTextContent("自定义内容");
   });
 
   it("input 带 id、value、name，且视觉隐藏", () => {
     renderChoice({});
 
+    flush();
+
     expect(input()).toHaveAttribute("value", "a");
+    flush();
     expect(input()).toHaveAttribute("name", "q1");
+    flush();
     expect(input().id).not.toBe("");
+    flush();
     expect(input().classList.contains("opacity-0")).toBe(true);
+    flush();
     expect(input()).toHaveAttribute("data-slot", "questionnaire-choice-input");
   });
 });
@@ -106,9 +125,14 @@ describe("QuestionnaireChoice - 选中态", () => {
   it("defaultChecked 让非受控选项初始选中（radio 显示圆点）", () => {
     renderChoice({ choice: { defaultChecked: true } });
 
+    flush();
+
     expect(input().checked).toBe(true);
+    flush();
     expect(label()).toHaveAttribute("data-checked");
+    flush();
     expect(label()).not.toHaveAttribute("data-unchecked");
+    flush();
     expect(
       document.querySelector(
         '[data-slot="questionnaire-choice-indicator-dot"]',
@@ -122,7 +146,10 @@ describe("QuestionnaireChoice - 选中态", () => {
       choice: { defaultChecked: true },
     });
 
+    flush();
+
     expect(indicator().querySelector("svg")).not.toBeNull();
+    flush();
     expect(
       document.querySelector(
         '[data-slot="questionnaire-choice-indicator-dot"]',
@@ -133,14 +160,20 @@ describe("QuestionnaireChoice - 选中态", () => {
   it("受控 checked=true 时选中", () => {
     renderChoice({ choice: { checked: true } });
 
+    flush();
+
     expect(input().checked).toBe(true);
+    flush();
     expect(label()).toHaveAttribute("data-checked");
   });
 
   it("受控 checked=false 时不选中", () => {
     renderChoice({ choice: { checked: false, defaultChecked: true } });
 
+    flush();
+
     expect(input().checked).toBe(false);
+    flush();
     expect(label()).toHaveAttribute("data-unchecked");
   });
 
@@ -150,8 +183,12 @@ describe("QuestionnaireChoice - 选中态", () => {
 
     fireEvent.click(input());
 
+    flush();
+
     expect(onChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(input().checked).toBe(true);
+    flush();
     expect(label()).toHaveAttribute("data-checked");
   });
 });
@@ -160,26 +197,37 @@ describe("QuestionnaireChoice - 禁用与无效态", () => {
   it("选项自身 disabled 时禁用 input 并标记 data-disabled", () => {
     renderChoice({ choice: { disabled: true } });
 
+    flush();
+
     expect(input().disabled).toBe(true);
+    flush();
     expect(label()).toHaveAttribute("data-disabled");
   });
 
   it("题目 disabled 时整个选项禁用", () => {
     renderChoice({ item: { disabled: true } });
 
+    flush();
+
     expect(input().disabled).toBe(true);
+    flush();
     expect(label()).toHaveAttribute("data-disabled");
   });
 
   it("题目 invalid 时 input 与选项都标记无效", () => {
     renderChoice({ item: { invalid: true } });
 
+    flush();
+
     expect(input()).toHaveAttribute("aria-invalid", "true");
+    flush();
     expect(label()).toHaveAttribute("data-invalid");
   });
 
   it("required 且单选、无文本框时 input 带原生 required", () => {
     renderChoice({ item: { required: true } });
+
+    flush();
 
     expect(input().required).toBe(true);
   });
@@ -188,6 +236,7 @@ describe("QuestionnaireChoice - 禁用与无效态", () => {
     renderChoice({ item: { multiple: true, required: true } });
 
     // 多选题无法用单选的原生 required 表达，交给组件校验
+    flush();
     expect(input().required).toBe(false);
   });
 });
@@ -221,13 +270,18 @@ describe("QuestionnaireChoice - 快捷键", () => {
     const badge = document.querySelector(
       '[data-slot="questionnaire-shortcut"]',
     ) as HTMLElement;
+    flush();
     expect(badge).toHaveTextContent("A");
+    flush();
     expect(label()).toHaveAttribute("data-shortcut", "A");
+    flush();
     expect(input()).toHaveAttribute("aria-keyshortcuts", "A");
   });
 
   it("选中后 aria-keyshortcuts 追加 Enter 提示", () => {
     renderShortcuts(true);
+
+    flush();
 
     expect(input()).toHaveAttribute("aria-keyshortcuts", "A Enter");
   });
@@ -235,10 +289,14 @@ describe("QuestionnaireChoice - 快捷键", () => {
   it("未配置 shortcuts 时不渲染徽标", () => {
     renderChoice({});
 
+    flush();
+
     expect(
       document.querySelector('[data-slot="questionnaire-shortcut"]'),
     ).toBeNull();
+    flush();
     expect(label()).not.toHaveAttribute("data-shortcut");
+    flush();
     expect(input()).not.toHaveAttribute("aria-keyshortcuts");
   });
 });
@@ -250,8 +308,7 @@ describe("QuestionnaireChoice - 属性透传", () => {
         <QuestionnaireItem name="q1">
           <QuestionnaireChoice
             value="a"
-            class="custom-choice"
-            classList={{ "is-emphasized": true }}
+            class={["custom-choice", { "is-emphasized": true }]}
           >
             A
           </QuestionnaireChoice>
@@ -259,11 +316,15 @@ describe("QuestionnaireChoice - 属性透传", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(label().classList.contains("custom-choice")).toBe(true);
+    flush();
     expect(label().classList.contains("is-emphasized")).toBe(true);
   });
 
   it("脱离 QuestionnaireItem 渲染时抛出中文错误", () => {
+    flush();
     expect(() =>
       render(() => <QuestionnaireChoice value="a">A</QuestionnaireChoice>),
     ).toThrow("必须渲染在 <QuestionnaireItem> 内部");

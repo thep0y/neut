@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal, type ParentProps } from "solid-js";
+import { createSignal, type ParentProps, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import {
   QuestionnaireItemContext,
@@ -29,6 +29,12 @@ function createFakeItemContext(
     setAnswerDefault: vi.fn(),
     setAnswerSelectionFromInteraction: vi.fn(),
     syncControlledAnswerSelection: vi.fn(),
+    registerControlledAnswer: vi.fn(
+      (_id: string, _checked: () => boolean | undefined) => () => {},
+    ),
+    registerAnswerDisabled: vi.fn(
+      (_id: string, _disabled: () => boolean) => () => {},
+    ),
   };
 
   const ctx: QuestionnaireItemContextValue = {
@@ -52,13 +58,15 @@ function createFakeItemContext(
     setAnswerDefault: calls.setAnswerDefault,
     setAnswerSelectionFromInteraction: calls.setAnswerSelectionFromInteraction,
     syncControlledAnswerSelection: calls.syncControlledAnswerSelection,
+    registerControlledAnswer: calls.registerControlledAnswer,
+    registerAnswerDisabled: calls.registerAnswerDisabled,
     ...overrides,
   };
 
   const wrapper = (props: ParentProps) => (
-    <QuestionnaireItemContext.Provider value={ctx}>
+    <QuestionnaireItemContext value={ctx}>
       {props.children}
-    </QuestionnaireItemContext.Provider>
+    </QuestionnaireItemContext>
   );
 
   return {
@@ -112,9 +120,14 @@ describe("useQuestionnaireInput - 选中与命名", () => {
   it('未被选中时不参与 FormData（form=""、无 name）', () => {
     const { result, cleanup } = renderInput({ defaultValue: "abc" });
 
+    flush();
+
     expect(result.name()).toBeUndefined();
+    flush();
     expect(result.formValue()).toBe("");
+    flush();
     expect(result.inputProps().form).toBe("");
+    flush();
     expect(result.inputProps().name).toBeUndefined();
 
     cleanup();
@@ -127,9 +140,14 @@ describe("useQuestionnaireInput - 选中与命名", () => {
 
     setSelectedIds([result.id]);
 
+    flush();
+
     expect(result.name()).toBe("q1");
+    flush();
     expect(result.formValue()).toBeUndefined();
+    flush();
     expect(result.inputProps().form).toBeUndefined();
+    flush();
     expect(result.inputProps().name).toBe("q1");
 
     cleanup();
@@ -137,6 +155,8 @@ describe("useQuestionnaireInput - 选中与命名", () => {
 
   it("id 会写进 inputProps", () => {
     const { result, cleanup } = renderInput({});
+
+    flush();
 
     expect(result.inputProps().id).toBe(result.id);
 
@@ -148,6 +168,8 @@ describe("useQuestionnaireInput - 填充状态", () => {
   it("非受控：默认值为空时 filled 为 false", () => {
     const { result, cleanup } = renderInput({});
 
+    flush();
+
     expect(result.filled()).toBe(false);
 
     cleanup();
@@ -155,6 +177,8 @@ describe("useQuestionnaireInput - 填充状态", () => {
 
   it("非受控：默认值非空时 filled 为 true", () => {
     const { result, cleanup } = renderInput({ defaultValue: "abc" });
+
+    flush();
 
     expect(result.filled()).toBe(true);
 
@@ -164,7 +188,10 @@ describe("useQuestionnaireInput - 填充状态", () => {
   it("受控：由 props.value 决定 filled", () => {
     const { result, cleanup } = renderInput({ value: "abc" });
 
+    flush();
+
     expect(result.controlled()).toBe(true);
+    flush();
     expect(result.filled()).toBe(true);
 
     cleanup();
@@ -172,6 +199,8 @@ describe("useQuestionnaireInput - 填充状态", () => {
 
   it("受控：value 为空字符串时 filled 为 false", () => {
     const { result, cleanup } = renderInput({ value: "" });
+
+    flush();
 
     expect(result.filled()).toBe(false);
 
@@ -181,6 +210,8 @@ describe("useQuestionnaireInput - 填充状态", () => {
   it("受控：value 只有空白时 filled 为 false", () => {
     const { result, cleanup } = renderInput({ value: "   " });
 
+    flush();
+
     expect(result.filled()).toBe(false);
 
     cleanup();
@@ -189,6 +220,8 @@ describe("useQuestionnaireInput - 填充状态", () => {
   it("非受控：默认值只有空白时 filled 为 false", () => {
     const { result, cleanup } = renderInput({ defaultValue: "  " });
 
+    flush();
+
     expect(result.filled()).toBe(false);
 
     cleanup();
@@ -196,10 +229,28 @@ describe("useQuestionnaireInput - 填充状态", () => {
 });
 
 describe("useQuestionnaireInput - 禁用状态", () => {
+  it("item.disabled 变化只更新取值器，不重新登记答案控件", () => {
+    const { calls, cleanup, setDisabled } = renderInput({});
+
+    flush();
+
+    expect(calls.registerAnswerControl).toHaveBeenCalledTimes(1);
+    expect(calls.registerAnswerDisabled).toHaveBeenCalledTimes(1);
+
+    setDisabled(true);
+    flush();
+
+    expect(calls.registerAnswerControl).toHaveBeenCalledTimes(1);
+    expect(calls.registerAnswerDisabled.mock.calls[0]?.[1]?.()).toBe(true);
+
+    cleanup();
+  });
+
   it("item 禁用时 isDisabled 为 true", () => {
     const { result, cleanup, setDisabled } = renderInput({});
 
     setDisabled(true);
+    flush();
     expect(result.isDisabled()).toBe(true);
 
     cleanup();
@@ -207,6 +258,8 @@ describe("useQuestionnaireInput - 禁用状态", () => {
 
   it("自身 disabled 时 isDisabled 为 true", () => {
     const { result, cleanup } = renderInput({ disabled: true });
+
+    flush();
 
     expect(result.isDisabled()).toBe(true);
 
@@ -216,6 +269,8 @@ describe("useQuestionnaireInput - 禁用状态", () => {
   it("默认不禁用", () => {
     const { result, cleanup } = renderInput({});
 
+    flush();
+
     expect(result.isDisabled()).toBe(false);
 
     cleanup();
@@ -223,6 +278,8 @@ describe("useQuestionnaireInput - 禁用状态", () => {
 
   it("disabled 写进 inputProps", () => {
     const { result, cleanup } = renderInput({ disabled: true });
+
+    flush();
 
     expect(result.inputProps().disabled).toBe(true);
 
@@ -233,6 +290,8 @@ describe("useQuestionnaireInput - 禁用状态", () => {
 describe("useQuestionnaireInput - 注册与同步", () => {
   it("挂载时注册初始选中状态", () => {
     const { calls, cleanup } = renderInput({ defaultValue: "abc" });
+
+    flush();
 
     expect(calls.registerAnswerSelection).toHaveBeenCalledWith(
       expect.any(String),
@@ -245,6 +304,8 @@ describe("useQuestionnaireInput - 注册与同步", () => {
   it("挂载时把初始填充状态同步给 item", () => {
     const { calls, cleanup } = renderInput({ defaultValue: "abc" });
 
+    flush();
+
     expect(calls.setAnswerDefault).toHaveBeenCalledWith(
       expect.any(String),
       true,
@@ -256,6 +317,8 @@ describe("useQuestionnaireInput - 注册与同步", () => {
   it("默认值为空时初始填充为 false", () => {
     const { calls, cleanup } = renderInput({});
 
+    flush();
+
     expect(calls.setAnswerDefault).toHaveBeenCalledWith(
       expect.any(String),
       false,
@@ -264,13 +327,14 @@ describe("useQuestionnaireInput - 注册与同步", () => {
     cleanup();
   });
 
-  it("受控模式下同步受控选中状态", () => {
+  it("受控模式下登记选中取值器（不通过 effect 回写选中集合）", () => {
     const { calls, cleanup } = renderInput({ value: "abc" });
 
-    expect(calls.syncControlledAnswerSelection).toHaveBeenCalledWith(
-      expect.any(String),
-      true,
-    );
+    flush();
+
+    expect(calls.registerControlledAnswer).toHaveBeenCalledTimes(1);
+    expect(calls.registerControlledAnswer.mock.calls[0]?.[1]?.()).toBe(true);
+    expect(calls.syncControlledAnswerSelection).not.toHaveBeenCalled();
 
     cleanup();
   });
@@ -283,6 +347,8 @@ describe("useQuestionnaireInput - aria-keyshortcuts", () => {
     });
     setSelectedIds([result.id]);
 
+    flush();
+
     expect(result.ariaKeyShortcuts()).toBe("Enter");
 
     cleanup();
@@ -290,6 +356,8 @@ describe("useQuestionnaireInput - aria-keyshortcuts", () => {
 
   it("未选中时不附 Enter", () => {
     const { result, cleanup } = renderInput({ defaultValue: "abc" });
+
+    flush();
 
     expect(result.ariaKeyShortcuts()).toBeUndefined();
 
@@ -299,6 +367,8 @@ describe("useQuestionnaireInput - aria-keyshortcuts", () => {
   it("选中但无值时不附 Enter", () => {
     const { result, cleanup, setSelectedIds } = renderInput({});
     setSelectedIds([result.id]);
+
+    flush();
 
     expect(result.ariaKeyShortcuts()).toBeUndefined();
 
@@ -312,6 +382,8 @@ describe("useQuestionnaireInput - aria-keyshortcuts", () => {
     });
     setSelectedIds([result.id]);
 
+    flush();
+
     expect(result.ariaKeyShortcuts()).toBeUndefined();
 
     cleanup();
@@ -320,11 +392,48 @@ describe("useQuestionnaireInput - aria-keyshortcuts", () => {
   it("invalid 时 aria-invalid 为 true", () => {
     const { result, cleanup, setInvalid } = renderInput({});
 
+    flush();
+
     expect(result.inputProps()["aria-invalid"]).toBeUndefined();
     setInvalid(true);
+    flush();
     expect(result.inputProps()["aria-invalid"]).toBe(true);
 
     cleanup();
+  });
+});
+
+describe("useQuestionnaireInput - reset 边界", () => {
+  it("input 尚未注册时 reset 不抛错", () => {
+    const fake = createFakeItemContext();
+    renderHook(
+      () =>
+        useQuestionnaireInput({
+          type: () => "text",
+          defaultValue: () => "initial",
+          value: () => "hello",
+          disabled: () => false,
+        }),
+      { wrapper: fake.wrapper },
+    );
+    flush();
+
+    expect(() => fake.setResetVersion(1)).not.toThrow();
+    flush();
+  });
+});
+
+describe("useQuestionnaireInput - reset", () => {
+  it("受控输入在 form.reset 后把 DOM 拉回受控值", () => {
+    const { result, setResetVersion, input } = renderInput({ value: "hello" });
+    flush();
+
+    input.value = "browser-reset-value";
+    setResetVersion(1);
+    flush();
+
+    expect(input.value).toBe("hello");
+    expect(result.filled()).toBe(true);
   });
 });
 
@@ -345,7 +454,10 @@ describe("useQuestionnaireInput - 输入事件", () => {
 
     result.inputProps().onChange(changeEvent("hello"));
 
+    flush();
+
     expect(result.filled()).toBe(true);
+    flush();
     expect(calls.setAnswerSelectionFromInteraction).toHaveBeenCalledWith(
       expect.any(String),
       true,
@@ -359,6 +471,8 @@ describe("useQuestionnaireInput - 输入事件", () => {
 
     result.inputProps().onChange(changeEvent(""));
 
+    flush();
+
     expect(result.filled()).toBe(false);
 
     cleanup();
@@ -369,6 +483,8 @@ describe("useQuestionnaireInput - 输入事件", () => {
     const { result, cleanup } = renderInput({ onChange });
 
     result.inputProps().onChange(changeEvent("x"));
+
+    flush();
 
     expect(onChange).toHaveBeenCalledTimes(1);
 
@@ -381,8 +497,12 @@ describe("useQuestionnaireInput - 输入事件", () => {
 
     result.inputProps().onChange(changeEvent("hello"));
 
+    flush();
+
     expect(onChange).toHaveBeenCalled();
+    flush();
     expect(result.filled()).toBe(false);
+    flush();
     expect(calls.setAnswerSelectionFromInteraction).not.toHaveBeenCalled();
 
     cleanup();
@@ -392,6 +512,8 @@ describe("useQuestionnaireInput - 输入事件", () => {
     const { result, cleanup } = renderInput({ value: "" });
 
     result.inputProps().onChange(changeEvent("hello"));
+
+    flush();
 
     expect(result.filled()).toBe(false);
 

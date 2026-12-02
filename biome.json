@@ -7,6 +7,22 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["tests/**", "packages/positioner/tests/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useKeyWithClickEvents": "off",
+            "noStaticElementInteractions": "off"
+          },
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
+        }
+      }
+    }
+  ],
   "files": {
     "includes": ["**", "!!**/*.css"]
   },
@@ -27,11 +43,13 @@
       "style": {
         "noNonNullAssertion": "off"
       },
-      "suspicious": { "noExplicitAny": "off" },
+      "suspicious": { "noExplicitAny": "error" },
       "a11y": {
-        "useKeyWithClickEvents": "off",
+        "useKeyWithClickEvents": "error",
         "useSemanticElements": "off",
-        "noStaticElementInteractions": "off"
+        "noStaticElementInteractions": "error",
+        "useFocusableInteractive": "off",
+        "useAriaActivedescendantWithTabindex": "off"
       },
       "performance": {
         "noDelete": "off"

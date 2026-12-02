@@ -59,6 +59,7 @@ MessageScrollerProvider          # headless 根：滚动状态机 + context（�
 | 组件 | 关键 props |
 | :--- | :--- |
 | `MessageScrollerViewport` | `aria-label`、`preserveScrollOnPrepend`（默认 true） |
+| `MessageScrollerButton` | `direction`（`start`/`end`）、`behavior`；`aria-label` 可覆盖默认 `Scroll to end/start`（同时用于 sr-only 文案） |
 | `MessageScrollerContent` | `aria-busy`、`spacerClassName`（内部 spacer 的类名，`aria-hidden`） |
 | `MessageScrollerItem` | `messageId`、`scrollAnchor` |
 | `MessageScrollerButton` | `direction="start" \| "end"`（默认 end）、`behavior`（默认 smooth）、`variant`/`size` |

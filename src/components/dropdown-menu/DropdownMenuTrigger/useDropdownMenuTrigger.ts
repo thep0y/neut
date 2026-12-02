@@ -1,4 +1,3 @@
-import { onCleanup } from "solid-js";
 import { useDropdownMenuContext } from "../DropdownMenu/DropdownMenu.context";
 
 export function useDropdownMenuTrigger(
@@ -31,10 +30,10 @@ export function useDropdownMenuTrigger(
 
     el.addEventListener("click", onClick);
     el.addEventListener("keydown", onKeyDown);
-    onCleanup(() => {
+    return () => {
       el.removeEventListener("click", onClick);
       el.removeEventListener("keydown", onKeyDown);
-    });
+    };
   };
 
   return { ctx, attachListeners };

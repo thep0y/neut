@@ -1,5 +1,4 @@
 import { render, screen } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Popover } from "~/components/popover/Popover/Popover";
 import { TimePickerContext } from "~/components/time-picker/TimePicker/TimePicker.context";
@@ -9,6 +8,8 @@ import {
   type FakeTimePickerContextOptions,
   smallOptions,
 } from "~tests/components/time-picker/test-utils";
+import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 /**
  * `TimePickerContent` 复用 PopoverContent 的定位/动画/外点关闭，自己只负责
@@ -18,7 +19,7 @@ import {
 type ContentOptions = Partial<FakeTimePickerContextOptions> & {
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
-  class?: string;
+  class?: any;
   children?: JSX.Element;
 };
 
@@ -32,7 +33,7 @@ function renderContent(options: ContentOptions = {}) {
 
   const view = render(() => (
     <Popover defaultOpen>
-      <TimePickerContext.Provider value={fake.ctx}>
+      <TimePickerContext value={fake.ctx}>
         <TimePickerContent
           side={options.side}
           align={options.align}
@@ -40,7 +41,7 @@ function renderContent(options: ContentOptions = {}) {
         >
           {options.children}
         </TimePickerContent>
-      </TimePickerContext.Provider>
+      </TimePickerContext>
     </Popover>
   ));
 
@@ -69,11 +70,16 @@ describe("TimePickerContent - 列渲染", () => {
       '[data-slot="time-picker-column"]',
     );
 
+    flush();
+
     expect(columns).toHaveLength(2);
+    flush();
     expect(Array.from(columns).map((c) => c.getAttribute("data-unit"))).toEqual(
       ["hour", "minute"],
     );
+    flush();
     expect(screen.getAllByRole("listbox")).toHaveLength(2);
+    flush();
     expect(columnsContainer()).toHaveAttribute(
       "data-slot",
       "time-picker-columns",
@@ -92,17 +98,23 @@ describe("TimePickerContent - 列渲染", () => {
       },
     });
 
+    flush();
+
     expect(screen.getAllByRole("listbox")).toHaveLength(3);
   });
 
   it("dir 来自 ctx", () => {
     renderContent({ dir: "rtl" });
 
+    flush();
+
     expect(columnsContainer()).toHaveAttribute("dir", "rtl");
   });
 
   it("ctx.dir 为空时列容器不带 dir 属性", () => {
     renderContent();
+
+    flush();
 
     expect(columnsContainer()).not.toHaveAttribute("dir");
   });
@@ -112,7 +124,10 @@ describe("TimePickerContent - 列渲染", () => {
       children: <div data-testid="custom-columns">自定义</div>,
     });
 
+    flush();
+
     expect(screen.queryAllByRole("listbox")).toHaveLength(0);
+    flush();
     expect(
       columnsContainer().contains(screen.getByTestId("custom-columns")),
     ).toBe(true);
@@ -123,23 +138,29 @@ describe("TimePickerContent - 定位参数", () => {
   it("默认 align=start", () => {
     renderContent();
 
+    flush();
+
     expect(content()).toHaveAttribute("data-align", "start");
   });
 
   it("显式 align=end 覆盖默认值", () => {
     renderContent({ align: "end" });
 
+    flush();
+
     expect(content()).toHaveAttribute("data-align", "end");
   });
 
   it("side 缺省与显式传值都产出合法的物理方向", () => {
     const explicit = renderContent({ side: "top" });
+    flush();
     expect(["top", "bottom", "left", "right"]).toContain(
       content().getAttribute("data-side"),
     );
     explicit.unmount();
 
     renderContent();
+    flush();
     expect(["top", "bottom", "left", "right"]).toContain(
       content().getAttribute("data-side"),
     );
@@ -147,6 +168,8 @@ describe("TimePickerContent - 定位参数", () => {
 
   it("自定义 class 与浮层基础 class 合并", () => {
     renderContent({ class: "my-content" });
+
+    flush();
 
     expect(content()).toHaveClass("my-content");
   });
@@ -158,7 +181,10 @@ describe("TimePickerContent - 打开时聚焦第一列", () => {
 
     await vi.advanceTimersByTimeAsync(16);
 
+    flush();
+
     expect(fake.ctx.activeUnit()).toBe("hour");
+    flush();
     expect(document.activeElement).toBe(screen.getAllByRole("listbox")[0]);
   });
 
@@ -167,7 +193,10 @@ describe("TimePickerContent - 打开时聚焦第一列", () => {
 
     await vi.advanceTimersByTimeAsync(16);
 
+    flush();
+
     expect(fake.ctx.activeUnit()).toBeUndefined();
+    flush();
     expect(screen.queryAllByRole("listbox")).toHaveLength(0);
   });
 
@@ -179,7 +208,10 @@ describe("TimePickerContent - 打开时聚焦第一列", () => {
 
     await vi.advanceTimersByTimeAsync(16);
 
+    flush();
+
     expect(fake.ctx.activeUnit()).toBe("hour");
+    flush();
     expect(document.activeElement).not.toBe(columnsContainer());
   });
 });

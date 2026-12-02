@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ScrollArrows } from "~/components/scroll-arrows/ScrollArrows";
 import { stubRect } from "~tests/components/message-scroller/test-utils";
+import { flush } from "solid-js";
 
 /**
  * `ScrollArrows` 的接线：用 `useScrollEdges` 决定两个箭头的显隐，
@@ -69,13 +70,11 @@ async function flushFrames(times = 1) {
 }
 
 beforeEach(() => {
-  document.body.innerHTML = "";
   vi.useFakeTimers();
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -85,7 +84,10 @@ describe("ScrollArrows - 箭头显隐", () => {
     element.scrollTop = 200;
     const { container } = renderArrows(element);
 
+    flush();
+
     expect(arrowsOf(container).up).not.toBeNull();
+    flush();
     expect(arrowsOf(container).down).not.toBeNull();
   });
 
@@ -93,7 +95,10 @@ describe("ScrollArrows - 箭头显隐", () => {
     const element = viewport();
     const { container } = renderArrows(element);
 
+    flush();
+
     expect(arrowsOf(container).up).toBeNull();
+    flush();
     expect(arrowsOf(container).down).not.toBeNull();
   });
 
@@ -102,7 +107,10 @@ describe("ScrollArrows - 箭头显隐", () => {
     element.scrollTop = 600;
     const { container } = renderArrows(element);
 
+    flush();
+
     expect(arrowsOf(container).up).not.toBeNull();
+    flush();
     expect(arrowsOf(container).down).toBeNull();
   });
 
@@ -114,18 +122,25 @@ describe("ScrollArrows - 箭头显隐", () => {
     });
     const { container } = renderArrows(element);
 
+    flush();
+
     expect(arrowsOf(container).up).toBeNull();
+    flush();
     expect(arrowsOf(container).down).toBeNull();
   });
 
   it("滚动后显隐跟着更新（scroll 事件驱动）", () => {
     const element = viewport();
     const { container } = renderArrows(element);
+    flush();
     expect(arrowsOf(container).down).not.toBeNull();
+    flush();
     expect(arrowsOf(container).up).toBeNull();
 
     element.scrollTop = 100;
     element.dispatchEvent(new Event("scroll"));
+
+    flush();
 
     expect(arrowsOf(container).up).not.toBeNull();
   });
@@ -138,7 +153,10 @@ describe("ScrollArrows - 装饰性", () => {
     const { container } = renderArrows(element);
     const { up, down } = arrowsOf(container);
 
+    flush();
+
     expect(up?.className).toContain("pointer-events-none");
+    flush();
     expect(down?.className).toContain("pointer-events-none");
   });
 
@@ -148,7 +166,10 @@ describe("ScrollArrows - 装饰性", () => {
     const { container } = renderArrows(element);
     const { up, down } = arrowsOf(container);
 
+    flush();
+
     expect(up?.className).toContain("rounded-t-lg");
+    flush();
     expect(down?.className).toContain("rounded-b-lg");
   });
 });
@@ -162,6 +183,8 @@ describe("ScrollArrows - 悬停滚动开关", () => {
     await vi.advanceTimersByTimeAsync(150);
     await flushFrames(1);
 
+    flush();
+
     expect(element.scrollTop).toBeGreaterThan(0);
     unmount();
   });
@@ -173,6 +196,8 @@ describe("ScrollArrows - 悬停滚动开关", () => {
     hover(element, 390);
     await vi.advanceTimersByTimeAsync(150);
     await flushFrames(2);
+
+    flush();
 
     expect(element.scrollTop).toBe(0);
     unmount();
@@ -186,6 +211,8 @@ describe("ScrollArrows - 悬停滚动开关", () => {
     hover(element, 390);
     await vi.advanceTimersByTimeAsync(150);
     await flushFrames(2);
+
+    flush();
 
     expect(element.scrollTop).toBe(0);
   });

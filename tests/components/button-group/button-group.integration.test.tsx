@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ButtonGroup } from "~/components/button-group/ButtonGroup/ButtonGroup";
 import { ButtonGroupSeparator } from "~/components/button-group/ButtonGroupSeparator/ButtonGroupSeparator";
 import { ButtonGroupText } from "~/components/button-group/ButtonGroupText/ButtonGroupText";
+import { flush } from "solid-js";
 
 /**
  * ButtonGroup 集成测试：真实组合「fieldset → 文本槽 + 按钮 + 分隔线」。
@@ -33,7 +34,9 @@ describe("ButtonGroup 集成 - 结构", () => {
     const { container, getByRole } = toolbar();
 
     const group = getByRole("group", { name: "文本格式" });
+    flush();
     expect(group.getAttribute("data-slot")).toBe("button-group");
+    flush();
     expect(
       Array.from(group.children).map(
         (child) => child.getAttribute("data-slot") ?? child.tagName,
@@ -46,6 +49,7 @@ describe("ButtonGroup 集成 - 结构", () => {
       "button-group-separator",
       "BUTTON",
     ]);
+    flush();
     expect(
       container.querySelectorAll('[data-slot="button-group-separator"]'),
     ).toHaveLength(2);
@@ -57,7 +61,10 @@ describe("ButtonGroup 集成 - 结构", () => {
       container.querySelectorAll('[data-slot="button-group-separator"]'),
     );
 
+    flush();
+
     expect(verticalSep.getAttribute("data-orientation")).toBe("vertical");
+    flush();
     expect(horizontalSep.getAttribute("data-orientation")).toBe("horizontal");
   });
 
@@ -65,7 +72,10 @@ describe("ButtonGroup 集成 - 结构", () => {
     const { getByRole } = toolbar("vertical");
     const group = getByRole("group", { name: "文本格式" });
 
+    flush();
+
     expect(group.getAttribute("data-orientation")).toBe("vertical");
+    flush();
     expect(group.classList.contains("flex-col")).toBe(true);
   });
 });
@@ -89,7 +99,10 @@ describe("ButtonGroup 集成 - 交互", () => {
 
     await user.click(getByRole("button", { name: "斜体" }));
 
+    flush();
+
     expect(onItalic).toHaveBeenCalledTimes(1);
+    flush();
     expect(onBold).not.toHaveBeenCalled();
   });
 
@@ -98,6 +111,7 @@ describe("ButtonGroup 集成 - 交互", () => {
     const { getByTestId } = toolbar();
 
     await user.tab();
+    flush();
     expect(document.activeElement).toBe(getByTestId("bold"));
   });
 });

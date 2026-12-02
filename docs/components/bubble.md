@@ -16,7 +16,7 @@ import { Bubble, BubbleContent, BubbleGroup, BubbleReactions } from "@neut/ui";
 | :--- | :--- | :--- | :--- |
 | `align` | `"start" \| "end"` | `"start"` | 气泡在消息行里的对齐 |
 | `variant` | `"default" \| "secondary" \| "muted" \| "tinted" \| "outline" \| "ghost" \| "destructive"` | `"default"` | 内容配色 |
-| `class` / `classList` | — | — | 样式覆盖 |
+| `class` | — | — | 样式覆盖（Solid 2 起字符串/对象/数组形式都支持，不再有 `classList`） |
 
 根元素带 `data-slot="bubble"`、`data-align`、`data-variant`。
 

@@ -1,5 +1,5 @@
-import { createEffect, createSignal, type JSX } from "solid-js";
-import { Minus, Plus } from "lucide-solid";
+import { createMemo, createSignal } from "solid-js";
+import { Minus, Plus } from "@lucide/solid";
 import {
   InputGroup,
   InputGroupAddon,
@@ -18,6 +18,7 @@ import type {
   NumberInputChangeReason,
   NumberInputProps,
 } from "./NumberInput.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * NumberInput:数字输入框,带自定义的减/加按钮,避开原生 `type="number"`
@@ -43,20 +44,40 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
     value === null ? "" : (props.format ?? defaultFormatNumber)(value);
 
   const isControlled = () => props.value !== undefined;
+  // defaultValue 用 writable derived signal，setter 覆盖成本地编辑值。
   const [internalValue, setInternalValue] = createSignal<number | null>(
-    props.defaultValue ?? null,
+    () => props.defaultValue ?? null,
   );
   const value = (): number | null =>
     isControlled() ? (props.value ?? null) : internalValue();
 
   const [focused, setFocused] = createSignal(false);
-  const [text, setText] = createSignal(format(value()));
+  /** 用户正在编辑时的原始文本；undefined 表示"跟随 value 派生" */
+  const [draft, setDraft] = createSignal<string | undefined>();
 
-  // 外部值变化时同步显示文本;正在输入时不要覆盖用户正在敲的内容
-  createEffect(() => {
-    const next = value();
-    if (focused()) return;
-    setText(format(next));
+  /**
+   * 解析失败被拒绝时记下当时的 value：只要 value 不变就保持空白显示，
+   * value 一旦变化就自动恢复派生文本。
+   */
+  const [rejected, setRejected] = createSignal<{
+    value: number | null;
+  } | null>(null);
+
+  /**
+   * 显示文本完全由响应式状态派生：
+   * - 正在编辑且有草稿 → 草稿（保留 "-"、"1e" 等中间态）；
+   * - 失焦拒绝输入且 value 未变 → 空白；
+   * - 其余 → format(value())。
+   *
+   * 用 memo 而不是"effect 回写 text 信号"：否则 value 变化与 text 回写分处
+   * 两个 flush，下游（如 Input 的 rest-props memo）会先看到新 value + 旧 text，
+   * Solid 2 会报 EFFECT_RELAY_TEAR。
+   */
+  const text = createMemo((): string => {
+    if (focused() && draft() !== undefined) return draft()!;
+    const rejection = rejected();
+    if (rejection && Object.is(rejection.value, value())) return format(null);
+    return format(value());
   });
 
   const commit = (
@@ -66,8 +87,9 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
   ) => {
     const details = createNumberInputChangeEventDetails(reason, event);
     props.onValueChange?.(next, details);
-    if (details.isCanceled) return;
+    if (details.isCanceled) return false;
     if (!isControlled()) setInternalValue(next);
+    return true;
   };
 
   const commitClamped = (
@@ -76,10 +98,11 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
     event?: Event,
   ) => {
     const clamped = clamp(roundToStep(next, step()), props.min, props.max);
-    commit(clamped, reason, event);
-    // 受控模式下文本交给"外部值变化"的 effect 同步：调用方不回写时，
-    // 文本框就不该自作主张地显示一个并未被接受的值
-    if (!isControlled()) setText(format(clamped));
+    const accepted = commit(clamped, reason, event);
+    // cancel 后不能清草稿：清掉会让 text 回落到旧值，等于把"被否决的值"
+    // 从视觉上抹掉；保留草稿直到下一次合法提交/外部 value 变化。
+    if (accepted && !isControlled()) setDraft(undefined);
+    return accepted;
   };
 
   const stepBy = (
@@ -92,7 +115,7 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
   };
 
   const handleInput = (raw: string) => {
-    setText(raw);
+    setDraft(raw);
     const parsed = parse(raw);
     // 输入过程中不立即 clamp,否则无法敲入越界中间值;失焦/回车再收敛
     if (parsed !== null) commit(parsed, "input");
@@ -103,13 +126,18 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
     // 的 effect 同步跑起来，把 text 改写成 format(value())，于是这里就会解析
     // 一个被覆盖过的字符串（自定义 format 时甚至直接解析失败、把输入清空）
     const raw = text();
+    const valueBeforeCommit = value();
     setFocused(false);
+    setDraft(undefined);
     const parsed = parse(raw);
     if (parsed === null) {
-      if (value() !== null) commit(null, "blur");
-      setText(format(null));
+      if (valueBeforeCommit !== null) commit(null, "blur");
+      // 受控模式下 value 不会被这次提交改写；记录拒绝时的值，让空白保留到
+      // 下一次外部 value 变化为止（旧的 queueMicrotask 标记会让 effect 再回写）。
+      setRejected({ value: value() });
       return;
     }
+    setRejected(null);
     commitClamped(parsed, "blur");
   };
 
@@ -152,7 +180,7 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
       }
       case "Escape":
         event.preventDefault();
-        setText(format(value()));
+        setDraft(format(value()));
         break;
       default:
         break;
@@ -189,7 +217,7 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         disabled={props.disabled}
-        readOnly={props.readOnly}
+        readonly={props.readOnly}
         required={props.required}
         name={props.name}
         placeholder={props.placeholder}

@@ -1,6 +1,6 @@
-import { createMemo, createSignal, mergeProps, splitProps } from "solid-js";
+import { createMemo, createSignal, omit, merge } from "solid-js";
 import type { ScrollBarProps } from "./ScrollBar.types";
-import { clsx } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 import { useScrollAreaContext } from "../ScrollArea";
 import {
   computeAriaValueNow,
@@ -21,18 +21,20 @@ import { useScrollBarInteraction } from "./useScrollBarInteraction";
 export const ScrollBar = (props: ScrollBarProps) => {
   const ctx = useScrollAreaContext();
 
-  const merged = mergeProps({ orientation: "vertical" } as const, props);
+  const merged = merge({ orientation: "vertical" } as const, props);
 
-  const [local, others] = splitProps(merged, [
+  const others = omit(
+    merged,
     "orientation",
     "class",
-    "classList",
-  ]);
+    "onPointerDown",
+    "onKeyDown",
+  );
 
   const [trackEl, setTrackEl] = createSignal<HTMLDivElement>();
   const [active, setActive] = createSignal(false);
 
-  const orientation = () => local.orientation;
+  const orientation = () => merged.orientation;
   const isVerticalAxis = () => isVertical(orientation());
 
   const metrics = createMemo(() =>
@@ -78,27 +80,39 @@ export const ScrollBar = (props: ScrollBarProps) => {
       aria-valuenow={ariaValueNow()}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-hidden={!scrollable()}
-      tabIndex={scrollable() ? 0 : -1}
-      onPointerDown={interaction.onTrackPointerDown}
-      onKeyDown={interaction.onKeyDown}
+      aria-hidden={
+        !scrollable() === undefined
+          ? undefined
+          : !scrollable()
+            ? "true"
+            : "false"
+      }
+      tabindex={scrollable() ? 0 : -1}
+      onPointerDown={(event) => {
+        callEventHandler(merged.onPointerDown, event);
+        if (!event.defaultPrevented) interaction.onTrackPointerDown(event);
+      }}
+      onKeyDown={(event) => {
+        callEventHandler(merged.onKeyDown, event);
+        if (!event.defaultPrevented) interaction.onKeyDown(event);
+      }}
       data-orientation={orientation()}
       data-hovering={ctx.hovering() ? "" : undefined}
-      class={clsx(
-        // Layout
-        "absolute touch-none select-none transition-opacity duration-150",
-        // Opacity — visible on hover/drag, hidden otherwise
-        visible() ? "opacity-100" : "opacity-0",
-        // Axis-specific positioning & size
-        isVerticalAxis()
-          ? "right-0 top-0 h-full w-2.5 border-l border-l-transparent p-px flex flex-col"
-          : "bottom-0 left-0 w-full h-2.5 border-t border-t-transparent p-px flex flex-row",
-        // Keyboard focus ring
-        "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-neutral-500/70",
-        local.class,
-        local.classList,
-      )}
-      classList={local.classList}
+      class={[
+        clsx(
+          // Layout
+          "absolute touch-none select-none transition-opacity duration-150",
+          // Opacity — visible on hover/drag, hidden otherwise
+          visible() ? "opacity-100" : "opacity-0",
+          // Axis-specific positioning & size
+          isVerticalAxis()
+            ? "right-0 top-0 h-full w-2.5 border-l border-l-transparent p-px flex flex-col"
+            : "bottom-0 left-0 w-full h-2.5 border-t border-t-transparent p-px flex flex-row",
+          // Keyboard focus ring
+          "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-neutral-500/70",
+          merged.class,
+        ),
+      ]}
       {...others}
     >
       <div

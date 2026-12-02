@@ -2,6 +2,7 @@ import { render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Progress } from "~/components/progress/Progress/Progress";
 import { ProgressTrack } from "~/components/progress/ProgressTrack/ProgressTrack";
+import { flush } from "solid-js";
 
 /**
  * Progress 根组件：`role="progressbar"` + 三个 aria 值，
@@ -13,28 +14,46 @@ function progressOf(container: HTMLElement): HTMLElement {
 }
 
 describe("Progress - ARIA 与状态", () => {
+  it("不再输出带字面量 x 的隐藏播报 span", () => {
+    const { container } = render(() => <Progress value={40} />);
+
+    flush();
+
+    expect(container.querySelector('[role="presentation"]')).toBeNull();
+    expect(container.textContent).not.toContain("x");
+  });
+
   it("渲染 role=progressbar 并带上 min/max/now/valuetext", () => {
     const { container } = render(() => <Progress value={40} />);
     const element = progressOf(container);
 
+    flush();
+
     expect(element.getAttribute("role")).toBe("progressbar");
+    flush();
     expect(element.getAttribute("aria-valuemin")).toBe("0");
+    flush();
     expect(element.getAttribute("aria-valuemax")).toBe("100");
+    flush();
     expect(element.getAttribute("aria-valuenow")).toBe("40");
+    flush();
     expect(element.getAttribute("aria-valuetext")).toBe("40%");
   });
 
   it("0 与 100 时 data-progressing 为 false，中间值为 true", () => {
+    flush();
     expect(
       progressOf(render(() => <Progress value={0} />).container).getAttribute(
         "data-progressing",
       ),
     ).toBe("false");
+    flush();
     expect(
       progressOf(render(() => <Progress value={100} />).container).getAttribute(
         "data-progressing",
       ),
     ).toBe("false");
+    flush();
     expect(
       progressOf(render(() => <Progress value={50} />).container).getAttribute(
         "data-progressing",
@@ -46,10 +65,13 @@ describe("Progress - ARIA 与状态", () => {
     const { container } = render(() => <Progress value={10} />);
     const element = progressOf(container);
 
+    flush();
+
     expect(element.getAttribute("aria-valuenow")).toBe("10");
 
     render(() => <Progress value={70} />);
     // 每次 render 都是新树，这里验证的是同一表达式下的取值正确性
+    flush();
     expect(
       progressOf(render(() => <Progress value={70} />).container).getAttribute(
         "aria-valuenow",
@@ -61,24 +83,30 @@ describe("Progress - ARIA 与状态", () => {
     const { container } = render(() => (
       <Progress
         value={20}
-        class="my-progress"
-        classList={{ "is-thin": true }}
+        class={["my-progress", { "is-thin": true }]}
         id="p"
       />
     ));
     const element = progressOf(container);
 
+    flush();
+
     expect(element.className).toContain("my-progress");
+    flush();
     expect(element.className).toContain("is-thin");
+    flush();
     expect(element.id).toBe("p");
   });
 
   it("默认自带一条轨道与指示器", () => {
     const { container } = render(() => <Progress value={30} />);
 
+    flush();
+
     expect(
       container.querySelector('[data-slot="progress-track"]'),
     ).not.toBeNull();
+    flush();
     expect(
       container.querySelector('[data-slot="progress-indicator"]'),
     ).not.toBeNull();
@@ -91,15 +119,17 @@ describe("Progress - ARIA 与状态", () => {
       </Progress>
     ));
 
+    flush();
+
     expect(container.querySelector('[data-testid="custom"]')).not.toBeNull();
   });
 
-  it("包含一个仅供屏幕阅读器的呈现元素", () => {
+  it("不再包含额外的呈现元素", () => {
     const { container } = render(() => <Progress value={30} />);
-    const presentation = container.querySelector('[role="presentation"]');
 
-    expect(presentation).not.toBeNull();
-    expect(presentation?.getAttribute("role")).toBe("presentation");
+    flush();
+
+    expect(container.querySelector('[role="presentation"]')).toBeNull();
   });
 });
 
@@ -107,8 +137,10 @@ describe("Progress - 缺少 Provider", () => {
   it("脱离 Progress 使用时抛中文错误", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
+    flush();
+
     expect(() => render(() => <ProgressTrack />)).toThrow(
-      /useProgressContext 必须用在 <Progress> 内部/,
+      /<Progress> 必须渲染在 <Progress> 内部/,
     );
 
     error.mockRestore();

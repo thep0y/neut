@@ -4,6 +4,7 @@ import { useSelectContext } from "~/components/select/Select/Select.context";
 import { Select } from "~/components/select/Select/Select";
 import { SelectContent } from "~/components/select/SelectContent/SelectContent";
 import { SelectItem } from "~/components/select/SelectItem/SelectItem";
+import { flush } from "solid-js";
 
 /**
  * `useSelectContext(component)` 在缺少 Provider 时抛出**中文**错误，
@@ -18,6 +19,8 @@ describe("useSelectContext", () => {
   it("缺少 Provider 时抛出带组件名的中文错误", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
+    flush();
+
     expect(() => render(() => <Probe />)).toThrow(
       "<Probe> 必须渲染在 <Select> 内部",
     );
@@ -26,6 +29,7 @@ describe("useSelectContext", () => {
   });
 
   it("在 Select 内部可用", () => {
+    flush();
     expect(() =>
       render(() => (
         <Select defaultOpen>

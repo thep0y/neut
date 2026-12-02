@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import type { BaseProps, PolymorphicProps } from "~/types";
 
 /**
@@ -15,6 +16,8 @@ export type DialogSurfaceProps = PolymorphicProps<
     dismissOnOverlayClick?: boolean;
     /** Overlay 的额外 class */
     overlayClass?: string;
+    /** 允许转发惰性子节点，避免子组件在 Context Provider 之外创建 */
+    children?: JSX.Element | (() => JSX.Element);
   },
   false
 >;

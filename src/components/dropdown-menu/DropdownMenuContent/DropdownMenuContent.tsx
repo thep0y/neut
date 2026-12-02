@@ -1,9 +1,10 @@
-import { splitProps } from "solid-js";
+import { createEffect, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import { useDropdownMenuContext } from "../DropdownMenu/DropdownMenu.context";
 import { ContextMenuPopupSurface } from "~/components/context-menu/ContextMenuContent/ContextMenuPopupSurface";
 import { createContextMenuPopupRuntime } from "~/components/context-menu/ContextMenuContent/useContextMenuContent";
+import { useDropdownMenuPortal } from "../DropdownMenuPortal/DropdownMenuPortal.context";
 import type { DropdownMenuContentProps } from "./DropdownMenuContent.types";
 
 /**
@@ -13,7 +14,9 @@ import type { DropdownMenuContentProps } from "./DropdownMenuContent.types";
 export function DropdownMenuContent(props: DropdownMenuContentProps) {
   const root = useContextMenuContext("DropdownMenuContent");
   const dropdown = useDropdownMenuContext("DropdownMenuContent");
-  const [local, rest] = splitProps(props, [
+  const container = useDropdownMenuPortal();
+  const rest = omit(
+    props,
     "side",
     "align",
     "sideOffset",
@@ -22,11 +25,19 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
     "class",
     "style",
     "onKeyDown",
+    "finalFocus",
     "children",
-  ]);
+  );
 
-  const side = () => local.side ?? "bottom";
-  const align = () => local.align ?? "start";
+  const side = () => props.side ?? "bottom";
+  const align = () => props.align ?? "start";
+
+  createEffect(
+    () => props.finalFocus !== false,
+    (finalFocus) => {
+      root.setFinalFocus(finalFocus);
+    },
+  );
 
   const runtime = createContextMenuPopupRuntime({
     root,
@@ -36,28 +47,33 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
     initialHighlight: () => dropdown.pendingHighlight(),
     side,
     align,
-    sideOffset: () => local.sideOffset ?? 4,
-    alignOffset: () => local.alignOffset ?? 0,
-    collisionPadding: () => local.collisionPadding ?? 8,
-    dir: () => undefined,
+    sideOffset: () => props.sideOffset ?? 4,
+    alignOffset: () => props.alignOffset ?? 0,
+    collisionPadding: () => props.collisionPadding ?? 8,
+    dir: () => props.dir,
   });
 
   return (
     <ContextMenuPopupSurface
       runtime={runtime}
+      container={container}
       positionerSlot="dropdown-menu-positioner"
       dataSlot="dropdown-menu-content"
+      consumeHide
       contentId={root.contentId}
+      labelledBy={root.triggerId}
+      orientation={root.orientation}
+      disabled={root.disabled}
       open={root.open}
       side={side}
-      dir={() => undefined}
+      dir={() => props.dir}
       registerMenuElement={root.registerMenuElement}
-      class={clsx("min-w-32", local.class)}
-      style={local.style}
-      onKeyDown={local.onKeyDown}
-      rest={rest as Record<string, any>}
+      class={clsx("min-w-32", props.class)}
+      style={props.style}
+      onKeyDown={props.onKeyDown}
+      rest={rest as Record<string, unknown>}
     >
-      {local.children}
+      {props.children}
     </ContextMenuPopupSurface>
   );
 }

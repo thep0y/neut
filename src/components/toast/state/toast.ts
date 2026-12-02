@@ -1,4 +1,5 @@
-import { createUniqueId, type JSXElement } from "solid-js";
+import { createUniqueId } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import type {
   ExternalToast,
   PromiseData,
@@ -6,6 +7,7 @@ import type {
 } from "../Toast/Toast.types";
 import { createPromiseToast } from "./promise-toast";
 import {
+  clearToastHistory,
   createToast,
   dismissToast,
   getHistory,
@@ -14,7 +16,7 @@ import {
   useSonner,
 } from "./store";
 
-const toastFunction = (message: JSXElement, data?: ExternalToast) =>
+const toastFunction = (message: JSX.Element, data?: ExternalToast) =>
   createToast({ ...data, message });
 
 /**
@@ -23,31 +25,42 @@ const toastFunction = (message: JSXElement, data?: ExternalToast) =>
  * `promise-toast`。
  */
 export const toast = Object.assign(toastFunction, {
-  success: (message: JSXElement, data?: ExternalToast) =>
+  success: (message: JSX.Element, data?: ExternalToast) =>
     createToast({ ...data, type: "success", message }),
-  info: (message: JSXElement, data?: ExternalToast) =>
+  info: (message: JSX.Element, data?: ExternalToast) =>
     createToast({ ...data, type: "info", message }),
-  warning: (message: JSXElement, data?: ExternalToast) =>
+  warning: (message: JSX.Element, data?: ExternalToast) =>
     createToast({ ...data, type: "warning", message }),
-  error: (message: JSXElement, data?: ExternalToast) =>
+  error: (message: JSX.Element, data?: ExternalToast) =>
     createToast({ ...data, type: "error", message }),
-  loading: (message: JSXElement, data?: ExternalToast) =>
+  loading: (message: JSX.Element, data?: ExternalToast) =>
     createToast({ ...data, type: "loading", message }),
-  message: (message: JSXElement, data?: ExternalToast) =>
+  message: (message: JSX.Element, data?: ExternalToast) =>
     createToast({ ...data, message }),
-  custom: (jsx: (id: string) => JSXElement, data?: ExternalToast) => {
+  custom: (jsx: (id: string) => JSX.Element, data?: ExternalToast) => {
     const id = data?.id ?? createUniqueId();
     return createToast({ ...data, id, jsx: jsx(id) });
   },
   dismiss: dismissToast,
-  promise: <Data = any>(promise: PromiseT<Data>, data?: PromiseData<Data>) =>
+  promise: <Data = unknown>(
+    promise: PromiseT<Data>,
+    data?: PromiseData<Data>,
+  ) =>
     createPromiseToast(promise, data, {
       show: createToast,
       dismiss: dismissToast,
-    }) as string,
+    }),
   getToasts,
   getHistory,
+  clearHistory: clearToastHistory,
   remove: removeToast,
 });
 
-export { dismissToast, getHistory, getToasts, removeToast, useSonner };
+export {
+  clearToastHistory,
+  dismissToast,
+  getHistory,
+  getToasts,
+  removeToast,
+  useSonner,
+};

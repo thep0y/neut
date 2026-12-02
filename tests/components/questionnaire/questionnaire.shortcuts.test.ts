@@ -5,6 +5,7 @@ import {
   buildShortcutByChoiceValue,
   findAnswerByShortcut,
 } from "~/components/questionnaire/questionnaire.shortcuts";
+import { flush } from "solid-js";
 
 function answer(
   id: string,
@@ -21,6 +22,7 @@ function answer(
 
 describe("buildShortcutByChoiceValue", () => {
   it("没有快捷键模式时返回 null", () => {
+    flush();
     expect(
       buildShortcutByChoiceValue(
         { name: "q1", choices: [{ value: "a" }] },
@@ -30,7 +32,9 @@ describe("buildShortcutByChoiceValue", () => {
   });
 
   it("定义里没有 choices 时返回 null", () => {
+    flush();
     expect(buildShortcutByChoiceValue(undefined, "letters")).toBeNull();
+    flush();
     expect(buildShortcutByChoiceValue({ name: "q1" }, "letters")).toBeNull();
   });
 
@@ -43,8 +47,12 @@ describe("buildShortcutByChoiceValue", () => {
       "letters",
     );
 
+    flush();
+
     expect(map?.get("one")).toBe("A");
+    flush();
     expect(map?.get("two")).toBe("B");
+    flush();
     expect(map?.get("three")).toBe("C");
   });
 
@@ -53,6 +61,8 @@ describe("buildShortcutByChoiceValue", () => {
       { name: "q1", choices: [{ value: "one" }, { value: "two" }] },
       "numbers",
     );
+
+    flush();
 
     expect([...map!.values()]).toEqual(["1", "2"]);
   });
@@ -70,8 +80,12 @@ describe("buildShortcutByChoiceValue", () => {
       "letters",
     );
 
+    flush();
+
     expect(map?.get("one")).toBe("A");
+    flush();
     expect(map?.has("two")).toBe(false);
+    flush();
     expect(map?.get("three")).toBe("B");
   });
 
@@ -82,8 +96,12 @@ describe("buildShortcutByChoiceValue", () => {
 
     const map = buildShortcutByChoiceValue({ name: "q1", choices }, "letters");
 
+    flush();
+
     expect(map?.size).toBe(26);
+    flush();
     expect(map?.get("v25")).toBe("Z");
+    flush();
     expect(map?.has("v26")).toBe(false);
   });
 });
@@ -91,6 +109,8 @@ describe("buildShortcutByChoiceValue", () => {
 describe("buildShortcutByAnswerId", () => {
   it("已有声明式映射时返回空表", () => {
     const map = buildShortcutByAnswerId([answer("a")], true, "letters");
+
+    flush();
 
     expect(map.size).toBe(0);
   });
@@ -103,6 +123,8 @@ describe("buildShortcutByAnswerId", () => {
     ];
 
     const map = buildShortcutByAnswerId(answers, false, "letters");
+
+    flush();
 
     expect([...map.entries()]).toEqual([
       ["a", "A"],
@@ -118,12 +140,27 @@ describe("buildShortcutByAnswerId", () => {
     const map = buildShortcutByAnswerId(answers, false, "numbers");
 
     // numbers 模式只有 1-9 共 9 个字母
+    flush();
     expect(map.size).toBe(9);
   });
 
   it("没有快捷键模式时得到空表", () => {
+    flush();
     expect(buildShortcutByAnswerId([answer("a")], false, null).size).toBe(0);
   });
+});
+
+it("已禁用的答案不参与 id 映射（避免透明控件拿到快捷键）", () => {
+  flush();
+  const map = buildShortcutByAnswerId(
+    [answer("a"), answer("b", { disabled: true }), answer("c")],
+    false,
+    "letters",
+  );
+
+  expect(map.get("a")).toBe("A");
+  expect(map.get("b")).toBeUndefined();
+  expect(map.get("c")).toBe("B");
 });
 
 describe("findAnswerByShortcut", () => {
@@ -137,6 +174,8 @@ describe("findAnswerByShortcut", () => {
       ["two", "B"],
     ]);
 
+    flush();
+
     expect(
       findAnswerByShortcut("B", {
         byChoiceValue,
@@ -147,6 +186,7 @@ describe("findAnswerByShortcut", () => {
   });
 
   it("声明式映射里没有该字母时返回 null", () => {
+    flush();
     expect(
       findAnswerByShortcut("Z", {
         byChoiceValue: new Map([["one", "A"]]),
@@ -158,6 +198,8 @@ describe("findAnswerByShortcut", () => {
 
   it("没有声明式映射时按 id 反查", () => {
     const answers = [answer("a"), answer("b")];
+
+    flush();
 
     expect(
       findAnswerByShortcut("B", {
@@ -172,6 +214,7 @@ describe("findAnswerByShortcut", () => {
   });
 
   it("id 映射里没有该字母时返回 null", () => {
+    flush();
     expect(
       findAnswerByShortcut("Z", {
         byChoiceValue: null,
@@ -182,6 +225,7 @@ describe("findAnswerByShortcut", () => {
   });
 
   it("声明式映射命中但答案已卸载时返回 null", () => {
+    flush();
     expect(
       findAnswerByShortcut("A", {
         byChoiceValue: new Map([["one", "A"]]),

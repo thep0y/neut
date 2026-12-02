@@ -1,12 +1,7 @@
-import {
-  Show,
-  createEffect,
-  createSignal,
-  onCleanup,
-  splitProps,
-} from "solid-js";
-import { Portal } from "solid-js/web";
-import { clsx } from "~/utils";
+import { Show, createEffect, createSignal, omit } from "solid-js";
+import { Portal } from "@solidjs/web";
+import { callEventHandler, clsx, createRefEffect } from "~/utils";
+import { useFocusTrap } from "~/hooks";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import { DrawerOverlay } from "../DrawerOverlay";
 import { DrawerSwipeHandle } from "../DrawerSwipeHandle";
@@ -25,9 +20,12 @@ import { useDrawerSwipe } from "./useDrawerSwipe";
  */
 export function DrawerContent(props: DrawerContentProps) {
   const ctx = useDrawerContext("DrawerContent");
-  const [local, rest] = splitProps(props, ["class", "classList", "children"]);
+  const rest = omit(props, "class", "children");
   const swipe = useDrawerSwipe(ctx);
   const [entered, setEntered] = createSignal(false);
+  const { handleKeyDown } = useFocusTrap(() => ctx.show() && ctx.modal(), {
+    restoreFocus: false,
+  });
 
   const direction = () => ctx.swipeDirection();
   const horizontal = () => isHorizontal(direction());
@@ -35,20 +33,23 @@ export function DrawerContent(props: DrawerContentProps) {
   const visible = () => ctx.open() && entered();
 
   // 每次打开：先以"关闭"位置挂载，rAF 后切到打开位置，触发出场过渡
-  createEffect(() => {
-    if (ctx.show()) {
+  createEffect(
+    () => ctx.show(),
+    (isShown) => {
       setEntered(false);
+      if (!isShown) return;
       const raf = requestAnimationFrame(() => setEntered(true));
-      onCleanup(() => cancelAnimationFrame(raf));
-    } else {
-      setEntered(false);
-    }
-  });
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   // 打开后聚焦面板（键盘事件依赖它）
-  createEffect(() => {
-    if (visible()) ctx.popup()?.focus({ preventScroll: true });
-  });
+  createEffect(
+    () => (visible() ? ctx.popup() : undefined),
+    (popup) => {
+      popup?.focus({ preventScroll: true });
+    },
+  );
 
   const transform = () => {
     if (swipe.dragging()) {
@@ -70,10 +71,14 @@ export function DrawerContent(props: DrawerContentProps) {
         >
           <div
             {...rest}
-            ref={(el) => {
+            ref={createRefEffect((el) => {
               ctx.setPopup(el);
-              swipe.attach(el);
-            }}
+              const detachSwipe = swipe.attach(el);
+              return () => {
+                detachSwipe();
+                ctx.setPopup(undefined);
+              };
+            })}
             id={ctx.contentId}
             role="dialog"
             aria-modal={ctx.modal() ? "true" : undefined}
@@ -82,6 +87,13 @@ export function DrawerContent(props: DrawerContentProps) {
             tabindex={-1}
             data-slot="drawer-popup"
             data-state={ctx.open() ? "open" : "closed"}
+            onKeyDown={(event) => {
+              callEventHandler(
+                (rest as { onKeyDown?: unknown }).onKeyDown,
+                event,
+              );
+              if (!event.defaultPrevented) handleKeyDown(event);
+            }}
             data-swipe-axis={axis()}
             data-swipe-direction={direction()}
             data-swiping={swipe.dragging() ? "" : undefined}
@@ -91,17 +103,17 @@ export function DrawerContent(props: DrawerContentProps) {
                 ? "none"
                 : "transform 450ms cubic-bezier(0.32, 0.72, 0, 1)",
             }}
-            class={clsx(
-              drawerPopupBase,
-              drawerPopupDirectionClass(direction()),
-              local.class,
-            )}
-            classList={local.classList}
+            class={[
+              clsx(
+                drawerPopupBase,
+                drawerPopupDirectionClass(direction()),
+                props.class,
+              ),
+            ]}
             onTransitionEnd={(event) => {
               if (event.target !== event.currentTarget) return;
               if (!ctx.open()) {
                 ctx.restoreFocus();
-                ctx.setShow(false);
               }
             }}
           >
@@ -112,7 +124,7 @@ export function DrawerContent(props: DrawerContentProps) {
               data-slot="drawer-content"
               class="flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain"
             >
-              {local.children}
+              {props.children}
             </div>
           </div>
         </div>

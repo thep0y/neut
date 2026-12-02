@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { ButtonGroupText } from "~/components/button-group/ButtonGroupText/ButtonGroupText";
+import { flush } from "solid-js";
 
 function textOf(container: HTMLElement): HTMLElement {
   return container.querySelector(
@@ -14,22 +15,33 @@ describe("ButtonGroupText", () => {
     const { container } = render(() => <ButtonGroupText>折叠</ButtonGroupText>);
     const element = textOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("button-group-text");
+    flush();
     expect(element.classList.contains("bg-muted")).toBe(true);
+    flush();
     expect(element.classList.contains("rounded-lg")).toBe(true);
+    flush();
     expect(element.classList.contains("text-sm")).toBe(true);
+    flush();
     expect(element.classList.contains("font-medium")).toBe(true);
+    flush();
     expect(element.textContent).toBe("折叠");
   });
 
   it("classList 与内置类名一起生效", () => {
     const { container } = render(() => (
-      <ButtonGroupText classList={{ "is-active": true }} />
+      <ButtonGroupText class={{ "is-active": true }} />
     ));
     const element = textOf(container);
 
+    flush();
+
     expect(element.classList.contains("is-active")).toBe(true);
+    flush();
     expect(element.classList.contains("bg-muted")).toBe(true);
   });
 
@@ -42,9 +54,14 @@ describe("ButtonGroupText", () => {
     ));
     const element = textOf(container);
 
+    flush();
+
     expect(element.id).toBe("label");
+    flush();
     expect(element.getAttribute("aria-hidden")).toBe("true");
+    flush();
     expect(element.getAttribute("data-label")).toBe("格式");
+    flush();
     expect(container.querySelector('[data-testid="icon"]')).not.toBeNull();
   });
 
@@ -53,15 +70,21 @@ describe("ButtonGroupText", () => {
     // Solid 的 spread 随后用 node.className 重设，内置类名被整体覆盖，
     // 只剩调用方的 class（classList 反而因为后应用而侥幸保留，现象更隐蔽）。
     const { container } = render(() => (
-      <ButtonGroupText class="my-text" classList={{ "is-on": true }} />
+      <ButtonGroupText class={["my-text", { "is-on": true }]} />
     ));
     const element = textOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-text")).toBe(true);
+    flush();
     expect(element.classList.contains("is-on")).toBe(true);
     // 内置样式必须还在
+    flush();
     expect(element.classList.contains("bg-muted")).toBe(true);
+    flush();
     expect(element.classList.contains("rounded-lg")).toBe(true);
+    flush();
     expect(element.classList.contains("px-2.5")).toBe(true);
   });
 });

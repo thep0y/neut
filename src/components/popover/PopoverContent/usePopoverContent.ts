@@ -1,4 +1,4 @@
-import { createSignal, createMemo, createEffect, onCleanup } from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
 import { useEscapeLayer } from "~/hooks";
 import { createPositioner, type Positioner } from "~/lib";
 import { usePopoverContext } from "../Popover/Popover.context";
@@ -23,12 +23,16 @@ export function usePopoverContent(
 
   useEscapeLayer({
     enabled: ctx.open,
-    onEscape: () => ctx.closePopover(),
+    onEscape: (event) => ctx.closePopover("escape-key", event),
   });
 
   const pos = createPositioner(ctx.reference, ctx.floating, {
     placement: () =>
-      toPopoverPlacement(props().side ?? "bottom", props().align ?? "center"),
+      toPopoverPlacement(
+        props().side ?? "bottom",
+        props().align ?? "center",
+        props().dir,
+      ),
     strategy: "fixed",
     middleware: () =>
       createPopoverMiddleware({
@@ -38,23 +42,26 @@ export function usePopoverContent(
       }),
   });
 
-  const isVisible = createMemo(
-    () => ctx.open() && !pos.middlewareData().hide?.referenceHidden,
-  );
+  const isVisible = createMemo(() => ctx.open() && !pos.referenceHidden());
 
   // 打开时延迟一帧再触发动画 class，给定位计算留出时间。
   const [animationState, setAnimationState] = createSignal<"open" | "closed">(
     "closed",
   );
 
-  createEffect(() => {
-    if (isVisible()) {
+  createEffect(
+    // 动画状态跟 open 走，而不是 middlewareData.hide：referenceHidden 只影响
+    // 可见性/定位，不应让 Presence 无法进入 open 状态。
+    () => ctx.open(),
+    (visible) => {
+      if (!visible) {
+        setAnimationState("closed");
+        return;
+      }
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      onCleanup(() => cancelAnimationFrame(raf));
-    } else {
-      setAnimationState("closed");
-    }
-  });
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   /**
    * 二级浮层（Select/Combobox/菜单/嵌套 Popover）都 Portal 到 body，
@@ -72,35 +79,39 @@ export function usePopoverContent(
     '[data-slot="tooltip-content"]',
   ].join(",");
 
-  // 打开期间绑定 document 级监听：点击外部关闭 + Escape 关闭。
-  createEffect(() => {
-    if (!ctx.open()) return;
+  // 打开期间绑定 document 级监听：点击外部关闭（Escape 走 useEscapeLayer 的层栈）。
+  createEffect(
+    () => ctx.open(),
+    (isOpen) => {
+      if (!isOpen) return;
 
-    const onPointerDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      const targetElement =
-        target instanceof Element ? target : target?.parentElement;
-      const insideNestedFloating = !!targetElement?.closest(
-        NESTED_FLOATING_SELECTOR,
-      );
-      if (
-        !insideNestedFloating &&
-        !ctx.reference()?.contains(target) &&
-        !ctx.floating()?.contains(target)
-      ) {
-        // 不能 stopPropagation：document capture 阶段拦截会让页面其他元素
-        // 收不到 pointerdown（Slider/Resizable/第三方拖拽全部失效）。
-        ctx.closePopover();
-      }
-    };
+      const onPointerDown = (e: PointerEvent) => {
+        const target = e.target as Node;
+        const targetElement =
+          target instanceof Element ? target : target?.parentElement;
+        const insideNestedFloating = !!targetElement?.closest(
+          NESTED_FLOATING_SELECTOR,
+        );
+        if (
+          !insideNestedFloating &&
+          !ctx.reference()?.contains(target) &&
+          !ctx.floating()?.contains(target)
+        ) {
+          // 不能 stopPropagation：document capture 阶段拦截会让页面其他元素
+          // 收不到 pointerdown（Slider/Resizable/第三方拖拽全部失效）。
+          ctx.closePopover("outside-press", e);
+        }
+      };
 
-    document.addEventListener("pointerdown", onPointerDown, { capture: true });
-    onCleanup(() => {
-      document.removeEventListener("pointerdown", onPointerDown, {
+      document.addEventListener("pointerdown", onPointerDown, {
         capture: true,
       });
-    });
-  });
+      return () =>
+        document.removeEventListener("pointerdown", onPointerDown, {
+          capture: true,
+        });
+    },
+  );
 
   return { ctx, pos, isVisible, animationState };
 }

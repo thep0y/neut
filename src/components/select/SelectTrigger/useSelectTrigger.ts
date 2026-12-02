@@ -1,6 +1,6 @@
-import { onCleanup, type ValidComponent } from "solid-js";
 import { useSelectContext } from "../Select/Select.context";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
+import type { ValidComponent } from "@solidjs/web";
 
 export interface UseSelectTriggerResult {
   ctx: ReturnType<typeof useSelectContext>;
@@ -11,7 +11,7 @@ export interface UseSelectTriggerResult {
    * 调用方可以在 <SelectTrigger onClick={...}> 上自由传自己的原生事件处理，
    * 两者是完全独立的两套机制，互不覆盖。
    */
-  attachListeners: (el: Element) => void;
+  attachListeners: (el: Element) => () => void;
 }
 
 export function useSelectTrigger<T extends ValidComponent>(
@@ -61,10 +61,10 @@ export function useSelectTrigger<T extends ValidComponent>(
     el.addEventListener("click", onClick);
     el.addEventListener("keydown", onKeyDown);
 
-    onCleanup(() => {
+    return () => {
       el.removeEventListener("click", onClick);
       el.removeEventListener("keydown", onKeyDown);
-    });
+    };
   };
 
   return { ctx, isDisabled, attachListeners };

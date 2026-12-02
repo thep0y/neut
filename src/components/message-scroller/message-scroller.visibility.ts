@@ -10,13 +10,13 @@ import { AT_EDGE_TOLERANCE } from "./message-scroller.utils";
  * `IntersectionObserver` 时退化为逐帧按矩形测量。
  *
  * 本模块不碰 scrollTop、不决定锚定——那是 commands / anchoring 的事。
- * 行注册表留在引擎（见 REFACTOR-PLAN.md §D4），因此这里只接收
+ * 行注册表留在引擎（见 docs/refactors/message-scroller-engine.md §D4），因此这里只接收
  * "把某个元素纳入/移出观察"的通知。
  */
 
 type EngineOptions = Required<Omit<MessageScrollerProviderProps, "children">>;
 
-export interface VisibilityOptions {
+interface VisibilityOptions {
   viewport: Accessor<HTMLElement | undefined>;
   content: Accessor<HTMLElement | undefined>;
   /** 会话里的行（按 DOM 顺序，已排除 spacer），来自 `dom-measure` */
@@ -26,7 +26,7 @@ export interface VisibilityOptions {
   registeredElements: () => Iterable<HTMLElement>;
 }
 
-export interface Visibility {
+interface Visibility {
   /** 阅读行：视口顶部 + scrollMargin + peek 之上最后一个锚点 */
   currentAnchorId: Accessor<string | null>;
   /** 当前可见的消息 id（有 IO 时来自回调集合，否则按矩形判定） */
@@ -49,7 +49,12 @@ export function createVisibility(options: VisibilityOptions): Visibility {
   const [currentAnchorId, setCurrentAnchorId] = createSignal<string | null>(
     null,
   );
-  const [visibleMessageIds, setVisibleMessageIds] = createSignal<string[]>([]);
+  // 每次帧同步都会生成新数组；按元素比较，避免可见集合没变也通知订阅者。
+  const sameIds = (a: string[], b: string[]) =>
+    a.length === b.length && a.every((id, index) => id === b[index]);
+  const [visibleMessageIds, setVisibleMessageIds] = createSignal<string[]>([], {
+    equals: sameIds,
+  });
 
   const visibleIds = new Set<string>();
   let observer: IntersectionObserver | null = null;

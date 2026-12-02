@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal, type ParentProps } from "solid-js";
+import { createSignal, type ParentProps, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import {
   QuestionnaireItemContext,
@@ -33,6 +33,12 @@ function createFakeItemContext(
     setAnswerDefault: vi.fn(),
     setAnswerSelectionFromInteraction: vi.fn(),
     syncControlledAnswerSelection: vi.fn(),
+    registerControlledAnswer: vi.fn(
+      (_id: string, _checked: () => boolean | undefined) => () => {},
+    ),
+    registerAnswerDisabled: vi.fn(
+      (_id: string, _disabled: () => boolean) => () => {},
+    ),
   };
 
   const ctx: QuestionnaireItemContextValue = {
@@ -56,13 +62,15 @@ function createFakeItemContext(
     setAnswerDefault: calls.setAnswerDefault,
     setAnswerSelectionFromInteraction: calls.setAnswerSelectionFromInteraction,
     syncControlledAnswerSelection: calls.syncControlledAnswerSelection,
+    registerControlledAnswer: calls.registerControlledAnswer,
+    registerAnswerDisabled: calls.registerAnswerDisabled,
     ...overrides,
   };
 
   const wrapper = (props: ParentProps) => (
-    <QuestionnaireItemContext.Provider value={ctx}>
+    <QuestionnaireItemContext value={ctx}>
       {props.children}
-    </QuestionnaireItemContext.Provider>
+    </QuestionnaireItemContext>
   );
 
   return {
@@ -86,7 +94,7 @@ function renderChoice(
     checked?: boolean;
     defaultChecked?: boolean;
     disabled?: boolean;
-    onChange?: (event: Event) => void;
+    onChange?: (event: Event, details: { cancel: () => void }) => void;
   } = {},
   ctxOverrides: Partial<QuestionnaireItemContextValue> = {},
 ) {
@@ -119,7 +127,10 @@ describe("useQuestionnaireChoice - input 类型", () => {
   it("单选时 type 为 radio", () => {
     const { result, cleanup } = renderChoice();
 
+    flush();
+
     expect(result.type()).toBe("radio");
+    flush();
     expect(result.inputProps().type).toBe("radio");
 
     cleanup();
@@ -129,6 +140,8 @@ describe("useQuestionnaireChoice - input 类型", () => {
     const { result, cleanup, setMultiple } = renderChoice();
 
     setMultiple(true);
+
+    flush();
 
     expect(result.type()).toBe("checkbox");
 
@@ -140,6 +153,8 @@ describe("useQuestionnaireChoice - checked 解析", () => {
   it("非受控：由选中集合决定", () => {
     const { result, cleanup } = renderChoice();
 
+    flush();
+
     expect(result.checkedResolved()).toBe(false);
 
     cleanup();
@@ -150,6 +165,8 @@ describe("useQuestionnaireChoice - checked 解析", () => {
 
     setSelectedIds([result.id]);
 
+    flush();
+
     expect(result.checkedResolved()).toBe(true);
 
     cleanup();
@@ -158,6 +175,8 @@ describe("useQuestionnaireChoice - checked 解析", () => {
   it("受控：由 checked 决定（true）", () => {
     const { result, cleanup } = renderChoice({ checked: true });
 
+    flush();
+
     expect(result.checkedResolved()).toBe(true);
 
     cleanup();
@@ -165,6 +184,8 @@ describe("useQuestionnaireChoice - checked 解析", () => {
 
   it("受控：由 checked 决定（false）", () => {
     const { result, cleanup } = renderChoice({ checked: false });
+
+    flush();
 
     expect(result.checkedResolved()).toBe(false);
 
@@ -176,6 +197,10 @@ describe("useQuestionnaireChoice - checked 解析", () => {
 
     setStatus("skipped");
 
+    flush();
+
+    flush();
+
     expect(result.checkedResolved()).toBe(false);
 
     cleanup();
@@ -185,8 +210,10 @@ describe("useQuestionnaireChoice - checked 解析", () => {
     const { result, cleanup, setSelectedIds, setStatus } = renderChoice();
     setSelectedIds([result.id]);
     setStatus("skipped");
+    flush();
 
     // 非受控分支不看 status，只看选中集合
+    flush();
     expect(result.checkedResolved()).toBe(true);
 
     cleanup();
@@ -194,6 +221,8 @@ describe("useQuestionnaireChoice - checked 解析", () => {
 
   it("checked 写进 inputProps", () => {
     const { result, cleanup } = renderChoice({ checked: true });
+
+    flush();
 
     expect(result.inputProps().checked).toBe(true);
 
@@ -206,6 +235,7 @@ describe("useQuestionnaireChoice - 禁用与校验", () => {
     const { result, cleanup, setDisabled } = renderChoice();
 
     setDisabled(true);
+    flush();
     expect(result.isDisabled()).toBe(true);
 
     cleanup();
@@ -214,6 +244,8 @@ describe("useQuestionnaireChoice - 禁用与校验", () => {
   it("自身 disabled 时 isDisabled 为 true", () => {
     const { result, cleanup } = renderChoice({ disabled: true });
 
+    flush();
+
     expect(result.isDisabled()).toBe(true);
 
     cleanup();
@@ -221,6 +253,8 @@ describe("useQuestionnaireChoice - 禁用与校验", () => {
 
   it("单选 + required + 无输入答案时 required 为 true", () => {
     const { result, cleanup } = renderChoice();
+
+    flush();
 
     expect(result.required()).toBe(true);
 
@@ -232,6 +266,8 @@ describe("useQuestionnaireChoice - 禁用与校验", () => {
 
     setMultiple(true);
 
+    flush();
+
     expect(result.required()).toBe(false);
 
     cleanup();
@@ -242,6 +278,8 @@ describe("useQuestionnaireChoice - 禁用与校验", () => {
 
     setHasInputAnswer(true);
 
+    flush();
+
     expect(result.required()).toBe(false);
 
     cleanup();
@@ -250,9 +288,13 @@ describe("useQuestionnaireChoice - 禁用与校验", () => {
   it("invalid 写进 inputProps / invalid accessor", () => {
     const { result, cleanup, setInvalid } = renderChoice();
 
+    flush();
+
     expect(result.inputProps()["aria-invalid"]).toBeUndefined();
     setInvalid(true);
+    flush();
     expect(result.invalid()).toBe(true);
+    flush();
     expect(result.inputProps()["aria-invalid"]).toBe(true);
 
     cleanup();
@@ -262,6 +304,8 @@ describe("useQuestionnaireChoice - 禁用与校验", () => {
 describe("useQuestionnaireChoice - name", () => {
   it("正常状态下使用 item 的 name", () => {
     const { result, cleanup } = renderChoice();
+
+    flush();
 
     expect(result.name()).toBe("q1");
 
@@ -273,7 +317,12 @@ describe("useQuestionnaireChoice - name", () => {
 
     setStatus("skipped");
 
+    flush();
+
+    flush();
+
     expect(result.name()).toBeUndefined();
+    flush();
     expect(result.inputProps().name).toBeUndefined();
 
     cleanup();
@@ -281,8 +330,29 @@ describe("useQuestionnaireChoice - name", () => {
 });
 
 describe("useQuestionnaireChoice - 注册与同步", () => {
+  it("item.disabled 变化只更新取值器，不重新登记答案控件", () => {
+    const { calls, cleanup, setDisabled } = renderChoice();
+
+    flush();
+
+    expect(calls.registerAnswerControl).toHaveBeenCalledTimes(1);
+    expect(calls.registerAnswerDisabled).toHaveBeenCalledTimes(1);
+
+    setDisabled(true);
+    flush();
+
+    // 若 disabled 进入 registration effect 的 compute，这里会再次注册，
+    // 并让答案账目的 answers 在 runtime 变化后被 effect 回写（撕裂）。
+    expect(calls.registerAnswerControl).toHaveBeenCalledTimes(1);
+    expect(calls.registerAnswerDisabled.mock.calls[0]?.[1]?.()).toBe(true);
+
+    cleanup();
+  });
+
   it("挂载时注册 initial defaultChecked", () => {
     const { calls, cleanup } = renderChoice({ defaultChecked: true });
+
+    flush();
 
     expect(calls.registerAnswerSelection).toHaveBeenCalledWith(
       expect.any(String),
@@ -295,6 +365,8 @@ describe("useQuestionnaireChoice - 注册与同步", () => {
   it("未给 defaultChecked 时注册为 false", () => {
     const { calls, cleanup } = renderChoice();
 
+    flush();
+
     expect(calls.registerAnswerSelection).toHaveBeenCalledWith(
       expect.any(String),
       false,
@@ -306,6 +378,8 @@ describe("useQuestionnaireChoice - 注册与同步", () => {
   it("挂载时同步 default 状态给 item", () => {
     const { calls, cleanup } = renderChoice({ defaultChecked: true });
 
+    flush();
+
     expect(calls.setAnswerDefault).toHaveBeenCalledWith(
       expect.any(String),
       true,
@@ -314,19 +388,25 @@ describe("useQuestionnaireChoice - 注册与同步", () => {
     cleanup();
   });
 
-  it("受控时同步受控选中状态", () => {
+  it("受控时登记选中取值器（不通过 effect 回写选中集合）", () => {
     const { calls, cleanup } = renderChoice({ checked: true });
 
-    expect(calls.syncControlledAnswerSelection).toHaveBeenCalledWith(
+    flush();
+
+    expect(calls.registerControlledAnswer).toHaveBeenCalledTimes(1);
+    expect(calls.registerControlledAnswer.mock.calls[0]?.[0]).toEqual(
       expect.any(String),
-      true,
     );
+    expect(calls.registerControlledAnswer.mock.calls[0]?.[1]?.()).toBe(true);
+    expect(calls.syncControlledAnswerSelection).not.toHaveBeenCalled();
 
     cleanup();
   });
 
   it("把 DOM checked 写成解析结果", () => {
     const { input, cleanup } = renderChoice({ checked: true });
+
+    flush();
 
     expect(input.checked).toBe(true);
 
@@ -338,6 +418,8 @@ describe("useQuestionnaireChoice - aria-keyshortcuts", () => {
   it("没有快捷键且未选中时不输出", () => {
     const { result, cleanup } = renderChoice();
 
+    flush();
+
     expect(result.ariaKeyShortcuts()).toBeUndefined();
 
     cleanup();
@@ -346,6 +428,8 @@ describe("useQuestionnaireChoice - aria-keyshortcuts", () => {
   it("选中时至少输出 Enter", () => {
     const { result, cleanup, setSelectedIds } = renderChoice();
     setSelectedIds([result.id]);
+
+    flush();
 
     expect(result.ariaKeyShortcuts()).toBe("Enter");
 
@@ -357,6 +441,8 @@ describe("useQuestionnaireChoice - aria-keyshortcuts", () => {
       disabled: true,
     });
     setSelectedIds([result.id]);
+
+    flush();
 
     expect(result.ariaKeyShortcuts()).toBeUndefined();
 
@@ -371,6 +457,8 @@ describe("useQuestionnaireChoice - aria-keyshortcuts", () => {
     );
     setSelectedIds([result.id]);
 
+    flush();
+
     expect(result.ariaKeyShortcuts()).toBe("A Enter");
 
     cleanup();
@@ -381,6 +469,8 @@ describe("useQuestionnaireChoice - aria-keyshortcuts", () => {
       { value: "a" },
       { shortcutByChoiceValue: () => new Map([["a", "A"]]) },
     );
+
+    flush();
 
     expect(result.ariaKeyShortcuts()).toBe("A");
 
@@ -403,6 +493,8 @@ describe("useQuestionnaireChoice - 交互事件", () => {
 
     result.handleChange(changeEvent(true));
 
+    flush();
+
     expect(calls.setAnswerSelectionFromInteraction).toHaveBeenCalledWith(
       expect.any(String),
       true,
@@ -415,6 +507,8 @@ describe("useQuestionnaireChoice - 交互事件", () => {
     const { result, cleanup, calls } = renderChoice();
 
     result.handleChange(changeEvent(false));
+
+    flush();
 
     expect(calls.setAnswerSelectionFromInteraction).toHaveBeenCalledWith(
       expect.any(String),
@@ -430,8 +524,26 @@ describe("useQuestionnaireChoice - 交互事件", () => {
 
     result.handleChange(changeEvent(true));
 
+    flush();
+
     expect(onChange).toHaveBeenCalledTimes(1);
 
+    cleanup();
+  });
+
+  it("用户 onChange 调 details.cancel() 后不再同步", () => {
+    const onChange = vi.fn((_event: Event, details: { cancel: () => void }) =>
+      details.cancel(),
+    );
+    const { result, cleanup, calls } = renderChoice({ onChange });
+
+    result.handleChange(changeEvent(true));
+
+    flush();
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    flush();
+    expect(calls.setAnswerSelectionFromInteraction).not.toHaveBeenCalled();
     cleanup();
   });
 
@@ -441,7 +553,10 @@ describe("useQuestionnaireChoice - 交互事件", () => {
 
     result.handleChange(changeEvent(true));
 
+    flush();
+
     expect(onChange).toHaveBeenCalled();
+    flush();
     expect(calls.setAnswerSelectionFromInteraction).not.toHaveBeenCalled();
 
     cleanup();
@@ -451,6 +566,8 @@ describe("useQuestionnaireChoice - 交互事件", () => {
     const { result, cleanup, calls } = renderChoice({ checked: false });
 
     result.handleChange(changeEvent(true));
+
+    flush();
 
     expect(calls.setAnswerSelectionFromInteraction).not.toHaveBeenCalled();
 
@@ -465,7 +582,10 @@ describe("useQuestionnaireChoice - 交互事件", () => {
     // checkedResolved 在 skipped 下为 false，因此 DOM 上的 target.checked
     // 会与受控值相反（target=true 表示用户想选中）
     setStatus("skipped");
+    flush();
     result.handleChange(changeEvent(true));
+
+    flush();
 
     expect(calls.setAnswerSelectionFromInteraction).toHaveBeenCalledWith(
       expect.any(String),
@@ -481,8 +601,12 @@ describe("useQuestionnaireChoice - 交互事件", () => {
     });
 
     setStatus("skipped");
+
+    flush();
     // 用户想选中（true），但受控值是 false => 不一致
     result.handleChange(changeEvent(true));
+
+    flush();
 
     expect(calls.setAnswerSelectionFromInteraction).not.toHaveBeenCalled();
 

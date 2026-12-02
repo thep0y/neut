@@ -1,5 +1,5 @@
 import { fireEvent, renderHook } from "@solidjs/testing-library";
-import { createRoot, createSignal } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 
 /**
@@ -25,11 +25,14 @@ describe("useEscapeLayer", () => {
     );
 
     fireEvent.keyDown(document, { key: "Escape" });
+    flush();
     expect(child).toHaveBeenCalledTimes(1);
+    flush();
     expect(parent).not.toHaveBeenCalled();
 
     childLayer.cleanup();
     fireEvent.keyDown(document, { key: "Escape" });
+    flush();
     expect(parent).toHaveBeenCalledTimes(1);
 
     parentLayer.cleanup();
@@ -43,14 +46,21 @@ describe("useEscapeLayer", () => {
     const layer = renderHook(() => useEscapeLayer({ enabled, onEscape }));
 
     fireEvent.keyDown(document, { key: "Escape" });
+    flush();
     expect(onEscape).not.toHaveBeenCalled();
 
     setEnabled(true);
+
+    flush();
     fireEvent.keyDown(document, { key: "Escape" });
+    flush();
     expect(onEscape).toHaveBeenCalledTimes(1);
 
     setEnabled(false);
+
+    flush();
     fireEvent.keyDown(document, { key: "Escape" });
+    flush();
     expect(onEscape).toHaveBeenCalledTimes(1);
 
     layer.cleanup();
@@ -64,6 +74,8 @@ describe("useEscapeLayer", () => {
     );
 
     fireEvent.keyDown(document, { key: "Escape", isComposing: true });
+
+    flush();
 
     expect(onEscape).not.toHaveBeenCalled();
     layer.cleanup();
@@ -79,6 +91,7 @@ describe("useEscapeLayer", () => {
     try {
       await new Promise<void>((resolve) => {
         createRoot((dispose) => {
+          flush();
           expect(() =>
             useEscapeLayer({ enabled: () => true, onEscape: () => {} }),
           ).not.toThrow();
@@ -110,6 +123,8 @@ describe("useEscapeLayer", () => {
     });
     event.preventDefault();
     document.dispatchEvent(event);
+
+    flush();
 
     expect(onEscape).not.toHaveBeenCalled();
     layer.cleanup();

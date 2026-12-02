@@ -1,13 +1,11 @@
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  createUniqueId,
-  onCleanup,
-  type JSX,
-} from "solid-js";
+import { createMemo, createSignal, createUniqueId } from "solid-js";
 import { createVirtualElement, type VirtualElement } from "~/lib";
-import { useEscapeLayer, useScrollLock } from "~/hooks";
+import {
+  useEscapeLayer,
+  useMenuFocusReturn,
+  useOutsidePress,
+  useScrollLock,
+} from "~/hooks";
 import { ContextMenuContext } from "./ContextMenu.context";
 import type { ContextMenuProps } from "./ContextMenu.types";
 import type {
@@ -15,6 +13,7 @@ import type {
   ContextMenuContextValue,
 } from "../context-menu.types";
 import { createChangeEventDetails } from "../context-menu.utils";
+import type { JSX } from "@solidjs/web";
 
 /** 菜单自身(根菜单/子菜单)的 popup 容器,允许在锁滚动期间继续在菜单内部滚动 */
 const MENU_POPUP_SELECTOR =
@@ -41,44 +40,42 @@ const MENU_POPUP_SELECTOR =
  * ```
  */
 export function ContextMenu(props: ContextMenuProps): JSX.Element {
+  // 默认开关用 writable derived signal，setter 覆盖成本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    () => props.defaultOpen ?? false,
   );
-  const open = createMemo(() =>
-    props.open !== undefined ? props.open : internalOpen(),
-  );
-  const disabled = createMemo(() => !!props.disabled);
-  const loopFocus = createMemo(() => props.loopFocus ?? true);
-  const orientation = createMemo(() => props.orientation ?? "vertical");
-  const highlightItemOnHover = createMemo(
-    () => props.highlightItemOnHover ?? true,
-  );
-  const modal = createMemo(() => props.modal ?? true);
+  const open = () => (props.open !== undefined ? props.open : internalOpen());
+  const disabled = () => !!props.disabled;
+  const loopFocus = () => props.loopFocus ?? true;
+  const orientation = () => props.orientation ?? "vertical";
+  const highlightItemOnHover = () => props.highlightItemOnHover ?? true;
+  const modal = () => props.modal ?? true;
 
   const [finalFocus, setFinalFocus] = createSignal(true);
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const [anchor, setAnchor] = createSignal<VirtualElement>();
   const contentId = `context-menu-content-${createUniqueId()}`;
+  const triggerId = `context-menu-trigger-${createUniqueId()}`;
 
-  // defaultOpen / 受控 open 没有鼠标坐标时，退回到触发器中心作为锚点；
-  // 连触发器都没有才真正不渲染菜单。
-  createEffect(() => {
-    if (!open() || anchor() !== undefined) return;
+  // defaultOpen / 受控 open 没有鼠标坐标时，退回到触发器中心作为锚点。
+  // 用 memo 惰性派生而不是 effect 回写 anchor：首次打开就能读到锚点，
+  // 不会出现"先不渲染、effect 跑完再渲染"的两帧，也不需要额外 signal 写入。
+  const fallbackAnchor = createMemo<VirtualElement | undefined>(() => {
+    if (!open() || anchor() !== undefined) return undefined;
     const el = trigger();
-    if (!el) return;
+    if (!el) return undefined;
     const rect = el.getBoundingClientRect();
-    setAnchor(
-      createVirtualElement({
-        x: rect.left + rect.width / 2,
-        y: rect.top + rect.height / 2,
-        contextElement: el,
-      }),
-    );
+    return createVirtualElement({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+      contextElement: el,
+    });
   });
+  const resolvedAnchor = () => anchor() ?? fallbackAnchor();
 
   // 打开期间锁定页面滚动(Base UI menu 的 modal 默认行为),关闭时恢复。
   // 菜单自身(含子菜单)允许继续滚动。没有锚点时菜单无法定位，也不应该锁滚动。
-  useScrollLock(() => open() && modal() && anchor() !== undefined, {
+  useScrollLock(() => open() && modal() && resolvedAnchor() !== undefined, {
     allowedSelector: MENU_POPUP_SELECTOR,
   });
 
@@ -86,24 +83,26 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   // 这里刻意不用响应式结构:它只在事件回调里读取,变化本身不需要驱动渲染。
   const menuElements = new Set<HTMLElement>();
 
-  const restoreFocus = () => {
-    const el = trigger();
-    if (el && typeof el.focus === "function") {
-      el.focus({ preventScroll: true });
-    }
-  };
+  const { restoreFocus, markClosedInternally } = useMenuFocusReturn({
+    open,
+    finalFocus,
+    trigger,
+  });
 
   const commit = (
     next: boolean,
     reason: ContextMenuChangeEventReason,
     event?: Event,
-  ) => {
+  ): boolean => {
     const details = createChangeEventDetails(reason, event, trigger());
     // 先回调再落状态：调用方可以在 details.cancel() 里否决本次变更
     // （与 ToggleGroup / TimePicker / Drawer 一致，对齐 Base UI 的语义）
     props.onOpenChange?.(next, details);
-    if (details.isCanceled) return;
-    if (props.open === undefined) setInternalOpen(next);
+    if (details.isCanceled) return false;
+    if (props.open === undefined) {
+      setInternalOpen(next);
+    }
+    return true;
   };
 
   const openAt = (
@@ -121,11 +120,11 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   };
 
   const closeAll = (reason: ContextMenuChangeEventReason, event?: Event) => {
-    const wasOpen = open();
-    if (!wasOpen) return;
-    commit(false, reason, event);
+    if (!open()) return;
+    const changed = commit(false, reason, event);
     // cancel() 之后菜单并没有真的关闭，因此也不该动焦点
-    if (open() === wasOpen) return;
+    if (!changed) return;
+    markClosedInternally();
     // 点击菜单外部时焦点应该留在用户刚点的目标上,不能把焦点抢回触发器。
     if (reason !== "outside-press" && finalFocus()) restoreFocus();
   };
@@ -155,34 +154,27 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     onEscape: (event) => closeAll("escape-key", event),
   });
 
-  // 打开期间绑定 document 级监听:点击外部/再次右键外部关闭。
-  createEffect(() => {
-    if (!open()) return;
-
-    const onPointerDown = (e: PointerEvent) => {
+  useOutsidePress({
+    enabled: () => open(),
+    isOutside: (event) => {
       // 右键交给 contextmenu 处理:否则会先被这里关掉、又被触发器重新打开,
       // 中间闪一帧。
-      if (e.button === 2) return;
-      // 注意这里不把触发器算作"内部":菜单打开时左键点触发器应当关闭菜单。
-      if (!isInsideMenu(e.target as Node | null)) {
-        closeAll("outside-press", e);
-      }
-    };
+      if ((event as PointerEvent).button === 2) return false;
+      // 不把触发器算作“内部”:菜单打开时左键点触发器应当关闭菜单。
+      return !isInsideMenu(event.target as Node | null);
+    },
+    onOutside: (event) => closeAll("outside-press", event),
+  });
 
-    const onContextMenu = (e: MouseEvent) => {
-      const target = e.target as Node | null;
+  useOutsidePress({
+    enabled: () => open(),
+    eventName: "contextmenu",
+    isOutside: (event) => {
+      const target = event.target as Node | null;
       // 在触发器上再次右键只更新锚点,由触发器自己的 contextmenu 处理。
-      if (!isInsideMenu(target) && !isInsideTrigger(target)) {
-        closeAll("outside-press", e);
-      }
-    };
-
-    document.addEventListener("pointerdown", onPointerDown, true);
-    document.addEventListener("contextmenu", onContextMenu, true);
-    onCleanup(() => {
-      document.removeEventListener("pointerdown", onPointerDown, true);
-      document.removeEventListener("contextmenu", onContextMenu, true);
-    });
+      return !isInsideMenu(target) && !isInsideTrigger(target);
+    },
+    onOutside: (event) => closeAll("outside-press", event),
   });
 
   const ctx: ContextMenuContextValue = {
@@ -193,8 +185,9 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     highlightItemOnHover,
     trigger,
     setTrigger,
-    anchor,
+    anchor: resolvedAnchor,
     contentId,
+    triggerId,
     finalFocus,
     setFinalFocus,
     openAt,
@@ -203,9 +196,5 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     isInsideMenu,
   };
 
-  return (
-    <ContextMenuContext.Provider value={ctx}>
-      {props.children}
-    </ContextMenuContext.Provider>
-  );
+  return <ContextMenuContext value={ctx}>{props.children}</ContextMenuContext>;
 }

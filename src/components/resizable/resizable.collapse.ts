@@ -9,7 +9,7 @@ import type { ResizablePanelMeta } from "./resizable.types";
  * 决策只依赖相邻面板的 `collapsible` 与当前尺寸。
  */
 
-export interface CollapseAction {
+interface CollapseAction {
   id: string;
   action: "collapse" | "expand";
 }
@@ -33,7 +33,7 @@ export function nextCollapseAction(
   };
 }
 
-export interface CollapseMemory {
+interface CollapseMemory {
   /** 折叠前记下尺寸，供展开时还原 */
   remember(id: string, size: number): void;
   /** 取回记忆中的尺寸；没有记忆时用调用方给的兜底值 */

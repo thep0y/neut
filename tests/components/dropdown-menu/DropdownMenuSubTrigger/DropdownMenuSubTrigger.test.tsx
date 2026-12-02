@@ -9,6 +9,7 @@ import { DropdownMenuSubContent } from "~/components/dropdown-menu/DropdownMenuS
 import { DropdownMenuSubTrigger } from "~/components/dropdown-menu/DropdownMenuSubTrigger/DropdownMenuSubTrigger";
 import { DropdownMenuTrigger } from "~/components/dropdown-menu/DropdownMenuTrigger/DropdownMenuTrigger";
 import { slot, waitForMount } from "../test-utils";
+import { flush } from "solid-js";
 
 interface SubMenuOptions {
   label?: string;
@@ -47,7 +48,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -57,6 +57,8 @@ describe("DropdownMenuSubTrigger - 字符导航", () => {
     await waitForMount();
 
     fireEvent.keyDown(slot("dropdown-menu-content")!, { key: "导" });
+
+    flush();
 
     expect(subTrigger()).toHaveAttribute("data-highlighted", "");
   });
@@ -69,15 +71,20 @@ describe("DropdownMenuSubTrigger - 高亮切换关闭子菜单", () => {
     await waitForMount();
     fireEvent.click(subTrigger());
     await vi.advanceTimersByTimeAsync(0);
+    flush();
     expect(slot("dropdown-menu-sub-content")).toBeInTheDocument();
 
     fireEvent.pointerEnter(slot("dropdown-menu-item")!);
 
+    flush();
+
     expect(slot("dropdown-menu-sub-content")).toBeNull();
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "list-navigation" }),
     );
+    flush();
     expect(subTrigger()).toHaveAttribute("aria-expanded", "false");
   });
 });

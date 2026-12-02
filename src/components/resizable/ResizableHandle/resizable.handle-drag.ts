@@ -1,6 +1,6 @@
 import type { ResizableOrientation } from "../resizable.types";
 
-export interface HandleDragContext {
+interface HandleDragContext {
   orientation: () => ResizableOrientation;
   isRtl: () => boolean;
   /** 沿主轴的可拖拽长度（px），用于 px → % 换算 */
@@ -14,15 +14,17 @@ export interface HandleDragContext {
   commitLayout: () => void;
 }
 
-export interface HandleDragOptions {
+interface HandleDragOptions {
   disabled: () => boolean;
   onDragging?: (dragging: boolean) => void;
 }
 
-export interface HandleDragHandlers {
+interface HandleDragHandlers {
   onPointerDown: (event: PointerEvent) => void;
   onPointerMove: (event: PointerEvent) => void;
   onPointerUp: (event: PointerEvent) => void;
+  onPointerCancel: (event: PointerEvent) => void;
+  onLostPointerCapture: (event: PointerEvent) => void;
   /** 卸载时调用：取消尚未落地的帧 */
   dispose: () => void;
 }
@@ -32,6 +34,10 @@ interface DragState {
   handle: HTMLElement;
   startCoordinate: number;
   startPrevSize: number;
+  /** 拖拽起点的 group 主轴长度；拖拽期间布局在变，不能每帧重读（强制 layout） */
+  groupSizePx: number;
+  /** 横向 RTL 取反；拖拽期间方向不变，起点缓存一次即可 */
+  sign: number;
   frame: number | null;
   pending: number | null;
 }
@@ -64,7 +70,8 @@ export function createHandleDrag(
   const flush = () => {
     if (!drag) return;
     drag.frame = null;
-    if (drag.pending !== null) ctx.setAdjacentSize(drag.handle, drag.pending);
+    // frame 只在 pointermove 写入 pending 后调度，回调执行时 pending 必有值。
+    ctx.setAdjacentSize(drag.handle, drag.pending!);
   };
 
   const onPointerDown = (event: PointerEvent) => {
@@ -81,6 +88,8 @@ export function createHandleDrag(
       handle,
       startCoordinate: axisCoordinate(event),
       startPrevSize: adjacent.prevSize,
+      groupSizePx: ctx.groupSizePx() || 1,
+      sign: dragSign(),
       frame: null,
       pending: null,
     };
@@ -94,9 +103,8 @@ export function createHandleDrag(
     const handle = event.currentTarget as HTMLElement;
     if (!handle.hasPointerCapture(event.pointerId)) return;
 
-    const sizePx = ctx.groupSizePx() || 1;
-    const deltaPx = (axisCoordinate(event) - drag.startCoordinate) * dragSign();
-    drag.pending = drag.startPrevSize + (deltaPx / sizePx) * 100;
+    const deltaPx = (axisCoordinate(event) - drag.startCoordinate) * drag.sign;
+    drag.pending = drag.startPrevSize + (deltaPx / drag.groupSizePx) * 100;
 
     // 每帧最多写一次 store，避免高频 pointermove 造成布局抖动
     if (drag.frame === null) {
@@ -104,32 +112,55 @@ export function createHandleDrag(
     }
   };
 
-  const onPointerUp = (event: PointerEvent) => {
-    if (!drag || drag.pointerId !== event.pointerId) return;
-
-    const handle = event.currentTarget as HTMLElement;
-    if (drag.frame !== null) {
-      cancelAnimationFrame(drag.frame);
-      drag.frame = null;
-      if (drag.pending !== null) ctx.setAdjacentSize(drag.handle, drag.pending);
+  /**
+   * 结束一次拖拽会话。pointerup / pointercancel / lostpointercapture 都走
+   * 同一套收尾：先落最后一帧、释放 capture、清全局 dragging 状态并提交布局。
+   */
+  const finish = (current: DragState, event?: PointerEvent) => {
+    if (current.frame !== null) {
+      cancelAnimationFrame(current.frame);
+      current.frame = null;
+      // 同上：有 frame 就一定有 pending。
+      ctx.setAdjacentSize(current.handle, current.pending!);
     }
-    if (handle.hasPointerCapture(event.pointerId)) {
-      handle.releasePointerCapture(event.pointerId);
+    if (event && current.handle.hasPointerCapture(event.pointerId)) {
+      current.handle.releasePointerCapture(event.pointerId);
     }
-
     drag = undefined;
     ctx.endDrag();
     options.onDragging?.(false);
     ctx.commitLayout();
   };
 
+  const onPointerUp = (event: PointerEvent) => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    finish(drag, event);
+  };
+
+  const onPointerCancel = (event: PointerEvent) => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    finish(drag, event);
+  };
+
+  const onLostPointerCapture = (event: PointerEvent) => {
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    finish(drag, event);
+  };
+
   return {
     onPointerDown,
     onPointerMove,
     onPointerUp,
+    onPointerCancel,
+    onLostPointerCapture,
     dispose() {
-      if (drag?.frame != null) cancelAnimationFrame(drag.frame);
+      // 卸载也可能发生在拖拽中：必须复位 dragging，否则全局 cursor 与
+      // user-select 样式会永远残留。
+      if (!drag) return;
+      if (drag.frame != null) cancelAnimationFrame(drag.frame);
       drag = undefined;
+      ctx.endDrag();
+      options.onDragging?.(false);
     },
   };
 }

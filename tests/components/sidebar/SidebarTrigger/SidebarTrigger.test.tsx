@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarTrigger } from "~/components/sidebar/SidebarTrigger/SidebarTrigger";
 import { SidebarProvider } from "~/components/sidebar/SidebarProvider/SidebarProvider";
+import { flush } from "solid-js";
 
 function clearCookies() {
   for (const part of document.cookie.split(";")) {
@@ -27,8 +28,12 @@ describe("SidebarTrigger", () => {
       </SidebarProvider>
     ));
 
+    flush();
+
     expect(trigger().tagName).toBe("BUTTON");
+    flush();
     expect(trigger()).toHaveAttribute("data-sidebar", "trigger");
+    flush();
     expect(trigger()).toHaveAccessibleName("切换侧边栏");
   });
 
@@ -39,6 +44,8 @@ describe("SidebarTrigger", () => {
       </SidebarProvider>
     ));
 
+    flush();
+
     expect(trigger().querySelector("svg")).toHaveClass("lucide-panel-left");
   });
 
@@ -48,6 +55,8 @@ describe("SidebarTrigger", () => {
         <SidebarTrigger aria-label="切换" />
       </SidebarProvider>
     ));
+
+    flush();
 
     expect(trigger().querySelector("svg")).toHaveClass("lucide-panel-right");
   });
@@ -60,11 +69,16 @@ describe("SidebarTrigger", () => {
       </SidebarProvider>
     ));
 
+    flush();
+
     expect(document.cookie).not.toContain("sidebar_state=false");
 
     fireEvent.click(trigger());
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(document.cookie).toContain("sidebar_state=false");
 
     clearCookies();
@@ -75,14 +89,17 @@ describe("SidebarTrigger", () => {
       <SidebarProvider>
         <SidebarTrigger
           aria-label="切换"
-          class="text-red-500"
-          classList={{ "keep-me": true, "drop-me": false }}
+          class={["text-red-500", { "keep-me": true, "drop-me": false }]}
         />
       </SidebarProvider>
     ));
 
+    flush();
+
     expect(trigger()).toHaveClass("text-red-500");
+    flush();
     expect(trigger()).toHaveClass("keep-me");
+    flush();
     expect(trigger()).not.toHaveClass("drop-me");
   });
 });

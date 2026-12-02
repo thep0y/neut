@@ -1,8 +1,8 @@
 import { render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { DropdownMenu } from "~/components/dropdown-menu/DropdownMenu/DropdownMenu";
 import { DropdownMenuContent } from "~/components/dropdown-menu/DropdownMenuContent/DropdownMenuContent";
 import { DropdownMenuTrigger } from "~/components/dropdown-menu/DropdownMenuTrigger/DropdownMenuTrigger";
+import type { JSX } from "@solidjs/web";
 
 /**
  * dropdown-menu 组件层测试的私有脚手架（与 context-menu 的同名文件对齐）。

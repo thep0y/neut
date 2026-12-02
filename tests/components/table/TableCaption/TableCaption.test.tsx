@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { TableCaption } from "~/components/table/TableCaption/TableCaption";
+import { flush } from "solid-js";
 
 /** TableCaption：`data-slot="table-caption"` 的 caption。 */
 describe("TableCaption", () => {
@@ -12,19 +13,25 @@ describe("TableCaption", () => {
     ));
     const element = container.querySelector('[data-slot="table-caption"]');
 
+    flush();
+
     expect(element?.tagName).toBe("CAPTION");
+    flush();
     expect(element?.textContent).toBe("内容");
   });
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
       <table>
-        <TableCaption class="my-class" classList={{ "is-on": true }} />
+        <TableCaption class={["my-class", { "is-on": true }]} />
       </table>
     ));
     const element = container.querySelector('[data-slot="table-caption"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -36,7 +43,10 @@ describe("TableCaption", () => {
     ));
     const element = container.querySelector('[data-slot="table-caption"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("data-custom")).toBe("1");
   });
 });

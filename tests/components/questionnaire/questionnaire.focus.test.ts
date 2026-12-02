@@ -4,6 +4,7 @@ import {
   focusItem,
   moveAnswerFocus,
 } from "~/components/questionnaire/questionnaire.focus";
+import { flush } from "solid-js";
 
 /** 造一个挂在文档里的控件（isConnected 为 true），并按需带上 name/type */
 function control(
@@ -33,6 +34,7 @@ function answer(
 
 describe("focusItem", () => {
   it("作用域缺失时不报错", () => {
+    flush();
     expect(() => focusItem(undefined)).not.toThrow();
   });
 
@@ -44,6 +46,8 @@ describe("focusItem", () => {
     scope.append(plain, filled);
 
     focusItem(scope);
+
+    flush();
 
     expect(document.activeElement).toBe(filled);
   });
@@ -57,6 +61,8 @@ describe("focusItem", () => {
 
     focusItem(scope);
 
+    flush();
+
     expect(document.activeElement).toBe(textarea);
   });
 
@@ -66,6 +72,8 @@ describe("focusItem", () => {
     document.body.appendChild(scope);
 
     focusItem(scope);
+
+    flush();
 
     expect(document.activeElement).toBe(scope);
   });
@@ -95,6 +103,8 @@ describe("moveAnswerFocus", () => {
     const scope = document.createElement("fieldset");
     document.body.appendChild(scope);
 
+    flush();
+
     expect(
       moveAnswerFocus({
         scope,
@@ -108,14 +118,20 @@ describe("moveAnswerFocus", () => {
   it("从作用域出发：next 落到第一个、previous 落到最后一个", () => {
     const { scope, elements, answers } = setup();
 
+    flush();
+
     expect(
       moveAnswerFocus({ scope, target: scope, direction: "next", answers }),
     ).toBe(true);
+    flush();
     expect(document.activeElement).toBe(elements[0]);
+
+    flush();
 
     expect(
       moveAnswerFocus({ scope, target: scope, direction: "previous", answers }),
     ).toBe(true);
+    flush();
     expect(document.activeElement).toBe(elements[2]);
   });
 
@@ -128,6 +144,7 @@ describe("moveAnswerFocus", () => {
       direction: "next",
       answers,
     });
+    flush();
     expect(document.activeElement).toBe(elements[2]);
 
     moveAnswerFocus({
@@ -136,6 +153,7 @@ describe("moveAnswerFocus", () => {
       direction: "previous",
       answers,
     });
+    flush();
     expect(document.activeElement).toBe(elements[0]);
   });
 
@@ -148,6 +166,7 @@ describe("moveAnswerFocus", () => {
       direction: "next",
       answers,
     });
+    flush();
     expect(document.activeElement).toBe(elements[0]);
 
     moveAnswerFocus({
@@ -156,12 +175,15 @@ describe("moveAnswerFocus", () => {
       direction: "previous",
       answers,
     });
+    flush();
     expect(document.activeElement).toBe(elements[2]);
   });
 
   it("目标既不在答案列表也不是作用域时返回 false", () => {
     const { scope, answers } = setup();
     const outsider = control("input");
+
+    flush();
 
     expect(
       moveAnswerFocus({ scope, target: outsider, direction: "next", answers }),
@@ -178,6 +200,8 @@ describe("moveAnswerFocus", () => {
       answers,
     });
 
+    flush();
+
     expect(document.activeElement).toBe(elements[2]);
   });
 
@@ -192,6 +216,8 @@ describe("moveAnswerFocus", () => {
       answers,
     });
 
+    flush();
+
     expect(document.activeElement).toBe(elements[2]);
   });
 
@@ -205,6 +231,8 @@ describe("moveAnswerFocus", () => {
       direction: "next",
       answers,
     });
+
+    flush();
 
     expect(document.activeElement).toBe(elements[2]);
   });
@@ -222,12 +250,17 @@ describe("moveAnswerFocus", () => {
       answers: [answer(textarea, { id: "typing", type: "input" }), ...answers],
     });
 
+    flush();
+
     expect(moved).toBe(false);
+    flush();
     expect(document.activeElement).toBe(textarea);
   });
 
   it("唯一可聚焦答案就是当前元素时返回 false", () => {
     const { scope, elements, answers } = setup();
+
+    flush();
 
     expect(
       moveAnswerFocus({
@@ -252,6 +285,8 @@ describe("moveAnswerFocus", () => {
       direction: "next",
       answers: [answer(radio, { type: "choice" })],
     });
+
+    flush();
 
     expect(clickSpy).toHaveBeenCalledTimes(1);
   });

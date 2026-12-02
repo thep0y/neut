@@ -1,7 +1,14 @@
 import buttonVariants from "~/components/button/Button.styles";
 import type { ButtonVariant } from "~/components/button/Button.types";
-import { clsx } from "~/utils";
+import { clsx, dataBoolean } from "~/utils";
+import {
+  formatDay,
+  formatDayLong,
+  formatISODate,
+  isSameDay,
+} from "./Calendar.utils";
 import { isDayDisabled } from "./Calendar.options";
+import type { CalendarDayMatcher } from "./Calendar.types";
 import {
   isDateSelected,
   isRangeEnd,
@@ -13,7 +20,6 @@ import type {
   CalendarMode,
   CalendarSelected,
 } from "./Calendar.types";
-import { isSameDay } from "./Calendar.utils";
 
 export interface CalendarDayProps {
   day: Date;
@@ -26,9 +32,13 @@ export interface CalendarDayProps {
   buttonVariant?: ButtonVariant;
   /** 缺省时用运行环境的默认区域 */
   localeCode?: string;
-  disabled?: boolean | ((date: Date) => boolean);
+  disabled?: boolean | CalendarDayMatcher | CalendarDayMatcher[];
   min?: Date;
   max?: Date;
+  /** 是否是网格当前的 roving 焦点日期（唯一 tab stop） */
+  focused?: boolean;
+  /** 焦点落到本格时同步给网格状态 */
+  onFocusDay?: () => void;
   /** 按插槽 key 取最终类名（默认值 + 调用方覆盖） */
   slotClass: (key: keyof CalendarClassNames) => string;
   onSelect: (day: Date) => void;
@@ -61,7 +71,9 @@ export function CalendarDay(props: CalendarDayProps) {
 
   return (
     <div
-      aria-disabled={isDisabled()}
+      role="gridcell"
+      aria-disabled={dataBoolean(isDisabled())}
+      aria-selected={isSelected() ? "true" : undefined}
       data-selected={isSelected() ? "true" : undefined}
       class={clsx(
         props.slotClass("day"),
@@ -77,8 +89,12 @@ export function CalendarDay(props: CalendarDayProps) {
       <button
         type="button"
         disabled={isDisabled()}
-        aria-pressed={isSelected()}
-        data-day={props.day.toLocaleDateString(props.localeCode)}
+        tabindex={props.focused ? 0 : -1}
+        aria-label={formatDayLong(props.day, props.localeCode)}
+        aria-pressed={dataBoolean(isSelected())}
+        data-date={formatISODate(props.day)}
+        data-day={formatDay(props.day, props.localeCode)}
+        onFocus={() => props.onFocusDay?.()}
         data-selected-single={isSingleSelected() ? "true" : undefined}
         data-range-start={isRangeStartDay() ? "true" : undefined}
         data-range-end={isRangeEndDay() ? "true" : undefined}

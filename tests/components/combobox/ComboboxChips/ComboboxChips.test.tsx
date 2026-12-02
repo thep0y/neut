@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Combobox } from "~/components/combobox/Combobox/Combobox";
 import { ComboboxChips } from "~/components/combobox/ComboboxChips/ComboboxChips";
@@ -21,13 +21,18 @@ describe("ComboboxChips", () => {
     ));
 
     const chips = bySlot("combobox-chips");
+    flush();
     expect(chips).not.toBeNull();
+    flush();
     expect(chips).toHaveAttribute("role", "toolbar");
+    flush();
     expect(chips).toHaveTextContent("apple");
   });
 
   it("class 透传到容器", () => {
     renderCombobox({}, () => <ComboboxChips class="my-chips" />);
+
+    flush();
 
     expect(bySlot("combobox-chips")).toHaveClass("my-chips");
   });
@@ -53,6 +58,7 @@ describe("ComboboxChips", () => {
     await Promise.resolve();
 
     const wrapper = bySlot("combobox-content")?.parentElement;
+    flush();
     expect(wrapper?.style.width).toBe("240px");
   });
 });

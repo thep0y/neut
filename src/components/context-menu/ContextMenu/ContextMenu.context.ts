@@ -1,14 +1,7 @@
-import { createContext, useContext } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { ContextMenuContextValue } from "../context-menu.types";
 
-export const ContextMenuContext = createContext<ContextMenuContextValue>();
+const { Context: ContextMenuContext, use: useContextMenuContext } =
+  createRequiredContext<ContextMenuContextValue>("ContextMenu");
 
-export function useContextMenuContext(
-  component: string,
-): ContextMenuContextValue {
-  const ctx = useContext(ContextMenuContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <ContextMenu> 内部`);
-  }
-  return ctx;
-}
+export { ContextMenuContext, useContextMenuContext };

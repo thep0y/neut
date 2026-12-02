@@ -45,7 +45,8 @@ hook（如 `Tabs/useTabsKeyboard.ts`、`MessageScroller` 的多个 `message-scro
 统一模式：**`props.value !== undefined` 即受控**。受控时只回调、不写内部状态；非受控时写内部信号并照常回调。
 
 ```tsx
-const [internal, setInternal] = createSignal(defaultValue);
+// 默认值用 writable derived signal：源变化时可重新派生，setter 覆盖本地编辑。
+const [internal, setInternal] = createSignal(() => props.defaultValue);
 const value = () => props.value !== undefined ? props.value : internal();
 
 const setValue = (next: T) => {
@@ -53,6 +54,9 @@ const setValue = (next: T) => {
     props.onValueChange?.(next);
 };
 ```
+
+不要写成 `createSignal(untrack(() => props.defaultValue))` 来消除
+`STRICT_READ_UNTRACKED`：`untrack` 应留给确实固定不变的一次性快照，默认值不是这种场景。
 
 变体：
 
@@ -73,9 +77,7 @@ interface ChangeEventDetails<R extends string = string> {
     event: Event | undefined;
     trigger: Element | undefined;
     cancel(): void;           // 阻止组件提交本次变更
-    allowPropagation(): void; // API 对齐保留
     readonly isCanceled: boolean;
-    readonly isPropagationAllowed: boolean;
 }
 ```
 
@@ -90,19 +92,21 @@ interface ChangeEventDetails<R extends string = string> {
 用 `PolymorphicProps<T, Extra, EnableAs>`（`~/types`），通过 `component` 指定真实标签/组件：
 
 ```tsx
-import { Dynamic } from "solid-js/web";
+import { dynamic } from "@solidjs/web";
 
-<Dynamic
+const Component = dynamic(() => props.component ?? "div");
+
+<Component
     {...props}
-    component={props.component ?? "div"}
     ref={mergeRefs(internalRef, props.ref)}
 />;
 ```
 
-- `BaseProps` 提供 `class` / `classList` / `dir` / `style`。
+- `BaseProps` 提供 `class`（`JSX.ClassValue`，支持字符串/对象/数组）/ `dir` / `style`。Solid 2 不再有原生 `classList` prop，旧用法应合并到 `class`。
 - 默认标签：Button = `"button"`，ContextMenuTrigger = `"div"`，其余见类型文件。
-- 需要转发 ref 时用 `mergeRefs`，不要覆盖调用方的 ref。
-- `classList` 必须应用到元素；若组件有意不支持，需在该处写 `// classlist-opt-out: <原因>`（CI 会检查）。
+- 需要转发 ref 时用 `mergeRefs(内部ref, forwardRef(() => props.ref), ...)`，不要覆盖调用方的 ref。
+  `forwardRef` 在 `untrack` 中读取 ref prop：ref 不是响应式数据，且 ref 回调运行在
+  未跟踪作用域，直接读 merge/props 视图会触发 `STRICT_READ_UNTRACKED`。
 
 ## 6. 样式与状态属性
 
@@ -127,9 +131,22 @@ import { Dynamic } from "solid-js/web";
 
 ## 8. 事件绑定
 
-- 组件**不暴露**同名事件 prop 时：用 `addEventListener` 在 ref 回调里绑定，`onCleanup` 解绑，
-  避免覆盖调用方的 `onClick` / `onContextMenu`。
-- 组件**要暴露**事件 prop 时：显式 `splitProps` 出来，先执行内部逻辑，再用 `callEventHandler` 调用户回调
+- 组件**不暴露**同名事件 prop 时：用 `addEventListener` 绑定，但**不能**在 ref 回调里调用
+  `onCleanup`——Solid 2 的 ref 回调不拥有 owner。统一用 `createRefEffect(setup)`：
+  setup 在组件体的 tracked effect 里执行并返回解绑函数，元素卸载/替换时由 effect cleanup 回收。
+
+  ```tsx
+  const attach = createRefEffect((el: HTMLButtonElement) => {
+    const onClick = () => {/* ... */};
+    el.addEventListener("click", onClick);
+    return () => el.removeEventListener("click", onClick);
+  });
+  return <button ref={attach} />;
+  ```
+
+  这与浮层 trigger（Dialog/Popover/Drawer 等）的绑定方式一致，避免在未拥有 owner 的
+  ref 回调中创建响应式原语。
+- 组件**要暴露**事件 prop 时：显式 `omit` 出来，先执行内部逻辑，再用 `callEventHandler` 调用户回调
   （兼容 Solid 的 bound handler `[handler, data]`）。
 
 ## 9. 构建与导出
@@ -137,8 +154,10 @@ import { Dynamic } from "solid-js/web";
 - Vite library 模式自动扫描 `src/components/*/index.ts`、`src/hooks/index.ts`、`src/utils/index.ts`。
 - 新增顶层组件：建 `src/components/<name>/index.ts`，在 `src/index.ts` 加 `export * from "~/components/<name>";`。
 - `package.json` 的 `exports` 提供 `@neut/ui`、`/hooks`、`/hooks/*`、`/utils`、`/utils/*`、`/components/*`。
-- `bun run build` 同时生成两套产物：`dist/`（客户端，`solidPlugin` 客户端 transform）与
-  `dist/server/`（服务端，`vite.config.ssr.ts` 的 `solidPlugin({ ssr: true })`）。
+- `bun run build` 生成三套产物：`dist/`（客户端，`solidPlugin({ ssr: true })` 的
+  hydratable DOM）、`dist/server/`（服务端，`vite.config.ssr.ts`）、`dist/dev/`
+  （development 条件，保留诊断）。客户端产物必须保持 hydratable，才能消费 SSR 输出。
+- `check:build` 除 SSR 冒烟外还执行 `check:hydration`（SSR 渲染 → jsdom hydrate → 交互断言）。
 - `exports` 的 `node` 条件指向 `dist/server/`，避免 Node/SSR 直接 import 时触发
-  solid-js/web 的 “Client-only API called on the server side”；浏览器/打包器仍走 `import` 的客户端产物。
+  @solidjs/web 的 “Client-only API called on the server side”；浏览器/打包器仍走 `import` 的客户端产物。
 - `dist/`、`dist/server/` 都是生成物，不要手改。

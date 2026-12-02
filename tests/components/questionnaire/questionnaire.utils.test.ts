@@ -11,51 +11,65 @@ import {
   normalizeShortcut,
   shortcutAlphabet,
 } from "~/components/questionnaire/questionnaire.utils";
+import { flush } from "solid-js";
 
 describe("hasText", () => {
   it("普通字符串有内容时返回 true", () => {
+    flush();
     expect(hasText("abc")).toBe(true);
   });
 
   it("空字符串返回 false", () => {
+    flush();
     expect(hasText("")).toBe(false);
   });
 
   it("只有空白返回 false", () => {
+    flush();
     expect(hasText("   ")).toBe(false);
+    flush();
     expect(hasText("\t\n")).toBe(false);
   });
 
   it("null / undefined 返回 false", () => {
+    flush();
     expect(hasText(null)).toBe(false);
+    flush();
     expect(hasText(undefined)).toBe(false);
   });
 
   it("数字 0 视为有内容（不是空值）", () => {
+    flush();
     expect(hasText(0)).toBe(true);
   });
 
   it("数字转成字符串后判断", () => {
+    flush();
     expect(hasText(42)).toBe(true);
   });
 
   it("数组中有非空白项时返回 true", () => {
+    flush();
     expect(hasText(["a", "b"])).toBe(true);
   });
 
   it("数组里只有空白项时返回 false", () => {
+    flush();
     expect(hasText(["", "  "])).toBe(false);
   });
 
   it("空数组返回 false", () => {
+    flush();
     expect(hasText([])).toBe(false);
   });
 
   it("数组中至少一项非空即算有内容", () => {
+    flush();
     expect(hasText(["", "x"])).toBe(true);
   });
 
   it("数组中的数字 0 算有内容", () => {
+    flush();
     expect(hasText([0])).toBe(true);
   });
 
@@ -63,11 +77,14 @@ describe("hasText", () => {
     // `hasText` 对数组项做 `String(item)`，而 String(null) === "null"、
     // String(undefined) === "undefined"，两者都是非空字符串。
     // 这是实现的实际语义（与上游一致），锁定它以免误判为 bug。
+    flush();
     expect(hasText([null])).toBe(true);
+    flush();
     expect(hasText([undefined])).toBe(true);
   });
 
   it("数组里全是空字符串才算空", () => {
+    flush();
     expect(hasText(["", "  ", "\t"])).toBe(false);
   });
 });
@@ -76,74 +93,97 @@ describe("shortcutAlphabet", () => {
   it("letters 模式返回 A..Z 共 26 个", () => {
     const alphabet = shortcutAlphabet("letters");
 
+    flush();
+
     expect(alphabet).toHaveLength(26);
+    flush();
     expect(alphabet[0]).toBe("A");
+    flush();
     expect(alphabet[25]).toBe("Z");
   });
 
   it("numbers 模式返回 1..9 共 9 个", () => {
     const alphabet = shortcutAlphabet("numbers");
 
+    flush();
+
     expect(alphabet).toHaveLength(9);
+    flush();
     expect(alphabet[0]).toBe("1");
+    flush();
     expect(alphabet[8]).toBe("9");
   });
 
   it("null 模式返回空数组", () => {
+    flush();
     expect(shortcutAlphabet(null)).toEqual([]);
   });
 
   it("letters 不含数字，numbers 不含字母", () => {
+    flush();
     expect(shortcutAlphabet("letters")).not.toContain("1");
+    flush();
     expect(shortcutAlphabet("numbers")).not.toContain("A");
   });
 
   it("letters 是连续的字母表序列", () => {
+    flush();
     expect(shortcutAlphabet("letters").join("")).toBe(
       "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
     );
   });
 
   it("numbers 是连续的 1..9 序列", () => {
+    flush();
     expect(shortcutAlphabet("numbers").join("")).toBe("123456789");
   });
 });
 
 describe("normalizeShortcut", () => {
   it("letters 模式下小写字母被规范成大写", () => {
+    flush();
     expect(normalizeShortcut("a", "letters")).toBe("A");
   });
 
   it("letters 模式下大写字母原样返回", () => {
+    flush();
     expect(normalizeShortcut("B", "letters")).toBe("B");
   });
 
   it("letters 模式下数字不匹配", () => {
+    flush();
     expect(normalizeShortcut("1", "letters")).toBeNull();
   });
 
   it("numbers 模式下数字匹配", () => {
+    flush();
     expect(normalizeShortcut("5", "numbers")).toBe("5");
   });
 
   it("numbers 模式下字母不匹配", () => {
+    flush();
     expect(normalizeShortcut("a", "numbers")).toBeNull();
   });
 
   it("numbers 模式下 0 不匹配（只有 1..9）", () => {
+    flush();
     expect(normalizeShortcut("0", "numbers")).toBeNull();
   });
 
   it("null 模式下任何键都不匹配", () => {
+    flush();
     expect(normalizeShortcut("a", null)).toBeNull();
+    flush();
     expect(normalizeShortcut("1", null)).toBeNull();
   });
 
   it("多字符键（如 Enter）不匹配", () => {
+    flush();
     expect(normalizeShortcut("Enter", "letters")).toBeNull();
   });
 
   it("字母大小写不敏感（同一结果）", () => {
+    flush();
     expect(normalizeShortcut("z", "letters")).toBe(
       normalizeShortcut("Z", "letters"),
     );
@@ -152,18 +192,22 @@ describe("normalizeShortcut", () => {
 
 describe("keyShortcutText", () => {
   it("有快捷键且启用 Enter 时两者都出现", () => {
+    flush();
     expect(keyShortcutText("A", true)).toBe("A Enter");
   });
 
   it("有快捷键但未启用 Enter 时只有快捷键", () => {
+    flush();
     expect(keyShortcutText("A", false)).toBe("A");
   });
 
   it("无快捷键但启用 Enter 时只有 Enter", () => {
+    flush();
     expect(keyShortcutText(null, true)).toBe("Enter");
   });
 
   it("两者都没有时返回 undefined", () => {
+    flush();
     expect(keyShortcutText(null, false)).toBeUndefined();
   });
 });
@@ -174,6 +218,8 @@ describe("isAnswerFilled", () => {
     input.type = "radio";
     input.checked = true;
 
+    flush();
+
     expect(isAnswerFilled({ type: "choice", element: input })).toBe(true);
   });
 
@@ -181,6 +227,8 @@ describe("isAnswerFilled", () => {
     const input = document.createElement("input");
     input.type = "radio";
     input.checked = false;
+
+    flush();
 
     expect(isAnswerFilled({ type: "choice", element: input })).toBe(false);
   });
@@ -190,12 +238,16 @@ describe("isAnswerFilled", () => {
     input.setAttribute("name", "q1");
     input.value = "答案";
 
+    flush();
+
     expect(isAnswerFilled({ type: "input", element: input })).toBe(true);
   });
 
   it("input：没有 name 时算空（即使有值）", () => {
     const input = document.createElement("input");
     input.value = "答案";
+
+    flush();
 
     expect(isAnswerFilled({ type: "input", element: input })).toBe(false);
   });
@@ -205,6 +257,8 @@ describe("isAnswerFilled", () => {
     input.setAttribute("name", "q1");
     input.value = "";
 
+    flush();
+
     expect(isAnswerFilled({ type: "input", element: input })).toBe(false);
   });
 
@@ -213,6 +267,8 @@ describe("isAnswerFilled", () => {
     input.setAttribute("name", "q1");
     input.value = "   ";
 
+    flush();
+
     expect(isAnswerFilled({ type: "input", element: input })).toBe(false);
   });
 
@@ -220,6 +276,8 @@ describe("isAnswerFilled", () => {
     const textarea = document.createElement("textarea");
     textarea.setAttribute("name", "q1");
     textarea.value = "多行答案";
+
+    flush();
 
     expect(isAnswerFilled({ type: "input", element: textarea })).toBe(true);
   });
@@ -232,6 +290,8 @@ describe("isTextInputEmpty", () => {
       const input = document.createElement("input");
       input.type = type;
 
+      flush();
+
       expect(isTextInputEmpty({ type: "input", element: input })).toBe(true);
     },
   );
@@ -241,6 +301,8 @@ describe("isTextInputEmpty", () => {
     input.type = "text";
     input.value = "abc";
 
+    flush();
+
     expect(isTextInputEmpty({ type: "input", element: input })).toBe(false);
   });
 
@@ -249,12 +311,16 @@ describe("isTextInputEmpty", () => {
     input.type = "text";
     input.value = "  ";
 
+    flush();
+
     expect(isTextInputEmpty({ type: "input", element: input })).toBe(true);
   });
 
   it("非文本类型（checkbox）不算文本输入", () => {
     const input = document.createElement("input");
     input.type = "checkbox";
+
+    flush();
 
     expect(isTextInputEmpty({ type: "input", element: input })).toBe(false);
   });
@@ -263,6 +329,8 @@ describe("isTextInputEmpty", () => {
     const input = document.createElement("input");
     input.type = "number";
 
+    flush();
+
     expect(isTextInputEmpty({ type: "input", element: input })).toBe(false);
   });
 
@@ -270,22 +338,28 @@ describe("isTextInputEmpty", () => {
     const input = document.createElement("input");
     input.type = "text";
 
+    flush();
+
     expect(isTextInputEmpty({ type: "choice", element: input })).toBe(false);
   });
 });
 
 describe("isTypingElement", () => {
   it("textarea 是输入控件", () => {
+    flush();
     expect(isTypingElement(document.createElement("textarea"))).toBe(true);
   });
 
   it("select 是输入控件", () => {
+    flush();
     expect(isTypingElement(document.createElement("select"))).toBe(true);
   });
 
   it("text input 是输入控件", () => {
     const input = document.createElement("input");
     input.type = "text";
+
+    flush();
 
     expect(isTypingElement(input)).toBe(true);
   });
@@ -296,6 +370,8 @@ describe("isTypingElement", () => {
       const input = document.createElement("input");
       input.type = type;
 
+      flush();
+
       expect(isTypingElement(input)).toBe(false);
     },
   );
@@ -304,12 +380,16 @@ describe("isTypingElement", () => {
     const input = document.createElement("input");
     input.type = "search";
 
+    flush();
+
     expect(isTypingElement(input)).toBe(true);
   });
 
   it("contenteditable 元素是输入控件", () => {
     const div = document.createElement("div");
     Object.defineProperty(div, "isContentEditable", { value: true });
+
+    flush();
 
     expect(isTypingElement(div)).toBe(true);
   });
@@ -318,10 +398,12 @@ describe("isTypingElement", () => {
     // jsdom 不实现 `isContentEditable`（返回 undefined），因此表达式
     // `element instanceof HTMLElement && element.isContentEditable`
     // 的结果是 undefined 而不是 false —— 都是 falsy，调用方按真值使用没问题。
+    flush();
     expect(isTypingElement(document.createElement("div"))).toBeFalsy();
   });
 
   it("null 返回 false", () => {
+    flush();
     expect(isTypingElement(null)).toBe(false);
   });
 });
@@ -331,6 +413,8 @@ describe("isNativeRadio", () => {
     const input = document.createElement("input");
     input.type = "radio";
 
+    flush();
+
     expect(isNativeRadio(input)).toBe(true);
   });
 
@@ -338,10 +422,13 @@ describe("isNativeRadio", () => {
     const input = document.createElement("input");
     input.type = "checkbox";
 
+    flush();
+
     expect(isNativeRadio(input)).toBe(false);
   });
 
   it("非 input 元素返回 false", () => {
+    flush();
     expect(isNativeRadio(document.createElement("div"))).toBe(false);
   });
 });
@@ -349,6 +436,8 @@ describe("isNativeRadio", () => {
 describe("compareDocumentOrder", () => {
   it("同一元素返回 0", () => {
     const el = document.createElement("div");
+
+    flush();
 
     expect(compareDocumentOrder(el, el)).toBe(0);
   });
@@ -360,6 +449,8 @@ describe("compareDocumentOrder", () => {
     parent.append(first, second);
     document.body.appendChild(parent);
 
+    flush();
+
     expect(compareDocumentOrder(first, second)).toBe(-1);
     parent.remove();
   });
@@ -370,6 +461,8 @@ describe("compareDocumentOrder", () => {
     const second = document.createElement("div");
     parent.append(first, second);
     document.body.appendChild(parent);
+
+    flush();
 
     expect(compareDocumentOrder(second, first)).toBe(1);
     parent.remove();
@@ -384,7 +477,10 @@ describe("compareDocumentOrder", () => {
     const detachedRoot = document.createElement("div");
     detachedRoot.appendChild(b);
 
+    flush();
+
     expect(compareDocumentOrder(a, b)).toBe(0);
+    flush();
     expect(compareDocumentOrder(b, a)).toBe(0);
   });
 
@@ -393,7 +489,10 @@ describe("compareDocumentOrder", () => {
     document.body.appendChild(connected);
     const detached = document.createElement("div");
 
+    flush();
+
     expect(compareDocumentOrder(connected, detached)).toBe(0);
+    flush();
     expect(compareDocumentOrder(detached, connected)).toBe(0);
     connected.remove();
   });
@@ -412,12 +511,15 @@ describe("compareDocumentOrder", () => {
     const shuffled = [els[1], els[2], els[0]];
     const sorted = [...shuffled].sort(compareDocumentOrder);
 
+    flush();
+
     expect(sorted.map((el) => el.id)).toEqual(["c", "a", "b"]);
   });
 });
 
 describe("isAnswerDisabled", () => {
   it("组件层标记禁用时为 true", () => {
+    flush();
     expect(
       isAnswerDisabled({
         disabled: true,
@@ -430,10 +532,13 @@ describe("isAnswerDisabled", () => {
     const element = document.createElement("input");
     element.disabled = true;
 
+    flush();
+
     expect(isAnswerDisabled({ disabled: false, element })).toBe(true);
   });
 
   it("两者都不禁用时为 false", () => {
+    flush();
     expect(
       isAnswerDisabled({
         disabled: false,

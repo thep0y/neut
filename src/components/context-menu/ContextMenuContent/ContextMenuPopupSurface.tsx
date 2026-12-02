@@ -1,16 +1,19 @@
 import {
   createEffect,
+  createMemo,
   createSignal,
-  onCleanup,
   Show,
   type Accessor,
-  type JSX,
 } from "solid-js";
-import { Portal } from "solid-js/web";
+import { Portal, type JSX } from "@solidjs/web";
 import { getAlignment } from "~/lib";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
-import type { ContextMenuSide } from "../context-menu.types";
+import { usePresence } from "~/hooks";
+import type {
+  ContextMenuOrientation,
+  ContextMenuSide,
+} from "../context-menu.types";
 import { ContextMenuPopupContext } from "../context-menu.context";
 import {
   getContextMenuTransformOrigin,
@@ -30,25 +33,33 @@ const CONTENT_CLASS = clsx(
   "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
 );
 
-export interface ContextMenuPopupSurfaceProps {
+interface ContextMenuPopupSurfaceProps {
   runtime: ContextMenuPopupRuntime;
   /** popup 上的 data-slot 值(根菜单 / 子菜单不同) */
   dataSlot: string;
   /** positioner 上的 data-slot 值,默认 context-menu-positioner */
   positionerSlot?: string;
   contentId: string;
+  /** 触发器的稳定 id，用于 aria-labelledby */
+  labelledBy?: string;
+  orientation?: Accessor<ContextMenuOrientation>;
+  disabled?: Accessor<boolean>;
   open: Accessor<boolean>;
   side: Accessor<ContextMenuSide>;
   dir: Accessor<"ltr" | "rtl" | "auto" | undefined>;
   registerMenuElement: (el: HTMLElement) => () => void;
-  class?: string;
+  class?: JSX.ClassValue;
   style?: JSX.CSSProperties;
   onKeyDown?: (e: KeyboardEvent) => void;
   onPointerEnter?: () => void;
   onPointerLeave?: () => void;
   children: JSX.Element;
   /** 其余透传到 popup 元素的属性 */
-  rest: Record<string, any>;
+  rest: Record<string, unknown>;
+  /** 是否把 hide 中间件的 referenceHidden 用于隐藏定位层（Dropdown 使用） */
+  consumeHide?: boolean;
+  /** Portal 挂载容器，默认 body */
+  container?: HTMLElement;
 }
 
 /**
@@ -60,6 +71,16 @@ export interface ContextMenuPopupSurfaceProps {
  */
 export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
   const runtime = props.runtime;
+  // 菜单类浮层：有 data-closed 动画时等 animationend，没有动画（jsdom、
+  // 用户禁用动画）就立即卸载，避免为不存在的动画白等 300ms。
+  const mounted = usePresence({
+    visible: props.open,
+    element: runtime.popupEl,
+    skipWhenNoAnimation: true,
+  });
+  const referenceHidden = createMemo(
+    () => props.consumeHide && runtime.pos.referenceHidden(),
+  );
 
   // 打开时延迟一帧再触发进场动画,给首次定位计算留出时间,避免"先出现在
   // 旧位置再跳过去"。
@@ -67,19 +88,26 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
     "closed",
   );
 
-  createEffect(() => {
-    if (props.open()) {
+  createEffect(
+    () => props.open(),
+    (open) => {
+      if (!open) {
+        setAnimationState("closed");
+        return;
+      }
+
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      onCleanup(() => cancelAnimationFrame(raf));
-    } else {
-      setAnimationState("closed");
-    }
-  });
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   // popup 挂载后聚焦它并高亮第一项(键盘事件依赖 popup 持有焦点)。
-  createEffect(() => {
-    if (props.open() && runtime.popupEl()) runtime.setupOnOpen();
-  });
+  createEffect(
+    () => ({ open: props.open(), popup: runtime.popupEl() }),
+    ({ open, popup }) => {
+      if (open && popup) runtime.setupOnOpen();
+    },
+  );
 
   const placement = () => runtime.placement();
   const dataSide = () =>
@@ -88,37 +116,45 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
   const transformOrigin = () => getContextMenuTransformOrigin(placement());
 
   return (
-    <Show when={props.open()}>
-      <Portal>
+    <Show when={mounted()}>
+      <Portal mount={props.container}>
         <div
-          ref={(el) => {
+          ref={createRefEffect((el) => {
             runtime.setPositionerEl(el);
             const unregister = props.registerMenuElement(el);
-            onCleanup(() => {
+
+            return () => {
               unregister();
               runtime.setPositionerEl(undefined);
-            });
-          }}
+            };
+          })}
           data-slot={props.positionerSlot ?? "context-menu-positioner"}
           data-side={dataSide()}
           data-align={dataAlign()}
+          data-hidden={referenceHidden() ? "" : undefined}
           class="isolate z-50 outline-none"
           style={{
             ...runtime.pos.floatingStyles(),
             "z-index": 50,
-            opacity: runtime.pos.isPositioned() ? 1 : 0,
+            opacity: runtime.pos.isPositioned() && !referenceHidden() ? 1 : 0,
           }}
         >
           <div
-            ref={(el) => {
+            ref={createRefEffect((el) => {
               runtime.setPopupEl(el);
-              onCleanup(() => runtime.setPopupEl(undefined));
-            }}
+
+              return () => runtime.setPopupEl(undefined);
+            })}
             id={props.contentId}
             role="menu"
-            tabIndex={-1}
+            aria-labelledby={props.labelledBy}
+            aria-orientation={props.orientation?.() ?? "vertical"}
+            aria-disabled={props.disabled?.() ? "true" : undefined}
+            dir={props.dir()}
+            tabindex={-1}
             data-slot={props.dataSlot}
             data-open={animationState() === "open" ? "" : undefined}
+            data-closed={animationState() === "closed" ? "" : undefined}
             data-side={dataSide()}
             data-align={dataAlign()}
             aria-activedescendant={runtime.popupCtx.activeId()}
@@ -142,11 +178,14 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
             }}
             onPointerEnter={() => props.onPointerEnter?.()}
             onPointerLeave={() => props.onPointerLeave?.()}
-            {...props.rest}
+            {...(props.rest as Record<
+              string,
+              string | number | boolean | undefined
+            >)}
           >
-            <ContextMenuPopupContext.Provider value={runtime.popupCtx}>
+            <ContextMenuPopupContext value={runtime.popupCtx}>
               {props.children}
-            </ContextMenuPopupContext.Provider>
+            </ContextMenuPopupContext>
           </div>
           <ScrollArrows
             target={runtime.popupEl}

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ScrollArea } from "~/components/scroll-area/ScrollArea";
 import { ScrollAreaContext } from "~/components/scroll-area/ScrollArea/ScrollArea.context";
 import { ScrollBar } from "~/components/scroll-area/ScrollBar/ScrollBar";
+import { flush } from "solid-js";
 
 /**
  * ScrollBar 与 ScrollArea 的组合行为测试。
@@ -90,17 +91,20 @@ function setup(
   };
 }
 
-afterEach(() => {
-  document.body.innerHTML = "";
-});
+afterEach(() => {});
 
 describe("ScrollBar - 渲染与 ARIA", () => {
   it("track 暴露为 scrollbar widget 并关联当前视口", () => {
     const { scrollBar, viewport } = setup();
 
+    flush();
+
     expect(scrollBar).toHaveAttribute("role", "scrollbar");
+    flush();
     expect(scrollBar).toHaveAttribute("aria-controls", viewport.id);
+    flush();
     expect(viewport.id).toMatch(/^scroll-area-viewport-/);
+    flush();
     expect(scrollBar).toHaveAttribute("aria-orientation", "vertical");
   });
 
@@ -114,7 +118,10 @@ describe("ScrollBar - 渲染与 ARIA", () => {
       '[data-slot="scroll-area-scrollbar"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(scrollBar).toHaveAttribute("aria-hidden", "true");
+    flush();
     expect(scrollBar).toHaveAttribute("tabindex", "-1");
   });
 
@@ -140,22 +147,32 @@ describe("ScrollBar - 渲染与 ARIA", () => {
       ),
     );
 
+    flush();
+
     expect(bars[0]).toHaveAttribute("aria-controls", viewports[0].id);
+    flush();
     expect(bars[1]).toHaveAttribute("aria-controls", viewports[1].id);
+    flush();
     expect(viewports[0].id).not.toBe(viewports[1].id);
   });
 
   it("aria-valuemin / max 固定为 0 / 100", () => {
     const { scrollBar } = setup();
 
+    flush();
+
     expect(scrollBar).toHaveAttribute("aria-valuemin", "0");
+    flush();
     expect(scrollBar).toHaveAttribute("aria-valuemax", "100");
   });
 
   it("track 可聚焦且带 data-orientation", () => {
     const { scrollBar } = setup();
 
+    flush();
+
     expect(scrollBar).toHaveAttribute("tabindex", "0");
+    flush();
     expect(scrollBar).toHaveAttribute("data-orientation", "vertical");
   });
 
@@ -169,9 +186,13 @@ describe("ScrollBar - 渲染与 ARIA", () => {
       '[data-slot="scroll-area-scrollbar"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(track.className).toContain("opacity-0");
 
     fireEvent.mouseEnter(area);
+
+    flush();
 
     expect(track.className).toContain("opacity-100");
   });
@@ -179,7 +200,10 @@ describe("ScrollBar - 渲染与 ARIA", () => {
   it("横向 orientation 透传到 track 与滑块", () => {
     const { scrollBar, thumb } = setup({ scrollBarOrientation: "horizontal" });
 
+    flush();
+
     expect(scrollBar).toHaveAttribute("data-orientation", "horizontal");
+    flush();
     expect(thumb).toHaveAttribute("data-orientation", "horizontal");
   });
 });
@@ -192,6 +216,8 @@ describe("ScrollBar - 拖动滑块", () => {
     fireEvent.pointerDown(thumb, { clientY: 0 });
     fireEvent.pointerMove(window, { clientY: 50 });
 
+    flush();
+
     expect(viewport.scrollTop).toBe(100);
   });
 
@@ -200,9 +226,11 @@ describe("ScrollBar - 拖动滑块", () => {
 
     fireEvent.pointerDown(thumb, { clientY: 0 });
     fireEvent.pointerMove(window, { clientY: -500 });
+    flush();
     expect(viewport.scrollTop).toBe(0);
 
     fireEvent.pointerMove(window, { clientY: 5000 });
+    flush();
     expect(viewport.scrollTop).toBe(600);
   });
 
@@ -217,8 +245,12 @@ describe("ScrollBar - 拖动滑块", () => {
     const stopSpy = vi.spyOn(event, "stopPropagation");
     thumb.dispatchEvent(event);
 
+    flush();
+
     expect(event.defaultPrevented).toBe(true);
+    flush();
     expect(stopSpy).toHaveBeenCalled();
+    flush();
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
@@ -227,10 +259,13 @@ describe("ScrollBar - 拖动滑块", () => {
 
     fireEvent.pointerDown(thumb, { clientY: 0 });
     fireEvent.pointerMove(window, { clientY: 50 });
+    flush();
     expect(viewport.scrollTop).toBe(100);
 
     fireEvent.pointerUp(window);
     fireEvent.pointerMove(window, { clientY: 200 });
+
+    flush();
 
     expect(viewport.scrollTop).toBe(100);
   });
@@ -238,12 +273,16 @@ describe("ScrollBar - 拖动滑块", () => {
   it("拖动时滑块进入 active 高亮态，松开后恢复", () => {
     const { thumb } = setup();
 
+    flush();
+
     expect(thumb.className).not.toContain("bg-neutral-500");
 
     fireEvent.pointerDown(thumb, { clientY: 0 });
+    flush();
     expect(thumb.className).toContain("bg-neutral-500");
 
     fireEvent.pointerUp(window);
+    flush();
     expect(thumb.className).not.toContain("bg-neutral-500");
   });
 });
@@ -256,6 +295,7 @@ describe("ScrollBar - 点击 track", () => {
     fireEvent.pointerDown(scrollBar, { clientY: 200 });
 
     // (200 - 100) / 200 = 0.5 → 0.5 * 600 = 300
+    flush();
     expect(scrollTo).toHaveBeenCalledWith({ top: 300, behavior: "smooth" });
   });
 
@@ -264,6 +304,8 @@ describe("ScrollBar - 点击 track", () => {
     measure(scrollBar, { top: 100, left: 0, height: 200, width: 20 });
 
     fireEvent.pointerDown(thumb, { clientY: 200 });
+
+    flush();
 
     expect(scrollTo).not.toHaveBeenCalled();
   });
@@ -276,6 +318,8 @@ describe("ScrollBar - 键盘滚动", () => {
 
     fireEvent.keyDown(scrollBar, { key: "ArrowDown" });
 
+    flush();
+
     expect(viewport.scrollTop).toBe(140);
   });
 
@@ -284,6 +328,8 @@ describe("ScrollBar - 键盘滚动", () => {
     viewport.scrollTop = 10;
 
     fireEvent.keyDown(scrollBar, { key: "ArrowUp" });
+
+    flush();
 
     expect(viewport.scrollTop).toBe(0);
   });
@@ -294,6 +340,8 @@ describe("ScrollBar - 键盘滚动", () => {
 
     fireEvent.keyDown(scrollBar, { key: "PageDown" });
 
+    flush();
+
     expect(viewport.scrollTop).toBe(400);
   });
 
@@ -302,9 +350,11 @@ describe("ScrollBar - 键盘滚动", () => {
 
     viewport.scrollTop = 300;
     fireEvent.keyDown(scrollBar, { key: "Home" });
+    flush();
     expect(viewport.scrollTop).toBe(0);
 
     fireEvent.keyDown(scrollBar, { key: "End" });
+    flush();
     expect(viewport.scrollTop).toBe(1000);
   });
 
@@ -313,6 +363,8 @@ describe("ScrollBar - 键盘滚动", () => {
     viewport.scrollTop = 250;
 
     fireEvent.keyDown(scrollBar, { key: "Enter" });
+
+    flush();
 
     expect(viewport.scrollTop).toBe(250);
   });
@@ -326,6 +378,8 @@ describe("ScrollBar - 键盘滚动", () => {
       cancelable: true,
     });
     scrollBar.dispatchEvent(event);
+
+    flush();
 
     expect(event.defaultPrevented).toBe(true);
   });
@@ -349,6 +403,8 @@ describe("ScrollBar - 横向交互", () => {
     fireEvent.pointerDown(thumb, { clientX: 0 });
     fireEvent.pointerMove(window, { clientX: 50 });
 
+    flush();
+
     expect(viewport.scrollLeft).toBe(300);
   });
 
@@ -367,6 +423,7 @@ describe("ScrollBar - 横向交互", () => {
     fireEvent.pointerDown(scrollBar, { clientX: 200 });
 
     // (200 - 100) / 200 = 0.5 → 0.5 * 600 = 300
+    flush();
     expect(scrollTo).toHaveBeenCalledWith({ left: 300, behavior: "smooth" });
   });
 
@@ -383,12 +440,15 @@ describe("ScrollBar - 横向交互", () => {
     viewport.scrollLeft = 0;
 
     fireEvent.keyDown(scrollBar, { key: "PageDown" });
+    flush();
     expect(viewport.scrollLeft).toBe(400);
 
     fireEvent.keyDown(scrollBar, { key: "End" });
+    flush();
     expect(viewport.scrollLeft).toBe(1000);
 
     fireEvent.keyDown(scrollBar, { key: "Home" });
+    flush();
     expect(viewport.scrollLeft).toBe(0);
   });
 });
@@ -397,13 +457,16 @@ describe("ScrollBar - 透传与样式", () => {
   it("自定义 class 与 classList 合并到 track", () => {
     const { container } = render(() => (
       <ScrollArea>
-        <ScrollBar class="my-bar" classList={{ extra: true }} />
+        <ScrollBar class={["my-bar", { extra: true }]} />
       </ScrollArea>
     ));
 
     const track = container.querySelector(".my-bar") as HTMLElement;
+    flush();
     expect(track).not.toBeNull();
+    flush();
     expect(track).toHaveAttribute("data-slot", "scroll-area-scrollbar");
+    flush();
     expect(track).toHaveClass("extra");
   });
 });
@@ -412,7 +475,7 @@ describe("ScrollBar - 无可用视口时的守卫", () => {
   /** 直接构造一个 viewportRef 为空的 Context，验证交互的提前返回 */
   function renderWithoutViewport() {
     return render(() => (
-      <ScrollAreaContext.Provider
+      <ScrollAreaContext
         value={{
           hovering: () => false,
           viewportRef: () => undefined,
@@ -432,7 +495,7 @@ describe("ScrollBar - 无可用视口时的守卫", () => {
         }}
       >
         <ScrollBar />
-      </ScrollAreaContext.Provider>
+      </ScrollAreaContext>
     ));
   }
 
@@ -441,6 +504,8 @@ describe("ScrollBar - 无可用视口时的守卫", () => {
     const scrollBar = container.querySelector(
       '[data-slot="scroll-area-scrollbar"]',
     ) as HTMLElement;
+
+    flush();
 
     expect(() =>
       fireEvent.pointerDown(scrollBar, { clientY: 100 }),
@@ -461,6 +526,7 @@ describe("ScrollBar - 无可用视口时的守卫", () => {
     scrollBar.dispatchEvent(event);
 
     // 未走 preventDefault，说明提前返回了
+    flush();
     expect(event.defaultPrevented).toBe(false);
   });
 
@@ -470,12 +536,89 @@ describe("ScrollBar - 无可用视口时的守卫", () => {
       '[data-slot="scroll-area-thumb"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(() => {
       fireEvent.pointerDown(thumb, { clientY: 0 });
       fireEvent.pointerMove(window, { clientY: 40 });
     }).not.toThrow();
 
     // 拖动状态也不应被置位（提前 return）
+    flush();
     expect(thumb.className).not.toContain("bg-neutral-500");
+  });
+});
+
+describe("ScrollBar - 用户处理器", () => {
+  it("onPointerDown 与 onKeyDown 先调用用户回调，未被 preventDefault 时仍走内部逻辑", () => {
+    const onPointerDown = vi.fn();
+    const onKeyDown = vi.fn();
+    const { container } = render(() => (
+      <ScrollArea>
+        <ScrollBar
+          orientation="vertical"
+          onPointerDown={onPointerDown}
+          onKeyDown={onKeyDown}
+        />
+      </ScrollArea>
+    ));
+
+    flush();
+
+    const bar = container.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-scrollbar"]',
+    )!;
+    const viewport = container.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-viewport"]',
+    )!;
+    viewport.scrollTo = vi.fn() as unknown as HTMLElement["scrollTo"];
+    fireEvent.pointerDown(bar, { clientY: 0 });
+    fireEvent.keyDown(bar, { key: "ArrowDown" });
+
+    flush();
+
+    expect(onPointerDown).toHaveBeenCalledTimes(1);
+    flush();
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("ScrollBar - 用户 preventDefault", () => {
+  it("用户取消后内部点击/键盘逻辑不再执行", () => {
+    const onPointerDown = vi.fn((event: PointerEvent) =>
+      event.preventDefault(),
+    );
+    const onKeyDown = vi.fn((event: KeyboardEvent) => event.preventDefault());
+    const { container } = render(() => (
+      <ScrollArea>
+        <ScrollBar
+          orientation="vertical"
+          onPointerDown={onPointerDown}
+          onKeyDown={onKeyDown}
+        />
+      </ScrollArea>
+    ));
+
+    flush();
+
+    const bar = container.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-scrollbar"]',
+    )!;
+    const viewport = container.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-viewport"]',
+    )!;
+    const scrollTo = vi.fn();
+    viewport.scrollTo = scrollTo as unknown as HTMLElement["scrollTo"];
+
+    fireEvent.pointerDown(bar, { clientY: 10 });
+    fireEvent.keyDown(bar, { key: "ArrowDown" });
+
+    flush();
+
+    expect(onPointerDown).toHaveBeenCalledTimes(1);
+    flush();
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    flush();
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 });

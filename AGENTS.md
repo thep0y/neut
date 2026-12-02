@@ -90,7 +90,7 @@ packages/
 tests/                       # 组件测试：与 src/ 一一镜像（源码目录里禁止放测试）
 docs/                        # 使用者/贡献者文档：上手、架构、组件目录、定位器、自定义组件
 dev/                         # Solid Router playground：examples + pages + routes.ts
-example/                     # 独立的消费者示例工程（依赖已发布的 @neut/ui），不参与根检查
+example/                     # 独立的消费者示例工程（Vite alias 直接消费仓库源码），不参与根检查
 dist/                        # 构建产物，gitignored，不要手改
 vitest.config.ts             # 测试与覆盖率门槛（百分比地板 + check:branches 精确门禁）
 vitest.setup.ts              # jsdom polyfill + 每个用例后的清理
@@ -143,6 +143,7 @@ button/
 - 函数体一般不能超过 20 行，如果必须写 20 行以上的函数需要在函数注释中说明不可拆分的理由。
 - 非平凡组件请在组件目录下补一份 `DESIGN.md`（格式参考 `src/components/tabs/DESIGN.md`：状态、移植目标、SRP 分工表、文件结构）。
   面向使用者的 API 说明放 `docs/`（`docs/components.md` 或 `docs/components/<name>.md`）；两者都要随实现更新。
+  文档示例里的 `@neut/ui` import 有机械守卫（`bun run check:docs`，也随 `check:ci` 执行）。
 - 覆盖率采用**两层门禁**（细则见 `TESTING.md` §1.1/§1.3）：`bun run test:coverage` 的百分比阈值
   是粗筛（functions 100%，statements/lines 99.8%，branches 92.5%，为 Solid JSX 归因产物留余量）；
   `bun run check:branches` 才是精确门禁，不允许任何一条真实源码缺口。
@@ -162,22 +163,31 @@ button/
 
 ### Solid 惯用法
 
-- 用 `createSignal` / `createMemo` / `createEffect` / `onCleanup` / `onMount` / `createUniqueId`；
-  对外类型用 `Accessor<T>`。
+- 用 `createSignal` / `createMemo` / `createEffect` / `onSettled` / `createUniqueId`；
+  对外类型用 `Accessor<T>`。Solid 2 的 `createEffect` 必须是 `(compute, effect)` 两参数：
+  compute 只读依赖，effect 做命令式副作用并返回 cleanup；一次性挂载用 `onSettled` 返回 teardown。
+  `createTrackedEffect` 是 Solid 1 迁移辅助、Solid 2 已标记 deprecated，本仓库**禁止使用**
+  （CI 有机械守卫：`check:solid2` 同时拦截 `solid-js/web` / `solid-js/store` / `splitProps` /
+  `mergeProps` / `onMount` / `<Dynamic>` / `classList=` / `createTrackedEffect`）；确需"跟踪 + 副作用同域"时，把读取写进 compute、副作用写进 apply。
 - **受控/非受控双模式**是统一模式：
   `props.value !== undefined` 即受控（只回调、不写内部状态），否则写内部信号并照常回调。
-  根组件状态收敛在一个 Context + Provider 中，子组件通过
+  根组件状态收敛在一个 Context 组件（`<XContext value={...}>`）中，子组件通过
   `useXxxContext("组件名")` 消费；缺失时抛出中文错误（`<X> 必须渲染在 <Y> 内部`）。
-- 属性拆分用 `splitProps`，默认值合并用 `mergeProps`。
+- 属性拆分用 `omit`，默认值合并用 `merge`（Solid 2 中显式 `undefined` 会覆盖默认值，
+  内部包装组件不要透传未定义的 prop）。
 - 事件绑定有两种既定写法，按是否需要暴露同名 prop 选择：
-  - 组件**不**暴露该事件 prop：用 `addEventListener`（在 ref 回调里绑定，`onCleanup` 解绑），
+  - 组件**不**暴露该事件 prop：用 `addEventListener`（在 `createRefEffect` 或 `createEffect` 中绑定并返回解绑函数），
     这样调用方自己的 `onClick`/`onContextMenu` 不会被覆盖。
-  - 组件**要**暴露该事件 prop：显式 `splitProps` 出来并在内部调用用户回调，避免双触发。
+  - 组件**要**暴露该事件 prop：显式 `omit` 出来并在内部调用用户回调，避免双触发。
+  - 内部行为与用户处理器**必须组合**而不是互相覆盖：先 `callEventHandler(user, event)`，
+    用户 `preventDefault()` 表示"我自己处理"、此时跳过内部逻辑，否则继续执行内部行为；
+    对应的 key 必须写进 `omit` 列表，`{...others}` 不得再把用户处理器原样透传回来
+    （否则 spread 顺序会让其中一方静默失效，这正是本仓库 P3-10 修掉的一类缺陷）。
 
 ### 多态组件
 
 用 `~/types` 的 `PolymorphicProps<T, Extra, EnableAs>`，通过 `component` 指定真实标签/组件，
-用 `<Dynamic component={props.component ?? "默认标签"} />` 渲染：
+在组件体内用 Solid 2 的 `dynamic()` 创建稳定组件后再渲染：
 
 ```ts
 export type ContextMenuTriggerProps<T extends ValidComponent = "div"> =
@@ -185,10 +195,14 @@ export type ContextMenuTriggerProps<T extends ValidComponent = "div"> =
 ```
 
 ```tsx
-<Dynamic {...props} component={props.component ?? "div"} ref={mergeRefs(...)} />
+const Component = dynamic(() => props.component ?? "div");
+
+<Component {...omit(props, "component")} ref={mergeRefs(...)} />
 ```
 
-- 需要透传 ref 时用 `~/utils` 的 `mergeRefs(内部ref, props.ref, ...)`。
+- 需要透传 ref 时用 `mergeRefs(内部ref, forwardRef(() => props.ref), ...)`：
+  ref 回调运行在未跟踪作用域，直接读 merge/props 视图会触发 `STRICT_READ_UNTRACKED`，
+  `forwardRef` 内部用 `untrack` 声明"只取一次"，并支持 Solid 2 的嵌套 ref 数组。
 - 默认标签：`Button` = `"button"`，`ContextMenuTrigger` = `"div"`。
 - 参考实现：`button/Button`、`tooltip/TooltipTrigger`、`context-menu/ContextMenuTrigger`。
 
@@ -279,6 +293,12 @@ bun run dev           # http://localhost:7789，手动过一遍受影响的交�
 
 涉及 dev 的改动额外用 `vite build ./dev` 确认能构建。
 
+- 每个测试用例都受 `tests/utils/diagnostics.ts` 守卫：控制台出现未登记的
+  `[CODE]` 诊断即失败（默认只放行 `REACTIVITY_HALTED`）。测试替身自身缺陷
+  才可登记到 `tests/diagnostics.allowlist.ts` 并写明原因（见 TESTING.md §5.8）。
+- dev 示例改动同时跑静态冒烟 `tests/dev-examples.test.tsx` 与交互冒烟
+  `tests/dev-interactions.test.tsx`（后者会点击触发器/选项、翻月、勾选、滚动）。
+
 ## 不要做
 
 - 不要新增 `@radix-ui` / `@base-ui` / `kobalte` 等组件库依赖。
@@ -287,9 +307,8 @@ bun run dev           # http://localhost:7789，手动过一遍受影响的交�
 - 不要给根 `tsconfig.json` 加 `dev`/`example` 的包含项来"顺手"检查它们。
 - 不要在 `src/components/*/index.ts` 与 `src/index.ts` 之外额外维护导出清单。
 - 不要只改实现却漏掉同步的 `data-slot`、`data-*` 状态属性或中文注释。
-- 不要把 `classList` 从 `splitProps` 里摘掉却不应用：它是 `BaseProps` 的公开 prop，
-  摘掉等于静默丢弃。要么在元素上写 `classList={local.classList}`，要么写
-  `// classlist-opt-out: <原因>` 显式豁免（CI 有机械守卫，见 `TESTING.md` §9.1）。
+- Solid 2 已无原生 `classList` prop，`BaseProps` 只暴露 `class`（`JSX.ClassValue`）。
+  旧代码里的 `classList` 语义要合并进 `class` 对象/数组，不要静默丢弃。
 - 不要把测试文件、测试脚手架或夹具放进 `src/`（包括"反正只在测试里用"的 helpers）；
   组件测试放 `tests/`，positioner 测试放 `packages/positioner/tests/`，详见 `TESTING.md` §3。
 - 不要新增组件/修 bug 却不写测试；不要用 `it.skip`、`it.only`、快照或空洞断言

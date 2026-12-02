@@ -11,47 +11,60 @@
     "url": "https://github.com/thep0y/neut"
   },
   "scripts": {
-    "start": "vite",
     "dev": "vite ./dev",
-    "build": "vite build && vite build --config vite.config.ssr.ts",
+    "build": "vite build && vite build --config vite.config.ssr.ts && vite build --config vite.config.dev.ts",
     "build:client": "vite build",
     "build:ssr": "vite build --config vite.config.ssr.ts",
     "serve": "vite preview",
-    "check": "tsc --noEmit && tsc -p packages/positioner/tsconfig.json --noEmit && biome check --write src tests packages/positioner/src packages/positioner/tests",
+    "check": "tsc --noEmit && tsc -p packages/positioner/tsconfig.json --noEmit && biome check --write src tests packages/positioner/src packages/positioner/tests .github/scripts vite.config.ts vite.config.ssr.ts vite.config.dev.ts vite.shared.ts vitest.config.ts vitest.setup.ts playwright.config.ts",
+    "check:ci": "tsc --noEmit && tsc -p packages/positioner/tsconfig.json --noEmit && biome check src tests packages/positioner/src packages/positioner/tests .github/scripts vite.config.ts vite.config.ssr.ts vite.config.dev.ts vite.shared.ts vitest.config.ts vitest.setup.ts playwright.config.ts && node .github/scripts/check-solid-apis.mjs && node .github/scripts/check-docs.mjs",
     "test": "vitest run",
     "test:affected": "node .github/scripts/test-affected.mjs",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage && vitest run --config packages/positioner/vitest.config.ts",
     "test:positioner": "vitest run --config packages/positioner/vitest.config.ts",
-    "build:positioner": "vite build --config packages/positioner/vite.config.ts && node .github/scripts/check-build-output.mjs",
+    "build:positioner": "vite build --config packages/positioner/vite.config.ts",
     "check:positioner": "tsc -p packages/positioner/tsconfig.json --noEmit",
     "check:branches": "node .github/scripts/check-branches.mjs",
-    "check:build": "REQUIRE_SERVER_BUILD=1 node .github/scripts/check-build-output.mjs"
+    "check:build": "REQUIRE_SERVER_BUILD=1 node .github/scripts/check-build-output.mjs && node .github/scripts/check-ssr.mjs && node .github/scripts/check-hydration.mjs",
+    "build:dev": "vite build --config vite.config.dev.ts",
+    "check:solid2": "node .github/scripts/check-solid-apis.mjs",
+    "check:docs": "node .github/scripts/check-docs.mjs",
+    "check:hydration": "node .github/scripts/check-hydration.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:strict": "E2E_STRICT=1 playwright test",
+    "test:e2e:install": "playwright install chromium",
+    "test:e2e:dev": "E2E_DEV_SERVER=1 playwright test"
   },
   "license": "MIT",
   "devDependencies": {
     "@biomejs/biome": "^2.6.4",
-    "@solidjs/router": "^1.0.0",
-    "@solidjs/testing-library": "^0.8.10",
+    "@lucide/solid": "^1.81.0",
+    "@playwright/test": "^1.65.2",
+    "@solidjs/router": "^2.0.1",
+    "@solidjs/testing-library": "^1.0.0-rc.2",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.4",
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/user-event": "^14.6.7",
     "@types/node": "^26.6.4",
     "@typescript/typescript6": "^6.0.2",
     "@vitest/coverage-v8": "^5.0.3",
+    "axe-core": "^4.14.1",
     "jsdom": "^30.1.1",
-    "solid-devtools": "^0.34.5",
+    "solid-js": "^2.0.4",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
     "unplugin-dts": "^1.1.1",
     "vite": "^8.3.2",
-    "vite-plugin-solid": "^2.11.14",
     "vitest": "^5.0.3"
   },
   "peerDependencies": {
     "class-variance-authority": "^0.7.1",
-    "lucide-solid": "^1.51.0",
-    "solid-js": "^1.9.15",
+    "@lucide/solid": "^1.81.0",
+    "solid-js": "^2.0.0",
+    "@solidjs/web": "^2.0.0",
     "cn": "^0.4.0"
   },
   "files": [
@@ -63,34 +76,41 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "development": "./dist/dev/index.js",
       "node": "./dist/server/index.js",
       "import": "./dist/index.js"
     },
     "./hooks": {
       "types": "./dist/hooks/index.d.ts",
+      "development": "./dist/dev/hooks/index.js",
       "node": "./dist/server/hooks/index.js",
       "import": "./dist/hooks/index.js"
     },
     "./hooks/*": {
       "types": "./dist/hooks/*.d.ts",
+      "development": "./dist/dev/hooks/*.js",
       "node": "./dist/server/hooks/*.js",
       "import": "./dist/hooks/*.js"
     },
     "./utils": {
       "types": "./dist/utils/index.d.ts",
+      "development": "./dist/dev/utils/index.js",
       "node": "./dist/server/utils/index.js",
       "import": "./dist/utils/index.js"
     },
     "./utils/*": {
       "types": "./dist/utils/*.d.ts",
+      "development": "./dist/dev/utils/*.js",
       "node": "./dist/server/utils/*.js",
       "import": "./dist/utils/*.js"
     },
     "./components/*": {
       "types": "./dist/components/*/index.d.ts",
+      "development": "./dist/dev/components/*/index.js",
       "node": "./dist/server/components/*/index.js",
       "import": "./dist/components/*/index.js"
     },
+    "./ui.css": "./dist/ui.css",
     "./package.json": "./package.json"
   },
   "module": "./dist/index.js",

@@ -41,9 +41,15 @@ export function useCarousel(opts: CarouselOptions) {
   const scrollPrev = () => scrollTo(currentIndex() - 1);
   const scrollNext = () => scrollTo(currentIndex() + 1);
 
+  // 函数式 setter 会合并同一 tick 内的连续注册/注销，不需要影子计数器。
   const registerItem = () => {
-    setItemCount((n) => n + 1);
-    return () => setItemCount((n) => n - 1);
+    setItemCount((count) => count + 1);
+    let disposed = false;
+    return () => {
+      if (disposed) return;
+      disposed = true;
+      setItemCount((count) => Math.max(0, count - 1));
+    };
   };
 
   return {
@@ -55,6 +61,7 @@ export function useCarousel(opts: CarouselOptions) {
     setViewportSize,
     orientation,
     loop,
+    visibleCount,
     canScrollPrev,
     canScrollNext,
     scrollPrev,

@@ -1,4 +1,4 @@
-import solidPlugin from "vite-plugin-solid";
+import solidPlugin from "@solidjs/vite-plugin";
 import { defineConfig } from "vitest/config";
 import path from "node:path";
 
@@ -46,7 +46,7 @@ export default defineConfig({
       // ── 第一层：这里的百分比阈值（粗略地板，拦"整块代码没测"这类大幅回退）──
       //
       // 函数是可达的，保持 **100%**。其余三项为什么不是 100%：
-      // SolidJS 的 JSX 编译会把模板提升到模块顶层，V8 覆盖率把 solid-js/web
+      // SolidJS 的 JSX 编译会把模板提升到模块顶层，V8 覆盖率把 @solidjs/web
       // 内部的条件归因到我们的文件上（**每个 JSX 模块各一条**，且没有任何源码
       // 构造与之对应）；文档化的 `ref={el}` 也会编译出恒有一侧不可达的三元。
       // 因此"分支/语句/行 100%"在保留 Solid 惯用写法的前提下**结构性不可达**，

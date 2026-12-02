@@ -5,26 +5,26 @@ import {
   flushState,
   renderEngine,
   setupDom,
+  stubIntersectionObserver,
   stubResizeObserver,
   stubRect,
   syncRow,
 } from "~tests/components/message-scroller/test-utils";
+import { flush } from "solid-js";
 
 /**
  * 引擎的「初始定位 / 新回合锚定 / prepend 保位 / resize」行为。
  *
- * 按 REFACTOR-PLAN.md §4 d 编写：这些用例是 Step 5 把编排搬进
+ * 按 docs/refactors/message-scroller-engine.md §4 d 编写：这些用例是 Step 5 把编排搬进
  * `message-scroller.anchoring.ts` 的安全网，拆分时必须保持全绿。
  */
 
 beforeEach(() => {
-  document.body.innerHTML = "";
   vi.useFakeTimers();
 });
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
 
@@ -43,6 +43,46 @@ async function mountWithContent(options: {
   return { ...hook, ...dom };
 }
 
+describe("useMessageScrollerEngine - prepend 锚点增量扫描", () => {
+  it("向下/向上滚动时从上次锚点继续找首可见行", async () => {
+    const rows: Array<{ el: HTMLElement; offset: number }> = [];
+    const fixture = await mountWithContent({
+      overrides: { defaultScrollPosition: "start" },
+      dom: { clientHeight: 200, scrollHeight: 600, scrollTop: 0 },
+      rows: (content) => {
+        for (let index = 0; index < 6; index += 1) {
+          const el = addRowAtOffset(content, `m${index + 1}`, {
+            offset: index * 100,
+            height: 100,
+            scrollTop: 0,
+          });
+          rows.push({ el, offset: index * 100 });
+        }
+      },
+    });
+
+    const scrollTo = (scrollTop: number) => {
+      fixture.viewport.scrollTop = scrollTop;
+      for (const row of rows) {
+        syncRow(row.el, { offset: row.offset, height: 100, scrollTop });
+      }
+      fixture.viewport.dispatchEvent(new Event("scroll"));
+    };
+
+    scrollTo(0);
+    await flushState();
+    // 向下滚：hint 在上方，往后扫描
+    scrollTo(300);
+    await flushState();
+    // 向上滚：hint 在下方，往回扫描
+    scrollTo(100);
+    await flushState();
+
+    expect(fixture.viewport.scrollTop).toBe(100);
+    fixture.cleanup();
+  });
+});
+
 describe("useMessageScrollerEngine - 初次定位", () => {
   it("defaultScrollPosition=start 滚到顶部", async () => {
     const fixture = await mountWithContent({
@@ -57,6 +97,8 @@ describe("useMessageScrollerEngine - 初次定位", () => {
       },
     });
 
+    flush();
+
     expect(fixture.viewport.scrollTop).toBe(0);
     fixture.cleanup();
   });
@@ -69,7 +111,10 @@ describe("useMessageScrollerEngine - 初次定位", () => {
       },
     });
 
+    flush();
+
     expect(fixture.viewport.scrollTop).toBe(600);
+    flush();
     expect(fixture.result.pendingScroll()).toBe(false);
     fixture.cleanup();
   });
@@ -89,6 +134,7 @@ describe("useMessageScrollerEngine - 初次定位", () => {
     });
 
     // 内容底部 1500、锚点顶部 1200 → 差 300 ≤ 400 → 放得下 → 到底
+    flush();
     expect(fixture.viewport.scrollTop).toBe(1600);
     fixture.cleanup();
   });
@@ -108,6 +154,7 @@ describe("useMessageScrollerEngine - 初次定位", () => {
     });
 
     // target = 1400 - (scrollMargin 0 + peek 64) = 1336
+    flush();
     expect(fixture.viewport.scrollTop).toBe(1336);
     fixture.cleanup();
   });
@@ -119,6 +166,8 @@ describe("useMessageScrollerEngine - 初次定位", () => {
         addRowAtOffset(content, "m1", { offset: 0, height: 900, scrollTop: 0 });
       },
     });
+
+    flush();
 
     expect(fixture.viewport.scrollTop).toBe(600);
     fixture.cleanup();
@@ -143,6 +192,8 @@ describe("useMessageScrollerEngine - 初次定位", () => {
     });
     await flushFrames();
 
+    flush();
+
     expect(fixture.viewport.scrollTop).toBe(1600);
     fixture.cleanup();
   });
@@ -158,6 +209,8 @@ describe("useMessageScrollerEngine - 初次定位", () => {
 
     result.setContent(content);
     await flushState();
+
+    flush();
 
     expect(result.scrollableStart()).toBe(false);
     cleanup();
@@ -187,6 +240,7 @@ describe("useMessageScrollerEngine - prepend 保位", () => {
       element: fixture.content.children[1] as HTMLElement,
     });
     await flushState();
+    flush();
     expect(fixture.viewport.scrollTop).toBe(0);
 
     // 在 m2 之前插入一行历史，并让既有行整体下移 200px
@@ -206,6 +260,7 @@ describe("useMessageScrollerEngine - prepend 保位", () => {
     await flushState();
 
     // m2 相对视口下移了 200px → 补偿 200px
+    flush();
     expect(fixture.viewport.scrollTop).toBe(200);
     fixture.cleanup();
   });
@@ -237,12 +292,79 @@ describe("useMessageScrollerEngine - prepend 保位", () => {
     });
     await flushState();
 
+    flush();
+
     expect(fixture.viewport.scrollTop).toBe(0);
     fixture.cleanup();
   });
 });
 
 describe("useMessageScrollerEngine - 新回合锚定", () => {
+  it("autoScroll 开启且仍停在实时边缘时，新锚点照常锚定", async () => {
+    const fixture = await mountWithContent({
+      overrides: { autoScroll: true, defaultScrollPosition: "start" },
+      dom: { scrollHeight: 2000, clientHeight: 400 },
+      rows: (content) => {
+        addRowAtOffset(content, "m1", { offset: 0, height: 300, scrollTop: 0 });
+      },
+    });
+
+    addRowAtOffset(
+      fixture.content,
+      "m2",
+      { offset: 300, height: 300, scrollTop: 0 },
+      true,
+    );
+    await flushState();
+
+    flush();
+
+    expect(fixture.viewport.scrollTop).toBe(236);
+    fixture.cleanup();
+  });
+
+  it("autoScroll 开启但用户已往上翻时，新锚点不强行拉回视口", async () => {
+    const fixture = await mountWithContent({
+      overrides: { autoScroll: true, defaultScrollPosition: "start" },
+      dom: { scrollHeight: 2000, clientHeight: 400 },
+      rows: (content) => {
+        addRowAtOffset(content, "m1", { offset: 0, height: 900, scrollTop: 0 });
+      },
+    });
+
+    // 先滚到底进入 following，再往回滚让引擎交出控制权（free-scrolling）。
+    fixture.viewport.scrollTop = 500;
+    syncRow(fixture.content.children[0] as HTMLElement, {
+      offset: 0,
+      height: 900,
+      scrollTop: 500,
+    });
+    fixture.viewport.dispatchEvent(new Event("scroll"));
+    await flushState();
+
+    fixture.viewport.scrollTop = 300;
+    syncRow(fixture.content.children[0] as HTMLElement, {
+      offset: 0,
+      height: 900,
+      scrollTop: 300,
+    });
+    fixture.viewport.dispatchEvent(new Event("scroll"));
+    await flushState();
+
+    // 读者在翻历史：新回合的锚点行不应该把视口抢回去。
+    addRowAtOffset(
+      fixture.content,
+      "m2",
+      { offset: 900, height: 300, scrollTop: 300 },
+      true,
+    );
+    await flushState();
+
+    flush();
+
+    expect(fixture.viewport.scrollTop).toBe(300);
+    fixture.cleanup();
+  });
   it("新增单个锚点行时把它顶到阅读线并保留上一项", async () => {
     const fixture = await mountWithContent({
       overrides: { defaultScrollPosition: "start" },
@@ -261,6 +383,7 @@ describe("useMessageScrollerEngine - 新回合锚定", () => {
     await flushState();
 
     // target = 300 - peek 64 = 236
+    flush();
     expect(fixture.viewport.scrollTop).toBe(236);
     fixture.cleanup();
   });
@@ -297,6 +420,8 @@ describe("useMessageScrollerEngine - 新回合锚定", () => {
     );
     await flushState();
 
+    flush();
+
     expect(fixture.viewport.scrollTop).toBe(1600);
     fixture.cleanup();
   });
@@ -326,6 +451,7 @@ describe("useMessageScrollerEngine - 新回合锚定", () => {
     await flushState();
 
     // target = 300 - peek 64 = 236（而不是回到 m1 的 -64）
+    flush();
     expect(fixture.viewport.scrollTop).toBe(236);
     fixture.cleanup();
   });
@@ -346,8 +472,11 @@ describe("useMessageScrollerEngine - 新回合锚定", () => {
     });
     await flushState();
 
+    flush();
+
     expect(fixture.viewport.scrollTop).toBe(0);
     // 内容底部 1200 > 400 → 还能向下滚
+    flush();
     expect(fixture.result.scrollableEnd()).toBe(true);
     fixture.cleanup();
   });
@@ -376,6 +505,8 @@ describe("useMessageScrollerEngine - resize 处理", () => {
     resize.triggerAll();
     await flushFrames();
 
+    flush();
+
     expect(fixture.viewport.scrollTop).toBe(1600);
     fixture.cleanup();
   });
@@ -393,6 +524,7 @@ describe("useMessageScrollerEngine - resize 处理", () => {
     const spacer = document.createElement("div");
     fixture.content.appendChild(spacer);
     fixture.result.setSpacer(spacer);
+    flush();
 
     // 末尾放一个锚点行：contentBottom 1700，target 1400 - 64 = 1336 → spacer 36
     const anchor = addRowAtOffset(
@@ -402,6 +534,7 @@ describe("useMessageScrollerEngine - resize 处理", () => {
       true,
     );
     await flushState();
+    flush();
     expect(spacer.hidden).toBe(false);
 
     // 把该行撑高，使重锚定后不再需要 spacer（rect 必须与当前 scrollTop 自洽）
@@ -412,7 +545,9 @@ describe("useMessageScrollerEngine - resize 处理", () => {
     await flushFrames();
 
     // spacer 归零 + autoScroll → 回到底部（maxScrollTop = 2600 - 400）
+    flush();
     expect(spacer.hidden).toBe(true);
+    flush();
     expect(fixture.viewport.scrollTop).toBe(2200);
     fixture.cleanup();
   });
@@ -445,6 +580,7 @@ describe("useMessageScrollerEngine - resize 处理", () => {
     await flushFrames();
 
     // 锚定位置不变（不会因为 spacer 归零而跳到底部）
+    flush();
     expect(fixture.viewport.scrollTop).toBe(scrolled);
     fixture.cleanup();
   });
@@ -462,6 +598,8 @@ describe("useMessageScrollerEngine - resize 处理", () => {
     fixture.content.appendChild(document.createTextNode("orphan"));
     await flushFrames();
 
+    flush();
+
     expect(fixture.result.scrollableEnd()).toBe(true);
     fixture.cleanup();
   });
@@ -477,8 +615,12 @@ describe("useMessageScrollerEngine - resize 处理", () => {
     fixture.content.appendChild(spacer);
     fixture.result.setSpacer(spacer);
 
+    flush();
+
     expect(() => fixture.result.setSpacer(undefined)).not.toThrow();
     await flushFrames();
+
+    flush();
 
     expect(fixture.result.scrollableEnd()).toBe(true);
     fixture.cleanup();
@@ -499,6 +641,8 @@ describe("useMessageScrollerEngine - resize 处理", () => {
       },
     });
 
+    flush();
+
     expect(fixture.viewport.scrollTop).toBe(600);
 
     // 没有 ResizeObserver：后续变化不会自动重算，但状态提交链路仍然可用
@@ -506,7 +650,10 @@ describe("useMessageScrollerEngine - resize 处理", () => {
     fixture.viewport.dispatchEvent(new Event("scroll"));
     await flushFrames();
 
+    flush();
+
     expect(fixture.result.scrollableEnd()).toBe(false);
+    flush();
     expect(fixture.result.scrollableStart()).toBe(true);
     fixture.cleanup();
   });
@@ -521,10 +668,12 @@ describe("useMessageScrollerEngine - resize 处理", () => {
     const row = fixture.content.children[0] as HTMLElement;
 
     const unregister = fixture.result.registerItem({ element: row });
+    flush();
     expect(() => unregister()).not.toThrow();
     await flushFrames();
 
     // 没有 id → 不会被当作任何消息注册
+    flush();
     expect(fixture.result.scrollToMessage("m1")).toBe(false);
     fixture.cleanup();
   });
@@ -540,8 +689,11 @@ describe("useMessageScrollerEngine - resize 处理", () => {
     const unregister = fixture.result.registerItem({ id: "m1", element: row });
 
     unregister();
+    flush();
     expect(() => unregister()).not.toThrow();
     await flushFrames();
+
+    flush();
 
     expect(fixture.result.visibleMessageIds()).toEqual([]);
     fixture.cleanup();
@@ -556,6 +708,7 @@ describe("useMessageScrollerEngine - resize 处理", () => {
         addRowAtOffset(content, "m1", { offset: 0, height: 900, scrollTop: 0 });
       },
     });
+    flush();
     expect(fixture.result.scrollableEnd()).toBe(true);
 
     // 把内容缩到放得下
@@ -567,7 +720,10 @@ describe("useMessageScrollerEngine - resize 处理", () => {
     resize.triggerAll();
     await flushFrames();
 
+    flush();
+
     expect(fixture.result.scrollableEnd()).toBe(false);
+    flush();
     expect(fixture.viewport.scrollTop).toBe(0);
     fixture.cleanup();
   });
@@ -581,6 +737,8 @@ describe("useMessageScrollerEngine - 排队后的补滚", () => {
     hook.result.setContent(dom.content);
     await flushState();
 
+    flush();
+
     expect(hook.result.scrollToMessage("later", { align: "start" })).toBe(true);
 
     const row = addRowAtOffset(dom.content, "later", {
@@ -592,7 +750,10 @@ describe("useMessageScrollerEngine - 排队后的补滚", () => {
     // 真正推进到下一帧：覆盖"排队的 flush 在 rAF 里执行"这条路径
     await flushFrames();
 
+    flush();
+
     expect(dom.viewport.scrollTop).toBe(600);
+    flush();
     expect(hook.result.pendingScroll()).toBe(false);
     hook.cleanup();
   });
@@ -603,6 +764,7 @@ describe("useMessageScrollerEngine - 排队后的补滚", () => {
     hook.result.setViewport(dom.viewport);
     hook.result.setContent(dom.content);
     await flushState();
+    flush();
     expect(hook.result.scrollToMessage("later", { align: "start" })).toBe(true);
 
     // 先有内容、但还没注册：这次内容变化里的同步 flush 会失败
@@ -623,6 +785,8 @@ describe("useMessageScrollerEngine - 排队后的补滚", () => {
     hook.result.registerItem({ id: "later", element: row });
     await flushFrames();
 
+    flush();
+
     expect(dom.viewport.scrollTop).toBe(600);
     hook.cleanup();
   });
@@ -640,6 +804,7 @@ describe("useMessageScrollerEngine - 排队后的补滚", () => {
     fixture.result.registerItem({ id: "ghost", element: ghost });
 
     // content 不包含它 → scrollToElement 失败 → 排队（返回 true）
+    flush();
     expect(fixture.result.scrollToMessage("ghost", { align: "start" })).toBe(
       true,
     );
@@ -649,6 +814,8 @@ describe("useMessageScrollerEngine - 排队后的补滚", () => {
     stubRect(ghost, { top: 300, bottom: 600, height: 300 });
     fixture.result.registerItem({ id: "ghost", element: ghost });
     await flushState();
+
+    flush();
 
     expect(fixture.viewport.scrollTop).toBe(300);
     fixture.cleanup();
@@ -660,3 +827,117 @@ function measuredGhost(element: HTMLElement) {
   document.body.appendChild(element);
   return element;
 }
+
+describe("useMessageScrollerEngine - 离屏初始测量", () => {
+  it("视口在屏幕外时延迟到可见再应用初始定位", async () => {
+    const io = stubIntersectionObserver();
+    const dom = setupDom();
+    stubRect(dom.viewport, { top: 1000, bottom: 1400 });
+    addRowAtOffset(dom.content, "m1", {
+      offset: 0,
+      height: 900,
+      scrollTop: 0,
+    });
+
+    const hook = renderEngine({ defaultScrollPosition: "end" });
+    hook.result.setViewport(dom.viewport);
+    hook.result.setContent(dom.content);
+    await flushState();
+
+    expect(dom.viewport.scrollTop).toBe(0);
+    const observer = io.instances.find((item) =>
+      item.observed.has(dom.viewport),
+    );
+    expect(observer).toBeDefined();
+
+    // 离屏期间内容再变化：复用同一个观察器，不重复注册
+    addRowAtOffset(dom.content, "m2", {
+      offset: 900,
+      height: 100,
+      scrollTop: 0,
+    });
+    await flushState();
+    expect(
+      io.instances.filter((item) => item.observed.has(dom.viewport)),
+    ).toHaveLength(1);
+
+    observer!.trigger([{ target: dom.viewport, isIntersecting: false }]);
+    await flushState();
+    expect(dom.viewport.scrollTop).toBe(0);
+
+    stubRect(dom.viewport, { top: 0, bottom: 400 });
+    observer!.trigger([{ target: dom.viewport, isIntersecting: true }]);
+    await flushState();
+
+    expect(dom.viewport.scrollTop).toBe(600);
+    hook.cleanup();
+  });
+
+  it("视口在屏幕外但没有 IntersectionObserver 时仍然立即定位", async () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const dom = setupDom();
+    stubRect(dom.viewport, { top: 1000, bottom: 1400 });
+    addRowAtOffset(dom.content, "m1", {
+      offset: 0,
+      height: 900,
+      scrollTop: 0,
+    });
+
+    const hook = renderEngine({ defaultScrollPosition: "end" });
+    hook.result.setViewport(dom.viewport);
+    hook.result.setContent(dom.content);
+    await flushState();
+
+    expect(dom.viewport.scrollTop).toBe(600);
+    hook.cleanup();
+  });
+});
+
+describe("useMessageScrollerEngine - 离屏初始测量的边界", () => {
+  it("视口在屏幕上方也延迟到可见", async () => {
+    const io = stubIntersectionObserver();
+    const dom = setupDom();
+    stubRect(dom.viewport, { top: -800, bottom: -400 });
+    addRowAtOffset(dom.content, "m1", {
+      offset: 0,
+      height: 900,
+      scrollTop: 0,
+    });
+
+    const hook = renderEngine({ defaultScrollPosition: "end" });
+    hook.result.setViewport(dom.viewport);
+    hook.result.setContent(dom.content);
+    await flushState();
+
+    expect(dom.viewport.scrollTop).toBe(0);
+    stubRect(dom.viewport, { top: 0, bottom: 400 });
+    io.instances
+      .find((item) => item.observed.has(dom.viewport))!
+      .trigger([{ target: dom.viewport, isIntersecting: true }]);
+    await flushState();
+    expect(dom.viewport.scrollTop).toBe(600);
+    hook.cleanup();
+  });
+
+  it("视口没有高度时立即测量", async () => {
+    const dom = setupDom();
+    Object.defineProperty(dom.viewport, "clientHeight", {
+      configurable: true,
+      value: 0,
+    });
+    stubRect(dom.viewport, { top: 1000, bottom: 1400 });
+    addRowAtOffset(dom.content, "m1", {
+      offset: 0,
+      height: 900,
+      scrollTop: 0,
+    });
+
+    const hook = renderEngine({ defaultScrollPosition: "end" });
+    hook.result.setViewport(dom.viewport);
+    hook.result.setContent(dom.content);
+    await flushState();
+
+    expect(dom.viewport.scrollTop).toBe(1000);
+    hook.cleanup();
+  });
+});

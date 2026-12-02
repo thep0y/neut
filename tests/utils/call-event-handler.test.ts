@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { callEventHandler } from "~/utils/call-event-handler";
+import { flush } from "solid-js";
 
 /**
  * `callEventHandler` 的契约来自 Solid 的 `EventHandlerUnion`
@@ -15,7 +16,10 @@ describe("callEventHandler - 普通函数", () => {
 
     callEventHandler(handler, event);
 
+    flush();
+
     expect(handler).toHaveBeenCalledTimes(1);
+    flush();
     expect(handler).toHaveBeenCalledWith(event);
   });
 
@@ -25,7 +29,10 @@ describe("callEventHandler - 普通函数", () => {
 
     callEventHandler(handler, event);
 
+    flush();
+
     expect(handler.mock.calls[0][0]).toBe(event);
+    flush();
     expect(handler.mock.calls[0][0].key).toBe("Enter");
   });
 });
@@ -37,7 +44,10 @@ describe("callEventHandler - bound handler", () => {
 
     callEventHandler([handler, { id: 7 }], event);
 
+    flush();
+
     expect(handler).toHaveBeenCalledTimes(1);
+    flush();
     expect(handler).toHaveBeenCalledWith({ id: 7 }, event);
   });
 
@@ -49,6 +59,8 @@ describe("callEventHandler - bound handler", () => {
 
     callEventHandler(bound, event);
 
+    flush();
+
     expect(handler).toHaveBeenCalledWith("payload", event);
   });
 
@@ -58,11 +70,15 @@ describe("callEventHandler - bound handler", () => {
 
     callEventHandler([handler, data], new Event("click"));
 
+    flush();
+
     expect(handler).toHaveBeenCalledTimes(1);
+    flush();
     expect(data).not.toHaveBeenCalled();
   });
 
   it("bound 形式的第 0 项不是函数时静默跳过，不抛错", () => {
+    flush();
     expect(() =>
       callEventHandler([undefined, "data"], new Event("click")),
     ).not.toThrow();
@@ -71,17 +87,21 @@ describe("callEventHandler - bound handler", () => {
 
 describe("callEventHandler - 边界输入", () => {
   it("undefined / null 不抛错", () => {
+    flush();
     expect(() => callEventHandler(undefined, new Event("click"))).not.toThrow();
+    flush();
     expect(() => callEventHandler(null, new Event("click"))).not.toThrow();
   });
 
   it("非函数且非绑定对象（如字符串）不抛错、不调用", () => {
+    flush();
     expect(() =>
       callEventHandler("not-a-function", new Event("click")),
     ).not.toThrow();
   });
 
   it("空数组不抛错", () => {
+    flush();
     expect(() => callEventHandler([], new Event("click"))).not.toThrow();
   });
 });

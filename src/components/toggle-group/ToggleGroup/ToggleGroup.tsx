@@ -1,4 +1,4 @@
-import { splitProps, type JSX } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { callEventHandler } from "~/utils";
 import {
@@ -8,6 +8,7 @@ import {
 import { toggleGroupVariants } from "./ToggleGroup.styles";
 import type { ToggleGroupProps, ToggleGroupValue } from "./ToggleGroup.types";
 import { useToggleGroupKeyboard } from "./useToggleGroupKeyboard";
+import type { JSX } from "@solidjs/web";
 
 /**
  * ToggleGroup 根组件:渲染 `<div role="group">`,输出样式与语义钩子
@@ -33,7 +34,8 @@ import { useToggleGroupKeyboard } from "./useToggleGroupKeyboard";
 export function ToggleGroup<TValue extends ToggleGroupValue = ToggleGroupValue>(
   props: ToggleGroupProps<TValue>,
 ): JSX.Element {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "value",
     "defaultValue",
     "onValueChange",
@@ -45,15 +47,14 @@ export function ToggleGroup<TValue extends ToggleGroupValue = ToggleGroupValue>(
     "variant",
     "size",
     "class",
-    "classList",
     "style",
     "dir",
     "onKeyDown",
     "children",
-  ]);
+  );
 
   // 默认值与单选/多选的差异统一由状态层处理,渲染用 ctx 里的已解析值
-  const ctx = createToggleGroupState<TValue>(local);
+  const ctx = createToggleGroupState<TValue>(props);
   const { handleKeyDown } = useToggleGroupKeyboard(ctx);
   const isVertical = () => ctx.orientation() === "vertical";
 
@@ -71,20 +72,17 @@ export function ToggleGroup<TValue extends ToggleGroupValue = ToggleGroupValue>(
       data-multiple={ctx.multiple() ? "" : null}
       data-disabled={ctx.disabled() ? "" : null}
       aria-disabled={ctx.disabled() ? "true" : undefined}
-      dir={local.dir}
+      dir={props.dir}
       // --gap 作为 spacing 的样式入口,用户 style 可覆盖
-      style={{ "--gap": ctx.spacing(), ...local.style } as JSX.CSSProperties}
-      class={clsx(toggleGroupVariants(), local.class)}
-      classList={local.classList}
+      style={{ "--gap": ctx.spacing(), ...props.style } as JSX.CSSProperties}
+      class={[clsx(toggleGroupVariants(), props.class)]}
       onKeyDown={(e) => {
-        callEventHandler(local.onKeyDown, e);
+        callEventHandler(props.onKeyDown, e);
         if (!e.defaultPrevented) handleKeyDown(e);
       }}
       {...rest}
     >
-      <ToggleGroupContext.Provider value={ctx}>
-        {local.children}
-      </ToggleGroupContext.Provider>
+      <ToggleGroupContext value={ctx}>{props.children}</ToggleGroupContext>
     </div>
   );
 }

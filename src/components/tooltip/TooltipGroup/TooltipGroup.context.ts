@@ -25,12 +25,13 @@ export interface TooltipGroupContextValue {
   claim: () => Rect | undefined;
 }
 
-export const TooltipGroupContext = createContext<TooltipGroupContextValue>();
+export const TooltipGroupContext =
+  createContext<TooltipGroupContextValue | null>(null);
 
 /**
  * 注意：和其他 useXxxContext 不同，这里缺失 context 时不抛错——
  * <TooltipGroup> 是可选的，单独使用 <Tooltip> 不需要包一层。
  */
-export function useTooltipGroupContext(): TooltipGroupContextValue | undefined {
+export function useTooltipGroupContext(): TooltipGroupContextValue | null {
   return useContext(TooltipGroupContext);
 }

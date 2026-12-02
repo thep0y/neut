@@ -86,7 +86,7 @@ Solid 做了「按 id 的细粒度更新」:尺寸存在 `createStore` 的 `{ [i
   会回落到 `defaultSize`。
 - **命令式句柄**:`panelRef` 暴露 `collapse/expand/resize/getSize/isCollapsed/isExpanded`。
 - **无障碍**:group `role="group"`;handle `role="separator"`、`aria-orientation`、
-  `aria-valuenow/min/max`、可聚焦、`disabled` 时 `tabIndex=-1`。
+  `aria-valuenow/min/max`、可聚焦、`disabled` 时 `tabindex=-1`。
 - **SSR 友好**:`Panel` 在引擎初始化前用 `defaultSize` 作为 `flex-grow` fallback(未指定则等分),
   引擎在客户端挂载后再归一化,避免首屏塌陷。
 - **性能**:store 按 id 精确更新;拖拽走 rAF 合并;handle 通过相邻兄弟节点解析前后面板,

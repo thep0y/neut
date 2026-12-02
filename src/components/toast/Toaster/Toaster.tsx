@@ -1,7 +1,8 @@
-import { For, Show, mergeProps, type Component } from "solid-js";
-import { Portal } from "solid-js/web";
+import { For, Show, type Component, merge } from "solid-js";
+import { Portal } from "@solidjs/web";
 import { removeToast, useSonner } from "../state/toast";
 import type { ToasterProps } from "./Toaster.types";
+import { clsx } from "~/utils";
 import { getDocumentDirection } from "./Toaster.utils";
 import { ToastViewport } from "./ToastViewport";
 import { useToaster } from "./useToaster";
@@ -11,7 +12,7 @@ import { useToaster } from "./useToaster";
  * `ToastViewport`，选择/展开算法交给 `useToaster`。
  */
 export const Toaster: Component<ToasterProps> = (props) => {
-  const merged = mergeProps(
+  const merged = merge(
     {
       position: "bottom-right",
       gap: 14,
@@ -23,11 +24,11 @@ export const Toaster: Component<ToasterProps> = (props) => {
     props,
   );
 
-  const { toasts } = useSonner();
+  const sonner = useSonner();
 
   const { expanded, setExpanded, possiblePositions, visibleToastsForPosition } =
     useToaster({
-      toasts: () => toasts,
+      toasts: () => sonner.toasts,
       toasterId: () => merged.id,
       position: () => merged.position,
       visibleToasts: () => merged.visibleToasts,
@@ -39,7 +40,9 @@ export const Toaster: Component<ToasterProps> = (props) => {
     <Portal>
       <div
         data-slot="toaster"
+        data-invert={merged.invert ? "" : undefined}
         dir={merged.dir === "auto" ? getDocumentDirection() : merged.dir}
+        class={clsx(merged.class)}
       >
         <For each={possiblePositions()}>
           {(position) => (
@@ -58,6 +61,8 @@ export const Toaster: Component<ToasterProps> = (props) => {
                 icons={merged.icons}
                 variant={merged.variant}
                 richColors={merged.richColors}
+                invert={merged.invert}
+                swipeDirections={merged.swipeDirections}
                 toastOptions={merged.toastOptions}
                 onExpandChange={setExpanded}
                 onRemove={removeToast}

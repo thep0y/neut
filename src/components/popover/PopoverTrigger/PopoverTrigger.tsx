@@ -1,7 +1,7 @@
-import type { ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { omit } from "solid-js";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
-import { mergeRefs } from "~/utils";
+import { createRefEffect, mergeRefs, dataBoolean, forwardRef } from "~/utils";
 import { usePopoverTrigger } from "./usePopoverTrigger";
 import type { PopoverTriggerProps } from "./PopoverTrigger.types";
 
@@ -11,16 +11,23 @@ export const PopoverTrigger = <
   props: PopoverTriggerProps<T>,
 ) => {
   const { ctx, isDisabled, attachListeners } = usePopoverTrigger(() => props);
+  const attachRef = createRefEffect(attachListeners);
+  const Component = dynamic(
+    () => (props.component as ValidComponent) ?? Button<"button">,
+  );
 
   return (
-    <Dynamic
-      {...props}
-      component={(props.component as ValidComponent) ?? Button<"button">}
-      ref={mergeRefs(ctx.setReference, props.ref, attachListeners)}
+    <Component
+      {...omit(props, "component")}
+      ref={mergeRefs(
+        ctx.setReference,
+        forwardRef(() => props.ref),
+        attachRef,
+      )}
       disabled={isDisabled()}
       data-slot="popover-trigger"
       aria-haspopup="dialog"
-      aria-expanded={ctx.open()}
+      aria-expanded={dataBoolean(ctx.open())}
       aria-controls={ctx.open() ? ctx.contentId : undefined}
       data-state={ctx.open() ? "open" : "closed"}
     />

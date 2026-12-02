@@ -1,5 +1,5 @@
 import { render, renderHook } from "@solidjs/testing-library";
-import { onMount } from "solid-js";
+import { onSettled, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Tooltip } from "~/components/tooltip/Tooltip/Tooltip";
 import { useTooltipContext } from "~/components/tooltip/Tooltip/Tooltip.context";
@@ -17,7 +17,9 @@ import { TooltipTrigger } from "~/components/tooltip/TooltipTrigger/TooltipTrigg
  */
 function Probe(props: { onReady: (ctx: TooltipContextValue) => void }) {
   const ctx = useTooltipContext("Probe");
-  onMount(() => props.onReady(ctx));
+  onSettled(() => {
+    props.onReady(ctx);
+  });
   return null;
 }
 
@@ -47,13 +49,29 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
-  document.body.innerHTML = "";
   vi.restoreAllMocks();
+});
+
+describe("useTooltipContext - floating 清理", () => {
+  it("关闭并卸载后清空 floating", async () => {
+    const { ctx } = await renderConsumer({ defaultOpen: true });
+    await vi.advanceTimersByTimeAsync(0);
+    flush();
+    expect(ctx.floating()).toBeDefined();
+
+    ctx.closeImmediate();
+    await vi.advanceTimersByTimeAsync(500);
+    flush();
+
+    expect(ctx.floating()).toBeUndefined();
+  });
 });
 
 describe("useTooltipContext", () => {
   it("脱离 <Tooltip> 使用时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => renderHook(() => useTooltipContext("TooltipContent"))).toThrow(
       "<TooltipContent> 必须渲染在 <Tooltip> 内部",
@@ -63,13 +81,30 @@ describe("useTooltipContext", () => {
   });
 });
 
+describe("Tooltip context - pendingSlideFrom", () => {
+  it("clearPendingSlideFrom 可安全清空（未设置/已消费后）", async () => {
+    const { ctx } = await renderConsumer({});
+
+    expect(ctx.pendingSlideFrom()).toBeUndefined();
+
+    ctx.clearPendingSlideFrom();
+
+    flush();
+
+    expect(ctx.pendingSlideFrom()).toBeUndefined();
+  });
+});
+
 describe("Tooltip context - openImmediate", () => {
   it("disabled 时 openImmediate 是空操作，不回调也不打开", async () => {
     const { ctx, onOpenChange } = await renderConsumer({ disabled: true });
 
     ctx.openImmediate();
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(document.querySelector('[role="tooltip"]')).toBeNull();
   });
 
@@ -78,7 +113,13 @@ describe("Tooltip context - openImmediate", () => {
 
     ctx.openImmediate();
 
-    expect(onOpenChange).toHaveBeenCalledWith(true);
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
+    flush();
     expect(document.querySelector('[role="tooltip"]')).toBeInTheDocument();
   });
 
@@ -86,7 +127,10 @@ describe("Tooltip context - openImmediate", () => {
     const { ctx, onOpenChange } = await renderConsumer({});
 
     ctx.openImmediate();
+    flush();
     ctx.openImmediate();
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledTimes(1);
   });
@@ -98,6 +142,8 @@ describe("Tooltip context - requestClose", () => {
 
     ctx.requestClose();
     await vi.advanceTimersByTimeAsync(200);
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });

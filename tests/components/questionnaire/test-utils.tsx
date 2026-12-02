@@ -1,7 +1,7 @@
 import { render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireItem } from "~/components/questionnaire/QuestionnaireItem";
+import type { JSX } from "@solidjs/web";
 
 /**
  * Questionnaire 测试的共享脚手架。

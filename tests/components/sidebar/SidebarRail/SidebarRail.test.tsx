@@ -1,7 +1,8 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SidebarRail } from "~/components/sidebar/SidebarRail/SidebarRail";
 import { SidebarProvider } from "~/components/sidebar/SidebarProvider/SidebarProvider";
+import { flush } from "solid-js";
 
 function clearCookies() {
   for (const part of document.cookie.split(";")) {
@@ -27,10 +28,16 @@ describe("SidebarRail", () => {
       </SidebarProvider>
     ));
 
+    flush();
+
     expect(rail().tagName).toBe("BUTTON");
+    flush();
     expect(rail()).toHaveAttribute("data-sidebar", "rail");
+    flush();
     expect(rail()).toHaveAttribute("aria-label", "Toggle Sidebar");
+    flush();
     expect(rail()).toHaveAttribute("title", "Toggle Sidebar");
+    flush();
     expect(rail()).toHaveAttribute("tabindex", "-1");
   });
 
@@ -43,6 +50,8 @@ describe("SidebarRail", () => {
 
     fireEvent.click(rail());
 
+    flush();
+
     expect(document.cookie).toContain("sidebar_state=false");
 
     clearCookies();
@@ -51,15 +60,58 @@ describe("SidebarRail", () => {
   it("class 与 classList 参与合并", () => {
     render(() => (
       <SidebarProvider>
-        <SidebarRail
-          class="w-6"
-          classList={{ "keep-me": true, "drop-me": false }}
-        />
+        <SidebarRail class={["w-6", { "keep-me": true, "drop-me": false }]} />
       </SidebarProvider>
     ));
 
+    flush();
+
     expect(rail()).toHaveClass("absolute", "inset-y-0", "hidden", "w-6");
+    flush();
     expect(rail()).toHaveClass("keep-me");
+    flush();
     expect(rail()).not.toHaveClass("drop-me");
+  });
+});
+
+describe("SidebarRail - 用户 onClick", () => {
+  it("用户回调与内部切换同时生效", () => {
+    const onClick = vi.fn();
+    render(() => (
+      <SidebarProvider>
+        <SidebarRail onClick={onClick} />
+      </SidebarProvider>
+    ));
+
+    fireEvent.click(rail());
+
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(document.cookie).toContain("sidebar_state=false");
+
+    clearCookies();
+  });
+});
+
+describe("SidebarRail - 用户 preventDefault", () => {
+  it("用户取消后不再执行内部切换", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    render(() => (
+      <SidebarProvider>
+        <SidebarRail onClick={onClick} />
+      </SidebarProvider>
+    ));
+
+    fireEvent.click(rail());
+
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(document.cookie).not.toContain("sidebar_state=false");
+
+    clearCookies();
   });
 });

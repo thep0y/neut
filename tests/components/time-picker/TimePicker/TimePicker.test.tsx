@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TimePicker } from "~/components/time-picker/TimePicker/TimePicker";
 import { TimePickerTrigger } from "~/components/time-picker/TimePickerTrigger/TimePickerTrigger";
+import { flush } from "solid-js";
 
 /**
  * `TimePicker` 根组件不渲染 DOM，只组装 Context + Popover，
@@ -26,7 +27,10 @@ describe("TimePicker - 默认子组件", () => {
   it("没有 children 时回退渲染默认触发器（无值时显示占位）", () => {
     render(() => <TimePicker />);
 
+    flush();
+
     expect(trigger()).toHaveTextContent("Pick a time");
+    flush();
     expect(content()).toBeNull();
   });
 
@@ -37,8 +41,12 @@ describe("TimePicker - 默认子组件", () => {
 
     await vi.advanceTimersByTimeAsync(16);
 
+    flush();
+
     expect(content()).toBeInTheDocument();
+    flush();
     expect(screen.getAllByRole("listbox")).toHaveLength(2);
+    flush();
     expect(trigger()).toHaveTextContent("09:05");
   });
 });
@@ -51,9 +59,13 @@ describe("TimePicker - 自定义子组件", () => {
       </TimePicker>
     ));
 
+    flush();
+
     expect(trigger()).toHaveClass("custom-trigger");
     // 只渲染自定义 trigger，没有默认 content
+    flush();
     expect(content()).toBeNull();
+    flush();
     expect(
       document.querySelectorAll('[data-slot="popover-trigger"]'),
     ).toHaveLength(1);
@@ -70,6 +82,8 @@ describe("TimePicker - 自定义子组件", () => {
       </TimePicker>
     ));
 
+    flush();
+
     expect(trigger()).toHaveTextContent("3:05 PM");
   });
 });
@@ -81,7 +95,13 @@ describe("TimePicker - 开关透传", () => {
 
     fireEvent.click(trigger());
 
-    expect(onOpenChange).toHaveBeenCalledWith(true);
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -89,12 +109,20 @@ describe("TimePicker - 开关透传", () => {
     const onOpenChange = vi.fn();
     render(() => <TimePicker open onOpenChange={onOpenChange} />);
 
+    flush();
+
     expect(content()).toBeInTheDocument();
 
     fireEvent.click(trigger());
 
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: expect.any(String) }),
+    );
     // 受控模式下组件不自行关闭
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -102,11 +130,16 @@ describe("TimePicker - 开关透传", () => {
     const onOpenChange = vi.fn();
     render(() => <TimePicker disabled onOpenChange={onOpenChange} />);
 
+    flush();
+
     expect(trigger()).toBeDisabled();
 
     fireEvent.click(trigger());
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
+    flush();
     expect(content()).toBeNull();
   });
 });

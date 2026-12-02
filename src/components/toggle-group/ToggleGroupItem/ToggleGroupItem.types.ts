@@ -1,8 +1,8 @@
 import type { VariantProps } from "class-variance-authority";
-import type { ComponentProps } from "solid-js";
 import type { toggleVariants } from "~/components/toggle/Toggle/Toggle.styles";
 import type { HTMLAttributes, PolymorphicProps } from "~/types";
 import type { ToggleGroupValue } from "../ToggleGroup/ToggleGroup.types";
+import type { ComponentProps } from "@solidjs/web";
 
 /**
  * 必须先从 button 属性里摘掉原生的 `value`(Solid 声明为 `string | undefined`),

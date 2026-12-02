@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { DatePicker } from "~/components/date-picker/DatePicker/DatePicker";
+import { flush } from "solid-js";
 
 /**
  * DatePicker 的渲染与展示文本：底层是 Popover + Calendar 的组合，
@@ -22,12 +23,17 @@ describe("DatePicker - 展示文本", () => {
     const { container } = render(() => <DatePicker />);
     const trigger = triggerOf(container);
 
+    flush();
+
     expect(trigger.textContent).toContain("Pick a date");
+    flush();
     expect(trigger.getAttribute("data-empty")).toBe("true");
   });
 
   it("placeholder 可覆盖", () => {
     const { container } = render(() => <DatePicker placeholder="选择日期" />);
+
+    flush();
 
     expect(triggerOf(container).textContent).toContain("选择日期");
   });
@@ -38,7 +44,10 @@ describe("DatePicker - 展示文本", () => {
     ));
     const trigger = triggerOf(container);
 
+    flush();
+
     expect(trigger.textContent).toContain("April 29, 2025");
+    flush();
     expect(trigger.hasAttribute("data-empty")).toBe(false);
   });
 
@@ -46,6 +55,8 @@ describe("DatePicker - 展示文本", () => {
     const { container } = render(() => (
       <DatePicker value={APRIL_29_2025} locale="en-US" />
     ));
+
+    flush();
 
     expect(triggerOf(container).textContent).toContain("April 29, 2025");
   });
@@ -58,9 +69,12 @@ describe("DatePicker - 展示文本", () => {
       <DatePicker defaultValue={APRIL_29_2025} locale={{ code: "en-US" }} />
     ));
 
+    flush();
+
     expect(triggerOf(asString.container).textContent).toContain(
       "April 29, 2025",
     );
+    flush();
     expect(triggerOf(asObject.container).textContent).toContain(
       "April 29, 2025",
     );
@@ -72,7 +86,10 @@ describe("DatePicker - 展示文本", () => {
     ));
     const text = triggerOf(container).textContent ?? "";
 
+    flush();
+
     expect(text).not.toContain("Pick a date");
+    flush();
     expect(text).toContain("2025");
   });
 
@@ -86,9 +103,12 @@ describe("DatePicker - 展示文本", () => {
       />
     ));
 
+    flush();
+
     expect(triggerOf(container).textContent).toContain(
       "二〇二五年四月二十九日",
     );
+    flush();
     expect(formatDate).toHaveBeenCalledWith(APRIL_29_2025, "en-US");
   });
 });
@@ -96,16 +116,21 @@ describe("DatePicker - 展示文本", () => {
 describe("DatePicker - trigger 属性", () => {
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <DatePicker class="my-picker" classList={{ "is-wide": true }} />
+      <DatePicker class={["my-picker", { "is-wide": true }]} />
     ));
     const trigger = triggerOf(container);
 
+    flush();
+
     expect(trigger.className).toContain("my-picker");
+    flush();
     expect(trigger.className).toContain("is-wide");
   });
 
   it("disabled 透传到 trigger", () => {
     const { container } = render(() => <DatePicker disabled />);
+
+    flush();
 
     expect(triggerOf(container).disabled).toBe(true);
   });
@@ -119,6 +144,8 @@ describe("DatePicker - style 透传（回归）", () => {
       '[data-slot="popover-trigger"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(trigger.style.color).toBe("red");
   });
 
@@ -130,7 +157,10 @@ describe("DatePicker - style 透传（回归）", () => {
       '[data-slot="popover-trigger"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(trigger.style.color).toBe("blue");
+    flush();
     expect(trigger.className).toContain("w-53");
   });
 });

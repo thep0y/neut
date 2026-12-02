@@ -10,10 +10,11 @@ import {
   QuestionnaireSkip,
   QuestionnaireSubmit,
 } from "~/components/questionnaire/QuestionnaireNavigation";
+import { flush } from "solid-js";
 
 /**
  * 导航按钮：可见性由 Root 的进度/必填状态推导，点击触发上一题/跳过/下一题；
- * 隐藏时 `hidden + inert`、`aria-hidden`、`tabIndex=-1`，可见的 Next/Submit 暴露
+ * 隐藏时 `hidden + inert`、`aria-hidden`、`tabindex=-1`，可见的 Next/Submit 暴露
  * `aria-keyshortcuts="Enter"`。
  */
 function nav(kind: "previous" | "skip" | "next" | "submit") {
@@ -35,12 +36,22 @@ async function renderNav(
 ) {
   render(() => (
     <Questionnaire defaultItem={options.defaultItem ?? "q1"}>
-      <QuestionnaireItem name="q1" required={options.required}>
+      <QuestionnaireItem
+        name="q1"
+        {...(options.required === undefined
+          ? {}
+          : { required: options.required })}
+      >
         <QuestionnaireChoice value="a" defaultChecked>
           A1
         </QuestionnaireChoice>
       </QuestionnaireItem>
-      <QuestionnaireItem name="q2" required={options.required}>
+      <QuestionnaireItem
+        name="q2"
+        {...(options.required === undefined
+          ? {}
+          : { required: options.required })}
+      >
         <QuestionnaireChoice value="a" defaultChecked>
           A2
         </QuestionnaireChoice>
@@ -59,61 +70,102 @@ describe("QuestionnaireNavigation - 可见性与 ARIA", () => {
   it("第一题：显示 Next/Skip，隐藏 Previous/Submit", async () => {
     await renderNav();
 
+    flush();
+
     expect(nav("previous")).toHaveAttribute("data-hidden");
+    flush();
     expect(nav("previous")).toHaveAttribute("hidden");
+    flush();
     expect(nav("previous")).toHaveAttribute("aria-hidden", "true");
+    flush();
     expect(nav("previous")).toHaveAttribute("tabindex", "-1");
+    flush();
     expect(nav("previous")).toHaveTextContent("Previous");
 
+    flush();
+
     expect(nav("next")).toHaveAttribute("data-visible");
+    flush();
     expect(nav("next")).not.toHaveAttribute("hidden");
+    flush();
     expect(nav("next")).toHaveAttribute("tabindex", "0");
+    flush();
     expect(nav("next")).toHaveAttribute("aria-keyshortcuts", "Enter");
+    flush();
     expect(nav("next")).toHaveTextContent("Next");
 
+    flush();
+
     expect(nav("skip")).toHaveAttribute("data-visible");
+    flush();
     expect(nav("skip")).toHaveTextContent("Skip");
 
+    flush();
+
     expect(nav("submit")).toHaveAttribute("data-hidden");
+    flush();
     expect(nav("submit")).toHaveAttribute("hidden");
+    flush();
     expect(nav("submit")).toHaveTextContent("Submit");
   });
 
   it("最后一题：显示 Previous/Submit，隐藏 Next", async () => {
     await renderNav({ defaultItem: "q2" });
 
+    flush();
+
     expect(nav("previous")).toHaveAttribute("data-visible");
+    flush();
     expect(nav("previous")).toHaveAttribute("tabindex", "0");
+    flush();
     expect(nav("previous")).not.toHaveAttribute("aria-keyshortcuts");
 
+    flush();
+
     expect(nav("next")).toHaveAttribute("data-hidden");
+    flush();
     expect(nav("next")).not.toHaveAttribute("aria-keyshortcuts");
 
+    flush();
+
     expect(nav("submit")).toHaveAttribute("data-visible");
+    flush();
     expect(nav("submit")).toHaveAttribute("aria-keyshortcuts", "Enter");
   });
 
   it("submit 按钮的原生 type 是 submit，其余是 button", async () => {
     await renderNav();
 
+    flush();
+
     expect(nav("submit")).toHaveAttribute("type", "submit");
+    flush();
     expect(nav("next")).toHaveAttribute("type", "button");
+    flush();
     expect(nav("previous")).toHaveAttribute("type", "button");
+    flush();
     expect(nav("skip")).toHaveAttribute("type", "button");
   });
 
   it("必填题隐藏 Skip", async () => {
     await renderNav({ required: true });
 
+    flush();
+
     expect(nav("skip")).toHaveAttribute("data-hidden");
+    flush();
     expect(nav("skip")).toHaveAttribute("hidden");
   });
 
   it("Previous 左对齐、其余右对齐", async () => {
     await renderNav({ defaultItem: "q2" });
 
+    flush();
+
     expect(nav("previous").classList.contains("justify-self-start")).toBe(true);
+    flush();
     expect(nav("next").classList.contains("justify-self-end")).toBe(true);
+    flush();
     expect(nav("next").classList.contains("justify-self-start")).toBe(false);
   });
 
@@ -128,6 +180,8 @@ describe("QuestionnaireNavigation - 可见性与 ARIA", () => {
         <QuestionnaireNext>继续</QuestionnaireNext>
       </Questionnaire>
     ));
+
+    flush();
 
     expect(nav("next")).toHaveTextContent("继续");
   });
@@ -145,9 +199,14 @@ describe("QuestionnaireNavigation - 可见性与 ARIA", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(nav("next")).toHaveAttribute("data-visible");
+    flush();
     expect(nav("next")).toHaveAttribute("data-disabled");
+    flush();
     expect(nav("next")).toHaveProperty("disabled", true);
+    flush();
     expect(nav("next")).not.toHaveAttribute("aria-keyshortcuts");
   });
 
@@ -165,6 +224,8 @@ describe("QuestionnaireNavigation - 可见性与 ARIA", () => {
       </Questionnaire>
     ));
 
+    flush();
+
     expect(nav("next")).toHaveAttribute("type", "button");
   });
 });
@@ -172,9 +233,12 @@ describe("QuestionnaireNavigation - 可见性与 ARIA", () => {
 describe("QuestionnaireNavigation - 导航行为", () => {
   it("点击 Next 前进到第二题", async () => {
     await renderNav();
+    flush();
     expect(activeIndex()).toBe(0);
 
     fireEvent.click(nav("next"));
+
+    flush();
 
     expect(activeIndex()).toBe(1);
   });
@@ -184,6 +248,8 @@ describe("QuestionnaireNavigation - 导航行为", () => {
 
     fireEvent.click(nav("previous"));
 
+    flush();
+
     expect(activeIndex()).toBe(0);
   });
 
@@ -191,6 +257,8 @@ describe("QuestionnaireNavigation - 导航行为", () => {
     await renderNav();
 
     fireEvent.click(nav("skip"));
+
+    flush();
 
     expect(activeIndex()).toBe(1);
   });
@@ -211,7 +279,10 @@ describe("QuestionnaireNavigation - 导航行为", () => {
 
     fireEvent.click(nav("next"));
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(activeIndex()).toBe(0);
   });
 
@@ -230,6 +301,8 @@ describe("QuestionnaireNavigation - 导航行为", () => {
 
     // Previous 在第一题不可见，但事件依然可触发（data-visible=false）
     fireEvent.click(nav("previous"));
+
+    flush();
 
     expect(handler).toHaveBeenCalledWith(
       { id: 1 },
@@ -257,7 +330,10 @@ describe("QuestionnaireNavigation - 导航行为", () => {
 
     fireEvent.click(nav("submit"));
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(activeIndex()).toBe(1);
   });
 });

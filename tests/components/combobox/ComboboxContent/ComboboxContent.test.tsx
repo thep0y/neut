@@ -1,12 +1,18 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Combobox } from "~/components/combobox/Combobox/Combobox";
 import { ComboboxContent } from "~/components/combobox/ComboboxContent/ComboboxContent";
 import { ComboboxInput } from "~/components/combobox/ComboboxInput/ComboboxInput";
+import { ComboboxTrigger } from "~/components/combobox/ComboboxTrigger/ComboboxTrigger";
 import { ComboboxItem } from "~/components/combobox/ComboboxItem/ComboboxItem";
 import { ComboboxList } from "~/components/combobox/ComboboxList/ComboboxList";
-import { bySlot, comboboxInput, renderCombobox } from "../test-utils";
+import {
+  bySlot,
+  comboboxInput,
+  renderCombobox,
+  stubWidth,
+} from "../test-utils";
 
 /**
  * `ComboboxContent`：Portal 浮层。
@@ -37,6 +43,8 @@ describe("ComboboxContent - 渲染", () => {
   it("open=false 时不挂载", () => {
     renderContent({ open: false });
 
+    flush();
+
     expect(bySlot("combobox-content")).toBeNull();
   });
 
@@ -44,8 +52,11 @@ describe("ComboboxContent - 渲染", () => {
     const { container } = renderContent();
 
     const content = bySlot("combobox-content");
+    flush();
     expect(content).not.toBeNull();
+    flush();
     expect(container.contains(content)).toBe(false);
+    flush();
     expect(document.body.contains(content as HTMLElement)).toBe(true);
   });
 
@@ -53,7 +64,9 @@ describe("ComboboxContent - 渲染", () => {
     renderContent();
 
     const content = bySlot("combobox-content");
+    flush();
     expect(content).toHaveAttribute("data-side", "bottom");
+    flush();
     expect(content).toHaveAttribute("data-align", "start");
   });
 
@@ -61,7 +74,9 @@ describe("ComboboxContent - 渲染", () => {
     renderContent({}, { side: "top", align: "center" });
 
     const content = bySlot("combobox-content");
+    flush();
     expect(content).toHaveAttribute("data-side", "top");
+    flush();
     expect(content).toHaveAttribute("data-align", "center");
   });
 
@@ -69,14 +84,40 @@ describe("ComboboxContent - 渲染", () => {
     renderContent({}, { class: "my-content" });
 
     const content = bySlot("combobox-content");
+    flush();
     expect(content).toHaveClass("my-content");
+    flush();
     expect(
       bySlot("combobox-list")?.closest('[data-slot="combobox-content"]'),
     ).toBe(content);
   });
 
+  it("内容宽度取 positioner 的 matchWidth", () => {
+    render(() => (
+      <Combobox items={["apple", "banana"]}>
+        <ComboboxTrigger>打开</ComboboxTrigger>
+        <ComboboxContent>
+          <ComboboxList>
+            {(item: string) => <ComboboxItem value={item}>{item}</ComboboxItem>}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    ));
+
+    const trigger = bySlot("combobox-trigger") as HTMLElement;
+    stubWidth(trigger, 240);
+    fireEvent.click(trigger);
+    flush();
+    flush();
+
+    const content = bySlot("combobox-content");
+    expect(content?.parentElement?.style.width).toBe("240px");
+  });
+
   it("额外属性透传到内容层", () => {
     renderContent({}, { "data-custom": "x" });
+
+    flush();
 
     expect(bySlot("combobox-content")).toHaveAttribute("data-custom", "x");
   });
@@ -89,6 +130,8 @@ describe("ComboboxContent - 外点关闭", () => {
 
     fireEvent.pointerDown(document.body);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -98,6 +141,8 @@ describe("ComboboxContent - 外点关闭", () => {
 
     fireEvent.pointerDown(comboboxInput());
 
+    flush();
+
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
@@ -106,6 +151,8 @@ describe("ComboboxContent - 外点关闭", () => {
     renderContent({ onOpenChange });
 
     fireEvent.pointerDown(bySlot("combobox-list") as HTMLElement);
+
+    flush();
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -121,6 +168,8 @@ describe("ComboboxContent - 外点关闭", () => {
     ));
 
     fireEvent.pointerDown(document.body);
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
@@ -140,11 +189,14 @@ describe("ComboboxContent - 外点关闭", () => {
     ));
 
     fireEvent.pointerDown(document.body);
+    flush();
     expect(onOpenChange).toHaveBeenCalledTimes(1);
 
     setOpen(false);
     await Promise.resolve();
     fireEvent.pointerDown(document.body);
+
+    flush();
 
     expect(onOpenChange).toHaveBeenCalledTimes(1);
   });

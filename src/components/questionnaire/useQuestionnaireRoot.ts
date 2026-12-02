@@ -1,4 +1,10 @@
-import { createEffect, createSignal, type Accessor } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onFlush,
+  type Accessor,
+} from "solid-js";
 import type { QuestionnaireRootContextValue } from "./questionnaire.context";
 import type {
   QuestionnaireItemDefinition,
@@ -30,7 +36,8 @@ interface Options {
 export function useQuestionnaireRoot(options: Options): {
   context: QuestionnaireRootContextValue;
   formProps: {
-    "data-shortcuts": string | undefined;
+    /** shortcuts 属性保持响应式：由 memo 产出，供 form JSX 内读取 */
+    "data-shortcuts": Accessor<string | undefined>;
     onKeyDown: (event: KeyboardEvent) => void;
     onSubmit: (event: SubmitEvent) => void;
     onReset: (event: Event) => void;
@@ -46,6 +53,7 @@ export function useQuestionnaireRoot(options: Options): {
     domVersion,
     controlledItem: options.item,
     internalName,
+    defaultItem: options.defaultItem,
     definitions: options.items,
   });
   const { enabled, activeName, activeItem, total, index, first, last } = view;
@@ -57,16 +65,6 @@ export function useQuestionnaireRoot(options: Options): {
       controlledItem: options.item(),
       defaultItem: options.defaultItem(),
     });
-
-  // 激活项不可用时回退到定义/第一个可用项
-  createEffect(() => {
-    if (options.item() !== undefined) return;
-    const list = enabled();
-    const name = activeName();
-    if (name && list.some((entry) => entry.name === name)) return;
-    const next = resolveName();
-    if (next !== name) setInternalName(next);
-  });
 
   const registerItem = registry.register;
 
@@ -111,7 +109,7 @@ export function useQuestionnaireRoot(options: Options): {
     if (!item || item.required()) return;
     item.skip();
     if (last()) {
-      queueMicrotask(requestSubmit);
+      onFlush(requestSubmit);
       return;
     }
     const list = enabled();
@@ -157,19 +155,24 @@ export function useQuestionnaireRoot(options: Options): {
     });
   };
 
-  // 导航后聚焦新激活项(或它的首个答案控件)
-  createEffect(() => {
-    const name = activeName();
-    if (!pendingFocus || pendingFocus.name !== name) return;
-    const target = pendingFocus.target;
-    pendingFocus = null;
-    const handle = enabled().find((item) => item.name === name);
-    if (!handle) return;
-    queueMicrotask(() => {
-      if (target === "invalid") handle.focusInvalid();
-      else handle.focus();
-    });
-  });
+  // 导航后聚焦新激活项(或它的首个答案控件)。排到本轮 flush 结束后执行，
+  // 子项挂载完成后再 focus；同一 flush 内多次导航以最后一次为准。
+  createEffect(
+    () => ({ name: activeName(), list: enabled() }),
+    (state) => {
+      if (!pendingFocus || pendingFocus.name !== state.name) return;
+      const target = pendingFocus.target;
+      pendingFocus = null;
+      const handle = state.list.find((item) => item.name === state.name);
+      if (!handle) return;
+      // effect apply 时子项可能尚未挂载；排到本轮 flush 结束后再聚焦。
+      // 同一 flush 内多次导航时 onFlush 按注册顺序执行，自然以最后一次为准。
+      onFlush(() => {
+        if (target === "invalid") handle.focusInvalid();
+        else handle.focus();
+      });
+    },
+  );
 
   const context: QuestionnaireRootContextValue = {
     state: () => ({
@@ -194,7 +197,7 @@ export function useQuestionnaireRoot(options: Options): {
   return {
     context,
     formProps: {
-      "data-shortcuts": options.shortcuts(),
+      "data-shortcuts": createMemo(() => options.shortcuts()),
       onKeyDown: handleKeyDown,
       onSubmit: handleSubmit,
       onReset: handleReset,

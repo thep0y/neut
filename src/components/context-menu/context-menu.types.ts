@@ -1,5 +1,5 @@
 import type { Accessor } from "solid-js";
-import type { ReferenceElement, VirtualElement } from "~/lib";
+import type { VirtualElement } from "~/lib";
 
 /**
  * Base UI 的 `Side`,额外支持逻辑方向 `inline-start` / `inline-end`。
@@ -39,8 +39,6 @@ export type ContextMenuChangeEventReason =
   | "none";
 
 /**
- * 对齐 Base UI 的 `ChangeEventDetails`。`cancel()` / `allowPropagation()` 用于在
- * 回调里干预组件的默认行为;Solid 下事件已派发,`allowPropagation` 只作为 API
  * 对齐保留(本实现不主动阻止事件传播)。
  */
 export interface ContextMenuChangeEventDetails<
@@ -52,9 +50,7 @@ export interface ContextMenuChangeEventDetails<
   /** 阻止组件处理本次变更(例如受控模式下不关闭) */
   cancel: () => void;
   /** API 对齐保留:允许事件继续传播 */
-  allowPropagation: () => void;
   readonly isCanceled: boolean;
-  readonly isPropagationAllowed: boolean;
 }
 
 /** 一个已挂载菜单项在运行时的元信息,供键盘导航 / 无障碍 / 子菜单联动使用 */
@@ -86,6 +82,8 @@ export interface ContextMenuContextValue {
   /** 右键菜单的虚拟锚点(鼠标坐标) */
   anchor: Accessor<VirtualElement | undefined>;
   contentId: string;
+  /** 触发器的稳定 id，供 popup 的 aria-labelledby 使用 */
+  triggerId?: string;
   /** 关闭后是否把焦点还给触发器(Base UI Popup.finalFocus 的布尔子集) */
   finalFocus: Accessor<boolean>;
   setFinalFocus: (value: boolean) => void;
@@ -179,10 +177,12 @@ export interface ContextMenuSubmenuContextValue {
 }
 
 /** RadioGroup 共享给 RadioItem 的选中状态 */
-export interface ContextMenuRadioGroupContextValue {
-  value: Accessor<any>;
+export interface ContextMenuRadioGroupContextValue<
+  TValue extends string = string,
+> {
+  value: Accessor<TValue | undefined>;
   /** 返回 false 表示 onValueChange 里 cancel() 了本次变更 */
-  setValue: (value: any, event?: Event) => boolean;
+  setValue: (value: TValue, event?: Event) => boolean;
   disabled: Accessor<boolean>;
 }
 
@@ -190,15 +190,4 @@ export interface ContextMenuRadioGroupContextValue {
 export interface ContextMenuGroupContextValue {
   labelId: Accessor<string | undefined>;
   setLabelId: (id: string | undefined) => void;
-}
-
-/** Popup 定位所需的最小配置 */
-export interface ContextMenuPositioningOptions {
-  reference: Accessor<ReferenceElement | undefined>;
-  side: Accessor<ContextMenuSide>;
-  align: Accessor<ContextMenuAlign>;
-  sideOffset: Accessor<number>;
-  alignOffset: Accessor<number>;
-  collisionPadding: Accessor<number>;
-  dir: Accessor<"ltr" | "rtl" | "auto" | undefined>;
 }

@@ -1,53 +1,57 @@
-import { createUniqueId, splitProps } from "solid-js";
-import { clsx } from "~/utils";
+import { createUniqueId, omit } from "solid-js";
+import { clsx, dataBoolean } from "~/utils";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { AccordionItemContext } from "./AccordionItem.context";
 import type { AccordionItemProps } from "./AccordionItem.types";
 import s from "./AccordionItem.styles";
 
 export const AccordionItem = (props: AccordionItemProps) => {
-  const { orientation, isOpen, disabled } = useAccordionContext();
+  const ctx = useAccordionContext("AccordionItem");
 
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "value",
     "onOpenChange",
     "disabled",
     "class",
-    "classList",
     "children",
-  ]);
+  );
 
   const id = createUniqueId();
   const triggerId = `accordion-trigger-${id}`;
   const contentId = `accordion-content-${id}`;
 
-  const value = () => local.value ?? id;
+  const value = () => props.value ?? id;
 
-  const open = () => isOpen(value());
-  const isDisabled = () => disabled() || !!local.disabled;
+  const open = () => ctx.isOpen(value());
+  const isDisabled = () => ctx.disabled() || !!props.disabled;
 
   return (
     <div
-      class={clsx(s, local.class)}
-      classList={local.classList}
+      class={[clsx(s, props.class)]}
       data-slot="accordion-item"
-      data-orientation={orientation}
-      data-open={open()}
+      data-orientation={ctx.orientation}
+      data-open={dataBoolean(open())}
       data-disabled={isDisabled() ? "" : null}
       {...others}
     >
-      <AccordionItemContext.Provider
+      <AccordionItemContext
         value={{
-          value: value(),
+          // value / onOpenChange 都用 getter 读取，props 变化时消费者能拿到最新值
+          get value() {
+            return value();
+          },
           triggerId,
           contentId,
           open,
           disabled: isDisabled,
-          onOpenChange: local.onOpenChange,
+          get onOpenChange() {
+            return props.onOpenChange;
+          },
         }}
       >
-        {local.children}
-      </AccordionItemContext.Provider>
+        {props.children}
+      </AccordionItemContext>
     </div>
   );
 };

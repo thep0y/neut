@@ -1,9 +1,9 @@
-import type { JSX } from "solid-js";
 import { clsx } from "~/utils";
 import { useScrollEdges } from "~/hooks";
 import { ScrollArrowButton } from "./ScrollArrowButton";
 import { useHoverScroll } from "./useHoverScroll";
 import type { ScrollArrowsProps } from "./ScrollArrows.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * 列表/菜单弹层通用的滚动提示：隐藏原生滚动条后，在上/下沿叠加箭头，

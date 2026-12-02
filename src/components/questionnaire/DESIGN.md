@@ -68,11 +68,16 @@ Questionnaire (form)              # Root:激活项、进度、导航、校验、
   Enter 或 Mod+Enter 提交。
 - **答案**:`QuestionnaireChoice`(单选 radio / `multiple` 时 checkbox)、`QuestionnaireInput`
   (选中后才带 `name` 参与 FormData,未选中用 `form=""` 排除)。
-- **选中模型**:Item 维护选中集合;受控 `checked` 走 `syncControlledAnswerSelection`,
+- **答案控件状态**:禁用态由 `registerAnswerDisabled` 取值器提供，`status` memo
+  直接读取，不再用 effect 把 disabled 回写进 `answers` 快照（避免 runtime 变化时
+  先按旧 answers 渲染再补写，即 EFFECT_RELAY_TEAR）。
+- **选中模型**:Item 维护内部选中集合;受控 `checked`/输入 `value` 通过
+  `registerControlledAnswer` 登记取值器，由 `selections` memo 在同一次 flush 内派生，
+  不再用 effect 回写（避免 EFFECT_RELAY_TEAR）；
   非受控走 `setAnswerSelectionFromInteraction`;`defaultChecked`/`defaultValue` 注册为默认值,
   reset 时恢复。
 - **校验**:`required` + `invalid` + `touched`;`noValidate` 默认 true(组件校验),
-  传 `noValidate={false}` 时才额外走原生 `validity`/`reportValidity`。
+  传 `novalidate={false}` 时才额外走原生 `validity`/`reportValidity`。
 - **状态**:`unanswered` / `answered` / `skipped`,`onStatusChange` 在变化时回调;
   `invalid` 时 `aria-invalid`、错误 `role="alert"` 并接入 `aria-describedby`。
 - **快捷键**:`shortcuts="letters" | "numbers"`;优先用 `items` 定义里的 choice 顺序,

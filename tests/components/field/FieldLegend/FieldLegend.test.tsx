@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { FieldLegend } from "~/components/field/FieldLegend/FieldLegend";
+import { flush } from "solid-js";
 
 /** FieldLegend：fieldset 的图例，默认 variant=legend。 */
 describe("FieldLegend", () => {
@@ -8,8 +9,12 @@ describe("FieldLegend", () => {
     const { container } = render(() => <FieldLegend>收货信息</FieldLegend>);
     const element = container.querySelector('[data-slot="field-legend"]');
 
+    flush();
+
     expect(element?.tagName).toBe("LEGEND");
+    flush();
     expect(element?.getAttribute("data-variant")).toBe("legend");
+    flush();
     expect(element?.className).toContain("data-[variant=legend]:text-base");
   });
 
@@ -17,18 +22,25 @@ describe("FieldLegend", () => {
     const { container } = render(() => <FieldLegend variant="label" />);
     const element = container.querySelector('[data-slot="field-legend"]');
 
+    flush();
+
     expect(element?.getAttribute("data-variant")).toBe("label");
+    flush();
     expect(element?.className).toContain("data-[variant=label]:text-sm");
   });
 
   it("合并 class / classList 并透传其余属性", () => {
     const { container } = render(() => (
-      <FieldLegend class="my-legend" classList={{ "is-bold": true }} id="lg" />
+      <FieldLegend class={["my-legend", { "is-bold": true }]} id="lg" />
     ));
     const element = container.querySelector('[data-slot="field-legend"]');
 
+    flush();
+
     expect(element?.className).toContain("my-legend");
+    flush();
     expect(element?.className).toContain("is-bold");
+    flush();
     expect(element?.id).toBe("lg");
   });
 });

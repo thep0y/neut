@@ -30,6 +30,10 @@ const [value, setValue] = createSignal<(typeof items)[number] | null>(null);
 </Combobox>;
 ```
 
+## 子部件
+
+`ComboboxTrigger` 默认 `aria-label="Toggle options"`（图标按钮必须有可访问名称），可用 `aria-label` 覆盖。
+
 ## 根 props
 
 | Prop | 类型 | 说明 |
@@ -40,7 +44,7 @@ const [value, setValue] = createSignal<(typeof items)[number] | null>(null);
 | `onValueChange` | `(value, details) => void` | `details.reason`：item-press / trigger-press / clear-press / input-change / chip-remove / none |
 | `open` / `defaultOpen` / `onOpenChange` | — | 开合；`details.reason`：trigger-press / input-focus / input-change / item-press / clear-press / escape-key / outside-press / none |
 | `itemToStringValue` | `(item) => string` | 过滤与展示用；默认 `String(item)` |
-| `autoHighlight` | `boolean` | 类型中已声明，但当前实现**尚未接线**（打开时 `activeIndex` 仍为 -1）。不要依赖它做首项高亮 |
+| `autoHighlight` | `boolean` | 打开或过滤结果变化时自动高亮第一个可用项；无可用项时不设置 `aria-activedescendant` |
 | `lockScroll` | `boolean`（默认 true） | 打开时锁页面滚动，面板自身仍可滚 |
 
 根组件不渲染 DOM，只提供 context。
@@ -55,12 +59,12 @@ const [value, setValue] = createSignal<(typeof items)[number] | null>(null);
 | `ComboboxContent` | 浮层容器；`side`、`align`、`sideOffset`、`alignOffset` |
 | `ComboboxList` | `role="listbox"`；`children` 可传 `(item, index) => JSX` |
 | `ComboboxItem` | `role="option"`；`value`、`disabled` |
-| `ComboboxEmpty` | 空状态；当前实现自带 `hidden` 类，需要调用方用 `class` 覆盖才会显示 |
+| `ComboboxEmpty` | 空状态；仅在 `filteredItems` 为空时由 `<Show>` 渲染，不需要额外 `hidden` 覆盖 |
 | `ComboboxGroup` / `ComboboxLabel` | 分组与标题 |
 | `ComboboxCollection` | 渲染 `items` 或 context items，并做本地过滤 |
 | `ComboboxSeparator` | 分隔线 |
 | `ComboboxChips` / `ComboboxChip` / `ComboboxChipsInput` | 多选 chip 输入；Chip 的 `showRemove` 默认 true |
-| `useComboboxAnchor()` | 返回一个 ref 设置函数，便于自定义锚点 |
+| `useComboboxAnchor()` | 返回 `[anchor, setAnchor]` 信号对，便于把自定义元素登记为锚点 |
 
 ## 键盘
 

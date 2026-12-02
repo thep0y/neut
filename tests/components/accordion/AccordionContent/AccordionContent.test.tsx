@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
-import { describe, expect, it } from "vitest";
+import { createSignal, flush } from "solid-js";
+import { describe, expect, it, vi } from "vitest";
 import { Accordion } from "~/components/accordion/Accordion/Accordion";
 import { AccordionContent } from "~/components/accordion/AccordionContent/AccordionContent";
 import { AccordionItem } from "~/components/accordion/AccordionItem/AccordionItem";
@@ -18,7 +18,7 @@ function renderContent(
     <Accordion {...rootProps}>
       <AccordionItem {...itemProps}>
         <AccordionTrigger>标题</AccordionTrigger>
-        <AccordionContent class="my-content" classList={{ "is-open": true }}>
+        <AccordionContent class={["my-content", { "is-open": true }]}>
           <p data-testid="body">内容</p>
         </AccordionContent>
       </AccordionItem>
@@ -33,7 +33,7 @@ function renderContent(
 
 /** 模拟收起动画结束事件 */
 function endCollapseAnimation(element: HTMLElement) {
-  const event = new Event("animationend", { bubbles: true });
+  const event = new Event("animationend", { bubbles: true, cancelable: true });
   Object.defineProperty(event, "animationName", { value: "accordion-up" });
   fireEvent(element, event);
 }
@@ -42,6 +42,8 @@ describe("AccordionContent - 挂载与卸载", () => {
   it("初始关闭时不渲染内容", () => {
     const { panel } = renderContent();
 
+    flush();
+
     expect(panel()).toBeNull();
   });
 
@@ -49,26 +51,39 @@ describe("AccordionContent - 挂载与卸载", () => {
     const { panel } = renderContent({ value: "a" }, { defaultValue: ["a"] });
     const element = panel()!;
 
+    flush();
+
     expect(element).not.toBeNull();
+    flush();
     expect(element.getAttribute("role")).toBe("region");
+    flush();
     expect(element.getAttribute("aria-labelledby")).toMatch(
       /^accordion-trigger-/,
     );
+    flush();
     expect(element.id).toMatch(/^accordion-content-/);
+    flush();
     expect(element.getAttribute("data-open")).toBe("true");
+    flush();
     expect(element.getAttribute("data-orientation")).toBe("vertical");
   });
 
   it("keepMounted 时初始就挂在 DOM 里并带 hidden", () => {
     const { panel } = renderContent({ value: "a" }, { keepMounted: true });
 
+    flush();
+
     expect(panel()).not.toBeNull();
+    flush();
     expect(panel()).toHaveAttribute("hidden");
+    flush();
     expect(panel()).toHaveAttribute("data-open", "false");
   });
 
   it("hiddenUntilFound 时关闭态用 hidden=until-found", () => {
     const { panel } = renderContent({ value: "a" }, { hiddenUntilFound: true });
+
+    flush();
 
     expect(panel()).toHaveAttribute("hidden", "until-found");
   });
@@ -83,9 +98,13 @@ describe("AccordionContent - 挂载与卸载", () => {
     )!;
 
     fireEvent.click(trigger);
+
+    flush();
+    flush();
     expect(panel()).toHaveAttribute("data-open", "false");
 
     endCollapseAnimation(panel()!);
+    flush();
     expect(panel()).not.toBeNull();
   });
 
@@ -96,14 +115,22 @@ describe("AccordionContent - 挂载与卸载", () => {
     )!;
 
     fireEvent.click(trigger);
+
+    flush();
+    flush();
     expect(panel()).not.toBeNull();
+    flush();
     expect(panel()?.getAttribute("data-open")).toBe("true");
 
     fireEvent.click(trigger);
+
+    flush();
     // 收起时 data-open 已是 false，但仍挂在 DOM 上等待动画
+    flush();
     expect(panel()?.getAttribute("data-open")).toBe("false");
 
     endCollapseAnimation(panel()!);
+    flush();
     expect(panel()).toBeNull();
   });
 
@@ -113,11 +140,15 @@ describe("AccordionContent - 挂载与卸载", () => {
       "[data-accordion-trigger]",
     )!;
     fireEvent.click(trigger);
+    flush();
     fireEvent.click(trigger);
+    flush();
 
     const event = new Event("animationend", { bubbles: true });
     Object.defineProperty(event, "animationName", { value: "fade-out" });
     fireEvent(panel()!, event);
+
+    flush();
 
     expect(panel()).not.toBeNull();
   });
@@ -129,14 +160,21 @@ describe("AccordionContent - 挂载与卸载", () => {
     )!;
 
     fireEvent.click(trigger);
+
+    flush();
     const first = panel()!.style.getPropertyValue("--accordion-panel-height");
     fireEvent.click(trigger);
+    flush();
     endCollapseAnimation(panel()!);
     fireEvent.click(trigger);
+    flush();
+
+    flush();
 
     expect(
       panel()!.style.getPropertyValue("--accordion-panel-height"),
     ).not.toBe("");
+    flush();
     expect(first).toBe(
       panel()!.style.getPropertyValue("--accordion-panel-height"),
     );
@@ -147,6 +185,8 @@ describe("AccordionContent - 高度与样式", () => {
   it("挂载后写入测量到的高度变量（jsdom 为 0px）", () => {
     const { panel } = renderContent({ value: "a" }, { defaultValue: ["a"] });
 
+    flush();
+
     expect(panel()!.style.getPropertyValue("--accordion-panel-height")).toBe(
       "0px",
     );
@@ -156,8 +196,12 @@ describe("AccordionContent - 高度与样式", () => {
     const { panel } = renderContent({ value: "a" }, { defaultValue: ["a"] });
     const wrapper = panel()!.firstElementChild as HTMLElement;
 
+    flush();
+
     expect(wrapper.className).toContain("my-content");
+    flush();
     expect(wrapper.className).toContain("is-open");
+    flush();
     expect(panel()!.className).not.toContain("my-content");
   });
 
@@ -176,8 +220,12 @@ describe("AccordionContent - 高度与样式", () => {
       '[data-slot="accordion-content"]',
     )!;
 
+    flush();
+
     expect(panel.id).toBe("panel-a");
+    flush();
     expect(panel.getAttribute("data-custom")).toBe("yes");
+    flush();
     expect(view.getByTestId("inner")).toBeInTheDocument();
   });
 
@@ -198,12 +246,58 @@ describe("AccordionContent - 高度与样式", () => {
         '[data-slot="accordion-content"]',
       );
 
+    flush();
+
     expect(panel()).not.toBeNull();
 
     setValue([]);
+    flush();
     expect(panel()?.getAttribute("data-open")).toBe("false");
 
     endCollapseAnimation(panel()!);
+    flush();
     expect(panel()).toBeNull();
+  });
+});
+
+describe("AccordionContent - 用户回调与 style", () => {
+  it("style 与内部高度变量合并，onAnimationEnd 可 preventDefault 接管退场", () => {
+    const onAnimationEnd = vi.fn((event: Event) => event.preventDefault());
+    const view = render(() => (
+      <Accordion defaultValue={["a"]}>
+        <AccordionItem value="a">
+          <AccordionTrigger>标题</AccordionTrigger>
+          <AccordionContent
+            style={{ "background-color": "red" }}
+            onAnimationEnd={onAnimationEnd}
+          >
+            <span>正文</span>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const panel = () =>
+      view.container.querySelector<HTMLElement>(
+        '[data-slot="accordion-content"]',
+      );
+
+    flush();
+
+    expect(panel()!.style.backgroundColor).toBe("red");
+    expect(
+      panel()!.style.getPropertyValue("--accordion-panel-height"),
+    ).not.toBe("");
+
+    fireEvent.click(view.container.querySelector("button")!);
+    flush();
+    expect(panel()!.getAttribute("data-open")).toBe("false");
+
+    endCollapseAnimation(panel()!);
+    flush();
+
+    expect(onAnimationEnd).toHaveBeenCalledTimes(1);
+    expect(onAnimationEnd.mock.calls[0]?.[0]?.defaultPrevented).toBe(true);
+    // 用户 preventDefault 后内部不再把 mounted 标记为结束，内容保留。
+    expect(panel()).not.toBeNull();
   });
 });

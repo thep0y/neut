@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { VIEWPORT, consistentState, rect } from "~tests/test-utils";
+import {
+  VIEWPORT,
+  consistentState,
+  middlewareState,
+  rect,
+} from "~tests/test-utils";
 import { flip } from "@neut/positioner/middleware/flip";
 
 describe("flip", () => {
@@ -96,6 +101,54 @@ describe("flip", () => {
         boundary: tiny,
       }),
     );
+
+    expect(result.reset).toEqual({ placement: "top" });
+  });
+
+  it("offset 参与比较：候选与当前用同一套偏移，不会被 2×offset 误导", () => {
+    // 视口高 200、浮层高 100、参照物 y=50..150，sideOffset=10：
+    //   bottom: 理想 150..250，+10 => 160..260 => 溢出 60
+    //   top:    理想 -50..50，-10 => -60..40 => 溢出 60
+    // 两侧真实溢出相同，不应翻转（旧实现用「当前含 offset、候选不含 offset」
+    // 比较，会误判 top 只溢出 50 而翻过去，反而更差）。
+    const boundary = rect(0, 0, 1000, 200);
+    const base = consistentState({
+      placement: "bottom",
+      reference: rect(400, 50, 100, 100),
+      floating: rect(0, 0, 100, 100),
+      boundary,
+    });
+    const state = middlewareState({
+      x: base.x,
+      y: base.y + 10,
+      placement: "bottom",
+      reference: rect(400, 50, 100, 100),
+      floating: rect(0, 0, 100, 100),
+      middlewareData: { offset: { mainAxis: 10, crossAxis: 0 } },
+    });
+
+    const result = flip({ boundary, fallbackPlacements: ["top"] }).fn(state);
+
+    expect(result.reset).toBeUndefined();
+  });
+
+  it("offset 让当前溢出而候选确实放得下时仍然翻转", () => {
+    const boundary = VIEWPORT;
+    const base = consistentState({
+      placement: "bottom",
+      reference: rect(400, 750, 100, 40),
+      floating: rect(0, 0, 200, 100),
+    });
+    const state = middlewareState({
+      x: base.x,
+      y: base.y + 6,
+      placement: "bottom",
+      reference: rect(400, 750, 100, 40),
+      floating: rect(0, 0, 200, 100),
+      middlewareData: { offset: { mainAxis: 6, crossAxis: 0 } },
+    });
+
+    const result = flip({ boundary, fallbackPlacements: ["top"] }).fn(state);
 
     expect(result.reset).toEqual({ placement: "top" });
   });

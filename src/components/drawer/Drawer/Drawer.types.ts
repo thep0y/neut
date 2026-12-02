@@ -1,4 +1,5 @@
 import type { Accessor, ParentProps } from "solid-js";
+import type { ValidComponent } from "@solidjs/web";
 import type { BaseProps, PolymorphicProps } from "~/types";
 
 export type DrawerSwipeDirection = "up" | "down" | "left" | "right";
@@ -16,9 +17,7 @@ export interface DrawerChangeEventDetails {
   event?: Event;
   trigger?: Element;
   cancel: () => void;
-  allowPropagation: () => void;
   readonly isCanceled: boolean;
-  readonly isPropagationAllowed: boolean;
 }
 
 export interface DrawerProps extends ParentProps {
@@ -44,7 +43,6 @@ export interface DrawerContextValue {
   setOpen: (open: boolean, reason: DrawerChangeReason, event?: Event) => void;
   /** 关闭时保留挂载直到退场动画结束 */
   show: Accessor<boolean>;
-  setShow: (show: boolean) => void;
   modal: Accessor<boolean>;
   swipeDirection: Accessor<DrawerSwipeDirection>;
   showSwipeHandle: Accessor<boolean>;
@@ -61,9 +59,7 @@ export interface DrawerContextValue {
   restoreFocus: () => void;
 }
 
-export type DrawerTriggerProps<
-  T extends import("solid-js").ValidComponent = "button",
-> = PolymorphicProps<T, BaseProps>;
-export type DrawerCloseProps<
-  T extends import("solid-js").ValidComponent = "button",
-> = PolymorphicProps<T, BaseProps>;
+export type DrawerTriggerProps<T extends ValidComponent = "button"> =
+  PolymorphicProps<T, BaseProps>;
+export type DrawerCloseProps<T extends ValidComponent = "button"> =
+  PolymorphicProps<T, BaseProps>;

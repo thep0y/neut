@@ -19,7 +19,7 @@
 | ---------- | ---------------------------------------------- | ------------------------------------------------------------------- |
 | 类型契约   | `TimePicker/TimePicker.types.ts`               | 只声明 props / context / 事件详情类型                               |
 | 纯时间算法 | `TimePicker/time-picker.utils.ts`              | 选项生成、单位读写、12/24 换算、格式化(无 Solid 依赖,可独立测试)    |
-| 事件详情   | `TimePicker/create-change-event-details.ts`    | 构造 `cancel()` / `isCanceled` 语义                                 |
+| 事件详情   | `~/utils` `createChangeEventDetails`           | 构造 `cancel()` / `isCanceled` 语义                                 |
 | 唯一状态源 | `TimePicker/TimePicker.context.ts`             | 受控/非受控值、派生选项、列注册表、Context + `useTimePickerContext` |
 | 根组装     | `TimePicker/TimePicker.tsx`                    | 组装 Provider + Popover,默认/自定义子组件二选一                     |
 | 触发器     | `TimePickerTrigger/TimePickerTrigger.tsx`      | 复用 `PopoverTrigger` 的 ARIA 与引用,展示格式化时间                 |
@@ -41,7 +41,6 @@ src/components/time-picker/
 │   ├── TimePicker.types.ts
 │   ├── TimePicker.context.ts      # createTimePickerState + Context + hook
 │   ├── time-picker.utils.ts
-│   └── create-change-event-details.ts
 ├── TimePickerTrigger/
 ├── TimePickerContent/
 ├── TimePickerColumn/              # useTimePickerColumn.ts 为交互算法
@@ -80,7 +79,7 @@ interface TimePickerProps extends ParentProps {
 ```
 
 - `onValueChange` 第二参对齐仓库既有的 `ChangeEventDetails`(`reason` / `event`
-  / `trigger` / `cancel()` / `allowPropagation()` / `isCanceled`)。
+  / `trigger` / `cancel()` / `isCanceled`)。
 - `TimePickerContextValue` 暴露 `value` / `setUnitValue` / `units` / `getOptions`
   / `getUnitValue` / `getUnitLabel` / `activeUnit` / 列注册表,供自定义子组件复用。
 

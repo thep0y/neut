@@ -1,16 +1,23 @@
-import { Show, splitProps } from "solid-js";
+import { Show, omit } from "solid-js";
 import type { CollapsibleContentProps } from "./CollapsibleContent.types";
 import { useCollapsibleContext } from "../Collapsible";
 
 export const CollapsibleContent = (props: CollapsibleContentProps) => {
-  const { open } = useCollapsibleContext();
+  const { open, contentId, keepMounted } = useCollapsibleContext();
+  // 条目级覆盖根默认值；两者都为 false 时关闭即卸载。
+  const keep = () => props.keepMounted ?? keepMounted();
 
-  const [local, others] = splitProps(props, ["children"]);
+  const others = omit(props, "children", "keepMounted");
 
   return (
-    <Show when={open()}>
-      <div data-slot="collapsible-content" {...others}>
-        {local.children}
+    <Show when={open() || keep()}>
+      <div
+        data-slot="collapsible-content"
+        id={contentId}
+        hidden={!open()}
+        {...others}
+      >
+        {props.children}
       </div>
     </Show>
   );

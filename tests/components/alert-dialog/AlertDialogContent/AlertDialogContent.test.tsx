@@ -1,5 +1,4 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { AlertDialog } from "~/components/alert-dialog/AlertDialog/AlertDialog";
 import { AlertDialogContent } from "~/components/alert-dialog/AlertDialogContent/AlertDialogContent";
@@ -9,6 +8,8 @@ import {
   dialogContextWrapper,
   fakeDialogContext,
 } from "~tests/components/alert-dialog/test-utils";
+import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -48,10 +49,16 @@ describe("AlertDialogContent - 渲染与 ARIA", () => {
       open: true,
     });
 
+    flush();
+
     expect(surface().tagName).toBe("DIV");
+    flush();
     expect(surface()).toHaveAttribute("role", "alertdialog");
+    flush();
     expect(surface()).toHaveAttribute("data-slot", "alert-dialog-content");
+    flush();
     expect(surface()).toHaveAttribute("data-size", "default");
+    flush();
     expect(surface()).toHaveTextContent("正文");
   });
 
@@ -60,6 +67,8 @@ describe("AlertDialogContent - 渲染与 ARIA", () => {
       show: true,
       open: true,
     });
+
+    flush();
 
     expect(surface()).toHaveAttribute("data-size", "sm");
   });
@@ -72,6 +81,7 @@ describe("AlertDialogContent - 渲染与 ARIA", () => {
         open: true,
       },
     );
+    flush();
     expect(surface()).toHaveAttribute("data-open", "true");
 
     unmount();
@@ -79,6 +89,7 @@ describe("AlertDialogContent - 渲染与 ARIA", () => {
       show: true,
       open: false,
     });
+    flush();
     expect(surface()).toHaveAttribute("data-open", "false");
   });
 
@@ -97,21 +108,26 @@ describe("AlertDialogContent - 渲染与 ARIA", () => {
     const description = document.querySelector(
       '[data-slot="alert-dialog-description"]',
     )!;
+    flush();
     expect(surface().getAttribute("aria-labelledby")).toBe(title.id);
+    flush();
     expect(surface().getAttribute("aria-describedby")).toBe(description.id);
   });
 
   it("合并外部 class 与 classList", () => {
     renderIn(
       () => (
-        <AlertDialogContent class="my-content" classList={{ "is-tight": true }}>
+        <AlertDialogContent class={["my-content", { "is-tight": true }]}>
           正文
         </AlertDialogContent>
       ),
       { show: true, open: true },
     );
 
+    flush();
+
     expect(surface()).toHaveClass("my-content");
+    flush();
     expect(surface()).toHaveClass("is-tight");
   });
 
@@ -120,6 +136,8 @@ describe("AlertDialogContent - 渲染与 ARIA", () => {
       { overlayClass: "my-overlay", children: "正文" },
       { show: true, open: true },
     );
+
+    flush();
 
     expect(document.querySelector('[data-slot="dialog-overlay"]')).toHaveClass(
       "my-overlay",
@@ -146,7 +164,10 @@ describe("AlertDialogContent - 必须显式选择", () => {
     fireEvent.pointerDown(overlay);
     fireEvent.click(overlay);
 
+    flush();
+
     expect(setOpen).not.toHaveBeenCalled();
+    flush();
     expect(surface()).toHaveAttribute("data-open", "true");
   });
 
@@ -159,8 +180,11 @@ describe("AlertDialogContent - 必须显式选择", () => {
     const overlay = document.querySelector(
       '[data-slot="dialog-overlay"]',
     ) as HTMLElement;
+    flush();
     expect(overlay).toHaveAttribute("role", "presentation");
+    flush();
     expect(overlay).toHaveAttribute("aria-hidden", "true");
+    flush();
     expect(overlay).toHaveAttribute("data-open", "true");
   });
 });
@@ -174,6 +198,8 @@ describe("AlertDialogContent - overlayClass（回归）", () => {
         <AlertDialogContent overlayClass="my-overlay">内容</AlertDialogContent>
       </AlertDialog>
     ));
+
+    flush();
 
     expect(document.querySelector(".my-overlay")).not.toBeNull();
   });

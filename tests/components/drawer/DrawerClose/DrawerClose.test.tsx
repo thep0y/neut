@@ -1,11 +1,12 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { DrawerClose } from "~/components/drawer/DrawerClose/DrawerClose";
 import {
   drawerContextWrapper,
   fakeDrawerContext,
 } from "~tests/components/drawer/test-utils";
+import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -21,7 +22,10 @@ describe("DrawerClose", () => {
     const { getByRole } = renderIn(() => <DrawerClose>关闭抽屉</DrawerClose>);
     const close = getByRole("button", { name: "关闭抽屉" });
 
+    flush();
+
     expect(close.tagName).toBe("BUTTON");
+    flush();
     expect(close).toHaveAttribute("data-slot", "drawer-close");
   });
 
@@ -31,6 +35,8 @@ describe("DrawerClose", () => {
         关闭抽屉
       </DrawerClose>
     ));
+
+    flush();
 
     expect(getByRole("link", { name: "关闭抽屉" }).tagName).toBe("A");
   });
@@ -44,7 +50,10 @@ describe("DrawerClose", () => {
 
     fireEvent.click(getByRole("button", { name: "关闭抽屉" }));
 
+    flush();
+
     expect(setOpen).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false, "close-press");
   });
 
@@ -55,6 +64,8 @@ describe("DrawerClose", () => {
     });
 
     fireEvent.click(getByRole("button", { name: "关闭抽屉" }));
+
+    flush();
 
     expect(setOpen).toHaveBeenCalledWith(false, "close-press");
   });
@@ -73,7 +84,10 @@ describe("DrawerClose", () => {
 
     fireEvent.click(getByText("关闭抽屉"));
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false, "close-press");
   });
 
@@ -89,6 +103,8 @@ describe("DrawerClose", () => {
       </DrawerClose>
     ));
     const close = getByRole("button", { name: "关闭抽屉" });
+
+    flush();
 
     expect(userRef).toHaveBeenCalledWith(close);
   });

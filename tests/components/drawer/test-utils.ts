@@ -18,7 +18,6 @@ export function fakeDrawerContext(
     open: () => false,
     setOpen: () => {},
     show: () => false,
-    setShow: () => {},
     modal: () => true,
     swipeDirection: () => "down",
     showSwipeHandle: () => false,
@@ -40,7 +39,7 @@ export function fakeDrawerContext(
 /** DrawerContext 的 Provider 包装（用 createComponent 以免把 JSX 带进 .ts 文件） */
 export function drawerContextWrapper(value: DrawerContextValue) {
   return (props: ParentProps) =>
-    createComponent(DrawerContext.Provider, {
+    createComponent(DrawerContext, {
       value,
       get children() {
         return props.children;

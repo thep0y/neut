@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { MessageFooter } from "~/components/message/MessageFooter/MessageFooter";
+import { flush } from "solid-js";
 
 function footerOf(container: HTMLElement): HTMLElement {
   return container.querySelector('[data-slot="message-footer"]') as HTMLElement;
@@ -12,9 +13,14 @@ describe("MessageFooter", () => {
     const { container } = render(() => <MessageFooter />);
     const element = footerOf(container);
 
+    flush();
+
     expect(element.tagName).toBe("DIV");
+    flush();
     expect(element.getAttribute("data-slot")).toBe("message-footer");
+    flush();
     expect(element.classList.contains("px-3")).toBe(true);
+    flush();
     expect(element.classList.contains("text-xs")).toBe(true);
   });
 
@@ -22,9 +28,12 @@ describe("MessageFooter", () => {
     const { container } = render(() => <MessageFooter />);
     const element = footerOf(container);
 
+    flush();
+
     expect(
       element.classList.contains("group-data-[align=end]/message:justify-end"),
     ).toBe(true);
+    flush();
     expect(
       element.classList.contains("group-has-data-[variant=ghost]/message:px-0"),
     ).toBe(true);
@@ -32,11 +41,14 @@ describe("MessageFooter", () => {
 
   it("合并 class 与 classList", () => {
     const { container } = render(() => (
-      <MessageFooter class="my-footer" classList={{ "is-hidden": true }} />
+      <MessageFooter class={["my-footer", { "is-hidden": true }]} />
     ));
     const element = footerOf(container);
 
+    flush();
+
     expect(element.classList.contains("my-footer")).toBe(true);
+    flush();
     expect(element.classList.contains("is-hidden")).toBe(true);
   });
 
@@ -46,7 +58,10 @@ describe("MessageFooter", () => {
     ));
     const element = footerOf(container);
 
+    flush();
+
     expect(element.getAttribute("aria-live")).toBe("polite");
+    flush();
     expect(element.textContent).toBe("已送达");
   });
 });

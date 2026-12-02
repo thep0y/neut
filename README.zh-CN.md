@@ -92,7 +92,7 @@ export default defineConfig({
 
 ```css
 @import "tailwindcss";
-@import "../node_modules/@neut/ui/dist/ui.css";
+@import "@neut/ui/ui.css";
 ```
 
 > [!NOTE]
@@ -116,7 +116,7 @@ export default defineConfig({
 | `@neut/ui/hooks`             | 公开 hooks                 |
 | `@neut/ui/utils`             | 公开工具函数               |
 | `@neut/ui/components/<name>` | 单个组件入口               |
-| `@neut/ui/dist/ui.css`       | 编译后的样式文件           |
+| `@neut/ui/ui.css`            | 编译后的样式文件           |
 
 ### 4. 方式 A：复制源码（推荐）
 
@@ -124,7 +124,7 @@ export default defineConfig({
 2. 同时复制它依赖的共享模块：`src/utils/`、`src/types/`、`src/hooks/`，浮层组件还需要 `packages/positioner/src/`（把 `@neut/positioner` 映射到该目录；发布包已内置 positioner）。
 3. 少数组件会在内部组合其他组件（例如 `AlertDialog` → `Dialog`、`DatePicker` → `Calendar`/`Popover`/`Button`）；这些依赖也要一起复制，或直接使用包入口。
 4. 保留 `~/*` 别名（或改写 import），让 `~/utils`、`~/types`、`~/hooks`、`~/lib` 能解析。
-5. 复制或引入样式：源码方式用 `src/styles/index.css`，安装包方式用 `@neut/ui/dist/ui.css`。缺少设计 token 与动画工具类时，组件仍能渲染，但会丢失主题色/动效。
+5. 复制或引入样式：源码方式用 `src/styles/index.css`，安装包方式用 `@neut/ui/ui.css`。缺少设计 token 与动画工具类时，组件仍能渲染，但会丢失主题色/动效。
 
 ### 5. 方式 B：作为依赖安装
 

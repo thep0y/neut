@@ -1,5 +1,4 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { AlertDialogAction } from "~/components/alert-dialog/AlertDialogAction/AlertDialogAction";
 import buttonStyles from "~/components/button/Button.styles";
@@ -8,6 +7,8 @@ import {
   dialogContextWrapper,
   fakeDialogContext,
 } from "~tests/components/alert-dialog/test-utils";
+import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -25,9 +26,13 @@ describe("AlertDialogAction", () => {
     ));
     const action = getByRole("button", { name: "确认" });
 
+    flush();
+
     expect(action.tagName).toBe("BUTTON");
+    flush();
     expect(action).toHaveAttribute("data-slot", "alert-dialog-action");
     // AlertDialogAction 不覆盖 Button 的默认变体
+    flush();
     expect(action).toHaveClass(
       ...clsx(buttonStyles({ variant: "primary", size: "md" })).split(" "),
     );
@@ -42,7 +47,10 @@ describe("AlertDialogAction", () => {
 
     fireEvent.click(getByRole("button", { name: "确认" }));
 
+    flush();
+
     expect(setOpen).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 
@@ -56,11 +64,38 @@ describe("AlertDialogAction", () => {
 
     fireEvent.click(getByRole("button", { name: "确认" }));
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onClick.mock.calls[0][0]).toBeInstanceOf(MouseEvent);
+    flush();
     expect(onClick.mock.invocationCallOrder[0]).toBeLessThan(
       setOpen.mock.invocationCallOrder[0],
     );
+  });
+
+  it("支持 Solid bound handler 数组（不会静默不执行）", () => {
+    const handler = vi.fn();
+    const setOpen = vi.fn();
+    const { getByRole } = renderIn(
+      () => (
+        <AlertDialogAction onClick={[handler, { id: 7 }] as never}>
+          确认
+        </AlertDialogAction>
+      ),
+      { open: true, setOpen },
+    );
+
+    fireEvent.click(getByRole("button", { name: "确认" }));
+
+    flush();
+
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledWith({ id: 7 }, expect.any(MouseEvent));
+    expect(setOpen).toHaveBeenCalledWith(false);
+
+    flush();
   });
 
   it("没有传 onClick 时点击不报错，仍然关闭", () => {
@@ -70,9 +105,12 @@ describe("AlertDialogAction", () => {
       { open: true, setOpen },
     );
 
+    flush();
+
     expect(() =>
       fireEvent.click(getByRole("button", { name: "确认" })),
     ).not.toThrow();
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 
@@ -84,9 +122,12 @@ describe("AlertDialogAction", () => {
     ));
     const action = getByRole("button", { name: "删除" });
 
+    flush();
+
     expect(action).toHaveClass(
       ...clsx(buttonStyles({ variant: "destructive", size: "lg" })).split(" "),
     );
+    flush();
     expect(action).not.toHaveClass(
       ...clsx(buttonStyles({ variant: "primary" })).split(" "),
     );

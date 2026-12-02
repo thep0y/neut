@@ -1,9 +1,10 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { SidebarMenuButton } from "~/components/sidebar/SidebarMenuButton/SidebarMenuButton";
 import { SidebarProvider } from "~/components/sidebar/SidebarProvider/SidebarProvider";
 import type { SidebarProviderProps } from "~/components/sidebar/SidebarProvider/SidebarProvider.types";
+import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 /**
  * SidebarMenuButton 有两条渲染路径：
@@ -31,23 +32,29 @@ function renderButton(
   ));
 }
 
-afterEach(() => {
-  document.body.innerHTML = "";
-});
+afterEach(() => {});
 
 describe("SidebarMenuButton - 无 tooltip", () => {
   it("默认渲染为 button，size=md 且 data-active=false", () => {
     renderButton(() => <SidebarMenuButton>项目</SidebarMenuButton>);
 
+    flush();
+
     expect(menuButton().tagName).toBe("BUTTON");
+    flush();
     expect(menuButton()).toHaveAttribute("data-sidebar", "menu-button");
+    flush();
     expect(menuButton()).toHaveAttribute("data-size", "md");
+    flush();
     expect(menuButton()).toHaveAttribute("data-active", "false");
+    flush();
     expect(menuButton()).toHaveClass("h-8", "text-sm");
   });
 
   it("isActive 为 true 时输出 data-active=true", () => {
     renderButton(() => <SidebarMenuButton isActive>项目</SidebarMenuButton>);
+
+    flush();
 
     expect(menuButton()).toHaveAttribute("data-active", "true");
   });
@@ -57,20 +64,27 @@ describe("SidebarMenuButton - 无 tooltip", () => {
       <SidebarMenuButton variant="outline">项目</SidebarMenuButton>
     ));
 
+    flush();
+
     expect(menuButton()).toHaveClass(
       "shadow-[0_0_0_1px_var(--sidebar-border)]",
     );
   });
 
   it("size=sm 与 size=lg 分别切换高度与字号", () => {
-    renderButton(() => <SidebarMenuButton size="sm">小</SidebarMenuButton>);
+    const first = renderButton(() => (
+      <SidebarMenuButton size="sm">小</SidebarMenuButton>
+    ));
+    flush();
     expect(menuButton()).toHaveAttribute("data-size", "sm");
+    flush();
     expect(menuButton()).toHaveClass("h-7", "text-xs");
-
-    document.body.innerHTML = "";
+    first.unmount();
 
     renderButton(() => <SidebarMenuButton size="lg">大</SidebarMenuButton>);
+    flush();
     expect(menuButton()).toHaveAttribute("data-size", "lg");
+    flush();
     expect(menuButton()).toHaveClass("h-12", "text-sm");
   });
 
@@ -81,22 +95,28 @@ describe("SidebarMenuButton - 无 tooltip", () => {
       </SidebarMenuButton>
     ));
 
+    flush();
+
     expect(menuButton().tagName).toBe("A");
+    flush();
     expect(menuButton()).toHaveAttribute("href", "/home");
   });
 
   it("class 与 classList 参与合并", () => {
     renderButton(() => (
       <SidebarMenuButton
-        class="px-4"
-        classList={{ "keep-me": true, "drop-me": false }}
+        class={["px-4", { "keep-me": true, "drop-me": false }]}
       >
         项目
       </SidebarMenuButton>
     ));
 
+    flush();
+
     expect(menuButton()).toHaveClass("flex", "w-full", "items-center", "px-4");
+    flush();
     expect(menuButton()).toHaveClass("keep-me");
+    flush();
     expect(menuButton()).not.toHaveClass("drop-me");
   });
 });
@@ -104,31 +124,34 @@ describe("SidebarMenuButton - 无 tooltip", () => {
 describe("SidebarMenuButton - tooltip 路径", () => {
   it("tooltip 路径下 classList 同样生效（回归）", () => {
     renderButton(() => (
-      <SidebarMenuButton tooltip="提示文字" classList={{ "my-flag": true }}>
+      <SidebarMenuButton tooltip="提示文字" class={{ "my-flag": true }}>
         项目
       </SidebarMenuButton>
     ));
 
+    flush();
+
     expect(menuButton()).toHaveClass("my-flag");
   });
 
-  it("tooltip 为字符串时渲染为提示文本，展开态下浮层被隐藏", async () => {
+  it("tooltip 为字符串时，展开态下禁用 tooltip、不渲染浮层", async () => {
     renderButton(() => (
       <SidebarMenuButton tooltip="提示文字">项目</SidebarMenuButton>
     ));
+
+    flush();
 
     expect(menuButton()).toHaveAttribute("data-state", "closed");
 
     fireEvent.focus(menuButton());
     await tick();
 
-    const content = document.querySelector('[role="tooltip"]') as HTMLElement;
-    expect(content).toHaveTextContent("提示文字");
-    // 展开时（未折叠）tooltip 不应显示
-    expect(content).toHaveAttribute("hidden");
+    // 展开时 Tooltip 处于 disabled：不应打开，也不应有 role=tooltip 节点
+    flush();
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
   });
 
-  it("tooltip 为对象时可用 children 定制内容，折叠态下浮层不再隐藏", async () => {
+  it("tooltip 为对象时可用 children 定制内容，折叠态下正常打开", async () => {
     renderButton(
       () => (
         <SidebarMenuButton tooltip={{ children: "对象提示", side: "right" }}>
@@ -142,7 +165,9 @@ describe("SidebarMenuButton - tooltip 路径", () => {
     await tick();
 
     const content = document.querySelector('[role="tooltip"]') as HTMLElement;
+    flush();
     expect(content).toHaveTextContent("对象提示");
+    flush();
     expect(content).not.toHaveAttribute("hidden");
   });
 
@@ -153,7 +178,10 @@ describe("SidebarMenuButton - tooltip 路径", () => {
       </SidebarMenuButton>
     ));
 
+    flush();
+
     expect(menuButton()).toHaveAttribute("data-track", "nav");
+    flush();
     expect(menuButton()).toHaveAttribute("id", "nav-item");
   });
 });

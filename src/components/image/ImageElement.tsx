@@ -4,7 +4,7 @@
  * 上层传入的副作用函数。不包含配置解析、preload 或 blur placeholder 逻辑。
  */
 
-import { type Component, mergeProps, splitProps } from "solid-js";
+import { type Component, omit, merge } from "solid-js";
 import type {
   ImgProps,
   OnLoad,
@@ -33,10 +33,11 @@ export interface ImageElementProps extends ImgProps {
 // ─── 组件 ─────────────────────────────────────────────────────────────────────
 
 const ImageElement: Component<ImageElementProps> = (rawProps) => {
-  const props = mergeProps({ decoding: "async" as const }, rawProps);
+  const props = merge({ decoding: "async" as const }, rawProps);
 
   // 分离内部 props 与透传给 <img> 的 props
-  const [internal, imgAttrs] = splitProps(props, [
+  const imgAttrs = omit(
+    props,
     "src",
     "srcSet",
     "sizes",
@@ -44,7 +45,6 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
     "width",
     "decoding",
     "class",
-    "classList",
     "style",
     "fetchpriority",
     "placeholder",
@@ -59,7 +59,7 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
     "onLoadingComplete",
     "ref",
     "alt",
-  ]);
+  );
 
   /**
    * ref 回调：在元素挂载后立即处理"图片在 hydrate 前已加载完成"的情况，
@@ -68,17 +68,11 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
   function handleRef(img: HTMLImageElement) {
     if (!img) return;
 
-    // 让 Safari 重新触发 onerror（如果图片在 hydrate 前就已失败）
-    if (internal.onError) {
-      // biome-ignore lint/correctness/noSelfAssign: If the image has an error before react hydrates, then the error is lost. The workaround is to wait until the image is mounted which is after hydration, then we set the src again to trigger the error handler (if there was an error).
-      img.src = img.src;
-    }
-
     if (!import.meta.env.PROD) {
-      if (!internal.src) {
+      if (!props.src) {
         console.error('[Image] 缺少必填属性 "src"', img);
       }
-      if (img.getAttribute("alt") === null && internal.alt === undefined) {
+      if (img.getAttribute("alt") === null && props.alt === undefined) {
         console.error('[Image] 缺少必填属性 "alt"...');
       }
     }
@@ -87,17 +81,17 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
     if (img.complete) {
       handleLoading(
         img,
-        internal.placeholder,
-        internal.onLoad,
-        internal.onLoadingComplete,
-        internal.setBlurComplete,
-        internal.unoptimized,
-        internal.sizesInput,
+        props.placeholder,
+        props.onLoad,
+        props.onLoadingComplete,
+        props.setBlurComplete,
+        props.unoptimized,
+        props.sizesInput,
       );
     }
 
     // 透传 ref
-    internal.ref?.(img);
+    props.ref?.(img);
   }
 
   return (
@@ -108,43 +102,42 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
     <img
       {...imgAttrs}
       // React 19 使用 camelCase fetchPriority；SolidJS 直接透传 JSX 属性即可
-      alt={internal.alt}
-      loading={internal.loading}
-      width={internal.width}
-      height={internal.height}
-      decoding={internal.decoding}
-      data-nimg={internal.fill ? "fill" : "1"}
-      class={internal.class}
-      classList={internal.classList}
-      style={internal.style}
-      sizes={internal.sizes}
-      srcset={internal.srcSet}
-      src={internal.src}
+      alt={props.alt}
+      loading={props.loading}
+      width={props.width}
+      height={props.height}
+      decoding={props.decoding}
+      data-nimg={props.fill ? "fill" : "1"}
+      class={[props.class]}
+      style={props.style}
+      sizes={props.sizes}
+      srcset={props.srcSet}
+      src={props.src}
       ref={handleRef}
       onLoad={(e) => {
         const img = e.currentTarget as HTMLImageElement;
         handleLoading(
           img,
-          internal.placeholder,
-          internal.onLoad,
-          internal.onLoadingComplete,
-          internal.setBlurComplete,
-          internal.unoptimized,
-          internal.sizesInput,
+          props.placeholder,
+          props.onLoad,
+          props.onLoadingComplete,
+          props.setBlurComplete,
+          props.unoptimized,
+          props.sizesInput,
         );
       }}
       onError={(e) => {
         // 图片加载失败时显示 alt 文本
-        internal.setShowAltText(true);
-        if (internal.placeholder !== "empty") {
+        props.setShowAltText(true);
+        if (props.placeholder !== "empty") {
           // 即使真实图片失败，也要移除 blur placeholder
-          internal.setBlurComplete(true);
+          props.setBlurComplete(true);
         }
 
-        // 此前这里用 `typeof internal.onError !== "function"` 直接 return，
+        // 此前这里用 `typeof props.onError !== "function"` 直接 return，
         // 等于把 Solid 的数组/绑定形式**静默丢掉**（既不报错也不回调）。
         // 统一走仓库的 callEventHandler（数组=多个处理器，非函数项跳过）。
-        callEventHandler(internal.onError, e);
+        callEventHandler(props.onError, e);
       }}
     />
   );

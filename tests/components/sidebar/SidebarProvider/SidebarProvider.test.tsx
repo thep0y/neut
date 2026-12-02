@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SidebarProvider } from "~/components/sidebar/SidebarProvider/SidebarProvider";
 import type { SidebarProviderProps } from "~/components/sidebar/SidebarProvider/SidebarProvider.types";
@@ -129,7 +129,10 @@ describe("SidebarProvider - 非受控状态", () => {
   it("默认 open=true，state 为 expanded", () => {
     renderProvider();
 
+    flush();
+
     expect(probeValue()).toBe("expanded");
+    flush();
     expect(document.querySelector('[data-testid="open"]')).toHaveTextContent(
       "true",
     );
@@ -138,7 +141,10 @@ describe("SidebarProvider - 非受控状态", () => {
   it("defaultOpen=false 时初始为 collapsed", () => {
     renderProvider({ defaultOpen: false });
 
+    flush();
+
     expect(probeValue()).toBe("collapsed");
+    flush();
     expect(document.querySelector('[data-testid="open"]')).toHaveTextContent(
       "false",
     );
@@ -148,9 +154,11 @@ describe("SidebarProvider - 非受控状态", () => {
     renderProvider();
 
     fireEvent.click(document.querySelector('[data-testid="toggle"]')!);
+    flush();
     expect(probeValue()).toBe("collapsed");
 
     fireEvent.click(document.querySelector('[data-testid="toggle"]')!);
+    flush();
     expect(probeValue()).toBe("expanded");
   });
 
@@ -158,6 +166,7 @@ describe("SidebarProvider - 非受控状态", () => {
     renderProvider({ defaultOpen: false });
 
     fireEvent.click(document.querySelector('[data-testid="set-open-true"]')!);
+    flush();
     expect(probeValue()).toBe("expanded");
   });
 
@@ -165,6 +174,7 @@ describe("SidebarProvider - 非受控状态", () => {
     renderProvider({ defaultOpen: false });
 
     fireEvent.click(document.querySelector('[data-testid="toggle"]')!);
+    flush();
     expect(probeValue()).toBe("expanded");
   });
 
@@ -172,6 +182,8 @@ describe("SidebarProvider - 非受控状态", () => {
     renderProvider();
 
     fireEvent.click(document.querySelector('[data-testid="toggle"]')!);
+
+    flush();
 
     expect(document.cookie).toContain("sidebar_state=false");
   });
@@ -182,7 +194,10 @@ describe("SidebarProvider - 非受控状态", () => {
 
     fireEvent.click(document.querySelector('[data-testid="toggle"]')!);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true);
+    flush();
     expect(document.querySelector('[data-testid="open"]')).toHaveTextContent(
       "true",
     );
@@ -192,11 +207,15 @@ describe("SidebarProvider - 非受控状态", () => {
     const media = stubMobileSwitch(false);
     renderProvider();
 
+    flush();
+
     expect(
       document.querySelector('[data-testid="is-mobile"]'),
     ).toHaveTextContent("false");
 
     media.set(true);
+
+    flush();
 
     expect(
       document.querySelector('[data-testid="is-mobile"]'),
@@ -207,12 +226,16 @@ describe("SidebarProvider - 非受控状态", () => {
     stubMobile(true);
     const { getByTestId } = renderProvider();
 
+    flush();
+
     expect(getByTestId("open-mobile")).toHaveTextContent("false");
 
     fireEvent.click(getByTestId("toggle"));
+    flush();
     expect(getByTestId("open-mobile")).toHaveTextContent("true");
 
     fireEvent.click(getByTestId("toggle"));
+    flush();
     expect(getByTestId("open-mobile")).toHaveTextContent("false");
   });
 
@@ -223,12 +246,17 @@ describe("SidebarProvider - 非受控状态", () => {
 
     fireEvent.click(getByTestId("toggle"));
 
+    flush();
+
     expect(getByTestId("open")).toHaveTextContent("true");
+    flush();
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("setOpenMobile 只影响 openMobile，不影响 open", () => {
     renderProvider();
+
+    flush();
 
     expect(
       document.querySelector('[data-testid="open-mobile"]'),
@@ -236,9 +264,12 @@ describe("SidebarProvider - 非受控状态", () => {
 
     fireEvent.click(document.querySelector('[data-testid="set-open-mobile"]')!);
 
+    flush();
+
     expect(
       document.querySelector('[data-testid="open-mobile"]'),
     ).toHaveTextContent("true");
+    flush();
     expect(probeValue()).toBe("expanded");
   });
 });
@@ -250,9 +281,13 @@ describe("SidebarProvider - 受控模式", () => {
 
     fireEvent.click(document.querySelector('[data-testid="toggle"]')!);
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true);
     // 内部状态仍跟随受控 prop
+    flush();
     expect(probeValue()).toBe("collapsed");
   });
 
@@ -278,9 +313,13 @@ describe("SidebarProvider - 受控模式", () => {
       </>
     ));
 
+    flush();
+
     expect(probeValue()).toBe("collapsed");
 
     fireEvent.click(document.querySelector('[data-testid="external-open"]')!);
+
+    flush();
 
     expect(probeValue()).toBe("expanded");
   });
@@ -298,7 +337,10 @@ describe("SidebarProvider - 快捷键", () => {
     });
     window.dispatchEvent(event);
 
+    flush();
+
     expect(event.defaultPrevented).toBe(true);
+    flush();
     expect(probeValue()).toBe("collapsed");
   });
 
@@ -310,6 +352,8 @@ describe("SidebarProvider - 快捷键", () => {
       new KeyboardEvent("keydown", { key: "b", metaKey: true }),
     );
 
+    flush();
+
     expect(probeValue()).toBe("collapsed");
   });
 
@@ -318,6 +362,8 @@ describe("SidebarProvider - 快捷键", () => {
     await Promise.resolve();
 
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "b" }));
+
+    flush();
 
     expect(probeValue()).toBe("expanded");
   });
@@ -330,6 +376,8 @@ describe("SidebarProvider - 快捷键", () => {
       new KeyboardEvent("keydown", { key: "k", ctrlKey: true }),
     );
 
+    flush();
+
     expect(probeValue()).toBe("expanded");
   });
 });
@@ -337,8 +385,7 @@ describe("SidebarProvider - 快捷键", () => {
 describe("SidebarProvider - 容器属性", () => {
   it("渲染 sidebar-wrapper 并合并 class / classList / 自定义 style", () => {
     renderProvider({
-      class: "custom-class",
-      classList: { "custom-list": true, "never-on": false },
+      class: ["custom-class", { "custom-list": true, "never-on": false }],
       style: { "--sidebar-width": "20rem", color: "red" },
     });
 
@@ -346,17 +393,26 @@ describe("SidebarProvider - 容器属性", () => {
       '[data-slot="sidebar-wrapper"]',
     ) as HTMLElement;
 
+    flush();
+
     expect(wrapper).toHaveClass("custom-class");
+    flush();
     expect(wrapper).toHaveClass("custom-list");
+    flush();
     expect(wrapper).not.toHaveClass("never-on");
     // 默认宽度变量被调用方覆盖
+    flush();
     expect(wrapper.style.getPropertyValue("--sidebar-width")).toBe("20rem");
+    flush();
     expect(wrapper.style.getPropertyValue("--sidebar-width-icon")).toBe("3rem");
+    flush();
     expect(wrapper.style.getPropertyValue("color")).toBe("red");
   });
 
   it("把未消费的原生属性透传到 wrapper", () => {
     renderProvider({ id: "app-sidebar" });
+
+    flush();
 
     expect(
       document.querySelector('[data-slot="sidebar-wrapper"]'),

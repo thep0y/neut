@@ -1,13 +1,18 @@
-export interface UseAccordionOptions {
+interface UseAccordionOptions {
   /** 首尾是否循环 */
   loopFocus: () => boolean;
+  /** 布局方向：horizontal 用左右键，vertical 用上下键 */
+  orientation: () => "horizontal" | "vertical";
 }
 
 export const useAccordion = (options: UseAccordionOptions) => {
   // 键盘无障碍导航
   const handleKeyDown = (e: KeyboardEvent) => {
-    // 只有这四个键需要处理
-    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+    const horizontal = options.orientation() === "horizontal";
+    const previousKey = horizontal ? "ArrowLeft" : "ArrowUp";
+    const nextKey = horizontal ? "ArrowRight" : "ArrowDown";
+    const navigationKeys = [previousKey, nextKey, "Home", "End"];
+    if (!navigationKeys.includes(e.key)) return;
 
     // 确保当前焦点是在一个 Accordion Trigger 上
     const activeEl = document.activeElement as HTMLElement;
@@ -29,7 +34,7 @@ export const useAccordion = (options: UseAccordionOptions) => {
     const loopFocus = options.loopFocus();
 
     switch (e.key) {
-      case "ArrowDown":
+      case nextKey:
         nextIndex =
           currentIndex === triggers.length - 1
             ? loopFocus
@@ -37,7 +42,7 @@ export const useAccordion = (options: UseAccordionOptions) => {
               : currentIndex
             : currentIndex + 1;
         break;
-      case "ArrowUp":
+      case previousKey:
         nextIndex =
           currentIndex === 0
             ? loopFocus

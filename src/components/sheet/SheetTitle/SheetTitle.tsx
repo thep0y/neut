@@ -1,4 +1,4 @@
-import { createUniqueId, onMount, splitProps } from "solid-js";
+import { createUniqueId, onSettled, omit } from "solid-js";
 import { clsx } from "~/utils";
 import { useDialogContentContext } from "~/components/dialog";
 import { classes } from "./SheetTitle.styles";
@@ -7,17 +7,19 @@ import type { SheetTitleProps } from "../sheet.types";
 /** 通过 DialogContentContext 注入 id,供 DialogSurface 的 aria-labelledby 使用 */
 export function SheetTitle(props: SheetTitleProps) {
   const { setTitleID } = useDialogContentContext();
-  const [local, others] = splitProps(props, ["class", "classList"]);
+  const others = omit(props, "class");
   const id = createUniqueId();
 
-  onMount(() => setTitleID(id));
+  onSettled(() => {
+    setTitleID(id);
+    return () => setTitleID(undefined);
+  });
 
   return (
     <h2
       id={id}
       data-slot="sheet-title"
-      class={clsx(classes, local.class)}
-      classList={local.classList}
+      class={[clsx(classes, props.class)]}
       {...others}
     />
   );

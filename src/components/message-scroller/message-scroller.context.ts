@@ -1,15 +1,7 @@
-import { createContext, useContext } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
 import type { MessageScrollerContextValue } from "./message-scroller.types";
 
-export const MessageScrollerContext =
-  createContext<MessageScrollerContextValue>();
+const { Context: MessageScrollerContext, use: useMessageScrollerContext } =
+  createRequiredContext<MessageScrollerContextValue>("MessageScrollerProvider");
 
-export function useMessageScrollerContext(
-  component: string,
-): MessageScrollerContextValue {
-  const ctx = useContext(MessageScrollerContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <MessageScrollerProvider> 内部`);
-  }
-  return ctx;
-}
+export { MessageScrollerContext, useMessageScrollerContext };

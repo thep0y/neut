@@ -1,6 +1,15 @@
 import type { ReferenceElement } from "./types";
 import { getOverflowAncestors } from "./utils/dom";
 
+/** 跨 realm 安全的元素判断（instanceof Element 在 iframe 等场景会误判） */
+function isElementNode(value: unknown): value is Element {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    (value as Node).nodeType === 1
+  );
+}
+
 export interface AutoUpdateOptions {
   /** 祖先滚动容器滚动时触发更新，默认 true */
   ancestorScroll?: boolean;
@@ -8,6 +17,10 @@ export interface AutoUpdateOptions {
   ancestorResize?: boolean;
   /** reference / floating 自身尺寸变化时触发更新，默认 true（虚拟参照元素没有尺寸，会被自动跳过） */
   elementResize?: boolean;
+  /** window resize 是否触发更新，默认 true */
+  windowResize?: boolean;
+  /** visualViewport 的 resize/scroll 是否触发更新（移动端软键盘），默认 true */
+  visualViewport?: boolean;
 }
 
 /**
@@ -25,13 +38,30 @@ export function autoUpdate(
   update: () => void,
   options: AutoUpdateOptions = {},
 ): () => void {
+  // SSR / 无 DOM 环境直接 no-op：autoUpdate 不应在服务端访问 window/Element。
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return () => {};
+  }
+
   const {
     ancestorScroll = true,
     ancestorResize = true,
     elementResize = true,
+    windowResize = true,
+    visualViewport = true,
   } = options;
 
-  const isRealElement = reference instanceof Element;
+  const isRealElement = isElementNode(reference);
+
+  // 滚动事件可能一帧内触发多次（尤其触控板）；用 rAF 合并，只算一次布局。
+  let scrollFrame: number | null = null;
+  const scheduleScrollUpdate = () => {
+    if (scrollFrame !== null) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = null;
+      update();
+    });
+  };
   const ancestorAnchor: Element | null = isRealElement
     ? reference
     : ((reference as { contextElement?: Element }).contextElement ?? null);
@@ -43,7 +73,9 @@ export function autoUpdate(
 
   ancestors.forEach((ancestor) => {
     if (ancestorScroll) {
-      ancestor.addEventListener("scroll", update, { passive: true });
+      ancestor.addEventListener("scroll", scheduleScrollUpdate, {
+        passive: true,
+      });
     }
   });
 
@@ -60,26 +92,30 @@ export function autoUpdate(
     }
     if (ancestorResize) {
       ancestors.forEach((ancestor) => {
-        if (ancestor instanceof Element) resizeObserver!.observe(ancestor);
+        if (isElementNode(ancestor)) resizeObserver!.observe(ancestor);
       });
     }
   }
 
-  window.addEventListener("resize", update);
+  if (windowResize) window.addEventListener("resize", update);
 
   // 移动端软键盘弹出/收起时，iOS 不一定触发 window.resize，但会触发
   // visualViewport 的 resize / scroll。监听它，浮层才能跟着可视区域重新定位。
-  const visualViewport = window.visualViewport;
-  visualViewport?.addEventListener("resize", update);
-  visualViewport?.addEventListener("scroll", update);
+  const viewport = visualViewport ? window.visualViewport : null;
+  viewport?.addEventListener("resize", update);
+  viewport?.addEventListener("scroll", update);
 
   return () => {
+    if (scrollFrame !== null) {
+      cancelAnimationFrame(scrollFrame);
+      scrollFrame = null;
+    }
     ancestors.forEach((ancestor) => {
-      ancestor.removeEventListener("scroll", update);
+      ancestor.removeEventListener("scroll", scheduleScrollUpdate);
     });
     resizeObserver?.disconnect();
-    window.removeEventListener("resize", update);
-    visualViewport?.removeEventListener("resize", update);
-    visualViewport?.removeEventListener("scroll", update);
+    if (windowResize) window.removeEventListener("resize", update);
+    viewport?.removeEventListener("resize", update);
+    viewport?.removeEventListener("scroll", update);
   };
 }

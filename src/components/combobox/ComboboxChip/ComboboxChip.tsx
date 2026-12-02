@@ -1,16 +1,17 @@
-import { Show, type JSX } from "solid-js";
-import { X } from "lucide-solid";
+import { Show } from "solid-js";
+import { X } from "@lucide/solid";
 import { clsx } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { Button } from "~/components/button";
+import type { JSX } from "@solidjs/web";
 
-export function ComboboxChip(props: {
-  value: any;
+export function ComboboxChip<T = unknown>(props: {
+  value: T;
   children?: JSX.Element;
   class?: string;
   showRemove?: boolean;
 }) {
-  const ctx = useComboboxContext("ComboboxChip");
+  const ctx = useComboboxContext<T>("ComboboxChip");
   return (
     <span
       data-slot="combobox-chip"
@@ -25,6 +26,7 @@ export function ComboboxChip(props: {
           variant="ghost"
           size="xs"
           data-slot="combobox-chip-remove"
+          aria-label="Remove"
           class="-ml-1 opacity-50 hover:opacity-100"
           onClick={() => ctx.selectItem(props.value)}
           icon={<X class="pointer-events-none" />}

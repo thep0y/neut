@@ -1,36 +1,32 @@
 import { Button } from "~/components/button/Button";
 import type { InputGroupButtonProps } from "./InputGroupButton.types";
-import { createMemo, mergeProps, splitProps } from "solid-js";
+import { createMemo, omit, merge } from "solid-js";
 import { clsx } from "~/utils";
 import { inputGroupButtonVariants } from "./InputGroupButton.styles";
 
 export const InputGroupButton = (props: InputGroupButtonProps) => {
-  const merged = mergeProps(
+  const merged = merge(
     { type: "button", variant: "ghost", size: "xs" } as const,
     props,
   );
-  const [local, others] = splitProps(merged, [
-    "size",
-    "variant",
-    "class",
-    "classList",
-  ]);
+  const others = omit(merged, "size", "variant", "class");
 
   const iconOnly = createMemo(() => !!others.icon && !others.children);
 
   return (
     <Button
       {...others}
-      data-size={local.size}
-      variant={local.variant}
-      class={clsx(
-        inputGroupButtonVariants({
-          size: iconOnly() ? undefined : local.size,
-          iconSize: iconOnly() ? local.size : undefined,
-        }),
-        local.class,
-      )}
-      classList={local.classList}
+      data-size={merged.size}
+      variant={merged.variant}
+      class={[
+        clsx(
+          inputGroupButtonVariants({
+            size: iconOnly() ? undefined : merged.size,
+            iconSize: iconOnly() ? merged.size : undefined,
+          }),
+          merged.class,
+        ),
+      ]}
     />
   );
 };

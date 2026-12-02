@@ -79,7 +79,10 @@ export function createTable<TData>(
       }
     },
     setPageIndex: (index) => {
-      const clamped = Math.min(Math.max(index, 0), pageCount() - 1);
+      const clamped = Math.min(
+        Math.max(index, 0),
+        Math.max(0, pageCount() - 1),
+      );
       state.setPagination({ ...state.pagination(), pageIndex: clamped });
     },
     setPageSize: (size) => {

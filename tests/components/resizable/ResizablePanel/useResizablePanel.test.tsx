@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { runWithOwner } from "solid-js";
+import { onCleanup, runWithOwner, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import type { ResizablePanelGroupContextValue } from "~/components/resizable/resizable.context";
 import {
@@ -67,8 +67,13 @@ function setup(
 
   // 真实组件里 register 由 Solid 在挂载期调用（处于 owner 内）；
   // 测试里手动调用，必须 runWithOwner，onCleanup 才会随 cleanup() 触发
-  const register = (element: HTMLElement) =>
-    runWithOwner(hook.owner, () => hook.result.register(element));
+  const register = (element: HTMLElement) => {
+    const dispose = runWithOwner(hook.owner, () =>
+      hook.result.register(element),
+    );
+    runWithOwner(hook.owner, () => onCleanup(dispose));
+    return dispose;
+  };
 
   return { ctx, panelRef, register, ...hook };
 }
@@ -84,17 +89,23 @@ describe("useResizablePanel 尺寸", () => {
   it("store 里有值时用 store 的值", () => {
     const { result } = setup({ sizes: () => ({ a: 42 }) });
 
+    flush();
+
     expect(result.size()).toBe(42);
   });
 
   it("store 里没有时用 defaultSize 作为 fallback", () => {
     const { result } = setup({ sizes: () => ({}) }, { defaultSize: "40%" });
 
+    flush();
+
     expect(result.size()).toBe(40);
   });
 
   it("没有 defaultSize 时 fallback 为 1", () => {
     const { result } = setup({ sizes: () => ({}) });
+
+    flush();
 
     expect(result.size()).toBe(1);
   });
@@ -117,12 +128,19 @@ describe("useResizablePanel 注册", () => {
     register(element);
 
     const meta = registeredMeta(ctx);
+    flush();
     expect(meta.id).toBe("a");
+    flush();
     expect(meta.element).toBe(element);
+    flush();
     expect(meta.defaultSize).toBe(25);
+    flush();
     expect(meta.minSize()).toBe(10);
+    flush();
     expect(meta.maxSize()).toBe(80);
+    flush();
     expect(meta.collapsible()).toBe(true);
+    flush();
     expect(meta.collapsedSize()).toBe(5);
   });
 
@@ -131,15 +149,21 @@ describe("useResizablePanel 注册", () => {
     register(document.createElement("div"));
 
     const meta = registeredMeta(ctx);
+    flush();
     expect(meta.collapsible()).toBe(false);
+    flush();
     expect(meta.collapsedSize()).toBe(0);
+    flush();
     expect(meta.defaultSize).toBeUndefined();
+    flush();
     expect(meta.maxSize()).toBe(100);
   });
 
   it("非法尺寸回退到各自的默认值", () => {
     const { ctx, register } = setup({}, { minSize: "abc" as never });
     register(document.createElement("div"));
+
+    flush();
 
     expect(registeredMeta(ctx).minSize()).toBe(0);
   });
@@ -156,8 +180,12 @@ describe("useResizablePanel 注册", () => {
     meta.onCollapse?.();
     meta.onExpand?.();
 
+    flush();
+
     expect(onResize).toHaveBeenCalledWith(33);
+    flush();
     expect(onCollapse).toHaveBeenCalledTimes(1);
+    flush();
     expect(onExpand).toHaveBeenCalledTimes(1);
   });
 
@@ -166,18 +194,25 @@ describe("useResizablePanel 注册", () => {
     register(document.createElement("div"));
 
     const handle = panelRef.mock.calls[0]![0];
+    flush();
     expect(handle.getSize()).toBe(30);
+    flush();
     expect(handle.isCollapsed()).toBe(false);
+    flush();
     expect(handle.isExpanded()).toBe(true);
 
     handle.collapse();
     handle.expand();
     handle.resize(15);
+    flush();
     expect(ctx.collapsePanel).toHaveBeenCalledWith("a");
+    flush();
     expect(ctx.expandPanel).toHaveBeenCalledWith("a");
+    flush();
     expect(ctx.setPanelSize).toHaveBeenCalledWith("a", 15);
 
     cleanup();
+    flush();
     expect(panelRef).toHaveBeenLastCalledWith(undefined);
   });
 
@@ -189,6 +224,8 @@ describe("useResizablePanel 注册", () => {
     register(document.createElement("div"));
 
     cleanup();
+
+    flush();
 
     expect(unregister).toHaveBeenCalledTimes(1);
   });

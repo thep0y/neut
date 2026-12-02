@@ -6,6 +6,7 @@ import {
   resolveToastIcon,
 } from "~/components/toast/Toast/ToastIcon";
 import type { ToastT } from "~/components/toast/Toast/Toast.types";
+import { flush } from "solid-js";
 
 function toast(extra: Partial<ToastT> = {}): ToastT {
   return { id: "t1", title: "已保存", ...extra };
@@ -25,6 +26,8 @@ describe("getDefaultIcon", () => {
     (type) => {
       const { container } = renderIcon(() => getDefaultIcon(type));
 
+      flush();
+
       expect(container.querySelector("svg")).not.toBeNull();
     },
   );
@@ -32,11 +35,15 @@ describe("getDefaultIcon", () => {
   it("default 没有内置图标", () => {
     const { container } = renderIcon(() => getDefaultIcon("default"));
 
+    flush();
+
     expect(container.querySelector("svg")).toBeNull();
   });
 
   it("loading 的内置图标是旋转的 loader", () => {
     const { container } = renderIcon(() => getDefaultIcon("loading"));
+
+    flush();
 
     expect(container.querySelector("svg")).toHaveClass("animate-spin");
   });
@@ -51,11 +58,15 @@ describe("resolveToastIcon", () => {
       { success: <span data-icon="mapped" /> },
     );
 
+    flush();
+
     expect(resolved).toBe(explicit);
   });
 
   it("icons 映射优先于内置图标", () => {
     const mapped = <span data-icon="mapped" />;
+
+    flush();
 
     expect(
       resolveToastIcon(toast({ type: "success" }), { success: mapped }),
@@ -67,11 +78,15 @@ describe("resolveToastIcon", () => {
       resolveToastIcon(toast({ type: "error" })),
     );
 
+    flush();
+
     expect(container.querySelector("svg")).not.toBeNull();
   });
 
   it("type 缺省时按 default 处理（无图标）", () => {
     const { container } = renderIcon(() => resolveToastIcon(toast()));
+
+    flush();
 
     expect(container.querySelector("svg")).toBeNull();
   });
@@ -84,7 +99,9 @@ describe("ToastIcon", () => {
     ));
 
     const icon = container.querySelector('[data-slot="toast-icon"]');
+    flush();
     expect(icon).not.toBeNull();
+    flush();
     expect(icon).toHaveClass("text-success");
   });
 
@@ -95,6 +112,8 @@ describe("ToastIcon", () => {
       />
     ));
 
+    flush();
+
     expect(container.querySelector('[data-slot="toast-icon"]')).toHaveClass(
       "custom-icon",
     );
@@ -102,6 +121,8 @@ describe("ToastIcon", () => {
 
   it("没有图标时整块不渲染", () => {
     const { container } = render(() => <ToastIcon toast={toast()} />);
+
+    flush();
 
     expect(container.querySelector('[data-slot="toast-icon"]')).toBeNull();
   });
@@ -112,7 +133,9 @@ describe("ToastIcon", () => {
     ));
 
     const icon = container.querySelector('[data-slot="toast-icon"]');
+    flush();
     expect(icon).toHaveClass("text-muted-foreground");
+    flush();
     expect(container.querySelector('[data-icon="explicit"]')).not.toBeNull();
   });
 
@@ -123,6 +146,8 @@ describe("ToastIcon", () => {
         icons={{ warning: <span data-icon="mapped" /> }}
       />
     ));
+
+    flush();
 
     expect(container.querySelector('[data-icon="mapped"]')).not.toBeNull();
   });

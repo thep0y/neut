@@ -1,13 +1,14 @@
-import { Show, createEffect, mergeProps, onCleanup, type JSX } from "solid-js";
+import { Show, createEffect, merge, untrack } from "solid-js";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "~/components/input-group";
-import { clsx } from "~/utils";
+import { clsx, createRefEffect, dataBoolean } from "~/utils";
 import { useComboboxContext } from "../Combobox/Combobox.context";
 import { ComboboxClear } from "../ComboboxClear";
 import { createComboboxKeyboard } from "../combobox.keyboard";
+import type { JSX } from "@solidjs/web";
 
 export function ComboboxInput(props: {
   placeholder?: string;
@@ -18,18 +19,21 @@ export function ComboboxInput(props: {
   children?: JSX.Element;
 }) {
   const ctx = useComboboxContext("ComboboxInput");
-  const local = mergeProps({ showClear: false }, props);
+  const local = merge({ showClear: false }, props);
   const disabled = () => ctx.disabled() || !!local.disabled;
-  // 当 ComboboxInput 作为 ComboboxContent 子组件时（Popup 模式），
-  // 此时 reference 已经由 ComboboxTrigger 设置。打开弹层后自动聚焦输入框。
-  const mountedWithExternalReference = ctx.reference() !== undefined;
+  let groupEl: HTMLElement | undefined;
   let inputEl: HTMLInputElement | undefined;
 
-  createEffect(() => {
-    if (ctx.open() && mountedWithExternalReference && inputEl) {
-      inputEl.focus();
-    }
-  });
+  // 只有 reference 是真正的“外部锚点”（Trigger）时才抢焦点；
+  // 无 Trigger 时 reference 会回退成输入组自身，不能据此自动聚焦。
+  createEffect(
+    () => ({ open: ctx.open(), reference: ctx.reference() }),
+    ({ open, reference }) => {
+      if (open && reference && reference !== groupEl && inputEl) {
+        inputEl.focus();
+      }
+    },
+  );
 
   const { activeOptionId, onKeyDown } = createComboboxKeyboard(ctx);
 
@@ -42,12 +46,20 @@ export function ComboboxInput(props: {
 
   return (
     <InputGroup
-      ref={(el) => {
-        if (!ctx.reference()) ctx.setReference(el);
-        onCleanup(() => {
-          if (ctx.reference() === el) ctx.setReference(undefined);
+      ref={createRefEffect((el) => {
+        groupEl = el;
+        // 不能在 effect 的追踪范围内读 reference 再写它，否则 cleanup 会把
+        // 刚写入的元素清掉，形成 set/clear 无限循环。
+        untrack(() => {
+          if (!ctx.reference()) ctx.setReference(el);
         });
-      }}
+
+        return () => {
+          untrack(() => {
+            if (ctx.reference() === el) ctx.setReference(undefined);
+          });
+        };
+      })}
       class={clsx("w-auto", local.class)}
     >
       <InputGroupInput
@@ -56,14 +68,23 @@ export function ComboboxInput(props: {
         }}
         // combobox 语义：输入框是 combobox 本体，浮层里的列表是它的 listbox
         role="combobox"
-        aria-expanded={ctx.open()}
+        aria-expanded={dataBoolean(ctx.open())}
         aria-controls={ctx.open() ? ctx.listId : undefined}
         aria-autocomplete="list"
         // 高亮项通过 aria-activedescendant 表达（焦点始终留在输入框上）
         aria-activedescendant={activeOptionId()}
         placeholder={local.placeholder}
         disabled={disabled()}
-        aria-invalid={local["aria-invalid"] as any}
+        aria-invalid={
+          local["aria-invalid"] === true
+            ? "true"
+            : local["aria-invalid"] === false
+              ? "false"
+              : local["aria-invalid"] === "grammar" ||
+                  local["aria-invalid"] === "spelling"
+                ? local["aria-invalid"]
+                : undefined
+        }
         value={ctx.inputValue()}
         onInput={(value) => {
           const next = String(value);
@@ -76,8 +97,12 @@ export function ComboboxInput(props: {
             ctx.setFilterValue("");
           }
         }}
-        onFocus={() => ctx.setOpen(true, "input-focus")}
-        onClick={() => ctx.setOpen(true, "trigger-press")}
+        onFocus={() => {
+          if (!ctx.open()) ctx.setOpen(true, "input-focus");
+        }}
+        onClick={() => {
+          if (!ctx.open()) ctx.setOpen(true, "trigger-press");
+        }}
         onKeyDown={onKeyDown}
       />
       <InputGroupAddon align="inline-end">

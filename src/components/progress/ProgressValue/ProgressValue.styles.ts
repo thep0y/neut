@@ -1,1 +1,1 @@
-export const classes = "ml-auto text-sm text-muted-foreground tabular-nums";
+export const classes = "ms-auto text-sm text-muted-foreground tabular-nums";

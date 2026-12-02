@@ -6,6 +6,7 @@ import {
   stubOffsetBox,
   stubResizeObserver,
 } from "~tests/components/carousel/test-utils";
+import { createSignal, flush } from "solid-js";
 
 /**
  * `useItemSizeMeasure` 的测量契约：从 track 的第一个 item 与 viewport 上读尺寸，
@@ -56,7 +57,10 @@ describe("useItemSizeMeasure - 挂载即测量", () => {
       setViewportSize,
     });
 
+    flush();
+
     expect(setItemSize).toHaveBeenCalledWith(200);
+    flush();
     expect(setViewportSize).toHaveBeenCalledWith(800);
   });
 
@@ -75,7 +79,10 @@ describe("useItemSizeMeasure - 挂载即测量", () => {
       setViewportSize,
     });
 
+    flush();
+
     expect(setItemSize).toHaveBeenCalledWith(150);
+    flush();
     expect(setViewportSize).toHaveBeenCalledWith(300);
   });
 
@@ -94,7 +101,10 @@ describe("useItemSizeMeasure - 挂载即测量", () => {
       setViewportSize,
     });
 
+    flush();
+
     expect(setItemSize).not.toHaveBeenCalled();
+    flush();
     expect(setViewportSize).toHaveBeenCalledWith(640);
   });
 });
@@ -108,8 +118,12 @@ describe("useItemSizeMeasure - 缺失元素", () => {
 
     renderMeasure({ track, setItemSize, setViewportSize });
 
+    flush();
+
     expect(setItemSize).not.toHaveBeenCalled();
+    flush();
     expect(setViewportSize).not.toHaveBeenCalled();
+    flush();
     expect(resizeObserver.instances).toHaveLength(0);
   });
 
@@ -121,8 +135,12 @@ describe("useItemSizeMeasure - 缺失元素", () => {
 
     renderMeasure({ viewport, setItemSize, setViewportSize });
 
+    flush();
+
     expect(setItemSize).not.toHaveBeenCalled();
+    flush();
     expect(setViewportSize).not.toHaveBeenCalled();
+    flush();
     expect(resizeObserver.instances).toHaveLength(0);
   });
 });
@@ -144,13 +162,17 @@ describe("useItemSizeMeasure - ResizeObserver", () => {
     });
 
     const instance = resizeObserver.instances[0];
+    flush();
     expect(instance.observed).toEqual([viewport, track]);
 
     stubOffsetBox(firstItem, { width: 250 });
     stubOffsetBox(viewport, { width: 1000 });
     instance.trigger();
 
+    flush();
+
     expect(setItemSize).toHaveBeenLastCalledWith(250);
+    flush();
     expect(setViewportSize).toHaveBeenLastCalledWith(1000);
   });
 
@@ -167,10 +189,44 @@ describe("useItemSizeMeasure - ResizeObserver", () => {
       setViewportSize: vi.fn(),
     });
 
+    flush();
+
     expect(resizeObserver.instances[0].disconnectCalls).toBe(0);
 
     hook.cleanup();
 
+    flush();
+
     expect(resizeObserver.instances[0].disconnectCalls).toBe(1);
+  });
+});
+
+describe("useItemSizeMeasure - 运行时切换 orientation", () => {
+  it("切换后会按新轴重新测量", () => {
+    const { viewport, track, firstItem } = createElements();
+    stubOffsetBox(viewport, { width: 800, height: 300 });
+    stubOffsetBox(firstItem, { width: 200, height: 150 });
+    const setItemSize = vi.fn();
+    const setViewportSize = vi.fn();
+    const [orientation, setOrientation] =
+      createSignal<Orientation>("horizontal");
+
+    renderHook(() =>
+      useItemSizeMeasure(
+        () => viewport,
+        () => track,
+        orientation,
+        setItemSize,
+        setViewportSize,
+      ),
+    );
+    flush();
+    expect(setItemSize).toHaveBeenLastCalledWith(200);
+
+    setOrientation("vertical");
+    flush();
+
+    expect(setItemSize).toHaveBeenLastCalledWith(150);
+    expect(setViewportSize).toHaveBeenLastCalledWith(300);
   });
 });

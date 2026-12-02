@@ -1,8 +1,9 @@
-import { createComponent, type JSX } from "solid-js";
+import { createComponent } from "solid-js";
 import {
   SliderContext,
   type useSliderContext,
 } from "~/components/slider/Slider/Slider.context";
+import type { JSX } from "@solidjs/web";
 
 /**
  * slider 测试共享脚手架。
@@ -85,7 +86,7 @@ export function pointerEvent(
 /** 在假 Provider 内渲染一个 hook（用 createComponent 以免把 JSX 带进 .ts 文件） */
 export function contextWrapper(value: SliderCtx) {
   return (props: { children: JSX.Element }) =>
-    createComponent(SliderContext.Provider, {
+    createComponent(SliderContext, {
       value,
       get children() {
         return props.children;

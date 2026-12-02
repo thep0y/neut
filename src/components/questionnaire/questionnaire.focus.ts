@@ -25,7 +25,7 @@ export function focusItem(scope: HTMLElement | undefined): void {
   (filled ?? anyInput ?? scope).focus();
 }
 
-export interface MoveAnswerFocusOptions {
+interface MoveAnswerFocusOptions {
   /** 题目作用域（fieldset） */
   scope: HTMLElement | undefined;
   /** 当前焦点所在元素 */

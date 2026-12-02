@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { SidebarGroupAction } from "~/components/sidebar/SidebarGroupAction/SidebarGroupAction";
+import { flush } from "solid-js";
 
 function action(): HTMLElement {
   return document.querySelector(
@@ -12,21 +13,28 @@ describe("SidebarGroupAction", () => {
   it("默认渲染为 button 并带 data-sidebar", () => {
     render(() => <SidebarGroupAction>新增</SidebarGroupAction>);
 
+    flush();
+
     expect(action().tagName).toBe("BUTTON");
+    flush();
     expect(action()).toHaveAttribute("data-sidebar", "group-action");
+    flush();
     expect(action()).toHaveTextContent("新增");
   });
 
   it("class 与 classList 参与合并", () => {
     render(() => (
       <SidebarGroupAction
-        class="top-4"
-        classList={{ "keep-me": true, "drop-me": false }}
+        class={["top-4", { "keep-me": true, "drop-me": false }]}
       />
     ));
 
+    flush();
+
     expect(action()).toHaveClass("absolute", "aspect-square", "flex", "top-4");
+    flush();
     expect(action()).toHaveClass("keep-me");
+    flush();
     expect(action()).not.toHaveClass("drop-me");
   });
 
@@ -38,10 +46,14 @@ describe("SidebarGroupAction", () => {
       </SidebarGroupAction>
     ));
 
+    flush();
+
     expect(action().tagName).toBe("A");
+    flush();
     expect(action()).toHaveAttribute("href", "/new");
 
     fireEvent.click(action());
+    flush();
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

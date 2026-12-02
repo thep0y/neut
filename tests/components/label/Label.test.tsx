@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Checkbox } from "~/components/checkbox/Checkbox";
 import { Label } from "~/components/label/Label";
+import { flush } from "solid-js";
 
 /**
  * Label 测试。
@@ -21,24 +22,30 @@ describe("Label - 渲染与属性", () => {
   it("渲染原生 label 且带 data-slot=label", () => {
     render(() => <Label>用户名</Label>);
 
+    flush();
+
     expect(label().tagName).toBe("LABEL");
+    flush();
     expect(label()).toHaveAttribute("data-slot", "label");
+    flush();
     expect(label()).toHaveTextContent("用户名");
   });
 
   it("class 与默认样式合并，classList 按 true/false 生效", () => {
     render(() => (
-      <Label
-        class="my-label"
-        classList={{ "is-required": true, "is-off": false }}
-      >
+      <Label class={["my-label", { "is-required": true, "is-off": false }]}>
         用户名
       </Label>
     ));
 
+    flush();
+
     expect(label()).toHaveClass("my-label");
+    flush();
     expect(label()).toHaveClass("text-sm");
+    flush();
     expect(label()).toHaveClass("is-required");
+    flush();
     expect(label()).not.toHaveClass("is-off");
   });
 
@@ -49,13 +56,19 @@ describe("Label - 渲染与属性", () => {
       </Label>
     ));
 
+    flush();
+
     expect(label()).toHaveAttribute("for", "name");
+    flush();
     expect(label()).toHaveAttribute("title", "提示");
+    flush();
     expect(label()).toHaveAttribute("data-testid", "lbl");
   });
 
   it("不传 for 时不渲染 for 属性", () => {
     render(() => <Label>用户名</Label>);
+
+    flush();
 
     expect(label()).not.toHaveAttribute("for");
   });
@@ -71,7 +84,7 @@ describe("Label - for 关联的点击转发", () => {
           id="terms"
           role="checkbox"
           aria-checked="false"
-          tabIndex="0"
+          tabindex="0"
           aria-labelledby="terms"
           onClick={onClick}
         />
@@ -79,6 +92,8 @@ describe("Label - for 关联的点击转发", () => {
     ));
 
     fireEvent.click(label());
+
+    flush();
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
@@ -94,7 +109,7 @@ describe("Label - for 关联的点击转发", () => {
           id="terms"
           role="checkbox"
           aria-checked="false"
-          tabIndex="0"
+          tabindex="0"
           aria-labelledby="terms"
           onClick={onClick}
         />
@@ -102,6 +117,31 @@ describe("Label - for 关联的点击转发", () => {
     ));
 
     fireEvent.click(document.querySelector('[data-testid="label-text"]')!);
+
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("for 含引号/反斜杠时仍能正确定位关联控件", () => {
+    const onClick = vi.fn();
+    const weirdId = 'a"b\\c';
+    render(() => (
+      <>
+        <Label for={weirdId}>同意</Label>
+        <div
+          role="checkbox"
+          aria-checked="false"
+          tabindex="0"
+          aria-labelledby={weirdId}
+          onClick={onClick}
+        />
+      </>
+    ));
+
+    fireEvent.click(label());
+
+    flush();
 
     expect(onClick).toHaveBeenCalledTimes(1);
   });
@@ -114,7 +154,7 @@ describe("Label - for 关联的点击转发", () => {
         <div
           role="checkbox"
           aria-checked="false"
-          tabIndex="0"
+          tabindex="0"
           aria-labelledby="other"
           onClick={onClick}
         />
@@ -122,6 +162,8 @@ describe("Label - for 关联的点击转发", () => {
     ));
 
     fireEvent.click(label());
+
+    flush();
 
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -152,8 +194,12 @@ describe("Label - 无 for 时在子树里转发", () => {
       document.removeEventListener("click", record);
     }
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(seen).toHaveLength(1);
+    flush();
     expect(seen[0].defaultPrevented).toBe(true);
   });
 
@@ -165,7 +211,7 @@ describe("Label - 无 for 时在子树里转发", () => {
           data-testid="cb"
           role="checkbox"
           aria-checked="false"
-          tabIndex="0"
+          tabindex="0"
           aria-labelledby="cb"
           onClick={onClick}
         />
@@ -183,9 +229,13 @@ describe("Label - 无 for 时在子树里转发", () => {
       document.removeEventListener("click", record);
     }
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
     // 点在控件自身：不需要手动转发，也不应阻止默认行为
+    flush();
     expect(seen).toHaveLength(1);
+    flush();
     expect(seen[0].defaultPrevented).toBe(false);
   });
 
@@ -199,6 +249,8 @@ describe("Label - 无 for 时在子树里转发", () => {
 
     fireEvent.click(label());
 
+    flush();
+
     expect(onClick).not.toHaveBeenCalled();
   });
 });
@@ -207,13 +259,13 @@ describe("Label - 与自定义控件的双重激活（回归）", () => {
   it("点 label 一次只勾选一次，且可见状态与表单值一致", () => {
     // 此前 Label 的 for 分支会手动 target.click()，而浏览器对 <label for>
     // 本来就会转发一次原生点击到 for 指向的控件；两者叠加会让隐藏 input
-    // 被点两次（状态翻回原值、onChange 触发两次），
+    // 被点两次（状态翻回原值、onCheckedChange 触发两次），
     // 出现"可见 span 显示已勾选、input.checked 仍是 false"的脱节。
-    const onChange = vi.fn();
+    const onCheckedChange = vi.fn();
     render(() => (
       <>
         <Label for="cb-consent">同意</Label>
-        <Checkbox id="cb-consent" onChange={onChange} />
+        <Checkbox id="cb-consent" onCheckedChange={onCheckedChange} />
       </>
     ));
 
@@ -222,13 +274,16 @@ describe("Label - 与自定义控件的双重激活（回归）", () => {
     const input = document.querySelector(
       'input[type="checkbox"]',
     ) as HTMLInputElement;
+    flush();
     expect(input.checked).toBe(true);
+    flush();
     expect(
       document
         .querySelector('[data-slot="checkbox"]')
         ?.getAttribute("aria-checked"),
     ).toBe("true");
-    expect(onChange).toHaveBeenCalledTimes(1);
+    flush();
+    expect(onCheckedChange).toHaveBeenCalledTimes(1);
   });
 
   it("标准 label for + 原生 checkbox 仍能正常转发一次", () => {
@@ -240,6 +295,8 @@ describe("Label - 与自定义控件的双重激活（回归）", () => {
     ));
 
     fireEvent.click(document.querySelector('[data-slot="label"]')!);
+
+    flush();
 
     expect(
       (document.getElementById("native-cb") as HTMLInputElement).checked,
@@ -258,9 +315,69 @@ describe("Label - 与自定义控件的双重激活（回归）", () => {
     fireEvent.click(label);
     fireEvent.click(label);
 
+    flush();
+
     expect(
       (document.querySelector('input[type="checkbox"]') as HTMLInputElement)
         .checked,
     ).toBe(false);
+  });
+});
+
+describe("Label - 用户 onClick", () => {
+  it("用户回调先跑，未被 preventDefault 时仍转发点击", () => {
+    const userClick = vi.fn();
+    const targetClick = vi.fn();
+    render(() => (
+      <>
+        <Label for="terms" onClick={userClick}>
+          同意条款
+        </Label>
+        <div
+          id="terms"
+          role="checkbox"
+          aria-checked="false"
+          tabindex="0"
+          aria-labelledby="terms"
+          onClick={targetClick}
+        />
+      </>
+    ));
+
+    fireEvent.click(label());
+
+    flush();
+
+    expect(userClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(targetClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("用户 preventDefault 时不再转发", () => {
+    const userClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const targetClick = vi.fn();
+    render(() => (
+      <>
+        <Label for="terms" onClick={userClick}>
+          同意条款
+        </Label>
+        <div
+          id="terms"
+          role="checkbox"
+          aria-checked="false"
+          tabindex="0"
+          aria-labelledby="terms"
+          onClick={targetClick}
+        />
+      </>
+    ));
+
+    fireEvent.click(label());
+
+    flush();
+
+    expect(userClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(targetClick).not.toHaveBeenCalled();
   });
 });

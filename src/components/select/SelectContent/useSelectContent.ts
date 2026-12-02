@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
 import {
   createPositioner,
   toPlacement,
@@ -47,10 +47,14 @@ export function useSelectContent(
   const [fallbackMaxHeight, setFallbackMaxHeight] = createSignal<number>();
 
   const alignItemWithTrigger = () => props().alignItemWithTrigger ?? true;
-  /** “选中项对齐”只在有选中值时启用；没有值时退回普通贴边下拉 */
-  const useItemAlign = createMemo(
-    () => alignItemWithTrigger() && ctx.value() != null,
-  );
+  /** “选中项对齐”只在选中值确实有对应选项时启用；值可能来自 URL/异步数据，
+   * 此时 registry 里还没有该项，继续按选中项对齐会让面板溢出且无法滚动。 */
+  const useItemAlign = createMemo(() => {
+    if (!alignItemWithTrigger()) return false;
+    const selected = ctx.value();
+    if (selected == null) return false;
+    return ctx.items.some((item) => item.value === selected);
+  });
 
   const placement = createMemo<Placement>(() => {
     // 兼容旧参数：placement 优先于 side/align，1.0 删除
@@ -86,27 +90,26 @@ export function useSelectContent(
 
   const maxHeight = createMemo(() => {
     if (useItemAlign()) {
-      const panelHeight = pos.middlewareData().itemAlign?.panelHeight as
-        | number
-        | undefined;
+      const panelHeight = pos.itemAlignPanelHeight();
       return panelHeight !== undefined ? Math.max(panelHeight, 120) : undefined;
     }
     return fallbackMaxHeight();
   });
 
-  const isVisible = createMemo(
-    () => ctx.open() && !pos.middlewareData().hide?.referenceHidden,
-  );
+  // positioner 已把 referenceHidden 派生为独立 boolean，避免读整个
+  // middlewareData 对象造成 EFFECT_RELAY_TEAR。
+  const isVisible = createMemo(() => ctx.open() && !pos.referenceHidden());
 
   // SelectContent 关闭时也不会卸载（为了保住 ctx.items 的注册信息），因此
   // createPositioner 不会像 Tooltip/Popover 那样在每次打开时重新创建并自动
   // 算一次位置。这里在每次打开时显式重新计算一次，修复“触发器第一次打开后
   // 因外部布局变化移动了位置，第二次打开时面板还停留在旧坐标”的问题。
-  createEffect(() => {
-    if (ctx.open()) {
-      pos.update();
-    }
-  });
+  createEffect(
+    () => ctx.open(),
+    (open) => {
+      if (open) pos.update();
+    },
+  );
 
   // --- 打开时延迟一帧再触发动画 class ---
   // "选中项对齐"策略要读子元素（SelectItem 渲染出来的 <li data-value>）才能
@@ -117,14 +120,17 @@ export function useSelectContent(
     "closed",
   );
 
-  createEffect(() => {
-    if (isVisible()) {
+  createEffect(
+    () => isVisible(),
+    (visible) => {
+      if (!visible) {
+        setAnimationState("closed");
+        return;
+      }
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      onCleanup(() => cancelAnimationFrame(raf));
-    } else {
-      setAnimationState("closed");
-    }
-  });
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   // SelectContent 关闭时不再卸载子节点（否则 ctx.items 会被清空，SelectValue
   // 读不到 label），因此 mounted 已经没有"延迟卸载/立即卸载"的语义，直接跟

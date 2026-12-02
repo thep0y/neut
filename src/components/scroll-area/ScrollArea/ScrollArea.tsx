@@ -1,6 +1,6 @@
-import { createSignal, createUniqueId, splitProps } from "solid-js";
+import { createSignal, createUniqueId, omit } from "solid-js";
 import type { ScrollAreaProps } from "./ScrollArea.types";
-import { clsx } from "~/utils";
+import { callEventHandler, clsx } from "~/utils";
 import { ScrollBar } from "../ScrollBar";
 import { ScrollAreaContext } from "./ScrollArea.context";
 import { useScrollAreaMetrics } from "./useScrollAreaMetrics";
@@ -15,13 +15,15 @@ import { useScrollAreaMetrics } from "./useScrollAreaMetrics";
  * - 本文件只负责：组合 Provider、渲染视口 DOM 与样式
  */
 export const ScrollArea = (props: ScrollAreaProps) => {
-  const [local, others] = splitProps(props, [
+  const others = omit(
+    props,
     "orientation",
     "class",
-    "classList",
     "children",
     "aria-label",
-  ]);
+    "onMouseEnter",
+    "onMouseLeave",
+  );
 
   const [hovering, setHovering] = createSignal(false);
   const [dragging, setDragging] = createSignal<
@@ -32,25 +34,31 @@ export const ScrollArea = (props: ScrollAreaProps) => {
   const viewportId = `scroll-area-viewport-${createUniqueId()}`;
 
   const overflowClass = () => {
-    if (local.orientation === "vertical") {
+    if (props.orientation === "vertical") {
       return "overflow-y-scroll overflow-x-hidden";
     }
-    if (local.orientation === "horizontal") {
+    if (props.orientation === "horizontal") {
       return "overflow-x-scroll overflow-y-hidden";
     }
     return "overflow-scroll";
   };
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: hover 只控制滚动条显隐，不承担交互语义
     <div
       data-slot="scroll-area"
-      class={clsx("relative", local.class, local.classList)}
-      classList={local.classList}
-      onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
+      class={[clsx("relative", props.class)]}
+      onMouseEnter={(event) => {
+        callEventHandler(props.onMouseEnter, event);
+        setHovering(true);
+      }}
+      onMouseLeave={(event) => {
+        callEventHandler(props.onMouseLeave, event);
+        setHovering(false);
+      }}
       {...others}
     >
-      <ScrollAreaContext.Provider
+      <ScrollAreaContext
         value={{
           hovering,
           viewportRef: metrics.viewportRef,
@@ -66,7 +74,7 @@ export const ScrollArea = (props: ScrollAreaProps) => {
           id={viewportId}
           data-slot="scroll-area-viewport"
           role="region"
-          aria-label={local["aria-label"] ?? "Scrollable content"}
+          aria-label={props["aria-label"] ?? "Scrollable content"}
           class={clsx(
             "size-full rounded-[inherit] transition-[color,box-shadow] outline-none",
             // Native scrollbars hidden via CSS; custom ones provided below
@@ -77,10 +85,14 @@ export const ScrollArea = (props: ScrollAreaProps) => {
             overflowClass(),
           )}
         >
-          {local.children}
+          {props.children}
         </div>
-        <ScrollBar orientation={local.orientation} />
-      </ScrollAreaContext.Provider>
+        <ScrollBar
+          {...(props.orientation === undefined
+            ? {}
+            : { orientation: props.orientation })}
+        />
+      </ScrollAreaContext>
     </div>
   );
 };

@@ -1,4 +1,10 @@
-import { createMemo, createSignal, onCleanup, type JSX } from "solid-js";
+import {
+  untrack,
+  createEffect,
+  createMemo,
+  createSignal,
+  onSettled,
+} from "solid-js";
 import { useContextMenuContext } from "../ContextMenu/ContextMenu.context";
 import {
   ContextMenuSubmenuContext,
@@ -10,6 +16,7 @@ import type {
 } from "../context-menu.types";
 import { createChangeEventDetails } from "../context-menu.utils";
 import type { ContextMenuSubProps } from "./ContextMenuSub.types";
+import type { JSX } from "@solidjs/web";
 
 /** 鼠标穿越触发器与子菜单之间的间隙时的防抖下限(毫秒) */
 const HOVER_CLOSE_GRACE = 100;
@@ -22,8 +29,9 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
   const root = useContextMenuContext("ContextMenuSub");
   const parentPopup = useContextMenuPopup("ContextMenuSub");
 
+  // 默认开关用 writable derived signal，setter 覆盖成本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    () => props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
@@ -46,7 +54,8 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
       closeTimer = undefined;
     }
   };
-  onCleanup(cancelClose);
+  // 关闭定时器属于组件生命周期，onSettled 的返回值在 owner 释放时执行。
+  onSettled(() => cancelClose);
 
   const setOpen = (
     next: boolean,
@@ -58,6 +67,7 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
     props.onOpenChange?.(next, details);
     if (details.isCanceled) return false;
     if (props.open === undefined) setInternalOpen(next);
+
     return true;
   };
 
@@ -68,9 +78,9 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
   ) => {
     const id = itemId();
     cancelClose();
-    // 先关自己再清父浮层的登记:写信号会同步刷新相关 effect,若反过来,
-    // 子菜单触发器的同步 effect 会抢先以 "list-navigation" 的 reason 关掉它,
-    // 覆盖掉这里想上报的真实关闭原因。
+    // 先关自己再清父浮层登记。Solid 2 的 signal 写入是 staged 的，这些写入
+    // 在本轮 flush 统一提交；顺序保留是为了让 onOpenChange 的 reason 与父层
+    // openPopupState 的最终值配对，避免父层"切项即关子菜单"按旧登记关错。
     if (open() && !setOpen(false, reason, event)) return;
     if (id && parentPopup.openPopupState()?.id === id) {
       parentPopup.closeOpenPopup();
@@ -89,10 +99,26 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
     if (!id) return;
     cancelClose();
     if (open()) return;
-    // 先登记到父浮层,父浮层据此保证"同时只有一个子菜单打开"
+    // 先登记到父浮层，父浮层据此保证"同时只有一个子菜单打开"。
+    // 高亮与 openPopup 的写入都在本轮 flush 提交，顺序用于确定父层 flush 后
+    // 读到的最终 openPopupState，避免高亮的"切项即关子菜单"清掉新登记。
+    parentPopup.highlight?.(id);
     parentPopup.openPopup(id, reason, event);
     setOpen(true, reason, event);
   };
+
+  // 受控 open / defaultOpen 不经过 openSubmenu，也要登记到父浮层，
+  // 否则兄弟子菜单互斥逻辑看不到它，会出现两个子菜单同时展开。
+  createEffect(
+    () => ({ open: open(), id: itemId() }),
+    ({ open: isOpen, id }) => {
+      if (!isOpen || !id) return;
+      // 只在子菜单自己打开时登记一次；父浮层已经有打开的 popup 时不要抢。
+      // 父状态读取用 untrack，避免父层变化反过来驱动本 effect（互写回环）。
+      if (untrack(() => parentPopup.openPopupState()?.id) !== undefined) return;
+      parentPopup.openPopup(id, "imperative-action");
+    },
+  );
 
   const scheduleClose = (delay = HOVER_CLOSE_GRACE) => {
     cancelClose();
@@ -126,8 +152,8 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
   };
 
   return (
-    <ContextMenuSubmenuContext.Provider value={ctx}>
+    <ContextMenuSubmenuContext value={ctx}>
       {props.children}
-    </ContextMenuSubmenuContext.Provider>
+    </ContextMenuSubmenuContext>
   );
 }

@@ -47,6 +47,10 @@ function alignSelectedItem(
   getValue: () => SelectOptionValue | null | undefined,
   getScrollElement: () => HTMLElement | undefined,
 ): Middleware {
+  let borderScrollEl: HTMLElement | undefined;
+  let borderTop = 0;
+  let borderBottom = 0;
+
   return {
     name: "itemAlign",
     fn(state) {
@@ -88,10 +92,14 @@ function alignSelectedItem(
       // 一个上下 border 的宽度，列表本来刚好能放下时也会多出 1~2px 的
       // overflow，从而被 overflow:auto 画出一条纵向滚动条。这里把 border
       // 宽度补回去，保证 border-box 的 max-height 能完整容纳所有内容。
-      const scrollStyle = getComputedStyle(scrollEl);
-      const borderTop = Number.parseFloat(scrollStyle.borderTopWidth) || 0;
-      const borderBottom =
-        Number.parseFloat(scrollStyle.borderBottomWidth) || 0;
+      // 边框宽度与滚动容器绑定，样式不随每次定位变化；缓存后避免
+      // scroll/resize 每帧 getComputedStyle。容器被替换时按元素身份重算。
+      if (borderScrollEl !== scrollEl) {
+        const scrollStyle = getComputedStyle(scrollEl);
+        borderTop = Number.parseFloat(scrollStyle.borderTopWidth) || 0;
+        borderBottom = Number.parseFloat(scrollStyle.borderBottomWidth) || 0;
+        borderScrollEl = scrollEl;
+      }
       const panelHeight =
         expandAbove + itemHeight + expandBelow + borderTop + borderBottom;
       const scrollTop = contentAbove - expandAbove;

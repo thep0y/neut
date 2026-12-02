@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ContextMenu } from "~/components/context-menu/ContextMenu/ContextMenu";
 import { ContextMenuCheckboxItem } from "~/components/context-menu/ContextMenuCheckboxItem/ContextMenuCheckboxItem";
@@ -79,6 +79,8 @@ describe("ContextMenu 集成 - 无锚点", () => {
       </ContextMenu>
     ));
 
+    flush();
+
     expect(content()).toBeNull();
   });
 
@@ -91,7 +93,40 @@ describe("ContextMenu 集成 - 无锚点", () => {
       </ContextMenu>
     ));
 
+    flush();
+
     expect(content()).toBeNull();
+  });
+});
+
+describe("ContextMenu 集成 - ARIA", () => {
+  it("menu 通过 aria-labelledby 关联触发器，并带 orientation", async () => {
+    renderFullMenu({ defaultOpen: true });
+    await waitForMount();
+    flush();
+
+    const menu = content()!;
+    expect(menu).toHaveAttribute("role", "menu");
+    expect(menu).toHaveAttribute("aria-labelledby", trigger().id);
+    expect(trigger().id).toMatch(/^context-menu-trigger-/);
+    flush();
+    expect(menu).toHaveAttribute("aria-orientation", "vertical");
+  });
+
+  it("horizontal 菜单输出 aria-orientation=horizontal", async () => {
+    renderFullMenu({ defaultOpen: true, orientation: "horizontal" });
+    await waitForMount();
+    flush();
+
+    expect(content()).toHaveAttribute("aria-orientation", "horizontal");
+  });
+
+  it("禁用菜单输出 aria-disabled", async () => {
+    renderFullMenu({ defaultOpen: true, disabled: true });
+    await waitForMount();
+    flush();
+
+    expect(content()).toHaveAttribute("aria-disabled", "true");
   });
 });
 
@@ -101,19 +136,27 @@ describe("ContextMenu 集成 - 打开、导航与关闭", () => {
     fireEvent.contextMenu(trigger(), { clientX: 10, clientY: 20 });
     await waitForMount();
 
+    flush();
+
     expect(content()).toBeInTheDocument();
     const popup = content()!;
+    flush();
     expect(popup).toHaveAttribute("aria-activedescendant", menuItems()[0]!.id);
 
     fireEvent.keyDown(popup, { key: "ArrowDown" });
+    flush();
     expect(popup).toHaveAttribute("aria-activedescendant", menuItems()[1]!.id);
 
     fireEvent.keyDown(popup, { key: "ArrowUp" });
+    flush();
     expect(popup).toHaveAttribute("aria-activedescendant", menuItems()[0]!.id);
 
     fireEvent.keyDown(popup, { key: "Enter" });
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(document.activeElement).toBe(trigger());
   });
 
@@ -125,7 +168,10 @@ describe("ContextMenu 集成 - 打开、导航与关闭", () => {
 
     fireEvent.keyDown(content()!, { key: "Escape" });
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(onOpenChange).toHaveBeenLastCalledWith(
       false,
       expect.objectContaining({ reason: "escape-key" }),
@@ -139,9 +185,13 @@ describe("ContextMenu 集成 - 打开、导航与关闭", () => {
 
     const notPrevented = fireEvent.keyDown(content()!, { key: "Tab" });
 
+    flush();
+
     expect(content()).toBeNull();
     // dispatchEvent 返回 false 表示 preventDefault 被调用；Tab 不能被吞掉
+    flush();
     expect(notPrevented).toBe(true);
+    flush();
     expect(document.activeElement).toBe(trigger());
   });
 
@@ -152,7 +202,10 @@ describe("ContextMenu 集成 - 打开、导航与关闭", () => {
 
     fireEvent.pointerDown(document.body, { button: 0 });
 
+    flush();
+
     expect(content()).toBeNull();
+    flush();
     expect(document.activeElement).not.toBe(trigger());
   });
 
@@ -162,6 +215,8 @@ describe("ContextMenu 集成 - 打开、导航与关闭", () => {
     await waitForMount();
 
     fireEvent.pointerDown(slot("context-menu-group")!, { button: 0 });
+
+    flush();
 
     expect(content()).toBeInTheDocument();
   });
@@ -175,13 +230,21 @@ describe("ContextMenu 集成 - 结构、ARIA 与状态", () => {
 
     const group = slot("context-menu-group")!;
     const label = slot("context-menu-label")!;
+    flush();
     expect(group).toHaveAttribute("aria-labelledby", label.id);
 
+    flush();
+
     expect(slot("context-menu-separator")).toHaveAttribute("role", "separator");
+    flush();
     expect(slot("context-menu-shortcut")).toHaveTextContent("⌘C");
 
+    flush();
+
     expect(menuItems()[0]).toHaveAttribute("data-variant", "default");
+    flush();
     expect(menuItems()[1]).toHaveAttribute("data-variant", "destructive");
+    flush();
     expect(menuItems()[1]).toHaveAttribute("data-inset", "");
   });
 
@@ -191,19 +254,28 @@ describe("ContextMenu 集成 - 结构、ARIA 与状态", () => {
     await waitForMount();
 
     const checkbox = slot("context-menu-checkbox-item")!;
+    flush();
     expect(checkbox).toHaveAttribute("aria-checked", "true");
 
     fireEvent.click(checkbox);
+    flush();
     expect(checkbox).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(onCheckedChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
     expect(content()).toBeInTheDocument();
 
     const radios = slots("context-menu-radio-item");
     fireEvent.click(radios[1]!);
 
+    flush();
+
     expect(radios[0]).toHaveAttribute("aria-checked", "false");
+    flush();
     expect(radios[1]).toHaveAttribute("aria-checked", "true");
+    flush();
     expect(onValueChange).toHaveBeenCalledWith("b", expect.anything());
+    flush();
     expect(content()).toBeInTheDocument();
   });
 
@@ -220,13 +292,17 @@ describe("ContextMenu 集成 - 结构、ARIA 与状态", () => {
     ));
 
     fireEvent.contextMenu(trigger());
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+    flush();
     expect(content()).toBeNull();
 
     setOpen(true);
+    flush();
     expect(content()).toBeInTheDocument();
 
     setOpen(false);
+    flush();
     expect(content()).toBeNull();
   });
 });
@@ -236,19 +312,27 @@ describe("ContextMenu 集成 - 子菜单", () => {
     options: {
       onOpenA?: (open: boolean, details?: unknown) => void;
       onOpenB?: (open: boolean, details?: unknown) => void;
+      defaultOpenA?: boolean;
+      defaultOpenB?: boolean;
     } = {},
   ) {
     render(() => (
       <ContextMenu defaultOpen>
         <ContextMenuTrigger>区域</ContextMenuTrigger>
         <ContextMenuContent>
-          <ContextMenuSub onOpenChange={options.onOpenA}>
+          <ContextMenuSub
+            defaultOpen={options.defaultOpenA}
+            onOpenChange={options.onOpenA}
+          >
             <ContextMenuSubTrigger>A 更多</ContextMenuSubTrigger>
             <ContextMenuSubContent>
               <ContextMenuItem>A-1</ContextMenuItem>
             </ContextMenuSubContent>
           </ContextMenuSub>
-          <ContextMenuSub onOpenChange={options.onOpenB}>
+          <ContextMenuSub
+            defaultOpen={options.defaultOpenB}
+            onOpenChange={options.onOpenB}
+          >
             <ContextMenuSubTrigger>B 更多</ContextMenuSubTrigger>
             <ContextMenuSubContent>
               <ContextMenuItem>B-1</ContextMenuItem>
@@ -282,13 +366,19 @@ describe("ContextMenu 集成 - 子菜单", () => {
     fireEvent.pointerEnter(subTriggers()[0]!);
     await vi.advanceTimersByTimeAsync(100);
 
+    flush();
+
     expect(subContents()).toHaveLength(1);
 
     const [subTrigger] = subTriggers();
     fireEvent.keyDown(subContents()[0]!, { key: "Escape" });
 
+    flush();
+
     expect(subContents()).toHaveLength(0);
+    flush();
     expect(content()).toHaveAttribute("aria-activedescendant", subTrigger!.id);
+    flush();
     expect(document.activeElement).toBe(content());
   });
 
@@ -298,15 +388,131 @@ describe("ContextMenu 集成 - 子菜单", () => {
     await waitForMount();
 
     fireEvent.click(subTriggers()[0]!);
+    flush();
     expect(subContents()).toHaveLength(1);
 
     fireEvent.click(subTriggers()[1]!);
 
+    flush();
+
     expect(subContents()).toHaveLength(1);
+    flush();
     expect(onOpenA).toHaveBeenCalledWith(
       false,
       expect.objectContaining({ reason: "sibling-open" }),
     );
+  });
+
+  it("defaultOpen 的子菜单被后续打开的兄弟以 sibling-open 关闭", async () => {
+    const onOpenA = vi.fn();
+    renderSubs({ defaultOpenA: true, onOpenA });
+    await waitForMount();
+    flush();
+
+    expect(subContents()).toHaveLength(1);
+
+    fireEvent.click(subTriggers()[1]!);
+    flush();
+
+    expect(subContents()).toHaveLength(1);
+    flush();
+    expect(onOpenA).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: "sibling-open" }),
+    );
+    flush();
+    expect(subTriggers()[1]).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("受控根外部关闭后，焦点从 body 还给触发器", async () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <ContextMenu open={open()}>
+        <ContextMenuTrigger>右键区域</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>复制</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    ));
+    await waitForMount();
+    flush();
+
+    const menu = content()!;
+    menu.focus();
+
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).toBe(trigger());
+  });
+
+  it("受控外部关闭且 finalFocus=false 时不抢焦点", async () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <ContextMenu open={open()}>
+        <ContextMenuTrigger>右键区域</ContextMenuTrigger>
+        <ContextMenuContent finalFocus={false}>
+          <ContextMenuItem>复制</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    ));
+    await waitForMount();
+    flush();
+    content()!.focus();
+
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).not.toBe(trigger());
+  });
+
+  it("受控外部关闭时若焦点已在别处，不抢回触发器", async () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <>
+        <button type="button" data-testid="outside">
+          外部
+        </button>
+        <ContextMenu open={open()}>
+          <ContextMenuTrigger>右键区域</ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuItem>复制</ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
+      </>
+    ));
+    await waitForMount();
+    flush();
+
+    const outside = document.querySelector<HTMLElement>(
+      '[data-testid="outside"]',
+    )!;
+    outside.focus();
+    setOpen(false);
+    flush();
+
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("触发器在外部关闭前被移除时不抛错", async () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <ContextMenu open={open()}>
+        <ContextMenuTrigger>右键区域</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>复制</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    ));
+    await waitForMount();
+    flush();
+    content()!.focus();
+    trigger().remove();
+
+    expect(() => {
+      setOpen(false);
+      flush();
+    }).not.toThrow();
   });
 
   it("受控子菜单：点击只回调，外部信号回写驱动 UI", async () => {
@@ -328,10 +534,13 @@ describe("ContextMenu 集成 - 子菜单", () => {
     await waitForMount();
 
     fireEvent.click(subTriggers()[0]!);
+    flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+    flush();
     expect(subContents()).toHaveLength(0);
 
     setOpen(true);
+    flush();
     expect(subContents()).toHaveLength(1);
   });
 });
@@ -372,7 +581,10 @@ describe("ContextMenu 集成 - 子菜单 onOpenChange 取消", () => {
     fireEvent.pointerEnter(subTrigger!);
     await vi.advanceTimersByTimeAsync(100);
 
+    flush();
+
     expect(onOpenA).toHaveBeenCalled();
+    flush();
     expect(slots("context-menu-sub-content")).toHaveLength(0);
   });
 });

@@ -37,7 +37,7 @@ AttachmentGroup            # 横向滚动、吸附的附件行
 | 需要               | 复用                                                                            |
 | ------------------ | ------------------------------------------------------------------------------- |
 | 操作按钮           | `Button`(默认 `ghost` + `xs`,仅图标时要求 `aria-label`)                         |
-| 多态触发器         | `~/types` 的 `PolymorphicProps` + `Dynamic`(默认 `button`,可换 `a` 等)          |
+| 多态触发器         | `~/types` 的 `PolymorphicProps` + `dynamic()`(默认 `button`,可换 `a` 等)        |
 | 圆角/卡片色/状态色 | 现有主题 token(`bg-card`、`text-card-foreground`、`bg-muted`、`destructive` 等) |
 
 ## 4. 两个自实现工具类(`src/styles/effects.css`)
@@ -56,7 +56,7 @@ shadcn 的 `shimmer` / `scroll-fade-x` 随其 `shadcn` 包提供,本仓库没有
 - `AttachmentTrigger` 覆盖整卡、自身无文本,需要 `aria-label`;它位于操作区(z-20)之下的
   z-10,两者都能独立聚焦/点击。
 - `AttachmentGroup` 横向滚动:附件可交互时键盘用 Tab 到达屏外项;纯展示时由使用方给
-  group 加 `tabIndex`/`role`/`aria-label`。
+  group 加 `tabindex`/`role`/`aria-label`。
 - `error` 状态除颜色外,在 `AttachmentDescription` 里保留失败原因(不只靠颜色表达)。
 
 ## 6. 后续待实现

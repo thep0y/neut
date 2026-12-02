@@ -1,5 +1,4 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { AlertDialogCancel } from "~/components/alert-dialog/AlertDialogCancel/AlertDialogCancel";
 import buttonStyles from "~/components/button/Button.styles";
@@ -8,6 +7,8 @@ import {
   dialogContextWrapper,
   fakeDialogContext,
 } from "~tests/components/alert-dialog/test-utils";
+import type { JSX } from "@solidjs/web";
+import { flush } from "solid-js";
 
 function renderIn(
   ui: () => JSX.Element,
@@ -25,11 +26,38 @@ describe("AlertDialogCancel", () => {
     ));
     const cancel = getByRole("button", { name: "取消" });
 
+    flush();
+
     expect(cancel.tagName).toBe("BUTTON");
+    flush();
     expect(cancel).toHaveAttribute("data-slot", "alert-dialog-cancel");
+    flush();
     expect(cancel).toHaveClass(
       ...clsx(buttonStyles({ variant: "outline", size: "md" })).split(" "),
     );
+  });
+
+  it("支持 Solid bound handler 数组（不会静默不执行）", () => {
+    const handler = vi.fn();
+    const setOpen = vi.fn();
+    const { getByRole } = renderIn(
+      () => (
+        <AlertDialogCancel onClick={[handler, { id: 7 }] as never}>
+          取消
+        </AlertDialogCancel>
+      ),
+      { open: true, setOpen },
+    );
+
+    fireEvent.click(getByRole("button", { name: "取消" }));
+
+    flush();
+
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(handler).toHaveBeenCalledWith({ id: 7 }, expect.any(MouseEvent));
+    expect(setOpen).toHaveBeenCalledWith(false);
+
+    flush();
   });
 
   it("用户传入的 variant/size 覆盖默认值", () => {
@@ -40,9 +68,12 @@ describe("AlertDialogCancel", () => {
     ));
     const cancel = getByRole("button", { name: "取消" });
 
+    flush();
+
     expect(cancel).toHaveClass(
       ...clsx(buttonStyles({ variant: "link", size: "lg" })).split(" "),
     );
+    flush();
     expect(cancel).not.toHaveClass(
       ...clsx(buttonStyles({ variant: "outline" })).split(" "),
     );
@@ -57,7 +88,10 @@ describe("AlertDialogCancel", () => {
 
     fireEvent.click(getByRole("button", { name: "取消" }));
 
+    flush();
+
     expect(setOpen).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 
@@ -73,8 +107,12 @@ describe("AlertDialogCancel", () => {
 
     fireEvent.click(getByRole("button", { name: "取消" }));
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledTimes(1);
+    flush();
     expect(setOpen).toHaveBeenCalledWith(false);
   });
 
@@ -96,6 +134,8 @@ describe("AlertDialogCancel", () => {
     );
 
     fireEvent.click(getByRole("button", { name: "取消" }));
+
+    flush();
 
     expect(seen).toEqual(["BUTTON"]);
   });

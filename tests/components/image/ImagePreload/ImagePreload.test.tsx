@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createRoot } from "solid-js";
+import { createRoot, createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import ImagePreload, {
   getImagePreloadHead,
@@ -18,6 +18,57 @@ afterEach(() => {
 });
 
 describe("ImagePreload", () => {
+  it("imgAttributes 引用变化但 preload 字段不变时不重建 link", () => {
+    const attributes = (): {
+      src: string;
+      srcSet: undefined;
+      sizes: undefined;
+      crossorigin: undefined;
+      referrerpolicy: undefined;
+      fetchpriority: undefined;
+    } => ({
+      src: "https://example.com/stable.png",
+      srcSet: undefined,
+      sizes: undefined,
+      crossorigin: undefined,
+      referrerpolicy: undefined,
+      fetchpriority: undefined,
+    });
+    const [attrs, setAttrs] = createSignal(attributes());
+    render(() => <ImagePreload imgAttributes={attrs()} />);
+    flush();
+
+    const first = links()[links().length - 1]!;
+    setAttrs(attributes());
+    flush();
+
+    expect(links()[links().length - 1]).toBe(first);
+  });
+
+  it("客户端返回 document.head", () => {
+    expect(getImagePreloadHead()).toBe(document.head);
+  });
+
+  it("src 为空且无 srcset 时不写 href", () => {
+    render(() => (
+      <ImagePreload
+        imgAttributes={{
+          src: "",
+          srcSet: undefined,
+          sizes: undefined,
+          crossorigin: undefined,
+          referrerpolicy: undefined,
+          fetchpriority: undefined,
+        }}
+      />
+    ));
+    flush();
+
+    const link = links()[links().length - 1]!;
+    expect(link.hasAttribute("href")).toBe(false);
+    expect(link.hasAttribute("imagesrcset")).toBe(false);
+  });
+
   it("注入 preload link，带 imagesrcset 时不设置 href（遵从 spec）", () => {
     render(() => (
       <ImagePreload
@@ -25,22 +76,29 @@ describe("ImagePreload", () => {
           src: "https://example.com/a.png",
           srcSet: "https://example.com/a-100.png 100w",
           sizes: "100vw",
-          crossOrigin: "anonymous",
-          referrerPolicy: "no-referrer",
+          crossorigin: "anonymous",
+          referrerpolicy: "no-referrer",
           fetchpriority: "high",
         }}
       />
     ));
+    flush();
     const link = links()[links().length - 1]!;
 
     expect(link.getAttribute("as")).toBe("image");
+    flush();
     expect(link.hasAttribute("href")).toBe(false);
+    flush();
     expect(link.getAttribute("imagesrcset")).toBe(
       "https://example.com/a-100.png 100w",
     );
+    flush();
     expect(link.getAttribute("imagesizes")).toBe("100vw");
+    flush();
     expect(link.getAttribute("crossorigin")).toBe("anonymous");
+    flush();
     expect(link.getAttribute("referrerpolicy")).toBe("no-referrer");
+    flush();
     expect(link.getAttribute("fetchpriority")).toBe("high");
   });
 
@@ -51,16 +109,50 @@ describe("ImagePreload", () => {
           src: "https://example.com/b.png",
           srcSet: undefined,
           sizes: undefined,
-          crossOrigin: undefined,
-          referrerPolicy: undefined,
+          crossorigin: undefined,
+          referrerpolicy: undefined,
           fetchpriority: undefined,
         }}
       />
     ));
+    flush();
     const link = links()[links().length - 1]!;
 
     expect(link.getAttribute("href")).toBe("https://example.com/b.png");
+    flush();
     expect(link.hasAttribute("imagesrcset")).toBe(false);
+  });
+
+  it("src 变化时移除旧 link，head 不残留旧图 preload", () => {
+    const [src, setSrc] = createSignal("https://example.com/old.png");
+
+    render(() => (
+      <ImagePreload
+        imgAttributes={{
+          src: src(),
+          srcSet: undefined,
+          sizes: undefined,
+          crossorigin: undefined,
+          referrerpolicy: undefined,
+          fetchpriority: undefined,
+        }}
+      />
+    ));
+    flush();
+
+    expect(
+      document.head.querySelector('link[data-img-key*="old.png"]'),
+    ).not.toBeNull();
+
+    setSrc("https://example.com/new.png");
+    flush();
+
+    expect(
+      document.head.querySelector('link[data-img-key*="old.png"]'),
+    ).toBeNull();
+    expect(
+      document.head.querySelector('link[data-img-key*="new.png"]'),
+    ).not.toBeNull();
   });
 
   it("SSR 没有 document 时返回 null 而不是抛 ReferenceError", () => {
@@ -72,16 +164,18 @@ describe("ImagePreload", () => {
     try {
       // SSR 没有 head 可挂载；旧实现在 <Portal mount={document.head}>
       // 的属性求值处直接抛 ReferenceError。
+      flush();
       expect(getImagePreloadHead()).toBeUndefined();
       createRoot((dispose) => {
+        flush();
         expect(() =>
           ImagePreload({
             imgAttributes: {
               src: "https://example.com/ssr.png",
               srcSet: undefined,
               sizes: undefined,
-              crossOrigin: undefined,
-              referrerPolicy: undefined,
+              crossorigin: undefined,
+              referrerpolicy: undefined,
               fetchpriority: undefined,
             },
           }),
@@ -101,14 +195,16 @@ describe("ImagePreload", () => {
       src: "https://example.com/dup.png",
       srcSet: undefined,
       sizes: undefined,
-      crossOrigin: undefined,
-      referrerPolicy: undefined,
+      crossorigin: undefined,
+      referrerpolicy: undefined,
       fetchpriority: undefined,
     };
     render(() => <ImagePreload imgAttributes={attributes} />);
     const count = links().length;
 
     render(() => <ImagePreload imgAttributes={attributes} />);
+
+    flush();
 
     expect(links().length).toBe(count);
   });

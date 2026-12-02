@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Accordion } from "~/components/accordion/Accordion/Accordion";
 import { AccordionTrigger } from "~/components/accordion/AccordionTrigger/AccordionTrigger";
@@ -32,18 +32,30 @@ describe("AccordionTrigger - 结构与 ARIA", () => {
   it("渲染 h3 内的 button，按钮可被 data 属性与 aria 定位", () => {
     const { button, heading } = renderTrigger();
 
+    flush();
+
     expect(heading()).not.toBeNull();
+    flush();
     expect(button().tagName).toBe("BUTTON");
+    flush();
     expect(button().type).toBe("button");
+    flush();
     expect(button().hasAttribute("data-accordion-trigger")).toBe(true);
+    flush();
+    expect(button()).toHaveAttribute("data-slot", "accordion-trigger");
+    flush();
     expect(button().getAttribute("data-orientation")).toBe("vertical");
+    flush();
     expect(button().textContent).toContain("标题");
   });
 
   it("根 Accordion disabled 让所有 trigger 禁用", () => {
     const { button } = renderTrigger({ value: "a" }, { disabled: true });
 
+    flush();
+
     expect(button().disabled).toBe(true);
+    flush();
     expect(button().getAttribute("aria-disabled")).toBe("true");
   });
 
@@ -53,27 +65,38 @@ describe("AccordionTrigger - 结构与 ARIA", () => {
 
     fireEvent.click(button());
 
+    flush();
+
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
 
   it("aria-expanded 与 data-open 跟随打开状态", () => {
     const closed = renderTrigger();
+    flush();
     expect(closed.button().getAttribute("aria-expanded")).toBe("false");
+    flush();
     expect(closed.button().getAttribute("data-open")).toBe("false");
 
     const opened = renderTrigger({ value: "a" }, { defaultValue: ["a"] });
+    flush();
     expect(opened.button().getAttribute("aria-expanded")).toBe("true");
+    flush();
     expect(opened.button().getAttribute("data-open")).toBe("true");
   });
 
   it("aria-controls 指向内容区的 id且与 h3 上的 data 属性一致", () => {
     const { button, heading, container } = renderTrigger();
 
+    flush();
+
     expect(button().id).toMatch(/^accordion-trigger-/);
+    flush();
     expect(button().getAttribute("aria-controls")).toMatch(
       /^accordion-content-/,
     );
+    flush();
     expect(heading().getAttribute("data-open")).toBe("false");
+    flush();
     expect(
       container.querySelector('[data-slot="accordion-trigger-icon"]'),
     ).not.toBeNull();
@@ -82,8 +105,12 @@ describe("AccordionTrigger - 结构与 ARIA", () => {
   it("禁用时按钮 disabled、aria-disabled 为 true、h3 带 data-disabled", () => {
     const { button, heading } = renderTrigger({ value: "a", disabled: true });
 
+    flush();
+
     expect(button().disabled).toBe(true);
+    flush();
     expect(button().getAttribute("aria-disabled")).toBe("true");
+    flush();
     expect(heading().hasAttribute("data-disabled")).toBe(true);
   });
 });
@@ -93,9 +120,11 @@ describe("AccordionTrigger - 交互", () => {
     const { button } = renderTrigger();
 
     fireEvent.click(button());
+    flush();
     expect(button().getAttribute("aria-expanded")).toBe("true");
 
     fireEvent.click(button());
+    flush();
     expect(button().getAttribute("aria-expanded")).toBe("false");
   });
 
@@ -104,9 +133,11 @@ describe("AccordionTrigger - 交互", () => {
     const { button } = renderTrigger({ value: "a" }, { onValueChange });
 
     fireEvent.click(button());
+    flush();
     expect(onValueChange).toHaveBeenLastCalledWith(["a"]);
 
     fireEvent.click(button());
+    flush();
     expect(onValueChange).toHaveBeenLastCalledWith([]);
   });
 
@@ -129,10 +160,13 @@ describe("AccordionTrigger - 交互", () => {
     const b = buttonIn(view.getByTestId("t-b"));
 
     fireEvent.click(a);
+    flush();
     expect(a.getAttribute("aria-expanded")).toBe("true");
 
     fireEvent.click(b);
+    flush();
     expect(b.getAttribute("aria-expanded")).toBe("true");
+    flush();
     expect(a.getAttribute("aria-expanded")).toBe("false");
   });
 
@@ -153,7 +187,10 @@ describe("AccordionTrigger - 交互", () => {
     fireEvent.click(a);
     fireEvent.click(b);
 
+    flush();
+
     expect(a.getAttribute("aria-expanded")).toBe("true");
+    flush();
     expect(b.getAttribute("aria-expanded")).toBe("true");
   });
 
@@ -167,7 +204,10 @@ describe("AccordionTrigger - 交互", () => {
     // disabled 按钮不触发原生 click 默认行为，但监听器仍会收到事件
     fireEvent.click(button());
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
+    flush();
     expect(button().getAttribute("aria-expanded")).toBe("false");
   });
 
@@ -183,7 +223,10 @@ describe("AccordionTrigger - 交互", () => {
 
     fireEvent.click(button());
 
+    flush();
+
     expect(onValueChange).toHaveBeenLastCalledWith([]);
+    flush();
     expect(button().getAttribute("aria-expanded")).toBe("true");
   });
 
@@ -201,6 +244,8 @@ describe("AccordionTrigger - 交互", () => {
     ));
 
     fireEvent.click(buttonIn(view.getByTestId("t-b")));
+
+    flush();
 
     expect(onValueChange).toHaveBeenLastCalledWith(["a", "b"]);
   });
@@ -220,6 +265,8 @@ describe("AccordionTrigger - 交互", () => {
 
     fireEvent.click(buttonIn(view.getByTestId("t-b")));
 
+    flush();
+
     expect(onValueChange).toHaveBeenLastCalledWith(["b"]);
   });
 
@@ -234,22 +281,24 @@ describe("AccordionTrigger - 交互", () => {
     const a = buttonIn(view.getByTestId("t-a"));
 
     fireEvent.click(a);
+    flush();
     expect(a.getAttribute("aria-expanded")).toBe("true");
 
     fireEvent.click(a);
+    flush();
     expect(a.getAttribute("aria-expanded")).toBe("false");
   });
 
   it("传入自定义 children 与类名", () => {
     const { button } = renderTrigger();
+    flush();
     expect(button().textContent).toContain("标题");
 
     const view = render(() => (
       <Accordion>
         <AccordionItem value="a">
           <AccordionTrigger
-            class="my-trigger"
-            classList={{ "is-bold": true }}
+            class={["my-trigger", { "is-bold": true }]}
             id="trig"
           >
             <span data-testid="custom">自定义</span>
@@ -261,11 +310,17 @@ describe("AccordionTrigger - 交互", () => {
       "[data-accordion-trigger]",
     )!;
 
+    flush();
+
     expect(custom.className).toContain("my-trigger");
+    flush();
     expect(custom.className).toContain("is-bold");
     // id 等其余属性透传到 h3（标题元素），按钮保留生成的 id
+    flush();
     expect(view.container.querySelector("h3")?.id).toBe("trig");
+    flush();
     expect(custom.id).toMatch(/^accordion-trigger-/);
+    flush();
     expect(view.getByTestId("custom")).toBeInTheDocument();
   });
 
@@ -280,9 +335,60 @@ describe("AccordionTrigger - 交互", () => {
     ));
     const a = buttonIn(view.getByTestId("t-a"));
 
+    flush();
+
     expect(a.getAttribute("aria-expanded")).toBe("true");
 
     setValue([]);
+    flush();
     expect(a.getAttribute("aria-expanded")).toBe("false");
+  });
+});
+
+describe("AccordionTrigger - 用户 onClick", () => {
+  it("点击时先调用用户 onClick，再切换展开状态", () => {
+    const onClick = vi.fn();
+    const { container } = render(() => (
+      <Accordion>
+        <AccordionItem value="a">
+          <AccordionTrigger onClick={onClick}>标题</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const getButton = () =>
+      container.querySelector<HTMLButtonElement>("[data-accordion-trigger]")!;
+
+    flush();
+
+    fireEvent.click(getButton());
+
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(getButton().getAttribute("data-open")).toBe("true");
+  });
+
+  it("用户 preventDefault 时不切换", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const { container } = render(() => (
+      <Accordion>
+        <AccordionItem value="a">
+          <AccordionTrigger onClick={onClick}>标题</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const getButton = () =>
+      container.querySelector<HTMLButtonElement>("[data-accordion-trigger]")!;
+
+    flush();
+
+    fireEvent.click(getButton());
+
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
+    expect(getButton().getAttribute("data-open")).toBe("false");
   });
 });

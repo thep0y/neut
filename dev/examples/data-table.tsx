@@ -6,7 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   MoreHorizontal,
-} from "lucide-solid";
+} from "@lucide/solid";
 import {
   Badge,
   Button,
@@ -140,14 +140,14 @@ const columns: ColumnDef<Payment>[] = [
     header: ({ table }) => (
       <Checkbox
         checked={table.getIsAllPageRowsSelected()}
-        onChange={(checked) => table.toggleAllPageRowsSelected(checked)}
+        onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked)}
         aria-label="Select all"
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
-        onChange={(checked) => row.toggleSelected(checked)}
+        onCheckedChange={(checked) => row.toggleSelected(checked)}
         aria-label="Select row"
       />
     ),
@@ -341,7 +341,7 @@ function DataTable(props: { columns: ColumnDef<Payment>[]; data: Payment[] }) {
               fallback={
                 <TableRow>
                   <TableCell
-                    colSpan={visibleColumnCount()}
+                    colspan={visibleColumnCount()}
                     class="h-24 text-center"
                   >
                     No results.

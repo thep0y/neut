@@ -11,7 +11,7 @@
  * 本文件不再自己实现上述任何一项，只负责顺序、默认值与最终 `props` / `meta` 组装。
  */
 
-import { mergeProps, splitProps } from "solid-js";
+import { omit, merge } from "solid-js";
 import { imageConfigDefault } from "./Image.config";
 import type {
   ImageConfig,
@@ -24,11 +24,7 @@ import type {
   StaticImport,
 } from "./Image.types";
 import { getImageBlurSvg, getPlaceholderStyle } from "./lib/blur";
-import {
-  runDevChecks,
-  trackImageForLcp,
-  type ValidLoadingValue,
-} from "./lib/dev-checks";
+import { runDevChecks, type ValidLoadingValue } from "./lib/dev-checks";
 import { defaultLoader, generateImgAttrs } from "./lib/loader";
 import { getInt, isStaticRequire, isStaticImport } from "./lib/static-import";
 
@@ -38,10 +34,12 @@ export { handleLoading } from "./lib/handle-loading";
 export { VALID_LOADING_VALUES } from "./lib/dev-checks";
 
 export interface GetImgPropsOptions {
-  /** 省略时使用内置默认配置（与 ImageConfigProvider 的默认值一致） */
+  /** 省略时使用内置默认配置（与 ImageConfigContext 的默认值一致） */
   imgConf?: ImageConfigComplete;
   blurComplete: boolean;
   showAltText: boolean;
+  /** 由组件在 effect 中执行 dev 校验，避免在 memo compute 里跑副作用 */
+  deferDevChecks?: boolean;
 }
 
 /**
@@ -50,14 +48,26 @@ export interface GetImgPropsOptions {
  * 流程：合并默认值 → 规范化 config → 解析静态导入 → 决定 unoptimized/lazy →
  * 开发期校验 → 计算样式与占位 → 生成 `src`/`srcSet` → 组装结果。
  */
-export function getImgProps(
-  props: ImageProps,
-  { imgConf, blurComplete, showAltText }: GetImgPropsOptions,
-): ImgPropsResult {
-  // 先解析配置：下面合并 props 默认值时要读 config.unoptimized
-  const config = normalizeConfig(imgConf ?? imageConfigDefault);
+/** 解析后的输入：后续步骤只读这些字段，不再回头读 props */
+interface ResolvedImageInputs {
+  config: ImageConfig;
+  merged: ReturnType<typeof resolveMergedProps>;
+  others: Record<string, unknown>;
+  loader: ImageLoaderWithConfig;
+  style: ImageProps["style"];
+  sizes: string | undefined;
+  fill: boolean;
+  stat: ReturnType<typeof resolveStaticImport>;
+  widthInt: number | undefined;
+  heightInt: number | undefined;
+  blurDataURL: string | undefined;
+  src: string;
+  qualityInt: number | undefined;
+}
 
-  const merged = mergeProps(
+/** 合并默认值并解析出布局、静态导入与 src/quality 等基础输入 */
+function resolveMergedProps(props: ImageProps, config: ImageConfig) {
+  return merge(
     {
       fill: false,
       priority: false,
@@ -68,90 +78,146 @@ export function getImgProps(
     } as const,
     props,
   );
+}
 
-  const [local, others] = splitProps(merged, [
-    "src",
-    "loader",
-    "quality",
-    "width",
-    "height",
-    "fill",
-    "sizes",
-    "priority",
-    "placeholder",
-    "blurDataURL",
-    "unoptimized",
-    "overrideSrc",
-    "onLoad",
-    "onLoadingComplete",
-    "layout",
-    "style",
-    "preload",
-    "loading",
-    "objectFit",
-    "objectPosition",
-    "lazyBoundary",
-    "lazyRoot",
-    "fetchpriority",
-    "class",
-    "decoding",
-  ]);
+const OMITTED_IMAGE_KEYS = [
+  "src",
+  "loader",
+  "quality",
+  "width",
+  "height",
+  "fill",
+  "sizes",
+  "priority",
+  "placeholder",
+  "blurDataURL",
+  "unoptimized",
+  "overrideSrc",
+  "onLoad",
+  "onLoadingComplete",
+  "layout",
+  "style",
+  "preload",
+  "loading",
+  "objectFit",
+  "objectPosition",
+  "lazyBoundary",
+  "lazyRoot",
+  "fetchpriority",
+  "class",
+  "decoding",
+] as const;
 
-  const loader: ImageLoaderWithConfig = local.loader || defaultLoader;
-  const { style, sizes, fill } = resolveLayout(local);
+function resolveImageInputs(
+  props: ImageProps,
+  config: ImageConfig,
+): ResolvedImageInputs {
+  const merged = resolveMergedProps(props, config);
+  const others = omit(merged, ...OMITTED_IMAGE_KEYS);
+
+  const loader: ImageLoaderWithConfig = merged.loader || defaultLoader;
+  const layout = resolveLayout({
+    layout: merged.layout,
+    style: merged.style,
+    sizes: typeof merged.sizes === "string" ? merged.sizes : undefined,
+    fill: merged.fill,
+  });
 
   // 静态导入（`import img from "./x.png"`）决定 src 与推导出的宽高
-  const stat = resolveStaticImport(local, fill);
-  const widthInt = stat.widthInt;
-  const heightInt = stat.heightInt;
-  const blurDataURL = local.blurDataURL || stat.blurDataURL;
+  const stat = resolveStaticImport(merged, layout.fill);
+  const blurDataURL = merged.blurDataURL || stat.blurDataURL;
 
-  const src = typeof local.src === "string" ? local.src : stat.src;
-  const qualityInt = getInt(local.quality);
+  return {
+    config,
+    merged,
+    others,
+    loader,
+    style: layout.style,
+    sizes: layout.sizes,
+    fill: layout.fill,
+    stat,
+    widthInt: stat.widthInt,
+    heightInt: stat.heightInt,
+    blurDataURL,
+    src: typeof merged.src === "string" ? merged.src : stat.src,
+    qualityInt: getInt(merged.quality),
+  };
+}
+
+/** 开发期校验；返回可能被改写的 unoptimized（src 为空时强制 true） */
+function applyDevChecks(
+  inputs: ResolvedImageInputs,
+  unoptimized: boolean,
+): boolean {
+  if (import.meta.env.PROD) return unoptimized;
+
+  const { merged, config, loader, src, style, blurDataURL } = inputs;
+  return runDevChecks({
+    src,
+    config,
+    loader,
+    fill: inputs.fill,
+    widthInt: inputs.widthInt,
+    heightInt: inputs.heightInt,
+    qualityInt: inputs.qualityInt,
+    unoptimized,
+    style,
+    props: {
+      width: merged.width,
+      height: merged.height,
+      loading: merged.loading,
+      priority: merged.priority,
+      preload: merged.preload,
+      placeholder: merged.placeholder,
+      blurDataURL,
+    },
+    otherKeys: Object.keys(inputs.others),
+    hasOnLoadingComplete: Boolean(merged.onLoadingComplete),
+    legacyProps: {
+      layout: merged.layout,
+      objectFit: merged.objectFit,
+      objectPosition: merged.objectPosition,
+      lazyBoundary: merged.lazyBoundary,
+      lazyRoot: merged.lazyRoot,
+    },
+  });
+}
+
+/**
+ * 解析 `<Image>` 的 props。
+ *
+ * 流程：解析输入（合并默认值 / 布局 / 静态导入）→ 推导 unoptimized 与 lazy →
+ * 开发期校验 → 生成样式、src/srcSet → 组装结果。每一步都是独立函数，
+ * 本函数只负责顺序与 dev 分支。
+ */
+export function getImgProps(
+  props: ImageProps,
+  { imgConf, blurComplete, showAltText, deferDevChecks }: GetImgPropsOptions,
+): ImgPropsResult {
+  // 先解析配置：下面合并 props 默认值时要读 config.unoptimized
+  const config = normalizeConfig(imgConf ?? imageConfigDefault);
+  const inputs = resolveImageInputs(props, config);
+  const { merged, loader, src, fill } = inputs;
 
   // unoptimized / lazy 的推导：data:、blob:、config.unoptimized、.svg 都跳过优化
-  let unoptimized = computeUnoptimized(local, config, src);
-  const isLazy = computeIsLazy(local, src);
+  const pureUnoptimized = computeUnoptimized(merged, config, src) || !src;
+  const runDevChecks = () => applyDevChecks(inputs, pureUnoptimized);
+  const unoptimized = deferDevChecks ? pureUnoptimized : runDevChecks();
+  const isLazy = computeIsLazy(merged, src);
 
-  if (!import.meta.env.PROD) {
-    unoptimized = runDevChecks({
-      src,
-      config,
-      loader,
-      fill,
-      widthInt,
-      heightInt,
-      qualityInt,
-      unoptimized,
-      style,
-      props: {
-        width: local.width,
-        height: local.height,
-        loading: local.loading,
-        priority: local.priority,
-        preload: local.preload,
-        placeholder: local.placeholder,
-        blurDataURL,
-      },
-      otherKeys: Object.keys(others),
-      legacyProps: {
-        layout: local.layout,
-        objectFit: local.objectFit,
-        objectPosition: local.objectPosition,
-        lazyBoundary: local.lazyBoundary,
-        lazyRoot: local.lazyRoot,
-      },
-    });
-  }
-
-  const imgStyle = computeImgStyle({ fill, showAltText, style, local });
+  const imgStyle = computeImgStyle({
+    fill,
+    showAltText,
+    style: inputs.style,
+    local: merged,
+  });
   const placeholderStyle = computePlaceholderStyle({
     blurComplete,
-    placeholder: local.placeholder,
-    blurDataURL,
-    stat,
-    widthInt,
-    heightInt,
+    placeholder: merged.placeholder,
+    blurDataURL: inputs.blurDataURL,
+    stat: inputs.stat,
+    widthInt: inputs.widthInt,
+    heightInt: inputs.heightInt,
     imgStyle,
   });
 
@@ -159,40 +225,101 @@ export function getImgProps(
     config,
     src,
     unoptimized,
-    width: widthInt,
-    quality: qualityInt,
-    sizes,
+    width: inputs.widthInt,
+    quality: inputs.qualityInt,
+    sizes: inputs.sizes,
     loader,
   });
 
-  const loadingFinal = isLazy ? "lazy" : (local.loading as ValidLoadingValue);
-
-  if (!import.meta.env.PROD) {
-    trackImageForLcp({
-      src: imgAttributes.src,
-      loading: loadingFinal,
-      placeholder: local.placeholder,
-    });
-  }
+  const loadingFinal = isLazy ? "lazy" : (merged.loading as ValidLoadingValue);
 
   return {
     props: buildImgProps({
-      others,
+      others: inputs.others,
       loadingFinal,
-      local,
-      widthInt,
-      heightInt,
+      local: {
+        fetchpriority: merged.fetchpriority,
+        decoding: merged.decoding,
+        class: merged.class,
+        overrideSrc: merged.overrideSrc,
+      },
+      widthInt: inputs.widthInt,
+      heightInt: inputs.heightInt,
       imgStyle,
       placeholderStyle,
       imgAttributes,
     }),
     meta: {
       unoptimized,
-      preload: local.preload || local.priority,
-      placeholder: local.placeholder,
+      ...(deferDevChecks ? { runDevChecks } : {}),
+      preload: merged.preload || merged.priority,
+      placeholder: merged.placeholder,
       fill,
+      lcp: import.meta.env.PROD
+        ? undefined
+        : {
+            src: imgAttributes.src,
+            loading: loadingFinal,
+            placeholder: merged.placeholder,
+          },
+      state: {
+        fill,
+        style: inputs.style,
+        placeholder: merged.placeholder,
+        blurDataURL: inputs.blurDataURL,
+        stat: inputs.stat,
+        widthInt: inputs.widthInt,
+        heightInt: inputs.heightInt,
+        objectFit: merged.objectFit,
+        objectPosition: merged.objectPosition,
+      },
     },
   };
+}
+
+interface ImageStateInputs {
+  fill: boolean;
+  style: ImageProps["style"];
+  placeholder: string;
+  blurDataURL: string | undefined;
+  stat: ReturnType<typeof resolveStaticImport>;
+  widthInt: number | undefined;
+  heightInt: number | undefined;
+  objectFit: string | undefined;
+  objectPosition: string | undefined;
+}
+
+/**
+ * 只重算依赖「加载状态」的两段样式。
+ *
+ * getImgProps 里还有 dev 校验、loader 调用、LCP 登记等副作用，每次
+ * blurComplete/showAltText 变化都重跑会重复调用自定义 loader；派生结果只
+ * 保留与加载状态无关的部分，这里用 meta.state 补上最终样式。
+ */
+export function applyImageLoadState(
+  result: ImgPropsResult,
+  state: { blurComplete: boolean; showAltText: boolean },
+): ImgProps {
+  const raw = result.meta.state as ImageStateInputs;
+  const imgStyle = computeImgStyle({
+    fill: raw.fill,
+    showAltText: state.showAltText,
+    style: raw.style,
+    local: {
+      objectFit: raw.objectFit,
+      objectPosition: raw.objectPosition,
+    },
+  });
+  const placeholderStyle = computePlaceholderStyle({
+    blurComplete: state.blurComplete,
+    placeholder: raw.placeholder,
+    blurDataURL: raw.blurDataURL,
+    stat: raw.stat,
+    widthInt: raw.widthInt,
+    heightInt: raw.heightInt,
+    imgStyle,
+  });
+  return { ...result.props, style: { ...imgStyle, ...placeholderStyle } };
 }
 
 // ─── 私有步骤 ─────────────────────────────────────────────────────────────────
@@ -224,7 +351,7 @@ function resolveLayout(local: {
   layout?: ImageProps["layout"];
   style?: ImageProps["style"];
   sizes?: string;
-  /** 调用方（getImgProps）已通过 mergeProps 保证默认值为 false，故此处必填 */
+  /** 调用方（getImgProps）已通过 merge 保证默认值为 false，故此处必填 */
   fill: boolean;
 }): LayoutResult {
   let style = local.style;
@@ -453,12 +580,10 @@ function computePlaceholderStyle({
 interface BuildPropsOptions {
   others: Record<string, unknown>;
   loadingFinal: ValidLoadingValue;
-  local: {
-    fetchpriority?: ImageProps["fetchpriority"];
-    decoding?: string;
-    class?: string;
-    overrideSrc?: string;
-  };
+  local: Pick<
+    ImageProps,
+    "fetchpriority" | "decoding" | "class" | "overrideSrc"
+  >;
   widthInt: number | undefined;
   heightInt: number | undefined;
   imgStyle: ImgStyle;

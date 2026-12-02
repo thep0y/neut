@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Avatar } from "~/components/avatar/Avatar/Avatar";
 import { AvatarFallback } from "~/components/avatar/AvatarFallback/AvatarFallback";
@@ -22,9 +22,13 @@ describe("AvatarFallback", () => {
       </Avatar>
     ));
 
+    flush();
+
     expect(fallbackOf(container)).toBeNull();
 
     fireEvent.error(container.querySelector('[data-slot="avatar-image"]')!);
+
+    flush();
 
     expect(fallbackOf(container)?.textContent).toBe("AB");
   });
@@ -35,6 +39,8 @@ describe("AvatarFallback", () => {
         <AvatarFallback>AB</AvatarFallback>
       </Avatar>
     ));
+
+    flush();
 
     expect(fallbackOf(container)?.textContent).toBe("AB");
   });
@@ -48,9 +54,13 @@ describe("AvatarFallback", () => {
       </Avatar>
     ));
 
+    flush();
+
     expect(fallbackOf(container)).toBeNull();
 
     setWithImage(false);
+
+    flush();
 
     expect(fallbackOf(container)?.textContent).toBe("AB");
   });
@@ -58,19 +68,19 @@ describe("AvatarFallback", () => {
   it("合并 class / classList 并透传其余属性", () => {
     const { container } = render(() => (
       <Avatar>
-        <AvatarFallback
-          class="my-fallback"
-          classList={{ "is-small": true }}
-          id="fb"
-        >
+        <AvatarFallback class={["my-fallback", { "is-small": true }]} id="fb">
           AB
         </AvatarFallback>
       </Avatar>
     ));
     const fallback = fallbackOf(container)!;
 
+    flush();
+
     expect(fallback.className).toContain("my-fallback");
+    flush();
     expect(fallback.className).toContain("is-small");
+    flush();
     expect(fallback.id).toBe("fb");
   });
 });

@@ -1,4 +1,4 @@
-import { Home, Inbox, Settings } from "lucide-solid";
+import { Home, Inbox, Settings } from "@lucide/solid";
 import {
   Sidebar,
   SidebarContent,

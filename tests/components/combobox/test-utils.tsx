@@ -1,8 +1,8 @@
 import { render } from "@solidjs/testing-library";
-import type { JSX } from "solid-js";
 import { stubRect } from "~tests/components/message-scroller/test-utils";
 import { Combobox } from "~/components/combobox/Combobox/Combobox";
 import type { ComboboxProps } from "~/components/combobox/Combobox/Combobox.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * combobox 测试共用的渲染脚手架。

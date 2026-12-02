@@ -1,5 +1,11 @@
-import { For, type Accessor, type Component, type JSX } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import {
+  createSignal,
+  For,
+  onSettled,
+  type Accessor,
+  type Component,
+} from "solid-js";
+import { dynamic, type JSX } from "@solidjs/web";
 import { Button, Separator, clsx } from "~/index";
 
 // ---------------------------------------------------------------
@@ -157,6 +163,53 @@ export function PreviewCard(props: { children: JSX.Element; class?: string }) {
   );
 }
 
+interface DeferredSection {
+  run: () => void;
+  cancelled: boolean;
+}
+
+let sectionQueue: DeferredSection[] = [];
+let sectionFrame: number | undefined;
+
+function flushSectionQueue() {
+  sectionFrame = undefined;
+  while (sectionQueue.length > 0) {
+    const task = sectionQueue.shift();
+    if (!task || task.cancelled) continue;
+    // 每个区块独占一帧：避免路由切换时几十个区块同时实例化，
+    // 把初始渲染塞进一个长任务；也已经挂载的区块保持原样。
+    task.run();
+    if (sectionQueue.length > 0) {
+      sectionFrame = requestAnimationFrame(flushSectionQueue);
+    }
+    return;
+  }
+}
+
+function deferSection(run: () => void): () => void {
+  const task: DeferredSection = { run, cancelled: false };
+  sectionQueue.push(task);
+  if (sectionFrame === undefined) {
+    sectionFrame = requestAnimationFrame(flushSectionQueue);
+  }
+  return () => {
+    task.cancelled = true;
+  };
+}
+
+function LazySectionPreview(props: { component: Component }) {
+  const SectionComponent = dynamic(() => props.component);
+  // SSR/无浏览器时直接挂载；浏览器里由帧队列逐个实例化区块。
+  const [mounted, setMounted] = createSignal(typeof window === "undefined");
+
+  onSettled(() => {
+    if (mounted()) return;
+    return deferSection(() => setMounted(true));
+  });
+
+  return <div class="w-full">{mounted() ? <SectionComponent /> : null}</div>;
+}
+
 export function SectionBlock(props: {
   id: string;
   title: string;
@@ -168,7 +221,7 @@ export function SectionBlock(props: {
       <h2 class="text-xl font-semibold tracking-tight">{props.title}</h2>
       <p class="mt-2 text-sm text-muted-foreground">{props.description}</p>
       <PreviewCard>
-        <Dynamic component={props.component} />
+        <LazySectionPreview component={props.component} />
       </PreviewCard>
     </section>
   );

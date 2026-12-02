@@ -1,18 +1,17 @@
-import { mergeProps, splitProps } from "solid-js";
+import { omit, merge } from "solid-js";
 import classes from "~/components/card/Card/Card.styles";
 import { clsx } from "~/utils";
 import type { CardProps } from "./Card.types";
 
 export const Card = (props: CardProps) => {
-  const merged = mergeProps({ size: "md" } as const, props);
-  const [local, others] = splitProps(merged, ["size", "class", "classList"]);
+  const merged = merge({ size: "md" } as const, props);
+  const others = omit(merged, "size", "class");
 
   return (
     <div
       data-slot="card"
-      data-size={local.size}
-      class={clsx(classes, local.class)}
-      classList={local.classList}
+      data-size={merged.size}
+      class={[clsx(classes, merged.class)]}
       {...others}
     />
   );

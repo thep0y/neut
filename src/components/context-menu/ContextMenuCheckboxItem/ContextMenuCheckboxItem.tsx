@@ -1,20 +1,20 @@
-import { createSignal, Show, splitProps } from "solid-js";
-import { clsx } from "~/utils";
-import { Check } from "lucide-solid";
-import { useContextMenuEntry } from "../context-menu.entry";
+import { Show, omit } from "solid-js";
+import { Check } from "@lucide/solid";
+import { clsx, dataBoolean } from "~/utils";
+import { useMenuCheckableItem } from "../context-menu.items";
 import {
   contextMenuCheckableItemClass,
   contextMenuIndicatorClass,
 } from "../context-menu.styles";
-import { createChangeEventDetails } from "../context-menu.utils";
 import type { ContextMenuCheckboxItemProps } from "./ContextMenuCheckboxItem.types";
 
 /**
- * 可勾选的菜单项(toggle),角色为 `menuitemcheckbox`。
- * 与 Base UI 一致:点击后默认**不**关闭菜单,便于连续切换多个选项。
+ * 可勾选的菜单项（toggle），角色为 `menuitemcheckbox`。
+ * 与 Base UI 一致：点击后默认**不**关闭菜单，便于连续切换多个选项。
  */
 export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "class",
     "children",
     "checked",
@@ -25,58 +25,38 @@ export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
     "label",
     "closeOnClick",
     "onClick",
-  ]);
-
-  const [internalChecked, setInternalChecked] = createSignal(
-    props.defaultChecked ?? false,
   );
-  const checked = () =>
-    props.checked !== undefined ? props.checked : internalChecked();
 
-  let element: HTMLDivElement | undefined;
-
-  const entry = useContextMenuEntry({
+  const { entry, checked, handleClick, setElement } = useMenuCheckableItem({
     component: "ContextMenuCheckboxItem",
-    element: () => element,
-    disabled: () => !!local.disabled,
-    label: () => local.label,
+    checked: () => props.checked,
+    defaultChecked: () => props.defaultChecked ?? false,
+    onCheckedChange: (next, details) => props.onCheckedChange?.(next, details),
+    disabled: () => !!props.disabled,
+    label: () => props.label,
+    shouldClose: () => !!props.closeOnClick,
+    onClick: (event) => props.onClick?.(event),
   });
 
-  const handleClick = (e: MouseEvent) => {
-    if (local.disabled) return;
-    local.onClick?.(e);
-    if (e.defaultPrevented) return;
-
-    const next = !checked();
-    const details = createChangeEventDetails("item-press", e, element);
-    props.onCheckedChange?.(next, details);
-    if (details.isCanceled) return;
-
-    if (props.checked === undefined) setInternalChecked(next);
-
-    if (local.closeOnClick) entry.popup.closeAll("item-press", e);
-  };
-
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: 菜单项/选项的键盘由外层容器统一处理（焦点留在容器上、用 aria-activedescendant 高亮），条目自身不持有焦点
     <div
-      ref={(el) => {
-        element = el;
-      }}
+      ref={setElement}
       id={entry.id}
       role="menuitemcheckbox"
-      tabIndex={-1}
-      aria-checked={checked()}
+      tabindex={-1}
+      aria-checked={dataBoolean(checked())}
       data-slot="context-menu-checkbox-item"
-      data-inset={local.inset ? "" : undefined}
+      data-inset={props.inset ? "" : undefined}
       data-checked={checked() ? "" : undefined}
       data-unchecked={checked() ? undefined : ""}
       data-highlighted={entry.isActive() ? "" : undefined}
-      data-disabled={local.disabled ? "" : undefined}
-      aria-disabled={local.disabled ? "true" : undefined}
+      data-disabled={props.disabled ? "" : undefined}
+      aria-disabled={props.disabled ? "true" : undefined}
       onClick={handleClick}
       onPointerEnter={() => entry.highlight()}
       onPointerMove={() => entry.highlight()}
-      class={clsx(contextMenuCheckableItemClass, local.class)}
+      class={clsx(contextMenuCheckableItemClass, props.class)}
       {...rest}
     >
       <span class={contextMenuIndicatorClass}>
@@ -84,7 +64,7 @@ export function ContextMenuCheckboxItem(props: ContextMenuCheckboxItemProps) {
           <Check />
         </Show>
       </span>
-      {local.children}
+      {props.children}
     </div>
   );
 }

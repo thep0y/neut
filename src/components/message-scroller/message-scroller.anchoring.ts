@@ -26,7 +26,7 @@ type EngineOptions = Required<Omit<MessageScrollerProviderProps, "children">>;
  * 新锚点是一个还是一批、锚点是否已处理过），而几何与模式迁移都在别的模块里，
  * 拆开后这些判断可以单独表述。
  */
-export interface AnchoringOptions {
+interface AnchoringOptions {
   viewport: Accessor<HTMLElement | undefined>;
   content: Accessor<HTMLElement | undefined>;
   options: () => EngineOptions;
@@ -75,8 +75,10 @@ export interface Anchoring {
 }
 
 export function createAnchoring(options: AnchoringOptions): Anchoring {
+  // 初始遮罩由 defaultScrollPosition 的 writable derived signal 派生，
+  // 之后一律由命令式流程收敛。
   const [pendingScroll, setPendingScroll] = createSignal(
-    options.options().defaultScrollPosition !== "start",
+    () => options.options().defaultScrollPosition !== "start",
   );
 
   const handledScrollAnchors = new WeakSet<HTMLElement>();
@@ -90,9 +92,36 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     options?: MessageScrollerScrollOptions;
   } | null = null;
   /** 首个可见行及其视口位置（prepend 保位用） */
-  let prependAnchor: { element: HTMLElement; viewportTop: number } | null =
-    null;
+  let prependAnchor: {
+    element: HTMLElement;
+    viewportTop: number;
+    /** 元素在 items() 里的下标，用于下一帧从上次位置继续扫描 */
+    index: number;
+  } | null = null;
   let pendingFrame: number | null = null;
+  let initialVisibilityObserver: IntersectionObserver | null = null;
+
+  /** 首屏在视口外时先不测量：等滚动到附近再应用初始定位，避免整页组件同时排版 */
+  const deferredInitialViewport = (): HTMLElement | undefined => {
+    const viewport = options.viewport();
+    if (!viewport || viewport.clientHeight <= 0) return undefined;
+    if (typeof IntersectionObserver === "undefined") return undefined;
+    const rect = viewport.getBoundingClientRect();
+    if (rect.bottom > 0 && rect.top < window.innerHeight) return undefined;
+    return viewport;
+  };
+
+  const scheduleInitialMeasureWhenVisible = (viewport: HTMLElement) => {
+    if (initialVisibilityObserver) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      initialVisibilityObserver = null;
+      handleContentChange();
+    });
+    initialVisibilityObserver = observer;
+    observer.observe(viewport);
+  };
 
   const capturePrependAnchor = () => {
     const viewport = options.viewport();
@@ -101,18 +130,69 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
       return;
     }
     const viewportRect = viewport.getBoundingClientRect();
-    const firstVisible =
-      options.measure.items().find((element) => {
-        if (!element.dataset.messageId) return false;
-        const rect = element.getBoundingClientRect();
-        return rect.bottom > viewportRect.top && rect.top < viewportRect.bottom;
-      }) ?? null;
-    prependAnchor = firstVisible
-      ? {
-          element: firstVisible,
-          viewportTop: options.measure.itemTopInViewport(firstVisible),
+    const top = viewportRect.top;
+    const bottom = viewportRect.bottom;
+    const list = options.measure.items();
+    const isVisible = (el: HTMLElement) => {
+      const rect = el.getBoundingClientRect();
+      return rect.bottom > top && rect.top < bottom;
+    };
+
+    // 滚动热路径：从上一次的锚点附近继续找，而不是每帧从第 0 行重扫。
+    // 先宣布结果变量，任何无法用 hint 的情况都回退到全量扫描。
+    let firstIndex = -1;
+    const hint = prependAnchor;
+    const hintIndex =
+      hint && list[hint.index] === hint.element ? hint.index : -1;
+
+    if (hintIndex !== -1) {
+      const prevRect = hint!.element.getBoundingClientRect();
+      const prevAbove = prevRect.bottom <= top;
+      const prevBelow = prevRect.top >= bottom;
+
+      if (prevAbove) {
+        for (let index = hintIndex + 1; index < list.length; index++) {
+          if (isVisible(list[index]!)) {
+            firstIndex = index;
+            break;
+          }
         }
-      : null;
+      } else if (prevBelow) {
+        // 往回滚：从 hint 向前找第一个可见行（留下最早的那一行）
+        for (let index = hintIndex - 1; index >= 0; index--) {
+          if (isVisible(list[index]!)) firstIndex = index;
+          else if (firstIndex !== -1) break;
+        }
+      } else {
+        // hint 仍可见：向前找到连续可见区间的起点
+        firstIndex = hintIndex;
+        for (let index = hintIndex - 1; index >= 0; index--) {
+          if (isVisible(list[index]!)) firstIndex = index;
+          else break;
+        }
+      }
+    }
+
+    if (firstIndex === -1) {
+      for (let index = 0; index < list.length; index++) {
+        if (isVisible(list[index]!)) {
+          firstIndex = index;
+          break;
+        }
+      }
+    }
+
+    if (firstIndex === -1) {
+      prependAnchor = null;
+      return;
+    }
+    const element = list[firstIndex]!;
+    const rect = element.getBoundingClientRect();
+    prependAnchor = {
+      element,
+      viewportTop: rect.top - top,
+      index: firstIndex,
+    };
   };
 
   const restorePrependAnchor = () => {
@@ -120,13 +200,15 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     const viewport = options.viewport();
     if (!anchor || !viewport || !anchor.element.isConnected) return false;
 
-    // 按"首个可见行相对视口的位移"补偿，而不是猜测高度差
-    const delta =
-      options.measure.itemTopInViewport(anchor.element) - anchor.viewportTop;
+    // 按"首个可见行相对视口的位移"补偿，而不是猜测高度差。
+    // 元素与 viewport 的 rect 只读一次：滚动 delta 之后 anchor 的新位置
+    // 正好是旧位置减去 delta，没必要再读一次布局。
+    const currentTop = options.measure.itemTopInViewport(anchor.element);
+    const delta = currentTop - anchor.viewportTop;
     if (Math.abs(delta) <= AT_EDGE_TOLERANCE) return false;
 
     viewport.scrollTop += delta;
-    anchor.viewportTop = options.measure.itemTopInViewport(anchor.element);
+    anchor.viewportTop = currentTop - delta;
     options.scheduleState();
     options.scheduleVisibility();
     return true;
@@ -156,6 +238,7 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     prependAnchor = {
       element,
       viewportTop: options.measure.itemTopInViewport(element),
+      index: options.measure.items().indexOf(element),
     };
     streamingTurn = keepPreviousPeek ? element : null;
     return true;
@@ -254,80 +337,64 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     return false;
   };
 
-  const handleContentChange = () => {
-    const content = options.content();
-    if (!content) return;
-
-    const list = options.measure.items();
-    const previousCount = itemCount;
-    const previousFirst = firstItem;
-    itemCount = list.length;
-    firstItem = list[0] ?? null;
-
-    // 空会话不隐藏视口（data-pending-scroll 跳过）
-    if (list.length === 0) setPendingScroll(false);
-
-    if (flushPendingScrollToMessage()) {
+  /** 首次测量（会话从空变非空）：标记既有锚点并按 defaultScrollPosition 定位 */
+  const handleFirstMeasure = (list: HTMLElement[]): void => {
+    // 初次定位时把已存在的锚点标记为已处理，避免后续 resize/属性变化误触发重锚定
+    for (const element of list) {
+      if (element.dataset.scrollAnchor === "true") {
+        handledScrollAnchors.add(element);
+      }
+    }
+    if (applyDefaultScrollPosition()) {
       capturePrependAnchor();
       return;
     }
-
-    if (previousCount === 0) {
-      // 初次定位时把已存在的锚点标记为已处理，避免后续 resize/属性变化误触发重锚定
-      for (const element of list) {
-        if (element.dataset.scrollAnchor === "true") {
-          handledScrollAnchors.add(element);
-        }
-      }
-      if (applyDefaultScrollPosition()) {
-        capturePrependAnchor();
-        return;
-      }
-      if (
-        list.length > 0 &&
-        options.options().autoScroll &&
-        scrollToEnd({ behavior: "auto" })
-      ) {
-        capturePrependAnchor();
-        return;
-      }
-      options.commitState();
-      options.scheduleVisibility();
+    if (
+      list.length > 0 &&
+      options.options().autoScroll &&
+      scrollToEnd({ behavior: "auto" })
+    ) {
       capturePrependAnchor();
       return;
     }
+    options.commitState();
+    options.scheduleVisibility();
+    capturePrependAnchor();
+  };
 
-    // 走到这里说明 previousCount > 0：上一次测量时列表非空，而那次已经把
-    // firstItem 设成了当时的首项，因此 previousFirst 必然非空，无需再兜底。
-    const previousFirstIndex = list.indexOf(previousFirst as HTMLElement);
-    if (options.preserveScrollOnPrepend() && previousFirstIndex > 0) {
-      restorePrependAnchor();
-      capturePrependAnchor();
-      return;
-    }
-
+  /** 新锚点行：返回 true 表示已处理（调用方直接收尾） */
+  const handleNewAnchorRows = (
+    list: HTMLElement[],
+    previousCount: number,
+  ): boolean => {
     if (list.length > previousCount) {
       const firstNewAnchor = firstAnchorFrom(list, previousCount);
-      if (firstNewAnchor) {
-        // 同批新增多个锚点：跟随底部，避免在多个锚点间跳来跳去
-        if (
-          options.options().autoScroll &&
-          options.state.isFollowing() &&
-          hasMultipleAnchorsFrom(list, previousCount)
-        ) {
-          scrollToEnd({ behavior: "auto" });
-          capturePrependAnchor();
-          return;
-        }
+      if (!firstNewAnchor) return false;
+
+      // 同批新增多个锚点：跟随底部，避免在多个锚点间跳来跳去
+      if (
+        options.options().autoScroll &&
+        options.state.isFollowing() &&
+        hasMultipleAnchorsFrom(list, previousCount)
+      ) {
+        scrollToEnd({ behavior: "auto" });
+      } else if (
+        // autoScroll 关闭时锚点是显式行为；开启时只有仍在实时边缘、或
+        // 用户根本没往上翻（scrollableStart=false）才跟随新锚点。用户翻历史
+        // 时新回合不应把视口强行拉走。
+        !options.options().autoScroll ||
+        options.state.isFollowing() ||
+        !options.state.scrollableStart()
+      ) {
         scrollToElement(
           firstNewAnchor,
           { align: "start" },
           { keepPreviousPeek: true },
         );
-        handledScrollAnchors.add(firstNewAnchor);
-        capturePrependAnchor();
-        return;
       }
+      handledScrollAnchors.add(firstNewAnchor);
+      capturePrependAnchor();
+      return true;
     }
 
     // 行数没变但出现了未处理的新锚点（例如给已有行打开 scrollAnchor）
@@ -341,9 +408,59 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
         );
         handledScrollAnchors.add(unhandled);
         capturePrependAnchor();
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const handleContentChange = () => {
+    const content = options.content();
+    if (!content) return;
+
+    const list = options.measure.items();
+    const previousCount = itemCount;
+    const previousFirst = firstItem;
+
+    // 空会话不隐藏视口（data-pending-scroll 跳过）
+    if (list.length === 0) setPendingScroll(false);
+
+    if (
+      itemCount === 0 &&
+      list.length > 0 &&
+      !defaultApplied &&
+      !pendingMessage
+    ) {
+      const deferredViewport = deferredInitialViewport();
+      if (deferredViewport) {
+        scheduleInitialMeasureWhenVisible(deferredViewport);
         return;
       }
     }
+
+    itemCount = list.length;
+    firstItem = list[0] ?? null;
+
+    if (flushPendingScrollToMessage()) {
+      capturePrependAnchor();
+      return;
+    }
+
+    if (previousCount === 0) {
+      handleFirstMeasure(list);
+      return;
+    }
+
+    // 走到这里说明 previousCount > 0：上一次测量时列表非空，而那次已经把
+    // firstItem 设成了当时的首项，因此 previousFirst 必然非空，无需再兜底。
+    const previousFirstIndex = list.indexOf(previousFirst as HTMLElement);
+    if (options.preserveScrollOnPrepend() && previousFirstIndex > 0) {
+      restorePrependAnchor();
+      capturePrependAnchor();
+      return;
+    }
+
+    if (handleNewAnchorRows(list, previousCount)) return;
 
     if (options.state.isFollowing() && options.options().autoScroll) {
       scrollToEnd({ behavior: "auto" });
@@ -395,6 +512,8 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
       if (pendingMessage?.id === id) schedulePendingFlush();
     },
     dispose() {
+      initialVisibilityObserver?.disconnect();
+      initialVisibilityObserver = null;
       if (pendingFrame !== null) {
         window.cancelAnimationFrame(pendingFrame);
         pendingFrame = null;

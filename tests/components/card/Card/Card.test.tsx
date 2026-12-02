@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Card } from "~/components/card/Card/Card";
+import { flush } from "solid-js";
 
 /** Card：`data-slot="card"` 的 div 部件。 */
 describe("Card", () => {
@@ -8,16 +9,21 @@ describe("Card", () => {
     const { container } = render(() => <Card />);
     const element = container.querySelector('[data-slot="card"]');
 
+    flush();
+
     expect(element?.tagName).toBe("DIV");
   });
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <Card class="my-class" classList={{ "is-on": true }} />
+      <Card class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="card"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("Card", () => {
     ));
     const element = container.querySelector('[data-slot="card"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("卡片");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

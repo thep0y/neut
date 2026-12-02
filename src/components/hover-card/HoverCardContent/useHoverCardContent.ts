@@ -1,4 +1,5 @@
-import { createEffect, createMemo, createSignal, onCleanup } from "solid-js";
+import { createEffect, createMemo, createSignal } from "solid-js";
+import { usePresence } from "~/hooks";
 import {
   containingBlockOffset,
   createPositioner,
@@ -10,9 +11,6 @@ import {
 import { toPlacement } from "~/lib";
 import { useHoverCardContext } from "../hover-card.context";
 import type { HoverCardContentProps } from "../hover-card.types";
-
-/** 未触发 animationend 时的兜底卸载延迟 */
-const EXIT_FALLBACK_MS = 300;
 
 /**
  * HoverCardContent 的定位与挂载生命周期:
@@ -44,49 +42,31 @@ export function useHoverCardContent(props: () => HoverCardContentProps) {
     ],
   });
 
-  const isVisible = createMemo(
-    () => ctx.open() && !pos.middlewareData().hide?.referenceHidden,
-  );
+  const isVisible = createMemo(() => ctx.open() && !pos.referenceHidden());
 
   const [animationState, setAnimationState] = createSignal<"open" | "closed">(
     "closed",
   );
-  createEffect(() => {
-    if (isVisible()) {
+  createEffect(
+    () => isVisible(),
+    (visible) => {
+      if (!visible) {
+        setAnimationState("closed");
+        return;
+      }
       const raf = requestAnimationFrame(() => setAnimationState("open"));
-      onCleanup(() => cancelAnimationFrame(raf));
-    } else {
-      setAnimationState("closed");
-    }
-  });
+      return () => cancelAnimationFrame(raf);
+    },
+  );
 
   const [contentElement, setContentElement] = createSignal<HTMLElement>();
-  const [mounted, setMounted] = createSignal(isVisible());
-
-  createEffect((wasVisible: boolean) => {
-    const visible = isVisible();
-    const el = contentElement();
-    if (visible) {
-      setMounted(true);
-    } else if (wasVisible && el) {
-      const handleAnimationEnd = (event: AnimationEvent) => {
-        if (event.target !== el) return;
-        setMounted(false);
-      };
-      el.addEventListener("animationend", handleAnimationEnd);
-      onCleanup(() =>
-        el.removeEventListener("animationend", handleAnimationEnd),
-      );
-      const fallback = window.setTimeout(
-        () => setMounted(false),
-        EXIT_FALLBACK_MS,
-      );
-      onCleanup(() => window.clearTimeout(fallback));
-    } else if (!visible) {
-      setMounted(false);
-    }
-    return visible;
-  }, isVisible());
+  // 与 Tooltip/Popover/菜单共用同一套 Presence：关闭后等 animationend 或
+  // 300ms 兜底再卸载，避免 HoverCard 自己再维护一份退场状态机。
+  const mounted = usePresence({
+    visible: isVisible,
+    element: contentElement,
+    skipWhenNoAnimation: false,
+  });
 
   return {
     ctx,

@@ -14,7 +14,7 @@ import {
 import type { ContextMenuAlign, ContextMenuSide } from "../context-menu.types";
 import { toContextMenuPlacement } from "../context-menu.utils";
 
-export interface PopupPositionerOptions {
+interface PopupPositionerOptions {
   /** 定位锚点：根菜单是鼠标坐标的虚拟元素，子菜单是子菜单触发器 */
   reference: Accessor<ReferenceElement | undefined>;
   /** 负责定位的外层元素 */
@@ -27,7 +27,7 @@ export interface PopupPositionerOptions {
   collisionPadding: Accessor<number>;
 }
 
-export interface PopupPositioner {
+interface PopupPositioner {
   pos: Positioner;
   availableHeight: Accessor<number | undefined>;
   placement: Accessor<Placement>;

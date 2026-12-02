@@ -1,7 +1,7 @@
 import type { Alignment, Side } from "~/lib";
 import type { BaseProps, PolymorphicProps } from "~/types";
 
-export type TooltipSide = Side | "inline-start" | "inline-end";
+type TooltipSide = Side | "inline-start" | "inline-end";
 
 interface BaseTooltipContentProps extends BaseProps {
   /** 贴 trigger 的哪一侧，默认 'top'。支持 Base UI 的 logical side。 */

@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { ItemFooter } from "~/components/item/ItemFooter/ItemFooter";
+import { flush } from "solid-js";
 
 /** ItemFooter：`data-slot="item-footer"` 的 div 包装层。 */
 describe("ItemFooter", () => {
@@ -8,16 +9,21 @@ describe("ItemFooter", () => {
     const { container } = render(() => <ItemFooter />);
     const element = container.querySelector('[data-slot="item-footer"]');
 
+    flush();
+
     expect(element?.tagName).toBe("DIV");
   });
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <ItemFooter class="my-class" classList={{ "is-on": true }} />
+      <ItemFooter class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="item-footer"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("ItemFooter", () => {
     ));
     const element = container.querySelector('[data-slot="item-footer"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("标签");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

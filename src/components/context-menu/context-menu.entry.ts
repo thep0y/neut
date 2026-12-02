@@ -1,4 +1,4 @@
-import { createUniqueId, onCleanup, onMount } from "solid-js";
+import { createEffect, createUniqueId } from "solid-js";
 import { useContextMenuPopup } from "./context-menu.context";
 import type {
   ContextMenuChangeEventReason,
@@ -6,7 +6,7 @@ import type {
   ContextMenuPopupContextValue,
 } from "./context-menu.types";
 
-export interface UseContextMenuEntryOptions {
+interface UseContextMenuEntryOptions {
   /** 用于报错信息里指明是哪个组件 */
   component: string;
   /** 菜单项的真实 DOM 元素 */
@@ -20,7 +20,7 @@ export interface UseContextMenuEntryOptions {
   openPopup?: (reason: ContextMenuChangeEventReason, event?: Event) => void;
 }
 
-export interface UseContextMenuEntryResult {
+interface UseContextMenuEntryResult {
   popup: ContextMenuPopupContextValue;
   /** 稳定的 DOM id,直接用于 id / aria-activedescendant */
   id: string;
@@ -40,23 +40,26 @@ export function useContextMenuEntry(
   const popup = useContextMenuPopup(options.component);
   const id = `context-menu-item-${createUniqueId()}`;
 
-  onMount(() => {
-    const element = options.element();
-    if (!element) return;
+  // 注册必须和本次 flush 同步完成：浮层打开后的 onFlush(focusFirst)
+  // 依赖在此之前拿到完整注册表。compute 只读元素，注册写在 apply 阶段。
+  createEffect(
+    () => options.element(),
+    (element) => {
+      if (!element) return;
 
-    const entry: ContextMenuItemEntry = {
-      id,
-      element,
-      disabled: options.disabled,
-      label: () => options.label() ?? element.textContent?.trim() ?? "",
-      hasPopup: options.hasPopup ?? (() => false),
-      activate: options.activate ?? (() => element.click()),
-      openPopup: options.openPopup,
-    };
+      const entry: ContextMenuItemEntry = {
+        id,
+        element,
+        disabled: options.disabled,
+        label: () => options.label() ?? element.textContent?.trim() ?? "",
+        hasPopup: options.hasPopup ?? (() => false),
+        activate: options.activate ?? (() => element.click()),
+        openPopup: options.openPopup,
+      };
 
-    const unregister = popup.registerItem(entry);
-    onCleanup(unregister);
-  });
+      return popup.registerItem(entry);
+    },
+  );
 
   return {
     popup,

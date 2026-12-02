@@ -5,6 +5,7 @@ import { Bubble } from "~/components/bubble/Bubble/Bubble";
 import { BubbleContent } from "~/components/bubble/BubbleContent/BubbleContent";
 import { BubbleGroup } from "~/components/bubble/BubbleGroup/BubbleGroup";
 import { BubbleReactions } from "~/components/bubble/BubbleReactions/BubbleReactions";
+import { flush } from "solid-js";
 
 /**
  * Bubble 集成测试：用真实组合（分组 → 气泡 → 内容 / 反应行）验证部件接线。
@@ -29,57 +30,74 @@ describe("Bubble 集成 - 组合结构", () => {
     ));
 
     const group = container.querySelector('[data-slot="bubble-group"]')!;
+    flush();
     expect(group.children).toHaveLength(2);
 
     const bubbles = group.querySelectorAll('[data-slot="bubble"]');
+    flush();
     expect(bubbles).toHaveLength(2);
+    flush();
     expect(bubbles[0].getAttribute("data-variant")).toBe("default");
+    flush();
     expect(bubbles[0].getAttribute("data-align")).toBe("start");
+    flush();
     expect(bubbles[1].getAttribute("data-variant")).toBe("secondary");
+    flush();
     expect(bubbles[1].getAttribute("data-align")).toBe("end");
 
     // 变体样式走直接子选择器，content 不能多包一层
+    flush();
     expect(bubbles[0].children[0].getAttribute("data-slot")).toBe(
       "bubble-content",
     );
+    flush();
     expect(bubbles[0].children[1].getAttribute("data-slot")).toBe(
       "bubble-reactions",
     );
+    flush();
     expect(bubbles[0].children[0].textContent).toBe("构建失败了");
+    flush();
     expect(bubbles[0].children[1].textContent).toBe("👍");
+    flush();
     expect(bubbles[1].children).toHaveLength(1);
   });
 
   it("class 钩子分别落在分组 / 气泡 / 内容 / 反应行上", () => {
     const { container } = render(() => (
-      <BubbleGroup class="my-thread" classList={{ "is-tight": true }}>
-        <Bubble class="my-bubble" classList={{ "is-mine": true }}>
+      <BubbleGroup class={["my-thread", { "is-tight": true }]}>
+        <Bubble class={["my-bubble", { "is-mine": true }]}>
           <BubbleContent class="my-content" />
           <BubbleReactions class="my-reactions" />
         </Bubble>
       </BubbleGroup>
     ));
 
+    flush();
+
     expect(
       container
         .querySelector('[data-slot="bubble-group"]')!
         .classList.contains("my-thread"),
     ).toBe(true);
+    flush();
     expect(
       container
         .querySelector('[data-slot="bubble-group"]')!
         .classList.contains("is-tight"),
     ).toBe(true);
+    flush();
     expect(
       container
         .querySelector('[data-slot="bubble"]')!
         .classList.contains("is-mine"),
     ).toBe(true);
+    flush();
     expect(
       container
         .querySelector('[data-slot="bubble-content"]')!
         .classList.contains("my-content"),
     ).toBe(true);
+    flush();
     expect(
       container
         .querySelector('[data-slot="bubble-reactions"]')!
@@ -112,11 +130,15 @@ describe("Bubble 集成 - 交互元素", () => {
     ));
 
     await user.click(getByRole("button", { name: "重试构建" }));
+    flush();
     expect(onContentClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onReactionClick).not.toHaveBeenCalled();
 
     await user.click(getByRole("button", { name: "点赞" }));
+    flush();
     expect(onReactionClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(onContentClick).toHaveBeenCalledTimes(1);
   });
 
@@ -140,10 +162,13 @@ describe("Bubble 集成 - 交互元素", () => {
     ));
 
     const link = getByRole("link", { name: "查看第 42 次运行" });
+    flush();
     expect(link.getAttribute("href")).toBe("/runs/42");
 
     await user.tab();
+    flush();
     expect(document.activeElement).toBe(link);
+    flush();
     expect(getByRole("group", { name: "回应" })).toBeInTheDocument();
   });
 });

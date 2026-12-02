@@ -4,7 +4,7 @@ import type { PanelRegistry } from "./resizable.registry";
 import type { PanelSizes } from "./resizable.sizes";
 import type { ResizablePanelMeta } from "./resizable.types";
 
-export interface PanelCommandsContext {
+interface PanelCommandsContext {
   /** 按 DOM 顺序排列的面板 */
   metas: () => ResizablePanelMeta[];
   registry: PanelRegistry;
@@ -13,7 +13,7 @@ export interface PanelCommandsContext {
   commit: () => void;
 }
 
-export interface PanelCommands {
+interface PanelCommands {
   /** 折叠指定面板；不可折叠或已折叠时返回 false */
   collapsePanel: (id: string) => boolean;
   /** 展开指定面板（回到折叠前的尺寸，但不小于 minSize）；不可展开时返回 false */

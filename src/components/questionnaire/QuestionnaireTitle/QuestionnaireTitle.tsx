@@ -1,5 +1,5 @@
-import { splitProps, type ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { omit } from "solid-js";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import type { QuestionnaireTitleProps } from "../questionnaire.types";
 
@@ -7,17 +7,20 @@ import type { QuestionnaireTitleProps } from "../questionnaire.types";
 export function QuestionnaireTitle<T extends ValidComponent = "legend">(
   props: QuestionnaireTitleProps<T>,
 ) {
-  const [local, rest] = splitProps(props, ["class", "classList", "component"]);
+  const rest = omit(props, "class", "component");
+  const Component = dynamic(
+    () => (props.component as ValidComponent) ?? "legend",
+  );
   return (
-    <Dynamic
+    <Component
       {...rest}
-      component={(local.component as ValidComponent) ?? "legend"}
       data-slot="questionnaire-title"
-      class={clsx(
-        "text-base leading-snug font-medium text-pretty [&:not(:has(~[data-slot=questionnaire-description]))]:mb-4",
-        local.class,
-      )}
-      classList={local.classList}
+      class={[
+        clsx(
+          "text-base leading-snug font-medium text-pretty [&:not(:has(~[data-slot=questionnaire-description]))]:mb-4",
+          props.class,
+        ),
+      ]}
     />
   );
 }

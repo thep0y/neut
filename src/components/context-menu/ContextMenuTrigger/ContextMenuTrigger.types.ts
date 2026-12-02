@@ -1,5 +1,5 @@
-import type { ValidComponent } from "solid-js";
 import type { PolymorphicProps } from "~/types";
+import type { ValidComponent } from "@solidjs/web";
 
 /**
  * ContextMenuTrigger props,对齐 Base UI `ContextMenu.Trigger`。

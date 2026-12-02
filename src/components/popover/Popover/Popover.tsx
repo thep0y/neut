@@ -1,7 +1,18 @@
-import { createMemo, createSignal, createUniqueId, type JSX } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+} from "solid-js";
 import { useScrollLock } from "~/hooks";
+import { createChangeEventDetails } from "~/utils";
 import { PopoverContext } from "./Popover.context";
-import type { PopoverContextValue, PopoverProps } from "./Popover.types";
+import type {
+  PopoverChangeEventReason,
+  PopoverContextValue,
+  PopoverProps,
+} from "./Popover.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * Popover 根组件：不渲染任何 DOM，只负责状态管理 + 提供 context。
@@ -19,8 +30,9 @@ import type { PopoverContextValue, PopoverProps } from "./Popover.types";
  * ```
  */
 export function Popover(props: PopoverProps): JSX.Element {
+  // 默认开关用 writable derived signal，setter 覆盖成本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    () => props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
@@ -38,23 +50,48 @@ export function Popover(props: PopoverProps): JSX.Element {
   const [reference, setReference] = createSignal<Element>();
   const [floating, setFloating] = createSignal<HTMLElement>();
 
-  const commit = (next: boolean) => {
+  // 非 modal Popover 关闭时若焦点掉回 body（Escape/程序化关闭），还给触发器；
+  // 外部点击的目标不算"丢焦点"，不抢。
+  let previousOpen: boolean | undefined;
+  createEffect(
+    () => ({ open: open(), reference: reference() }),
+    ({ open: isOpen, reference: el }) => {
+      const wasOpen = previousOpen;
+      previousOpen = isOpen;
+      if (!wasOpen || isOpen) return;
+      const active = document.activeElement;
+      const insideClosingContent =
+        active instanceof Element &&
+        active.closest('[data-slot="popover-content"]') !== null;
+      if (active !== document.body && !insideClosingContent) return;
+      if (el instanceof HTMLElement) el.focus({ preventScroll: true });
+    },
+  );
+
+  const commit = (
+    next: boolean,
+    reason: PopoverChangeEventReason = "none",
+    event?: Event,
+  ) => {
+    const details = createChangeEventDetails(reason, event);
+    // 先回调再落状态：调用方可以在 details.cancel() 里否决本次变更。
+    props.onOpenChange?.(next, details);
+    if (details.isCanceled) return;
     if (props.open === undefined) setInternalOpen(next);
-    props.onOpenChange?.(next);
   };
 
-  const openPopover = () => {
+  const openPopover = (reason?: PopoverChangeEventReason, event?: Event) => {
     if (disabled()) return;
-    commit(true);
+    commit(true, reason, event);
   };
 
-  const closePopover = () => {
-    commit(false);
+  const closePopover = (reason?: PopoverChangeEventReason, event?: Event) => {
+    commit(false, reason, event);
   };
 
-  const togglePopover = () => {
+  const togglePopover = (reason?: PopoverChangeEventReason, event?: Event) => {
     if (disabled()) return;
-    commit(!open());
+    commit(!open(), reason, event);
   };
 
   const contentId = `popover-${createUniqueId()}`;
@@ -73,9 +110,5 @@ export function Popover(props: PopoverProps): JSX.Element {
     togglePopover,
   };
 
-  return (
-    <PopoverContext.Provider value={ctx}>
-      {props.children}
-    </PopoverContext.Provider>
-  );
+  return <PopoverContext value={ctx}>{props.children}</PopoverContext>;
 }

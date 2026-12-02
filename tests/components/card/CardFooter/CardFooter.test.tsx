@@ -1,6 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { CardFooter } from "~/components/card/CardFooter/CardFooter";
+import { flush } from "solid-js";
 
 /** CardFooter：`data-slot="card-footer"` 的 div 部件。 */
 describe("CardFooter", () => {
@@ -8,16 +9,21 @@ describe("CardFooter", () => {
     const { container } = render(() => <CardFooter />);
     const element = container.querySelector('[data-slot="card-footer"]');
 
+    flush();
+
     expect(element?.tagName).toBe("DIV");
   });
 
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
-      <CardFooter class="my-class" classList={{ "is-on": true }} />
+      <CardFooter class={["my-class", { "is-on": true }]} />
     ));
     const element = container.querySelector('[data-slot="card-footer"]');
 
+    flush();
+
     expect(element?.className).toContain("my-class");
+    flush();
     expect(element?.className).toContain("is-on");
   });
 
@@ -29,8 +35,12 @@ describe("CardFooter", () => {
     ));
     const element = container.querySelector('[data-slot="card-footer"]');
 
+    flush();
+
     expect(element?.id).toBe("x");
+    flush();
     expect(element?.getAttribute("aria-label")).toBe("卡片");
+    flush();
     expect(container.querySelector('[data-testid="child"]')).not.toBeNull();
   });
 });

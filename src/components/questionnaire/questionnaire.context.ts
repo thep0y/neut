@@ -1,4 +1,5 @@
-import { createContext, useContext, type Accessor } from "solid-js";
+import { createRequiredContext } from "~/utils/context";
+import type { Accessor } from "solid-js";
 import type {
   QuestionnaireItemDefinition,
   QuestionnaireItemStatus,
@@ -67,30 +68,24 @@ export interface QuestionnaireItemContextValue {
   setAnswerDefault: (id: string, selected: boolean) => void;
   setAnswerSelectionFromInteraction: (id: string, selected: boolean) => void;
   syncControlledAnswerSelection: (id: string, selected: boolean) => void;
+  /** 登记受控选中取值器：选中态由 props 派生，不通过 effect 回写 */
+  registerControlledAnswer: (
+    id: string,
+    checked: Accessor<boolean | undefined>,
+  ) => () => void;
+  /** 登记答案控件的当前禁用态取值器（由 status memo 直接读取） */
+  registerAnswerDisabled: (
+    id: string,
+    disabled: Accessor<boolean>,
+  ) => () => void;
 }
 
-export const QuestionnaireRootContext =
-  createContext<QuestionnaireRootContextValue>();
+const { Context: QuestionnaireRootContext, use: useQuestionnaireRootContext } =
+  createRequiredContext<QuestionnaireRootContextValue>("Questionnaire");
 
-export function useQuestionnaireRootContext(
-  component: string,
-): QuestionnaireRootContextValue {
-  const ctx = useContext(QuestionnaireRootContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <Questionnaire> 内部`);
-  }
-  return ctx;
-}
+export { QuestionnaireRootContext, useQuestionnaireRootContext };
 
-export const QuestionnaireItemContext =
-  createContext<QuestionnaireItemContextValue>();
+const { Context: QuestionnaireItemContext, use: useQuestionnaireItemContext } =
+  createRequiredContext<QuestionnaireItemContextValue>("QuestionnaireItem");
 
-export function useQuestionnaireItemContext(
-  component: string,
-): QuestionnaireItemContextValue {
-  const ctx = useContext(QuestionnaireItemContext);
-  if (!ctx) {
-    throw new Error(`<${component}> 必须渲染在 <QuestionnaireItem> 内部`);
-  }
-  return ctx;
-}
+export { QuestionnaireItemContext, useQuestionnaireItemContext };

@@ -49,70 +49,104 @@ const listOnly = process.argv.includes("--list");
  * 只允许登记"在当前测试环境里无论如何都到不了"的防御性代码。
  */
 const UNREACHABLE = new Map([
-  // ── Solid 事件委托会跳过 disabled 元素 ──
   [
-    "src/components/accordion/AccordionTrigger/AccordionTrigger.tsx:22",
-    "禁用守卫：AccordionTrigger 只渲染 <button disabled>，Solid 的事件委托对 disabled 元素直接跳过，click 不会进入该处理器（禁用行为本身由 disabled 属性保证，另有用例断言）",
+    "src/components/image/Image.utils.ts:152",
+    "import.meta.env.PROD 被 Vite 在转换期静态替换，测试环境恒为 DEV，生产侧分支在测试里不可达（与 dev-checks 的同类登记一致）",
+  ],
+
+  [
+    "src/components/image/Image.tsx:79",
+    "lcp 只在非 PROD 构建存在；生产构建由 Vite 静态替换后该分支不进入测试覆盖，dev/test 侧恒为真",
   ],
   [
-    "src/components/tabs/TabsTrigger/TabsTrigger.tsx:75",
-    "禁用守卫：同上，禁用 tab 的 click 不进入委托处理器",
-  ],
-  // ── 状态所有者自守不变式（调用方已判过，属有意为之的纵深防御）──
-  [
-    "src/components/popover/Popover/Popover.tsx:47",
-    "纵深防御：Popover 作为状态所有者在 openPopover 上自守 disabled，不依赖调用方先检查；触发器侧同名守卫已被用例覆盖",
-  ],
-  ["src/components/popover/Popover/Popover.tsx:56", "同上（togglePopover）"],
-  // ── 构建模式 / 运行时环境 ──
-  [
-    "src/components/image/ImageElement.tsx:77",
-    "`import.meta.env.PROD` 被 Vite 在转换期静态替换，测试环境恒为 DEV，生产侧在测试里不可达",
-  ],
-  // ── 由 DOM / 框架保证，条件恒真或恒假 ──
-  [
-    "src/components/questionnaire/questionnaire.utils.ts:101",
-    "`DOCUMENT_POSITION_PRECEDING` 侧：调用方按注册顺序传入，连接的两个不同节点必置 FOLLOWING（该位先被上面的分支捕获）",
+    "src/components/image/lib/dev-checks.ts:389",
+    "import.meta.hot 在 Vite/Vitest 环境恒为对象，if (hot) 的 false 侧只在无 HMR 的生产/测试外运行时可出现；模块顶层已调用并传入 undefined，但默认参数仍回落到 import.meta.hot",
   ],
   [
-    "src/components/questionnaire/questionnaire.utils.ts:102",
-    "末尾 `return 0;`：a===b 与「任一方未连接」已在上方返回；连接且不同的节点必置 FOLLOWING 或 PRECEDING（签名要求有返回值，保留）",
+    "src/components/carousel/Carousel/useAutoPlay.ts:22",
+    "SSR 守卫：typeof document === undefined 只在服务端渲染时成立，jsdom 测试恒有 document",
   ],
   [
-    "src/components/hover-card/HoverCardContent/useHoverCardContent.ts:85",
-    "`else if (!visible)`：进入 else 时 visible 必为假，条件恒真，false 侧不可达；保留是为了让「隐藏」语义显式",
+    "src/components/carousel/Carousel/useAutoPlay.ts:48",
+    "同上：document 在测试环境恒存在，服务端分支不可达",
+  ],
+  [
+    "src/components/context-menu/ContextMenuTrigger/useContextMenuTrigger.ts:42",
+    "长按竞态守卫：press 只在 pointerdown 写入，pointerup/pointercancel 会先清空它并取消定时器，onTrigger 触发时 press 必非空",
+  ],
+  [
+    "src/components/drawer/DrawerContent/useDrawerSwipe.ts:47",
+    "onMove 的拖拽守卫：监听器只在 pointerdown 后挂载、finish 时移除，回调执行时 dragging 必为 true",
+  ],
+  [
+    "src/components/drawer/DrawerContent/useDrawerSwipe.ts:66",
+    "onTouchMove 的拖拽守卫：同 onMove，监听器生命周期与 dragging 同步",
+  ],
+  [
+    "src/components/drawer/DrawerContent/useDrawerSwipe.ts:109",
+    "dispose 只由当前元素对应的 ref cleanup 调用，attachedElement 必等于 popup；旧 cleanup 已先把引用清空",
   ],
   [
     "src/components/image/ImageElement.tsx:69",
-    "`if (!img) return;`：ref 回调只会被 Solid 以真实元素调用，Solid 不在卸载时回调 null/undefined",
+    "if (!img) return：ref 回调只会被 Solid 以真实元素调用，Solid 不在卸载时回调 null/undefined",
+  ],
+  [
+    "src/components/image/ImageElement.tsx:71",
+    "import.meta.env.PROD 被 Vite 在转换期静态替换，测试环境恒为 DEV，生产侧在测试里不可达",
+  ],
+  [
+    "src/components/popover/Popover/Popover.tsx:84",
+    "纵深防御：Popover 作为状态所有者在 openPopover 上自守 disabled，不依赖调用方先检查；触发器侧同名守卫已被用例覆盖",
+  ],
+  ["src/components/popover/Popover/Popover.tsx:93", "同上（togglePopover）"],
+  [
+    "src/components/questionnaire/questionnaire.item-view.ts:58",
+    "compareDocumentOrder 返回 0 只可能发生在两个节点相同或都未连接；注册表按元素去重且真实渲染使用已连接节点",
+  ],
+  [
+    "src/components/questionnaire/questionnaire.item-view.ts:59",
+    "DOM 顺序相等时按注册顺序兜底；生产路径中不同节点已由 compareDocumentOrder 分出先后",
+  ],
+  [
+    "src/components/questionnaire/useQuestionnaireRoot.ts:167",
+    "导航聚焦的兜底：pendingFocus 只在 navigate(name) 且 name 与当前激活项不同时设置，随后 activeName 由派生逻辑跟随到该名字；所有内部导航源（enabled 列表、resolveName）都只产出 enabled 中的名字，因此 state.list 必含该 handle",
+  ],
+
+  [
+    "src/components/select/SelectItem/useSelectItem.ts:46",
+    "onSettled 的 teardown 只可能在组件挂载完成后触发；挂载阶段 createEffect 必然先执行一次并把 registeredValue 置为实际 value，因此 teardown 时不可能仍为 undefined",
+  ],
+  [
+    "src/components/tabs/TabsTrigger/TabsTrigger.tsx:83",
+    "禁用 tab 的 click 不会进入该处理器：Solid 事件委托跳过 disabled 元素；禁用行为另有用例断言",
+  ],
+  [
+    "src/components/message-scroller/message-scroller.anchoring.ts:290",
+    "if (applied) 的 false 侧不可达：函数入口已排除 !viewport，applied 的来源在同步执行内必为 true",
+  ],
+  [
+    "src/components/questionnaire/questionnaire.utils.ts:101",
+    "DOCUMENT_POSITION_PRECEDING 侧：调用方按注册顺序传入，连接的两个不同节点必置 FOLLOWING（该位先被上面的分支捕获）",
+  ],
+  [
+    "src/components/questionnaire/questionnaire.utils.ts:102",
+    "末尾 return 0：a===b 与任一方未连接已在上方返回；连接且不同的节点必置 FOLLOWING 或 PRECEDING",
   ],
   [
     "src/hooks/useScrollLock.ts:111",
     "重复释放守卫：Solid 的 onCleanup 只触发一次，acquireLock 的释放函数在公开 API 上没有第二次调用入口",
   ],
   [
-    "src/components/context-menu/ContextMenuTrigger/useContextMenuTrigger.ts:43",
-    "长按竞态守卫：`press` 只在 pointerdown 写入，pointerup/pointercancel 会先清空它并取消定时器，onTrigger 触发时 press 必非空",
+    "src/components/checkbox/Checkbox/Checkbox.tsx:48",
+    "inputRef 由 ref 回调在 effect 之前赋值；createEffect 首次执行时元素必然已存在，false 侧不可达",
   ],
   [
-    "src/components/resizable/ResizableHandle/resizable.handle-drag.ts:67",
-    "`flush` 只作为 onPointerMove 排的 rAF 回调执行，而 `pending` 在同一函数里先于排帧写入，执行时必非空",
+    "src/components/radio-group/RadioGroupItem/RadioGroupItem.tsx:69",
+    "只有 item 被移出 radiogroup 才会走 closest 的 null 侧；Solid 委托事件对已移出子树的节点不再分发，单测无法构造",
   ],
   [
-    "src/components/resizable/ResizableHandle/resizable.handle-drag.ts:114",
-    "位于 `if (drag.frame !== null)` 之内：能进入说明 onPointerMove 已写过 `pending`，故 false 侧不可达",
-  ],
-  [
-    "src/components/resizable/ResizableHandle/ResizableHandle.tsx:34",
-    "时序：`adjacent()` 作为 JSX 属性在 ref 赋值之后求值（Solid 的 ref 在创建期赋值、属性在插入期求值），故 `element()` 此时必有值",
-  ],
-  [
-    "src/components/message-scroller/message-scroller.anchoring.ts:207",
-    "`if (applied)` 的 false 侧不可达：函数入口已排除 `!viewport`，而 `applied` 的三个来源里，`scrollToEnd`/`scrollToStart` 只在 `!viewport` 时返回 false；`scrollToElement` 只在 `!viewport` 或 `!content.contains(element)` 时返回 false，而它拿到的元素来自 `measure.items()`（即 `content.children`），同一同步执行内 content 不变，故必被包含",
-  ],
-  [
-    "src/components/select/Select/Select.tsx:81",
-    "注销闭包只在对应 item 已注册时调用，`list` 必含该 value；此前用变异测试确认（去掉守卫后全量仍绿）",
+    "src/components/radio-group/RadioGroupItem/RadioGroupItem.tsx:75",
+    "当前 item enabled 才会进入 keydown 分支，同组可用项至少包含自身；空数组仅在元素脱离 DOM 结构时出现",
   ],
 ]);
 

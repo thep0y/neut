@@ -1,5 +1,11 @@
-import { createSignal, createMemo, createUniqueId, type JSX } from "solid-js";
-import { createStore, produce } from "solid-js/store";
+import {
+  createEffect,
+  createMemo,
+  createProjection,
+  createSignal,
+  createStore,
+  createUniqueId,
+} from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { SelectContext } from "./Select.context";
 import type {
@@ -8,6 +14,7 @@ import type {
   SelectOptionValue,
   SelectProps,
 } from "./Select.types";
+import type { JSX } from "@solidjs/web";
 
 /**
  * Select 根组件：不渲染任何 DOM，只负责状态管理 + 提供 context。
@@ -31,15 +38,19 @@ import type {
 export function Select<T extends SelectOptionValue = string>(
   props: SelectProps<T>,
 ): JSX.Element {
-  const [internalValue, setInternalValue] = createSignal<T | undefined>(
-    props.defaultValue,
+  // 与 Combobox 一致：内部值按 unknown 存，读取侧按受控/非受控收窄。
+  // defaultValue 用 writable derived signal：默认值变化可重新派生。
+  const [internalValue, setInternalValue] = createSignal<unknown>(
+    () => props.defaultValue,
   );
-  const value = createMemo(() =>
-    props.value !== undefined ? props.value : internalValue(),
-  );
+  const currentValue = () =>
+    props.value !== undefined
+      ? props.value
+      : (internalValue() as T | undefined);
+  const value = createMemo<T | undefined>(() => currentValue() ?? undefined);
 
   const setValue = (v: T) => {
-    if (props.value === undefined) setInternalValue(() => v);
+    if (props.value === undefined) setInternalValue(v as unknown);
     props.onValueChange?.(v);
   };
 
@@ -69,19 +80,92 @@ export function Select<T extends SelectOptionValue = string>(
   const [items, setItems] = createStore<SelectItemMeta<SelectOptionValue>[]>(
     [],
   );
+  /**
+   * 选中/高亮标记用 store 投影按 value 分片：每个 SelectItem 只读自己的
+   * 叶子，键盘移动高亮时不会让 200+ 个选项全部重跑（O(n) 扇出 → O(1)）。
+   * 只写变化的叶子，避免整表替换导致的重复通知。
+   */
+  const itemFlags = createProjection<
+    Record<string, { selected: boolean; active: boolean }>
+  >((draft) => {
+    for (const item of items) {
+      const key = itemFlagKey(item.value);
+      const selected = value() === item.value;
+      const active = activeValue() === item.value;
+      const current = draft[key];
+      if (!current) {
+        draft[key] = { selected, active };
+      } else {
+        if (current.selected !== selected) current.selected = selected;
+        if (current.active !== active) current.active = active;
+      }
+    }
+  }, {});
+  const isSelectedFlag = (v: SelectOptionValue) =>
+    itemFlags[itemFlagKey(v)]?.selected === true;
+  const isActiveFlag = (v: SelectOptionValue) =>
+    itemFlags[itemFlagKey(v)]?.active === true;
+
   const contentId = `select-content-${createUniqueId()}`;
   const triggerId = `select-trigger-${createUniqueId()}`;
+  const valueId = `select-value-${createUniqueId()}`;
+  const [valueMounted, setValueMounted] = createSignal(false);
 
-  const registerItem = (item: SelectItemMeta<SelectOptionValue>) => {
-    setItems(produce((list) => list.push(item)));
-    return () =>
-      setItems(
-        produce((list) => {
-          const idx = list.findIndex((it) => it.value === item.value);
-          if (idx !== -1) list.splice(idx, 1);
-        }),
-      );
+  // 最近一次注册过的 label：选项卸载后仍保留，供 deferItems 模式的
+  // SelectValue 在选项未挂载时也能显示正确文本。
+  const labelCache = new Map<SelectOptionValue, string>();
+  const providedItems = () => props.items;
+  const itemLabelMap = createMemo(() => {
+    const map = new Map<SelectOptionValue, string>();
+    for (const item of items) map.set(item.value, item.label);
+    return map;
+  });
+
+  function itemFlagKey(value: SelectOptionValue): string {
+    return `${typeof value}:${String(value)}`;
+  }
+
+  const upsertItem = (item: SelectItemMeta<SelectOptionValue>) => {
+    labelCache.set(item.value, item.label);
+    setItems((list) => {
+      const idx = list.findIndex((it) => it.value === item.value);
+      if (idx === -1) {
+        list.push(item);
+        return;
+      }
+      // 就地写叶子：不要 remove + push，等价字段的新对象会被诊断成
+      // IMMUTABLE_UPDATE_IN_STORE（store 容器被整体替换）。
+      const existing = list[idx]!;
+      if (existing.label !== item.label) existing.label = item.label;
+      if (existing.disabled !== item.disabled)
+        existing.disabled = item.disabled;
+    });
   };
+
+  const unregisterItem = (value: SelectOptionValue) => {
+    setItems((list) => {
+      const idx = list.findIndex((it) => it.value === value);
+      if (idx !== -1) list.splice(idx, 1);
+    });
+  };
+
+  // Escape/外部关闭时若焦点掉回 body，把焦点还给触发器（选项点选路径
+  // 由 selectValue 自己处理）。
+  let previousOpen: boolean | undefined;
+  createEffect(
+    () => ({ open: open(), reference: reference() }),
+    ({ open: isOpen, reference: el }) => {
+      const wasOpen = previousOpen;
+      previousOpen = isOpen;
+      if (!wasOpen || isOpen) return;
+      const active = document.activeElement;
+      const insideClosingContent =
+        active instanceof Element &&
+        active.closest('[data-slot="select-content"]') !== null;
+      if (active !== document.body && !insideClosingContent) return;
+      if (el instanceof HTMLElement) el.focus({ preventScroll: true });
+    },
+  );
 
   const close = () => setOpen(false);
 
@@ -103,6 +187,9 @@ export function Select<T extends SelectOptionValue = string>(
     disabled,
     contentId,
     triggerId,
+    valueId,
+    valueMounted,
+    setValueMounted,
     reference,
     setReference,
     floating,
@@ -110,16 +197,22 @@ export function Select<T extends SelectOptionValue = string>(
     get items() {
       return items;
     },
-    registerItem,
+    labelOf(value) {
+      const registered = itemLabelMap().get(value);
+      if (registered !== undefined) return registered;
+      const provided = providedItems()?.find((it) => it.value === value)?.label;
+      if (provided !== undefined) return provided;
+      return labelCache.get(value);
+    },
+    upsertItem,
+    unregisterItem,
     activeValue: activeValue as SelectContextValue["activeValue"],
     setActiveValue: setActiveValue as SelectContextValue["setActiveValue"],
+    isSelected: isSelectedFlag,
+    isActive: isActiveFlag,
     selectValue,
     close,
   };
 
-  return (
-    <SelectContext.Provider value={ctx}>
-      {props.children}
-    </SelectContext.Provider>
-  );
+  return <SelectContext value={ctx}>{props.children}</SelectContext>;
 }

@@ -1,18 +1,26 @@
-import { Show, createMemo, splitProps } from "solid-js";
-import { clsx } from "~/utils";
+import { Show, createMemo } from "solid-js";
+import { clsx, dataBoolean } from "~/utils";
 import { toastVariants } from "./Toast.styles";
 import type {
+  ToastClassnames,
   ToastIcons,
   ToastProps,
   ToastT,
   ToastVariant,
 } from "./Toast.types";
-import { getAnimationClasses, getToastStyle } from "./Toast.utils";
+import type { JSX } from "@solidjs/web";
+import {
+  getAnimationClasses,
+  getToastStyle,
+  resolveExitAnimationMs,
+} from "./Toast.utils";
 import { ToastActions } from "./ToastActions";
 import { ToastCloseButton, isCloseButtonVisible } from "./ToastCloseButton";
 import { ToastContent } from "./ToastContent";
 import { ToastIcon } from "./ToastIcon";
 import { useToastLifecycle } from "./useToastLifecycle";
+import { TOAST_EXIT_ANIMATION_MS } from "./Toast.constants";
+import { useToastSwipe } from "./useToastSwipe";
 
 /**
  * 单条 toast 的骨架：状态属性（data-*）+ 尺寸/层叠样式 + 四个插槽。
@@ -22,22 +30,7 @@ import { useToastLifecycle } from "./useToastLifecycle";
  * 进出场与自动关闭由 `useToastLifecycle` 承担。
  */
 export function Toast(props: ToastProps) {
-  const [local] = splitProps(props, [
-    "toast",
-    "closeButton",
-    "duration",
-    "class",
-    "icons",
-    "closeButtonAriaLabel",
-    "variant",
-    "defaultRichColors",
-    "onRemove",
-    "index",
-    "total",
-    "expanded",
-    "position",
-    "gap",
-  ]);
+  const local = props;
 
   const toast = () => local.toast;
   const toastType = createMemo(() => toast().type ?? "default");
@@ -56,21 +49,47 @@ export function Toast(props: ToastProps) {
       (richColors() ? "semantic" : "popover"),
   );
 
-  const { animationState, close } = useToastLifecycle({
-    toast,
-    duration: () => local.duration,
-    onRemove: (id) => local.onRemove(id),
+  const { animationState, close, completeExit, pause, resume } =
+    useToastLifecycle({
+      toast,
+      duration: () => local.duration,
+      onRemove: (id) => local.onRemove(id),
+      // 调用方通过 style 覆盖 animation-duration 时，移除兜底也要跟着变
+      exitDuration: () =>
+        resolveExitAnimationMs({ ...local.style, ...toast().style }),
+    });
+
+  const invert = () => toast().invert ?? local.invert ?? false;
+
+  const classes = () => ({ ...local.classes, ...toast().classes });
+
+  // 滑动关闭：多选/loading/dismissible=false 不参与。方向缺省按位置推导由
+  // ToastViewport 传入；单条 toast 也可用 position 影响默认方向。
+  const swipe = useToastSwipe({
+    enabled: () =>
+      (toast().dismissible ?? true) !== false && toastType() !== "loading",
+    directions: () => local.swipeDirections ?? [],
+    onDismiss: close,
   });
 
-  const toastStyle = () =>
-    getToastStyle({
+  // 优先级：单条 toast.style > Toaster 级（toastOptions.style）> 堆叠布局。
+  // getToastStyle 已把 toast.style 合进来，所以 Toaster 级必须垫在它下面。
+  const toastStyle = () => ({
+    // CSS 动画时长与 useToastLifecycle 的移除兜底共用同一常量；
+    // 放在用户 style 之前，允许调用方覆盖。
+    "animation-duration": `${TOAST_EXIT_ANIMATION_MS}ms`,
+    "--toast-exit-duration": `${TOAST_EXIT_ANIMATION_MS}ms`,
+    ...local.style,
+    ...getToastStyle({
       toast: toast(),
       index: local.index,
       total: local.total,
       expanded: local.expanded,
       position: local.position,
       gap: local.gap,
-    });
+    }),
+    ...swipe.style(),
+  });
 
   const animationClasses = () =>
     getAnimationClasses({
@@ -85,8 +104,23 @@ export function Toast(props: ToastProps) {
       data-type={toastType()}
       data-state={animationState()}
       data-variant={variant()}
-      data-rich-colors={richColors()}
+      data-rich-colors={dataBoolean(richColors())}
+      data-invert={invert() ? "" : undefined}
+      data-swiping={swipe.offset() ? "" : undefined}
+      onPointerDown={swipe.onPointerDown}
+      onPointerMove={swipe.onPointerMove}
+      onPointerUp={swipe.onPointerUp}
+      onPointerCancel={swipe.onPointerCancel}
       data-testid={toast().testId}
+      onPointerEnter={() => pause("hover")}
+      onPointerLeave={() => resume("hover")}
+      onFocusIn={() => pause("focus")}
+      onFocusOut={() => resume("focus")}
+      onAnimationEnd={(event) => {
+        // 只接受自身退场动画；子元素动画冒泡不能提前移除整条 toast。
+        if (event.target !== event.currentTarget) return;
+        if (animationState() === "closed") completeExit();
+      }}
       class={clsx(
         toastVariants({
           type: toastType(),
@@ -96,8 +130,10 @@ export function Toast(props: ToastProps) {
         animationClasses(),
         local.class,
         toast().class,
-        toast().classes?.toast,
-        toast().classes?.[toastType()],
+        classes().toast,
+        classes()[toastType()],
+        invert() &&
+          "bg-foreground text-background [&_[data-slot=toast-description]]:text-background/80 [&_[data-slot=toast-close]]:text-background/80",
       )}
       style={toastStyle()}
     >
@@ -109,6 +145,12 @@ export function Toast(props: ToastProps) {
             icons={local.icons}
             closeButton={local.closeButton}
             closeButtonAriaLabel={local.closeButtonAriaLabel}
+            classes={classes()}
+            descriptionClass={
+              toast().descriptionClass ?? local.descriptionClass
+            }
+            actionButtonStyle={local.actionButtonStyle}
+            cancelButtonStyle={local.cancelButtonStyle}
             onClose={close}
           />
         }
@@ -125,13 +167,26 @@ function ToastBody(props: {
   icons?: ToastIcons;
   closeButton: boolean;
   closeButtonAriaLabel?: string;
+  classes?: ToastClassnames;
+  descriptionClass?: string;
+  actionButtonStyle?: JSX.CSSProperties;
+  cancelButtonStyle?: JSX.CSSProperties;
   onClose: () => void;
 }) {
   return (
     <>
       <ToastIcon toast={props.toast} icons={props.icons} />
-      <ToastContent toast={props.toast} />
-      <ToastActions toast={props.toast} onClose={props.onClose} />
+      <ToastContent
+        toast={props.toast}
+        classes={props.classes}
+        descriptionClass={props.descriptionClass}
+      />
+      <ToastActions
+        toast={props.toast}
+        actionButtonStyle={props.actionButtonStyle}
+        cancelButtonStyle={props.cancelButtonStyle}
+        onClose={props.onClose}
+      />
       <Show when={isCloseButtonVisible(props.toast, props.closeButton)}>
         <ToastCloseButton
           ariaLabel={props.closeButtonAriaLabel}

@@ -5,6 +5,7 @@ import {
   dialogContentWrapper,
   fakeDialogContentContext,
 } from "~tests/components/alert-dialog/test-utils";
+import { flush } from "solid-js";
 
 function description(): HTMLElement {
   return document.querySelector(
@@ -18,12 +19,17 @@ describe("AlertDialogDescription", () => {
       wrapper: dialogContentWrapper(fakeDialogContentContext()),
     });
 
+    flush();
+
     expect(description().tagName).toBe("P");
+    flush();
     expect(description()).toHaveAttribute(
       "data-slot",
       "alert-dialog-description",
     );
+    flush();
     expect(description()).toHaveTextContent("描述");
+    flush();
     expect(description().id).not.toBe("");
   });
 
@@ -33,6 +39,8 @@ describe("AlertDialogDescription", () => {
       wrapper: dialogContentWrapper(ctx),
     });
 
+    flush();
+
     expect(ctx.descriptionID()).toBe(description().id);
   });
 
@@ -40,8 +48,7 @@ describe("AlertDialogDescription", () => {
     render(
       () => (
         <AlertDialogDescription
-          class="my-description"
-          classList={{ "is-muted": true }}
+          class={["my-description", { "is-muted": true }]}
           data-testid="description-extra"
         >
           描述
@@ -50,14 +57,19 @@ describe("AlertDialogDescription", () => {
       { wrapper: dialogContentWrapper(fakeDialogContentContext()) },
     );
 
+    flush();
+
     expect(description()).toHaveClass("my-description");
+    flush();
     expect(description()).toHaveClass("is-muted");
+    flush();
     expect(description()).toHaveAttribute("data-testid", "description-extra");
   });
 
   it("脱离 DialogContent 渲染时抛出上下文缺失错误", () => {
+    flush();
     expect(() =>
       render(() => <AlertDialogDescription>描述</AlertDialogDescription>),
-    ).toThrow("useDialogContentContext 必须用在 <DialogContent> 内部");
+    ).toThrow("<DialogContent> 必须渲染在 <DialogContent> 内部");
   });
 });

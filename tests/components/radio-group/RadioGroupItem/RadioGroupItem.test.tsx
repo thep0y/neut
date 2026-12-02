@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { RadioGroup } from "~/components/radio-group/RadioGroup/RadioGroup";
 import { RadioGroupItem } from "~/components/radio-group/RadioGroupItem/RadioGroupItem";
@@ -31,24 +31,40 @@ describe("RadioGroupItem - 渲染", () => {
     const { item } = renderGroup();
     const a = item("a");
 
+    flush();
+
     expect(a.tagName).toBe("BUTTON");
+    flush();
     expect(a.type).toBe("button");
+    flush();
     expect(a.getAttribute("role")).toBe("radio");
+    flush();
     expect(a.getAttribute("data-value")).toBe("a");
+    flush();
     expect(a.getAttribute("aria-checked")).toBe("false");
   });
 
   it("选中项 aria-checked=true、带 data-checked 并渲染指示圆点", () => {
     const { item } = renderGroup({ value: "b" });
 
+    flush();
+
     expect(item("b").getAttribute("aria-checked")).toBe("true");
+    flush();
     expect(item("b").hasAttribute("data-checked")).toBe(true);
+    flush();
     expect(
       item("b").querySelector('[data-slot="radio-group-indicator"]'),
     ).not.toBeNull();
 
+    flush();
+
     expect(item("a").getAttribute("aria-checked")).toBe("false");
+    flush();
     expect(item("a").hasAttribute("data-checked")).toBe(false);
+    flush();
+    expect(item("a")).toHaveAttribute("data-unchecked");
+    flush();
     expect(
       item("a").querySelector('[data-slot="radio-group-indicator"]'),
     ).toBeNull();
@@ -57,7 +73,10 @@ describe("RadioGroupItem - 渲染", () => {
   it("选中态跟着 group 的值变化", () => {
     const { item } = renderGroup({ value: "a" });
 
+    flush();
+
     expect(item("a").getAttribute("aria-checked")).toBe("true");
+    flush();
     expect(item("b").getAttribute("aria-checked")).toBe("false");
   });
 
@@ -66,8 +85,7 @@ describe("RadioGroupItem - 渲染", () => {
       <RadioGroup>
         <RadioGroupItem
           value="a"
-          class="my-radio"
-          classList={{ "is-large": true }}
+          class={["my-radio", { "is-large": true }]}
           style={{ "margin-top": "2px" }}
           dir="rtl"
           aria-invalid="true"
@@ -79,12 +97,20 @@ describe("RadioGroupItem - 渲染", () => {
       '[data-slot="radio-group-item"]',
     )!;
 
+    flush();
+
     expect(element.className).toContain("rounded-full");
+    flush();
     expect(element.className).toContain("my-radio");
+    flush();
     expect(element.className).toContain("is-large");
+    flush();
     expect(element.style.marginTop).toBe("2px");
+    flush();
     expect(element.getAttribute("dir")).toBe("rtl");
+    flush();
     expect(element.getAttribute("aria-invalid")).toBe("true");
+    flush();
     expect(element.id).toBe("radio-a");
   });
 });
@@ -95,7 +121,10 @@ describe("RadioGroupItem - 点击选中", () => {
 
     item("c").click();
 
+    flush();
+
     expect(item("c").getAttribute("aria-checked")).toBe("true");
+    flush();
     expect(item("a").getAttribute("aria-checked")).toBe("false");
   });
 
@@ -103,6 +132,8 @@ describe("RadioGroupItem - 点击选中", () => {
     const { item } = renderGroup({ defaultValue: "a" });
 
     item("a").click();
+
+    flush();
 
     expect(item("a").getAttribute("aria-checked")).toBe("true");
   });
@@ -113,7 +144,9 @@ describe("RadioGroupItem - 点击选中", () => {
 
     item("b").click();
 
-    expect(onValueChange).toHaveBeenCalledWith("b");
+    flush();
+
+    expect(onValueChange).toHaveBeenCalledWith("b", expect.anything());
   });
 
   it("禁用项不响应点击", () => {
@@ -125,19 +158,27 @@ describe("RadioGroupItem - 点击选中", () => {
     ));
     const b = view.getByTestId("item-b") as HTMLButtonElement;
 
+    flush();
+
     expect(b.disabled).toBe(true);
     // 用 fireEvent（dispatchEvent）而不是 b.click()：禁用按钮不触发原生点击的默认行为，
     // 但监听器仍会收到事件——这样才能验证 select() 里的禁用守卫
     fireEvent.click(b);
 
+    flush();
+
     expect(onValueChange).not.toHaveBeenCalled();
+    flush();
     expect(b.getAttribute("aria-checked")).toBe("false");
   });
 
   it("group 禁用时所有项都禁用（item 自身的 disabled 与 group 取或）", () => {
     const { item } = renderGroup({ disabled: true }, ["a", "b"]);
 
+    flush();
+
     expect(item("a").disabled).toBe(true);
+    flush();
     expect(item("b").disabled).toBe(true);
   });
 });
@@ -146,10 +187,16 @@ describe("RadioGroupItem - 键盘", () => {
   it("Enter 与 Space 选中当前项并阻止默认行为", () => {
     const { item } = renderGroup({ defaultValue: "a" });
 
+    flush();
+
     expect(fireEvent.keyDown(item("b"), { key: "Enter" })).toBe(false);
+    flush();
     expect(item("b").getAttribute("aria-checked")).toBe("true");
 
+    flush();
+
     expect(fireEvent.keyDown(item("c"), { key: " " })).toBe(false);
+    flush();
     expect(item("c").getAttribute("aria-checked")).toBe("true");
   });
 
@@ -158,12 +205,20 @@ describe("RadioGroupItem - 键盘", () => {
     const a = item("a");
     a.focus();
 
+    flush();
+
     expect(fireEvent.keyDown(a, { key: "ArrowDown" })).toBe(false);
 
+    flush();
+
     expect(item("b").getAttribute("aria-checked")).toBe("true");
+    flush();
     expect(document.activeElement).toBe(item("b"));
 
+    flush();
+
     expect(fireEvent.keyDown(item("a"), { key: "ArrowRight" })).toBe(false);
+    flush();
     expect(item("b").getAttribute("aria-checked")).toBe("true");
   });
 
@@ -171,9 +226,11 @@ describe("RadioGroupItem - 键盘", () => {
     const { item } = renderGroup({ defaultValue: "b" });
 
     fireEvent.keyDown(item("b"), { key: "ArrowUp" });
+    flush();
     expect(item("a").getAttribute("aria-checked")).toBe("true");
 
     fireEvent.keyDown(item("a"), { key: "ArrowLeft" });
+    flush();
     expect(item("c").getAttribute("aria-checked")).toBe("true");
   });
 
@@ -181,9 +238,11 @@ describe("RadioGroupItem - 键盘", () => {
     const { item } = renderGroup({ defaultValue: "c" });
 
     fireEvent.keyDown(item("c"), { key: "ArrowDown" });
+    flush();
     expect(item("a").getAttribute("aria-checked")).toBe("true");
 
     fireEvent.keyDown(item("a"), { key: "ArrowUp" });
+    flush();
     expect(item("c").getAttribute("aria-checked")).toBe("true");
   });
 
@@ -204,26 +263,40 @@ describe("RadioGroupItem - 键盘", () => {
     a.focus();
     fireEvent.keyDown(a, { key: "ArrowDown" });
 
+    flush();
+
     expect(item("b").getAttribute("aria-checked")).toBe("false");
+    flush();
     expect(item("c").getAttribute("aria-checked")).toBe("true");
+    flush();
     expect(document.activeElement).toBe(item("c"));
 
     fireEvent.keyDown(item("c"), { key: "ArrowUp" });
+    flush();
     expect(item("a").getAttribute("aria-checked")).toBe("true");
+    flush();
     expect(document.activeElement).toBe(item("a"));
   });
 
   it("roving tabindex：只有选中项（或首个可用项）是可 Tab 的", () => {
     const { item } = renderGroup({ defaultValue: "b" });
 
+    flush();
+
     expect(item("a").tabIndex).toBe(-1);
+    flush();
     expect(item("b").tabIndex).toBe(0);
+    flush();
     expect(item("c").tabIndex).toBe(-1);
 
     fireEvent.click(item("c"));
 
+    flush();
+
     expect(item("a").tabIndex).toBe(-1);
+    flush();
     expect(item("b").tabIndex).toBe(-1);
+    flush();
     expect(item("c").tabIndex).toBe(0);
   });
 
@@ -241,9 +314,11 @@ describe("RadioGroupItem - 键盘", () => {
       )!;
 
     fireEvent.keyDown(item("b"), { key: "ArrowRight" });
+    flush();
     expect(item("a").getAttribute("aria-checked")).toBe("true");
 
     fireEvent.keyDown(item("b"), { key: "ArrowLeft" });
+    flush();
     expect(item("c").getAttribute("aria-checked")).toBe("true");
   });
 
@@ -261,6 +336,7 @@ describe("RadioGroupItem - 键盘", () => {
       )!;
 
     fireEvent.keyDown(item("b"), { key: "ArrowRight" });
+    flush();
     expect(item("c").getAttribute("aria-checked")).toBe("true");
   });
 
@@ -281,6 +357,8 @@ describe("RadioGroupItem - 键盘", () => {
     );
     await Promise.resolve();
 
+    flush();
+
     expect(orphan.tabIndex).toBe(-1);
   });
 
@@ -300,9 +378,11 @@ describe("RadioGroupItem - 键盘", () => {
     );
 
     fireEvent.keyDown(ghost, { key: "ArrowDown" });
+    flush();
     expect(items[1].getAttribute("aria-checked")).toBe("true");
 
     fireEvent.keyDown(ghost, { key: "ArrowUp" });
+    flush();
     expect(items[2].getAttribute("aria-checked")).toBe("true");
   });
 
@@ -320,14 +400,56 @@ describe("RadioGroupItem - 键盘", () => {
 
     fireEvent.keyDown(b, { key: "Enter" });
 
+    flush();
+
     expect(onClick).toHaveBeenCalledTimes(1);
+    flush();
     expect(b.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("用户 onClick preventDefault 可取消选中", () => {
+    const view = render(() => (
+      <RadioGroup defaultValue="a">
+        <RadioGroupItem value="a" />
+        <RadioGroupItem value="b" onClick={(event) => event.preventDefault()} />
+      </RadioGroup>
+    ));
+    const b = view.container.querySelector<HTMLButtonElement>(
+      '[data-slot="radio-group-item"][data-value="b"]',
+    )!;
+
+    fireEvent.click(b);
+    flush();
+
+    expect(b.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("用户 onKeyDown preventDefault 可取消 Enter 选中", () => {
+    const view = render(() => (
+      <RadioGroup defaultValue="a">
+        <RadioGroupItem value="a" />
+        <RadioGroupItem
+          value="b"
+          onKeyDown={(event) => event.preventDefault()}
+        />
+      </RadioGroup>
+    ));
+    const b = view.container.querySelector<HTMLButtonElement>(
+      '[data-slot="radio-group-item"][data-value="b"]',
+    )!;
+
+    fireEvent.keyDown(b, { key: "Enter" });
+    flush();
+
+    expect(b.getAttribute("aria-checked")).toBe("false");
   });
 
   it("方向键按 DOM 顺序排列，不受 value 大小影响", () => {
     const { item } = renderGroup({ defaultValue: "b" }, ["b", "a"]);
 
     fireEvent.keyDown(item("b"), { key: "ArrowDown" });
+
+    flush();
 
     expect(item("a").getAttribute("aria-checked")).toBe("true");
   });
@@ -338,13 +460,19 @@ describe("RadioGroupItem - 键盘", () => {
       "b",
     ]);
 
+    flush();
+
     expect(fireEvent.keyDown(item("a"), { key: "ArrowDown" })).toBe(true);
+    flush();
     expect(fireEvent.keyDown(item("a"), { key: "Enter" })).toBe(true);
+    flush();
     expect(item("a").getAttribute("aria-checked")).toBe("true");
   });
 
   it("其它按键不处理（默认行为不被阻止）", () => {
     const { item } = renderGroup({ defaultValue: "a" });
+
+    flush();
 
     expect(fireEvent.keyDown(item("a"), { key: "a" })).toBe(true);
   });
@@ -359,7 +487,10 @@ describe("RadioGroupItem - 键盘", () => {
     const orphan = view.getByTestId("orphan") as HTMLButtonElement;
     document.body.appendChild(orphan); // 脱离 radiogroup 祖先
 
+    flush();
+
     expect(() => fireEvent.keyDown(orphan, { key: "ArrowDown" })).not.toThrow();
+    flush();
     expect(orphan.getAttribute("aria-checked")).toBe("true");
   });
 });
@@ -377,7 +508,10 @@ describe("RadioGroupItem - 卸载", () => {
 
     setShow(false);
 
+    flush();
+
     expect(() => b.click()).not.toThrow();
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import { createUniqueId, onMount, splitProps } from "solid-js";
+import { createUniqueId, onSettled, omit } from "solid-js";
 import type { AlertDialogDescriptionProps } from "./AlertDialogDescription.types";
 import { clsx } from "~/utils";
 import classes from "./AlertDialogDescription.styles";
@@ -7,20 +7,20 @@ import { useDialogContentContext } from "~/components/dialog";
 export const AlertDialogDescription = (props: AlertDialogDescriptionProps) => {
   const { setDescriptionID } = useDialogContentContext();
 
-  const [local, others] = splitProps(props, ["class", "classList"]);
+  const others = omit(props, "class");
 
   const id = createUniqueId();
 
-  onMount(() => {
+  onSettled(() => {
     setDescriptionID(id);
+    return () => setDescriptionID(undefined);
   });
 
   return (
     <p
       id={id}
       data-slot="alert-dialog-description"
-      class={clsx(classes, local.class)}
-      classList={local.classList}
+      class={[clsx(classes, props.class)]}
       {...others}
     />
   );

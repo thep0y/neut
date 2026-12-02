@@ -5,14 +5,21 @@
  * 不包含任何加载逻辑或 DOM 操作。
  */
 
-import { type Component, createMemo, createSignal, Show } from "solid-js";
+import {
+  type Component,
+  createEffect,
+  createMemo,
+  createSignal,
+  Show,
+} from "solid-js";
 import { resolveConfig, useImageConfig } from "./Image.config";
 import type {
   ImageProps,
   ImgPropsResult,
   PlaceholderValue,
 } from "./Image.types";
-import { getImgProps } from "./Image.utils";
+import { applyImageLoadState, getImgProps } from "./Image.utils";
+import { trackImageForLcp } from "./lib/dev-checks";
 import ImageElement from "./ImageElement";
 import ImagePreload from "./ImagePreload";
 
@@ -40,17 +47,38 @@ export const Image: Component<ImageProps> = (props) => {
 
   // ── 派生属性 ──────────────────────────────────────────────────────────────
   // getImgProps 将 ImageProps 转换为原生 img 可接受的属性集
+  // 只在不依赖加载状态的输入变化时重算：dev 校验、loader、LCP 登记都是
+  // 副作用，不能因为 blurComplete/showAltText 翻转而重复执行。
   const result = createMemo(
     (): ImgPropsResult =>
       getImgProps(props, {
         imgConf: config,
-        blurComplete: blurComplete(),
-        showAltText: showAltText(),
+        blurComplete: false,
+        showAltText: false,
+        deferDevChecks: true,
       }),
   );
 
-  const imgAttributes = () => result().props;
+  const imgAttributes = () =>
+    applyImageLoadState(result(), {
+      blurComplete: blurComplete(),
+      showAltText: showAltText(),
+    });
   const imgMeta = () => result().meta;
+
+  // dev 校验与 LCP 追踪都是开发期副作用，放到 effect apply，不在 memo compute 里执行。
+  createEffect(
+    () => result().meta.runDevChecks,
+    (run) => {
+      run?.();
+    },
+  );
+  createEffect(
+    () => result().meta.lcp,
+    (lcp) => {
+      if (lcp) trackImageForLcp(lcp);
+    },
+  );
 
   return (
     <>
@@ -63,7 +91,7 @@ export const Image: Component<ImageProps> = (props) => {
         onLoadingComplete={props.onLoadingComplete}
         setBlurComplete={setBlurComplete}
         setShowAltText={setShowAltText}
-        sizesInput={props.sizes}
+        sizesInput={props.sizes as string | undefined}
       />
 
       <Show when={imgMeta().preload}>

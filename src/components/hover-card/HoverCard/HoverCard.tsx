@@ -1,15 +1,13 @@
-import {
-  createMemo,
-  createSignal,
-  createUniqueId,
-  onCleanup,
-  type JSX,
-} from "solid-js";
+import { createMemo, createSignal, createUniqueId } from "solid-js";
+import { useHoverIntent } from "~/hooks";
 import { HoverCardContext } from "../hover-card.context";
+import { createChangeEventDetails } from "~/utils";
 import type {
+  HoverCardChangeEventReason,
   HoverCardContextValue,
   HoverCardProps,
 } from "../hover-card.types";
+import type { JSX } from "@solidjs/web";
 
 const DEFAULT_DELAY = 700;
 const DEFAULT_CLOSE_DELAY = 300;
@@ -20,7 +18,7 @@ const DEFAULT_CLOSE_DELAY = 300;
  */
 export function HoverCard(props: HoverCardProps): JSX.Element {
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    () => props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
@@ -30,63 +28,51 @@ export function HoverCard(props: HoverCardProps): JSX.Element {
   const [reference, setReference] = createSignal<Element>();
   const [floating, setFloating] = createSignal<HTMLElement>();
 
-  let openTimer: number | undefined;
-  let closeTimer: number | undefined;
-  const clearTimers = () => {
-    if (openTimer !== undefined) {
-      window.clearTimeout(openTimer);
-      openTimer = undefined;
-    }
-    if (closeTimer !== undefined) {
-      window.clearTimeout(closeTimer);
-      closeTimer = undefined;
-    }
-  };
-
-  const commit = (next: boolean) => {
+  const commit = (
+    next: boolean,
+    reason: HoverCardChangeEventReason = "none",
+    event?: Event,
+  ) => {
     // 已处于目标状态时不再回调：openImmediate 可能重复触发，
     // closeImmediate 也可能在从未打开时被调用。
     if (next === open()) return;
+    const details = createChangeEventDetails(reason, event);
+    props.onOpenChange?.(next, details);
+    if (details.isCanceled) return;
     if (props.open === undefined) setInternalOpen(next);
-    props.onOpenChange?.(next);
   };
 
-  const requestOpen = (delayOverride?: number) => {
-    clearTimers();
-    if (disabled() || open()) return;
-    openTimer = window.setTimeout(
-      () => commit(true),
-      delayOverride ?? props.delay ?? DEFAULT_DELAY,
-    );
-  };
+  const intent = useHoverIntent<HoverCardChangeEventReason>({
+    open,
+    disabled,
+    commit,
+    openDelay: () => props.delay ?? DEFAULT_DELAY,
+    closeDelay: () => props.closeDelay ?? DEFAULT_CLOSE_DELAY,
+  });
 
-  const requestClose = (closeDelayOverride?: number) => {
-    clearTimers();
-    closeTimer = window.setTimeout(
-      () => commit(false),
-      closeDelayOverride ?? props.closeDelay ?? DEFAULT_CLOSE_DELAY,
-    );
-  };
+  const requestOpen = (
+    delayOverride?: number,
+    reason: HoverCardChangeEventReason = "hover",
+    event?: Event,
+  ) => intent.requestOpen(reason, event, delayOverride);
 
-  const openImmediate = () => {
-    if (disabled()) return;
-    clearTimers();
-    commit(true);
-  };
+  const requestClose = (
+    closeDelayOverride?: number,
+    reason: HoverCardChangeEventReason = "hover",
+    event?: Event,
+  ) => intent.requestClose(reason, event, closeDelayOverride);
 
-  const closeImmediate = () => {
-    clearTimers();
-    commit(false);
-  };
+  const openImmediate = (
+    reason: HoverCardChangeEventReason = "none",
+    event?: Event,
+  ) => intent.openImmediate(reason, event);
 
-  const keepOpen = () => {
-    if (closeTimer !== undefined) {
-      window.clearTimeout(closeTimer);
-      closeTimer = undefined;
-    }
-  };
+  const closeImmediate = (
+    reason: HoverCardChangeEventReason = "none",
+    event?: Event,
+  ) => intent.closeImmediate(reason, event);
 
-  onCleanup(clearTimers);
+  const keepOpen = intent.keepOpen;
 
   const ctx: HoverCardContextValue = {
     open,
@@ -103,9 +89,5 @@ export function HoverCard(props: HoverCardProps): JSX.Element {
     keepOpen,
   };
 
-  return (
-    <HoverCardContext.Provider value={ctx}>
-      {props.children}
-    </HoverCardContext.Provider>
-  );
+  return <HoverCardContext value={ctx}>{props.children}</HoverCardContext>;
 }

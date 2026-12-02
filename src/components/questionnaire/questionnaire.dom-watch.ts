@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onCleanup, type Accessor } from "solid-js";
+import { createEffect, createSignal, type Accessor } from "solid-js";
 
 /**
  * 监视表单子树里的 DOM 增删，返回一个"每次变化都会自增"的版本号。
@@ -12,18 +12,21 @@ export function createDomVersionWatcher(
 ): Accessor<number> {
   const [version, setVersion] = createSignal(0);
 
-  createEffect(() => {
-    const element = root();
-    if (!element || typeof MutationObserver === "undefined") return;
+  createEffect(
+    () => root(),
+    (element) => {
+      if (!element || typeof MutationObserver === "undefined") return;
 
-    const observer = new MutationObserver(() => setVersion((v) => v + 1));
-    observer.observe(element, { childList: true, subtree: true });
-    // 初始挂载不会产生 MutationObserver 能观察到的 childList 变更，但题目的
-    // ref 是在"插入文档之前"执行的：这里再自增一次版本号，让排序 memo 在
-    // 节点真正连上文档之后重算一次（否则顺序会停在"按注册顺序"的初值上）。
-    setVersion((v) => v + 1);
-    onCleanup(() => observer.disconnect());
-  });
+      const observer = new MutationObserver(() => setVersion((v) => v + 1));
+      observer.observe(element, { childList: true, subtree: true });
+      // 初始挂载不会产生 MutationObserver 能观察到的 childList 变更，但题目的
+      // ref 是在"插入文档之前"执行的：这里再自增一次版本号，让排序 memo 在
+      // 节点真正连上文档之后重算一次（否则顺序会停在"按注册顺序"的初值上）。
+      setVersion((v) => v + 1);
+
+      return () => observer.disconnect();
+    },
+  );
 
   return version;
 }

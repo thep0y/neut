@@ -1,10 +1,12 @@
 import type { ParentProps } from "solid-js";
 import type { Alignment, Side } from "~/lib";
-import type { BaseProps } from "~/types";
+import type { HTMLAttributes } from "~/types";
 
 export type PopoverSide = Side | "inline-start" | "inline-end";
 
-export interface PopoverContentProps extends BaseProps, ParentProps {
+export interface PopoverContentProps
+  extends Omit<HTMLAttributes<"div">, "children">,
+    ParentProps {
   /** 贴 trigger 的哪一侧，默认 'bottom'。额外支持 Base UI 的 logical side。 */
   side?: PopoverSide;
   /** 沿边对齐方式，默认 'center' */

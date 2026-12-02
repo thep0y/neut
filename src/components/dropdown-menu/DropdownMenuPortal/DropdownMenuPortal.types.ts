@@ -1,3 +1,6 @@
-import type { BaseProps, PolymorphicProps } from "~/types";
+import type { ParentProps } from "solid-js";
 
-export type DropdownMenuPortalProps = PolymorphicProps<"div", BaseProps, false>;
+export interface DropdownMenuPortalProps extends ParentProps {
+  /** Portal 内容挂载的容器，默认 body */
+  container?: HTMLElement;
+}

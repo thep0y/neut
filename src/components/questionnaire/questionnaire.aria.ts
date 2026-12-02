@@ -9,7 +9,7 @@ import type { QuestionnaireItemStatus } from "./questionnaire.types";
  * 是否无效、是否首尾题都由调用方以布尔量传入。
  */
 
-export interface IdRegistry {
+interface IdRegistry {
   ids: Accessor<string[]>;
   /** 登记一个 id（重复登记不会加两次），返回注销函数 */
   register: (id: string) => () => void;

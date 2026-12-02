@@ -1,30 +1,44 @@
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  onCleanup,
-  onMount,
-} from "solid-js";
+import { type Accessor, createEffect, createSignal, onSettled } from "solid-js";
 import type { ToastT } from "./Toast.types";
+import { TOAST_EXIT_ANIMATION_MS } from "./Toast.constants";
 
 /** 未指定 duration 时的存活时间 */
-export const TOAST_LIFETIME = 4000;
-/** 退场动画时长：状态先变 closed，动画结束后才通知父级移除 */
-export const EXIT_ANIMATION_MS = 200;
+const TOAST_LIFETIME = 4000;
 
-export interface UseToastLifecycleOptions {
+interface UseToastLifecycleOptions {
   /** 当前 toast 数据（响应式读取，外部可随时改写 delete/duration） */
   toast: Accessor<ToastT>;
   /** Toaster 级别的兜底 duration */
   duration: Accessor<number | undefined>;
   /** 退场动画结束后的真正移除 */
   onRemove: (id: string) => void;
+  /** 当前 toast 的退场动画时长；调用方覆盖 animation-duration 时同步兜底定时器 */
+  exitDuration?: Accessor<number>;
 }
 
-export interface ToastLifecycle {
+type ToastPauseSource = "hover" | "focus" | "hidden";
+
+interface ToastLifecycle {
   /** open 表示已进入；closed 表示正在退场（或尚未进入） */
   animationState: Accessor<"open" | "closed">;
   close: () => void;
+  /** 退场动画真正结束：立即移除，不再等 200ms 兜底（animationend 调用） */
+  completeExit: () => void;
+  /** 悬停/聚焦/页面隐藏时暂停自动关闭计时，离开后恢复剩余时间 */
+  pause: (source?: ToastPauseSource) => void;
+  resume: (source?: ToastPauseSource) => void;
+}
+
+/** 退场所需的一份已提交快照；effect 回调只消费它，避免在 untracked 阶段读 store */
+interface ToastSnapshot {
+  toast: ToastT;
+  id: string;
+  deleted: boolean;
+  loading: boolean;
+  duration: number | undefined;
+  fallbackDuration: number | undefined;
+  onDismiss: ToastT["onDismiss"];
+  onAutoClose: ToastT["onAutoClose"];
 }
 
 /**
@@ -42,47 +56,164 @@ export function useToastLifecycle(
   const [animationState, setAnimationState] = createSignal<"open" | "closed">(
     "closed",
   );
+  // signal 写入是 staged 的；close 幂等必须用同步标记判断，否则同一 tick
+  // 连续 close 会重复回调、重复排队移除。
+  let open = false;
 
-  onMount(() => {
-    const raf = requestAnimationFrame(() => setAnimationState("open"));
-    onCleanup(() => cancelAnimationFrame(raf));
-  });
+  // 自动关闭计时器与暂停状态。剩余时间用 Date.now 差值累计，恢复时从
+  // 剩余值重新计时，而不是重置成完整 duration。
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let remaining = 0;
+  let startedAt = 0;
+  // 暂停源集合：hover / focus / 页面隐藏互相独立，任一源释放都不能提前恢复。
+  const pauses = new Set<ToastPauseSource>();
+  let exitTimer: ReturnType<typeof setTimeout> | undefined;
+  /** 正在退场的 toast id；animationend 与兜底定时器只允许其中一个完成移除 */
+  let exitingId: string | undefined;
+  // 只有“外部 dismiss 触发”的关闭才允许同 id 复活；自然超时关闭不复活。
+  let revivable = false;
 
-  const close = () => {
-    if (animationState() !== "open") return;
-
-    setAnimationState("closed");
-    options.toast().onDismiss?.(options.toast());
-    setTimeout(() => options.onRemove(options.toast().id), EXIT_ANIMATION_MS);
+  const clearTimer = () => {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
   };
 
-  // 外部 dismiss：把 delete 标记转换成退场动画
-  createEffect(() => {
-    if (options.toast().delete && animationState() === "open") {
-      close();
-    }
-  });
+  const startTimer = () => {
+    startedAt = Date.now();
+    timer = setTimeout(() => {
+      timer = undefined;
+      onAutoClose();
+    }, remaining);
+  };
 
-  // 自动关闭计时器
-  createEffect(() => {
-    const current = options.toast();
-    if (
-      current.delete ||
-      current.type === "loading" ||
-      current.duration === Infinity ||
-      current.duration === 0
-    ) {
+  const pause = (source: ToastPauseSource = "hover") => {
+    if (pauses.has(source)) return;
+    pauses.add(source);
+    // 第一个暂停源生效时才扣减剩余时间；后续源只登记，不重复扣减。
+    if (pauses.size > 1 || timer === undefined) return;
+    clearTimer();
+    remaining = Math.max(0, remaining - (Date.now() - startedAt));
+  };
+
+  const resume = (source: ToastPauseSource = "hover") => {
+    if (!pauses.delete(source) || pauses.size > 0 || timer !== undefined)
       return;
-    }
+    startTimer();
+  };
 
-    const delay = current.duration ?? options.duration() ?? TOAST_LIFETIME;
-    const timer = setTimeout(() => {
-      current.onAutoClose?.(current);
-      close();
-    }, delay);
+  let onAutoClose: () => void;
 
-    onCleanup(() => clearTimeout(timer));
+  onSettled(() => {
+    const raf = requestAnimationFrame(() => {
+      open = true;
+      setAnimationState("open");
+    });
+    return () => cancelAnimationFrame(raf);
   });
 
-  return { animationState, close };
+  // 页面隐藏时暂停，回来再恢复；卸载统一清理两个计时器。
+  onSettled(() => {
+    const onVisibilityChange = () => {
+      if (document.hidden) pause("hidden");
+      else resume("hidden");
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      clearTimer();
+      if (exitTimer !== undefined) clearTimeout(exitTimer);
+    };
+  });
+
+  // 退场需要的所有数据在 compute 阶段一次性取出：Solid 2 的 effect 回调是
+  // untracked 的，直接读 store 会触发 STRICT_READ_UNTRACKED 警告，也拿不到更新。
+  const snapshotToast = (): ToastSnapshot => {
+    const toast = options.toast();
+    return {
+      toast,
+      id: toast.id,
+      deleted: toast.delete === true,
+      loading: toast.type === "loading",
+      duration: toast.duration,
+      fallbackDuration: options.duration(),
+      onDismiss: toast.onDismiss,
+      onAutoClose: toast.onAutoClose,
+    };
+  };
+
+  const finishClose = (snapshot: ToastSnapshot, allowRevive = false) => {
+    if (!open) return;
+    open = false;
+    revivable = allowRevive;
+    clearTimer();
+    pauses.clear();
+
+    setAnimationState("closed");
+    snapshot.onDismiss?.(snapshot.toast);
+    exitingId = snapshot.id;
+    exitTimer = setTimeout(
+      completeExit,
+      options.exitDuration?.() ?? TOAST_EXIT_ANIMATION_MS,
+    );
+  };
+
+  function completeExit() {
+    if (exitTimer === undefined) return;
+    clearTimeout(exitTimer);
+    exitTimer = undefined;
+    // exitTimer 只会在 finishClose 设置 exitingId 之后存在。
+    const id = exitingId as string;
+    exitingId = undefined;
+    options.onRemove(id);
+  }
+
+  const close = () => finishClose(snapshotToast());
+
+  /** 同 id 在退场完成前重新创建：撤销关闭，回到 open（计时器由 auto effect 重排）。 */
+  const revive = () => {
+    revivable = false;
+    exitingId = undefined;
+    clearTimeout(exitTimer);
+    exitTimer = undefined;
+    open = true;
+    setAnimationState("open");
+  };
+
+  // 外部 dismiss：把 delete 标记转换成退场动画（effect 只消费快照，不读 store）。
+  createEffect(
+    () => ({ snapshot: snapshotToast(), state: animationState() }),
+    ({ snapshot, state }) => {
+      if (snapshot.deleted && state === "open") {
+        finishClose(snapshot, true);
+      } else if (!snapshot.deleted && state === "closed" && revivable) {
+        revive();
+      }
+    },
+  );
+
+  // 自动关闭计时器：compute 订阅 delete/type/duration 与 Toaster 级兜底 duration，
+  // effect 只负责排定时器并返回清理函数。
+  createEffect(snapshotToast, (snapshot) => {
+    clearTimer();
+    if (snapshot.deleted || snapshot.loading) return;
+
+    // 先解析最终 delay 再判断常驻：Toaster 级 duration=Infinity/0 同样生效。
+    const delay =
+      snapshot.duration ?? snapshot.fallbackDuration ?? TOAST_LIFETIME;
+    if (!Number.isFinite(delay) || delay <= 0) return;
+
+    remaining = delay;
+    onAutoClose = () => {
+      snapshot.onAutoClose?.(snapshot.toast);
+      finishClose(snapshot);
+    };
+    // 有暂停源时先不排计时器；最后一个源 resume 时再从完整剩余时间开始。
+    if (pauses.size === 0) startTimer();
+
+    return clearTimer;
+  });
+
+  return { animationState, close, completeExit, pause, resume };
 }

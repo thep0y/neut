@@ -6,7 +6,7 @@ import {
   FileCode,
   FileText,
   X,
-} from "lucide-solid";
+} from "@lucide/solid";
 import {
   Attachment,
   AttachmentAction,

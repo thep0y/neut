@@ -1,6 +1,6 @@
 import { render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { Tabs } from "~/components/tabs/Tabs/Tabs";
 import { TabsContent } from "~/components/tabs/TabsContent/TabsContent";
@@ -63,9 +63,12 @@ describe("Tabs 键盘导航（集成）", () => {
     await user.keyboard("{ArrowRight}");
 
     // 焦点移动了
+    flush();
     expect(document.activeElement).toBe(triggers[1]);
     // 但没有激活：content 不变、回调未触发
+    flush();
     expect(queryByText("account-panel")).toBeInTheDocument();
+    flush();
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
@@ -77,7 +80,10 @@ describe("Tabs 键盘导航（集成）", () => {
     triggers[0].focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(triggers[1]).toHaveAttribute("data-highlighted", "");
+    flush();
     expect(triggers[0]).not.toHaveAttribute("data-highlighted");
   });
 
@@ -87,11 +93,15 @@ describe("Tabs 键盘导航（集成）", () => {
     const user = userEvent.setup();
 
     triggers[0].focus();
+    flush();
     expect(triggers[0]).toHaveAttribute("tabindex", "0");
 
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(triggers[1]).toHaveAttribute("tabindex", "0");
+    flush();
     expect(triggers[0]).toHaveAttribute("tabindex", "-1");
   });
 
@@ -103,6 +113,8 @@ describe("Tabs 键盘导航（集成）", () => {
     triggers[0].focus();
     await user.keyboard("{End}");
 
+    flush();
+
     expect(document.activeElement).toBe(triggers[2]);
   });
 
@@ -113,6 +125,8 @@ describe("Tabs 键盘导航（集成）", () => {
 
     triggers[2].focus();
     await user.keyboard("{Home}");
+
+    flush();
 
     expect(document.activeElement).toBe(triggers[0]);
   });
@@ -128,6 +142,8 @@ describe("Tabs 键盘导航（集成）", () => {
     triggers[2].focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(document.activeElement).toBe(triggers[0]);
   });
 
@@ -141,6 +157,8 @@ describe("Tabs 键盘导航（集成）", () => {
 
     triggers[2].focus();
     await user.keyboard("{ArrowRight}");
+
+    flush();
 
     expect(document.activeElement).toBe(triggers[2]);
   });
@@ -156,6 +174,8 @@ describe("Tabs 键盘导航（集成）", () => {
     triggers[0].focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(document.activeElement).toBe(triggers[2]);
   });
 
@@ -169,6 +189,8 @@ describe("Tabs 键盘导航（集成）", () => {
     triggers[0].focus();
     const user = userEvent.setup();
     await user.keyboard("{ArrowDown}");
+
+    flush();
 
     expect(document.activeElement).toBe(triggers[1]);
   });
@@ -184,6 +206,8 @@ describe("Tabs 键盘导航（集成）", () => {
     triggers[0].focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(document.activeElement).toBe(triggers[0]);
   });
 
@@ -197,6 +221,8 @@ describe("Tabs 键盘导航（集成）", () => {
 
     triggers[0].focus();
     await user.keyboard("{ArrowLeft}");
+
+    flush();
 
     expect(document.activeElement).toBe(triggers[1]);
   });
@@ -214,7 +240,10 @@ describe("Tabs 键盘导航（集成）", () => {
     await user.keyboard("{ArrowRight}");
     await user.keyboard("{Enter}");
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("password");
+    flush();
     expect(getByText("password-panel")).toBeInTheDocument();
   });
 
@@ -230,6 +259,8 @@ describe("Tabs 键盘导航（集成）", () => {
     triggers[0].focus();
     await user.keyboard("{ArrowRight}");
     await user.keyboard(" ");
+
+    flush();
 
     expect(onValueChange).toHaveBeenCalledWith("password");
   });
@@ -247,7 +278,10 @@ describe("Tabs 键盘导航（集成）", () => {
     triggers[0].focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(onValueChange).toHaveBeenCalledWith("password");
+    flush();
     expect(getByText("password-panel")).toBeInTheDocument();
   });
 
@@ -263,8 +297,11 @@ describe("Tabs 键盘导航（集成）", () => {
     triggers[0].focus();
     await user.keyboard("{ArrowRight}");
 
+    flush();
+
     expect(onKeyDown).toHaveBeenCalled();
     // 内部导航仍然生效
+    flush();
     expect(document.activeElement).toBe(triggers[1]);
   });
 
@@ -279,7 +316,10 @@ describe("Tabs 键盘导航（集成）", () => {
 
       await user.click(getAllByRole("tab")[1]);
 
+      flush();
+
       expect(onValueChange).toHaveBeenCalledWith("password");
+      flush();
       expect(getByText("password-panel")).toBeInTheDocument();
     });
 
@@ -293,9 +333,13 @@ describe("Tabs 键盘导航（集成）", () => {
 
       await user.click(getAllByRole("tab")[1]);
 
+      flush();
+
       expect(onValueChange).toHaveBeenCalledWith("password");
       // 受控：UI 跟随外部值，仍是 account
+      flush();
       expect(getByText("account-panel")).toBeInTheDocument();
+      flush();
       expect(queryByText("password-panel")).not.toBeInTheDocument();
     });
 
@@ -312,11 +356,16 @@ describe("Tabs 键盘导航（集成）", () => {
         </Tabs>
       ));
 
+      flush();
+
       expect(getByText("account-panel")).toBeInTheDocument();
 
       setValue("password");
 
+      flush();
+
       expect(getByText("password-panel")).toBeInTheDocument();
+      flush();
       expect(getAllByRole("tab")[1]).toHaveAttribute("aria-selected", "true");
     });
 
@@ -328,10 +377,51 @@ describe("Tabs 键盘导航（集成）", () => {
       triggers[0].focus();
       await user.keyboard("{ArrowRight}");
 
+      flush();
+
       expect(triggers[1]).toHaveAttribute("data-highlighted", "");
       // 激活值未被改动
+      flush();
       expect(triggers[1]).toHaveAttribute("aria-selected", "false");
+      flush();
       expect(getByText("account-panel")).toBeInTheDocument();
     });
+  });
+});
+
+describe("Tabs 高亮同步（回归）", () => {
+  it("另一个 tablist 持有焦点时，受控 value 变化仍同步高亮本 tablist", () => {
+    const [value, setValue] = createSignal("a");
+    const { getAllByRole } = render(() => (
+      <>
+        <Tabs defaultValue="x">
+          <TabsList>
+            <TabsTrigger value="x">x</TabsTrigger>
+          </TabsList>
+          <TabsContent value="x">x-panel</TabsContent>
+        </Tabs>
+        <Tabs value={value()}>
+          <TabsList>
+            <TabsTrigger value="a">a</TabsTrigger>
+            <TabsTrigger value="b">b</TabsTrigger>
+          </TabsList>
+          <TabsContent value="a">a-panel</TabsContent>
+          <TabsContent value="b">b-panel</TabsContent>
+        </Tabs>
+      </>
+    ));
+    const tabs = getAllByRole("tab");
+
+    // 焦点留在第一个 tablist 的 tab 上。
+    tabs[0].focus();
+    setValue("b");
+    flush();
+
+    // 第二个 tablist 的高亮必须跟随受控 value，而不是因为全局 activeElement 被跳过。
+    expect(tabs[2]).toHaveAttribute("data-highlighted");
+    flush();
+    expect(tabs[2]).toHaveAttribute("tabindex", "0");
+    flush();
+    expect(tabs[1]).toHaveAttribute("tabindex", "-1");
   });
 });

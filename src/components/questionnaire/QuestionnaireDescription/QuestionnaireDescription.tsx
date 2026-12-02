@@ -1,11 +1,5 @@
-import {
-  createUniqueId,
-  onCleanup,
-  onMount,
-  splitProps,
-  type ValidComponent,
-} from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { createUniqueId, onSettled, omit } from "solid-js";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 import { clsx } from "~/utils";
 import { useQuestionnaireItemContext } from "../questionnaire.context";
 import type { QuestionnaireDescriptionProps } from "../questionnaire.types";
@@ -15,23 +9,17 @@ export function QuestionnaireDescription<T extends ValidComponent = "p">(
   props: QuestionnaireDescriptionProps<T>,
 ) {
   const item = useQuestionnaireItemContext("QuestionnaireDescription");
-  const [local, rest] = splitProps(props, [
-    "id",
-    "class",
-    "classList",
-    "component",
-  ]);
-  const id = local.id ?? createUniqueId();
-  onMount(() => onCleanup(item.registerDescription(id)));
+  const rest = omit(props, "id", "class", "component");
+  const id = props.id ?? createUniqueId();
+  onSettled(() => item.registerDescription(id));
+  const Component = dynamic(() => (props.component as ValidComponent) ?? "p");
 
   return (
-    <Dynamic
+    <Component
       {...rest}
-      component={(local.component as ValidComponent) ?? "p"}
       id={id}
       data-slot="questionnaire-description"
-      class={clsx("text-sm text-muted-foreground text-pretty", local.class)}
-      classList={local.classList}
+      class={[clsx("text-sm text-muted-foreground text-pretty", props.class)]}
     />
   );
 }

@@ -5,6 +5,7 @@ import {
   dialogContentWrapper,
   fakeDialogContentContext,
 } from "~tests/components/alert-dialog/test-utils";
+import { flush } from "solid-js";
 
 function title(): HTMLElement {
   return document.querySelector(
@@ -18,9 +19,14 @@ describe("AlertDialogTitle", () => {
       wrapper: dialogContentWrapper(fakeDialogContentContext()),
     });
 
+    flush();
+
     expect(title().tagName).toBe("H2");
+    flush();
     expect(title()).toHaveAttribute("data-slot", "alert-dialog-title");
+    flush();
     expect(title()).toHaveTextContent("标题");
+    flush();
     expect(title().id).not.toBe("");
   });
 
@@ -30,6 +36,8 @@ describe("AlertDialogTitle", () => {
       wrapper: dialogContentWrapper(ctx),
     });
 
+    flush();
+
     expect(ctx.titleID()).toBe(title().id);
   });
 
@@ -37,8 +45,7 @@ describe("AlertDialogTitle", () => {
     render(
       () => (
         <AlertDialogTitle
-          class="my-title"
-          classList={{ "is-large": true }}
+          class={["my-title", { "is-large": true }]}
           data-testid="title-extra"
         >
           标题
@@ -47,14 +54,19 @@ describe("AlertDialogTitle", () => {
       { wrapper: dialogContentWrapper(fakeDialogContentContext()) },
     );
 
+    flush();
+
     expect(title()).toHaveClass("my-title");
+    flush();
     expect(title()).toHaveClass("is-large");
+    flush();
     expect(title()).toHaveAttribute("data-testid", "title-extra");
   });
 
   it("脱离 DialogContent 渲染时抛出上下文缺失错误", () => {
+    flush();
     expect(() =>
       render(() => <AlertDialogTitle>标题</AlertDialogTitle>),
-    ).toThrow("useDialogContentContext 必须用在 <DialogContent> 内部");
+    ).toThrow("<DialogContent> 必须渲染在 <DialogContent> 内部");
   });
 });

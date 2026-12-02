@@ -1,5 +1,5 @@
 import { renderHook } from "@solidjs/testing-library";
-import { createSignal } from "solid-js";
+import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { scrollableData } from "~/components/message-scroller/message-scroller.utils";
 import { useMessageScroller } from "~/components/message-scroller/useMessageScroller";
@@ -12,6 +12,7 @@ import {
 
 describe("scrollableData", () => {
   it("都不可滚时返回 undefined（属性从 DOM 上消失）", () => {
+    flush();
     expect(
       scrollableData(
         () => false,
@@ -21,6 +22,7 @@ describe("scrollableData", () => {
   });
 
   it("只能向 start 滚时返回 start", () => {
+    flush();
     expect(
       scrollableData(
         () => true,
@@ -30,6 +32,7 @@ describe("scrollableData", () => {
   });
 
   it("只能向 end 滚时返回 end", () => {
+    flush();
     expect(
       scrollableData(
         () => false,
@@ -39,6 +42,7 @@ describe("scrollableData", () => {
   });
 
   it("两端都可滚时返回空格分隔的 start end", () => {
+    flush();
     expect(
       scrollableData(
         () => true,
@@ -52,16 +56,21 @@ describe("scrollableData", () => {
     const [end, setEnd] = createSignal(false);
     const data = () => scrollableData(start, end);
 
+    flush();
+
     expect(data()).toBeUndefined();
 
     setStart(true);
+    flush();
     expect(data()).toBe("start");
 
     setEnd(true);
+    flush();
     expect(data()).toBe("start end");
 
     setStart(false);
     setEnd(false);
+    flush();
     expect(data()).toBeUndefined();
   });
 });
@@ -76,14 +85,21 @@ describe("useMessageScroller", () => {
       fakeContext({ scrollToStart, scrollToEnd, scrollToMessage }),
     );
 
+    flush();
+
     expect(result.scrollToStart()).toBe(true);
+    flush();
     expect(result.scrollToEnd()).toBe(true);
+    flush();
     expect(result.scrollToMessage("m1")).toBe(true);
+    flush();
     expect(scrollToMessage).toHaveBeenCalledWith("m1");
   });
 
   it("脱离 Provider 使用时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => renderHook(useMessageScroller)).toThrow(
       "<useMessageScroller> 必须渲染在 <MessageScrollerProvider> 内部",
@@ -100,12 +116,17 @@ describe("useMessageScrollerScrollable", () => {
       fakeContext({ scrollableStart: () => true, scrollableEnd: () => false }),
     );
 
+    flush();
+
     expect(result.start()).toBe(true);
+    flush();
     expect(result.end()).toBe(false);
   });
 
   it("脱离 Provider 使用时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => renderHook(useMessageScrollerScrollable)).toThrow(
       "<useMessageScrollerScrollable> 必须渲染在 <MessageScrollerProvider> 内部",
@@ -125,10 +146,15 @@ describe("useMessageScrollerVisibility", () => {
       fakeContext({ subscribeVisibility }),
     );
 
+    flush();
+
     expect(subscribeVisibility).toHaveBeenCalledTimes(1);
+    flush();
     expect(unsubscribe).not.toHaveBeenCalled();
 
     view.cleanup();
+
+    flush();
 
     expect(unsubscribe).toHaveBeenCalledTimes(1);
   });
@@ -142,12 +168,17 @@ describe("useMessageScrollerVisibility", () => {
       }),
     );
 
+    flush();
+
     expect(result.currentAnchorId()).toBe("turn-2");
+    flush();
     expect(result.visibleMessageIds()).toEqual(["m1", "m2"]);
   });
 
   it("脱离 Provider 使用时抛中文错误", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    flush();
 
     expect(() => renderHook(useMessageScrollerVisibility)).toThrow(
       "<useMessageScrollerVisibility> 必须渲染在 <MessageScrollerProvider> 内部",

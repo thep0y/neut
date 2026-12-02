@@ -1,16 +1,15 @@
-import { splitProps } from "solid-js";
+import { omit } from "solid-js";
 import { clsx } from "~/utils";
 import { badgeVariants } from "./Badge.styles";
 import type { BadgeProps } from "./Badge.types";
 
 export const Badge = (props: BadgeProps) => {
-  const [local, others] = splitProps(props, ["variant", "class", "classList"]);
+  const others = omit(props, "variant", "class");
 
   return (
     <span
       data-slot="badge"
-      class={clsx(badgeVariants({ variant: local.variant }), local.class)}
-      classList={local.classList}
+      class={[clsx(badgeVariants({ variant: props.variant }), props.class)]}
       {...others}
     />
   );

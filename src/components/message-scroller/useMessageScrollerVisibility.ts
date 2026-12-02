@@ -1,4 +1,4 @@
-import { onCleanup, onMount } from "solid-js";
+import { onSettled } from "solid-js";
 import { useMessageScrollerContext } from "./message-scroller.context";
 import type { MessageScrollerVisibilityValue } from "./message-scroller.types";
 
@@ -10,10 +10,8 @@ import type { MessageScrollerVisibilityValue } from "./message-scroller.types";
 export function useMessageScrollerVisibility(): MessageScrollerVisibilityValue {
   const ctx = useMessageScrollerContext("useMessageScrollerVisibility");
 
-  onMount(() => {
-    const unsubscribe = ctx.subscribeVisibility();
-    onCleanup(unsubscribe);
-  });
+  // setup 只有订阅一件事，teardown 直接返回 subscribe 的撤销函数
+  onSettled(() => ctx.subscribeVisibility());
 
   return {
     currentAnchorId: ctx.currentAnchorId,

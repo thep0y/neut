@@ -1,11 +1,11 @@
-import type { ValidComponent } from "solid-js";
-import { Dynamic } from "solid-js/web";
+import { omit } from "solid-js";
+import { dynamic, type ValidComponent } from "@solidjs/web";
 
 import { useTooltipTrigger } from "./useTooltipTrigger";
 import type { TooltipTriggerProps } from "./TooltipTrigger.types";
 
 import { Button } from "~/components/button";
-import { mergeRefs } from "~/utils";
+import { createRefEffect, mergeRefs, forwardRef } from "~/utils";
 
 export const TooltipTrigger = <
   T extends ValidComponent = typeof Button<"button">,
@@ -13,13 +13,27 @@ export const TooltipTrigger = <
   props: TooltipTriggerProps<T>,
 ) => {
   const { ctx, attachListeners } = useTooltipTrigger();
+  const attachRef = createRefEffect(attachListeners);
+  const Component = dynamic(
+    () => (props.component as ValidComponent) ?? Button<"button">,
+  );
 
   return (
-    <Dynamic
-      {...props}
-      component={(props.component as ValidComponent) ?? Button<"button">}
-      ref={mergeRefs(ctx.setReference, props.ref, attachListeners)}
+    <Component
+      {...omit(props, "component")}
+      ref={mergeRefs(
+        ctx.setReference,
+        forwardRef(() => props.ref),
+        attachRef,
+      )}
       aria-describedby={ctx.open() ? ctx.contentId : undefined}
+      // 默认渲染 <Button> 时不要传 data-slot（传 undefined 会把 Button 自己写的
+      // data-slot="button" 覆盖掉）；换成自定义 component 且调用方没给 slot 时
+      // 才补 tooltip-trigger（SidebarMenuButton 这类会自带 data-slot）。
+      {...(props.component &&
+      (props as { "data-slot"?: string })["data-slot"] === undefined
+        ? { "data-slot": "tooltip-trigger" }
+        : {})}
       data-state={ctx.open() ? "open" : "closed"}
       // data-disabled={props.disabled ? "" : undefined}
     />

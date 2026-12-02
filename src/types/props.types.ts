@@ -1,7 +1,6 @@
-import type { ComponentProps, JSX, ValidComponent } from "solid-js";
-import type { DynamicProps } from "solid-js/web";
+import type { ComponentProps, JSX, ValidComponent } from "@solidjs/web";
 
-export type EmptyObject = Record<never, never>;
+type EmptyObject = Record<never, never>;
 
 export type MouseEventHandler<T extends keyof HTMLElementTagNameMap> = (
   e: MouseEvent & {
@@ -10,16 +9,8 @@ export type MouseEventHandler<T extends keyof HTMLElementTagNameMap> = (
   },
 ) => void;
 
-export type TouchEventHandler<T extends keyof HTMLElementTagNameMap> = (
-  e: TouchEvent & {
-    currentTarget: HTMLElementTagNameMap[T];
-    target: Element;
-  },
-) => void;
-
 export interface BaseProps {
-  class?: string;
-  classList?: Record<string, boolean | undefined>;
+  class?: JSX.ClassValue;
   dir?: "ltr" | "rtl" | "auto";
   style?: JSX.CSSProperties;
 }
@@ -61,5 +52,5 @@ export type PolymorphicProps<
   O = EmptyObject,
   EnableAs extends boolean = true,
 > = O &
-  Omit<DynamicProps<T>, keyof O | "component"> &
+  Omit<ComponentProps<T>, keyof O | "component"> &
   PolymorphicProp<T, EnableAs>;

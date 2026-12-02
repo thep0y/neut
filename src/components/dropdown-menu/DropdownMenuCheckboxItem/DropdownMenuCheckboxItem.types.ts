@@ -1,8 +1,12 @@
-import type { ParentProps } from "solid-js";
-import type { BaseProps } from "~/types";
+import type { JSX } from "@solidjs/web";
+import type { HTMLAttributes } from "~/types";
 import type { ContextMenuChangeEventDetails } from "~/components/context-menu/context-menu.types";
 
-export interface DropdownMenuCheckboxItemProps extends BaseProps, ParentProps {
+export type DropdownMenuCheckboxItemProps = Omit<
+  HTMLAttributes<"div">,
+  "onClick" | "children"
+> & {
+  children?: JSX.Element;
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (
@@ -14,5 +18,4 @@ export interface DropdownMenuCheckboxItemProps extends BaseProps, ParentProps {
   label?: string;
   closeOnClick?: boolean;
   onClick?: (event: MouseEvent) => void;
-  [key: string]: any;
-}
+};

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { handleResizableHandleKeyDown } from "~/components/resizable/ResizableHandle/resizable.handle-keys";
+import { flush } from "solid-js";
 
 function key(keyName: string): KeyboardEvent {
   return new KeyboardEvent("keydown", {
@@ -56,10 +57,13 @@ describe("handleResizableHandleKeyDown 方向键", () => {
     const { dispatch, nudgeAdjacent, handle } = setup();
 
     const right = dispatch(key("ArrowRight"));
+    flush();
     expect(nudgeAdjacent).toHaveBeenLastCalledWith(handle, 2.5);
+    flush();
     expect(right.defaultPrevented).toBe(true);
 
     dispatch(key("ArrowLeft"));
+    flush();
     expect(nudgeAdjacent).toHaveBeenLastCalledWith(handle, -2.5);
   });
 
@@ -67,9 +71,11 @@ describe("handleResizableHandleKeyDown 方向键", () => {
     const { dispatch, nudgeAdjacent, handle } = setup({ rtl: true });
 
     dispatch(key("ArrowRight"));
+    flush();
     expect(nudgeAdjacent).toHaveBeenLastCalledWith(handle, -2.5);
 
     dispatch(key("ArrowLeft"));
+    flush();
     expect(nudgeAdjacent).toHaveBeenLastCalledWith(handle, 2.5);
   });
 
@@ -77,9 +83,11 @@ describe("handleResizableHandleKeyDown 方向键", () => {
     const { dispatch, nudgeAdjacent, handle } = setup({ rtl: true });
 
     dispatch(key("ArrowDown"));
+    flush();
     expect(nudgeAdjacent).toHaveBeenLastCalledWith(handle, 2.5);
 
     dispatch(key("ArrowUp"));
+    flush();
     expect(nudgeAdjacent).toHaveBeenLastCalledWith(handle, -2.5);
   });
 
@@ -87,6 +95,8 @@ describe("handleResizableHandleKeyDown 方向键", () => {
     const { dispatch, nudgeAdjacent, handle } = setup({ stepPercent: 12.5 });
 
     dispatch(key("ArrowDown"));
+
+    flush();
 
     expect(nudgeAdjacent).toHaveBeenLastCalledWith(handle, 12.5);
   });
@@ -100,8 +110,12 @@ describe("handleResizableHandleKeyDown Home / End", () => {
 
     const event = dispatch(key("Home"));
 
+    flush();
+
     expect(setAdjacentSize).toHaveBeenCalledWith(handle, 0);
+    flush();
     expect(commitLayout).toHaveBeenCalledTimes(1);
+    flush();
     expect(event.defaultPrevented).toBe(true);
   });
 
@@ -112,7 +126,10 @@ describe("handleResizableHandleKeyDown Home / End", () => {
 
     dispatch(key("End"));
 
+    flush();
+
     expect(setAdjacentSize).toHaveBeenCalledWith(handle, 70);
+    flush();
     expect(commitLayout).toHaveBeenCalledTimes(1);
   });
 
@@ -124,9 +141,14 @@ describe("handleResizableHandleKeyDown Home / End", () => {
     const home = dispatch(key("Home"));
     const end = dispatch(key("End"));
 
+    flush();
+
     expect(setAdjacentSize).not.toHaveBeenCalled();
+    flush();
     expect(commitLayout).not.toHaveBeenCalled();
+    flush();
     expect(home.defaultPrevented).toBe(true);
+    flush();
     expect(end.defaultPrevented).toBe(true);
   });
 });
@@ -138,7 +160,10 @@ describe("handleResizableHandleKeyDown 折叠与放行", () => {
     dispatch(key("Enter"));
     dispatch(key(" "));
 
+    flush();
+
     expect(toggleHandleCollapse).toHaveBeenCalledTimes(2);
+    flush();
     expect(toggleHandleCollapse).toHaveBeenLastCalledWith(handle);
   });
 
@@ -147,8 +172,12 @@ describe("handleResizableHandleKeyDown 折叠与放行", () => {
 
     const event = dispatch(key("a"));
 
+    flush();
+
     expect(event.defaultPrevented).toBe(false);
+    flush();
     expect(nudgeAdjacent).not.toHaveBeenCalled();
+    flush();
     expect(toggleHandleCollapse).not.toHaveBeenCalled();
   });
 });

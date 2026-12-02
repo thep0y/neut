@@ -69,7 +69,7 @@ import {
 | `QuestionnaireItem` | `name`、`required`、`multiple`、`disabled`、`invalid`、`onStatusChange(status)` |
 | `QuestionnaireTitle` / `QuestionnaireDescription` / `QuestionnaireError` | 多态；`id` 参与 `aria-*` 关联 |
 | `QuestionnaireChoices` | 选项容器 |
-| `QuestionnaireChoice` | `value`、`checked`/`defaultChecked`、`disabled`、`onChange` |
+| `QuestionnaireChoice` | `value`、`checked`/`defaultChecked`、`disabled`、`onChange(event, details)`；`details.cancel()` 可否决本次作答同步 |
 | `QuestionnaireInput` | 原生输入类型；`type` 限定 date/email/number/text/... |
 | `QuestionnaireActions` | 导航按钮容器 |
 | `QuestionnairePrevious` / `Skip` / `Next` / `Submit` | 自动按题目状态显隐；`variant`/`size` 透传 Button |
@@ -82,10 +82,16 @@ import {
 - 答案不集中存放在 Root：每个 Item 维护答案注册表；提交时读取表单 `FormData`。
 - `QuestionnaireChoice` 单选用 radio、`multiple` 时用 checkbox；未选中的自由输入用 `form=""` 排除出 FormData。
 
+## 文案
+
+`QuestionnairePrevious` / `Skip` / `Next` / `Submit` 的默认文案是英文，
+传 `children` 即可覆盖（例如本地化文案）。
+
 ## 键盘
 
 - 上下箭头在答案间移动；左右箭头切题；Enter / Mod+Enter 提交。
-- 可输入控件不劫持方向键；Esc 可用于退出输入焦点。
+- 可输入控件不劫持方向键；Esc 退出输入焦点。
+- `form.reset()` 后受控输入会把 DOM 值拉回受控值，不会出现显示旧值但 FormData 为空。
 - `shortcuts` 会同步到 `aria-keyshortcuts`。
 
 完整设计见 [Questionnaire DESIGN](../../src/components/questionnaire/DESIGN.md)。
