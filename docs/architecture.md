@@ -45,7 +45,8 @@ hook（如 `Tabs/useTabsKeyboard.ts`、`MessageScroller` 的多个 `message-scro
 统一模式：**`props.value !== undefined` 即受控**。受控时只回调、不写内部状态；非受控时写内部信号并照常回调。
 
 ```tsx
-const [internal, setInternal] = createSignal(defaultValue);
+// 默认值用 writable derived signal：源变化时可重新派生，setter 覆盖本地编辑。
+const [internal, setInternal] = createSignal(() => props.defaultValue);
 const value = () => props.value !== undefined ? props.value : internal();
 
 const setValue = (next: T) => {
@@ -53,6 +54,9 @@ const setValue = (next: T) => {
     props.onValueChange?.(next);
 };
 ```
+
+不要写成 `createSignal(untrack(() => props.defaultValue))` 来消除
+`STRICT_READ_UNTRACKED`：`untrack` 应留给确实固定不变的一次性快照，默认值不是这种场景。
 
 变体：
 
