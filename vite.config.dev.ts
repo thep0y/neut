@@ -17,8 +17,8 @@ import {
  * logger.hot 等）都会被裁掉——这在 npm 消费场景下意味着消费者拿不到任何提示。
  *
  * 这里用 mode: "development" 保留诊断代码，产物通过 package.json 的
- * "development" export 条件提供；Vite/Webpack 在 dev 模式下会自动命中该条件，
- * Node/SSR 仍走 "node" 条件的 dist/server。样式仍使用 dist/ui.css（与产物无关）。
+ * "development" export 条件提供；Vite/Webpack 在 dev 模式下会自动命中该条件。
+ * 当前版本暂不构建 dist/server，SSR 产物结构修复后再恢复 node 条件。样式仍使用 dist/ui.css。
  */
 export default defineConfig({
   mode: "development",
