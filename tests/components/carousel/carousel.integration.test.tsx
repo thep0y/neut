@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { createSignal, For, flush } from "solid-js";
+import { normalizeTransform } from "~tests/utils/css-style";
 import { describe, expect, it, vi } from "vitest";
 import {
   Carousel,
@@ -113,8 +114,8 @@ describe("carousel 整机 - 水平导航", () => {
     flush();
     expect(slideHidden(container, 1)).toBe("true");
     flush();
-    expect(queryTrack(container).getAttribute("style")).toBe(
-      "transform: translate3d(-0px, 0, 0);",
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-0px, 0, 0);"),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
@@ -127,8 +128,8 @@ describe("carousel 整机 - 水平导航", () => {
     flush();
     expect(slideHidden(container, 1)).toBe("false");
     flush();
-    expect(queryTrack(container).getAttribute("style")).toBe(
-      "transform: translate3d(-200px, 0, 0);",
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-200px, 0, 0);"),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Previous slide" }));
@@ -137,8 +138,8 @@ describe("carousel 整机 - 水平导航", () => {
 
     expect(selected()).toEqual(["true", "false", "false"]);
     flush();
-    expect(queryTrack(container).getAttribute("style")).toBe(
-      "transform: translate3d(-0px, 0, 0);",
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-0px, 0, 0);"),
     );
   });
 
@@ -246,8 +247,8 @@ describe("carousel 整机 - 触摸拖拽", () => {
 
     expect(selected()).toEqual(["false", "true", "false"]);
     flush();
-    expect(queryTrack(container).getAttribute("style")).toBe(
-      "transform: translate3d(-200px, 0, 0);",
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-200px, 0, 0);"),
     );
   });
 
@@ -266,8 +267,8 @@ describe("carousel 整机 - 触摸拖拽", () => {
 
     flush();
 
-    expect(queryTrack(container).getAttribute("style")).toBe(
-      "transform: translate3d(-10px, 0, 0);",
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-10px, 0, 0);"),
     );
 
     fireEvent.pointerUp(viewport, {
@@ -281,8 +282,8 @@ describe("carousel 整机 - 触摸拖拽", () => {
 
     expect(selected()).toEqual(["true", "false", "false"]);
     flush();
-    expect(queryTrack(container).getAttribute("style")).toBe(
-      "transform: translate3d(-0px, 0, 0);",
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-0px, 0, 0);"),
     );
   });
 
@@ -307,8 +308,8 @@ describe("carousel 整机 - 触摸拖拽", () => {
 
     expect(selected()).toEqual(["true", "false", "false"]);
     flush();
-    expect(queryTrack(container).getAttribute("style")).toBe(
-      "transform: translate3d(-0px, 0, 0);",
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-0px, 0, 0);"),
     );
   });
 
@@ -331,8 +332,8 @@ describe("carousel 整机 - 触摸拖拽", () => {
 
     expect(selected()).toEqual(["false", "true", "false"]);
     flush();
-    expect(queryTrack(container).getAttribute("style")).toBe(
-      "transform: translate3d(0, -150px, 0);",
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(0, -150px, 0);"),
     );
   });
 
@@ -353,8 +354,8 @@ describe("carousel 整机 - 触摸拖拽", () => {
 
     expect(selected()).toEqual(["true", "false", "false"]);
     flush();
-    expect(queryTrack(container).getAttribute("style")).toBe(
-      "transform: translate3d(-0px, 0, 0);",
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-0px, 0, 0);"),
     );
   });
 
@@ -384,8 +385,8 @@ describe("carousel 整机 - 触摸拖拽", () => {
 
     flush();
 
-    expect(queryTrack(container).getAttribute("style")).toBe(
-      "transform: translate3d(-0px, 0, 0);",
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-0px, 0, 0);"),
     );
 
     // 非当前 pointerId 的 pointerup 也不能结束手势
@@ -422,8 +423,8 @@ describe("carousel 整机 - 垂直导航", () => {
 
     flush();
 
-    expect(queryTrack(container).getAttribute("style")).toBe(
-      "transform: translate3d(0, -150px, 0);",
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(0, -150px, 0);"),
     );
     flush();
     expect(selected()).toEqual(["false", "true", "false"]);

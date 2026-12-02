@@ -499,8 +499,6 @@ describe("HoverCard - 内容可交互（keepOpen）", () => {
 describe("HoverCard - 退场动画", () => {
   it("打开后下一帧把 data-state 切到 open（等 placement 算好）", async () => {
     stubViewport();
-    // rAF 不被 vitest 的假计时器接管，这里用真实帧驱动
-    vi.useRealTimers();
     render(() => (
       <HoverCard defaultOpen>
         <HoverCardTrigger ref={stubTriggerRect}>悬停我</HoverCardTrigger>
@@ -512,8 +510,7 @@ describe("HoverCard - 退场动画", () => {
     flush();
 
     expect(surface).toHaveAttribute("data-state", "closed");
-    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
-
+    await vi.advanceTimersToNextFrame();
     flush();
 
     expect(surface).toHaveAttribute("data-state", "open");

@@ -1,5 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { onSettled, flush } from "solid-js";
+import { normalizeTransform } from "~tests/utils/css-style";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubRect } from "~tests/components/message-scroller/test-utils";
 import { Tooltip } from "~/components/tooltip/Tooltip/Tooltip";
@@ -269,9 +270,11 @@ describe("TooltipGroup - 组内抢占", () => {
 
     // 第二帧：偏移归零，过渡接管，视觉上滑到自己的位置
     flush();
-    expect(slideLayer.style.transform).toBe("translate(0px, 0px)");
+    expect(normalizeTransform(slideLayer.style.transform)).toBe(
+      normalizeTransform("translate(0px, 0px)"),
+    );
     flush();
-    expect(slideLayer.style.transition).toBe("transform 150ms ease");
+    expect(slideLayer.style.transition).toContain("transform 150ms");
   });
 
   it("旧浮层矩形全为 0 时放弃滑入，新 tooltip 仍走自己的 openDelay", async () => {

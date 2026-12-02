@@ -4,7 +4,7 @@
 
 Neut 是 [shadcn/ui](https://ui.shadcn.com) 的 SolidJS 从零实现。和 shadcn 不同，Neut **不依赖任何上游组件库运行时**（例如 `@radix-ui`、`@base-ui`、Kobalte）。
 
-它只依赖 shadcn 项目本来就会安装的几个包：`solid-js`、`class-variance-authority`、`lucide-solid`、`cn`；样式使用 Tailwind CSS v4。
+它只依赖 shadcn 项目本来就会安装的几个包：`solid-js`、`@solidjs/web`、`class-variance-authority`、`@lucide/solid`、`cn`；样式使用 Tailwind CSS v4。
 
 **状态：** pre-1.0 · 60 个组件 · 活跃开发中。
 
@@ -52,37 +52,38 @@ Neut 采用 **“复制即用”** 的模式（类似 shadcn），也可以作�
 ### 1. 环境要求
 
 - **Bun**（仓库脚本使用；使用方可以用任意包管理器）
-- SolidJS `^1.9.15`
+- SolidJS `^2.0.4`（`solid-js` + `@solidjs/web`）
 - Tailwind CSS v4
 
 ### 2. 安装
 
 ```bash
 # 组件库 + 运行时 peer dependencies
-bun i @neut/ui solid-js class-variance-authority lucide-solid cn
+bun i @neut/ui solid-js @solidjs/web class-variance-authority @lucide/solid cn
 
 # Tailwind CSS v4
-bun i -D tailwindcss @tailwindcss/vite
+bun i -D tailwindcss @tailwindcss/vite @solidjs/vite-plugin vite
 ```
 
 | 依赖                         | 用途                                       | 版本      |
 | :--------------------------- | :----------------------------------------- | :-------- |
-| **solid-js**                 | 运行时                                     | `^1.9.15` |
+| **solid-js**                 | 运行时                                     | `^2.0.4`  |
+| **@solidjs/web**             | DOM runtime / JSX                          | `^2.0.4`  |
 | **class-variance-authority** | 样式变体                                   | `^0.7.1`  |
-| **lucide-solid**             | 图标                                       | `^1.51.0` |
-| **cn**                       | 类名合并（`cn` 包） | `^0.4.0`  |
-| **tailwindcss**              | 样式引擎                                   | `^4`      |
+| **@lucide/solid**            | 图标                                       | `^1.86.0` |
+| **cn**                       | 类名合并（`cn` 包） | `^0.5.2`  |
+| **tailwindcss**              | 样式引擎                                   | `^4.3.5`  |
 
 **配置 Vite**
 
 ```ts
 // vite.config.ts
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solidPlugin from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  plugins: [solid(), tailwindcss()],
+  plugins: [solidPlugin(), tailwindcss()],
 });
 ```
 
@@ -129,7 +130,7 @@ export default defineConfig({
 ### 5. 方式 B：作为依赖安装
 
 ```bash
-bun i @neut/ui
+bun i @neut/ui solid-js @solidjs/web class-variance-authority @lucide/solid cn
 ```
 
 按上面的方式引入样式，然后使用组件：

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Orientation } from "~/components/carousel/Carousel/Carousel.types";
 import { Carousel, CarouselContent, CarouselItem } from "~/components/carousel";
 import { flush } from "solid-js";
+import { normalizeTransform } from "~tests/utils/css-style";
 
 /**
  * `CarouselContent` 是两层结构：viewport（overflow:hidden + aria-live）
@@ -88,8 +89,8 @@ describe("CarouselContent - 方向", () => {
     flush();
     expect(track).not.toHaveClass("flex-col");
     flush();
-    expect(track.getAttribute("style")).toBe(
-      "transform: translate3d(-0px, 0, 0);",
+    expect(normalizeTransform(track.style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-0px, 0, 0);"),
     );
   });
 
@@ -102,8 +103,8 @@ describe("CarouselContent - 方向", () => {
     flush();
     expect(track).not.toHaveClass("-ml-4");
     flush();
-    expect(track.getAttribute("style")).toBe(
-      "transform: translate3d(0, -0px, 0);",
+    expect(normalizeTransform(track.style.transform)).toBe(
+      normalizeTransform("transform: translate3d(0, -0px, 0);"),
     );
   });
 });
