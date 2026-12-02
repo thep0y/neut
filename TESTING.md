@@ -192,7 +192,7 @@ tests/components/tabs/
 
 | 文件                                                   | 演示了什么                                                                                           |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `tests/utils/clsx.test.ts`                             | 纯函数测试、`toHaveAttribute` 之外的普通断言                                                         |
+| `tests/utils/cn.test.ts`                               | 纯函数测试、`toHaveAttribute` 之外的普通断言                                                         |
 | `tests/utils/ref.test.ts`                              | 函数 ref 合并、调用顺序断言                                                                          |
 | `tests/utils/logger.test.ts`                           | `vi.stubEnv` 切 DEV/PROD、`vi.resetModules()` 重载模块级状态、在 import 前装 console spy               |
 | `tests/components/tabs/TabsTrigger/TabsTrigger.test.tsx` | Solid 组件渲染、`getByRole` 查询、ARIA 交叉引用、`data-*` 双向断言、`user-event` 点击、disabled 分支 |
@@ -395,7 +395,7 @@ it("test handleKeyDown", () => {});
 
 | 模块                                   | 行为                                                                                                                 | 状态                                                                                                       |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `utils/clsx`                           | 过滤 `undefined`/`false`、`twMerge` 解冲突                                                                           | ✅ `clsx.test.ts`                                                                                          |
+| `utils/cn`                             | 过滤 `undefined`/`false`、类名冲突合并                                                                               | ✅ `cn.test.ts`                                                                                            |
 | `utils/ref`                            | `mergeRefs` 依次调用、跳过非函数项、保持顺序                                                                         | ✅ `ref.test.ts`                                                                                           |
 | `utils/logger`                         | DEV/PROD、`hot()` 节流上限与"跳过 N 条"、惰性求值、`child()`                                                         | ✅ `logger.test.ts`                                                                                        |
 | `utils/get-style`                      | 驼峰/连字符、参数校验、环境缺失、异常兜底                                                                            | ✅ `get-style.test.ts`                                                                                     |

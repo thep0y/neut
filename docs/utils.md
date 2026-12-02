@@ -2,15 +2,15 @@
 
 从 `@neut/ui`（或 `@neut/ui/utils`）导出。
 
-## clsx
+## cn
 
 ```ts
-import { clsx } from "@neut/ui";
+import { cn } from "@neut/ui";
 
-clsx("px-2", cond && "bg-primary", props.class);
+cn("px-2", cond && "bg-primary", props.class);
 ```
 
-底层直接 re-export `cn` 包（shadcn 的 `clsx` + `tailwind-merge` 替代品），因此依赖 `cn`（见 `peerDependencies`）。
+底层直接 re-export `cn` 包，因此依赖 `cn`（见 `peerDependencies`）。
 
 ## mergeRefs
 
