@@ -39,7 +39,8 @@
     "vite.config.dev.ts",
     "vite.shared.ts",
     "vitest.config.ts",
-    "vitest.setup.ts"
+    "vitest.setup.ts",
+    "playwright.config.ts"
   ],
   "exclude": ["node_modules", "dist", "./dev", "example"],
 }

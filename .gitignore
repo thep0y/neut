@@ -31,3 +31,8 @@ gitignore
 .DS_Store
 Thumbs.db
 *.bak
+
+# Playwright 测试产物
+/test-results/
+/playwright-report/
+/blob-report/
