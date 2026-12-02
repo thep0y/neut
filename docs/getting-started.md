@@ -5,8 +5,8 @@
 发布产物是 production 构建，`import.meta.env.DEV` 守卫的开发期检查（例如 `<Image>` 的非法用法
 报错、icon-only `<Button>` 缺少 `aria-label` 的提醒、`logger.hot` 节流警告）默认会被裁掉。
 包内同时提供 `dist/dev` 构建，`package.json` 的 `development` export 条件指向它：
-Vite / Webpack 在 dev 模式下会命中该条件，开发期即可看到这些提示；Node / SSR 仍走
-`dist/server`，样式统一使用 `@neut/ui/ui.css`。
+Vite / Webpack 在 dev 模式下会命中该条件，开发期即可看到这些提示；样式统一使用
+`@neut/ui/ui.css`。当前版本暂不提供 SSR 产物。
 
 > 打包器不识别 `development` 条件时（例如部分自研构建），可显式 alias：
 > `@neut/ui` → `@neut/ui/dist/dev/index.js`。

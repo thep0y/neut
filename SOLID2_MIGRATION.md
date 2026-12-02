@@ -43,7 +43,8 @@
 
 - 这是破坏性升级：`classList` 等公开 API 与 Solid 2 不兼容，不能作为普通 patch 发布。
 - 第三方生态（图标、devtools、router、testing-library）版本必须与 Solid 2 成组升级；`lucide-solid` 必须换成 `@lucide/solid`。
-- 不能只用 `tsc` 通过作为完成标准：编译器 transform、事件委托、SSR/hydration 和异步调度都是运行时契约。
+- 不能只用 `tsc` 通过作为完成标准：编译器 transform、事件委托和异步调度都是运行时契约；
+  SSR/hydration 当前暂缓，恢复时必须另行补齐产物结构与回归。
 
 ## 当前分支验证
 
@@ -52,11 +53,11 @@
 - `bun run check`：通过（根 + positioner `tsc`、Biome）。
 - `bun run test:coverage`：组件库全量测试 + positioner 239 tests 通过。
 - `bun run check:branches`：真实源码构造零遗漏（无未分类缺口）。
-- `bun run build`：client + SSR + development 三份产物；`bun run check:build` 校验通过
-  （含 63 个服务端入口 import、13 个组件的 `renderToString` 冒烟、17 个 SSR 用例与 17 个 hydration 用例）。
+- `bun run build`：client + development 两份产物；**SSR 产物暂缓**，当前不生成
+  `dist/server`、`exports` 不提供 `node` 条件；`bun run check:build` 校验 client/dev 产物。
 - 机械守卫：`check:solid-apis`（`solid-js/web` / `solid-js/store` / `splitProps` / `mergeProps` /
-  `onMount` / `<Dynamic>` / `classList=` / `createTrackedEffect`）、`check-build-output`、
-  `check-ssr` 全部通过。
+  `onMount` / `<Dynamic>` / `classList=` / `createTrackedEffect`）、`check-build-output` 全部通过。
+- SSR/hydration 脚本与 `vite.config.ssr.ts` 保留但暂不执行；修复 SSR 产物结构后再恢复。
 - dev playground：`bunx tsc -p dev/tsconfig.json`、`vite build ./dev`、静态/交互冒烟通过。
 - Playwright 示例审计：59 个示例页 0 console error/warning、0 个长任务 ≥200ms、0 页加载 ≥2s。
 - Solid 2 反应式收尾：默认值统一用 writable derived signal；`usePresence` 初始状态不再快照

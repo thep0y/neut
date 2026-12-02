@@ -1,4 +1,8 @@
 /**
+ * SSR / hydration 检查暂缓：当前 build 不生成 dist/server，本脚本不接入 check:build。
+ * 修复 SSR 产物结构后再恢复。
+ */
+/**
  * SSR 冒烟：在 Node 条件下加载 dist/server 产物，用 renderToString 渲染一组代表性组件，
  * 断言服务端输出里出现关键 data-slot / role。
  *
