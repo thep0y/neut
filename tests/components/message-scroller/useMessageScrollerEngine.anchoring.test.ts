@@ -5,6 +5,7 @@ import {
   flushState,
   renderEngine,
   setupDom,
+  stubIntersectionObserver,
   stubResizeObserver,
   stubRect,
   syncRow,
@@ -826,3 +827,117 @@ function measuredGhost(element: HTMLElement) {
   document.body.appendChild(element);
   return element;
 }
+
+describe("useMessageScrollerEngine - 离屏初始测量", () => {
+  it("视口在屏幕外时延迟到可见再应用初始定位", async () => {
+    const io = stubIntersectionObserver();
+    const dom = setupDom();
+    stubRect(dom.viewport, { top: 1000, bottom: 1400 });
+    addRowAtOffset(dom.content, "m1", {
+      offset: 0,
+      height: 900,
+      scrollTop: 0,
+    });
+
+    const hook = renderEngine({ defaultScrollPosition: "end" });
+    hook.result.setViewport(dom.viewport);
+    hook.result.setContent(dom.content);
+    await flushState();
+
+    expect(dom.viewport.scrollTop).toBe(0);
+    const observer = io.instances.find((item) =>
+      item.observed.has(dom.viewport),
+    );
+    expect(observer).toBeDefined();
+
+    // 离屏期间内容再变化：复用同一个观察器，不重复注册
+    addRowAtOffset(dom.content, "m2", {
+      offset: 900,
+      height: 100,
+      scrollTop: 0,
+    });
+    await flushState();
+    expect(
+      io.instances.filter((item) => item.observed.has(dom.viewport)),
+    ).toHaveLength(1);
+
+    observer!.trigger([{ target: dom.viewport, isIntersecting: false }]);
+    await flushState();
+    expect(dom.viewport.scrollTop).toBe(0);
+
+    stubRect(dom.viewport, { top: 0, bottom: 400 });
+    observer!.trigger([{ target: dom.viewport, isIntersecting: true }]);
+    await flushState();
+
+    expect(dom.viewport.scrollTop).toBe(600);
+    hook.cleanup();
+  });
+
+  it("视口在屏幕外但没有 IntersectionObserver 时仍然立即定位", async () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const dom = setupDom();
+    stubRect(dom.viewport, { top: 1000, bottom: 1400 });
+    addRowAtOffset(dom.content, "m1", {
+      offset: 0,
+      height: 900,
+      scrollTop: 0,
+    });
+
+    const hook = renderEngine({ defaultScrollPosition: "end" });
+    hook.result.setViewport(dom.viewport);
+    hook.result.setContent(dom.content);
+    await flushState();
+
+    expect(dom.viewport.scrollTop).toBe(600);
+    hook.cleanup();
+  });
+});
+
+describe("useMessageScrollerEngine - 离屏初始测量的边界", () => {
+  it("视口在屏幕上方也延迟到可见", async () => {
+    const io = stubIntersectionObserver();
+    const dom = setupDom();
+    stubRect(dom.viewport, { top: -800, bottom: -400 });
+    addRowAtOffset(dom.content, "m1", {
+      offset: 0,
+      height: 900,
+      scrollTop: 0,
+    });
+
+    const hook = renderEngine({ defaultScrollPosition: "end" });
+    hook.result.setViewport(dom.viewport);
+    hook.result.setContent(dom.content);
+    await flushState();
+
+    expect(dom.viewport.scrollTop).toBe(0);
+    stubRect(dom.viewport, { top: 0, bottom: 400 });
+    io.instances
+      .find((item) => item.observed.has(dom.viewport))!
+      .trigger([{ target: dom.viewport, isIntersecting: true }]);
+    await flushState();
+    expect(dom.viewport.scrollTop).toBe(600);
+    hook.cleanup();
+  });
+
+  it("视口没有高度时立即测量", async () => {
+    const dom = setupDom();
+    Object.defineProperty(dom.viewport, "clientHeight", {
+      configurable: true,
+      value: 0,
+    });
+    stubRect(dom.viewport, { top: 1000, bottom: 1400 });
+    addRowAtOffset(dom.content, "m1", {
+      offset: 0,
+      height: 900,
+      scrollTop: 0,
+    });
+
+    const hook = renderEngine({ defaultScrollPosition: "end" });
+    hook.result.setViewport(dom.viewport);
+    hook.result.setContent(dom.content);
+    await flushState();
+
+    expect(dom.viewport.scrollTop).toBe(1000);
+    hook.cleanup();
+  });
+});
