@@ -6,6 +6,9 @@
 > 审查基准：SolidJS 2.0.4 官方文档与示例（`documentation/solid-2.0/`、`examples/`）、安装版 `solid-js@2.0.4` / `@solidjs/web@2.0.4` / `@solidjs/signals@2.0.4` 的类型与运行时实现、Base UI / shadcn/ui 的功能语义。  
 > 关系：本报告聚焦 **Solid 2 原生化、性能与可维护性**；通用正确性缺陷、无障碍与交互 bug 的完整清单见仓库根目录既有 `AUDIT_REPORT.md`，两报告重叠处只补 Solid 2 角度，不重复描述。
 
+> 2026-12-02 后续调整：SSR 产物结构尚未整理完成，`bun run build` 暂不生成 `dist/server`，
+> `exports` 也不提供 `node` 条件；本报告中涉及的 SSR/hydration 修复记录是迁移期历史，恢复 SSR 时需要重新校验。
+
 ## 修复进度（2026-11-30 至 12-02，第一至一百五十八批）
 
 | 条目 | 状态 | 说明 |
