@@ -4,7 +4,7 @@ import type { MessageFooterProps } from "./MessageFooter.types";
 
 /** 消息下方的内容（状态、操作），随消息一侧对齐 */
 export function MessageFooter(props: MessageFooterProps) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   return (
     <div
       {...rest}
@@ -15,6 +15,8 @@ export function MessageFooter(props: MessageFooterProps) {
           props.class,
         ),
       ]}
-    />
+    >
+      {props.children}
+    </div>
   );
 }

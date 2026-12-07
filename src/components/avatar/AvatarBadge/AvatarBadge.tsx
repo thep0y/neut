@@ -3,7 +3,7 @@ import { cn } from "~/utils";
 import type { AvatarBadgeProps } from "./AvatarBadge.types";
 
 export const AvatarBadge = (props: AvatarBadgeProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <span
@@ -19,6 +19,8 @@ export const AvatarBadge = (props: AvatarBadgeProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </span>
   );
 };

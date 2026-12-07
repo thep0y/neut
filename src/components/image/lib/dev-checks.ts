@@ -60,8 +60,6 @@ interface DevCheckContext {
   otherKeys: string[];
   /** onLoadingComplete 已被 splitProps 消费，不能靠 otherKeys 判断 */
   hasOnLoadingComplete: boolean;
-  /** next 13 之前的旧属性（有值就发 codemod 提示） */
-  legacyProps: Record<string, unknown>;
 }
 
 /**
@@ -258,21 +256,11 @@ function assertPlaceholder({
 function warnDeprecatedProps({
   src,
   hasOnLoadingComplete,
-  legacyProps,
 }: DevCheckContext): void {
   if (hasOnLoadingComplete) {
     warnDev(
       `Image with src "${src}" is using deprecated "onLoadingComplete" property. Please use the "onLoad" property instead.`,
     );
-  }
-
-  for (const [legacyKey, legacyValue] of Object.entries(legacyProps)) {
-    if (legacyValue) {
-      warnDev(
-        `Image with src "${src}" has legacy prop "${legacyKey}". Did you forget to run the codemod?` +
-          `\nRead more: https://nextjs.org/docs/messages/next-image-upgrade-to-13`,
-      );
-    }
   }
 }
 

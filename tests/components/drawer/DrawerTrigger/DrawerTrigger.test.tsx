@@ -66,7 +66,26 @@ describe("DrawerTrigger - 渲染与多态", () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
     flush();
-    expect(setOpen).toHaveBeenCalledWith(true, "trigger-press");
+    expect(setOpen).toHaveBeenCalledWith(
+      true,
+      "trigger-press",
+      expect.any(MouseEvent),
+    );
+  });
+
+  it("用户 onClick preventDefault 时不打开", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const setOpen = vi.fn();
+    const { getByRole } = renderIn(
+      () => <DrawerTrigger onClick={onClick}>打开抽屉</DrawerTrigger>,
+      { setOpen },
+    );
+
+    fireEvent.click(getByRole("button", { name: "打开抽屉" }));
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(setOpen).not.toHaveBeenCalled();
   });
 
   it("把元素通过 ref 交给调用方，并注册为 context 的 trigger", () => {
@@ -91,6 +110,25 @@ describe("DrawerTrigger - 渲染与多态", () => {
     expect(userRef).toHaveBeenCalledWith(trigger);
     flush();
     expect(setTrigger).toHaveBeenCalledWith(trigger);
+  });
+});
+
+describe("DrawerTrigger - trigger 注册清理", () => {
+  it("卸载时只清除自己注册的元素", () => {
+    let registered: HTMLElement | undefined;
+    const setTrigger = vi.fn((el: HTMLElement | undefined) => {
+      registered = el;
+    });
+    const { getByRole, unmount } = renderIn(
+      () => <DrawerTrigger>打开抽屉</DrawerTrigger>,
+      { trigger: () => registered, setTrigger },
+    );
+    const trigger = getByRole("button", { name: "打开抽屉" });
+    flush();
+    expect(setTrigger).toHaveBeenLastCalledWith(trigger);
+
+    unmount();
+    expect(setTrigger).toHaveBeenLastCalledWith(undefined);
   });
 });
 
@@ -140,7 +178,11 @@ describe("DrawerTrigger - 开关状态", () => {
 
     expect(setOpen).toHaveBeenCalledTimes(1);
     flush();
-    expect(setOpen).toHaveBeenCalledWith(true, "trigger-press");
+    expect(setOpen).toHaveBeenCalledWith(
+      true,
+      "trigger-press",
+      expect.any(MouseEvent),
+    );
   });
 
   it("已打开时点击不再重复打开", () => {

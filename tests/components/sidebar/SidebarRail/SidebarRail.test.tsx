@@ -41,6 +41,20 @@ describe("SidebarRail", () => {
     expect(rail()).toHaveAttribute("tabindex", "-1");
   });
 
+  it("允许覆盖默认 aria-label 与 title", () => {
+    render(() => (
+      <SidebarProvider>
+        <SidebarRail aria-label="切换侧边栏" title="切换侧边栏" />
+      </SidebarProvider>
+    ));
+
+    flush();
+
+    expect(rail()).toHaveAttribute("aria-label", "切换侧边栏");
+    flush();
+    expect(rail()).toHaveAttribute("title", "切换侧边栏");
+  });
+
   it("点击切换侧边栏并写 cookie", () => {
     render(() => (
       <SidebarProvider>

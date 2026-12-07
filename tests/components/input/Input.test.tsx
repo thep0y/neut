@@ -1,7 +1,7 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Input } from "~/components/input/Input";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * `Input`：受控/非受控双模式的文本输入框。
@@ -31,6 +31,14 @@ describe("Input - 基础渲染", () => {
     expect(input.getAttribute("type")).toBe("text");
     flush();
     expect(input.id).toBeTruthy();
+  });
+
+  it("type 显式 undefined 时仍按 text", () => {
+    const { container } = render(() => <Input type={undefined} />);
+    const input = container.querySelector("input") as HTMLInputElement;
+    flush();
+
+    expect(input.getAttribute("type")).toBe("text");
   });
 
   it("显式 type 与 id 覆盖默认值", () => {
@@ -110,6 +118,49 @@ describe("Input - 值与双模式", () => {
     expect(inputOf(container).value).toBe("受控");
   });
 
+  it("受控拒绝时把原生 value 复位到当前 prop", () => {
+    const { container } = render(() => (
+      <Input value="固定值" onInput={() => undefined} />
+    ));
+    const input = inputOf(container);
+
+    fireEvent.input(input, { target: { value: "被拒绝" } });
+    flush();
+
+    expect(input.value).toBe("固定值");
+
+    // 输入与原值相同：命中“无需复位”的 false 侧。
+    fireEvent.input(input, { target: { value: "固定值" } });
+    flush();
+    expect(input.value).toBe("固定值");
+  });
+
+  it("number 受控中间态不擦除，交给原生保留文本", () => {
+    const { container } = render(() => (
+      <Input type="number" value={1} onInput={() => undefined} />
+    ));
+    const input = inputOf(container);
+
+    input.value = "";
+    fireEvent.input(input);
+    flush();
+
+    expect(input.value).toBe("");
+  });
+
+  it("受控接受时保留外部回写的新值", () => {
+    const [value, setValue] = createSignal("旧值");
+    const { container } = render(() => (
+      <Input value={value()} onInput={(next) => setValue(next)} />
+    ));
+    const input = inputOf(container);
+
+    fireEvent.input(input, { target: { value: "新值" } });
+    flush();
+
+    expect(input.value).toBe("新值");
+  });
+
   it("受控模式下组件只回调、不自行改值（外部回写才更新）", () => {
     // Input 不做内部状态：受控/非受控都只是把 value/defaultValue 透给原生 input，
     // 因此"是否回写"取决于调用方。这里断言的是它对回调的转发不发生副作用。
@@ -122,7 +173,7 @@ describe("Input - 值与双模式", () => {
 
     flush();
 
-    expect(onInput).toHaveBeenCalledWith("新值");
+    expect(onInput).toHaveBeenCalledWith("新值", expect.any(Event));
   });
 });
 
@@ -135,7 +186,7 @@ describe("Input - onInput / onChange 的值转换", () => {
 
     flush();
 
-    expect(onInput).toHaveBeenCalledWith("abc");
+    expect(onInput).toHaveBeenCalledWith("abc", expect.anything());
   });
 
   it("数字类型：onInput 收到 number", () => {
@@ -148,7 +199,7 @@ describe("Input - onInput / onChange 的值转换", () => {
 
     flush();
 
-    expect(onInput).toHaveBeenCalledWith(42);
+    expect(onInput).toHaveBeenCalledWith(42, expect.anything());
   });
 
   it("数字类型：空串与中间态不回调，负数完整后回调", () => {
@@ -172,7 +223,7 @@ describe("Input - onInput / onChange 的值转换", () => {
 
     expect(onInput).toHaveBeenCalledTimes(1);
     flush();
-    expect(onInput).toHaveBeenCalledWith(-1.5);
+    expect(onInput).toHaveBeenCalledWith(-1.5, expect.anything());
   });
 
   it("文本类型：onChange 收到字符串值", () => {
@@ -183,7 +234,7 @@ describe("Input - onInput / onChange 的值转换", () => {
 
     flush();
 
-    expect(onChange).toHaveBeenCalledWith("hello");
+    expect(onChange).toHaveBeenCalledWith("hello", expect.anything());
   });
 
   it("数字类型：onChange 收到 number", () => {
@@ -196,7 +247,7 @@ describe("Input - onInput / onChange 的值转换", () => {
 
     flush();
 
-    expect(onChange).toHaveBeenCalledWith(7);
+    expect(onChange).toHaveBeenCalledWith(7, expect.anything());
   });
 
   it("没有传回调时输入不会报错", () => {

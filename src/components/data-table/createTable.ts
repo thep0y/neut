@@ -34,7 +34,7 @@ export function createTable<TData>(
     state,
   });
 
-  const { filteredRows, pageRows, pageCount } = createRowModel({
+  const { filteredRows, pageRows, pageCount, pageIndex } = createRowModel({
     coreRows,
     state,
     getColumn: columns.getColumn,
@@ -63,19 +63,19 @@ export function createTable<TData>(
     getIsAllPageRowsSelected: selection.getIsAllPageRowsSelected,
     getIsSomePageRowsSelected: selection.getIsSomePageRowsSelected,
     toggleAllPageRowsSelected: selection.toggleAllPageRowsSelected,
-    getCanPreviousPage: () => state.pagination().pageIndex > 0,
-    getCanNextPage: () => state.pagination().pageIndex < pageCount() - 1,
+    getCanPreviousPage: () => pageIndex() > 0,
+    getCanNextPage: () => pageIndex() < pageCount() - 1,
     getPageCount: () => pageCount(),
     previousPage: () => {
       const current = state.pagination();
-      if (current.pageIndex > 0) {
-        state.setPagination({ ...current, pageIndex: current.pageIndex - 1 });
+      if (pageIndex() > 0) {
+        state.setPagination({ ...current, pageIndex: pageIndex() - 1 });
       }
     },
     nextPage: () => {
       const current = state.pagination();
-      if (current.pageIndex < pageCount() - 1) {
-        state.setPagination({ ...current, pageIndex: current.pageIndex + 1 });
+      if (pageIndex() < pageCount() - 1) {
+        state.setPagination({ ...current, pageIndex: pageIndex() + 1 });
       }
     },
     setPageIndex: (index) => {

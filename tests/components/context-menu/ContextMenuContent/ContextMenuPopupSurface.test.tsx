@@ -288,6 +288,18 @@ describe("ContextMenuPopupSurface - 事件", () => {
     expect(harness.onKeyDown).toHaveBeenCalledTimes(1);
   });
 
+  it("onKeyDown 支持 bound handler 数组", () => {
+    const harness = fakeRuntime();
+    const handler = vi.fn();
+    renderSurface({ onKeyDown: [handler, { id: 5 }] as never }, harness);
+
+    fireEvent.keyDown(popup(), { key: "ArrowDown" });
+    flush();
+
+    expect(handler).toHaveBeenCalledWith({ id: 5 }, expect.any(KeyboardEvent));
+    expect(harness.onKeyDown).toHaveBeenCalledTimes(1);
+  });
+
   it("未提供 onKeyDown 时仍调用运行时处理", () => {
     const harness = fakeRuntime();
     renderSurface({}, harness);

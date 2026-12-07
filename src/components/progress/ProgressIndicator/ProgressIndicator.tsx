@@ -13,7 +13,7 @@ export const ProgressIndicator = (props: ProgressIndicatorProps) => {
     <div
       data-slot="progress-indicator"
       class={[cn(classes, "inset-s-0 h-[inherit]", props.class)]}
-      data-progressing={value() > 0 && value() < 100 ? "true" : "false"}
+      data-progressing={value() > 0 && value() < 100 ? "" : undefined}
       style={{ width: `${value()}%` }}
       {...others}
     />

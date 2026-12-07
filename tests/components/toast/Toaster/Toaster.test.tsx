@@ -99,6 +99,19 @@ describe("Toaster 容器", () => {
     );
   });
 
+  it("未显式 dir 时挂载后读取文档方向", () => {
+    document.documentElement.setAttribute("dir", "rtl");
+    addToast("已保存");
+
+    render(() => <Toaster />);
+    flush();
+
+    expect(document.querySelector('[data-slot="toaster"]')).toHaveAttribute(
+      "dir",
+      "rtl",
+    );
+  });
+
   it("dir=auto 时回退到文档方向", () => {
     addToast("已保存");
 

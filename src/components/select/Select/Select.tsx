@@ -39,9 +39,9 @@ export function Select<T extends SelectOptionValue = string>(
   props: SelectProps<T>,
 ): JSX.Element {
   // 与 Combobox 一致：内部值按 unknown 存，读取侧按受控/非受控收窄。
-  // defaultValue 用 writable derived signal：默认值变化可重新派生。
+  // defaultValue 只读一次作为初始值；父组件后续改 default 不应覆盖本地选择。
   const [internalValue, setInternalValue] = createSignal<unknown>(
-    () => props.defaultValue,
+    props.defaultValue,
   );
   const currentValue = () =>
     props.value !== undefined
@@ -109,6 +109,17 @@ export function Select<T extends SelectOptionValue = string>(
   const contentId = `select-content-${createUniqueId()}`;
   const triggerId = `select-trigger-${createUniqueId()}`;
   const valueId = `select-value-${createUniqueId()}`;
+  const optionIdPrefix = `select-option-${createUniqueId()}`;
+  const optionIds = new Map<string, string>();
+  let optionSeq = 0;
+  const optionId = (v: SelectOptionValue) => {
+    const key = itemFlagKey(v);
+    const existing = optionIds.get(key);
+    if (existing) return existing;
+    const id = `${optionIdPrefix}-${optionSeq++}`;
+    optionIds.set(key, id);
+    return id;
+  };
   const [valueMounted, setValueMounted] = createSignal(false);
 
   // 最近一次注册过的 label：选项卸载后仍保留，供 deferItems 模式的
@@ -197,6 +208,7 @@ export function Select<T extends SelectOptionValue = string>(
     get items() {
       return items;
     },
+    hasProvidedItems: () => providedItems() !== undefined,
     labelOf(value) {
       const registered = itemLabelMap().get(value);
       if (registered !== undefined) return registered;
@@ -208,6 +220,7 @@ export function Select<T extends SelectOptionValue = string>(
     unregisterItem,
     activeValue: activeValue as SelectContextValue["activeValue"],
     setActiveValue: setActiveValue as SelectContextValue["setActiveValue"],
+    optionId: optionId as SelectContextValue["optionId"],
     isSelected: isSelectedFlag,
     isActive: isActiveFlag,
     selectValue,

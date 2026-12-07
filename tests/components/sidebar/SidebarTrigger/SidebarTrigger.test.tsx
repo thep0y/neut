@@ -37,6 +37,17 @@ describe("SidebarTrigger", () => {
     expect(trigger()).toHaveAccessibleName("切换侧边栏");
   });
 
+  it("没有 aria-label 时使用默认可访问名", () => {
+    render(() => (
+      <SidebarProvider>
+        <SidebarTrigger />
+      </SidebarProvider>
+    ));
+    flush();
+
+    expect(trigger()).toHaveAccessibleName("Toggle sidebar");
+  });
+
   it("展开时显示 PanelLeft 图标", () => {
     render(() => (
       <SidebarProvider>
@@ -80,6 +91,29 @@ describe("SidebarTrigger", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
     flush();
     expect(document.cookie).toContain("sidebar_state=false");
+
+    clearCookies();
+  });
+
+  it("用户 onClick preventDefault 时取消侧边栏切换", () => {
+    render(() => (
+      <SidebarProvider>
+        <SidebarTrigger
+          aria-label="切换"
+          onClick={(event: MouseEvent) => event.preventDefault()}
+        />
+      </SidebarProvider>
+    ));
+
+    flush();
+
+    expect(document.cookie).not.toContain("sidebar_state=false");
+
+    fireEvent.click(trigger());
+
+    flush();
+
+    expect(document.cookie).not.toContain("sidebar_state=false");
 
     clearCookies();
   });

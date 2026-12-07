@@ -49,12 +49,17 @@ interface CalendarMonthProps {
   mode: CalendarMode;
   selected: CalendarSelected;
   showOutsideDays: boolean;
+  previousMonthLabel?: string;
+  nextMonthLabel?: string;
+  today?: Date;
   buttonVariant?: ButtonVariant;
   disabled?: boolean | CalendarDayMatcher | CalendarDayMatcher[];
   min?: Date;
   max?: Date;
   onSelectDay: (day: Date) => void;
   slotClass: (key: keyof CalendarClassNames) => string;
+  /** 根节点方向；auto 时由焦点引擎读实际计算方向 */
+  dir?: "ltr" | "rtl" | "auto";
 }
 
 /**
@@ -68,6 +73,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
   const gridStart = createMemo(() =>
     startOfWeek(startOfMonth(props.monthDate()), props.weekStartsOn),
   );
+  // 不在组件创建时快照“今天”；由 CalendarDay 在渲染时读取，跨午夜后能刷新。
   const days = createMemo(() =>
     eachDayOfInterval(
       gridStart(),
@@ -128,14 +134,23 @@ export function CalendarMonth(props: CalendarMonthProps) {
     isDisabled,
     onMoveMonth: props.onMoveMonth,
     seed: selectedAnchor,
+    dir: () => props.dir ?? "ltr",
   });
+  const isInMonth = (day: Date) =>
+    day.getFullYear() === props.monthDate().getFullYear() &&
+    day.getMonth() === props.monthDate().getMonth();
+  // showOutsideDays=false 时外部日期不可聚焦/不可选，因此不能成为 tab stop。
+  const isTabStopCandidate = (day: Date) =>
+    (props.showOutsideDays || isInMonth(day)) && !isDisabled(day);
+
   // 网格只保留一个 tab stop；焦点日期被禁用/不在当前网格时回退到第一个可用日期。
   const tabStopDay = createMemo(() => {
     const focused = focus.focusedDay();
     const inGrid = days().find(
-      (day) => isSameDay(day, focused) && !isDisabled(day),
+      (day) => isSameDay(day, focused) && isTabStopCandidate(day),
     );
-    return inGrid ?? days().find((day) => !isDisabled(day)) ?? days()[0];
+    // 网格永远包含当前月的日期，所以 find(isInMonth) 一定有值。
+    return inGrid ?? days().find(isTabStopCandidate) ?? days().find(isInMonth)!;
   });
 
   return (
@@ -145,7 +160,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
           <button
             type="button"
             disabled={!props.canPrev}
-            aria-label="Previous month"
+            aria-label={props.previousMonthLabel ?? "Previous month"}
             onClick={() => props.onMoveMonth(-1)}
             class={cn(
               buttonVariants({ variant: props.buttonVariant }),
@@ -157,7 +172,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
           <button
             type="button"
             disabled={!props.canNext}
-            aria-label="Next month"
+            aria-label={props.nextMonthLabel ?? "Next month"}
             onClick={() => props.onMoveMonth(1)}
             class={cn(
               buttonVariants({ variant: props.buttonVariant }),
@@ -218,6 +233,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
                     disabled={props.disabled}
                     min={props.min}
                     max={props.max}
+                    today={props.today}
                     slotClass={props.slotClass}
                     onSelect={props.onSelectDay}
                   />

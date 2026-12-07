@@ -20,6 +20,9 @@ function setup(
     class?: any;
     classList?: Record<string, boolean | undefined>;
     onClick?: unknown;
+    variant?: unknown;
+    size?: unknown;
+    disabled?: boolean;
     "aria-label"?: string;
   } = {},
 ) {
@@ -38,6 +41,9 @@ function setup(
       <CarouselPrevious
         class={[options.class, options.classList]}
         onClick={options.onClick as never}
+        variant={options.variant as never}
+        size={options.size as never}
+        disabled={options.disabled}
         aria-label={options["aria-label"]}
       />
     </Carousel>
@@ -55,6 +61,22 @@ const root = () =>
   document.querySelector('[data-slot="carousel"]') as HTMLElement;
 
 describe("CarouselPrevious - 语义与方向类名", () => {
+  it("用户 disabled=false 不能覆盖 canScrollPrev 的禁用态", () => {
+    setup({ disabled: false });
+    flush();
+
+    expect(previous()).toBeDisabled();
+  });
+
+  it("variant/size 显式 undefined 时仍用 outline + sm", () => {
+    setup({ variant: undefined, size: undefined });
+    flush();
+    const button = previous();
+
+    expect(button).toHaveClass("border-border");
+    expect(button).toHaveAttribute("data-size", "sm");
+  });
+
   it("是名为 Previous slide 的 carousel-previous 按钮", () => {
     setup();
 

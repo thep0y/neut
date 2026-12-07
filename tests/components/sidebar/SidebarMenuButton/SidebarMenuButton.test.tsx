@@ -51,6 +51,23 @@ describe("SidebarMenuButton - 无 tooltip", () => {
     expect(menuButton()).toHaveClass("h-8", "text-sm");
   });
 
+  it("variant/size/isActive 显式 undefined 时仍按默认值", () => {
+    renderButton(() => (
+      <SidebarMenuButton
+        variant={undefined}
+        size={undefined}
+        isActive={undefined}
+      >
+        项目
+      </SidebarMenuButton>
+    ));
+    flush();
+
+    expect(menuButton()).toHaveAttribute("data-size", "md");
+    expect(menuButton()).toHaveAttribute("data-active", "false");
+    expect(menuButton()).toHaveClass("h-8", "text-sm");
+  });
+
   it("isActive 为 true 时输出 data-active=true", () => {
     renderButton(() => <SidebarMenuButton isActive>项目</SidebarMenuButton>);
 

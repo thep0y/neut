@@ -1,22 +1,22 @@
-import { omit, merge } from "solid-js";
+import { omit } from "solid-js";
 import type { PaginationNextProps } from "./PaginationNext.types";
 import { PaginationLink } from "../PaginationLink";
 import { cn } from "~/utils";
 import { ChevronRight } from "@lucide/solid";
 
 export const PaginationNext = (props: PaginationNextProps) => {
-  const merged = merge({ text: "Next" }, props);
+  const text = () => props.text ?? "Next";
 
-  const others = omit(merged, "text", "class");
+  const others = omit(props, "text", "class");
 
   return (
     <PaginationLink
       aria-label="Go to next page"
       size="md"
-      class={[cn("pr-1.5!", merged.class)]}
+      class={[cn("pr-1.5!", props.class)]}
       {...others}
     >
-      <span class="hidden sm:block">{merged.text}</span>
+      <span class="hidden sm:block">{text()}</span>
       <ChevronRight data-icon="inline-end" class="cn-rtl-flip" />
     </PaginationLink>
   );

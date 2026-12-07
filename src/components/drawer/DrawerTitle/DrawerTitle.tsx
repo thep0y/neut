@@ -5,7 +5,7 @@ import type { DrawerTitleProps } from "./DrawerTitle.types";
 
 export function DrawerTitle(props: DrawerTitleProps) {
   const ctx = useDrawerContext("DrawerTitle");
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   const id = `drawer-title-${createUniqueId()}`;
 
   onSettled(() => {
@@ -24,6 +24,8 @@ export function DrawerTitle(props: DrawerTitleProps) {
           props.class,
         ),
       ]}
-    />
+    >
+      {props.children}
+    </h2>
   );
 }

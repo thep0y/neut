@@ -8,7 +8,7 @@ export const SidebarMenuSkeleton = (props: SidebarMenuSkeletonProps) => {
 
   const others = omit(merged, "showIcon", "class");
 
-  const width = () => `${Math.floor(Math.random() * 40) + 50}%`;
+  const width = () => props.width ?? "70%";
 
   return (
     <div

@@ -4,7 +4,7 @@ import type { AttachmentContentProps } from "./AttachmentContent.types";
 
 /** 包裹标题与描述的容器 */
 export const AttachmentContent = (props: AttachmentContentProps) => {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
 
   return (
     <div
@@ -16,6 +16,8 @@ export const AttachmentContent = (props: AttachmentContentProps) => {
           props.class,
         ),
       ]}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

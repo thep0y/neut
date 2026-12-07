@@ -20,7 +20,7 @@ function mountState(overrides: Partial<TimePickerStateProps> = {}) {
 }
 
 beforeEach(() => {
-  // 让"无值时以创建时刻为基准"这条路径可复现
+  // 让"无值时以交互时刻为基准"这条路径可复现
   vi.useFakeTimers();
   vi.setSystemTime(new Date(2024, 5, 15, 10, 20, 30));
 });
@@ -71,12 +71,12 @@ describe("createTimePickerState - 受控/非受控", () => {
     expect(onValueChange.mock.calls[0]![1].reason).toBe("option-press");
   });
 
-  it("非受控：无值时以组件创建时刻为基准，只改被操作的字段", () => {
+  it("非受控：无值时以本次交互时刻为基准，只改被操作的字段", () => {
     const { state } = mountState();
 
     state.setUnitValue("minute", 45);
 
-    // baseDate 被冻结在 2024-06-15 10:20:30
+    // 交互时刻被冻结在 2024-06-15 10:20:30
     flush();
     expect(state.value()?.getFullYear()).toBe(2024);
     flush();
@@ -89,6 +89,20 @@ describe("createTimePickerState - 受控/非受控", () => {
     expect(state.value()?.getMinutes()).toBe(45);
     flush();
     expect(state.value()?.getSeconds()).toBe(30);
+  });
+
+  it("非受控：跨午夜后首次选择使用当天日期，而不是挂载日期", () => {
+    const { state } = mountState();
+
+    vi.setSystemTime(new Date(2024, 5, 16, 0, 0, 1));
+    state.setUnitValue("hour", 8);
+
+    flush();
+    expect(state.value()?.getMonth()).toBe(5);
+    flush();
+    expect(state.value()?.getDate()).toBe(16);
+    flush();
+    expect(state.value()?.getHours()).toBe(8);
   });
 
   it("受控：setUnitValue 只回调、不写内部状态", () => {

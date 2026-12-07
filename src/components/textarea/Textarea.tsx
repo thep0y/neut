@@ -1,12 +1,78 @@
-import { omit } from "solid-js";
+import { createEffect, createSignal, createUniqueId, omit } from "solid-js";
 import type { TextareaProps } from "./Textarea.types";
-import { cn } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
+import { useOptionalFieldContext } from "~/components/field/Field/Field.context";
 
 export const Textarea = (props: TextareaProps) => {
-  const others = omit(props, "class");
+  const field = useOptionalFieldContext();
+  const fallbackId = createUniqueId();
+  const textareaId = () =>
+    (typeof props.id === "string" ? props.id : undefined) ??
+    field?.controlId() ??
+    fallbackId;
+
+  const others = omit(
+    props,
+    "id",
+    "class",
+    "onInput",
+    "onValueChange",
+    "aria-describedby",
+    "aria-labelledby",
+    "aria-invalid",
+  );
+
+  // 和 Input 一样把真实 id 注册给 Field；FieldLabel 的 for 会跟着更新。
+  createEffect(
+    () => textareaId(),
+    (next) => {
+      field?.registerControl(next);
+    },
+  );
+
+  const describedBy = () => {
+    const ids = [props["aria-describedby"], field?.describedBy()].filter(
+      (id): id is string => typeof id === "string" && id.length > 0,
+    );
+    return ids.length > 0 ? ids.join(" ") : undefined;
+  };
+  const labelledBy = () => {
+    const ids = [props["aria-labelledby"], field?.labelId()].filter(
+      (id): id is string => typeof id === "string" && id.length > 0,
+    );
+    return ids.length > 0 ? ids.join(" ") : undefined;
+  };
+  const invalid = () => (field?.invalid() ? "true" : props["aria-invalid"]);
+
+  /**
+   * 受控语义：父组件没有采纳新值时，原生 textarea 已经把 DOM 改掉了。
+   * Solid 的 value 绑定只在信号变化时写回，因此必须显式复位。
+   *
+   * 复位不能写在 input 处理器里：Solid 2 的 props 读取在同一个事件批次内
+   * 仍返回旧值，会把「父组件已采纳」误判成拒绝并闪回旧文本。改为在
+   * handler 里敲一次 tick，让 effect 在批次结束后带着最新 props.value 比对。
+   */
+  let textareaEl: HTMLTextAreaElement | undefined;
+  const [syncTick, setSyncTick] = createSignal(0);
+
+  createEffect(
+    () => ({ value: props.value, tick: syncTick() }),
+    ({ value }) => {
+      if (value === undefined || !textareaEl) return;
+      const expected = String(value);
+      if (textareaEl.value !== expected) textareaEl.value = expected;
+    },
+  );
 
   return (
     <textarea
+      ref={(el) => {
+        textareaEl = el;
+      }}
+      id={textareaId()}
+      aria-describedby={describedBy()}
+      aria-labelledby={labelledBy()}
+      aria-invalid={invalid()}
       data-slot="textarea"
       class={[
         cn(
@@ -14,6 +80,11 @@ export const Textarea = (props: TextareaProps) => {
           props.class,
         ),
       ]}
+      onInput={(event) => {
+        callEventHandler(props.onInput, event);
+        props.onValueChange?.(event.currentTarget.value, event);
+        setSyncTick((tick) => tick + 1);
+      }}
       {...others}
     />
   );

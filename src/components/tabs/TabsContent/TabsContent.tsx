@@ -5,7 +5,15 @@ import type { TabsContentProps } from "./TabsContent.types";
 import type { JSX } from "@solidjs/web";
 
 export const TabsContent = (props: TabsContentProps) => {
-  const others = omit(props, "value", "forceMount", "class", "style");
+  const others = omit(
+    props,
+    "value",
+    "forceMount",
+    "class",
+    "style",
+    "id",
+    "children",
+  );
   const ctx = useTabsContext();
 
   const id = createUniqueId();
@@ -38,7 +46,9 @@ export const TabsContent = (props: TabsContentProps) => {
         {...others}
         hidden={!selected() && !!props.forceMount}
         style={style()}
-      />
+      >
+        {props.children}
+      </div>
     </Show>
   );
 };

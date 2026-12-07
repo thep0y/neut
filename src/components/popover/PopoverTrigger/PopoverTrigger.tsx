@@ -1,7 +1,7 @@
 import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
-import { createRefEffect, mergeRefs, dataBoolean, forwardRef } from "~/utils";
+import { callEventHandler, dataBoolean, forwardRef, mergeRefs } from "~/utils";
 import { usePopoverTrigger } from "./usePopoverTrigger";
 import type { PopoverTriggerProps } from "./PopoverTrigger.types";
 
@@ -10,20 +10,34 @@ export const PopoverTrigger = <
 >(
   props: PopoverTriggerProps<T>,
 ) => {
-  const { ctx, isDisabled, attachListeners } = usePopoverTrigger(() => props);
-  const attachRef = createRefEffect(attachListeners);
+  const { ctx, isDisabled, handleClick, handleKeyDown } = usePopoverTrigger(
+    () => props,
+  );
   const Component = dynamic(
     () => (props.component as ValidComponent) ?? Button<"button">,
+  );
+  const rest = omit(
+    props as unknown as Record<string, unknown>,
+    "component",
+    "onClick",
+    "onKeyDown",
   );
 
   return (
     <Component
-      {...omit(props, "component")}
+      {...rest}
       ref={mergeRefs(
         ctx.setReference,
         forwardRef(() => props.ref),
-        attachRef,
       )}
+      onClick={(event: MouseEvent) => {
+        callEventHandler(props.onClick, event);
+        if (!event.defaultPrevented) handleClick(event);
+      }}
+      onKeyDown={(event: KeyboardEvent) => {
+        callEventHandler(props.onKeyDown, event);
+        if (!event.defaultPrevented) handleKeyDown(event);
+      }}
       disabled={isDisabled()}
       data-slot="popover-trigger"
       aria-haspopup="dialog"

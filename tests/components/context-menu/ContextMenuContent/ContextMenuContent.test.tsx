@@ -176,6 +176,19 @@ describe("ContextMenuContent - 高亮与键盘", () => {
     expect(onKeyDown).toHaveBeenCalledTimes(1);
   });
 
+  it("用户 onKeyDown preventDefault 时跳过内部键盘处理", async () => {
+    renderMenu({ onKeyDown: (event: KeyboardEvent) => event.preventDefault() });
+    await Promise.resolve();
+
+    fireEvent.keyDown(content()!, { key: "ArrowDown" });
+
+    flush();
+
+    // 打开时首项已经高亮；被用户拦截后不应移动到第二项。
+    expect(items()[0]).toHaveAttribute("data-highlighted");
+    expect(items()[1]).not.toHaveAttribute("data-highlighted");
+  });
+
   it("焦点落在 popup 上（键盘事件依赖它）", async () => {
     renderMenu();
     await Promise.resolve();

@@ -84,7 +84,7 @@ describe("CollapsibleContent - 属性透传", () => {
     expect(content()?.className).toContain("is-open");
   });
 
-  it("透传其余属性与 children", () => {
+  it("内部 id 不可被调用方覆盖，其余属性与 children 透传", () => {
     const { content, container } = renderContent(
       { defaultOpen: true },
       { id: "body", "data-custom": "yes" },
@@ -92,7 +92,8 @@ describe("CollapsibleContent - 属性透传", () => {
 
     flush();
 
-    expect(content()?.id).toBe("body");
+    expect(content()?.id).toMatch(/^collapsible-content-/);
+    expect(content()?.id).not.toBe("body");
     flush();
     expect(content()?.getAttribute("data-custom")).toBe("yes");
     flush();

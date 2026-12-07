@@ -1,17 +1,12 @@
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  onSettled,
-  omit,
-} from "solid-js";
+import { createEffect, createMemo, createSignal, omit, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { useSelectContent } from "./useSelectContent";
+import { useSelectKeyboard } from "./useSelectKeyboard";
+import { useSelectScrollActive } from "./useSelectScrollActive";
 import { useEscapeLayer, useOutsidePress } from "~/hooks";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import type { SelectContentProps } from "./SelectContent.types";
 import { cn, createRefEffect } from "~/utils";
-import { createTypeahead } from "~/utils/typeahead";
 import { getAlignment, getSide } from "~/lib";
 
 export function SelectContent(props: SelectContentProps) {
@@ -45,6 +40,7 @@ export function SelectContent(props: SelectContentProps) {
     "class",
     "style",
     "children",
+    "id",
   );
 
   /**
@@ -88,113 +84,7 @@ export function SelectContent(props: SelectContentProps) {
     },
   );
 
-  const enabledItems = createMemo(() => ctx.items.filter((it) => !it.disabled));
-
-  const typeahead = createTypeahead({
-    candidates: () =>
-      enabledItems().map((item, index) => ({
-        id: String(index),
-        label: item.label,
-      })),
-    activeId: () => {
-      const index = enabledItems().findIndex(
-        (item) => item.value === ctx.activeValue(),
-      );
-      return index === -1 ? undefined : String(index);
-    },
-    onMatch: (id) => {
-      ctx.setActiveValue(enabledItems()[Number(id)].value);
-    },
-  });
-  onSettled(() => typeahead.dispose);
-  createEffect(
-    () => ctx.open(),
-    (open) => {
-      if (!open) typeahead.reset();
-    },
-  );
-
-  const moveActive = (dir: 1 | -1) => {
-    const list = enabledItems();
-    if (list.length === 0) return;
-    const currentIndex = list.findIndex((it) => it.value === ctx.activeValue());
-    // 没有高亮时 ArrowDown 从第一项开始，ArrowUp 从最后一项开始；
-    // 直接用 -1 + (-1) 会得到 len-2，跳过最后一项。
-    const nextIndex =
-      currentIndex === -1
-        ? dir === 1
-          ? 0
-          : list.length - 1
-        : (currentIndex + dir + list.length) % list.length;
-    ctx.setActiveValue(list[nextIndex].value);
-  };
-
-  const moveActiveTo = (index: number) => {
-    const list = enabledItems();
-    if (list.length === 0) return;
-    const clamped = Math.max(0, Math.min(index, list.length - 1));
-    ctx.setActiveValue(list[clamped].value);
-  };
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    switch (e.key) {
-      case "ArrowDown":
-        e.preventDefault();
-        moveActive(1);
-        break;
-      case "ArrowUp":
-        e.preventDefault();
-        moveActive(-1);
-        break;
-      case "Home":
-        e.preventDefault();
-        moveActiveTo(0);
-        break;
-      case "End":
-        e.preventDefault();
-        moveActiveTo(enabledItems().length - 1);
-        break;
-      case "PageDown":
-        e.preventDefault();
-        moveActiveTo(
-          enabledItems().findIndex((item) => item.value === ctx.activeValue()) +
-            10,
-        );
-        break;
-      case "PageUp":
-        e.preventDefault();
-        moveActiveTo(
-          enabledItems().findIndex((item) => item.value === ctx.activeValue()) -
-            10,
-        );
-        break;
-      case "Enter":
-      case " ":
-        e.preventDefault();
-        if (
-          ctx.activeValue() !== undefined &&
-          enabledItems().some((it) => it.value === ctx.activeValue())
-        ) {
-          ctx.selectValue(ctx.activeValue()!);
-        }
-        break;
-      case "Tab":
-        ctx.setOpen(false);
-        break;
-      default:
-        // 可打印字符：typeahead 跳转（忽略带修饰键的组合键与输入法组合）。
-        if (
-          e.key.length === 1 &&
-          !e.ctrlKey &&
-          !e.metaKey &&
-          !e.altKey &&
-          !e.isComposing
-        ) {
-          e.preventDefault();
-          typeahead.handle(e.key);
-        }
-    }
-  };
+  const { onKeyDown } = useSelectKeyboard(ctx);
 
   // 点击外部关闭：捕获阶段只关闭，不阻断事件传播。
   useOutsidePress({
@@ -218,106 +108,93 @@ export function SelectContent(props: SelectContentProps) {
     },
   );
 
-  // 高亮项变化时自动滚动到可见区域
-  // 高亮项滚入视野时只调整列表自身 scrollTop；scrollIntoView 会连带滚动页面。
-  createEffect(
-    () => ({ active: ctx.activeValue(), el: contentElement() }),
-    ({ active, el }) => {
-      if (!active || !el) return;
-      const option = el.querySelector<HTMLElement>(
-        `[data-value="${CSS.escape(String(active))}"]`,
-      );
-      if (!option) return;
+  useSelectScrollActive(ctx, contentElement);
 
-      const top = option.offsetTop;
-      const bottom = top + option.offsetHeight;
-      const viewTop = el.scrollTop;
-      const viewBottom = viewTop + el.clientHeight;
-      if (top < viewTop) {
-        el.scrollTop = top;
-      } else if (bottom > viewBottom) {
-        el.scrollTop = bottom - el.clientHeight;
-      }
-    },
-  );
+  // 传了 items 标签表时，关闭态可以安全卸载整个 Portal：SelectValue 仍能从
+  // items 读取 label，且 positioner 的 autoUpdate 会随 floating ref 卸载而解绑。
+  // 没传 items 或显式 deferItems 时保留常驻，避免丢掉已注册选项的标签。
+  const canUnmount = () => ctx.hasProvidedItems() && !props.deferItems;
 
   return (
-    <Portal>
-      {/*
+    <Show when={ctx.open() || !canUnmount()}>
+      <Portal>
+        {/*
         外层：只负责定位（position:fixed 来自 floatingStyles），不参与动画。
         它的 transform 专门用来做 translate(x,y) 定位——如果内层的 zoom-in-95
         动画也放在这一层，两者会互相冲突（细节见 SelectContent.utils.ts 顶部
         的注释）。
 
-        关闭时不再卸载整个 Portal，而是用 visibility/pointer-events 隐藏：
+        传 items 时关闭态直接卸载 Portal（canUnmount）；没传 items 或
+        deferItems 时保留常驻，用 visibility/pointer-events 隐藏：
         SelectItem 通过 onSettled 向 ctx 注册 item 元数据，如果关闭时把子节点
         卸载掉，ctx.items 会被清空，SelectValue 就无法再用 item.label 渲染
         已选值。让子节点持续挂载，items 的注册生命周期才和 SelectContent
         本身一致；隐藏只是视觉/交互上的关闭，不影响数据。
       */}
-      <div
-        data-slot="select-content"
-        {...dataAttrs()}
-        ref={createRefEffect((el) => {
-          ctx.setFloating(el);
-          // 元素卸载时清空 ctx.floating()，避免后续读到已从 DOM 摘除的
-          // 僵尸节点（Solid 的 ref 回调只在创建时触发一次，不会自动在
-          // 卸载时传 undefined）。
+        <div
+          data-slot="select-content"
+          {...dataAttrs()}
+          ref={createRefEffect((el) => {
+            ctx.setFloating(el);
+            // 元素卸载时清空 ctx.floating()，避免后续读到已从 DOM 摘除的
+            // 僵尸节点（Solid 的 ref 回调只在创建时触发一次，不会自动在
+            // 卸载时传 undefined）。
 
-          return () => ctx.setFloating(undefined);
-        })}
-        style={{
-          ...pos.floatingStyles(),
-          "z-index": 1000,
-          opacity: isVisible() && pos.isPositioned() ? 1 : 0,
-          "pointer-events": isVisible() ? "auto" : "none",
-          visibility: isVisible() ? "visible" : "hidden",
-        }}
-      >
-        {/*
+            return () => ctx.setFloating(undefined);
+          })}
+          style={{
+            ...pos.floatingStyles(),
+            "z-index": 1000,
+            opacity: isVisible() && pos.isPositioned() ? 1 : 0,
+            "pointer-events": isVisible() ? "auto" : "none",
+            visibility: isVisible() ? "visible" : "hidden",
+          }}
+        >
+          {/*
             内层：真正的视觉样式 + overflow:auto 滚动 + 进出场动画。
             position: relative 是为了让它成为内部所有选项的 offsetParent——
             "选中项对齐"这套定位策略要用 offsetTop 算选项在列表里的位置，
             这个值必须相对"真正会滚动的这个元素"才准确，不能让它被外层
             （不滚动）抢走 offsetParent 的身份。
           */}
-        <div
-          ref={setContentElement}
-          id={ctx.contentId}
-          role="listbox"
-          aria-labelledby={ctx.triggerId}
-          data-state={animationState()}
-          {...dataAttrs()}
-          style={{
-            position: "relative",
-            width: pos.matchWidth() ? `${pos.matchWidth()}px` : undefined,
-            "max-height": maxHeight() ? `${maxHeight()}px` : undefined,
-            overflow: "auto",
-            ...(typeof props.style === "object" ? props.style : undefined),
-          }}
-          class={cn(
-            "min-w-36 max-w-[calc(100vw-1rem)] overscroll-contain",
-            "no-scrollbar [&::-webkit-scrollbar]:hidden",
-            "rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100",
-            // 只保留入场动画，没有退场动画：关闭瞬间外层直接 visibility:hidden，
-            // data-state 也立即切回 closed，没有退场动画阶段，自然不会出现
-            // 选中项变更时"面板先跳一下再消失"的问题。duration-100（100ms）
-            // 比默认的 150ms 更短——下拉菜单这种高频交互的组件，动画应该比
-            // tooltip 更快、更利落。
-            "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-            props.class,
-          )}
-          {...rest}
-        >
-          {/* deferItems 模式下选项在首次打开后挂载并保持。 */}
-          {props.deferItems && !itemsMounted() ? null : props.children}
+          <div
+            ref={setContentElement}
+            id={ctx.contentId}
+            role="listbox"
+            aria-labelledby={ctx.triggerId}
+            data-state={animationState()}
+            {...dataAttrs()}
+            style={{
+              position: "relative",
+              width: pos.matchWidth() ? `${pos.matchWidth()}px` : undefined,
+              "max-height": maxHeight() ? `${maxHeight()}px` : undefined,
+              overflow: "auto",
+              ...(typeof props.style === "object" ? props.style : undefined),
+            }}
+            class={cn(
+              "min-w-36 max-w-[calc(100vw-1rem)] overscroll-contain",
+              "no-scrollbar [&::-webkit-scrollbar]:hidden",
+              "rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100",
+              // 只保留入场动画，没有退场动画：关闭瞬间外层直接 visibility:hidden，
+              // data-state 也立即切回 closed，没有退场动画阶段，自然不会出现
+              // 选中项变更时"面板先跳一下再消失"的问题。duration-100（100ms）
+              // 比默认的 150ms 更短——下拉菜单这种高频交互的组件，动画应该比
+              // tooltip 更快、更利落。
+              "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+              props.class,
+            )}
+            {...rest}
+          >
+            {/* deferItems 模式下选项在首次打开后挂载并保持。 */}
+            {props.deferItems && !itemsMounted() ? null : props.children}
+          </div>
+          <ScrollArrows
+            target={contentElement}
+            upClass="rounded-t-lg"
+            downClass="rounded-b-lg"
+          />
         </div>
-        <ScrollArrows
-          target={contentElement}
-          upClass="rounded-t-lg"
-          downClass="rounded-b-lg"
-        />
-      </div>
-    </Portal>
+      </Portal>
+    </Show>
   );
 }

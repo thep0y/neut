@@ -1,8 +1,4 @@
 /**
- * SSR / hydration 检查暂缓：当前 build 不生成 dist/server，本脚本不接入 check:build。
- * 修复 SSR 产物结构后再恢复。
- */
-/**
  * SSR 冒烟：在 Node 条件下加载 dist/server 产物，用 renderToString 渲染一组代表性组件，
  * 断言服务端输出里出现关键 data-slot / role。
  *
@@ -14,6 +10,18 @@
 const { renderToString } = await import("@solidjs/web");
 const { createComponent } = await import("solid-js");
 const ui = await import("@neut/ui");
+
+// 服务端渲染必须保持纯：以前 Drawer 的 ref/effect 在 render 阶段写 signal，
+// 只会在 --conditions=development 下以 [SERVER_WRITE] 警告出现，普通 CI 容易漏掉。
+const diagnostics = [];
+const originalError = console.error;
+console.error = (...args) => {
+  const text = args.map(String).join(" ");
+  if (/^\[(SERVER_WRITE|REACTIVITY_HALTED)\]/.test(text)) {
+    diagnostics.push(text);
+  }
+  originalError(...args);
+};
 const { default: ImagePreload } = await import(
   new URL("../../dist/server/components/image/ImagePreload.js", import.meta.url)
 );
@@ -248,6 +256,13 @@ for (const testCase of cases) {
   console.log(`✔ ${testCase.name}`);
 }
 
+console.error = originalError;
+if (diagnostics.length > 0) {
+  console.error(
+    `\nSSR 渲染出现 ${diagnostics.length} 条服务端诊断：\n${diagnostics.join("\n")}`,
+  );
+  process.exit(1);
+}
 if (failed > 0) {
   console.error(`\nSSR 冒烟失败：${failed}/${cases.length}`);
   process.exit(1);

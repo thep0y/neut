@@ -7,7 +7,7 @@ import type { DropdownMenuLabelProps } from "./DropdownMenuLabel.types";
 export function DropdownMenuLabel(props: DropdownMenuLabelProps) {
   // Label 允许不套 Group；只有存在 Group 时才登记 label id
   const group = useContext(ContextMenuGroupContext);
-  const rest = omit(props, "class", "children", "inset");
+  const rest = omit(props, "class", "children", "inset", "id");
   const id = `dropdown-menu-label-${createUniqueId()}`;
 
   onSettled(() => {

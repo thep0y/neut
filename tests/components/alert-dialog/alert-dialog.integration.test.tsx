@@ -22,10 +22,23 @@ import type { AlertDialogProps } from "~/components/alert-dialog/AlertDialog/Ale
  * - 「必须显式选择」：点击遮罩与 Esc 都不关闭，只能点 Action / Cancel；
  * - 关闭后同样保留挂载，直到退场动画结束（jsdom 不触发 animationend，需手动派发）。
  */
-function Composed(props: { dialog?: AlertDialogProps } = {}) {
+function Composed(
+  props: {
+    dialog?: AlertDialogProps;
+    triggerOnClick?: (event: MouseEvent) => void;
+  } = {},
+) {
   return (
-    <AlertDialog {...props.dialog}>
-      <AlertDialogTrigger>删除</AlertDialogTrigger>
+    <AlertDialog
+      open={props.dialog?.open}
+      defaultOpen={props.dialog?.defaultOpen}
+      onOpenChange={props.dialog?.onOpenChange}
+      lockScroll={props.dialog?.lockScroll}
+      dismissOnEscape={props.dialog?.dismissOnEscape}
+    >
+      <AlertDialogTrigger onClick={props.triggerOnClick}>
+        删除
+      </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogMedia>!</AlertDialogMedia>
         <AlertDialogHeader>
@@ -72,6 +85,22 @@ describe("alert-dialog 集成 - 打开与关闭流程", () => {
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
     flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
+  });
+
+  it("用户 onClick preventDefault 时 trigger 不打开", async () => {
+    const onOpenChange = vi.fn();
+    render(() => (
+      <Composed
+        dialog={{ onOpenChange }}
+        triggerOnClick={(event) => event.preventDefault()}
+      />
+    ));
+    const user = userEvent.setup();
+
+    await user.click(trigger());
+    flush();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("点击 trigger 打开：渲染 alertdialog 与遮罩，并回调 onOpenChange(true)", async () => {

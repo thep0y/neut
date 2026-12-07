@@ -22,6 +22,13 @@ describe("ItemMedia", () => {
     expect(element.className).toContain("bg-transparent");
   });
 
+  it("variant 显式 undefined 时仍按 ghost", () => {
+    const { container } = render(() => <ItemMedia variant={undefined} />);
+    flush();
+
+    expect(mediaOf(container)?.getAttribute("data-variant")).toBe("ghost");
+  });
+
   it("variant=icon 给内联图标定尺寸", () => {
     const { container } = render(() => <ItemMedia variant="icon" />);
 

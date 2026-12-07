@@ -39,6 +39,7 @@ export function TooltipContent(props: TooltipContentProps) {
     "class",
     "style",
     "children",
+    "id",
     "onMouseEnter",
     "onMouseLeave",
   );
@@ -174,6 +175,7 @@ export function TooltipContent(props: TooltipContentProps) {
                   middlewareData: pos.middlewareData,
                   reference: ctx.reference,
                   floating: ctx.floating,
+                  rects: pos.rects,
                   placement: pos.placement,
                   setArrowElement,
                   animationState,

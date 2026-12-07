@@ -25,12 +25,21 @@ MessageScrollerProvider          # headless 根:滚动状态机 + context(不渲
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | 类型契约                 | `message-scroller.types.ts`                                                                                                         |
 | context                  | `message-scroller.context.ts`                                                                                                       |
-| 滚动引擎(装配)           | `useMessageScrollerEngine.ts`(信号、行注册表、内容/视口两个 effect、ctx 组装)                                                       |
+| 滚动引擎(装配)           | `useMessageScrollerEngine.ts`(信号、行注册表、ctx 组装)                                                                             |
+| 观察器接线/清理          | `useMessageScrollerEffects.ts`(内容/视口 MutationObserver、ResizeObserver、滚动意图监听)                                            |
 | DOM 几何测量             | `message-scroller.dom-measure.ts`(`items` / `itemOffsetTop` / `itemTopInViewport` / `contentBottom` / `maxScrollTop`)               |
 | 滚动状态机               | `message-scroller.scroll-state.ts`(四种模式与**唯一**迁移入口、可滚动状态、autoscrolling、让位)                                     |
 | 滚动命令与 spacer        | `message-scroller.commands.ts`(`setScrollTop` / `scrollToStart` / `scrollToEnd` / `scrollToElement` / `targetTopFor` / spacer 三态) |
 | 可见性与阅读锚点         | `message-scroller.visibility.ts`(IO 按需订阅、无 IO 退化、`currentAnchorId` / `visibleMessageIds`)                                  |
-| 锚定与保位               | `message-scroller.anchoring.ts`(初次定位、prepend 保位、新回合锚定、重锚定、排队补滚、resize)                                       |
+| 锚定与保位               | `message-scroller.anchoring.ts`(生命周期组装、命令/观察器接线)                                                                      |
+| resize / 滚动收尾        | `message-scroller.resize-actions.ts`(跟随底部、原地重锚定、提交状态与可见性)                                                        |
+| 内容变化编排             | `message-scroller.content-change.ts`(初次定位/prepend/新锚点/跟随/尺寸的顺序决策)                                                   |
+| 滚动命令包装             | `message-scroller.scroll-actions.ts`(scrollToStart/End/Element、streamingTurn、原地重锚定)                                          |
+| 首次/新锚点落点          | `message-scroller.anchor-actions.ts`(首次测量、新 scrollAnchor 行、行内切锚点)                                                      |
+| 首屏延迟测量             | `message-scroller.initial-visibility.ts`(视口在屏外时等 IntersectionObserver 再测量)                                                |
+| prepend 保位             | `message-scroller.prepend-anchor.ts`(首个可见行捕获/恢复、hint 扫描)                                                                |
+| 排队补滚                 | `message-scroller.pending-scroll.ts`(目标行未挂载时排队、下一帧消费、卸载清理)                                                      |
+| 首次默认定位             | `message-scroller.default-scroll.ts`(start/end/last-anchor 的一次性落点)                                                            |
 | CSS 尺寸测量(纯)         | `message-scroller.measure.ts`(`parsePx` / `paddingBox` / `rowGap`)                                                                  |
 | 锚点查找(纯)             | `message-scroller.anchors.ts`(`firstAnchorFrom` / `firstUnhandledAnchor` / `hasMultipleAnchorsFrom`)                                |
 | 滚动目标计算(纯)         | `message-scroller.scroll-target.ts`(`computeTargetTop` / `targetTopFor`,四种 `align`)                                               |

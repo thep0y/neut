@@ -31,9 +31,9 @@ const MENU_POPUP_SELECTOR =
  * 与 ContextMenu 的区别：锚点是触发器元素（不是鼠标坐标），通过点击/键盘打开。
  */
 export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
-  // 默认开关用 writable derived signal，setter 覆盖成本地状态。
+  // 默认开关只读一次作为初始值，setter 覆盖成本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    () => props.defaultOpen ?? false,
+    props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

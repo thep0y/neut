@@ -1,4 +1,11 @@
-import { createMemo, createSignal, omit, merge } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  createUniqueId,
+  omit,
+  merge,
+  onSettled,
+} from "solid-js";
 import type { SwitchProps } from "./Switch.types";
 import {
   callEventHandler,
@@ -9,7 +16,11 @@ import {
 import { classes } from "./Switch.styles";
 
 export const Switch = (props: SwitchProps) => {
+  const defaultID = createUniqueId();
+  const generatedLabelId = createUniqueId();
+  const [externalLabelId, setExternalLabelId] = createSignal<string>();
   const merged = merge({ size: "md" } as const, props);
+  const id = () => merged.id ?? defaultID;
 
   const others = omit(
     merged,
@@ -26,9 +37,10 @@ export const Switch = (props: SwitchProps) => {
     "onKeyDown",
   );
 
-  // defaultChecked 用 writable derived signal，setter 覆盖成本地勾选状态。
+  // defaultChecked 只读一次作为初始值；不能写成 createSignal(() => ...)，
+  // 否则父组件改 default 会重新派生并覆盖用户已经切换过的状态。
   const [internalChecked, setInternalChecked] = createSignal(
-    () => merged.defaultChecked ?? false,
+    props.defaultChecked ?? false,
   );
 
   const toggle = (event: Event | undefined, reason: "press" | "keyboard") => {
@@ -68,11 +80,20 @@ export const Switch = (props: SwitchProps) => {
     merged.checked !== undefined ? merged.checked : internalChecked(),
   );
 
+  let inputRef: HTMLInputElement | undefined;
+
+  onSettled(() => {
+    const label = inputRef!.labels?.[0];
+    if (!label) return;
+    if (!label.id) label.id = generatedLabelId;
+    setExternalLabelId(label.id);
+  });
+
   return (
     <>
       <span
         data-slot="switch"
-        data-size={merged.size}
+        data-size={props.size ?? "md"}
         data-checked={checked() ? "" : undefined}
         data-unchecked={checked() ? undefined : ""}
         data-disabled={
@@ -84,12 +105,10 @@ export const Switch = (props: SwitchProps) => {
         }
         role="switch"
         tabindex={merged.disabled ? -1 : 0}
-        // 与 Checkbox 一致：只有调用方没有显式可访问名时才自引用隐藏 input 的 id
-        // （id 由调用方提供；没有 id 时不输出该属性）。
+        // 指向真正的外部 <label>；隐藏 input 没有文本，不能作为名字来源。
         aria-labelledby={
-          props["aria-label"] === undefined &&
-          props["aria-labelledby"] === undefined
-            ? merged.id
+          props["aria-label"] === undefined
+            ? (props["aria-labelledby"] ?? externalLabelId())
             : undefined
         }
         aria-checked={dataBoolean(checked())}
@@ -116,7 +135,10 @@ export const Switch = (props: SwitchProps) => {
         axe 的 nested-interactive；表单语义与 label for 转发不受影响。 */}
       {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: 隐藏的原生 checkbox 只用于表单同步，焦点由外层 span 管理 */}
       <input
-        id={merged.id}
+        ref={(el) => {
+          inputRef = el;
+        }}
+        id={id()}
         tabindex={-1}
         aria-hidden="true"
         type="checkbox"

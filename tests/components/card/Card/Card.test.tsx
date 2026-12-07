@@ -14,6 +14,14 @@ describe("Card", () => {
     expect(element?.tagName).toBe("DIV");
   });
 
+  it("size 显式 undefined 时仍按 md", () => {
+    const { container } = render(() => <Card size={undefined} />);
+    const element = container.querySelector('[data-slot="card"]');
+    flush();
+
+    expect(element).toHaveAttribute("data-size", "md");
+  });
+
   it("合并外部 class 与 classList", () => {
     const { container } = render(() => (
       <Card class={["my-class", { "is-on": true }]} />

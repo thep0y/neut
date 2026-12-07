@@ -1,4 +1,4 @@
-import { Show, omit, merge } from "solid-js";
+import { Show, omit } from "solid-js";
 import type { ValidComponent } from "@solidjs/web";
 import type { SidebarMenuButtonProps } from "./SidebarMenuButton.types";
 import { cn, dataBoolean } from "~/utils";
@@ -11,18 +11,14 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
 ) => {
   const { isMobile, state } = useSidebar();
 
-  const merged = merge(
-    {
-      isActive: false,
-      variant: "ghost",
-      size: "md",
-      component: "button",
-    } as const,
-    props,
-  );
+  const component = () =>
+    (props as { component?: ValidComponent }).component ?? "button";
+  const isActive = () => props.isActive ?? false;
+  const variant = () => props.variant ?? "ghost";
+  const size = () => props.size ?? "md";
 
   const others = omit(
-    merged,
+    props as unknown as Record<string, unknown>,
     "component",
     "isActive",
     "variant",
@@ -32,33 +28,31 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
   );
 
   return (
-    <Tooltip
-      disabled={!merged.tooltip || state() !== "collapsed" || isMobile()}
-    >
+    <Tooltip disabled={!props.tooltip || state() !== "collapsed" || isMobile()}>
       <TooltipTrigger
-        component={merged.component as ValidComponent}
+        component={component()}
         data-slot="sidebar-menu-button"
         data-sidebar="menu-button"
-        data-size={merged.size}
-        data-active={dataBoolean(merged.isActive)}
+        data-size={size()}
+        data-active={dataBoolean(isActive())}
         class={[
           cn(
             sidebarMenuButtonVariants({
-              variant: merged.variant,
-              size: merged.size,
+              variant: variant(),
+              size: size(),
             }),
-            merged.class,
+            props.class,
           ),
         ]}
         {...others}
       />
-      <Show when={merged.tooltip}>
+      <Show when={props.tooltip}>
         <TooltipContent
           side="right"
           align="center"
-          {...(typeof merged.tooltip === "string"
-            ? { children: merged.tooltip }
-            : merged.tooltip)}
+          {...(typeof props.tooltip === "string"
+            ? { children: props.tooltip }
+            : props.tooltip)}
         />
       </Show>
     </Tooltip>

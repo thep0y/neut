@@ -40,6 +40,15 @@ describe("ComboboxChip", () => {
     expect(chip).toHaveTextContent("apple");
   });
 
+  it("可覆盖移除按钮的 aria-label", () => {
+    renderChip({}, { removeLabel: "移除" });
+
+    flush();
+    expect(
+      document.querySelector('[data-slot="combobox-chip-remove"]'),
+    ).toHaveAttribute("aria-label", "移除");
+  });
+
   it("class 透传到 chip 容器", () => {
     renderChip({}, { class: "my-chip" });
 
@@ -80,6 +89,7 @@ describe("ComboboxChip", () => {
     expect(onValueChange).toHaveBeenCalledTimes(1);
     flush();
     expect(onValueChange).toHaveBeenCalledWith(["banana"], expect.anything());
+    expect(onValueChange.mock.calls[0]?.[1]?.event).toBeInstanceOf(MouseEvent);
   });
 
   it("删除按钮是无障碍按钮且有 data-slot", () => {

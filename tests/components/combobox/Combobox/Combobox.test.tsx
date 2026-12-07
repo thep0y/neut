@@ -1,5 +1,5 @@
 import { render } from "@solidjs/testing-library";
-import { createSignal, flush } from "solid-js";
+import { Show, createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Combobox } from "~/components/combobox/Combobox/Combobox";
 import { ComboboxContent } from "~/components/combobox/ComboboxContent/ComboboxContent";
@@ -30,6 +30,43 @@ function panel(options: Parameters<typeof renderCombobox>[0]) {
     </ComboboxContent>
   ));
 }
+
+describe("Combobox - option id 引用", () => {
+  it("同 value 的多个 item 移除一个时保留另一个的 id", () => {
+    function Duplicate() {
+      const [show, setShow] = createSignal(true);
+      return (
+        <>
+          <ComboboxItem value="dup">A</ComboboxItem>
+          <Show when={show()}>
+            <ComboboxItem value="dup">B</ComboboxItem>
+          </Show>
+          <button
+            type="button"
+            data-testid="drop"
+            onClick={() => setShow(false)}
+          >
+            移除
+          </button>
+        </>
+      );
+    }
+
+    renderCombobox({ open: true, items: ["dup"] }, () => (
+      <ComboboxContent>
+        <Duplicate />
+      </ComboboxContent>
+    ));
+    flush();
+    expect(comboboxOptions()).toHaveLength(2);
+
+    document.querySelector<HTMLButtonElement>('[data-testid="drop"]')!.click();
+    flush();
+
+    expect(comboboxOptions()).toHaveLength(1);
+    expect(comboboxOptions()[0]).toHaveAttribute("id");
+  });
+});
 
 describe("Combobox - 开关", () => {
   it("open=false 时面板不挂载", () => {

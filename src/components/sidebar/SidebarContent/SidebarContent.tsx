@@ -3,7 +3,7 @@ import type { SidebarContentProps } from "./SidebarContent.types";
 import { cn } from "~/utils";
 
 export const SidebarContent = (props: SidebarContentProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <div
@@ -16,6 +16,8 @@ export const SidebarContent = (props: SidebarContentProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

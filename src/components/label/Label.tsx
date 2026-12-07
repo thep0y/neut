@@ -12,10 +12,13 @@ export const Label = (props: LabelProps) => {
     // 兄弟元素用 for 查找
     const htmlFor = props.for;
     if (htmlFor) {
-      // id 可能含引号/反斜杠，直接拼选择器会抛 DOMException 或选错元素。
-      const target = document.querySelector<HTMLElement>(
-        `[aria-labelledby="${CSS.escape(htmlFor)}"]`,
-      );
+      // 优先按 for 指向的 id 精确查找；旧实现只查 aria-labelledby，多个
+      // 控件共享同一标签时会点错。找不到再回退到旧的关联方式。
+      const target =
+        document.getElementById(htmlFor) ??
+        document.querySelector<HTMLElement>(
+          `[aria-labelledby="${CSS.escape(htmlFor)}"]`,
+        );
       if (!target) return;
       // 这里点的是 `for` 指向的自定义控件（可见的那个），
       // 原生 `<label for>` 转发的是隐藏的原生控件，两者分工不同，不会重复。

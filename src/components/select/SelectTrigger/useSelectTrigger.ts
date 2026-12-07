@@ -1,17 +1,17 @@
 import { useSelectContext } from "../Select/Select.context";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
 import type { ValidComponent } from "@solidjs/web";
+import { callEventHandler } from "~/utils";
 
 export interface UseSelectTriggerResult {
   ctx: ReturnType<typeof useSelectContext>;
   isDisabled: () => boolean;
-  /**
-   * 把开关下拉相关的原生事件监听器绑定到真正的 DOM 元素上（通过 ref 调用）。
-   * 用 addEventListener 而不是 JSX 的 onXxx prop，是为了不占用这些 prop 名——
-   * 调用方可以在 <SelectTrigger onClick={...}> 上自由传自己的原生事件处理，
-   * 两者是完全独立的两套机制，互不覆盖。
-   */
-  attachListeners: (el: Element) => () => void;
+  /** 内部 click 行为；由组件在用户 onClick 之后调用。 */
+  handleClick: () => void;
+  /** 内部 keydown 行为；由组件在用户 onKeyDown 之后调用。 */
+  handleKeyDown: (event: KeyboardEvent) => void;
+  /** keydown 用元素级监听，保证非冒泡事件也能打开（原生 button 的 Enter/Space 场景）。 */
+  attachKeyDown: (el: Element) => () => void;
 }
 
 export function useSelectTrigger<T extends ValidComponent>(
@@ -21,9 +21,6 @@ export function useSelectTrigger<T extends ValidComponent>(
 
   const isDisabled = () => ctx.disabled() || !!props().disabled;
 
-  // 注意：本函数假定调用方已判定过 isDisabled()。
-  // 它的两个调用点（onClick / onKeyDown）都在入口处守卫，且各自还有别的分支要处理，
-  // 因此禁用判定放在入口；这里不再重复判定（重复的那份永远不可达）。
   const openAndHighlightSelected = () => {
     ctx.setActiveValue(
       ctx.value() ?? ctx.items.find((it) => !it.disabled)?.value,
@@ -31,41 +28,38 @@ export function useSelectTrigger<T extends ValidComponent>(
     ctx.setOpen(true);
   };
 
-  const attachListeners = (el: Element) => {
-    const onClick = () => {
-      if (isDisabled()) return;
-      if (ctx.open()) ctx.setOpen(false);
-      else openAndHighlightSelected();
-    };
-
-    const onKeyDown = (e: Event) => {
-      if (isDisabled()) return;
-      const keyboardEvent = e as KeyboardEvent;
-
-      if (!ctx.open()) {
-        if (
-          ["ArrowDown", "ArrowUp", "Enter", " "].includes(keyboardEvent.key)
-        ) {
-          keyboardEvent.preventDefault();
-          openAndHighlightSelected();
-        }
-        return;
-      }
-
-      if (keyboardEvent.key === "Escape") {
-        keyboardEvent.stopPropagation();
-        ctx.close();
-      }
-    };
-
-    el.addEventListener("click", onClick);
-    el.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      el.removeEventListener("click", onClick);
-      el.removeEventListener("keydown", onKeyDown);
-    };
+  const handleClick = () => {
+    if (isDisabled()) return;
+    if (ctx.open()) ctx.setOpen(false);
+    else openAndHighlightSelected();
   };
 
-  return { ctx, isDisabled, attachListeners };
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (isDisabled()) return;
+
+    if (!ctx.open()) {
+      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
+        event.preventDefault();
+        openAndHighlightSelected();
+      }
+      return;
+    }
+
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      ctx.close();
+    }
+  };
+
+  const attachKeyDown = (el: Element) => {
+    const listener = (event: Event) => {
+      const keyboardEvent = event as KeyboardEvent;
+      callEventHandler(props().onKeyDown, keyboardEvent);
+      if (!keyboardEvent.defaultPrevented) handleKeyDown(keyboardEvent);
+    };
+    el.addEventListener("keydown", listener);
+    return () => el.removeEventListener("keydown", listener);
+  };
+
+  return { ctx, isDisabled, handleClick, handleKeyDown, attachKeyDown };
 }

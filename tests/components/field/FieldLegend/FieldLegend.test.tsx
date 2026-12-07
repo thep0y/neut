@@ -5,6 +5,17 @@ import { flush } from "solid-js";
 
 /** FieldLegend：fieldset 的图例，默认 variant=legend。 */
 describe("FieldLegend", () => {
+  it("variant 显式 undefined 时仍按 legend，并渲染 children", () => {
+    const { container } = render(() => (
+      <FieldLegend variant={undefined}>组标题</FieldLegend>
+    ));
+    const element = container.querySelector('[data-slot="field-legend"]');
+    flush();
+
+    expect(element?.getAttribute("data-variant")).toBe("legend");
+    expect(element?.textContent).toBe("组标题");
+  });
+
   it("渲染 legend，默认 variant=legend", () => {
     const { container } = render(() => <FieldLegend>收货信息</FieldLegend>);
     const element = container.querySelector('[data-slot="field-legend"]');

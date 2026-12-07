@@ -22,6 +22,8 @@ export interface UseCalendarFocusOptions {
   onMoveMonth: (delta: number) => void;
   /** 初始焦点锚点（选中日期）；不在当前月时回退到月初 */
   seed?: () => Date | undefined;
+  /** 根节点方向；auto 时读取网格实际计算方向 */
+  dir?: Accessor<"ltr" | "rtl" | "auto">;
 }
 
 /**
@@ -44,6 +46,15 @@ export function useCalendarFocus(options: UseCalendarFocusOptions) {
   const [focusedDay, setFocusedDay] = createSignal<Date>(() => resolveSeed());
   const [grid, setGrid] = createSignal<HTMLElement>();
   let pending: Date | undefined;
+
+  /** dir 可能是 auto：以网格的实际计算方向为准，键盘左右才与视觉一致。 */
+  const isRtl = () => {
+    const dir = options.dir?.();
+    if (dir === "rtl") return true;
+    if (dir === "ltr") return false;
+    const el = grid();
+    return !!el && getComputedStyle(el).direction === "rtl";
+  };
 
   const focusDate = (date: Date) => {
     // 等本轮 DOM/write 提交后再聚焦，避免跨月时目标按钮还没挂载。
@@ -89,10 +100,10 @@ export function useCalendarFocus(options: UseCalendarFocusOptions) {
 
     switch (event.key) {
       case "ArrowLeft":
-        target = addDays(current, -1);
+        target = addDays(current, isRtl() ? 1 : -1);
         break;
       case "ArrowRight":
-        target = addDays(current, 1);
+        target = addDays(current, isRtl() ? -1 : 1);
         break;
       case "ArrowUp":
         target = addDays(current, -7);

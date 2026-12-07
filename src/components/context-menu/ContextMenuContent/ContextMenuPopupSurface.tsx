@@ -7,7 +7,7 @@ import {
 } from "solid-js";
 import { Portal, type JSX } from "@solidjs/web";
 import { getAlignment } from "~/lib";
-import { cn, createRefEffect } from "~/utils";
+import { callEventHandler, cn, createRefEffect } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import { usePresence } from "~/hooks";
 import type {
@@ -173,8 +173,8 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
               ...(typeof props.style === "object" ? props.style : undefined),
             }}
             onKeyDown={(e) => {
-              props.onKeyDown?.(e);
-              runtime.onKeyDown(e);
+              callEventHandler(props.onKeyDown, e);
+              if (!e.defaultPrevented) runtime.onKeyDown(e);
             }}
             onPointerEnter={() => props.onPointerEnter?.()}
             onPointerLeave={() => props.onPointerLeave?.()}

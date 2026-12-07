@@ -24,7 +24,7 @@ export function QuestionnaireProgress(props: QuestionnaireProgressProps) {
       {...rest}
       data-slot="questionnaire-progress"
       role="progressbar"
-      aria-label="Questionnaire progress"
+      aria-label={props["aria-label"] ?? "Questionnaire progress"}
       aria-live="polite"
       aria-valuemax={state().total || undefined}
       aria-valuemin={state().total ? 1 : undefined}

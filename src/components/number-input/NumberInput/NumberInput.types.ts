@@ -42,6 +42,9 @@ export interface NumberInputProps extends BaseProps {
   placeholder?: string;
   id?: string;
   "aria-label"?: string;
+  /** 增加/减少按钮的可访问名，默认 Increase/Decrease */
+  incrementLabel?: string;
+  decrementLabel?: string;
   /** 自定义格式化(用于失焦/步进后回显),默认 String(value) */
   format?: (value: number) => string;
   /** 自定义解析;解析失败返回 null,默认接受十进制文本 */

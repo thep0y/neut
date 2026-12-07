@@ -263,6 +263,28 @@ describe("Select - 选项交互", () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it("用户 onClick preventDefault 时不改值", async () => {
+    const onValueChange = vi.fn();
+    render(() => (
+      <Select defaultOpen onValueChange={onValueChange}>
+        <SelectTrigger>
+          <SelectValue placeholder="请选择" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a" onClick={(event) => event.preventDefault()}>
+            A
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    ));
+    await waitForMount();
+
+    fireEvent.click(items()[0]!);
+    flush();
+
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it("选中后 trigger 展示新的 label", async () => {
     renderSelect({ defaultOpen: true });
     await waitForMount();
@@ -613,6 +635,23 @@ describe("Select - 受控模式", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
     flush();
     expect(isOpen()).toBe(true);
+  });
+});
+
+describe("Select - aria-activedescendant", () => {
+  it("方向键移动高亮后，trigger 的 aria-activedescendant 指向对应 option", () => {
+    renderSelect({ defaultOpen: true });
+    flush();
+    flush();
+
+    fireEvent.keyDown(document, { key: "ArrowDown" });
+    flush();
+
+    const activeId = trigger().getAttribute("aria-activedescendant");
+    expect(activeId).toBeTruthy();
+    const option = document.getElementById(activeId!);
+    expect(option).not.toBeNull();
+    expect(option).toHaveAttribute("role", "option");
   });
 });
 

@@ -3,7 +3,7 @@ import { cn } from "~/utils";
 import type { AvatarGroupProps } from "./AvatarGroup.types";
 
 export const AvatarGroup = (props: AvatarGroupProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <div
@@ -15,6 +15,8 @@ export const AvatarGroup = (props: AvatarGroupProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

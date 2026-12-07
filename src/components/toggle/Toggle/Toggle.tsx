@@ -22,10 +22,11 @@ export function Toggle(props: ToggleProps): JSX.Element {
     "class",
     "type",
     "onClick",
+    "children",
   );
 
   const [internalPressed, setInternalPressed] = createSignal(
-    merged.defaultPressed ?? false,
+    props.defaultPressed ?? false,
   );
   const pressed = createMemo(() =>
     merged.pressed !== undefined ? merged.pressed : internalPressed(),
@@ -44,7 +45,7 @@ export function Toggle(props: ToggleProps): JSX.Element {
 
   return (
     <button
-      type={merged.type as "button"}
+      type={(merged.type as "button") ?? "button"}
       value={merged.value}
       data-slot="toggle"
       data-state={pressed() ? "on" : "off"}
@@ -61,6 +62,8 @@ export function Toggle(props: ToggleProps): JSX.Element {
         if (!e.defaultPrevented) setPressed(!pressed(), e);
       }}
       {...rest}
-    />
+    >
+      {props.children}
+    </button>
   );
 }

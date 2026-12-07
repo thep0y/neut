@@ -7,10 +7,9 @@ export const CollapsibleTrigger = (props: CollapsibleTriggerProps) => {
   const { open, setOpen, contentId } = useCollapsibleContext();
 
   const handleClick = (event: MouseEvent) => {
-    setOpen(!open());
-    // 必须把事件透传给用户的 onClick（此前是 `props.onClick?.()`——用户回调
-    // 收到的是 undefined，而且数组/绑定形式根本不会被调用）
     callEventHandler(props.onClick, event);
+    if (event.defaultPrevented) return;
+    setOpen(!open());
   };
 
   return (

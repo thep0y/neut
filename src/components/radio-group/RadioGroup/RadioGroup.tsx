@@ -1,5 +1,5 @@
 import { Show, createMemo, createSignal, omit } from "solid-js";
-import { cn, createChangeEventDetails } from "~/utils";
+import { cn, createChangeEventDetails, createRefEffect } from "~/utils";
 import { RadioGroupContext } from "./RadioGroup.context";
 import type {
   RadioGroupContextValue,
@@ -79,9 +79,14 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
   // 每个 item 只读这个 memo，不再各自 querySelectorAll 整个组。
   const tabStop = createMemo(() => {
     registryVersion();
-    const enabled = [...itemElements.entries()].filter(
-      ([, item]) => !item.disabled(),
-    );
+    const enabled = [...itemElements.entries()]
+      .filter(([, item]) => !item.disabled())
+      .sort(([, a], [, b]) =>
+        a.element.compareDocumentPosition(b.element) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+          ? -1
+          : 1,
+      );
     if (enabled.length === 0) return undefined;
     const current = value();
     if (
@@ -109,6 +114,13 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
 
   return (
     <div
+      ref={createRefEffect((element) => {
+        const observer = new MutationObserver(() =>
+          setRegistryVersion((version) => version + 1),
+        );
+        observer.observe(element, { childList: true, subtree: true });
+        return () => observer.disconnect();
+      })}
       role="radiogroup"
       data-slot="radio-group"
       class={[cn("grid w-full gap-2", props.class)]}

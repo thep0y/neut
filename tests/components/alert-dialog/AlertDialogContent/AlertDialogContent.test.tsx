@@ -43,6 +43,19 @@ function renderContent(
 }
 
 describe("AlertDialogContent - 渲染与 ARIA", () => {
+  it("size 显式 undefined 时仍按 default", () => {
+    renderIn(
+      () => <AlertDialogContent size={undefined}>正文</AlertDialogContent>,
+      {
+        show: true,
+        open: true,
+      },
+    );
+    flush();
+
+    expect(surface()).toHaveAttribute("data-size", "default");
+  });
+
   it("渲染 role=alertdialog 的浮层，带 data-slot 与默认 size", () => {
     renderIn(() => <AlertDialogContent>正文</AlertDialogContent>, {
       show: true,

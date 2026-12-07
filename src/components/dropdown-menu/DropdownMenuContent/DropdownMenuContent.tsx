@@ -27,6 +27,7 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
     "onKeyDown",
     "finalFocus",
     "children",
+    "id",
   );
 
   const side = () => props.side ?? "bottom";

@@ -50,15 +50,12 @@ export interface TimePickerStateProps {
 export function createTimePickerState(
   props: TimePickerStateProps,
 ): TimePickerContextValue {
-  // defaultValue 用 writable derived signal：默认值变化可重新派生。
+  // defaultValue 只读一次作为初始值；父组件后续改 default 不应覆盖本地时间。
   const [internalValue, setInternalValue] = createSignal<Date | undefined>(
-    () => props.defaultValue,
+    props.defaultValue,
   );
   const isControlled = () => props.value !== undefined;
   const value = () => (isControlled() ? props.value : internalValue());
-
-  // 无值时以组件创建时刻为基准:只改被操作的字段,其余字段(含日期)保持
-  const baseDate = new Date();
 
   const hourCycle = (): TimePickerHourCycle => props.hourCycle ?? 24;
   const showSeconds = () => props.showSeconds === true;
@@ -85,7 +82,8 @@ export function createTimePickerState(
     options,
   ) => {
     if (props.disabled || props.readOnly) return;
-    const current = value() ?? baseDate;
+    // 无值时以本次交互时刻为基准，避免长挂载/跨午夜后仍用创建时刻的日期。
+    const current = value() ?? new Date();
     const next = withUnit(current, unit, unitValue, hourCycle());
 
     // 先通知外部:onValueChange 中 cancel() 可阻止组件提交本次变更

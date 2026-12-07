@@ -3,7 +3,7 @@ import { cn } from "~/utils";
 import type { AvatarGroupCountProps } from "./AvatarGroupCount.types";
 
 export const AvatarGroupCount = (props: AvatarGroupCountProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <div
@@ -15,6 +15,8 @@ export const AvatarGroupCount = (props: AvatarGroupCountProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

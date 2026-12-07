@@ -1,18 +1,20 @@
-import { omit, merge } from "solid-js";
+import { omit } from "solid-js";
 import classes from "~/components/card/Card/Card.styles";
 import { cn } from "~/utils";
 import type { CardProps } from "./Card.types";
 
 export const Card = (props: CardProps) => {
-  const merged = merge({ size: "md" } as const, props);
-  const others = omit(merged, "size", "class");
+  const size = () => props.size ?? "md";
+  const others = omit(props, "size", "class", "children");
 
   return (
     <div
       data-slot="card"
-      data-size={merged.size}
-      class={[cn(classes, merged.class)]}
+      data-size={size()}
+      class={[cn(classes, props.class)]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

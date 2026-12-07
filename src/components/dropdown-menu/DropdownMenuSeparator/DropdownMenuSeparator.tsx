@@ -1,20 +1,19 @@
-import { omit, merge } from "solid-js";
+import { omit } from "solid-js";
 import { Separator, type SeparatorProps } from "~/components/separator";
 import { cn } from "~/utils";
 import type { DropdownMenuSeparatorProps } from "./DropdownMenuSeparator.types";
 
 export function DropdownMenuSeparator(props: DropdownMenuSeparatorProps) {
-  const merged = merge({ orientation: "horizontal" } as const, props);
-  const rest = omit(merged, "class", "orientation");
+  const orientation = () => props.orientation ?? "horizontal";
+  const rest = omit(props, "class", "orientation");
 
   return (
     <Separator
       {...(rest as SeparatorProps)}
       data-slot="dropdown-menu-separator"
-      orientation={merged.orientation}
+      orientation={orientation()}
       role="separator"
-      aria-orientation={merged.orientation}
-      class={cn("-mx-1 my-1", merged.class)}
+      class={cn("-mx-1 my-1", props.class)}
     />
   );
 }

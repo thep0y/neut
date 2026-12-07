@@ -3,7 +3,7 @@ import type { SidebarMenuProps } from "./SidebarMenu.types";
 import { cn } from "~/utils";
 
 export const SidebarMenu = (props: SidebarMenuProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <ul
@@ -11,6 +11,8 @@ export const SidebarMenu = (props: SidebarMenuProps) => {
       data-sidebar="menu"
       class={[cn("flex w-full min-w-0 flex-col gap-0", props.class)]}
       {...others}
-    />
+    >
+      {props.children}
+    </ul>
   );
 };

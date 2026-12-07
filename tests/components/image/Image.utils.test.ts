@@ -399,44 +399,6 @@ describe("getImgProps - fill", () => {
       getProps({ src: "/a.jpg", fill: true, sizes: "100vw" }),
     ).not.toThrow();
   });
-
-  it("layout=fill 等价于 fill=true", () => {
-    const { props } = getProps({
-      src: "/a.jpg",
-      layout: "fill",
-      sizes: "100vw",
-    });
-
-    flush();
-
-    expect(props.style).toMatchObject({ position: "absolute" });
-  });
-
-  it("layout=intrinsic 时加 maxWidth 样式", () => {
-    const { props } = getProps({
-      src: "/a.jpg",
-      width: 640,
-      height: 480,
-      layout: "intrinsic",
-    });
-
-    flush();
-
-    expect(props.style).toMatchObject({ maxWidth: "100%", height: "auto" });
-  });
-
-  it("layout=responsive 时加 width 样式与 100vw sizes", () => {
-    const { props } = getProps({
-      src: "/a.jpg",
-      width: 640,
-      height: 480,
-      layout: "responsive",
-    });
-
-    flush();
-
-    expect(props.style).toMatchObject({ width: "100%", height: "auto" });
-  });
 });
 
 describe("getImgProps - 静态导入（StaticImport）", () => {
@@ -677,30 +639,6 @@ describe("getImgProps - 参数校验", () => {
         height: "auto" as never,
       }),
     ).not.toThrow();
-  });
-});
-
-describe("getImgProps - 用户 style 不覆盖 layout", () => {
-  it("layout 样式会覆盖用户 style 的同名键（layout 后展开）", () => {
-    // 实现是 `style = { ...style, ...layoutStyle }`，layoutStyle 在后 =>
-    // 同名 key 由 layout 胜出。这里锁定现状：用户想覆盖 intrinsic 的
-    // maxWidth 必须用 layout="fill"/自定义 style 之外的方式。
-    const { props } = getProps({
-      src: "/a.jpg",
-      width: 640,
-      height: 480,
-      layout: "intrinsic",
-      style: { maxWidth: "50%", color: "red" } as never,
-    });
-
-    flush();
-
-    expect(props.style).toMatchObject({
-      // layout 覆盖了用户的 maxWidth
-      maxWidth: "100%",
-      // 非冲突键保留用户值
-      color: "red",
-    });
   });
 });
 

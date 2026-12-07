@@ -12,12 +12,6 @@ import { Checkbox } from "~/components/checkbox/Checkbox/Checkbox";
  * - `onCheckedChange` 是**自研回调**：收到的是新的 `boolean`，不是原生事件；
  * - `data-checked` / `data-disabled` 驱动样式。
  */
-function defined<T extends object>(value: T): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(value).filter(([, entry]) => entry !== undefined),
-  ) as Partial<T>;
-}
-
 function renderCheckbox(
   props: {
     defaultChecked?: boolean;
@@ -32,16 +26,14 @@ function renderCheckbox(
 ) {
   return render(() => (
     <Checkbox
-      {...defined({
-        defaultChecked: props.defaultChecked,
-        checked: props.checked,
-        indeterminate: props.indeterminate,
-        onCheckedChange: props.onCheckedChange,
-        disabled: props.disabled,
-        id: props.id,
-        name: props.name,
-        onKeyDown: props.onKeyDown,
-      })}
+      defaultChecked={props.defaultChecked}
+      checked={props.checked}
+      indeterminate={props.indeterminate}
+      onCheckedChange={props.onCheckedChange}
+      disabled={props.disabled}
+      id={props.id}
+      name={props.name}
+      onKeyDown={props.onKeyDown}
     />
   ));
 }
@@ -127,6 +119,19 @@ describe("Checkbox - 渲染与 ARIA", () => {
     expect(box()).not.toHaveAttribute("data-unchecked");
   });
 
+  it("运行时传入 onClick 不会覆盖内部切换逻辑", () => {
+    const onClick = vi.fn();
+    const props = { onClick } as Record<string, unknown>;
+    render(() => <Checkbox {...props} />);
+    flush();
+
+    fireEvent.click(box());
+    flush();
+
+    expect(box()).toHaveAttribute("aria-checked", "true");
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
   it("indeterminate 映射为 aria-checked=mixed 与 input.indeterminate", () => {
     renderCheckbox({ indeterminate: true });
 
@@ -161,24 +166,51 @@ describe("Checkbox - 渲染与 ARIA", () => {
     expect(hiddenInput().checked).toBe(true);
   });
 
-  it("aria-labelledby 关联到原生 input 的 id", () => {
-    renderCheckbox({ id: "my-checkbox" });
+  it("aria-labelledby 指向外部 label，而不是隐藏 input", () => {
+    render(() => (
+      <div>
+        <label for="my-checkbox">接受条款</label>
+        <Checkbox id="my-checkbox" />
+      </div>
+    ));
 
+    const label = document.querySelector("label")!;
+    const id = hiddenInput().getAttribute("id");
     flush();
 
-    expect(box()).toHaveAttribute("aria-labelledby", "my-checkbox");
-    flush();
-    expect(hiddenInput()).toHaveAttribute("id", "my-checkbox");
+    expect(id).toBe("my-checkbox");
+    expect(label.id).toBeTruthy();
+    expect(box()).toHaveAttribute("aria-labelledby", label.id);
+    expect(box()).not.toHaveAttribute("aria-labelledby", "my-checkbox");
   });
 
-  it("未显式传 id 时自动生成并成对关联", () => {
+  it("外部 label 已有 id 时直接复用，不覆盖", () => {
+    render(() => (
+      <div>
+        <label id="terms-label" for="terms">
+          接受条款
+        </label>
+        <Checkbox id="terms" />
+      </div>
+    ));
+
+    flush();
+
+    expect(document.querySelector("label")).toHaveAttribute(
+      "id",
+      "terms-label",
+    );
+    expect(box()).toHaveAttribute("aria-labelledby", "terms-label");
+  });
+
+  it("未显式传 id 时自动生成，且没有外部 label 时不输出自引用", () => {
     renderCheckbox();
 
     const id = hiddenInput().getAttribute("id");
     flush();
     expect(id).toBeTruthy();
     flush();
-    expect(box()).toHaveAttribute("aria-labelledby", id!);
+    expect(box()).not.toHaveAttribute("aria-labelledby");
   });
 
   it("传 aria-label 时不再输出自引用 aria-labelledby（否则名字会被清空）", () => {
@@ -202,6 +234,18 @@ describe("Checkbox - 渲染与 ARIA", () => {
     flush();
 
     expect(box()).toHaveAttribute("aria-labelledby", "external-label");
+  });
+
+  it("调用方 onChange 会被执行，且不吞掉内部状态变更", () => {
+    const onChange = vi.fn();
+    render(() => <Checkbox onChange={onChange} aria-label="接受" />);
+
+    fireEvent.click(box());
+    flush();
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(box()).toHaveAttribute("aria-checked", "true");
+    expect(hiddenInput().checked).toBe(true);
   });
 
   it("不传 name 时隐藏 input 不参与表单提交", () => {

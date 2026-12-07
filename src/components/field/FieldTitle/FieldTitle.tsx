@@ -3,7 +3,7 @@ import { cn } from "~/utils";
 import type { FieldTitleProps } from "./FieldTitle.types";
 
 export const FieldTitle = (props: FieldTitleProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <div
@@ -15,6 +15,8 @@ export const FieldTitle = (props: FieldTitleProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

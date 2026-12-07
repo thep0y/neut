@@ -113,6 +113,24 @@ describe("Popover - 基础状态", () => {
     );
   });
 
+  it("用户 onClick / onKeyDown preventDefault 时不打开", async () => {
+    renderPopover({
+      triggerProps: {
+        onClick: (event: MouseEvent) => event.preventDefault(),
+        onKeyDown: (event: KeyboardEvent) => event.preventDefault(),
+      },
+    });
+    const user = userEvent.setup();
+
+    await user.click(trigger());
+    flush();
+    expect(content()).toBeNull();
+
+    fireEvent.keyDown(trigger(), { key: "Enter" });
+    flush();
+    expect(content()).toBeNull();
+  });
+
   it("再次点击 trigger 关闭（toggle）", async () => {
     const onOpenChange = vi.fn();
     renderPopover({ defaultOpen: true, onOpenChange });

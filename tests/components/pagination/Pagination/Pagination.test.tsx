@@ -16,6 +16,15 @@ describe("Pagination", () => {
     expect(nav?.getAttribute("aria-label")).toBe("pagination");
   });
 
+  it("允许用 aria-label 覆盖默认文案", () => {
+    const { container } = render(() => <Pagination aria-label="分页" />);
+    const nav = container.querySelector('[data-slot="pagination"]');
+
+    flush();
+
+    expect(nav?.getAttribute("aria-label")).toBe("分页");
+  });
+
   it("合并类名与 classList", () => {
     const { container } = render(() => (
       <Pagination class={["my-pagination", { "is-centered": true }]} />

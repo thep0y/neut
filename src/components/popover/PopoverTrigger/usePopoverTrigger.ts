@@ -5,12 +5,10 @@ import type { ValidComponent } from "@solidjs/web";
 export interface UsePopoverTriggerResult {
   ctx: ReturnType<typeof usePopoverContext>;
   isDisabled: () => boolean;
-  /**
-   * 把开关浮层相关的原生事件监听器绑定到真正的 DOM 元素上（通过 ref 调用）。
-   * 使用 addEventListener 而不是 JSX 的 onXxx prop，是为了不占用这些 prop 名——
-   * 调用方自己传的 onClick 不会被覆盖。
-   */
-  attachListeners: (el: Element) => () => void;
+  /** 内部 click 行为；由组件在用户 onClick 之后调用。 */
+  handleClick: (event: MouseEvent) => void;
+  /** 内部 keydown 行为；由组件在用户 onKeyDown 之后调用。 */
+  handleKeyDown: (event: KeyboardEvent) => void;
 }
 
 export function usePopoverTrigger<T extends ValidComponent>(
@@ -20,40 +18,27 @@ export function usePopoverTrigger<T extends ValidComponent>(
 
   const isDisabled = () => ctx.disabled() || !!props().disabled;
 
-  const attachListeners = (el: Element) => {
-    const onClick = (event: Event) => {
-      if (isDisabled()) return;
-      ctx.togglePopover("trigger-press", event);
-    };
-
-    const onKeyDown = (e: Event) => {
-      if (isDisabled()) return;
-      const keyboardEvent = e as KeyboardEvent;
-
-      if (!ctx.open()) {
-        if (
-          ["ArrowDown", "ArrowUp", "Enter", " "].includes(keyboardEvent.key)
-        ) {
-          keyboardEvent.preventDefault();
-          ctx.openPopover("trigger-press", e);
-        }
-        return;
-      }
-
-      if (keyboardEvent.key === "Escape") {
-        keyboardEvent.stopPropagation();
-        ctx.closePopover("escape-key", e);
-      }
-    };
-
-    el.addEventListener("click", onClick);
-    el.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      el.removeEventListener("click", onClick);
-      el.removeEventListener("keydown", onKeyDown);
-    };
+  const handleClick = (event: MouseEvent) => {
+    if (isDisabled()) return;
+    ctx.togglePopover("trigger-press", event);
   };
 
-  return { ctx, isDisabled, attachListeners };
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (isDisabled()) return;
+
+    if (!ctx.open()) {
+      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
+        event.preventDefault();
+        ctx.openPopover("trigger-press", event);
+      }
+      return;
+    }
+
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      ctx.closePopover("escape-key", event);
+    }
+  };
+
+  return { ctx, isDisabled, handleClick, handleKeyDown };
 }

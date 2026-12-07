@@ -23,17 +23,23 @@ Combobox                     # headless 根:items / value / open / filter / acti
 
 ## 2. SRP 分工
 
-| 关注点                            | 文件                                                                  |
-| --------------------------------- | --------------------------------------------------------------------- |
-| 类型契约                          | `Combobox/Combobox.types.ts`                                          |
-| 根状态(值/开合/过滤/高亮/锚点/id) | `Combobox/Combobox.tsx`                                               |
-| context + `useComboboxContext`    | `Combobox/Combobox.context.ts`                                        |
-| 输入框与键盘                      | `ComboboxInput/ComboboxInput.tsx`                                     |
-| 浮层定位与开合                    | `ComboboxContent/ComboboxContent.tsx`                                 |
-| listbox 与滚动箭头                | `ComboboxList/ComboboxList.tsx`                                       |
-| 选项/分组/空态                    | `ComboboxItem/`、`ComboboxGroup/`、`ComboboxLabel/`、`ComboboxEmpty/` |
-| 多选 chip                         | `ComboboxChips/`、`ComboboxChip/`、`ComboboxChipsInput/`              |
-| 集合渲染(可选，带本地过滤)        | `ComboboxCollection/ComboboxCollection.tsx`                           |
+| 关注点                         | 文件                                                                  |
+| ------------------------------ | --------------------------------------------------------------------- |
+| 类型契约                       | `Combobox/Combobox.types.ts`                                          |
+| 根状态(值/开合/过滤/锚点/id)   | `Combobox/Combobox.tsx`                                               |
+| 高亮 index(override + 派生)    | `Combobox/useComboboxActiveIndex.ts`                                  |
+| 分组展开/输入过滤              | `Combobox/useComboboxFiltering.ts`                                    |
+| 选中/高亮 item flags           | `Combobox/useComboboxItemFlags.ts`                                    |
+| 选项 id / 禁用登记             | `Combobox/useComboboxOptions.ts`                                      |
+| value / 输入文本               | `Combobox/useComboboxValue.ts`                                        |
+| 开关 / 禁用 / 滚动锁           | `Combobox/useComboboxOpen.ts`                                         |
+| context + `useComboboxContext` | `Combobox/Combobox.context.ts`                                        |
+| 输入框与键盘                   | `ComboboxInput/ComboboxInput.tsx`                                     |
+| 浮层定位与开合                 | `ComboboxContent/ComboboxContent.tsx`                                 |
+| listbox 与滚动箭头             | `ComboboxList/ComboboxList.tsx`                                       |
+| 选项/分组/空态                 | `ComboboxItem/`、`ComboboxGroup/`、`ComboboxLabel/`、`ComboboxEmpty/` |
+| 多选 chip                      | `ComboboxChips/`、`ComboboxChip/`、`ComboboxChipsInput/`              |
+| 集合渲染(可选，带本地过滤)     | `ComboboxCollection/ComboboxCollection.tsx`                           |
 
 ## 3. 状态模型
 

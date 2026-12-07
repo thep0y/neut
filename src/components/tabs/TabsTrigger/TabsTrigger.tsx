@@ -12,6 +12,7 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
     "value",
     "class",
     "disabled",
+    "id",
     "onClick",
     "onFocus",
   );
@@ -78,18 +79,19 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
       class={[cn(tabsTriggerStyles, props.class)]}
       {...others}
       onClick={(e) => {
+        // 用户回调优先，preventDefault 表示调用方自行处理本次激活。
+        callEventHandler(props.onClick, e);
+        if (e.defaultPrevented || disabled()) return;
         // base-ui 语义:激活发生在点击(鼠标抬起/Enter/Space)时,
         // mousedown 触发的 focus 不激活
-        if (!disabled()) ctx.setValue(props.value);
-        callEventHandler(props.onClick, e);
+        ctx.setValue(props.value);
       }}
       onFocus={(e) => {
-        // 聚焦只更新高亮(roving focus);activateOnFocus 时聚焦即激活
-        if (!disabled()) {
-          ctx.setHighlightedValue(props.value);
-          if (listCtx.activateOnFocus) ctx.setValue(props.value);
-        }
         callEventHandler(props.onFocus, e);
+        if (e.defaultPrevented || disabled()) return;
+        // 聚焦只更新高亮(roving focus);activateOnFocus 时聚焦即激活
+        ctx.setHighlightedValue(props.value);
+        if (listCtx.activateOnFocus) ctx.setValue(props.value);
       }}
     />
   );

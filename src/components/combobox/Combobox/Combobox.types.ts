@@ -97,5 +97,8 @@ export interface ComboboxContextValue<T = unknown> {
   listId: string;
   /** 某一项对应的 option 元素 id，供 aria-activedescendant 指向 */
   optionId: (value: unknown) => string;
+  /** 选项挂载时登记 id 引用，卸载时释放；无引用后清理 optionIds */
+  retainOptionId: (value: unknown) => string;
+  releaseOptionId: (value: unknown) => void;
   close: (reason?: ComboboxOpenChangeReason, event?: Event) => void;
 }

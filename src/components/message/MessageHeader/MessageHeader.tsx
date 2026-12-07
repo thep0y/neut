@@ -4,7 +4,7 @@ import type { MessageHeaderProps } from "./MessageHeader.types";
 
 /** 消息上方的内容（如发送者名），始终对齐到 start */
 export function MessageHeader(props: MessageHeaderProps) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   return (
     <div
       {...rest}
@@ -15,6 +15,8 @@ export function MessageHeader(props: MessageHeaderProps) {
           props.class,
         ),
       ]}
-    />
+    >
+      {props.children}
+    </div>
   );
 }

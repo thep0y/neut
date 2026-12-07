@@ -10,7 +10,11 @@ import { flush } from "solid-js";
  */
 function renderClear(
   options: Parameters<typeof renderCombobox>[0] = {},
-  clearProps: { disabled?: boolean; class?: any } = {},
+  clearProps: {
+    disabled?: boolean;
+    class?: any;
+    "aria-label"?: string;
+  } = {},
 ) {
   return renderCombobox(
     { open: true, defaultValue: "apple", ...options },
@@ -32,6 +36,22 @@ describe("ComboboxClear", () => {
     expect(clear?.tagName).toBe("BUTTON");
     flush();
     expect(clear).toHaveAttribute("aria-label", "Clear");
+  });
+
+  it("图标带 pointer-events-none，不拦截按钮点击", () => {
+    renderClear();
+    flush();
+
+    expect(bySlot("combobox-clear")?.querySelector("svg")).toHaveClass(
+      "pointer-events-none",
+    );
+  });
+
+  it("可覆盖 aria-label", () => {
+    renderClear({}, { "aria-label": "清空" });
+
+    flush();
+    expect(bySlot("combobox-clear")).toHaveAttribute("aria-label", "清空");
   });
 
   it("点击后清空值、输入框与过滤词并关闭面板", async () => {
@@ -64,6 +84,8 @@ describe("ComboboxClear", () => {
     expect(onValueChange).toHaveBeenCalledWith(null, expect.anything());
     flush();
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+    flush();
+    expect(onOpenChange.mock.calls[0]?.[1]?.event).toBeInstanceOf(MouseEvent);
     flush();
     expect(comboboxInput().value).toBe("");
   });

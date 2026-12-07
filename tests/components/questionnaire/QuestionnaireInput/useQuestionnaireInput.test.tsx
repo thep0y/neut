@@ -92,7 +92,7 @@ function renderInput(
 ) {
   const fake = createFakeItemContext(ctxOverrides);
   const [type] = createSignal(options.type ?? "text");
-  const [defaultValue] = createSignal(options.defaultValue);
+
   const [value] = createSignal(options.value);
   const [disabled] = createSignal(options.disabled);
 
@@ -100,7 +100,7 @@ function renderInput(
     () =>
       useQuestionnaireInput({
         type,
-        defaultValue,
+        defaultValue: options.defaultValue,
         value,
         disabled,
         onChange: options.onChange,
@@ -410,7 +410,7 @@ describe("useQuestionnaireInput - reset 边界", () => {
       () =>
         useQuestionnaireInput({
           type: () => "text",
-          defaultValue: () => "initial",
+          defaultValue: "initial",
           value: () => "hello",
           disabled: () => false,
         }),

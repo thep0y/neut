@@ -71,10 +71,9 @@ export function Calendar(props: CalendarProps): JSX.Element {
   const mode = (): CalendarMode => merged.mode ?? "single";
   const numberOfMonths = (): number => merged.numberOfMonths ?? 1;
 
-  // defaultSelected 用 writable derived signal：默认值变化时可重新派生，
-  // setter 仍可覆盖成用户本地编辑值。
+  // defaultSelected 只读一次作为初始值，setter 覆盖成用户本地编辑值。
   const [internalSelected, setInternalSelected] =
-    createSignal<CalendarSelected>(() => merged.defaultSelected);
+    createSignal<CalendarSelected>(props.defaultSelected);
   const selected = createMemo(() =>
     merged.selected !== undefined ? merged.selected : internalSelected(),
   );
@@ -84,10 +83,12 @@ export function Calendar(props: CalendarProps): JSX.Element {
     merged.onSelect?.(next);
   };
 
-  // 首屏月份同样由 writable derived signal 派生：month 受控时由 currentMonth 接管，
+  // 首屏月份只读一次：month 受控时由 currentMonth 接管，
   // 非受控时由 setMonth 覆盖内部值。
+  // 初始展示月份是“随 month/selected 派生、可被翻月覆盖”的状态：
+  // 用函数形式声明依赖，外部选择变化时重新对齐。
   const [internalMonth, setInternalMonth] = createSignal<Date>(() =>
-    startOfMonth(resolveInitialMonth(merged)),
+    startOfMonth(resolveInitialMonth(props)),
   );
   const currentMonth = createMemo(() =>
     startOfMonth(merged.month ?? internalMonth()),
@@ -168,10 +169,14 @@ export function Calendar(props: CalendarProps): JSX.Element {
               mode={mode()}
               selected={selected()}
               showOutsideDays={merged.showOutsideDays}
+              dir={merged.dir}
               buttonVariant={merged.buttonVariant}
               disabled={merged.disabled}
               min={merged.min}
               max={merged.max}
+              previousMonthLabel={merged.previousMonthLabel}
+              nextMonthLabel={merged.nextMonthLabel}
+              today={merged.today}
               onSelectDay={selectDay}
               slotClass={slotClass}
             />

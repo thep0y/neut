@@ -17,6 +17,16 @@ export interface StaticRequire {
 
 export type StaticImport = StaticRequire | StaticImageData;
 
+/** 静态导入解析后的内部结果（不属于公开 API） */
+export interface StaticResolution {
+  src: string;
+  widthInt: number | undefined;
+  heightInt: number | undefined;
+  blurDataURL: string | undefined;
+  blurWidth: number | undefined;
+  blurHeight: number | undefined;
+}
+
 export interface ImageLoaderProps {
   src: string;
   width: number;
@@ -135,27 +145,6 @@ export interface ImageProps
    * @see https://nextjs.org/docs/app/api-reference/components/image#onload
    */
   onLoadingComplete?: OnLoadingComplete;
-  /**
-   * @deprecated Use `fill` prop instead of `layout="fill"` or change import to `next/legacy/image`.
-   * @see https://nextjs.org/docs/api-reference/next/legacy/image
-   */
-  layout?: string;
-  /**
-   * @deprecated Use `style` prop instead.
-   */
-  objectFit?: string;
-  /**
-   * @deprecated Use `style` prop instead.
-   */
-  objectPosition?: string;
-  /**
-   * @deprecated This prop does not do anything.
-   */
-  lazyBoundary?: string;
-  /**
-   * @deprecated This prop does not do anything.
-   */
-  lazyRoot?: string;
 }
 
 export type ImgProps = Omit<ImageProps, "src" | "loader"> & {

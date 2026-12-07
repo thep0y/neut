@@ -7,7 +7,7 @@ import { useDialogContentContext } from "~/components/dialog";
 export const AlertDialogTitle = (props: AlertDialogTitleProps) => {
   const { setTitleID } = useDialogContentContext();
 
-  const others = omit(props, "class");
+  const others = omit(props, "class", "id");
 
   const id = createUniqueId();
 

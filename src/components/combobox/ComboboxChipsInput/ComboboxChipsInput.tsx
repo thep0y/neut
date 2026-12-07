@@ -40,10 +40,10 @@ export function ComboboxChipsInput(props: {
         ctx.setInputValue(next);
         ctx.setFilterValue(next);
         ctx.setActiveIndex(-1);
-        ctx.setOpen(true, "input-change");
+        ctx.setOpen(true, "input-change", e);
       }}
-      onFocus={() => {
-        if (!ctx.open()) ctx.setOpen(true, "input-focus");
+      onFocus={(event) => {
+        if (!ctx.open()) ctx.setOpen(true, "input-focus", event);
       }}
       onKeyDown={handleKeyDown}
     />

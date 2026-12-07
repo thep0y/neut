@@ -79,6 +79,8 @@ describe("ScrollArea - 渲染与 ARIA", () => {
     flush();
     expect(viewport).toHaveAttribute("role", "region");
     flush();
+    expect(viewport).toHaveAttribute("tabindex", "0");
+    flush();
     expect(viewport).toHaveAttribute("aria-label", "消息列表");
   });
 

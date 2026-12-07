@@ -10,12 +10,10 @@ export const BreadcrumbEllipsis = (props: BreadcrumbEllipsisProps) => {
   return (
     <span
       data-slot="breadcrumb-ellipsis"
-      role="presentation"
-      aria-hidden="true"
       class={[cn(classes, props.class)]}
       {...others}
     >
-      <Ellipsis />
+      <Ellipsis aria-hidden="true" />
       <span class="sr-only">More</span>
     </span>
   );

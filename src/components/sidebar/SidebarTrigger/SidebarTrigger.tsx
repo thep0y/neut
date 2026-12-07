@@ -7,19 +7,20 @@ import { PanelLeft, PanelRight } from "@lucide/solid";
 
 export const SidebarTrigger = (props: SidebarTriggerProps) => {
   const { toggleSidebar, open } = useSidebar();
-  const others = omit(props, "class", "onClick");
+  const others = omit(props, "class", "onClick", "aria-label");
 
   return (
     <Button
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
+      aria-label={props["aria-label"] ?? "Toggle sidebar"}
       variant="ghost"
       size="sm"
       class={[props.class]}
       onClick={(event) => {
-        // 先跑用户回调（兼容 Solid 的 [handler, data] 绑定形式），再执行内部切换：
-        // 组件暴露 onClick 时必须内部组合，不能互相覆盖。
+        // 用户回调优先；preventDefault 表示调用方自行处理，不能再切换。
         callEventHandler(props.onClick, event);
+        if (event.defaultPrevented) return;
         toggleSidebar();
       }}
       icon={

@@ -32,6 +32,24 @@ function viewport(): HTMLElement {
   return document.querySelector('[data-slot="drawer-viewport"]') as HTMLElement;
 }
 
+describe("DrawerContent - 用户 style 与 onTransitionEnd", () => {
+  it("合并用户 style，并在用户 preventDefault 时跳过内部退场处理", () => {
+    const onTransitionEnd = vi.fn((event: Event) => event.preventDefault());
+    renderContent({ style: { color: "red" }, onTransitionEnd });
+
+    flush();
+
+    expect(popup().style.color).toBe("red");
+    expect(popup().style.transform).not.toBe("");
+
+    popup().dispatchEvent(
+      new Event("transitionend", { bubbles: true, cancelable: true }),
+    );
+
+    expect(onTransitionEnd).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("DrawerContent - 挂载与结构", () => {
   it("show=false 时整体不渲染", () => {
     renderContent(undefined, { show: () => false });

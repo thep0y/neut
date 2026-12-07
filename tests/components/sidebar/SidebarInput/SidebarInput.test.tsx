@@ -61,6 +61,6 @@ describe("SidebarInput", () => {
 
     flush();
 
-    expect(onInput).toHaveBeenCalledWith("关键词");
+    expect(onInput).toHaveBeenCalledWith("关键词", expect.any(Event));
   });
 });

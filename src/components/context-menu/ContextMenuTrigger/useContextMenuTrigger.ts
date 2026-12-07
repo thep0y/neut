@@ -17,6 +17,8 @@ export interface UseContextMenuTriggerResult {
    * 这与 TooltipTrigger 是同一套约定。
    */
   attachListeners: (el: Element) => () => void;
+  openFromContextMenu: (el: Element, event: MouseEvent) => void;
+  openFromKeyboard: (el: Element, event: KeyboardEvent) => void;
 }
 
 /**
@@ -44,13 +46,6 @@ export function useContextMenuTrigger(): UseContextMenuTriggerResult {
       },
     });
 
-    const onContextMenu = (event: Event) => {
-      if (ctx.disabled()) return;
-      const e = event as MouseEvent;
-      e.preventDefault();
-      ctx.openAt(e.clientX, e.clientY, el, e, "trigger-press");
-    };
-
     const onPointerDown = (event: Event) => {
       const e = event as PointerEvent;
       // 鼠标右键由 contextmenu 处理，这里只负责触摸/手写笔长按
@@ -69,32 +64,32 @@ export function useContextMenuTrigger(): UseContextMenuTriggerResult {
       longPress.cancel();
     };
 
-    const onKeyDown = (event: Event) => {
-      if (ctx.disabled()) return;
-      const e = event as KeyboardEvent;
-      if (!isContextMenuKey(e)) return;
-      e.preventDefault();
-      const anchor = menuAnchorFromRect(el.getBoundingClientRect());
-      ctx.openAt(anchor.x, anchor.y, el, e, "trigger-press");
-    };
-
-    el.addEventListener("contextmenu", onContextMenu);
     el.addEventListener("pointerdown", onPointerDown);
     el.addEventListener("pointermove", onPointerMove);
     el.addEventListener("pointerup", onPointerEnd);
     el.addEventListener("pointercancel", onPointerEnd);
-    el.addEventListener("keydown", onKeyDown);
 
     return () => {
       longPress.cancel();
-      el.removeEventListener("contextmenu", onContextMenu);
       el.removeEventListener("pointerdown", onPointerDown);
       el.removeEventListener("pointermove", onPointerMove);
       el.removeEventListener("pointerup", onPointerEnd);
       el.removeEventListener("pointercancel", onPointerEnd);
-      el.removeEventListener("keydown", onKeyDown);
     };
   };
 
-  return { ctx, attachListeners };
+  const openFromContextMenu = (el: Element, event: MouseEvent) => {
+    if (ctx.disabled()) return;
+    event.preventDefault();
+    ctx.openAt(event.clientX, event.clientY, el, event, "trigger-press");
+  };
+
+  const openFromKeyboard = (el: Element, event: KeyboardEvent) => {
+    if (ctx.disabled() || !isContextMenuKey(event)) return;
+    event.preventDefault();
+    const anchor = menuAnchorFromRect(el.getBoundingClientRect());
+    ctx.openAt(anchor.x, anchor.y, el, event, "trigger-press");
+  };
+
+  return { ctx, attachListeners, openFromContextMenu, openFromKeyboard };
 }

@@ -19,12 +19,17 @@ export function TooltipArrow(props: TooltipArrowProps) {
   const align = createMemo(() => getAlignment(ctx.placement()) ?? "center");
 
   const triggerWidth = () =>
-    ctx.reference?.()?.getBoundingClientRect().width ?? 0;
+    ctx.rects?.()?.reference.width ??
+    ctx.reference?.()?.getBoundingClientRect().width ??
+    0;
   const ARROW_SIZE = 10; // size-2.5
 
   const arrowOffset = () => {
     const data = ctx.middlewareData().arrow;
-    const floatingWidth = ctx.floating?.()?.getBoundingClientRect().width ?? 0;
+    const floatingWidth =
+      ctx.rects?.()?.floating.width ??
+      ctx.floating?.()?.getBoundingClientRect().width ??
+      0;
     // CSS 类分别是 left/right + translate(-50%/+50%)，所以这里传的是箭头中心
     // 相对 floating 左边/右边的距离。
     if (data?.x === undefined || floatingWidth === 0 || align() === "center") {

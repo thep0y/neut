@@ -79,7 +79,7 @@ export function ToggleGroupItem<
       ref={(el) => {
         elementRef = el;
       }}
-      type={merged.type}
+      type={merged.type ?? "button"}
       disabled={disabled()}
       tabindex={tabindex()}
       data-slot="toggle-group-item"

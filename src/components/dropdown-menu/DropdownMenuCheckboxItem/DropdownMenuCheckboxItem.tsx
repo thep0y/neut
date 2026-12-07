@@ -1,6 +1,6 @@
 import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
-import { cn, dataBoolean } from "~/utils";
+import { callEventHandler, cn, dataBoolean } from "~/utils";
 import { useMenuCheckableItem } from "~/components/context-menu/context-menu.items";
 import {
   dropdownMenuCheckableItemClass,
@@ -20,6 +20,7 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
     "inset",
     "label",
     "closeOnClick",
+    "id",
     "onClick",
   );
 
@@ -31,7 +32,7 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
     disabled: () => !!props.disabled,
     label: () => props.label,
     shouldClose: () => !!props.closeOnClick,
-    onClick: (event) => props.onClick?.(event),
+    onClick: (event) => callEventHandler(props.onClick, event),
   });
 
   return (

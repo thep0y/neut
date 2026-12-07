@@ -1,8 +1,10 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
+import { For, createSignal } from "solid-js";
+import { flush } from "solid-js";
 import { RadioGroup } from "~/components/radio-group/RadioGroup/RadioGroup";
 import { useRadioGroupContext } from "~/components/radio-group/RadioGroup/RadioGroup.context";
-import { flush } from "solid-js";
+import { RadioGroupItem } from "~/components/radio-group/RadioGroupItem/RadioGroupItem";
 
 /** RadioGroup 根：radiogroup 容器 + 选中值/禁用/注册表 的 context */
 function Probe() {
@@ -23,6 +25,34 @@ function groupOf(container: HTMLElement): HTMLElement | null {
 }
 
 describe("RadioGroup - 结构", () => {
+  it("item 重排后 tabStop 跟随 DOM 顺序", async () => {
+    const [order, setOrder] = createSignal(["a", "b"]);
+    const { container } = render(() => (
+      <RadioGroup>
+        <For each={order()}>{(value) => <RadioGroupItem value={value} />}</For>
+      </RadioGroup>
+    ));
+    flush();
+
+    const item = (value: string) =>
+      container.querySelector<HTMLButtonElement>(
+        `[data-slot="radio-group-item"][data-value="${value}"]`,
+      );
+    expect(item("a")!.tabIndex).toBe(0);
+
+    setOrder(["b", "a"]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    flush();
+    expect(
+      [...container.querySelectorAll('[data-slot="radio-group-item"]')].map(
+        (element) => element.getAttribute("data-value"),
+      ),
+    ).toEqual(["b", "a"]);
+
+    expect(item("b")!.tabIndex).toBe(0);
+    expect(item("a")!.tabIndex).toBe(-1);
+  });
+
   it("渲染 role=radiogroup 的容器并带 data-slot", () => {
     const { container } = render(() => (
       <RadioGroup>

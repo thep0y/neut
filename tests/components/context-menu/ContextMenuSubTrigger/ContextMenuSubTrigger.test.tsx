@@ -20,8 +20,14 @@ function subContent(): HTMLElement | null {
 
 function renderSubMenu(
   options: {
-    subTriggerProps?: Record<string, unknown>;
-    subProps?: Record<string, unknown>;
+    subTriggerProps?: {
+      inset?: boolean;
+      disabled?: boolean;
+      delay?: number;
+      openOnHover?: boolean;
+      onClick?: (event: MouseEvent) => void;
+    };
+    subProps?: { disabled?: boolean };
   } = {},
 ) {
   return render(() => (
@@ -29,8 +35,14 @@ function renderSubMenu(
       <ContextMenuTrigger>区域</ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuItem>普通项</ContextMenuItem>
-        <ContextMenuSub {...(options.subProps ?? {})}>
-          <ContextMenuSubTrigger {...(options.subTriggerProps ?? {})}>
+        <ContextMenuSub disabled={options.subProps?.disabled}>
+          <ContextMenuSubTrigger
+            inset={options.subTriggerProps?.inset}
+            disabled={options.subTriggerProps?.disabled}
+            delay={options.subTriggerProps?.delay}
+            openOnHover={options.subTriggerProps?.openOnHover}
+            onClick={options.subTriggerProps?.onClick}
+          >
             更多
           </ContextMenuSubTrigger>
           <ContextMenuSubContent>

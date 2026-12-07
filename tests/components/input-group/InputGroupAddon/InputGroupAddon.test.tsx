@@ -1,6 +1,7 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { InputGroupAddon } from "~/components/input-group/InputGroupAddon/InputGroupAddon";
+import { InputGroupInput } from "~/components/input-group/InputGroupInput/InputGroupInput";
 import { flush } from "solid-js";
 
 /**
@@ -12,7 +13,7 @@ function renderAddon(
 ) {
   return render(() => (
     <div>
-      <input id="target" />
+      <InputGroupInput id="target" />
       <InputGroupAddon align={align}>
         <button type="button" id="inner">
           内部按钮
@@ -27,7 +28,7 @@ describe("InputGroupAddon - 用户事件串联", () => {
     const onClick = vi.fn();
     render(() => (
       <div>
-        <input id="target" />
+        <InputGroupInput id="target" />
         <InputGroupAddon onClick={onClick}>
           <span data-testid="text">前缀</span>
         </InputGroupAddon>
@@ -46,7 +47,7 @@ describe("InputGroupAddon - 用户事件串联", () => {
     const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
     render(() => (
       <div>
-        <input id="target" />
+        <InputGroupInput id="target" />
         <InputGroupAddon onClick={onClick}>
           <span data-testid="text">前缀</span>
         </InputGroupAddon>
@@ -67,6 +68,16 @@ describe("InputGroupAddon", () => {
     flush();
     expect(
       start.container
+        .querySelector('[data-slot="input-group-addon"]')
+        ?.getAttribute("data-align"),
+    ).toBe("inline-start");
+
+    const explicitUndefined = render(() => (
+      <InputGroupAddon align={undefined} />
+    ));
+    flush();
+    expect(
+      explicitUndefined.container
         .querySelector('[data-slot="input-group-addon"]')
         ?.getAttribute("data-align"),
     ).toBe("inline-start");

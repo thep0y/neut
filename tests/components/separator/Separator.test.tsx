@@ -19,6 +19,17 @@ describe("Separator", () => {
     expect(separator).toHaveAttribute("data-orientation", "horizontal");
   });
 
+  it("orientation 显式 undefined 时仍按 horizontal", () => {
+    const { container } = render(() => <Separator orientation={undefined} />);
+    const separator = container.querySelector(
+      '[data-slot="separator"]',
+    ) as HTMLElement;
+    flush();
+
+    expect(separator).toHaveAttribute("aria-orientation", "horizontal");
+    expect(separator).toHaveAttribute("data-orientation", "horizontal");
+  });
+
   it("vertical 同时更新 aria 与 data 属性", () => {
     const { container } = render(() => <Separator orientation="vertical" />);
     const separator = container.querySelector(

@@ -3,7 +3,7 @@ import { cn } from "~/utils";
 import type { ComponentProps } from "@solidjs/web";
 
 export function EmptyContent(props: ComponentProps<"div">) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   return (
     <div
       data-slot="empty-content"
@@ -12,6 +12,8 @@ export function EmptyContent(props: ComponentProps<"div">) {
         props.class,
       )}
       {...rest}
-    />
+    >
+      {props.children}
+    </div>
   );
 }

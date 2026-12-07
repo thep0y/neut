@@ -128,7 +128,7 @@ describe("CollapsibleTrigger - 受控模式", () => {
 });
 
 describe("CollapsibleTrigger - 用户 onClick 与属性透传", () => {
-  it("用户 onClick 在状态回调之后执行，结果不被覆盖", () => {
+  it("用户 onClick 先执行，随后才触发状态回调", () => {
     const calls: string[] = [];
     const onOpenChange = vi.fn(() => {
       calls.push("open-change");
@@ -142,9 +142,24 @@ describe("CollapsibleTrigger - 用户 onClick 与属性透传", () => {
 
     flush();
 
-    expect(calls).toEqual(["open-change", "user-click"]);
+    expect(calls).toEqual(["user-click", "open-change"]);
     flush();
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("用户 onClick preventDefault 时取消切换", () => {
+    const onOpenChange = vi.fn();
+    const { trigger } = renderTrigger(
+      { onOpenChange },
+      { onClick: (event: MouseEvent) => event.preventDefault() },
+    );
+
+    fireEvent.click(trigger());
+
+    flush();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(trigger().getAttribute("aria-expanded")).toBe("false");
   });
 
   it("disabled 透传到 button", () => {

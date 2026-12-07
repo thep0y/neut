@@ -123,6 +123,22 @@ describe("Slider - 可访问名称", () => {
     ).toEqual(["价格区间 1", "价格区间 2"]);
   });
 
+  it("根 aria-labelledby 时自动 thumb 继承关联", () => {
+    const { container } = render(() => (
+      <div>
+        <span id="volume-label">音量</span>
+        <Slider defaultValue={30} aria-labelledby="volume-label" />
+      </div>
+    ));
+
+    flush();
+
+    expect(thumbs(container)[0]).toHaveAttribute(
+      "aria-labelledby",
+      "volume-label",
+    );
+  });
+
   it("没有可访问名称时不加 role=group", () => {
     const { container } = render(() => <Slider defaultValue={30} />);
 

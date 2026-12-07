@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
-import { cn, createRefEffect } from "~/utils";
+import { callEventHandler, cn, createRefEffect } from "~/utils";
 import { useMenuSubTrigger } from "../context-menu.items";
 import { contextMenuSubTriggerClass } from "../context-menu.styles";
 import type { ContextMenuSubTriggerProps } from "./ContextMenuSubTrigger.types";
@@ -20,6 +20,7 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
     "openOnHover",
     "delay",
     "closeDelay",
+    "id",
     "onClick",
   );
 
@@ -38,7 +39,7 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
     openOnHover: () => props.openOnHover !== false,
     delay: () => props.delay,
     closeDelay: () => props.closeDelay,
-    onClick: (event) => props.onClick?.(event),
+    onClick: (event) => callEventHandler(props.onClick, event),
   });
 
   return (

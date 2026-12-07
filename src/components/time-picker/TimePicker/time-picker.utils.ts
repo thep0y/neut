@@ -23,20 +23,33 @@ const UNIT_LABELS: Record<TimePickerUnit, string> = {
   meridiem: "AM/PM",
 };
 
+const displayNamesCache = new Map<string, Intl.DisplayNames | null>();
+
+/** DisplayNames 构造较贵；按 locale 缓存，非法 locale 也缓存为 null。 */
+function getDisplayNames(locale: string): Intl.DisplayNames | null {
+  const cached = displayNamesCache.get(locale);
+  if (cached !== undefined) return cached;
+  try {
+    const display = new Intl.DisplayNames(locale, { type: "dateTimeField" });
+    displayNamesCache.set(locale, display);
+    return display;
+  } catch {
+    displayNamesCache.set(locale, null);
+    return null;
+  }
+}
+
 /** 列的无障碍名称(也是 aria-label 的默认值)，locale 存在时走 Intl.DisplayNames。 */
 export function getUnitLabel(unit: TimePickerUnit, locale?: string): string {
   const fallback = UNIT_LABELS[unit];
   if (!locale) return fallback;
   if (unit === "meridiem") return fallback;
-  try {
-    const display = new Intl.DisplayNames(locale, { type: "dateTimeField" });
-    const label = display.of(unit);
-    if (!label || label === unit) return fallback;
-    // en 的 DisplayNames 返回小写 hour/minute/second；界面沿用首字母大写。
-    return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
-  } catch {
-    return fallback;
-  }
+  const display = getDisplayNames(locale);
+  if (!display) return fallback;
+  const label = display.of(unit);
+  if (!label || label === unit) return fallback;
+  // en 的 DisplayNames 返回小写 hour/minute/second；界面沿用首字母大写。
+  return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
 }
 
 const PLACEHOLDERS: Record<string, string> = {

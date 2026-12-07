@@ -3,7 +3,7 @@ import { cn } from "~/utils";
 import type { ItemContentProps } from "./ItemContent.types";
 
 export const ItemContent = (props: ItemContentProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <div
@@ -15,6 +15,8 @@ export const ItemContent = (props: ItemContentProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

@@ -106,7 +106,7 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
       loading={props.loading}
       width={props.width}
       height={props.height}
-      decoding={props.decoding}
+      decoding={rawProps.decoding ?? "async"}
       data-nimg={props.fill ? "fill" : "1"}
       class={[props.class]}
       style={props.style}

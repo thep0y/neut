@@ -1,4 +1,4 @@
-import { cn } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import type { Action } from "./Toast.types";
 import type { JSX } from "@solidjs/web";
 
@@ -40,7 +40,7 @@ export function ToastActionButton(props: ToastActionButtonProps): JSX.Element {
       )}
       style={props.style ?? props.action.actionButtonStyle}
       onClick={(event) => {
-        props.action.onClick?.(event);
+        callEventHandler(props.action.onClick, event);
         if (!event.defaultPrevented) props.onClose();
       }}
     >

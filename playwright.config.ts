@@ -10,7 +10,7 @@ import { defineConfig } from "@playwright/test";
 const useDevServer = process.env.E2E_DEV_SERVER === "1";
 // 用独立端口，避免复用开发者本地的 7789 dev server（否则会混入按模块编译的耗时）
 const port = process.env.E2E_PORT ?? "7792";
-const baseURL = process.env.E2E_BASE_URL ?? "http://127.0.0.1:" + port;
+const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${port}`;
 const manageServer = process.env.E2E_BASE_URL === undefined;
 
 export default defineConfig({
@@ -37,7 +37,7 @@ export default defineConfig({
   webServer: manageServer
     ? {
         command: useDevServer
-          ? "bun run dev -- --host 127.0.0.1 --port " + port + " --strictPort"
+          ? `bun run dev -- --host 127.0.0.1 --port ${port} --strictPort`
           : "bunx vite build ./dev && bunx vite preview ./dev --host 127.0.0.1 --port " +
             port +
             " --strictPort",

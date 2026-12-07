@@ -30,6 +30,14 @@ describe("DatePicker - 展示文本", () => {
     expect(trigger.getAttribute("data-empty")).toBe("true");
   });
 
+  it("未知 locale 回退英文 placeholder", () => {
+    const { container } = render(() => <DatePicker locale="xx" />);
+    const trigger = triggerOf(container);
+
+    flush();
+    expect(trigger.textContent).toContain("Pick a date");
+  });
+
   it("placeholder 可覆盖", () => {
     const { container } = render(() => <DatePicker placeholder="选择日期" />);
 

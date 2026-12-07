@@ -3,7 +3,7 @@ import { cn } from "~/utils";
 import type { DrawerHeaderProps } from "./DrawerHeader.types";
 
 export function DrawerHeader(props: DrawerHeaderProps) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   return (
     <div
       {...rest}
@@ -14,6 +14,8 @@ export function DrawerHeader(props: DrawerHeaderProps) {
           props.class,
         ),
       ]}
-    />
+    >
+      {props.children}
+    </div>
   );
 }

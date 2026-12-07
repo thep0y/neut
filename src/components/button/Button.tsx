@@ -1,4 +1,4 @@
-import { children, createMemo, createUniqueId, omit, merge } from "solid-js";
+import { children, createMemo, omit, merge } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { cn, logger } from "~/utils";
@@ -15,7 +15,6 @@ export const Button = <T extends ButtonValidElement = "button">(
       variant: "primary",
       size: "md",
       component: "button",
-      id: createUniqueId(),
     } as const,
     props,
   );
@@ -47,10 +46,7 @@ export const Button = <T extends ButtonValidElement = "button">(
 
     return merged.icon ? (
       iconOnly() ? (
-        <>
-          {merged.icon}
-          <span class="sr-only">{others["aria-label"]}</span>
-        </>
+        merged.icon
       ) : (
         <>
           {(!merged.iconPosition || merged.iconPosition === "left") &&

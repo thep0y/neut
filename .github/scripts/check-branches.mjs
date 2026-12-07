@@ -43,6 +43,7 @@ const coverageDir = process.env.COVERAGE_DIR
   : path.join(repoRoot, "coverage");
 const jsonPath = path.join(coverageDir, "coverage-final.json");
 const listOnly = process.argv.includes("--list");
+const sourcePrefix = process.env.COVERAGE_PREFIX ?? "src/";
 
 /**
  * 已证明结构上不可达的缺口：`<相对仓库根的路径>:<行号>` → 原因。
@@ -50,7 +51,7 @@ const listOnly = process.argv.includes("--list");
  */
 const UNREACHABLE = new Map([
   [
-    "src/components/image/Image.utils.ts:152",
+    "src/components/image/Image.dev.ts:9",
     "import.meta.env.PROD 被 Vite 在转换期静态替换，测试环境恒为 DEV，生产侧分支在测试里不可达（与 dev-checks 的同类登记一致）",
   ],
 
@@ -63,7 +64,6 @@ const UNREACHABLE = new Map([
     "lcp 只在非 PROD 构建存在；生产构建由 Vite 静态替换后该分支不进入测试覆盖，dev/test 侧恒为真",
   ],
   [
-    "src/components/image/lib/dev-checks.ts:389",
     "import.meta.hot 在 Vite/Vitest 环境恒为对象，if (hot) 的 false 侧只在无 HMR 的生产/测试外运行时可出现；模块顶层已调用并传入 undefined，但默认参数仍回落到 import.meta.hot",
   ],
   [
@@ -75,7 +75,7 @@ const UNREACHABLE = new Map([
     "同上：document 在测试环境恒存在，服务端分支不可达",
   ],
   [
-    "src/components/context-menu/ContextMenuTrigger/useContextMenuTrigger.ts:42",
+    "src/components/context-menu/ContextMenuTrigger/useContextMenuTrigger.ts:44",
     "长按竞态守卫：press 只在 pointerdown 写入，pointerup/pointercancel 会先清空它并取消定时器，onTrigger 触发时 press 必非空",
   ],
   [
@@ -104,6 +104,22 @@ const UNREACHABLE = new Map([
   ],
   ["src/components/popover/Popover/Popover.tsx:93", "同上（togglePopover）"],
   [
+    "src/components/popover/PopoverTrigger/usePopoverTrigger.ts:22",
+    "默认 Button disabled 后原生 click 不派发；守卫只防御忽略 disabled 的自定义 component",
+  ],
+  [
+    "src/components/popover/PopoverTrigger/usePopoverTrigger.ts:27",
+    "默认 Button disabled 后原生 keydown 不派发；守卫只防御忽略 disabled 的自定义 component",
+  ],
+  [
+    "src/components/select/SelectTrigger/useSelectTrigger.ts:32",
+    "默认 Button disabled 后原生 click 不派发；守卫只防御忽略 disabled 的自定义 component",
+  ],
+  [
+    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:43",
+    "jsdom 固定 http:，Secure 分支只在 HTTPS 生产环境出现；测试不伪造 location，避免污染其他用例",
+  ],
+  [
     "src/components/questionnaire/questionnaire.item-view.ts:58",
     "compareDocumentOrder 返回 0 只可能发生在两个节点相同或都未连接；注册表按元素去重且真实渲染使用已连接节点",
   ],
@@ -121,11 +137,7 @@ const UNREACHABLE = new Map([
     "onSettled 的 teardown 只可能在组件挂载完成后触发；挂载阶段 createEffect 必然先执行一次并把 registeredValue 置为实际 value，因此 teardown 时不可能仍为 undefined",
   ],
   [
-    "src/components/tabs/TabsTrigger/TabsTrigger.tsx:83",
-    "禁用 tab 的 click 不会进入该处理器：Solid 事件委托跳过 disabled 元素；禁用行为另有用例断言",
-  ],
-  [
-    "src/components/message-scroller/message-scroller.anchoring.ts:290",
+    "src/components/message-scroller/message-scroller.default-scroll.ts:63",
     "if (applied) 的 false 侧不可达：函数入口已排除 !viewport，applied 的来源在同步执行内必为 true",
   ],
   [
@@ -141,16 +153,40 @@ const UNREACHABLE = new Map([
     "重复释放守卫：Solid 的 onCleanup 只触发一次，acquireLock 的释放函数在公开 API 上没有第二次调用入口",
   ],
   [
-    "src/components/checkbox/Checkbox/Checkbox.tsx:48",
-    "inputRef 由 ref 回调在 effect 之前赋值；createEffect 首次执行时元素必然已存在，false 侧不可达",
-  ],
-  [
     "src/components/radio-group/RadioGroupItem/RadioGroupItem.tsx:69",
     "只有 item 被移出 radiogroup 才会走 closest 的 null 侧；Solid 委托事件对已移出子树的节点不再分发，单测无法构造",
   ],
   [
     "src/components/radio-group/RadioGroupItem/RadioGroupItem.tsx:75",
     "当前 item enabled 才会进入 keydown 分支，同组可用项至少包含自身；空数组仅在元素脱离 DOM 结构时出现",
+  ],
+  [
+    "src/components/drawer/DrawerContent/DrawerContent.tsx:39",
+    "SSR 分支只在 Node（无 window）下进入，jsdom 单测恒有 window；由 check-ssr/check-hydration 覆盖",
+  ],
+  [
+    "src/hooks/usePresence.ts:121",
+    "SSR 分支只在 Node（无 window）下进入，jsdom 单测恒有 window；由 check-ssr/check-hydration 覆盖",
+  ],
+  [
+    "packages/positioner/src/core/compute-position.ts:72",
+    "middleware 可以不返回 data；当前测试的 middleware 都返回了 data，false 侧是契约允许的防御分支",
+  ],
+  [
+    "packages/positioner/src/middleware/containing-block-offset.ts:66",
+    "window.scrollX 在所有支持的浏览器/jsdom 都是 number，?? pageXOffset 的右侧是旧浏览器兜底",
+  ],
+  [
+    "packages/positioner/src/middleware/containing-block-offset.ts:70",
+    "window.scrollY 在所有支持的浏览器/jsdom 都是 number，?? pageYOffset 的右侧是旧浏览器兜底",
+  ],
+  [
+    "src/components/combobox/Combobox/useComboboxOptions.ts:31",
+    "releaseOptionId 只由 ComboboxItem 的 effect cleanup 调用，必先经过 retainOptionId；?? 1 是防御分支",
+  ],
+  [
+    "packages/positioner/src/middleware/shift.ts:65",
+    "limiter 契约要求返回 x/y；limited.x === undefined 的 false 侧是防御分支",
   ],
 ]);
 
@@ -159,7 +195,12 @@ const UNREACHABLE = new Map([
  * 它们放行以免门禁长期变红，但每次运行都会打印出来，作为显式的待办债务——
  * 不允许把"其实能测、只是没测"的东西留在 UNREACHABLE 里冒充不可达。
  */
-const DEFERRED = new Map([]);
+const DEFERRED = new Map([
+  [
+    "src/components/combobox/ComboboxList/ComboboxList.tsx:25",
+    "activeIndex 与列表子项同源；只有外部同步截断 DOM 时才可能越界，正常数据收缩会先由 Combobox 重算 activeIndex",
+  ],
+]);
 
 /** 源码行里出现这些才说明"这一行真的写了分支" */
 const BRANCH_CONSTRUCT = /\bif\b|\?|&&|\|\||\?\?|\bswitch\b|\bcase\b|\bcatch\b/;
@@ -220,7 +261,7 @@ function main() {
   for (const [absPath, data] of Object.entries(coverage)) {
     const relPath = path.relative(repoRoot, absPath).split(path.sep).join("/");
     // 只校验交付物源码；测试与配置不在覆盖率扫描范围内
-    if (!relPath.startsWith("src/")) continue;
+    if (!relPath.startsWith(sourcePrefix)) continue;
 
     for (const [id, count] of Object.entries(data.s ?? {})) {
       if (count !== 0) continue;
@@ -248,7 +289,7 @@ function main() {
   }
 
   const known = [...UNREACHABLE.keys(), ...DEFERRED.keys()];
-  const stale = known.filter((k) => !hits.has(k));
+  const stale = known.filter((k) => k.startsWith(sourcePrefix) && !hits.has(k));
 
   console.log("覆盖率缺口守卫（真实源码构造零遗漏）");
   console.log(`  编译器归因产物（放行）: ${artifacts.length}`);

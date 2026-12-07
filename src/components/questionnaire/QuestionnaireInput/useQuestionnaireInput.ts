@@ -15,7 +15,7 @@ import {
 
 interface Options {
   type: Accessor<string>;
-  defaultValue: Accessor<string | undefined>;
+  defaultValue: string | undefined;
   value: Accessor<string | undefined>;
   disabled: Accessor<boolean | undefined>;
   onChange?: (
@@ -32,9 +32,10 @@ export function useQuestionnaireInput(options: Options) {
   const item = useQuestionnaireItemContext("QuestionnaireInput");
   const id = createUniqueId();
   const [input, setInput] = createSignal<HTMLInputElement>();
-  // 默认填充值用 writable derived signal：允许本地编辑覆盖，默认值变化时可重新派生。
-  const defaultFilled = () => hasText(options.defaultValue());
-  const [internalFilled, setInternalFilled] = createSignal(defaultFilled);
+  // 默认填充值只读一次作为初始值，允许本地编辑覆盖。
+  const [internalFilled, setInternalFilled] = createSignal(
+    hasText(options.defaultValue),
+  );
   const [resetSeen, setResetSeen] = createSignal(0);
 
   const controlled = () => options.value() !== undefined;
@@ -77,7 +78,7 @@ export function useQuestionnaireInput(options: Options) {
       if (state.version === state.seen) return;
       setResetSeen(state.version);
       if (!state.controlled) {
-        setInternalFilled(defaultFilled());
+        setInternalFilled(hasText(options.defaultValue));
         return;
       }
       // 受控值在 reset 后通常没变，JSX 不会重新赋值；显式把 DOM 拉回
@@ -120,7 +121,7 @@ export function useQuestionnaireInput(options: Options) {
         null,
         !isDisabled() && filled() && selected(),
       ),
-      defaultValue: controlled() ? undefined : options.defaultValue(),
+      defaultValue: controlled() ? undefined : options.defaultValue,
       disabled: isDisabled(),
       form: selected() ? undefined : "",
       id,

@@ -48,6 +48,8 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
     const count = context.values().length;
     return count > 1 ? `${label} ${index + 1}` : label;
   };
+  const thumbLabelledBy = () =>
+    merged["aria-label"] === undefined ? merged["aria-labelledby"] : undefined;
   const hasAccessibleName = () =>
     merged["aria-label"] !== undefined ||
     merged["aria-labelledby"] !== undefined;
@@ -78,7 +80,11 @@ export const Slider = <T extends number | number[]>(props: SliderProps<T>) => {
 
             <For each={Array.from({ length: context.values().length })}>
               {(_, idx) => (
-                <SliderThumb index={idx()} aria-label={thumbLabel(idx())} />
+                <SliderThumb
+                  index={idx()}
+                  aria-label={thumbLabel(idx())}
+                  aria-labelledby={thumbLabelledBy()}
+                />
               )}
             </For>
           </SliderControl>

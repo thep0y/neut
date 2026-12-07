@@ -26,6 +26,14 @@
 | 图标       | `lucide-solid` 的 `Minus` / `Plus`                                    |
 | 事件详情   | 对齐仓库既有的 `ChangeEventDetails`(`reason`/`cancel()`/`isCanceled`) |
 
+## 2.1 SRP 分工
+
+| 文件                        | 职责                                               |
+| --------------------------- | -------------------------------------------------- |
+| `NumberInput.tsx`           | 只负责 InputGroup 渲染与按钮/输入框接线            |
+| `useNumberInputModel.ts`    | 受控/非受控状态、text 派生、commit/clamp/step/can* |
+| `useNumberInputHandlers.ts` | 输入、失焦、键盘事件；复用 model 的提交语义        |
+
 ## 3. API(P1)
 
 ```ts

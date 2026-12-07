@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { cn } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import { useMenuActionItem } from "~/components/context-menu/context-menu.items";
 import { dropdownMenuItemClass } from "../dropdown-menu.styles";
 import type { DropdownMenuItemProps } from "./DropdownMenuItem.types";
@@ -14,6 +14,7 @@ export function DropdownMenuItem(props: DropdownMenuItemProps) {
     "disabled",
     "label",
     "closeOnClick",
+    "id",
     "onClick",
   );
 
@@ -22,7 +23,7 @@ export function DropdownMenuItem(props: DropdownMenuItemProps) {
     disabled: () => !!props.disabled,
     label: () => props.label,
     shouldClose: () => props.closeOnClick !== false,
-    onClick: (event) => props.onClick?.(event),
+    onClick: (event) => callEventHandler(props.onClick, event),
   });
 
   return (

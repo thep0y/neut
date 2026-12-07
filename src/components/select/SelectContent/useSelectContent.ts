@@ -26,12 +26,6 @@ export interface UseSelectContentResult {
   maxHeight: () => number | undefined;
   /** 综合了 open 状态 + hide 中间件的 referenceHidden 判断 */
   isVisible: () => boolean;
-  /**
-   * 兼容字段：SelectContent 现在关闭时不再卸载 Portal（为了保住 ctx.items 的
-   * 注册信息），因此 mounted 已不再被展示层用来控制 <Show>。该值目前等价于
-   * isVisible，保留只是为了不破坏已导出的 useSelectContent 返回类型。
-   */
-  mounted: () => boolean;
   /** 驱动 data-state 的状态，打开时比 isVisible 晚一帧，给"选中项对齐"这类
    * 需要先读到子元素（选项）才能算准位置的定位策略留出时间。 */
   animationState: () => "open" | "closed";
@@ -67,6 +61,9 @@ export function useSelectContent(
   const pos = createPositioner(ctx.reference, ctx.floating, {
     placement,
     strategy: "fixed",
+    // 关闭态不再需要祖先 scroll/resize 监听；保留选项 DOM 的 no-items 路径
+    // 也能在关闭时停掉 autoUpdate，打开时 effect 会重新挂载并 update()。
+    autoUpdate: () => ctx.open(),
     middleware: () =>
       createSelectMiddleware({
         useItemAlign: useItemAlign(),
@@ -132,12 +129,6 @@ export function useSelectContent(
     },
   );
 
-  // SelectContent 关闭时不再卸载子节点（否则 ctx.items 会被清空，SelectValue
-  // 读不到 label），因此 mounted 已经没有"延迟卸载/立即卸载"的语义，直接跟
-  // isVisible 保持一致即可。保留该字段只是为了兼容已导出的 useSelectContent
-  // 返回类型；新的展示层逻辑一律使用 isVisible。
-  const mounted = isVisible;
-
   return {
     ctx,
     pos,
@@ -145,7 +136,6 @@ export function useSelectContent(
     aligned,
     maxHeight,
     isVisible,
-    mounted,
     animationState,
     contentElement,
     setContentElement,

@@ -6,12 +6,19 @@ import { cn } from "~/utils";
 import type { DatePickerProps } from "./DatePicker.types";
 import type { JSX } from "@solidjs/web";
 
-function defaultFormatDate(date: Date, locale?: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(date);
+const PLACEHOLDERS: Record<string, string> = {
+  en: "Pick a date",
+  zh: "选择日期",
+  ja: "日付を選択",
+  ko: "날짜 선택",
+  fr: "Choisir une date",
+  de: "Datum auswählen",
+  es: "Elegir una fecha",
+};
+
+function placeholderFor(locale?: string): string {
+  const language = locale?.toLowerCase().split(/[-_]/)[0] ?? "en";
+  return PLACEHOLDERS[language] ?? PLACEHOLDERS.en!;
 }
 
 /**
@@ -48,10 +55,9 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
     "style",
   );
 
-  // defaultValue 用 writable derived signal：默认值变化时可重新派生，
-  // setter 覆盖成用户选择的日期。
+  // defaultValue 只读一次作为初始值，setter 覆盖成用户选择的日期。
   const [internalValue, setInternalValue] = createSignal<Date | undefined>(
-    () => props.defaultValue,
+    props.defaultValue,
   );
   const [open, setOpen] = createSignal(false);
   const value = createMemo(() =>
@@ -71,6 +77,8 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
   // 可能是显式 undefined，这里统一归一
   // month 由 DatePicker 自己维护：用户翻月只改 month，选值或外部 value 变化时
   // 再把 month 对齐到新日期；不再依赖 Calendar 的 defaultMonth 快照。
+  // month 是“随 value 派生、可被用户翻月覆盖”的派生-写回状态：
+  // 用函数形式声明依赖，外部 value 变化时重新对齐。
   const [month, setMonth] = createSignal<Date | undefined>(() => value());
   createEffect(
     () => value(),
@@ -79,12 +87,23 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
     },
   );
 
-  const placeholder = () => props.placeholder ?? "Pick a date";
+  const placeholder = () => props.placeholder ?? placeholderFor(localeCode());
 
+  // 按 locale 缓存 formatter；不要每次 displayText 求值都新建 Intl 对象。
+  const formatter = createMemo(
+    () =>
+      new Intl.DateTimeFormat(localeCode(), {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }),
+  );
   const displayText = createMemo(() => {
     const date = value();
     if (!date) return placeholder();
-    return (props.formatDate ?? defaultFormatDate)(date, localeCode());
+    return props.formatDate
+      ? props.formatDate(date, localeCode())
+      : formatter().format(date);
   });
 
   return (

@@ -10,6 +10,7 @@ import { DialogClose } from "~/components/dialog/DialogClose/DialogClose";
 import { DialogContent } from "~/components/dialog/DialogContent/DialogContent";
 import type { DialogContentProps } from "~/components/dialog/DialogContent/DialogContent.types";
 import { DialogDescription } from "~/components/dialog/DialogDescription/DialogDescription";
+import { DialogOverlay } from "~/components/dialog/DialogOverlay/DialogOverlay";
 import { DialogFooter } from "~/components/dialog/DialogFooter/DialogFooter";
 import { DialogHeader } from "~/components/dialog/DialogHeader/DialogHeader";
 import { DialogTitle } from "~/components/dialog/DialogTitle/DialogTitle";
@@ -31,12 +32,6 @@ import { PopoverTrigger } from "~/components/popover/PopoverTrigger/PopoverTrigg
  * 需要手动派发 `animationend`。
  */
 
-function defined<T extends object>(value: T): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(value).filter(([, entry]) => entry !== undefined),
-  ) as Partial<T>;
-}
-
 function renderDialog(
   props: {
     defaultOpen?: boolean;
@@ -45,20 +40,25 @@ function renderDialog(
     lockScroll?: boolean;
     dismissOnEscape?: boolean;
     contentProps?: Partial<DialogContentProps>;
+    triggerProps?: { onClick?: (event: MouseEvent) => void };
   } = {},
 ) {
   return render(() => (
     <Dialog
-      {...defined({
-        defaultOpen: props.defaultOpen,
-        open: props.open,
-        onOpenChange: props.onOpenChange,
-        lockScroll: props.lockScroll,
-        dismissOnEscape: props.dismissOnEscape,
-      })}
+      defaultOpen={props.defaultOpen}
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      lockScroll={props.lockScroll}
+      dismissOnEscape={props.dismissOnEscape}
     >
-      <DialogTrigger>打开</DialogTrigger>
-      <DialogContent {...props.contentProps}>
+      <DialogTrigger onClick={props.triggerProps?.onClick}>打开</DialogTrigger>
+      <DialogContent
+        showCloseButton={props.contentProps?.showCloseButton}
+        dismissOnOverlayClick={props.contentProps?.dismissOnOverlayClick}
+        overlayClass={props.contentProps?.overlayClass}
+        class={props.contentProps?.class}
+        onAnimationEnd={props.contentProps?.onAnimationEnd}
+      >
         <DialogHeader>
           <DialogTitle>标题</DialogTitle>
           <DialogDescription>描述</DialogDescription>
@@ -158,6 +158,21 @@ describe("Dialog - 基础状态", () => {
     expect(content()).toBeInTheDocument();
     flush();
     expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
+  });
+
+  it("用户 onClick preventDefault 时 trigger 不打开", async () => {
+    const onOpenChange = vi.fn();
+    renderDialog({
+      onOpenChange,
+      triggerProps: { onClick: (event) => event.preventDefault() },
+    });
+    const user = userEvent.setup();
+
+    await user.click(trigger());
+    flush();
+
+    expect(content()).toBeNull();
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("trigger 已打开时点击不再切换（Dialog 只负责打开）", async () => {
@@ -288,6 +303,27 @@ describe("Dialog - 基础状态", () => {
 });
 
 describe("Dialog - 关闭途径", () => {
+  it("DialogClose 用户 onClick preventDefault 时取消关闭", async () => {
+    const onOpenChange = vi.fn();
+    render(() => (
+      <Dialog defaultOpen onOpenChange={onOpenChange}>
+        <DialogTrigger>打开</DialogTrigger>
+        <DialogContent showCloseButton={false}>
+          <DialogClose onClick={(event: MouseEvent) => event.preventDefault()}>
+            取消
+          </DialogClose>
+        </DialogContent>
+      </Dialog>
+    ));
+    const user = userEvent.setup();
+
+    await user.click(document.querySelector('[data-slot="dialog-close"]')!);
+
+    flush();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("点击 DialogClose 关闭", async () => {
     const onOpenChange = vi.fn();
     render(() => (
@@ -317,6 +353,21 @@ describe("Dialog - 关闭途径", () => {
     ).toBeInTheDocument();
   });
 
+  it("showCloseButton 显式 undefined 仍按默认 true 渲染关闭按钮", () => {
+    render(() => (
+      <Dialog defaultOpen>
+        <DialogTrigger>打开</DialogTrigger>
+        <DialogContent showCloseButton={undefined}>正文</DialogContent>
+      </Dialog>
+    ));
+
+    flush();
+
+    expect(
+      document.querySelector('[data-slot="dialog-close"]'),
+    ).toBeInTheDocument();
+  });
+
   it("showCloseButton=false 时不渲染关闭按钮", () => {
     render(() => (
       <Dialog defaultOpen>
@@ -333,6 +384,54 @@ describe("Dialog - 关闭途径", () => {
   it("点击 overlay 关闭（dismissOnOverlayClick 默认 true）", () => {
     const onOpenChange = vi.fn();
     renderDialog({ defaultOpen: true, onOpenChange });
+
+    fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
+
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+  });
+
+  it("overlay 用户 onClick preventDefault 时取消关闭", () => {
+    const onOpenChange = vi.fn();
+    render(() => (
+      <Dialog defaultOpen onOpenChange={onOpenChange}>
+        <DialogOverlay
+          onClick={(event: MouseEvent) => event.preventDefault()}
+        />
+      </Dialog>
+    ));
+
+    fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
+
+    flush();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("overlay 用户 onClick 支持 bound handler 数组", () => {
+    const handler = vi.fn();
+    const onOpenChange = vi.fn();
+    render(() => (
+      <Dialog defaultOpen onOpenChange={onOpenChange}>
+        <DialogOverlay onClick={[handler, { id: 3 }] as never} />
+      </Dialog>
+    ));
+
+    fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
+    flush();
+
+    expect(handler).toHaveBeenCalledWith({ id: 3 }, expect.any(MouseEvent));
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+  });
+
+  it("dismissOnOverlayClick 显式 undefined 仍按默认 true 关闭", () => {
+    const onOpenChange = vi.fn();
+    renderDialog({
+      defaultOpen: true,
+      onOpenChange,
+      contentProps: { dismissOnOverlayClick: undefined },
+    });
 
     fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
 
@@ -561,6 +660,28 @@ describe("Dialog - 结构子组件", () => {
     expect(surface.getAttribute("aria-labelledby")).toBe(title.id);
     flush();
     expect(surface.getAttribute("aria-describedby")).toBe(description.id);
+  });
+
+  it("用户 id 不会覆盖 Title 的内部 id，aria-labelledby 仍指向实际节点", () => {
+    render(() => (
+      <Dialog defaultOpen>
+        <DialogContent>
+          <DialogTitle id="custom-title">标题</DialogTitle>
+        </DialogContent>
+      </Dialog>
+    ));
+
+    const surface = content()!;
+    flush();
+    const title = document.querySelector('[data-slot="dialog-title"]')!;
+
+    flush();
+
+    expect(title.id).not.toBe("custom-title");
+    expect(surface.getAttribute("aria-labelledby")).toBe(title.id);
+    expect(
+      document.getElementById(surface.getAttribute("aria-labelledby")!),
+    ).toBe(title);
   });
 
   it("自定义 class 被合并到 content", () => {

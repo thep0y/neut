@@ -1,4 +1,4 @@
-import { render } from "@solidjs/testing-library";
+import { fireEvent, render } from "@solidjs/testing-library";
 import { flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Select } from "~/components/select/Select/Select";
@@ -60,5 +60,27 @@ describe("SelectTrigger - 可访问名称", () => {
     flush();
 
     expect(trigger()).toHaveAttribute("aria-label", "选择国家");
+  });
+});
+
+describe("SelectTrigger - 用户事件可取消", () => {
+  it("onClick / onKeyDown preventDefault 时不打开", () => {
+    render(() => (
+      <Select>
+        <SelectTrigger
+          onClick={(event) => event.preventDefault()}
+          onKeyDown={(event) => event.preventDefault()}
+        />
+      </Select>
+    ));
+
+    flush();
+    fireEvent.click(trigger());
+    flush();
+    expect(trigger()).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.keyDown(trigger(), { key: "ArrowDown" });
+    flush();
+    expect(trigger()).toHaveAttribute("aria-expanded", "false");
   });
 });

@@ -97,6 +97,8 @@ export interface ComputePositionReturn extends Coords {
   placement: Placement;
   strategy: Strategy;
   middlewareData: MiddlewareData;
+  /** 本次计算测量到的 reference/floating 矩形 */
+  rects: ElementRects;
 }
 
 export interface Boundary extends Rect {}

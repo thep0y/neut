@@ -5,6 +5,7 @@ import {
   createUniqueId,
   omit,
   merge,
+  onSettled,
 } from "solid-js";
 import type { CheckboxProps } from "./Checkbox.types";
 import { callEventHandler, cn, createChangeEventDetails } from "~/utils";
@@ -13,13 +14,14 @@ import { CheckboxIndicator } from "../CheckboxIndicator";
 
 export const Checkbox = (props: CheckboxProps) => {
   const defaultID = createUniqueId();
-  const merged = merge(
-    { id: defaultID, defaultChecked: false } as const,
-    props,
-  );
+  const generatedLabelId = createUniqueId();
+  const [externalLabelId, setExternalLabelId] = createSignal<string>();
+  const merged = merge({ defaultChecked: false } as const, props);
+  // 显式 undefined 不能击穿默认 id（merge 语义）。
+  const id = () => merged.id ?? defaultID;
 
   const others = omit(
-    merged,
+    merged as unknown as Record<string, unknown>,
     "name",
     "id",
     "checked",
@@ -29,12 +31,13 @@ export const Checkbox = (props: CheckboxProps) => {
     "onCheckedChange",
     "disabled",
     "class",
+    "onClick",
     "onKeyDown",
   );
 
   // defaultChecked 只作为初始种子读取一次（非受控模式的初始值）。
   const [internalChecked, setInternalChecked] = createSignal(
-    () => merged.defaultChecked,
+    props.defaultChecked ?? false,
   );
 
   const checked = createMemo(() => merged.checked ?? internalChecked());
@@ -45,7 +48,7 @@ export const Checkbox = (props: CheckboxProps) => {
   createEffect(
     () => !!merged.indeterminate,
     (indeterminate) => {
-      if (inputRef) inputRef.indeterminate = indeterminate;
+      inputRef!.indeterminate = indeterminate;
     },
   );
 
@@ -84,6 +87,16 @@ export const Checkbox = (props: CheckboxProps) => {
     inputRef?.click();
   };
 
+  // 可见 span 不是 labelable 元素；要拿到外部 <label> 的可访问名，只能把
+  // label 的 id 作为 aria-labelledby。优先用 input.labels，jsdom/SSR 再兜底
+  // 查 label[for]。
+  onSettled(() => {
+    const label = inputRef!.labels?.[0];
+    if (!label) return;
+    if (!label.id) label.id = generatedLabelId;
+    setExternalLabelId(label.id);
+  });
+
   return (
     <>
       <span
@@ -98,12 +111,11 @@ export const Checkbox = (props: CheckboxProps) => {
         data-indeterminate={merged.indeterminate ? "" : undefined}
         data-checked={checked() ? "" : undefined}
         data-unchecked={checked() ? undefined : ""}
-        // 自引用 aria-labelledby 只在调用方没有提供 aria-label/aria-labelledby
-        // 时使用；否则它的优先级会让 aria-label 的可访问名变成空字符串。
+        // 指向真正的外部 <label>，而不是没有文本的隐藏 input；没有外部
+        // label 时保持 undefined，由调用方用 aria-label/labelledby 命名。
         aria-labelledby={
-          props["aria-label"] === undefined &&
-          props["aria-labelledby"] === undefined
-            ? merged.id
+          props["aria-label"] === undefined
+            ? (props["aria-labelledby"] ?? externalLabelId())
             : undefined
         }
         class={[cn(classes, merged.class)]}
@@ -121,7 +133,7 @@ export const Checkbox = (props: CheckboxProps) => {
         ref={(el) => {
           inputRef = el;
         }}
-        id={merged.id}
+        id={id()}
         type="checkbox"
         checked={checked()}
         tabindex={-1}
@@ -137,6 +149,7 @@ export const Checkbox = (props: CheckboxProps) => {
         // `<label for>` 的原生转发也落在这里，因此不会双触发
         onChange={(event) => {
           if (merged.disabled) return;
+          callEventHandler(merged.onChange, event);
           const next = event.currentTarget.checked;
           const details = createChangeEventDetails(
             "input-change",

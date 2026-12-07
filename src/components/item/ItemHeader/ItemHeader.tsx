@@ -3,7 +3,7 @@ import { cn } from "~/utils";
 import type { ItemHeaderProps } from "./ItemHeader.types";
 
 export const ItemHeader = (props: ItemHeaderProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <div
@@ -12,6 +12,8 @@ export const ItemHeader = (props: ItemHeaderProps) => {
         cn("flex basis-full items-center justify-between gap-2", props.class),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

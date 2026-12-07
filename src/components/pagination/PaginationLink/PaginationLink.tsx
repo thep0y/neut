@@ -15,7 +15,7 @@ export const PaginationLink = (props: PaginationLinkProps) => {
     <Button
       component="a"
       variant={merged.isActive ? "outline" : "ghost"}
-      size={merged.size}
+      size={props.size ?? "md"}
       aria-current={merged.isActive ? "page" : undefined}
       data-slot="pagination-link"
       data-active={dataBoolean(merged.isActive)}

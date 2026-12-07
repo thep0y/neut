@@ -3,7 +3,7 @@ import type { SidebarMenuBadgeProps } from "./SidebarMenuBadge.types";
 import { cn } from "~/utils";
 
 export const SidebarMenuBadge = (props: SidebarMenuBadgeProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <div
@@ -16,6 +16,8 @@ export const SidebarMenuBadge = (props: SidebarMenuBadgeProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

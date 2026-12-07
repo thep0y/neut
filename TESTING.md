@@ -45,8 +45,8 @@ V8 覆盖率会把 `solid-js/web` 内部的条件归因到我们的文件上（*
 
 **第二层：`bun run check:branches`（精确门禁）**
 
-要求「`src/**` 里任何未覆盖的语句 / 分支 / 函数，若不与编译器归因产物重合、
-也不属于已登记原因的不可达防御代码，则失败」。
+要求「`src/**` 与 `packages/positioner/src/**` 里任何未覆盖的语句 / 分支 / 函数，
+若不与编译器归因产物重合、也不属于已登记原因的不可达防御代码，则失败」。
 
 它**比百分比严格得多**：不允许任何一条真实缺口存在（百分比阈值留了约 1pp 余量，
 相当于几十条分支），且白名单条目一旦与实际缺口对不上（代码已覆盖或行号漂移）
@@ -172,7 +172,7 @@ tests/components/tabs/
 `tsconfig.json` 的 `include` 含 `tests`，`vitest.config.ts` 的 `include` 只扫
 `tests/**`，`coverage.include` 只扫 `src/**`：三者共同保证"测试被类型检查、被运行，
 但从不进入覆盖率与产物"。positioner 包内测试通过 `bun run test:positioner` 单独运行，
-不进入根覆盖率。
+覆盖率和精确门禁写入 `packages/positioner/coverage`，不混入根覆盖率。
 
 分层命名（**强约定**，一眼看出测的是什么）：
 

@@ -74,7 +74,13 @@ describe("NumberInput - 渲染与属性透传", () => {
 
     expect(input().id).toBe("qty");
     flush();
-    expect(input().name).toBe("quantity");
+    expect(input().name).toBe("");
+    flush();
+    expect(
+      container.querySelector<HTMLInputElement>(
+        'input[type="hidden"][name="quantity"]',
+      ),
+    ).not.toBeNull();
     flush();
     expect(input().placeholder).toBe("数量");
     flush();
@@ -153,6 +159,7 @@ describe("NumberInput - 按钮步进（非受控）", () => {
     expect(lastChange(onValueChange)).toMatchObject({ value: 1 });
     flush();
     expect(lastChange(onValueChange).details.reason).toBe("button-press");
+    expect(lastChange(onValueChange).details.event).toBeInstanceOf(MouseEvent);
   });
 
   it("空值但有 min 时从 min 开始加", () => {
@@ -227,6 +234,7 @@ describe("NumberInput - 输入解析", () => {
     expect(lastChange(onValueChange)).toMatchObject({ value: 12 });
     flush();
     expect(lastChange(onValueChange).details.reason).toBe("input");
+    expect(lastChange(onValueChange).details.event).toBeInstanceOf(InputEvent);
   });
 
   it("输入过程中不 clamp（否则敲不进越界中间值）", () => {
@@ -341,6 +349,7 @@ describe("NumberInput - 失焦收敛", () => {
     expect(lastChange(onValueChange)).toMatchObject({ value: null });
     flush();
     expect(lastChange(onValueChange).details.reason).toBe("blur");
+    expect(lastChange(onValueChange).details.event).toBeInstanceOf(FocusEvent);
     flush();
     expect(input().value).toBe("");
   });
@@ -386,6 +395,7 @@ describe("NumberInput - 失焦收敛", () => {
     expect(lastChange(onValueChange)).toMatchObject({ value: 7 });
     flush();
     expect(lastChange(onValueChange).details.reason).toBe("blur");
+    expect(lastChange(onValueChange).details.event).toBeInstanceOf(FocusEvent);
     flush();
     expect(input().value).toBe("7");
   });
@@ -542,6 +552,54 @@ describe("NumberInput - 键盘", () => {
     }
     flush();
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("NumberInput - 按钮文案", () => {
+  it("可自定义增加/减少按钮的可访问名", () => {
+    const view = render(() => (
+      <NumberInput incrementLabel="增加数量" decrementLabel="减少数量" />
+    ));
+
+    flush();
+
+    expect(view.getByRole("button", { name: "增加数量" })).toBeInTheDocument();
+    expect(view.getByRole("button", { name: "减少数量" })).toBeInTheDocument();
+  });
+});
+
+describe("NumberInput - 表单值", () => {
+  it("name 提交原始数字，而不是格式化文本", () => {
+    const { container } = render(() => (
+      <form>
+        <NumberInput
+          name="qty"
+          defaultValue={2}
+          format={(value) => `${value} kg`}
+        />
+      </form>
+    ));
+    const form = container.querySelector("form")!;
+
+    flush();
+
+    expect(
+      container.querySelector<HTMLInputElement>('[role="spinbutton"]')!.value,
+    ).toBe("2 kg");
+    expect(new FormData(form).get("qty")).toBe("2");
+  });
+
+  it("空值时 name 提交空字符串", () => {
+    const { container } = render(() => (
+      <form>
+        <NumberInput name="qty" defaultValue={null} />
+      </form>
+    ));
+    const form = container.querySelector("form")!;
+
+    flush();
+
+    expect(new FormData(form).get("qty")).toBe("");
   });
 });
 

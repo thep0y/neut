@@ -3,11 +3,12 @@ import { dynamic, type ValidComponent } from "@solidjs/web";
 import { useSelectTrigger } from "./useSelectTrigger";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
 import {
+  callEventHandler,
   cn,
   createRefEffect,
-  mergeRefs,
   dataBoolean,
   forwardRef,
+  mergeRefs,
 } from "~/utils";
 import { Button } from "~/components/button";
 
@@ -41,15 +42,27 @@ export const SelectTrigger = <
 >(
   props: SelectTriggerProps<T>,
 ) => {
-  const { ctx, isDisabled, attachListeners } = useSelectTrigger(() => props);
-  const attachRef = createRefEffect(attachListeners);
+  const { ctx, isDisabled, handleClick, attachKeyDown } = useSelectTrigger(
+    () => props,
+  );
+  const attachRef = createRefEffect(attachKeyDown);
   const Component = dynamic(
     () => (props.component as ValidComponent) ?? Button<"button">,
+  );
+  const rest = omit(
+    props as unknown as Record<string, unknown>,
+    "component",
+    "onClick",
+    "onKeyDown",
   );
 
   return (
     <Component
-      {...omit(props, "component")}
+      {...rest}
+      onClick={(event: MouseEvent) => {
+        callEventHandler(props.onClick, event);
+        if (!event.defaultPrevented) handleClick();
+      }}
       disabled={isDisabled()}
       icon={<ChevronDownIcon />}
       iconPosition="right"
@@ -73,6 +86,11 @@ export const SelectTrigger = <
       aria-haspopup="listbox"
       aria-expanded={dataBoolean(ctx.open())}
       aria-controls={ctx.open() ? ctx.contentId : undefined}
+      aria-activedescendant={
+        ctx.open() && ctx.activeValue() !== undefined
+          ? ctx.optionId(ctx.activeValue()!)
+          : undefined
+      }
       data-state={ctx.open() ? "open" : "closed"}
       data-disabled={isDisabled() ? "" : undefined}
       class={cn("justify-between", props.class)}

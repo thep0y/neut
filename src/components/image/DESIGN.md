@@ -21,6 +21,13 @@ URL 生成、blur SVG、开发校验、性能观察器彼此交织。本次按 S
 | 类型契约       | `Image.types.ts`                                      | props / config / 回调 / `ImgProps` 等纯类型，无实现                                                     |
 | 默认配置       | `Image.config.ts`                                     | 默认值 + Context + `resolveConfig` 派生字段                                                             |
 | **编排**       | `Image.utils.ts`                                      | `getImgProps` 的流程：合并默认值 → 规范化 config → 静态导入 → unoptimized/lazy → 校验 → 样式 → 属性组装 |
+| **配置规范化** | `Image.layout.ts`                                     | config.allSizes 规范化（文件名为历史保留）                                                              |
+| **样式**       | `Image.style.ts`                                      | fill 定位、alt 隐藏、blur/自定义占位背景                                                                |
+| **属性组装**   | `Image.props.ts`                                      | 合并 others/loading/尺寸/style/src/srcSet 成最终 ImgProps                                               |
+| **加载态重算** | `Image.load-state.ts`                                 | 只重算依赖 blurComplete/showAltText 的两段样式                                                          |
+| **输入解析**   | `Image.inputs.ts`                                     | 合并默认值、静态导入、宽高推导、src/quality 基础输入                                                    |
+| **开发期校验** | `Image.dev.ts`                                        | 把解析结果交给 lib/dev-checks；PROD 直接返回 unoptimized                                                |
+| **优化/lazy**  | `Image.flags.ts`                                      | data/blob/config.unoptimized/SVG 跳过优化、priority/preload/eager 不 lazy                               |
 | 静态导入识别   | `lib/static-import.ts`                                | `isStaticRequire` / `isStaticImageData` / `isStaticImport` / `getInt`                                   |
 | URL 与 srcSet  | `lib/loader.ts`                                       | `defaultLoader` / `getWidths` / `generateImgAttrs`                                                      |
 | blur 占位      | `lib/blur.ts`                                         | `getImageBlurSvg` + `getPlaceholderStyle`                                                               |
@@ -39,6 +46,13 @@ src/components/image/
 ├── Image.config.ts        # 默认配置 + Context + resolveConfig
 ├── Image.types.ts         # 类型契约
 ├── Image.utils.ts         # getImgProps 编排（不再自实现任何专项逻辑）
+├── Image.layout.ts        # config 规范化（文件名为历史保留）
+├── Image.style.ts         # fill/alt 内联样式 + blur/data URL 占位样式
+├── Image.props.ts         # 最终 <img> 属性组装
+├── Image.load-state.ts    # blurComplete/showAltText 变化时只重算样式
+├── Image.inputs.ts        # 合并默认值、静态导入、src/quality 等基础输入
+├── Image.dev.ts           # 开发期校验桥接（仅 DEV 生效）
+├── Image.flags.ts         # unoptimized / lazy 推导
 ├── lib/
 │   ├── static-import.ts   # 静态导入识别 + getInt
 │   ├── loader.ts          # URL / srcSet / sizes 生成

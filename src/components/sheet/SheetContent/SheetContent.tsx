@@ -1,4 +1,4 @@
-import { Show, omit, merge } from "solid-js";
+import { Show, omit } from "solid-js";
 import { cn } from "~/utils";
 import { DialogSurface } from "~/components/dialog";
 import { SheetClose } from "../SheetClose";
@@ -10,24 +10,23 @@ import type { SheetContentProps } from "../sheet.types";
  * 通过 `data-side` + 方向类实现贴边与滑入滑出。
  */
 export const SheetContent = (props: SheetContentProps) => {
-  const merged = merge(
-    { side: "right" as const, showCloseButton: true },
-    props,
-  );
+  // 显式 undefined 不能被 merge 当成默认值覆盖；用 ?? 归一。
+  const side = () => props.side ?? "right";
+  const showCloseButton = () => props.showCloseButton ?? true;
 
-  const others = omit(merged, "side", "showCloseButton", "class", "children");
+  const others = omit(props, "side", "showCloseButton", "class", "children");
 
   return (
     <DialogSurface
       {...others}
       role="dialog"
       data-slot="sheet-content"
-      data-side={merged.side}
-      class={[cn(contentBase, sideClasses(merged.side), merged.class)]}
+      data-side={side()}
+      class={[cn(contentBase, sideClasses(side()), props.class)]}
       children={() => [
-        merged.children,
-        <Show when={merged.showCloseButton}>
-          <SheetClose class={closeClasses(merged.side)} />
+        props.children,
+        <Show when={showCloseButton()}>
+          <SheetClose class={closeClasses(side())} />
         </Show>,
       ]}
     />

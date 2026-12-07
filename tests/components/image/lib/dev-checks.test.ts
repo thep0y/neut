@@ -80,7 +80,6 @@ function ctx(overrides: Record<string, unknown> = {}): any {
     },
     otherKeys: [],
     hasOnLoadingComplete: false,
-    legacyProps: {},
     ...overrides,
   };
 }
@@ -401,26 +400,6 @@ describe("runDevChecks - 已废弃属性", () => {
 
     expectWarning('deprecated "onLoadingComplete"');
   });
-
-  it("legacyProps 有值时逐个发警告", () => {
-    runDevChecks(ctx({ legacyProps: { layout: "intrinsic", lazyRoot: "x" } }));
-
-    const messages = warningTexts();
-    flush();
-    expect(messages.some((m) => m.includes('legacy prop "layout"'))).toBe(true);
-    flush();
-    expect(messages.some((m) => m.includes('legacy prop "lazyRoot"'))).toBe(
-      true,
-    );
-  });
-
-  it("legacyProps 全为假值时不发警告", () => {
-    runDevChecks(ctx({ legacyProps: { layout: undefined, lazyRoot: "" } }));
-
-    flush();
-
-    expect(warn).not.toHaveBeenCalled();
-  });
 });
 
 describe("runDevChecks - loader 未实现宽度", () => {
@@ -633,7 +612,7 @@ describe("trackImageForLcp", () => {
 
     expect(dispose).toHaveBeenCalledTimes(1);
     dispose.mock.calls[0]?.[0]?.();
-    expect(() => registerLcpHmrCleanup(undefined)).not.toThrow();
+    expect(() => registerLcpHmrCleanup(null as never)).not.toThrow();
   });
 
   it("持续登记超过容量上限也不会抛错", () => {

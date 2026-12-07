@@ -23,6 +23,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
     "class",
     "style",
     "children",
+    "id",
     "onMouseEnter",
     "onMouseLeave",
   );

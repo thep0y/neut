@@ -21,7 +21,15 @@ import type { JSX } from "@solidjs/web";
  */
 function Composed(props: { content?: JSX.Element; drawer?: DrawerProps } = {}) {
   return (
-    <Drawer {...props.drawer}>
+    <Drawer
+      open={props.drawer?.open}
+      defaultOpen={props.drawer?.defaultOpen}
+      onOpenChange={props.drawer?.onOpenChange}
+      modal={props.drawer?.modal}
+      swipeDirection={props.drawer?.swipeDirection}
+      showSwipeHandle={props.drawer?.showSwipeHandle}
+      disablePointerDismissal={props.drawer?.disablePointerDismissal}
+    >
       <DrawerTrigger>打开</DrawerTrigger>
       <DrawerContent>
         <DrawerHeader>
@@ -422,7 +430,14 @@ describe("drawer 集成 - 受控模式", () => {
   it("受控 open=false 时点击 trigger 只回调，外部回写后才打开", async () => {
     const [open, setOpen] = createSignal(false);
     const onOpenChange = vi.fn();
-    render(() => <Composed drawer={{ open: open(), onOpenChange }} />);
+    render(() => (
+      <Drawer open={open()} onOpenChange={onOpenChange}>
+        <DrawerTrigger>打开</DrawerTrigger>
+        <DrawerContent>
+          <p>正文</p>
+        </DrawerContent>
+      </Drawer>
+    ));
 
     fireEvent.click(trigger());
     flush();

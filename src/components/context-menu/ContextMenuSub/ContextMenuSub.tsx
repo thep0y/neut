@@ -1,9 +1,9 @@
 import {
-  untrack,
   createEffect,
   createMemo,
   createSignal,
   onSettled,
+  untrack,
 } from "solid-js";
 import { useContextMenuContext } from "../ContextMenu/ContextMenu.context";
 import {
@@ -29,9 +29,9 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
   const root = useContextMenuContext("ContextMenuSub");
   const parentPopup = useContextMenuPopup("ContextMenuSub");
 
-  // 默认开关用 writable derived signal，setter 覆盖成本地状态。
+  // 默认开关只读一次作为初始值，setter 覆盖本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    () => props.defaultOpen ?? false,
+    props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

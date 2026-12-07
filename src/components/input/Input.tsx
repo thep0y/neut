@@ -1,13 +1,31 @@
-import { createEffect, createUniqueId, omit, merge } from "solid-js";
+import {
+  createEffect,
+  createSignal,
+  createUniqueId,
+  omit,
+  merge,
+} from "solid-js";
 import type { InputProps } from "./Input.types";
 import { cn, forwardRef, mergeRefs } from "~/utils";
 import type { JSX } from "@solidjs/web";
+import { useOptionalFieldContext } from "~/components/field/Field/Field.context";
 
 export const Input = (props: InputProps) => {
-  const merged = merge({ id: createUniqueId(), type: "text" } as const, props);
+  const field = useOptionalFieldContext();
+  const fallbackId = createUniqueId();
+  const merged = merge({ id: fallbackId, type: "text" } as const, props);
+
+  const inputId = () =>
+    (typeof props.id === "string" ? props.id : undefined) ??
+    field?.controlId() ??
+    (typeof merged.id === "string" ? merged.id : fallbackId);
 
   const others = omit(
     merged,
+    "id",
+    "aria-describedby",
+    "aria-labelledby",
+    "aria-invalid",
     "value",
     "defaultValue",
     "type",
@@ -16,6 +34,28 @@ export const Input = (props: InputProps) => {
     "class",
     "ref",
   );
+
+  // 控件挂载后把真实 id 注册给 Field；FieldLabel 的 for 会跟着更新。
+  createEffect(
+    () => inputId(),
+    (next) => {
+      field?.registerControl(next);
+    },
+  );
+
+  const describedBy = () => {
+    const ids = [props["aria-describedby"], field?.describedBy()].filter(
+      (id): id is string => typeof id === "string" && id.length > 0,
+    );
+    return ids.length > 0 ? ids.join(" ") : undefined;
+  };
+  const labelledBy = () => {
+    const ids = [props["aria-labelledby"], field?.labelId()].filter(
+      (id): id is string => typeof id === "string" && id.length > 0,
+    );
+    return ids.length > 0 ? ids.join(" ") : undefined;
+  };
+  const invalid = () => (field?.invalid() ? "true" : props["aria-invalid"]);
 
   /**
    * number 输入框在编辑过程中会经历 ""、"-"、"-."、"1e" 这类中间态；
@@ -39,35 +79,67 @@ export const Input = (props: InputProps) => {
   };
 
   const emit = (
-    handler: ((value: string | number) => void) | undefined,
+    handler: ((value: string | number, event: Event) => void) | undefined,
     raw: string,
+    event: Event,
   ) => {
     if (!handler) return;
     if (merged.type !== "number") {
-      handler(raw);
+      handler(raw, event);
       return;
     }
     const parsed = parseNumber(raw);
-    if (parsed !== undefined) handler(parsed);
-  };
-
-  const handleInput: JSX.IntrinsicElements["input"]["onInput"] = (e) => {
-    emit(
-      merged.onInput as ((value: string | number) => void) | undefined,
-      e.target.value,
-    );
-  };
-
-  const handleChange: JSX.IntrinsicElements["input"]["onChange"] = (e) => {
-    emit(
-      merged.onChange as ((value: string | number) => void) | undefined,
-      e.target.value,
-    );
+    if (parsed !== undefined) handler(parsed, event);
   };
 
   const isControlled = () => merged.value !== undefined;
 
+  // 先声明元素引用：下面的复位 effect 会在挂载后读取它。
   let inputRef: HTMLInputElement | undefined;
+
+  /**
+   * 受控语义：父组件没有采纳新值时，原生 input 已经被改掉了，必须显式复位，
+   * 否则可见值会与 props.value 永久脱节。
+   *
+   * 复位不能写在 input 处理器里：Solid 2 的 props 读取在同一事件批次内仍返回
+   * 旧值，会把「父组件已采纳」误判成拒绝并先把文本闪回旧值（浏览器里表现为
+   * 光标跳到末尾）。handler 只敲一次 tick，让 effect 在批次结束后比对。
+   */
+  const [syncTick, setSyncTick] = createSignal(0);
+
+  createEffect(
+    () => ({ value: merged.value, type: merged.type, tick: syncTick() }),
+    ({ value, type }) => {
+      if (value === undefined || !inputRef) return;
+      // number 的中间态（"-"、"." 等）本来就不会回调，不能在这一步擦掉。
+      if (type === "number" && parseNumber(inputRef.value) === undefined)
+        return;
+      const expected = String(value);
+      if (inputRef.value !== expected) inputRef.value = expected;
+    },
+  );
+
+  const handleInput: JSX.IntrinsicElements["input"]["onInput"] = (e) => {
+    emit(
+      merged.onInput as
+        | ((value: string | number, event: Event) => void)
+        | undefined,
+      e.target.value,
+      e,
+    );
+    setSyncTick((tick) => tick + 1);
+  };
+
+  const handleChange: JSX.IntrinsicElements["input"]["onChange"] = (e) => {
+    emit(
+      merged.onChange as
+        | ((value: string | number, event: Event) => void)
+        | undefined,
+      e.target.value,
+      e,
+    );
+    setSyncTick((tick) => tick + 1);
+  };
 
   // defaultValue 是 DOM 属性而不是 JSX attribute；非受控时由 effect 命令式写入，
   // 这样原生 form.reset() 能恢复到初始值。读值放在 compute 阶段，避免在
@@ -89,7 +161,11 @@ export const Input = (props: InputProps) => {
 
   return (
     <input
-      type={merged.type}
+      type={props.type ?? "text"}
+      id={inputId()}
+      aria-describedby={describedBy()}
+      aria-labelledby={labelledBy()}
+      aria-invalid={invalid()}
       // 受控只写 value；非受控交给原生 defaultValue，form.reset() 才能生效。
       {...(isControlled() ? { value: merged.value } : {})}
       ref={mergeRefs(setInputRef, forwardedRef)}

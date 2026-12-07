@@ -3,7 +3,7 @@ import { cn } from "~/utils";
 import type { MarkerContentProps } from "./MarkerContent.types";
 
 export function MarkerContent(props: MarkerContentProps) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   return (
     <span
       {...rest}
@@ -14,6 +14,8 @@ export function MarkerContent(props: MarkerContentProps) {
           props.class,
         ),
       ]}
-    />
+    >
+      {props.children}
+    </span>
   );
 }
