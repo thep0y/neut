@@ -43,22 +43,32 @@ describe("Progress - ARIA 与状态", () => {
   it("0 与 100 时 data-progressing 为 false，中间值为 true", () => {
     flush();
     expect(
-      progressOf(render(() => <Progress value={0} />).container).getAttribute(
-        "data-progressing",
-      ),
-    ).toBe("false");
+      progressOf(render(() => <Progress value={0} />).container),
+    ).not.toHaveAttribute("data-progressing");
     flush();
     expect(
-      progressOf(render(() => <Progress value={100} />).container).getAttribute(
-        "data-progressing",
-      ),
-    ).toBe("false");
+      progressOf(render(() => <Progress value={100} />).container),
+    ).not.toHaveAttribute("data-progressing");
     flush();
     expect(
-      progressOf(render(() => <Progress value={50} />).container).getAttribute(
-        "data-progressing",
-      ),
-    ).toBe("true");
+      progressOf(render(() => <Progress value={50} />).container),
+    ).toHaveAttribute("data-progressing", "");
+  });
+
+  it("越界值夹到 0–100，ARIA 与 indicator 一致", () => {
+    const high = progressOf(render(() => <Progress value={150} />).container);
+    const low = progressOf(render(() => <Progress value={-20} />).container);
+    flush();
+
+    expect(high.getAttribute("aria-valuenow")).toBe("100");
+    expect(high.getAttribute("aria-valuetext")).toBe("100%");
+    expect(
+      high
+        .querySelector('[data-slot="progress-indicator"]')
+        ?.getAttribute("style"),
+    ).toContain("100%");
+    expect(low.getAttribute("aria-valuenow")).toBe("0");
+    expect(low.getAttribute("aria-valuetext")).toBe("0%");
   });
 
   it("值变化时 aria 与状态跟着更新", () => {

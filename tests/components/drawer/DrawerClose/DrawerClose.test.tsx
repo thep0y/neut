@@ -54,7 +54,11 @@ describe("DrawerClose", () => {
 
     expect(setOpen).toHaveBeenCalledTimes(1);
     flush();
-    expect(setOpen).toHaveBeenCalledWith(false, "close-press");
+    expect(setOpen).toHaveBeenCalledWith(
+      false,
+      "close-press",
+      expect.any(MouseEvent),
+    );
   });
 
   it("已关闭时点击仍回调关闭（根组件不重复回调由它自己保证）", () => {
@@ -67,7 +71,11 @@ describe("DrawerClose", () => {
 
     flush();
 
-    expect(setOpen).toHaveBeenCalledWith(false, "close-press");
+    expect(setOpen).toHaveBeenCalledWith(
+      false,
+      "close-press",
+      expect.any(MouseEvent),
+    );
   });
 
   it("透传用户自己的 onClick", () => {
@@ -88,7 +96,26 @@ describe("DrawerClose", () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
     flush();
-    expect(setOpen).toHaveBeenCalledWith(false, "close-press");
+    expect(setOpen).toHaveBeenCalledWith(
+      false,
+      "close-press",
+      expect.any(MouseEvent),
+    );
+  });
+
+  it("用户 onClick preventDefault 时不关闭", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const setOpen = vi.fn();
+    const { getByRole } = renderIn(
+      () => <DrawerClose onClick={onClick}>关闭抽屉</DrawerClose>,
+      { setOpen },
+    );
+
+    fireEvent.click(getByRole("button", { name: "关闭抽屉" }));
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(setOpen).not.toHaveBeenCalled();
   });
 
   it("合并 ref：调用用户的 ref", () => {

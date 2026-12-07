@@ -25,6 +25,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
     "collisionPadding",
     "dir",
     "finalFocus",
+    "id",
     "onKeyDown",
   );
 

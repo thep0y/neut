@@ -1,6 +1,6 @@
 import { omit } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
-import { cn, createRefEffect } from "~/utils";
+import { callEventHandler, cn, createRefEffect } from "~/utils";
 import { useMenuSubTrigger } from "~/components/context-menu/context-menu.items";
 import { dropdownMenuSubTriggerClass } from "../dropdown-menu.styles";
 import type { DropdownMenuSubTriggerProps } from "./DropdownMenuSubTrigger.types";
@@ -16,6 +16,7 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
     "openOnHover",
     "delay",
     "closeDelay",
+    "id",
     "onClick",
   );
 
@@ -34,7 +35,7 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
     openOnHover: () => props.openOnHover !== false,
     delay: () => props.delay,
     closeDelay: () => props.closeDelay,
-    onClick: (event) => props.onClick?.(event),
+    onClick: (event) => callEventHandler(props.onClick, event),
   });
 
   return (

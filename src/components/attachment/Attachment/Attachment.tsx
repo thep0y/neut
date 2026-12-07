@@ -17,7 +17,14 @@ export const Attachment = (props: AttachmentProps) => {
     props,
   );
 
-  const rest = omit(merged, "state", "size", "orientation", "class");
+  const rest = omit(
+    merged,
+    "state",
+    "size",
+    "orientation",
+    "class",
+    "children",
+  );
 
   return (
     <div
@@ -35,6 +42,8 @@ export const Attachment = (props: AttachmentProps) => {
           merged.class,
         ),
       ]}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

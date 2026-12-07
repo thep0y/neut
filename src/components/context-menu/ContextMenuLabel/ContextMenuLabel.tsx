@@ -11,7 +11,7 @@ import type { ContextMenuLabelProps } from "./ContextMenuLabel.types";
 export function ContextMenuLabel(props: ContextMenuLabelProps) {
   // Label 允许不套 Group；只有存在 Group 时才登记 label id
   const group = useContext(ContextMenuGroupContext);
-  const rest = omit(props, "class", "children", "inset");
+  const rest = omit(props, "class", "children", "inset", "id");
   const id = `context-menu-label-${createUniqueId()}`;
 
   onSettled(() => {

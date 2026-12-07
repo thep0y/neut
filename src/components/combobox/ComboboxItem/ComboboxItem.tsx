@@ -20,8 +20,12 @@ export function ComboboxItem<T = unknown>(props: {
   createEffect(
     () => ({ value: props.value, disabled: !!props.disabled }),
     ({ value, disabled }) => {
-      if (!disabled) return;
-      return ctx.registerItemDisabled(value);
+      ctx.retainOptionId(value);
+      const unregister = disabled ? ctx.registerItemDisabled(value) : undefined;
+      return () => {
+        unregister?.();
+        ctx.releaseOptionId(value);
+      };
     },
   );
 

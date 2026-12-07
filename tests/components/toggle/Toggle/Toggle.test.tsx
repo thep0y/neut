@@ -75,6 +75,13 @@ describe("Toggle - 结构与初始状态", () => {
     ).toBe("off");
   });
 
+  it("type 显式 undefined 时仍按 button", () => {
+    const { toggle } = renderToggle({ type: undefined });
+    flush();
+
+    expect(toggle.getAttribute("type")).toBe("button");
+  });
+
   it("type 可被覆盖", () => {
     const { toggle } = renderToggle({ type: "submit" });
 

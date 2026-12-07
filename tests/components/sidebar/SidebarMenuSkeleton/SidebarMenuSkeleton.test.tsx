@@ -40,17 +40,26 @@ describe("SidebarMenuSkeleton", () => {
     expect(icon).toHaveClass("size-4", "rounded-md");
   });
 
-  it("骨架宽度由随机数决定（50%~89%）", () => {
-    // Math.random 是系统边界上的非确定性来源，固定它才能断言具体宽度。
-    vi.spyOn(Math, "random").mockReturnValue(0.5);
-
-    render(() => <SidebarMenuSkeleton />);
-
-    const text = document.querySelector(
-      '[data-sidebar="menu-skeleton-text"]',
-    ) as HTMLElement;
+  it("骨架宽度默认 70%，可用 width 覆盖", () => {
+    const fallback = render(() => <SidebarMenuSkeleton />);
     flush();
-    expect(text.style.getPropertyValue("--skeleton-width")).toBe("70%");
+    expect(
+      (
+        fallback.container.querySelector(
+          '[data-sidebar="menu-skeleton-text"]',
+        ) as HTMLElement
+      ).style.getPropertyValue("--skeleton-width"),
+    ).toBe("70%");
+
+    const custom = render(() => <SidebarMenuSkeleton width="55%" />);
+    flush();
+    expect(
+      (
+        custom.container.querySelector(
+          '[data-sidebar="menu-skeleton-text"]',
+        ) as HTMLElement
+      ).style.getPropertyValue("--skeleton-width"),
+    ).toBe("55%");
   });
 
   it("class 与 classList 参与合并", () => {

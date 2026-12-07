@@ -1,4 +1,11 @@
-import { For, Show, type Component, merge } from "solid-js";
+import {
+  For,
+  Show,
+  type Component,
+  createSignal,
+  merge,
+  onSettled,
+} from "solid-js";
 import { Portal } from "@solidjs/web";
 import { removeToast, useSonner } from "../state/toast";
 import type { ToasterProps } from "./Toaster.types";
@@ -17,12 +24,25 @@ export const Toaster: Component<ToasterProps> = (props) => {
       position: "bottom-right",
       gap: 14,
       visibleToasts: 3,
-      dir: getDocumentDirection(),
       containerAriaLabel: "Notifications",
       hotkey: ["altKey", "KeyT"] as string[],
     } as const,
     props,
   );
+
+  // 服务端没有 document，首帧固定 ltr；客户端挂载后再读真实方向。
+  // 这样 SSR 输出与 hydration 首帧一致，避免 dir 属性 mismatch。
+  const [documentDir, setDocumentDir] = createSignal<"ltr" | "rtl">("ltr");
+  onSettled(() => {
+    const dir = getDocumentDirection();
+    setDocumentDir(dir === "rtl" ? "rtl" : "ltr");
+  });
+
+  const resolvedDir = () => {
+    const explicit = merged.dir;
+    if (explicit && explicit !== "auto") return explicit;
+    return documentDir();
+  };
 
   const sonner = useSonner();
 
@@ -41,7 +61,7 @@ export const Toaster: Component<ToasterProps> = (props) => {
       <div
         data-slot="toaster"
         data-invert={merged.invert ? "" : undefined}
-        dir={merged.dir === "auto" ? getDocumentDirection() : merged.dir}
+        dir={resolvedDir()}
         class={cn(merged.class)}
       >
         <For each={possiblePositions()}>

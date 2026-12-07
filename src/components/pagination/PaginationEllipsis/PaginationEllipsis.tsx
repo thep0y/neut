@@ -8,7 +8,6 @@ export const PaginationEllipsis = (props: PaginationEllipsisProps) => {
 
   return (
     <span
-      aria-hidden="true"
       data-slot="pagination-ellipsis"
       class={[
         cn(
@@ -18,7 +17,7 @@ export const PaginationEllipsis = (props: PaginationEllipsisProps) => {
       ]}
       {...others}
     >
-      <Ellipsis />
+      <Ellipsis aria-hidden="true" />
       <span class="sr-only">More pages</span>
     </span>
   );

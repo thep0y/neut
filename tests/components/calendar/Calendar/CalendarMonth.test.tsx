@@ -64,6 +64,18 @@ describe("CalendarMonth 导航", () => {
     expect(navButtons()[1]).toHaveClass("slot-button_next");
   });
 
+  it("可自定义上/下月按钮的可访问名", () => {
+    const { navButtons } = renderMonth({
+      previousMonthLabel: "上个月",
+      nextMonthLabel: "下个月",
+    });
+
+    flush();
+
+    expect(navButtons()[0]).toHaveAccessibleName("上个月");
+    expect(navButtons()[1]).toHaveAccessibleName("下个月");
+  });
+
   it("点击导航按钮按方向回调", () => {
     const { navButtons, onMoveMonth } = renderMonth();
 

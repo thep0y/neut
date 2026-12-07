@@ -156,10 +156,7 @@ async function moveThroughPage(page: Page) {
 
 function consoleLines(entries: ConsoleEntry[]) {
   return entries
-    .map(
-      (entry) =>
-        "- [" + entry.type + "] " + entry.text + " (" + entry.location + ")",
-    )
+    .map((entry) => `- [${entry.type}] ${entry.text} (${entry.location})`)
     .join("\n");
 }
 
@@ -200,7 +197,7 @@ async function writeReports(records: AuditRecord[]) {
       "ms | " +
       record.cls.toFixed(3) +
       " | " +
-      (record.lcpMs > 0 ? record.lcpMs.toFixed(0) + "ms" : "-") +
+      (record.lcpMs > 0 ? `${record.lcpMs.toFixed(0)}ms` : "-") +
       " | " +
       (record.jsHeapBytes / 1024 / 1024).toFixed(1) +
       "MB | " +
@@ -227,13 +224,13 @@ async function writeReports(records: AuditRecord[]) {
       record.notes.length > 0;
     if (!hasDetail) continue;
     detailLines.push(
-      "### " + record.title + "（" + record.path + "）",
+      `### ${record.title}（${record.path}）`,
       "",
-      "- console warnings: " + record.consoleWarnings.length,
-      "- console errors: " + record.consoleErrors.length,
-      "- page errors: " + (record.pageErrors.join("；") || "无"),
-      "- failed requests: " + (record.failedRequests.join("；") || "无"),
-      "- notes: " + (record.notes.join("；") || "无"),
+      `- console warnings: ${record.consoleWarnings.length}`,
+      `- console errors: ${record.consoleErrors.length}`,
+      `- page errors: ${record.pageErrors.join("；") || "无"}`,
+      `- failed requests: ${record.failedRequests.join("；") || "无"}`,
+      `- notes: ${record.notes.join("；") || "无"}`,
       "",
       "<details>",
       "<summary>console 输出</summary>",
@@ -266,17 +263,17 @@ async function writeReports(records: AuditRecord[]) {
   const markdownLines = [
     "# dev 示例浏览器审计",
     "",
-    "生成时间：" + new Date().toISOString() + "  ",
+    `生成时间：${new Date().toISOString()}  `,
     "视口：1440×900，Chromium headless，单 worker，逐页加载后滚动一遍。",
     "",
     "## 汇总",
     "",
-    "- 页面：" + summary.total,
-    "- 无 console error：" + summary.ok + "/" + summary.total,
-    "- 有 console error：" + summary.errors,
-    "- 有 console warning：" + summary.warnings,
-    "- 单次长任务 ≥200ms：" + summary.longTasks,
-    "- 加载耗时 ≥2s：" + summary.slow,
+    `- 页面：${summary.total}`,
+    `- 无 console error：${summary.ok}/${summary.total}`,
+    `- 有 console error：${summary.errors}`,
+    `- 有 console warning：${summary.warnings}`,
+    `- 单次长任务 ≥200ms：${summary.longTasks}`,
+    `- 加载耗时 ≥2s：${summary.slow}`,
     "",
     "状态含义：✅ 无错误且无明显性能信号；⚠️ 有 warning 或长任务/CLS/LCP/加载耗时偏高；❌ 有 console error、未捕获异常或失败请求。",
     "",
@@ -342,9 +339,7 @@ test("审计所有 dev 示例的警告、错误与性能", async ({ browser }) =
       });
       page.on("response", (response) => {
         if (response.status() >= 400) {
-          failedRequests.push(
-            "HTTP " + response.status() + " " + response.url(),
-          );
+          failedRequests.push(`HTTP ${response.status()} ${response.url()}`);
         }
       });
 

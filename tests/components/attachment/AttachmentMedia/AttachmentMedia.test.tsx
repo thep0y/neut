@@ -24,6 +24,13 @@ describe("AttachmentMedia - variant", () => {
     expect(element.classList.contains("aspect-square")).toBe(true);
   });
 
+  it("variant 显式 undefined 时仍按 icon", () => {
+    const { container } = render(() => <AttachmentMedia variant={undefined} />);
+    flush();
+
+    expect(mediaOf(container).getAttribute("data-variant")).toBe("icon");
+  });
+
   it("variant=image 时图片规则与淡出效果生效", () => {
     const { container } = render(() => (
       <AttachmentMedia variant="image">

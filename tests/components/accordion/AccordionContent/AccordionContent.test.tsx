@@ -205,7 +205,7 @@ describe("AccordionContent - 高度与样式", () => {
     expect(panel()!.className).not.toContain("my-content");
   });
 
-  it("透传其余属性到面板（id / data-* / aria-*），并渲染 children", () => {
+  it("内部 id 用于 aria-controls，data-* 仍透传并渲染 children", () => {
     const view = render(() => (
       <Accordion defaultValue={["a"]}>
         <AccordionItem value="a">
@@ -222,7 +222,12 @@ describe("AccordionContent - 高度与样式", () => {
 
     flush();
 
-    expect(panel.id).toBe("panel-a");
+    const trigger = view.container.querySelector<HTMLElement>(
+      "[data-accordion-trigger]",
+    )!;
+    expect(panel.id).toMatch(/^accordion-content-/);
+    expect(trigger.getAttribute("aria-controls")).toBe(panel.id);
+    expect(panel.id).not.toBe("panel-a");
     flush();
     expect(panel.getAttribute("data-custom")).toBe("yes");
     flush();

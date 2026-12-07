@@ -7,7 +7,7 @@ import type { SheetTitleProps } from "../sheet.types";
 /** 通过 DialogContentContext 注入 id,供 DialogSurface 的 aria-labelledby 使用 */
 export function SheetTitle(props: SheetTitleProps) {
   const { setTitleID } = useDialogContentContext();
-  const others = omit(props, "class");
+  const others = omit(props, "class", "id");
   const id = createUniqueId();
 
   onSettled(() => {

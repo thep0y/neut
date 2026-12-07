@@ -86,22 +86,22 @@ export function ComboboxInput(props: {
                 : undefined
         }
         value={ctx.inputValue()}
-        onInput={(value) => {
+        onInput={(value, event) => {
           const next = String(value);
           ctx.setInputValue(next);
           ctx.setFilterValue(next);
           ctx.setActiveIndex(-1);
-          ctx.setOpen(true, "input-change");
+          ctx.setOpen(true, "input-change", event);
           if (!ctx.multiple() && next.trim() === "") {
             ctx.setValue(null);
             ctx.setFilterValue("");
           }
         }}
-        onFocus={() => {
-          if (!ctx.open()) ctx.setOpen(true, "input-focus");
+        onFocus={(event) => {
+          if (!ctx.open()) ctx.setOpen(true, "input-focus", event);
         }}
-        onClick={() => {
-          if (!ctx.open()) ctx.setOpen(true, "trigger-press");
+        onClick={(event) => {
+          if (!ctx.open()) ctx.setOpen(true, "trigger-press", event);
         }}
         onKeyDown={onKeyDown}
       />

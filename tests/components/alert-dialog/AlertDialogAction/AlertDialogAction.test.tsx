@@ -75,6 +75,21 @@ describe("AlertDialogAction", () => {
     );
   });
 
+  it("用户 onClick preventDefault 时不关闭", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const setOpen = vi.fn();
+    const { getByRole } = renderIn(
+      () => <AlertDialogAction onClick={onClick}>确认</AlertDialogAction>,
+      { open: true, setOpen },
+    );
+
+    fireEvent.click(getByRole("button", { name: "确认" }));
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(setOpen).not.toHaveBeenCalled();
+  });
+
   it("支持 Solid bound handler 数组（不会静默不执行）", () => {
     const handler = vi.fn();
     const setOpen = vi.fn();

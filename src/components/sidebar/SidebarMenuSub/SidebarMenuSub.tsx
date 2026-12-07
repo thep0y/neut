@@ -3,7 +3,7 @@ import type { SidebarMenuSubProps } from "./SidebarMenuSub.types";
 import { cn } from "~/utils";
 
 export const SidebarMenuSub = (props: SidebarMenuSubProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <ul
@@ -16,6 +16,8 @@ export const SidebarMenuSub = (props: SidebarMenuSubProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </ul>
   );
 };

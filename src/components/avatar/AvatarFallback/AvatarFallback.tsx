@@ -6,7 +6,7 @@ import { useAvatarContext } from "../Avatar/Avatar.context";
 export const AvatarFallback = (props: AvatarFallbackProps) => {
   const { imageLoadFailed, imagePresent } = useAvatarContext();
 
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <Show when={!imagePresent() || imageLoadFailed()}>
@@ -19,7 +19,9 @@ export const AvatarFallback = (props: AvatarFallbackProps) => {
           ),
         ]}
         {...others}
-      />
+      >
+        {props.children}
+      </span>
     </Show>
   );
 };

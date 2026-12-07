@@ -82,6 +82,96 @@ describe("Calendar - 网格语义与 roving focus", () => {
     expect(tabbable[0]).toBe(dateButton("2024-05-15"));
   });
 
+  it("RTL 下左右方向键与视觉方向一致", async () => {
+    render(() => (
+      <Calendar
+        defaultMonth={MAY_15}
+        selected={MAY_15}
+        locale="en-US"
+        dir="rtl"
+      />
+    ));
+    await tick();
+    dateButton("2024-05-15")!.focus();
+
+    press("ArrowLeft");
+    await tick();
+    expect(document.activeElement).toBe(dateButton("2024-05-16"));
+
+    press("ArrowRight");
+    await tick();
+    expect(document.activeElement).toBe(dateButton("2024-05-15"));
+  });
+
+  it("showOutsideDays=false 时外部日期不可聚焦、不可选", async () => {
+    render(() => (
+      <Calendar
+        defaultMonth={MAY_15}
+        selected={MAY_15}
+        locale="en-US"
+        showOutsideDays={false}
+      />
+    ));
+    await tick();
+
+    const outside = dateButton("2024-04-28")!;
+    expect(outside).toBeDisabled();
+    expect(outside).toHaveAttribute("tabindex", "-1");
+    expect(outside.closest('[role="gridcell"]')).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(grid().querySelectorAll('button[tabindex="0"]')).toHaveLength(1);
+  });
+
+  it("dir=auto 时按网格计算方向交换左右键", async () => {
+    render(() => (
+      <Calendar
+        defaultMonth={MAY_15}
+        selected={MAY_15}
+        locale="en-US"
+        dir="auto"
+      />
+    ));
+    await tick();
+    dateButton("2024-05-15")!.focus();
+
+    press("ArrowLeft");
+    await tick();
+    expect(document.activeElement).toBe(dateButton("2024-05-14"));
+  });
+
+  it("选中日禁用时 tab stop 回退到首个可用日期", async () => {
+    render(() => (
+      <Calendar
+        defaultMonth={MAY_15}
+        selected={new Date(2024, 4, 5)}
+        locale="en-US"
+        showOutsideDays={false}
+        disabled={(date) => date.getDay() === 0}
+      />
+    ));
+    await tick();
+
+    const tabbable = grid().querySelectorAll('button[tabindex="0"]');
+    expect(tabbable).toHaveLength(1);
+    expect(tabbable[0]).toBe(dateButton("2024-05-01"));
+  });
+
+  it("全部禁用时仍回退到当前月第一天作为网格占位", async () => {
+    render(() => (
+      <Calendar
+        defaultMonth={MAY_15}
+        selected={MAY_15}
+        locale="en-US"
+        disabled={() => true}
+      />
+    ));
+    await tick();
+
+    expect(grid().querySelectorAll('button[tabindex="0"]')).toHaveLength(1);
+  });
+
   it("Home / End 移到本周首尾", async () => {
     render(() => (
       <Calendar defaultMonth={MAY_15} selected={MAY_15} locale="en-US" />

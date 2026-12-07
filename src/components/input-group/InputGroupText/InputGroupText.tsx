@@ -3,7 +3,7 @@ import type { InputGroupTextProps } from "./InputGroupText.types";
 import { cn } from "~/utils";
 
 export const InputGroupText = (props: InputGroupTextProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <span
@@ -14,6 +14,8 @@ export const InputGroupText = (props: InputGroupTextProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </span>
   );
 };

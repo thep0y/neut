@@ -116,6 +116,9 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
     // 中间还会渲染一帧旧状态）。apply 阶段用 untrack 取当前值，只消费一次。
     () => ({ visible: options.visible(), element: options.element() }),
     ({ visible, element }) => {
+      // SSR 没有退场动画，也不该在服务端写信号（Solid 2 SERVER_WRITE）。
+      // mounted 本身由 visible 派生：visible=true 时已经是 true，关闭态保持 false。
+      if (typeof window === "undefined") return;
       const previous = wasVisible;
       wasVisible = visible;
 

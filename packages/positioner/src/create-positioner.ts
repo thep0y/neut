@@ -6,6 +6,7 @@ import {
   type Accessor,
 } from "solid-js";
 import type {
+  ElementRects,
   Middleware,
   MiddlewareData,
   Placement,
@@ -32,8 +33,11 @@ export interface CreatePositionerOptions {
   strategy?: MaybeAccessor<Strategy>;
   /** middleware 数组，顺序执行，如 [offset(8), flip(), shift({padding: 8})] */
   middleware?: MaybeAccessor<Middleware[]>;
-  /** 是否在滚动/尺寸变化时自动重新计算，默认 true；也可传细粒度配置 */
-  autoUpdate?: boolean | AutoUpdateOptions;
+  /**
+   * 是否在滚动/尺寸变化时自动重新计算，默认 true；也可传细粒度配置。
+   * 传 accessor 时订阅会随值变化挂载/解绑（浮层关闭时停掉祖先监听）。
+   */
+  autoUpdate?: MaybeAccessor<boolean | AutoUpdateOptions>;
 }
 
 export interface Positioner {
@@ -57,6 +61,8 @@ export interface Positioner {
   matchWidth: Accessor<number | undefined>;
   /** arrow 中间件算出的箭头偏移（x/y + side） */
   arrow: Accessor<MiddlewareData["arrow"]>;
+  /** 最近一次定位测量到的 reference/floating 矩形，供箭头等部件免于再读 gBCR */
+  rects: Accessor<ElementRects | undefined>;
   /** Select 选中项对齐的 panelHeight */
   itemAlignPanelHeight: Accessor<number | undefined>;
   /**
@@ -123,6 +129,7 @@ export function createPositioner(
   const escaped = createMemo(() => !!middlewareData().hide?.escaped);
   const matchWidth = createMemo(() => middlewareData().matchWidth?.width);
   const arrow = createMemo(() => middlewareData().arrow);
+  const [rects, setRects] = createSignal<ElementRects>();
   const itemAlignPanelHeight = createMemo(
     () => middlewareData().itemAlign?.panelHeight,
   );
@@ -136,6 +143,7 @@ export function createPositioner(
         // 元素卸载后不能保留上一轮的 middlewareData：Tooltip/HoverCard 会把
         // hide.referenceHidden 当作挂载门，残留 true 会让浮层永久无法重新挂载。
         setMiddlewareData({});
+        setRects(undefined);
         return;
       }
 
@@ -151,6 +159,7 @@ export function createPositioner(
       setY(result.y);
       setPlacement(result.placement);
       setMiddlewareData(result.middlewareData);
+      setRects(result.rects);
       setIsPositioned(true);
     });
 
@@ -170,14 +179,18 @@ export function createPositioner(
   );
 
   createEffect(
-    () => ({ refEl: reference(), floatEl: floating() }),
-    ({ refEl, floatEl }) => {
-      if (!refEl || !floatEl || options.autoUpdate === false) return;
+    () => ({
+      refEl: reference(),
+      floatEl: floating(),
+      autoUpdate: unwrap(options.autoUpdate, true),
+    }),
+    ({ refEl, floatEl, autoUpdate }) => {
+      if (!refEl || !floatEl || autoUpdate === false) return;
       return attachAutoUpdate(
         refEl,
         floatEl,
         update,
-        typeof options.autoUpdate === "object" ? options.autoUpdate : {},
+        typeof autoUpdate === "object" ? autoUpdate : {},
       );
     },
   );
@@ -201,6 +214,7 @@ export function createPositioner(
     escaped,
     matchWidth,
     arrow,
+    rects,
     itemAlignPanelHeight,
     update,
     floatingStyles,

@@ -1,6 +1,6 @@
 import { fireEvent } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { ComboboxContent } from "~/components/combobox/ComboboxContent/ComboboxContent";
 import { ComboboxGroup } from "~/components/combobox/ComboboxGroup/ComboboxGroup";
 import { ComboboxInput } from "~/components/combobox/ComboboxInput/ComboboxInput";
@@ -103,30 +103,44 @@ describe("ComboboxList", () => {
     expect(bySlot("combobox-list")).toHaveTextContent("固定内容");
   });
 
-  it("高亮变化时把当前 option 滚入视野", () => {
-    const original = Element.prototype.scrollIntoView;
-    const scroll = vi.fn();
-    Element.prototype.scrollIntoView = scroll;
-    try {
-      renderCombobox({ open: true, items: ["apple", "banana"] }, () => (
-        <>
-          <ComboboxInput />
-          <ComboboxList>
-            {(item: string) => <ComboboxItem value={item}>{item}</ComboboxItem>}
-          </ComboboxList>
-        </>
-      ));
-
-      fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
-
-      flush();
-
-      flush();
-
-      expect(scroll).toHaveBeenCalledWith({ block: "nearest" });
-    } finally {
-      Element.prototype.scrollIntoView = original;
+  it("高亮变化时只滚动列表自身，不调用 scrollIntoView", () => {
+    renderCombobox({ open: true, items: ["apple", "banana"] }, () => (
+      <>
+        <ComboboxInput />
+        <ComboboxList>
+          {(item: string) => <ComboboxItem value={item}>{item}</ComboboxItem>}
+        </ComboboxList>
+      </>
+    ));
+    const list = bySlot("combobox-list")!;
+    const options = list.querySelectorAll<HTMLElement>('[role="option"]');
+    for (const option of options) {
+      Object.defineProperty(option, "offsetTop", {
+        value: 50,
+        configurable: true,
+      });
+      Object.defineProperty(option, "offsetHeight", {
+        value: 10,
+        configurable: true,
+      });
     }
+    Object.defineProperty(list, "offsetTop", { value: 0, configurable: true });
+    Object.defineProperty(list, "clientHeight", {
+      value: 20,
+      configurable: true,
+    });
+
+    fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+    flush();
+    flush();
+
+    expect(list.scrollTop).toBe(40);
+
+    list.scrollTop = 100;
+    fireEvent.keyDown(comboboxInput(), { key: "ArrowDown" });
+    flush();
+    flush();
+    expect(list.scrollTop).toBe(50);
   });
 
   it("作为 ComboboxContent 的子节点时渲染在浮层内", () => {

@@ -37,8 +37,16 @@ function fakeRoot(
 }
 
 function Trigger() {
-  const { attachListeners } = useContextMenuTrigger();
-  return <div data-slot="trigger" ref={createRefEffect(attachListeners)} />;
+  const { attachListeners, openFromContextMenu, openFromKeyboard } =
+    useContextMenuTrigger();
+  return (
+    <div
+      data-slot="trigger"
+      ref={createRefEffect(attachListeners)}
+      onContextMenu={(event) => openFromContextMenu(event.currentTarget, event)}
+      onKeyDown={(event) => openFromKeyboard(event.currentTarget, event)}
+    />
+  );
 }
 
 function setup(overrides: Partial<ContextMenuContextValue> = {}): {

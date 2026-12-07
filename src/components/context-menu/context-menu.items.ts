@@ -71,8 +71,8 @@ interface UseMenuCheckableItemOptions extends MenuEntryOptions {
 }
 
 export function useMenuCheckableItem(options: UseMenuCheckableItemOptions) {
-  // 默认勾选用 writable derived signal，setter 覆盖成本地状态。
-  const [internalChecked, setInternalChecked] = createSignal(() =>
+  // 默认勾选只读一次作为初始值，setter 覆盖成本地状态。
+  const [internalChecked, setInternalChecked] = createSignal(
     options.defaultChecked(),
   );
   const checked = () =>

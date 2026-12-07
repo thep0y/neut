@@ -43,6 +43,23 @@ describe("DropdownMenuItem - 字符导航", () => {
   });
 });
 
+describe("DropdownMenuItem - 点击", () => {
+  it("onClick 支持 bound handler 数组", async () => {
+    const handler = vi.fn();
+    renderOpenMenu(() => (
+      <DropdownMenuItem onClick={[handler, { id: 1 }] as never}>
+        复制
+      </DropdownMenuItem>
+    ));
+    await waitForMount();
+
+    fireEvent.click(slot("dropdown-menu-item")!);
+    flush();
+
+    expect(handler).toHaveBeenCalledWith({ id: 1 }, expect.any(MouseEvent));
+  });
+});
+
 afterEach(() => {
   vi.restoreAllMocks();
 });

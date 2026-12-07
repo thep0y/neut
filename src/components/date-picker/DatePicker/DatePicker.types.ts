@@ -15,7 +15,7 @@ export interface DatePickerProps extends BaseProps {
   /** 传给 Calendar 的 locale */
   locale?: CalendarProps["locale"];
   /** 自定义格式化函数；默认用 Intl 输出「2025年4月29日」这类长日期 */
-  formatDate?: (date: Date) => string;
+  formatDate?: (date: Date, localeCode?: string) => string;
   showOutsideDays?: boolean;
   weekStartsOn?: CalendarProps["weekStartsOn"];
   captionLayout?: CalendarProps["captionLayout"];

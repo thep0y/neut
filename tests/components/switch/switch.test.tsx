@@ -9,12 +9,6 @@ import { Switch } from "~/components/switch/Switch";
  * 与 Checkbox 同族：可见 `role="switch"` 的 `<span>` + sr-only `<input type="checkbox">` 镜像，
  * `data-checked` 驱动滑块位移。差异是回调名为 `onCheckedChange`、且有 `size` 变体。
  */
-function defined<T extends object>(value: T): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(value).filter(([, entry]) => entry !== undefined),
-  ) as Partial<T>;
-}
-
 function renderSwitch(
   props: {
     defaultChecked?: boolean;
@@ -31,18 +25,16 @@ function renderSwitch(
 ) {
   return render(() => (
     <Switch
-      {...defined({
-        defaultChecked: props.defaultChecked,
-        checked: props.checked,
-        onCheckedChange: props.onCheckedChange,
-        disabled: props.disabled,
-        size: props.size,
-        id: props.id,
-        name: props.name,
-        value: props.value,
-        onKeyDown: props.onKeyDown,
-        onClick: props.onClick,
-      })}
+      defaultChecked={props.defaultChecked}
+      checked={props.checked}
+      onCheckedChange={props.onCheckedChange}
+      disabled={props.disabled}
+      size={props.size ?? "md"}
+      id={props.id}
+      name={props.name}
+      value={props.value}
+      onKeyDown={props.onKeyDown}
+      onClick={props.onClick}
     />
   ));
 }
@@ -83,6 +75,13 @@ describe("Switch - 渲染与 ARIA", () => {
   it("默认 size 为 md", () => {
     renderSwitch();
 
+    flush();
+
+    expect(sw()).toHaveAttribute("data-size", "md");
+  });
+
+  it("size 显式 undefined 时仍按 md", () => {
+    renderSwitch({ size: undefined });
     flush();
 
     expect(sw()).toHaveAttribute("data-size", "md");
@@ -200,17 +199,6 @@ describe("Switch - 点击交互", () => {
     expect(sw()).toHaveAttribute("aria-checked", "true");
     flush();
     expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
-  });
-
-  it("非受控：defaultChecked 变化时重新派生", () => {
-    const [defaultChecked, setDefaultChecked] = createSignal(false);
-    render(() => <Switch defaultChecked={defaultChecked()} />);
-    flush();
-    expect(sw()).toHaveAttribute("aria-checked", "false");
-
-    setDefaultChecked(true);
-    flush();
-    expect(sw()).toHaveAttribute("aria-checked", "true");
   });
 
   it("非受控：再次点击关闭并回调 false", () => {
@@ -550,14 +538,45 @@ describe("Switch - 原生表单与可访问名（回归）", () => {
     expect(hiddenInput().checked).toBe(false);
   });
 
-  it("有 id 且没有显式可访问名时，aria-labelledby 指向隐藏 input", () => {
-    renderSwitch({ id: "wifi-name" });
+  it("aria-labelledby 指向外部 label，而不是隐藏 input", () => {
+    render(() => (
+      <div>
+        <label for="wifi-name">Wifi</label>
+        <Switch id="wifi-name" />
+      </div>
+    ));
+    const label = document.querySelector("label")!;
 
     flush();
 
-    expect(sw()).toHaveAttribute("aria-labelledby", "wifi-name");
-    flush();
     expect(hiddenInput()).toHaveAttribute("id", "wifi-name");
+    expect(label.id).toBeTruthy();
+    expect(sw()).toHaveAttribute("aria-labelledby", label.id);
+    expect(sw()).not.toHaveAttribute("aria-labelledby", "wifi-name");
+  });
+
+  it("外部 label 已有 id 时直接复用", () => {
+    render(() => (
+      <div>
+        <label id="wifi-label" for="wifi">
+          Wifi
+        </label>
+        <Switch id="wifi" />
+      </div>
+    ));
+
+    flush();
+
+    expect(sw()).toHaveAttribute("aria-labelledby", "wifi-label");
+  });
+
+  it("未传 id 时自动生成 id，且没有外部 label 时不输出自引用", () => {
+    renderSwitch();
+
+    flush();
+
+    expect(hiddenInput().id).toBeTruthy();
+    expect(sw()).not.toHaveAttribute("aria-labelledby");
   });
 
   it("显式 aria-label 时不输出自引用 aria-labelledby", () => {

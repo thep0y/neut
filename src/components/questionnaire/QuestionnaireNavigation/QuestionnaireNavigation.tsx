@@ -1,6 +1,6 @@
 import { omit, merge } from "solid-js";
 import { Button } from "~/components/button";
-import { cn } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import type { MouseEventHandler } from "~/types";
 import { useQuestionnaireRootContext } from "../questionnaire.context";
 import type { QuestionnaireNavigationProps } from "../questionnaire.types";
@@ -68,13 +68,8 @@ function NavButton(props: NavButtonProps) {
       : null;
 
   const handleClick: MouseEventHandler<"button"> = (event) => {
-    const userOnClick = merged.onClick as
-      | ((e: typeof event) => void)
-      | [(data: unknown, e: typeof event) => void, unknown]
-      | undefined;
-    if (Array.isArray(userOnClick)) userOnClick[0](userOnClick[1], event);
-    else userOnClick?.(event);
-    if (event?.defaultPrevented) return;
+    callEventHandler(merged.onClick, event);
+    if (event.defaultPrevented) return;
     if (merged.kind === "previous") root.goPrevious();
     else if (merged.kind === "skip") root.skipCurrent();
     else if (merged.kind === "next") root.goNext();

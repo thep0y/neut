@@ -3,7 +3,7 @@ import type { PaginationProps } from "./Pagination.types";
 import { cn } from "~/utils";
 
 export const Pagination = (props: PaginationProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <nav
@@ -11,6 +11,8 @@ export const Pagination = (props: PaginationProps) => {
       data-slot="pagination"
       class={[cn("mx-auto flex w-full justify-center", props.class)]}
       {...others}
-    />
+    >
+      {props.children}
+    </nav>
   );
 };

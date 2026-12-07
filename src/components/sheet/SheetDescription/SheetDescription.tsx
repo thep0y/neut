@@ -6,7 +6,7 @@ import type { SheetDescriptionProps } from "../sheet.types";
 
 export function SheetDescription(props: SheetDescriptionProps) {
   const { setDescriptionID } = useDialogContentContext();
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children", "id");
   const id = createUniqueId();
 
   onSettled(() => {
@@ -20,6 +20,8 @@ export function SheetDescription(props: SheetDescriptionProps) {
       data-slot="sheet-description"
       class={[cn(classes, props.class)]}
       {...others}
-    />
+    >
+      {props.children}
+    </p>
   );
 }

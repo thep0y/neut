@@ -60,6 +60,21 @@ describe("ContextMenuItem - 渲染与 ARIA", () => {
 });
 
 describe("ContextMenuItem - 点击与关闭", () => {
+  it("onClick 支持 bound handler 数组", async () => {
+    const handler = vi.fn();
+    renderOpenMenu(() => (
+      <ContextMenuItem onClick={[handler, { id: 2 }] as never}>
+        复制
+      </ContextMenuItem>
+    ));
+    await waitForMount();
+
+    fireEvent.click(item());
+    flush();
+
+    expect(handler).toHaveBeenCalledWith({ id: 2 }, expect.any(MouseEvent));
+  });
+
   it("点击调用 onClick 并默认以 item-press 关闭菜单", async () => {
     const onClick = vi.fn();
     const onOpenChange = vi.fn();

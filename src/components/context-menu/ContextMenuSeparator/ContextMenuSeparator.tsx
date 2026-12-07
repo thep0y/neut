@@ -1,4 +1,4 @@
-import { omit, merge } from "solid-js";
+import { omit } from "solid-js";
 import { Separator, type SeparatorProps } from "~/components/separator";
 import { cn } from "~/utils";
 import type { ContextMenuSeparatorProps } from "./ContextMenuSeparator.types";
@@ -11,17 +11,16 @@ import type { ContextMenuSeparatorProps } from "./ContextMenuSeparator.types";
  * `ContextMenu.Separator` 会暴露这个角色,而通用 Separator 组件本身不设置。
  */
 export function ContextMenuSeparator(props: ContextMenuSeparatorProps) {
-  const merged = merge({ orientation: "horizontal" } as const, props);
-  const rest = omit(merged, "class", "orientation");
+  const orientation = () => props.orientation ?? "horizontal";
+  const rest = omit(props, "class", "orientation");
 
   return (
     <Separator
       {...(rest as SeparatorProps)}
       data-slot="context-menu-separator"
-      orientation={merged.orientation}
+      orientation={orientation()}
       role="separator"
-      aria-orientation={merged.orientation}
-      class={cn("-mx-1 my-1", merged.class)}
+      class={cn("-mx-1 my-1", props.class)}
     />
   );
 }

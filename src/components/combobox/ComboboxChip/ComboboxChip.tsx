@@ -10,6 +10,8 @@ export function ComboboxChip<T = unknown>(props: {
   children?: JSX.Element;
   class?: string;
   showRemove?: boolean;
+  /** 移除按钮的可访问名，默认 Remove */
+  removeLabel?: string;
 }) {
   const ctx = useComboboxContext<T>("ComboboxChip");
   return (
@@ -26,9 +28,9 @@ export function ComboboxChip<T = unknown>(props: {
           variant="ghost"
           size="xs"
           data-slot="combobox-chip-remove"
-          aria-label="Remove"
+          aria-label={props.removeLabel ?? "Remove"}
           class="-ml-1 opacity-50 hover:opacity-100"
-          onClick={() => ctx.selectItem(props.value)}
+          onClick={(event) => ctx.selectItem(props.value, event)}
           icon={<X class="pointer-events-none" />}
         />
       </Show>

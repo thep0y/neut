@@ -70,4 +70,9 @@ export interface CalendarProps extends BaseProps {
   disabled?: boolean | CalendarDayMatcher | CalendarDayMatcher[];
   min?: Date;
   max?: Date;
+  /** 上/下月按钮的可访问名；缺省英文，便于 i18n */
+  previousMonthLabel?: string;
+  nextMonthLabel?: string;
+  /** “今天”的参考日期；缺省取渲染时的当前日期 */
+  today?: Date;
 }

@@ -1,13 +1,13 @@
-import { omit, merge } from "solid-js";
+import { omit } from "solid-js";
 import type { AlertDialogContentProps } from "./AlertDialogContent.types";
 import { cn } from "~/utils";
 import { DialogSurface } from "~/components/dialog";
 import classes from "./AlertDialogContent.styles";
 
 export const AlertDialogContent = (props: AlertDialogContentProps) => {
-  const merged = merge({ size: "default" } as const, props);
+  const size = () => props.size ?? "default";
 
-  const others = omit(merged, "size", "class", "children");
+  const others = omit(props, "size", "class", "children");
 
   return (
     <DialogSurface
@@ -15,8 +15,8 @@ export const AlertDialogContent = (props: AlertDialogContentProps) => {
       role="alertdialog"
       dismissOnOverlayClick={false}
       data-slot="alert-dialog-content"
-      data-size={merged.size}
-      class={[cn(classes, merged.class)]}
+      data-size={size()}
+      class={[cn(classes, props.class)]}
     >
       {props.children}
     </DialogSurface>

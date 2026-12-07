@@ -88,7 +88,7 @@ interface TimePickerProps extends ParentProps {
 - **受控/非受控**:`props.value !== undefined` 即受控(只回调、不写内部),否则写内部 signal
   并照常回调;与 `DatePicker` 完全一致。
 - **时间单位合并**:`withUnit(date, unit, value, hourCycle)` 只改目标字段,其余(含日期)不变。
-- **无值基准**:无值时以组件创建时刻为 `baseDate`,首次选择只改动对应字段。
+- **无值基准**:无值时以本次交互时刻为基准,首次选择只改动对应字段。
 - **列注册表**:Map<unit, HTMLElement>,列挂载时注册、卸载时注销,供左右方向键跨列聚焦。
 - **cancel 语义**:先派发 `onValueChange`,回调里 `cancel()` 则组件不提交;非受控才写内部状态。
 

@@ -3,7 +3,7 @@ import type { SidebarGroupContentProps } from "./SidebarGroupContent.types";
 import { cn } from "~/utils";
 
 export const SidebarGroupContent = (props: SidebarGroupContentProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <div
@@ -11,6 +11,8 @@ export const SidebarGroupContent = (props: SidebarGroupContentProps) => {
       data-sidebar="group-content"
       class={[cn("w-full text-sm", props.class)]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

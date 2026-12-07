@@ -26,6 +26,20 @@ describe("BubbleReactions - 默认值与定位", () => {
     expect(element.getAttribute("data-align")).toBe("end");
   });
 
+  it("side/align 显式 undefined 时仍按 bottom + end，并渲染 children", () => {
+    const { container } = render(() => (
+      <BubbleReactions side={undefined} align={undefined}>
+        <span data-testid="reaction">👍</span>
+      </BubbleReactions>
+    ));
+    const element = reactionsOf(container);
+    flush();
+
+    expect(element.getAttribute("data-side")).toBe("bottom");
+    expect(element.getAttribute("data-align")).toBe("end");
+    expect(container.querySelector('[data-testid="reaction"]')).not.toBeNull();
+  });
+
   it("side=top / align=start 时 data-* 与类名一起切换（双向）", () => {
     const bottom = reactionsOf(render(() => <BubbleReactions />).container);
     const top = reactionsOf(

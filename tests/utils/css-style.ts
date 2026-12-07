@@ -17,6 +17,6 @@ export function normalizeTransform(value: string | null | undefined): string {
 
   // CSSOM may collapse translate(0, 0) to translate(0).
   return normalized.replace(/\(([^,()]+)\)/g, (match, body: string) =>
-    body.trim().includes(",") ? match : "(" + body.trim() + ", 0)",
+    body.trim().includes(",") ? match : `(${body.trim()}, 0)`,
   );
 }

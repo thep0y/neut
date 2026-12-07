@@ -1,6 +1,12 @@
 import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
-import { cn, createRefEffect, mergeRefs, forwardRef } from "~/utils";
+import {
+  callEventHandler,
+  cn,
+  createRefEffect,
+  mergeRefs,
+  forwardRef,
+} from "~/utils";
 import { useContextMenuTrigger } from "./useContextMenuTrigger";
 import type { ContextMenuTriggerProps } from "./ContextMenuTrigger.types";
 
@@ -17,7 +23,8 @@ import type { ContextMenuTriggerProps } from "./ContextMenuTrigger.types";
 export const ContextMenuTrigger = <T extends ValidComponent = "div">(
   props: ContextMenuTriggerProps<T>,
 ) => {
-  const { ctx, attachListeners } = useContextMenuTrigger();
+  const { ctx, attachListeners, openFromContextMenu, openFromKeyboard } =
+    useContextMenuTrigger();
   const attachRef = createRefEffect(attachListeners);
 
   // class 必须显式摘出来再传给 Component：
@@ -28,6 +35,8 @@ export const ContextMenuTrigger = <T extends ValidComponent = "div">(
     "class",
     "ref",
     "tabindex",
+    "onContextMenu",
+    "onKeyDown",
   );
   const Component = dynamic(
     () =>
@@ -48,6 +57,16 @@ export const ContextMenuTrigger = <T extends ValidComponent = "div">(
       data-pressed={ctx.open() ? "" : undefined}
       tabindex={(props as ContextMenuTriggerProps).tabindex ?? 0}
       class={[cn("select-none", (props as ContextMenuTriggerProps).class)]}
+      onContextMenu={(event: MouseEvent) => {
+        callEventHandler(props.onContextMenu, event);
+        if (event.defaultPrevented) return;
+        openFromContextMenu(event.currentTarget as Element, event);
+      }}
+      onKeyDown={(event: KeyboardEvent) => {
+        callEventHandler(props.onKeyDown, event);
+        if (event.defaultPrevented) return;
+        openFromKeyboard(event.currentTarget as Element, event);
+      }}
     />
   );
 };

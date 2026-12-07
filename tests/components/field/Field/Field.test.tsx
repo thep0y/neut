@@ -44,6 +44,17 @@ describe("Field", () => {
     ).toBe("horizontal");
   });
 
+  it("orientation 显式 undefined 时仍按 vertical", () => {
+    const { container } = render(() => <Field orientation={undefined} />);
+    flush();
+
+    expect(
+      container
+        .querySelector('[data-slot="field"]')
+        ?.getAttribute("data-orientation"),
+    ).toBe("vertical");
+  });
+
   it("透传其余属性与 children", () => {
     const { container } = render(() => (
       <Field id="x" aria-label="标签">

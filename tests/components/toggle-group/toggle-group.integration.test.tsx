@@ -13,6 +13,23 @@ import { ToggleGroupItem } from "~/components/toggle-group/ToggleGroupItem/Toggl
  * ② 单选 / 多选两种模式与受控/非受控的行为差异;
  * ③ 事件详情的 `cancel()` 语义。
  */
+describe("ToggleGroupItem - 默认 type", () => {
+  it("type 显式 undefined 时仍按 button", () => {
+    render(() => (
+      <ToggleGroup>
+        <ToggleGroupItem value="a" type={undefined}>
+          A
+        </ToggleGroupItem>
+      </ToggleGroup>
+    ));
+    flush();
+
+    expect(
+      document.querySelector('[data-slot="toggle-group-item"]'),
+    ).toHaveAttribute("type", "button");
+  });
+});
+
 function renderGroup(
   props: {
     defaultValue?: string;

@@ -7,7 +7,7 @@ import { useDialogContentContext } from "../DialogContent";
 export const DialogDescription = (props: DialogDescriptionProps) => {
   const { setDescriptionID } = useDialogContentContext();
 
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children", "id");
 
   const id = createUniqueId();
 
@@ -23,6 +23,8 @@ export const DialogDescription = (props: DialogDescriptionProps) => {
       data-slot="dialog-description"
       class={[cn(classes, props.class)]}
       {...others}
-    />
+    >
+      {props.children}
+    </p>
   );
 };

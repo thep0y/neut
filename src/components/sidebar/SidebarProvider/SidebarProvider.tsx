@@ -28,8 +28,8 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
   const [openMobile, setOpenMobile] = createSignal(false);
 
   // 内部状态；是否受控只看 merged.open 是否存在（见 setOpen）。
-  // defaultOpen 用 writable derived signal，setter 覆盖成本地开关状态。
-  const [_open, _setOpen] = createSignal(() => merged.defaultOpen);
+  // defaultOpen 只读一次作为初始值，setter 覆盖成本地开关状态。
+  const [_open, _setOpen] = createSignal(props.defaultOpen ?? true);
   const open = createMemo(() => merged.open ?? _open());
 
   const setOpen = (value: boolean | ((value: boolean) => boolean)) => {
@@ -39,8 +39,12 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
     if (merged.open === undefined) _setOpen(openState);
     merged.onOpenChange?.(openState);
 
+    const secure =
+      typeof location !== "undefined" && location.protocol === "https:"
+        ? "; Secure"
+        : "";
     // biome-ignore lint/suspicious/noDocumentCookie: This sets the cookie to keep the sidebar state.
-    document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
+    document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
   };
 
   // Helper to toggle the sidebar.

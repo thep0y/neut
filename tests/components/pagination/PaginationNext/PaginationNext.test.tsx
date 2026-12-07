@@ -5,6 +5,15 @@ import { flush } from "solid-js";
 
 /** PaginationNext：下一页链接，默认文案 Next，右侧箭头。 */
 describe("PaginationNext", () => {
+  it("text 显式 undefined 时仍显示 Next", () => {
+    const { container } = render(() => (
+      <PaginationNext href="/2" text={undefined} />
+    ));
+    flush();
+
+    expect(container.textContent).toContain("Next");
+  });
+
   it("默认渲染 Next 文案、箭头与 aria-label", () => {
     const { container } = render(() => <PaginationNext href="/2" />);
     const link = container.querySelector('[data-slot="pagination-link"]')!;

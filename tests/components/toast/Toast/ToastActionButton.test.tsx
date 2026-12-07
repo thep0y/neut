@@ -65,6 +65,22 @@ describe("ToastActionButton", () => {
     expect(calls).toEqual(["onClick", "onClose"]);
   });
 
+  it("action.onClick 支持 bound handler 数组", () => {
+    const handler = vi.fn();
+    const { button, onClose } = renderButton({
+      action: {
+        label: "撤销",
+        onClick: [handler, { id: 9 }] as never,
+      } as never,
+    });
+
+    fireEvent.click(button());
+    flush();
+
+    expect(handler).toHaveBeenCalledWith({ id: 9 }, expect.any(MouseEvent));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("onClick 调用 preventDefault 时不请求关闭", () => {
     const handler = vi.fn((event: MouseEvent) => event.preventDefault());
     const { button, onClose } = renderButton({

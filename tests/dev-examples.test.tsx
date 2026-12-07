@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@solidjs/testing-library";
-import { Show, flush } from "solid-js";
+import { flush } from "solid-js";
 import {
   collectSections,
   devSectionModules as modules,
@@ -34,11 +34,7 @@ describe("dev playground 示例", () => {
       for (const [path, mod] of Object.entries(modules)) {
         for (const section of collectSections(mod)) {
           try {
-            const view = render(() => (
-              <Show when={true}>
-                <section.component />
-              </Show>
-            ));
+            const view = render(() => <section.component />);
             flush();
             await Promise.resolve();
             await Promise.resolve();

@@ -4,11 +4,18 @@ import type { CollapsibleProps } from "./Collapsible.types";
 import { CollapsibleContext } from "./Collapsible.context";
 
 export const Collapsible = (props: CollapsibleProps) => {
-  const others = omit(props, "defaultOpen", "open", "onOpenChange", "children");
+  const others = omit(
+    props,
+    "defaultOpen",
+    "open",
+    "onOpenChange",
+    "keepMounted",
+    "children",
+  );
 
-  // defaultOpen 用 writable derived signal：默认值可派生，setter 覆盖成本地状态。
+  // defaultOpen 只读一次作为初始值，setter 覆盖成本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    () => props.defaultOpen || false,
+    props.defaultOpen || false,
   );
 
   const open = createMemo(() =>
@@ -24,7 +31,12 @@ export const Collapsible = (props: CollapsibleProps) => {
   };
 
   return (
-    <div data-slot="collapsible" data-open={dataBoolean(open())} {...others}>
+    <div
+      data-slot="collapsible"
+      data-state={open() ? "open" : "closed"}
+      data-open={dataBoolean(open())}
+      {...others}
+    >
       <CollapsibleContext value={{ open, setOpen, contentId, keepMounted }}>
         {props.children}
       </CollapsibleContext>

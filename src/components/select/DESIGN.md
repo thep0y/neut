@@ -10,7 +10,7 @@
 Select                 # 根:value/open/disabled + 选项注册表 + context
 ├── SelectTrigger      # 默认 Button;role=combobox;ChevronDown
 ├── SelectValue        # 已选项 label / placeholder
-└── SelectContent      # Portal;外层定位 + 内层 listbox(常驻挂载)
+└── SelectContent      # Portal;外层定位 + 内层 listbox(items 模式关闭卸载)
     ├── SelectItem     # role=option
     └── SelectGroup / Label / Separator
 ```
@@ -24,6 +24,8 @@ Select                 # 根:value/open/disabled + 选项注册表 + context
 | context + `useSelectContext` | `Select/Select.context.ts`                                         |
 | Trigger 交互                 | `SelectTrigger/useSelectTrigger.ts`                                |
 | 浮层定位/可见性/关闭         | `SelectContent/useSelectContent.ts`、`SelectContent.utils.ts`      |
+| 键盘/typeahead               | `SelectContent/useSelectKeyboard.ts`                               |
+| 高亮项滚动                   | `SelectContent/useSelectScrollActive.ts`                           |
 | 选项交互                     | `SelectItem/useSelectItem.ts`                                      |
 | 展示部件                     | `SelectValue/`、`SelectGroup/`、`SelectLabel/`、`SelectSeparator/` |
 
@@ -37,8 +39,12 @@ Select                 # 根:value/open/disabled + 选项注册表 + context
   （Solid 2 报 `IMMUTABLE_UPDATE_IN_STORE`）。只有 value 变化才注销旧项、登记新项。
   `SelectValue` 取 label 的顺序：已注册项 → 根组件的 `items` 表 → label 缓存，
   都取不到才回退 value。
-- `SelectContent` 外层 Portal 常驻挂载，关闭时用 `visibility/pointer-events` 隐藏，
-  保证 `aria-controls` 指向的 listbox 一直存在。
+- 传了 `items` 标签表时，`SelectContent` 关闭态卸载整个 Portal，`SelectValue`
+  仍能从 `items` / label 缓存读取 label，positioner 的 autoUpdate 也随浮动节点卸载而解绑。
+- 没传 `items` 或显式 `deferItems` 时，Portal 常驻挂载，关闭时用
+  `visibility/pointer-events` 隐藏，保证已经注册的选项 label 不丢；此时
+  `createPositioner` 的 `autoUpdate` 传 `() => ctx.open()`，关闭态停掉祖先/窗口监听，
+  打开时重新挂载并调用 `update()`。
 - 选项本身可选延迟挂载：`<SelectContent deferItems>` 首次打开时才渲染 `children`，
   并在空闲帧（`requestIdleCallback`，无则 `setTimeout 0`）预热；之后保持挂载。
   用于年份这类上百项、且页面上会同时存在多个实例的场景，避免初始渲染与每次

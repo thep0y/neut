@@ -315,13 +315,133 @@ describe("AccordionTrigger - 交互", () => {
     expect(custom.className).toContain("my-trigger");
     flush();
     expect(custom.className).toContain("is-bold");
-    // id 等其余属性透传到 h3（标题元素），按钮保留生成的 id
+    // 用户 id 让位给内部 triggerId，保证 content 的 aria-labelledby 有效；
+    // 其余交互属性落在 button，而不是 h3。
     flush();
-    expect(view.container.querySelector("h3")?.id).toBe("trig");
+    expect(view.container.querySelector("h3")?.id).toBeFalsy();
     flush();
     expect(custom.id).toMatch(/^accordion-trigger-/);
     flush();
     expect(view.getByTestId("custom")).toBeInTheDocument();
+  });
+
+  it("nativeButton=false 时渲染可聚焦 span，并支持 Enter/Space", () => {
+    const view = render(() => (
+      <Accordion>
+        <AccordionItem value="a">
+          <AccordionTrigger nativeButton={false} aria-label="展开">
+            标题
+          </AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const trigger = view.container.querySelector<HTMLElement>(
+      "[data-accordion-trigger]",
+    )!;
+
+    flush();
+
+    expect(trigger.tagName).toBe("SPAN");
+    expect(trigger).toHaveAttribute("role", "button");
+    expect(trigger).toHaveAttribute("tabindex", "0");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    flush();
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.keyDown(trigger, { key: " " });
+    flush();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("nativeButton=false 且 disabled 时不可聚焦、Enter 不切换", () => {
+    const view = render(() => (
+      <Accordion disabled>
+        <AccordionItem value="a">
+          <AccordionTrigger nativeButton={false} aria-label="展开">
+            标题
+          </AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const trigger = view.container.querySelector<HTMLElement>(
+      "[data-accordion-trigger]",
+    )!;
+
+    flush();
+    expect(trigger).toHaveAttribute("tabindex", "-1");
+    expect(trigger).toHaveAttribute("aria-disabled", "true");
+
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    flush();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("nativeButton=false 时用户 onKeyDown 可取消，其他键不切换", () => {
+    const onKeyDown = vi.fn((event: KeyboardEvent) =>
+      event.key === "Enter" ? event.preventDefault() : undefined,
+    );
+    const view = render(() => (
+      <Accordion>
+        <AccordionItem value="a">
+          <AccordionTrigger nativeButton={false} onKeyDown={onKeyDown}>
+            标题
+          </AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const trigger = view.container.querySelector<HTMLElement>(
+      "[data-accordion-trigger]",
+    )!;
+
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    flush();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.keyDown(trigger, { key: "a" });
+    flush();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(onKeyDown).toHaveBeenCalledTimes(2);
+  });
+
+  it("原生 button 的 onKeyDown 只组合用户处理器，不重复切换", () => {
+    const onKeyDown = vi.fn();
+    const view = render(() => (
+      <Accordion>
+        <AccordionItem value="a">
+          <AccordionTrigger onKeyDown={onKeyDown}>标题</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const trigger = view.container.querySelector<HTMLElement>(
+      "[data-accordion-trigger]",
+    )!;
+
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    flush();
+
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("aria-label 落在 button 上，读屏能读到触发器", () => {
+    const view = render(() => (
+      <Accordion>
+        <AccordionItem value="a">
+          <AccordionTrigger aria-label="更多操作">标题</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const button = view.container.querySelector<HTMLButtonElement>(
+      "[data-accordion-trigger]",
+    )!;
+    const heading = view.container.querySelector("h3")!;
+
+    flush();
+
+    expect(button).toHaveAccessibleName("更多操作");
+    expect(heading).not.toHaveAttribute("aria-label");
   });
 
   it("受控 value 变化时状态跟着变", () => {

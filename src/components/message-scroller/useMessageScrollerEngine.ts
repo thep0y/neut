@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onSettled, untrack } from "solid-js";
+import { createSignal } from "solid-js";
 import type {
   MessageScrollerContextValue,
   MessageScrollerItemEntry,
@@ -9,17 +9,7 @@ import { createAnchoring } from "./message-scroller.anchoring";
 import { createScrollCommands } from "./message-scroller.commands";
 import { createScrollState } from "./message-scroller.scroll-state";
 import { createVisibility } from "./message-scroller.visibility";
-
-/** 会让界面「让位」的键盘滚动键 */
-const NAV_KEYS = new Set([
-  "ArrowDown",
-  "ArrowUp",
-  "End",
-  "Home",
-  "PageDown",
-  "PageUp",
-  " ",
-]);
+import { useMessageScrollerEffects } from "./useMessageScrollerEffects";
 
 /**
  * MessageScroller 的滚动引擎（headless，行为对齐 `@shadcn/react`）：
@@ -153,101 +143,21 @@ export function useMessageScrollerEngine(
     setSpacerSignal(element);
   };
 
-  // 内容观察：初次定位 / prepend 保位 / 新回合锚定 / 跟随 / 尺寸。
-  // compute 显式读取 helper 会用到的响应式来源（内容元素、spacer、props），
-  // 保证重跑条件与拆分前一致；命令式接线本身放在 apply（未跟踪）里执行。
-  createEffect(
-    () => ({ root: content(), spacer: spacer(), options: optionDeps() }),
-    ({ root }) => {
-      if (!root) return;
-
-      untrack(handleContentChange);
-
-      const mutation =
-        typeof MutationObserver !== "undefined"
-          ? new MutationObserver(() => handleContentChange())
-          : null;
-      mutation?.observe(root, { childList: true });
-
-      // 已有行切换 scrollAnchor（dataset 变化）也要重新锚定
-      const anchorMutation =
-        typeof MutationObserver !== "undefined"
-          ? new MutationObserver(() => handleContentChange())
-          : null;
-      anchorMutation?.observe(root, {
-        attributes: true,
-        attributeFilter: ["data-scroll-anchor"],
-        subtree: true,
-      });
-
-      let frame = 0;
-      const resize =
-        typeof ResizeObserver !== "undefined"
-          ? new ResizeObserver(() => {
-              window.cancelAnimationFrame(frame);
-              frame = window.requestAnimationFrame(handleResize);
-            })
-          : null;
-      resize?.observe(root);
-
-      return () => {
-        mutation?.disconnect();
-        anchorMutation?.disconnect();
-        resize?.disconnect();
-        window.cancelAnimationFrame(frame);
-      };
+  useMessageScrollerEffects({
+    content,
+    viewport,
+    spacer,
+    optionDeps,
+    handleContentChange,
+    handleResize,
+    syncAfterScroll,
+    releaseFollow,
+    ensureVisibilityObserver: visibility.ensureObserver,
+    dispose: () => {
+      anchoring.dispose();
+      scrollState.dispose();
+      visibility.dispose();
     },
-  );
-
-  // 视口：scroll / 用户滚动意图 / 尺寸。compute 读取 viewport 与 helper 依赖的
-  // 响应式来源，监听器接线放在 apply（未跟踪）里执行，解绑由 apply 返回。
-  createEffect(
-    () => ({
-      vp: viewport(),
-      content: content(),
-      spacer: spacer(),
-      options: optionDeps(),
-    }),
-    ({ vp }) => {
-      if (!vp) return;
-      untrack(() => visibility.ensureObserver());
-
-      const onScroll = () => syncAfterScroll();
-      const onIntent = () => releaseFollow();
-      const onKeyDown = (event: KeyboardEvent) => {
-        if (NAV_KEYS.has(event.key)) releaseFollow();
-      };
-      vp.addEventListener("scroll", onScroll, { passive: true });
-      vp.addEventListener("wheel", onIntent, { passive: true });
-      vp.addEventListener("touchmove", onIntent, { passive: true });
-      vp.addEventListener("keydown", onKeyDown);
-
-      let frame = 0;
-      const resize =
-        typeof ResizeObserver !== "undefined"
-          ? new ResizeObserver(() => {
-              window.cancelAnimationFrame(frame);
-              frame = window.requestAnimationFrame(handleResize);
-            })
-          : null;
-      resize?.observe(vp);
-
-      return () => {
-        vp.removeEventListener("scroll", onScroll);
-        vp.removeEventListener("wheel", onIntent);
-        vp.removeEventListener("touchmove", onIntent);
-        vp.removeEventListener("keydown", onKeyDown);
-        resize?.disconnect();
-        window.cancelAnimationFrame(frame);
-      };
-    },
-  );
-
-  // 引擎级清理：组件卸载时撤销排队帧、计时器与观察器（setup 只有 teardown，故直接返回）
-  onSettled(() => () => {
-    anchoring.dispose();
-    scrollState.dispose();
-    visibility.dispose();
   });
 
   return {

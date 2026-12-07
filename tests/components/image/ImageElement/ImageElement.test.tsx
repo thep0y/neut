@@ -58,6 +58,14 @@ describe("ImageElement - 渲染", () => {
     ).toBe("sync");
   });
 
+  it("decoding 显式 undefined 时仍按 async", () => {
+    flush();
+
+    expect(
+      renderElement({ decoding: undefined }).img().getAttribute("decoding"),
+    ).toBe("async");
+  });
+
   it("fill 模式把 data-nimg 标成 fill", () => {
     flush();
     expect(renderElement({ fill: true }).img().getAttribute("data-nimg")).toBe(

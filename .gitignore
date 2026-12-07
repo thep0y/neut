@@ -4,6 +4,7 @@ dist
 .vercel
 .netlify
 .vinxi
+.tmp
 app.config.timestamp_*.js
 
 # 测试覆盖率报告（vitest --coverage 生成物）

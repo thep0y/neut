@@ -15,10 +15,10 @@ export const Dialog = (props: DialogProps) => {
     "children",
   );
 
-  // 内部动画控制信号（非受控模式）；writable derived signal 让 defaultOpen
-  // 仍可派生，同时允许 setInternalOpen 覆盖本地编辑。
+  // 内部动画控制信号（非受控模式）。defaultOpen 只读一次，
+  // 用户操作后父组件再改 default 不应覆盖本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    () => props.defaultOpen ?? false,
+    props.defaultOpen ?? false,
   );
   // 实际动画控制状态：优先取受控 open，否则取内部状态
   const open = createMemo(() =>

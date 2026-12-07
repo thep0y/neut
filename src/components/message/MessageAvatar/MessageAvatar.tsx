@@ -6,7 +6,7 @@ import type { MessageAvatarProps } from "./MessageAvatar.types";
  * 头像槽：贴消息底部；当消息带 MessageFooter 时上移，与消息主体对齐。
  */
 export function MessageAvatar(props: MessageAvatarProps) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   return (
     <div
       {...rest}
@@ -17,6 +17,8 @@ export function MessageAvatar(props: MessageAvatarProps) {
           props.class,
         ),
       ]}
-    />
+    >
+      {props.children}
+    </div>
   );
 }

@@ -36,6 +36,13 @@ describe("Avatar - 结构与属性", () => {
     expect(element.className).toContain("group/avatar");
   });
 
+  it("size 显式 undefined 时仍按 md", () => {
+    const { container } = render(() => <Avatar size={undefined} />);
+    flush();
+
+    expect(avatarOf(container)?.getAttribute("data-size")).toBe("md");
+  });
+
   it("size 可覆盖（sm / lg 影响尺寸类）", () => {
     const small = render(() => <Avatar size="sm" />);
     flush();

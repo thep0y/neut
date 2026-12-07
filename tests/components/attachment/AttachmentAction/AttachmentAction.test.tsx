@@ -28,6 +28,21 @@ describe("AttachmentAction - 默认值", () => {
     expect(container.querySelector('[data-slot="button"]')).toBeNull();
   });
 
+  it("variant/size 显式 undefined 时仍用 ghost + xs", () => {
+    const { container } = render(() => (
+      <AttachmentAction
+        variant={undefined}
+        size={undefined}
+        aria-label="移除"
+      />
+    ));
+    const element = actionOf(container);
+    flush();
+
+    expect(element.classList.contains("hover:bg-muted")).toBe(true);
+    expect(element.classList.contains("h-6")).toBe(true);
+  });
+
   it("默认 variant=ghost、size=xs", () => {
     const { container } = render(() => <AttachmentAction aria-label="移除" />);
     const element = actionOf(container);

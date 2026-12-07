@@ -9,6 +9,11 @@ export type { ChangeEventDetails } from "./create-change-event-details";
 export { toKebabCase } from "./string";
 export { clamp } from "./number";
 export {
+  FLOATING_CONTENT_SELECTOR,
+  NESTED_FLOATING_CONTENT_SELECTOR,
+  isInsideFloatingLayer,
+} from "./floating-layer";
+export {
   createRovingNavigation,
   computeNextIndex,
   ROVING_NAV_KEYS,

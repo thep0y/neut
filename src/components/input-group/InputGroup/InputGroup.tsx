@@ -3,7 +3,7 @@ import type { InputGroupProps } from "./InputGroup.types";
 import { cn } from "~/utils";
 
 export const InputGroup = (props: InputGroupProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
   return (
     <div
       data-slot="input-group"
@@ -15,6 +15,8 @@ export const InputGroup = (props: InputGroupProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

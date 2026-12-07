@@ -4,7 +4,7 @@ import type { QuestionnaireChoicesProps } from "../questionnaire.types";
 
 /** 底部操作区:Previous 左对齐,Skip/Next/Submit 右对齐 */
 export function QuestionnaireActions(props: QuestionnaireChoicesProps) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   return (
     <div
       {...rest}
@@ -15,6 +15,8 @@ export function QuestionnaireActions(props: QuestionnaireChoicesProps) {
           props.class,
         ),
       ]}
-    />
+    >
+      {props.children}
+    </div>
   );
 }

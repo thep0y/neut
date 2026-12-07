@@ -21,6 +21,7 @@ export function createRowModel<TData>(options: {
   sortedRows: Accessor<Row<TData>[]>;
   pageRows: Accessor<Row<TData>[]>;
   pageCount: Accessor<number>;
+  pageIndex: Accessor<number>;
 } {
   const { state } = options;
 
@@ -94,5 +95,5 @@ export function createRowModel<TData>(options: {
     return sortedRows().slice(start, start + pageSize);
   });
 
-  return { filteredRows, sortedRows, pageRows, pageCount };
+  return { filteredRows, sortedRows, pageRows, pageCount, pageIndex };
 }

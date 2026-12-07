@@ -4,7 +4,7 @@ import { classes } from "./BreadcrumbPage.styles";
 import { cn } from "~/utils";
 
 export const BreadcrumbPage = (props: BreadcrumbPageProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <span
@@ -14,6 +14,8 @@ export const BreadcrumbPage = (props: BreadcrumbPageProps) => {
       aria-current="page"
       class={[cn(classes, props.class)]}
       {...others}
-    />
+    >
+      {props.children}
+    </span>
   );
 };

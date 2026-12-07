@@ -16,6 +16,21 @@ describe("Button", () => {
     expect(button.textContent).toContain("保存");
   });
 
+  it("不再生成无用的默认 id", () => {
+    const { container } = render(() => <Button>保存</Button>);
+
+    expect(container.querySelector("button")).not.toHaveAttribute("id");
+  });
+
+  it("icon-only 用 aria-label 命名，不再渲染重复的 sr-only 文本", () => {
+    const { getByRole, container } = render(() => (
+      <Button icon={<span data-testid="icon" />} aria-label="关闭" />
+    ));
+
+    expect(getByRole("button", { name: "关闭" })).not.toBeNull();
+    expect(container.querySelector(".sr-only")).toBeNull();
+  });
+
   it("component=a 时渲染锚点并透传 href", () => {
     const { container } = render(() => (
       <Button component="a" href="/docs">

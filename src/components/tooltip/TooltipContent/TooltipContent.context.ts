@@ -1,6 +1,6 @@
 import { createRequiredContext } from "~/utils/context";
 import type { Accessor } from "solid-js";
-import type { MiddlewareData, Placement } from "~/lib";
+import type { ElementRects, MiddlewareData, Placement } from "~/lib";
 
 export interface TooltipContentContextValue {
   /** createPositioner 产出的 middlewareData，TooltipArrow 从里面取 arrow 中间件算好的偏移量 */
@@ -9,6 +9,8 @@ export interface TooltipContentContextValue {
   reference: Accessor<Element | undefined>;
   /** 浮层元素访问器，用于把 arrow middleware 的 x 换算成左右对齐偏移 */
   floating: Accessor<HTMLElement | undefined>;
+  /** positioner 最近一次测量结果；生产路径优先用它，避免箭头渲染时读 gBCR */
+  rects?: Accessor<ElementRects | undefined>;
   /** 经过 flip 调整后的最终 placement，决定箭头贴哪条边、朝哪个方向 */
   placement: Accessor<Placement>;
   /** TooltipArrow 挂载时用来把自己的 DOM 节点注册给 arrow middleware（Element 而不是 HTMLElement，兼容 SVG 箭头） */

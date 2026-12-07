@@ -98,6 +98,36 @@ describe("ContextMenuTrigger - 渲染与多态", () => {
     flush();
     expect(onContextMenu).toHaveBeenCalledTimes(1);
   });
+
+  it("用户 onContextMenu preventDefault 时不打开", () => {
+    render(() => (
+      <ContextMenu>
+        <ContextMenuTrigger onContextMenu={(event) => event.preventDefault()}>
+          区域
+        </ContextMenuTrigger>
+      </ContextMenu>
+    ));
+
+    fireEvent.contextMenu(triggerEl());
+    flush();
+
+    expect(triggerEl()).not.toHaveAttribute("data-popup-open");
+  });
+
+  it("用户 onKeyDown preventDefault 时不打开", () => {
+    render(() => (
+      <ContextMenu>
+        <ContextMenuTrigger onKeyDown={(event) => event.preventDefault()}>
+          区域
+        </ContextMenuTrigger>
+      </ContextMenu>
+    ));
+
+    fireEvent.keyDown(triggerEl(), { key: "F10", shiftKey: true });
+    flush();
+
+    expect(triggerEl()).not.toHaveAttribute("data-popup-open");
+  });
 });
 
 describe("ContextMenuTrigger - 打开状态属性", () => {

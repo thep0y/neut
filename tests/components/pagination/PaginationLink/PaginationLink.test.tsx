@@ -26,6 +26,16 @@ describe("PaginationLink - 结构与状态", () => {
     expect(link.hasAttribute("aria-current")).toBe(false);
   });
 
+  it("size 显式 undefined 时仍按 md", () => {
+    const { container } = render(() => (
+      <PaginationLink size={undefined}>1</PaginationLink>
+    ));
+    const link = linkOf(container)!;
+    flush();
+
+    expect(link).toHaveAttribute("data-size", "md");
+  });
+
   it("激活时 aria-current=page 且用 outline 变体", () => {
     const { container } = render(() => (
       <PaginationLink isActive>2</PaginationLink>

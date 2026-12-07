@@ -27,6 +27,20 @@ describe("SidebarMenuSubButton", () => {
     expect(button()).toHaveAttribute("href", "/x");
   });
 
+  it("isActive/size 显式 undefined 时仍按默认值", () => {
+    render(() => (
+      <SidebarMenuSubButton isActive={undefined} size={undefined} href="/x">
+        子按钮
+      </SidebarMenuSubButton>
+    ));
+    flush();
+
+    expect(button().tagName).toBe("A");
+    expect(button()).toHaveAttribute("data-size", "md");
+    expect(button()).toHaveAttribute("data-active", "false");
+    expect(button()).toHaveTextContent("子按钮");
+  });
+
   it("isActive 为 true 时输出 data-active=true", () => {
     render(() => <SidebarMenuSubButton isActive>当前</SidebarMenuSubButton>);
 

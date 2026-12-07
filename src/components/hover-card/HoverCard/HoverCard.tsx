@@ -18,7 +18,7 @@ const DEFAULT_CLOSE_DELAY = 300;
  */
 export function HoverCard(props: HoverCardProps): JSX.Element {
   const [internalOpen, setInternalOpen] = createSignal(
-    () => props.defaultOpen ?? false,
+    props.defaultOpen ?? false,
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

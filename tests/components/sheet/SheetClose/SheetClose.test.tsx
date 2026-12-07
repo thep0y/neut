@@ -28,6 +28,26 @@ function expectedClass(opts: {
 }
 
 describe("SheetClose - 默认关闭按钮", () => {
+  it("variant/size 显式 undefined 时仍用 ghost + sm", () => {
+    const { getByRole } = renderIn(() => (
+      <SheetClose variant={undefined} size={undefined} />
+    ));
+    const close = getByRole("button", { name: "Close" });
+    flush();
+
+    expect(close).toHaveClass(
+      ...expectedClass({ variant: "ghost", iconSize: "sm" }),
+    );
+  });
+
+  it("可覆盖图标按钮的 aria-label", () => {
+    const { getByRole } = renderIn(() => <SheetClose aria-label="关闭" />);
+
+    flush();
+
+    expect(getByRole("button", { name: "关闭" })).toBeInTheDocument();
+  });
+
   it("没有 children 与 icon 时渲染带 aria-label 的图标按钮", () => {
     const { getByRole } = renderIn(() => <SheetClose />);
     const close = getByRole("button", { name: "Close" });
@@ -46,6 +66,21 @@ describe("SheetClose - 默认关闭按钮", () => {
     expect(close).toHaveClass(
       ...expectedClass({ variant: "ghost", iconSize: "sm" }),
     );
+  });
+
+  it("用户 onClick preventDefault 时不关闭", () => {
+    const setOpen = vi.fn();
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const { getByRole } = renderIn(
+      () => <SheetClose onClick={onClick} aria-label="取消" />,
+      { open: true, setOpen },
+    );
+
+    fireEvent.click(getByRole("button", { name: "取消" }));
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(setOpen).not.toHaveBeenCalled();
   });
 
   it("点击图标按钮关闭面板", () => {
@@ -92,7 +127,7 @@ describe("SheetClose - 自定义内容", () => {
     expect(close.querySelector("svg")).toBeNull();
   });
 
-  it("点击时先关闭面板、再调用用户自己的 onClick", () => {
+  it("点击时先调用用户 onClick、再关闭面板", () => {
     const setOpen = vi.fn();
     const onClick = vi.fn();
     const { getByRole } = renderIn(
@@ -108,8 +143,8 @@ describe("SheetClose - 自定义内容", () => {
     flush();
     expect(onClick).toHaveBeenCalledTimes(1);
     flush();
-    expect(setOpen.mock.invocationCallOrder[0]).toBeLessThan(
-      onClick.mock.invocationCallOrder[0],
+    expect(onClick.mock.invocationCallOrder[0]).toBeLessThan(
+      setOpen.mock.invocationCallOrder[0],
     );
   });
 

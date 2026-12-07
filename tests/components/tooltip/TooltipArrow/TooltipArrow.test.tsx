@@ -123,6 +123,38 @@ describe("TooltipArrow - context 驱动的方向与偏移", () => {
     expect(arrow.style.getPropertyValue("--arrow-offset")).toBe("29px");
   });
 
+  it("有 rects 时用 positioner 测量值，不再读 gBCR", () => {
+    const reference = document.createElement("div");
+    const floating = document.createElement("div");
+    const referenceRect = vi.spyOn(reference, "getBoundingClientRect");
+    const floatingRect = vi.spyOn(floating, "getBoundingClientRect");
+    const value: TooltipContentContextValue = {
+      middlewareData: () => ({ arrow: { x: 24, side: "top" } }),
+      reference: () => reference,
+      floating: () => floating,
+      rects: () => ({
+        reference: { x: 0, y: 0, width: 60, height: 30 },
+        floating: { x: 0, y: 0, width: 200, height: 100 },
+      }),
+      placement: () => "top-start",
+      setArrowElement: vi.fn(),
+      animationState: () => "open",
+    };
+
+    const { container } = render(() => (
+      <TooltipContentContext value={value}>
+        <TooltipArrow />
+      </TooltipContentContext>
+    ));
+    const arrow = arrowFrom(container);
+
+    flush();
+
+    expect(arrow.style.getPropertyValue("--arrow-offset")).toBe("29px");
+    expect(referenceRect).not.toHaveBeenCalled();
+    expect(floatingRect).not.toHaveBeenCalled();
+  });
+
   it("把自己注册给 arrow middleware，并透传 class", () => {
     const { container, setArrowElement } = renderArrow({ class: "my-arrow" });
     const arrow = arrowFrom(container);

@@ -8,7 +8,7 @@ export function EmptyMedia(
     variant?: "default" | "icon";
   },
 ) {
-  const rest = omit(props, "variant", "class");
+  const rest = omit(props, "variant", "class", "children");
   return (
     <div
       data-slot="empty-icon"
@@ -20,6 +20,8 @@ export function EmptyMedia(
         }),
       )}
       {...rest}
-    />
+    >
+      {props.children}
+    </div>
   );
 }

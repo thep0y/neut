@@ -37,6 +37,20 @@ describe("AlertDialogCancel", () => {
     );
   });
 
+  it("variant/size 显式 undefined 时仍用 outline + md", () => {
+    const { getByRole } = renderIn(() => (
+      <AlertDialogCancel variant={undefined} size={undefined}>
+        取消
+      </AlertDialogCancel>
+    ));
+    const cancel = getByRole("button", { name: "取消" });
+    flush();
+
+    expect(cancel).toHaveClass(
+      ...cn(buttonStyles({ variant: "outline", size: "md" })).split(" "),
+    );
+  });
+
   it("支持 Solid bound handler 数组（不会静默不执行）", () => {
     const handler = vi.fn();
     const setOpen = vi.fn();
@@ -58,6 +72,21 @@ describe("AlertDialogCancel", () => {
     expect(setOpen).toHaveBeenCalledWith(false);
 
     flush();
+  });
+
+  it("用户 onClick preventDefault 时不关闭", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const setOpen = vi.fn();
+    const { getByRole } = renderIn(
+      () => <AlertDialogCancel onClick={onClick}>取消</AlertDialogCancel>,
+      { open: true, setOpen },
+    );
+
+    fireEvent.click(getByRole("button", { name: "取消" }));
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(setOpen).not.toHaveBeenCalled();
   });
 
   it("用户传入的 variant/size 覆盖默认值", () => {

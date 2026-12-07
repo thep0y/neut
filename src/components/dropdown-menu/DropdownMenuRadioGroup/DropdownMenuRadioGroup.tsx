@@ -21,10 +21,8 @@ export function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps) {
     "disabled",
   );
 
-  // 默认值用 writable derived signal，setter 覆盖成本地选中项。
-  const [internalValue, setInternalValue] = createSignal(
-    () => props.defaultValue,
-  );
+  // 默认值只读一次作为初始值，setter 覆盖成本地选中项。
+  const [internalValue, setInternalValue] = createSignal(props.defaultValue);
   const value = createMemo(() =>
     props.value !== undefined ? props.value : internalValue(),
   );

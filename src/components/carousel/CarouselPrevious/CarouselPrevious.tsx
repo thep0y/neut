@@ -1,5 +1,5 @@
 import { ChevronLeft } from "@lucide/solid";
-import { omit, merge } from "solid-js";
+import { omit } from "solid-js";
 import { Button } from "~/components/button";
 import type { MouseEventHandler } from "~/types";
 import { callEventHandler, cn } from "~/utils";
@@ -8,8 +8,17 @@ import type { CarouselPreviousProps } from "./CarouselPrevious.types";
 
 export const CarouselPrevious = (props: CarouselPreviousProps) => {
   const { scrollPrev, canScrollPrev, orientation } = useCarouselContext();
-  const merged = merge({ variant: "outline", size: "sm" } as const, props);
-  const others = omit(merged, "class", "onClick", "aria-label");
+  const variant = () => props.variant ?? "outline";
+  const size = () => props.size ?? "sm";
+  const others = omit(
+    props,
+    "class",
+    "onClick",
+    "aria-label",
+    "variant",
+    "size",
+    "disabled",
+  );
 
   /**
    * 先调用调用方的 onClick（支持 Solid 的 [handler, data] 形式），
@@ -19,7 +28,7 @@ export const CarouselPrevious = (props: CarouselPreviousProps) => {
   const handleClick: MouseEventHandler<"button"> = (event) => {
     // event 在类型上已必填（Solid 的点击事件一定有事件对象），
     // 因此不再需要 `if (!event) return` 这种永远不成立的守卫。
-    callEventHandler(merged.onClick, event);
+    callEventHandler(props.onClick, event);
     if (event.defaultPrevented) return;
     scrollPrev();
   };
@@ -35,12 +44,14 @@ export const CarouselPrevious = (props: CarouselPreviousProps) => {
           orientation() === "horizontal"
             ? "top-1/2 -left-12 -translate-y-1/2"
             : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
-          merged.class,
+          props.class,
         ),
       ]}
-      disabled={!canScrollPrev()}
+      variant={variant()}
+      size={size()}
+      disabled={props.disabled || !canScrollPrev()}
       onClick={handleClick}
-      aria-label={merged["aria-label"] ?? "Previous slide"}
+      aria-label={props["aria-label"] ?? "Previous slide"}
       icon={<ChevronLeft class="cn-rtl-flip" />}
       {...others}
     />

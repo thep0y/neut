@@ -1,4 +1,4 @@
-import { Show, merge } from "solid-js";
+import { Show, omit } from "solid-js";
 import { X } from "@lucide/solid";
 import { Button } from "~/components/button";
 import { callEventHandler } from "~/utils";
@@ -12,26 +12,37 @@ import type { SheetCloseProps } from "../sheet.types";
 export const SheetClose = (props: SheetCloseProps) => {
   const { setOpen } = useDialogContext();
 
-  const merged = merge({ variant: "ghost", size: "sm" } as const, props);
+  const variant = () => props.variant ?? "ghost";
+  const size = () => props.size ?? "sm";
+  const others = omit(props, "onClick");
 
   const handleClick = (event: MouseEvent) => {
+    // 用户处理器先执行；preventDefault 表示调用方自己处理关闭。
+    callEventHandler(props.onClick, event);
+    if (event.defaultPrevented) return;
     setOpen(false, "close-press", event);
-    // 透传事件（此前 `merged.onClick?.()` 会让用户回调收到 undefined）
-    callEventHandler(merged.onClick, event);
   };
 
   return (
     <Show
-      when={!merged.icon && !merged.children}
+      when={!props.icon && !props.children}
       fallback={
-        <Button {...merged} data-slot="sheet-close" onClick={handleClick} />
+        <Button
+          {...others}
+          variant={variant()}
+          size={size()}
+          data-slot="sheet-close"
+          onClick={handleClick}
+        />
       }
     >
       <Button
-        {...merged}
+        {...others}
+        variant={variant()}
+        size={size()}
         data-slot="sheet-close"
         icon={<X />}
-        aria-label="Close"
+        aria-label={props["aria-label"] ?? "Close"}
         onClick={handleClick}
       />
     </Show>

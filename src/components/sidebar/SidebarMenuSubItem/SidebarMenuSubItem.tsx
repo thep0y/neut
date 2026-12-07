@@ -3,7 +3,7 @@ import type { SidebarMenuSubItemProps } from "./SidebarMenuSubItem.types";
 import { cn } from "~/utils";
 
 export const SidebarMenuSubItem = (props: SidebarMenuSubItemProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <li
@@ -11,6 +11,8 @@ export const SidebarMenuSubItem = (props: SidebarMenuSubItemProps) => {
       data-sidebar="menu-sub-item"
       class={[cn("group/menu-sub-item relative", props.class)]}
       {...others}
-    />
+    >
+      {props.children}
+    </li>
   );
 };

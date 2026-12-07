@@ -18,10 +18,22 @@ import { SheetTrigger } from "~/components/sheet/SheetTrigger/SheetTrigger";
  * SheetContent 复用 DialogSurface：遮罩是 DialogOverlay（data-slot=dialog-overlay）、
  * Portal 是 DialogPortal，关闭后同样保留挂载直到退场动画（jsdom 不触发 animationend）。
  */
-function Composed(props: { sheet?: SheetProps; side?: "left" | "right" } = {}) {
+function Composed(
+  props: {
+    sheet?: SheetProps;
+    side?: "left" | "right";
+    triggerOnClick?: (event: MouseEvent) => void;
+  } = {},
+) {
   return (
-    <Sheet {...props.sheet}>
-      <SheetTrigger>打开面板</SheetTrigger>
+    <Sheet
+      open={props.sheet?.open}
+      defaultOpen={props.sheet?.defaultOpen}
+      onOpenChange={props.sheet?.onOpenChange}
+      lockScroll={props.sheet?.lockScroll}
+      dismissOnEscape={props.sheet?.dismissOnEscape}
+    >
+      <SheetTrigger onClick={props.triggerOnClick}>打开面板</SheetTrigger>
       <SheetContent side={props.side}>
         <SheetHeader>
           <SheetTitle>面板标题</SheetTitle>
@@ -65,6 +77,22 @@ describe("sheet 集成 - 打开与关闭流程", () => {
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
     flush();
     expect(trigger()).toHaveAttribute("data-state", "closed");
+  });
+
+  it("用户 onClick preventDefault 时 trigger 不打开", async () => {
+    const onOpenChange = vi.fn();
+    render(() => (
+      <Composed
+        sheet={{ onOpenChange }}
+        triggerOnClick={(event) => event.preventDefault()}
+      />
+    ));
+    const user = userEvent.setup();
+
+    await user.click(trigger());
+    flush();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it("点击 trigger 打开：渲染 dialog 与遮罩，并回调 onOpenChange(true)", async () => {

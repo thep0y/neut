@@ -6,12 +6,8 @@ import type { ValidComponent } from "@solidjs/web";
 export interface UseDialogTriggerResult {
   open: () => boolean;
   isDisabled: () => boolean;
-  /**
-   * 把打开 Dialog 的 click 监听器绑定到真正的 DOM 元素上（通过 ref 调用）。
-   * 使用 addEventListener 而不是 JSX 的 onClick prop，是为了不占用 onClick——
-   * 调用方自己传的 onClick 不会被覆盖，两者都会触发。
-   */
-  attachListeners: (el: Element) => () => void;
+  /** 内部 click 行为；组件已先检查 defaultPrevented。 */
+  handleClick: () => void;
 }
 
 export function useDialogTrigger<T extends ValidComponent>(
@@ -21,19 +17,10 @@ export function useDialogTrigger<T extends ValidComponent>(
 
   const isDisabled = () => !!props().disabled;
 
-  const attachListeners = (el: Element) => {
-    const onClick = () => {
-      if (isDisabled()) return;
-      if (open()) return;
-      setOpen(true, "trigger-press");
-    };
-
-    el.addEventListener("click", onClick);
-
-    return () => {
-      el.removeEventListener("click", onClick);
-    };
+  const handleClick = () => {
+    if (isDisabled() || open()) return;
+    setOpen(true, "trigger-press");
   };
 
-  return { open, isDisabled, attachListeners };
+  return { open, isDisabled, handleClick };
 }

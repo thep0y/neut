@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { cn } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import { useMenuActionItem } from "../context-menu.items";
 import { contextMenuItemClass } from "../context-menu.styles";
 import type { ContextMenuItemProps } from "./ContextMenuItem.types";
@@ -18,6 +18,7 @@ export function ContextMenuItem(props: ContextMenuItemProps) {
     "disabled",
     "label",
     "closeOnClick",
+    "id",
     "onClick",
   );
 
@@ -26,7 +27,7 @@ export function ContextMenuItem(props: ContextMenuItemProps) {
     disabled: () => !!props.disabled,
     label: () => props.label,
     shouldClose: () => props.closeOnClick !== false,
-    onClick: (event) => props.onClick?.(event),
+    onClick: (event) => callEventHandler(props.onClick, event),
   });
 
   return (

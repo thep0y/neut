@@ -3,7 +3,7 @@ import { cn } from "~/utils";
 import type { ItemGroupProps } from "./ItemGroup.types";
 
 export const ItemGroup = (props: ItemGroupProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <div
@@ -16,6 +16,8 @@ export const ItemGroup = (props: ItemGroupProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

@@ -1,5 +1,9 @@
 import { createEffect, createMemo, createSignal } from "solid-js";
 import { useEscapeLayer } from "~/hooks";
+import {
+  isInsideFloatingLayer,
+  NESTED_FLOATING_CONTENT_SELECTOR,
+} from "~/utils";
 import { createPositioner, type Positioner } from "~/lib";
 import { usePopoverContext } from "../Popover/Popover.context";
 import {
@@ -63,22 +67,6 @@ export function usePopoverContent(
     },
   );
 
-  /**
-   * 二级浮层（Select/Combobox/菜单/嵌套 Popover）都 Portal 到 body，
-   * 从父 Popover 的 DOM 子树看是“外部”。点击这些浮层内部时不能关掉父层。
-   */
-  const NESTED_FLOATING_SELECTOR = [
-    '[data-slot="select-content"]',
-    '[data-slot="combobox-content"]',
-    '[data-slot="dropdown-menu-content"]',
-    '[data-slot="dropdown-menu-sub-content"]',
-    '[data-slot="context-menu-content"]',
-    '[data-slot="context-menu-sub-content"]',
-    '[data-slot="popover-content"]',
-    '[data-slot="hover-card-content"]',
-    '[data-slot="tooltip-content"]',
-  ].join(",");
-
   // 打开期间绑定 document 级监听：点击外部关闭（Escape 走 useEscapeLayer 的层栈）。
   createEffect(
     () => ctx.open(),
@@ -87,10 +75,9 @@ export function usePopoverContent(
 
       const onPointerDown = (e: PointerEvent) => {
         const target = e.target as Node;
-        const targetElement =
-          target instanceof Element ? target : target?.parentElement;
-        const insideNestedFloating = !!targetElement?.closest(
-          NESTED_FLOATING_SELECTOR,
+        const insideNestedFloating = isInsideFloatingLayer(
+          target,
+          NESTED_FLOATING_CONTENT_SELECTOR,
         );
         if (
           !insideNestedFloating &&

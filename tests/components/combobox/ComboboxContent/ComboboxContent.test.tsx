@@ -80,16 +80,27 @@ describe("ComboboxContent - 渲染", () => {
     expect(content).toHaveAttribute("data-align", "center");
   });
 
-  it("class 透传且 children 渲染在内容层内", () => {
+  it("class 合并内置类名，children 渲染在内容层内", () => {
     renderContent({}, { class: "my-content" });
 
     const content = bySlot("combobox-content");
     flush();
     expect(content).toHaveClass("my-content");
+    expect(content).toHaveClass("group/combobox-content");
     flush();
     expect(
       bySlot("combobox-list")?.closest('[data-slot="combobox-content"]'),
     ).toBe(content);
+  });
+
+  it("style 与内置定位/尺寸样式合并，不覆盖 position/overflow", () => {
+    renderContent({}, { style: { color: "red" } });
+
+    const content = bySlot("combobox-content") as HTMLElement;
+    flush();
+    expect(content.style.color).toBe("red");
+    expect(content.style.position).toBe("relative");
+    expect(content.style.overflow).toBe("hidden");
   });
 
   it("内容宽度取 positioner 的 matchWidth", () => {

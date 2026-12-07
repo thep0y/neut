@@ -30,6 +30,16 @@ describe("ButtonGroupSeparator", () => {
     expect(element.classList.contains("data-vertical:h-auto")).toBe(true);
   });
 
+  it("orientation 显式 undefined 时仍按 vertical", () => {
+    const { container } = render(() => (
+      <ButtonGroupSeparator orientation={undefined} />
+    ));
+    const element = separatorOf(container);
+    flush();
+
+    expect(element.getAttribute("data-orientation")).toBe("vertical");
+  });
+
   it("orientation=horizontal 时切到水平分隔线（双向）", () => {
     const { container } = render(() => (
       <ButtonGroupSeparator orientation="horizontal" />

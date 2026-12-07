@@ -28,15 +28,15 @@ type NativeInputProps = JSX.IntrinsicElements["input"];
 
 interface NumberInputSpecifics {
   type: "number";
-  onChange?: (value: number) => void;
-  onInput?: (value: number) => void;
+  onChange?: (value: number, event: Event) => void;
+  onInput?: (value: number, event: Event) => void;
   defaultValue?: number;
 }
 
 interface TextInputSpecifics {
   type?: Exclude<InputType, "number">;
-  onChange?: (value: string) => void;
-  onInput?: (value: string) => void;
+  onChange?: (value: string, event: Event) => void;
+  onInput?: (value: string, event: Event) => void;
   defaultValue?: string;
 }
 

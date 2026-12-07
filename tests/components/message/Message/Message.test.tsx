@@ -23,6 +23,13 @@ describe("Message - 默认值与 align", () => {
     expect(element.classList.contains("group/message")).toBe(true);
   });
 
+  it("align 显式 undefined 时仍按 start", () => {
+    const { container } = render(() => <Message align={undefined} />);
+    flush();
+
+    expect(messageOf(container).getAttribute("data-align")).toBe("start");
+  });
+
   it("align=end 写到 data-align 并反转整行", () => {
     const { container } = render(() => <Message align="end" />);
     const element = messageOf(container);

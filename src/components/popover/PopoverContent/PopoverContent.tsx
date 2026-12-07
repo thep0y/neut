@@ -13,7 +13,9 @@ import type { PopoverContentProps } from "./PopoverContent.types";
  * 当前实现打开时挂载、关闭时直接卸载；进场动画由 data-open + RAF 驱动。
  */
 export function PopoverContent(props: PopoverContentProps) {
-  const { ctx, pos, animationState } = usePopoverContent(() => props);
+  const { ctx, pos, animationState, isVisible } = usePopoverContent(
+    () => props,
+  );
   const [contentEl, setContentEl] = createSignal<HTMLElement>();
   // 关闭时先保留挂载播退场动画，animationend 或 300ms 兜底后才卸载。
   const mounted = usePresence({
@@ -47,6 +49,7 @@ export function PopoverContent(props: PopoverContentProps) {
     "class",
     "style",
     "children",
+    "id",
     "onKeyDown",
   );
 
@@ -67,7 +70,8 @@ export function PopoverContent(props: PopoverContentProps) {
           style={{
             ...pos.floatingStyles(),
             "z-index": 50,
-            opacity: pos.isPositioned() ? 1 : 0,
+            opacity: Number(isVisible()) * Number(pos.isPositioned()),
+            "pointer-events": isVisible() ? "auto" : "none",
           }}
         >
           <div

@@ -60,6 +60,8 @@ export interface SelectContextValue<
   setFloating: (el: HTMLElement | undefined) => void;
   /** 已注册的选项列表（响应式 store），SelectContent/SelectValue 都要读 */
   items: SelectItemMeta<T>[];
+  /** 根组件是否传了 items 标签表；SelectContent 据此决定关闭时能否安全卸载 */
+  hasProvidedItems: Accessor<boolean>;
   /**
    * 取某个 value 的展示 label：已注册项优先，其次 `items` prop，
    * 再次最近一次注册过的缓存（选项卸载后仍保留，供 SelectValue 使用）。
@@ -76,6 +78,8 @@ export interface SelectContextValue<
   /** 键盘/鼠标悬停高亮的项 */
   activeValue: Accessor<T | undefined>;
   setActiveValue: (v: T | undefined) => void;
+  /** 选项 DOM id：listbox/aria-activedescendant 使用 */
+  optionId: (v: T) => string;
   /** 按 value 读取选中标记（store 投影，只通知变化的项） */
   isSelected: (v: T) => boolean;
   /** 按 value 读取高亮标记（store 投影，只通知变化的项） */

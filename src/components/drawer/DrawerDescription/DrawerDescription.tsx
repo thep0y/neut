@@ -5,7 +5,7 @@ import type { DrawerDescriptionProps } from "./DrawerDescription.types";
 
 export function DrawerDescription(props: DrawerDescriptionProps) {
   const ctx = useDrawerContext("DrawerDescription");
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   const id = `drawer-description-${createUniqueId()}`;
 
   onSettled(() => {
@@ -19,6 +19,8 @@ export function DrawerDescription(props: DrawerDescriptionProps) {
       id={id}
       data-slot="drawer-description"
       class={[cn("text-sm text-balance text-muted-foreground", props.class)]}
-    />
+    >
+      {props.children}
+    </p>
   );
 }

@@ -3,7 +3,7 @@ import { cn } from "~/utils";
 import type { FieldGroupProps } from "./FieldGroup.types";
 
 export const FieldGroup = (props: FieldGroupProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <div
@@ -15,6 +15,8 @@ export const FieldGroup = (props: FieldGroupProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

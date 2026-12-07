@@ -58,7 +58,7 @@ export function Questionnaire(props: QuestionnaireProps) {
   const merged = merge({ noValidate: true }, props);
   // 兼容 HTML 风格的小写 novalidate（文档与现有用例使用这个拼写）。
   const noValidate = () =>
-    (props as { novalidate?: boolean }).novalidate ?? merged.noValidate;
+    (props as { novalidate?: boolean }).novalidate ?? merged.noValidate ?? true;
   const rest = omit(
     merged,
     "class",

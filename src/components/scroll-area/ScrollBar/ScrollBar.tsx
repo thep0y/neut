@@ -1,4 +1,4 @@
-import { createMemo, createSignal, omit, merge } from "solid-js";
+import { createMemo, createSignal, omit } from "solid-js";
 import type { ScrollBarProps } from "./ScrollBar.types";
 import { callEventHandler, cn } from "~/utils";
 import { useScrollAreaContext } from "../ScrollArea";
@@ -21,10 +21,10 @@ import { useScrollBarInteraction } from "./useScrollBarInteraction";
 export const ScrollBar = (props: ScrollBarProps) => {
   const ctx = useScrollAreaContext();
 
-  const merged = merge({ orientation: "vertical" } as const, props);
+  const orientation = () => props.orientation ?? "vertical";
 
   const others = omit(
-    merged,
+    props,
     "orientation",
     "class",
     "onPointerDown",
@@ -34,7 +34,6 @@ export const ScrollBar = (props: ScrollBarProps) => {
   const [trackEl, setTrackEl] = createSignal<HTMLDivElement>();
   const [active, setActive] = createSignal(false);
 
-  const orientation = () => merged.orientation;
   const isVerticalAxis = () => isVertical(orientation());
 
   const metrics = createMemo(() =>
@@ -80,20 +79,14 @@ export const ScrollBar = (props: ScrollBarProps) => {
       aria-valuenow={ariaValueNow()}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-hidden={
-        !scrollable() === undefined
-          ? undefined
-          : !scrollable()
-            ? "true"
-            : "false"
-      }
+      aria-hidden={scrollable() ? undefined : "true"}
       tabindex={scrollable() ? 0 : -1}
       onPointerDown={(event) => {
-        callEventHandler(merged.onPointerDown, event);
+        callEventHandler(props.onPointerDown, event);
         if (!event.defaultPrevented) interaction.onTrackPointerDown(event);
       }}
       onKeyDown={(event) => {
-        callEventHandler(merged.onKeyDown, event);
+        callEventHandler(props.onKeyDown, event);
         if (!event.defaultPrevented) interaction.onKeyDown(event);
       }}
       data-orientation={orientation()}
@@ -110,7 +103,7 @@ export const ScrollBar = (props: ScrollBarProps) => {
             : "bottom-0 left-0 w-full h-2.5 border-t border-t-transparent p-px flex flex-row",
           // Keyboard focus ring
           "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-neutral-500/70",
-          merged.class,
+          props.class,
         ),
       ]}
       {...others}

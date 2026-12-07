@@ -28,8 +28,9 @@ import { Image } from "@neut/ui";
 | `overrideSrc` | `string` | 覆盖最终 src |
 | `onLoad` | `(event) => void` | 加载完成 |
 
-已弃用但仍兼容：`priority`（用 `preload`）、`onLoadingComplete`（用 `onLoad`）、
-`layout` / `objectFit` / `objectPosition`（用 `style`）、`lazyBoundary` / `lazyRoot`（无效）。
+已弃用但仍兼容：`priority`（用 `preload`）、`onLoadingComplete`（用 `onLoad`）。
+Next.js 12 的 `layout` / `objectFit` / `objectPosition` / `lazyBoundary` / `lazyRoot` 已移除；
+布局与裁切请直接用 `fill`、`style` 与普通 CSS。
 
 ## 行为
 

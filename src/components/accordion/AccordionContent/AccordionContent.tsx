@@ -17,6 +17,7 @@ export const AccordionContent = (props: AccordionContentProps) => {
     "class",
     "children",
     "style",
+    "id",
     "onAnimationEnd",
   );
 

@@ -4,13 +4,15 @@ import { cn } from "~/utils";
 import classes from "./AlertAction.styles";
 
 export const AlertAction = (props: AlertActionProps) => {
-  const others = omit(props, "class");
+  const others = omit(props, "class", "children");
 
   return (
     <div
       data-slot="alert-action"
       class={[cn(classes, props.class)]}
       {...others}
-    />
+    >
+      {props.children}
+    </div>
   );
 };

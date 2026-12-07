@@ -74,6 +74,7 @@ export const ScrollArea = (props: ScrollAreaProps) => {
           id={viewportId}
           data-slot="scroll-area-viewport"
           role="region"
+          tabindex={0}
           aria-label={props["aria-label"] ?? "Scrollable content"}
           class={cn(
             "size-full rounded-[inherit] transition-[color,box-shadow] outline-none",

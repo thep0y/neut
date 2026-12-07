@@ -1,6 +1,6 @@
 import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
-import { cn, dataBoolean } from "~/utils";
+import { callEventHandler, cn, dataBoolean } from "~/utils";
 import { useMenuRadioItem } from "~/components/context-menu/context-menu.items";
 import {
   dropdownMenuCheckableItemClass,
@@ -18,6 +18,7 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
     "inset",
     "label",
     "closeOnClick",
+    "id",
     "onClick",
   );
 
@@ -28,7 +29,7 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
       disabled: () => !!props.disabled,
       label: () => props.label,
       shouldClose: () => !!props.closeOnClick,
-      onClick: (event) => props.onClick?.(event),
+      onClick: (event) => callEventHandler(props.onClick, event),
     });
 
   return (

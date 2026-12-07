@@ -22,7 +22,7 @@ describe("ProgressTrack", () => {
 
     expect(track).not.toBeNull();
     flush();
-    expect(track.getAttribute("data-progressing")).toBe("true");
+    expect(track).toHaveAttribute("data-progressing", "");
   });
 
   it("边界值下 data-progressing 为 false", () => {
@@ -33,10 +33,9 @@ describe("ProgressTrack", () => {
         </Progress>
       ));
       flush();
-      expect(
-        trackOf(container).getAttribute("data-progressing"),
-        String(value),
-      ).toBe("false");
+      expect(trackOf(container), String(value)).not.toHaveAttribute(
+        "data-progressing",
+      );
     }
   });
 

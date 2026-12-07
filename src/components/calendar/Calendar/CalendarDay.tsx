@@ -28,6 +28,8 @@ export interface CalendarDayProps {
   mode: CalendarMode;
   selected: CalendarSelected;
   showOutsideDays: boolean;
+  /** “今天”的参考日期；缺省取当前日期 */
+  today?: Date;
   /** 缺省时用 Button 的默认变体 */
   buttonVariant?: ButtonVariant;
   /** 缺省时用运行环境的默认区域 */
@@ -52,6 +54,7 @@ export interface CalendarDayProps {
  * 因此这一格不持有任何跨天的共享状态。
  */
 export function CalendarDay(props: CalendarDayProps) {
+  const today = () => props.today ?? new Date();
   const isDisabled = () =>
     isDayDisabled(props.day, {
       disabled: props.disabled,
@@ -61,6 +64,7 @@ export function CalendarDay(props: CalendarDayProps) {
   const isSelected = () =>
     isDateSelected(props.mode, props.selected, props.day);
   const isOutside = () => props.day.getMonth() !== props.monthDate.getMonth();
+  const isHiddenOutside = () => !props.showOutsideDays && isOutside();
   const isRangeStartDay = () => isRangeStart(props.selected, props.day);
   const isRangeEndDay = () => isRangeEnd(props.selected, props.day);
   const isRangeMiddleDay = () => isRangeMiddle(props.selected, props.day);
@@ -72,6 +76,7 @@ export function CalendarDay(props: CalendarDayProps) {
   return (
     <div
       role="gridcell"
+      aria-hidden={isHiddenOutside() ? "true" : undefined}
       aria-disabled={dataBoolean(isDisabled())}
       aria-selected={isSelected() ? "true" : undefined}
       data-selected={isSelected() ? "true" : undefined}
@@ -79,7 +84,7 @@ export function CalendarDay(props: CalendarDayProps) {
         props.slotClass("day"),
         isOutside() && props.slotClass("outside"),
         !props.showOutsideDays && isOutside() && props.slotClass("hidden"),
-        isSameDay(props.day, new Date()) && props.slotClass("today"),
+        isSameDay(props.day, today()) && props.slotClass("today"),
         isDisabled() && props.slotClass("disabled"),
         isRangeStartDay() && props.slotClass("range_start"),
         isRangeMiddleDay() && props.slotClass("range_middle"),
@@ -88,8 +93,8 @@ export function CalendarDay(props: CalendarDayProps) {
     >
       <button
         type="button"
-        disabled={isDisabled()}
-        tabindex={props.focused ? 0 : -1}
+        disabled={isDisabled() || isHiddenOutside()}
+        tabindex={isHiddenOutside() ? -1 : props.focused ? 0 : -1}
         aria-label={formatDayLong(props.day, props.localeCode)}
         aria-pressed={dataBoolean(isSelected())}
         data-date={formatISODate(props.day)}
@@ -100,7 +105,7 @@ export function CalendarDay(props: CalendarDayProps) {
         data-range-end={isRangeEndDay() ? "true" : undefined}
         data-range-middle={isRangeMiddleDay() ? "true" : undefined}
         onClick={() => {
-          if (!isDisabled()) props.onSelect(props.day);
+          if (!isDisabled() && !isHiddenOutside()) props.onSelect(props.day);
         }}
         class={cn(
           buttonVariants({ variant: props.buttonVariant }),

@@ -228,6 +228,29 @@ describe("createTable - 分页命令", () => {
     expect(result.table.state.pagination.pageIndex).toBe(1);
   });
 
+  it("初始页码越界时，导航从钳制后的页开始而不是原页码", () => {
+    const { result } = renderHook(() =>
+      createTable<Person>({
+        data: () => people,
+        columns,
+        initialState: { pagination: { pageIndex: 5, pageSize: 2 } },
+      }),
+    );
+
+    flush();
+
+    expect(result.getPageCount()).toBe(2);
+    expect(result.state.pagination.pageIndex).toBe(5);
+    expect(result.getCanPreviousPage()).toBe(true);
+    expect(result.getCanNextPage()).toBe(false);
+
+    result.previousPage();
+    flush();
+
+    expect(result.state.pagination.pageIndex).toBe(0);
+    expect(result.getCanPreviousPage()).toBe(false);
+  });
+
   it("setPageIndex 会被夹到合法范围", () => {
     const result = setup();
     result.table.setPageSize(2);

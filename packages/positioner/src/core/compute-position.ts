@@ -92,5 +92,5 @@ export function computePosition(
     i++;
   }
 
-  return { x, y, placement: statePlacement, strategy, middlewareData };
+  return { x, y, placement: statePlacement, strategy, middlewareData, rects };
 }

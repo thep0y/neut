@@ -1,12 +1,25 @@
-import { omit } from "solid-js";
+import { createEffect, createUniqueId, omit } from "solid-js";
 import { cn } from "~/utils";
 import type { FieldDescriptionProps } from "./FieldDescription.types";
+import { useOptionalFieldContext } from "../Field/Field.context";
 
 export const FieldDescription = (props: FieldDescriptionProps) => {
-  const others = omit(props, "class");
+  const field = useOptionalFieldContext();
+  const generatedId = createUniqueId();
+  const id = () => (typeof props.id === "string" ? props.id : generatedId);
+  const others = omit(props, "class", "children", "id");
+
+  createEffect(
+    () => id(),
+    (next) => {
+      field?.registerDescription(next);
+      return () => field?.registerDescription(undefined);
+    },
+  );
 
   return (
     <p
+      id={id()}
       data-slot="field-description"
       class={[
         cn(
@@ -17,6 +30,8 @@ export const FieldDescription = (props: FieldDescriptionProps) => {
         ),
       ]}
       {...others}
-    />
+    >
+      {props.children}
+    </p>
   );
 };

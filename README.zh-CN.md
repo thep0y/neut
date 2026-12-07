@@ -11,7 +11,7 @@ Neut 是 [shadcn/ui](https://ui.shadcn.com) 的 SolidJS 从零实现。和 shadc
 **优点**
 
 - **完全可控**：所有组件源码都在你的项目里，想怎么改就怎么改。
-- **不受上游限制**：不会因为第三方组件的样式或逻辑 Bug 而卡住，修问题不用等发版。
+- **不受上游限制**：不会因为第三方组件的样式或逻辑 Bug 而卡住，修问题不用等上游发版。
 - **SolidJS 原生**：利用细粒度响应式，而不是虚拟 DOM。
 
 **缺点也要说清楚**
@@ -65,14 +65,14 @@ bun i @neut/ui solid-js @solidjs/web class-variance-authority @lucide/solid cn
 bun i -D tailwindcss @tailwindcss/vite @solidjs/vite-plugin vite
 ```
 
-| 依赖                         | 用途                                       | 版本      |
-| :--------------------------- | :----------------------------------------- | :-------- |
-| **solid-js**                 | 运行时                                     | `^2.0.4`  |
-| **@solidjs/web**             | DOM runtime / JSX                          | `^2.0.4`  |
-| **class-variance-authority** | 样式变体                                   | `^0.7.1`  |
-| **@lucide/solid**            | 图标                                       | `^1.86.0` |
+| 依赖                         | 用途                | 版本      |
+| :--------------------------- | :------------------ | :-------- |
+| **solid-js**                 | 运行时              | `^2.0.4`  |
+| **@solidjs/web**             | DOM runtime / JSX   | `^2.0.4`  |
+| **class-variance-authority** | 样式变体            | `^0.7.1`  |
+| **@lucide/solid**            | 图标                | `^1.86.0` |
 | **cn**                       | 类名合并（`cn` 包） | `^0.5.2`  |
-| **tailwindcss**              | 样式引擎                                   | `^4.3.5`  |
+| **tailwindcss**              | 样式引擎            | `^4.3.5`  |
 
 **配置 Vite**
 
@@ -83,7 +83,7 @@ import solidPlugin from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  plugins: [solidPlugin(), tailwindcss()],
+    plugins: [solidPlugin(), tailwindcss()],
 });
 ```
 
@@ -104,7 +104,7 @@ export default defineConfig({
 设计 token 是 CSS 自定义属性（`--background`、`--primary`、`--border` 等）。在 `:root` 里覆盖即可；暗色模式通过 `<html data-theme="dark">` 切换（不是 `.dark` class）：
 
 ```html
-<html data-theme="dark">
+<html data-theme="dark"></html>
 ```
 
 完整 token 列表与可选的字体/多语言配置见 [快速上手](./docs/getting-started.md#主题-token)。
@@ -139,7 +139,7 @@ bun i @neut/ui solid-js @solidjs/web class-variance-authority @lucide/solid cn
 import { Button } from "@neut/ui";
 
 function App() {
-  return <Button>Neut Button</Button>;
+    return <Button>Neut Button</Button>;
 }
 ```
 

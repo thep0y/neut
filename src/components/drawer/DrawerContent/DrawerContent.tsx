@@ -20,7 +20,7 @@ import { useDrawerSwipe } from "./useDrawerSwipe";
  */
 export function DrawerContent(props: DrawerContentProps) {
   const ctx = useDrawerContext("DrawerContent");
-  const rest = omit(props, "class", "children");
+  const rest = omit(props, "class", "children", "style", "onTransitionEnd");
   const swipe = useDrawerSwipe(ctx);
   const [entered, setEntered] = createSignal(false);
   const { handleKeyDown } = useFocusTrap(() => ctx.show() && ctx.modal(), {
@@ -36,6 +36,7 @@ export function DrawerContent(props: DrawerContentProps) {
   createEffect(
     () => ctx.show(),
     (isShown) => {
+      if (typeof window === "undefined") return;
       setEntered(false);
       if (!isShown) return;
       const raf = requestAnimationFrame(() => setEntered(true));
@@ -98,6 +99,7 @@ export function DrawerContent(props: DrawerContentProps) {
             data-swipe-direction={direction()}
             data-swiping={swipe.dragging() ? "" : undefined}
             style={{
+              ...(typeof props.style === "object" ? props.style : undefined),
               transform: transform(),
               transition: swipe.dragging()
                 ? "none"
@@ -111,6 +113,8 @@ export function DrawerContent(props: DrawerContentProps) {
               ),
             ]}
             onTransitionEnd={(event) => {
+              callEventHandler(props.onTransitionEnd, event);
+              if (event.defaultPrevented) return;
               if (event.target !== event.currentTarget) return;
               if (!ctx.open()) {
                 ctx.restoreFocus();

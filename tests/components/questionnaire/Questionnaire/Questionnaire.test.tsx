@@ -32,6 +32,13 @@ describe("Questionnaire - 渲染与 form 属性", () => {
     expect(form().noValidate).toBe(true);
   });
 
+  it("noValidate 显式 undefined 时仍按 true", () => {
+    render(() => <Questionnaire noValidate={undefined} />);
+    flush();
+
+    expect(form().noValidate).toBe(true);
+  });
+
   it("novalidate=false 时保留浏览器原生校验", () => {
     render(() => <Questionnaire novalidate={false} />);
 

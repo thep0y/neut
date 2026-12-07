@@ -5,26 +5,31 @@ import { useDialogTrigger } from "./useDialogTrigger";
 import type { DialogTriggerProps } from "./DialogTrigger.types";
 
 import { Button } from "~/components/button";
-import { createRefEffect, mergeRefs, dataBoolean, forwardRef } from "~/utils";
+import { callEventHandler, dataBoolean, forwardRef, mergeRefs } from "~/utils";
 
 export const DialogTrigger = <
   T extends ValidComponent = typeof Button<"button">,
 >(
   props: DialogTriggerProps<T>,
 ) => {
-  const { open, isDisabled, attachListeners } = useDialogTrigger(() => props);
-  const attachRef = createRefEffect(attachListeners);
+  const { open, isDisabled, handleClick } = useDialogTrigger(() => props);
   const Component = dynamic(
     () => (props.component as ValidComponent) ?? Button<"button">,
+  );
+  const rest = omit(
+    props as unknown as Record<string, unknown>,
+    "component",
+    "onClick",
   );
 
   return (
     <Component
-      {...omit(props, "component")}
-      ref={mergeRefs(
-        forwardRef(() => props.ref),
-        attachRef,
-      )}
+      {...rest}
+      ref={mergeRefs(forwardRef(() => props.ref))}
+      onClick={(event: MouseEvent) => {
+        callEventHandler(props.onClick, event);
+        if (!event.defaultPrevented) handleClick();
+      }}
       disabled={isDisabled()}
       data-slot="dialog-trigger"
       aria-haspopup="dialog"

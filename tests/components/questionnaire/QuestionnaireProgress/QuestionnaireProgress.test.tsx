@@ -16,6 +16,19 @@ function progress() {
 }
 
 describe("QuestionnaireProgress - 渲染与 ARIA", () => {
+  it("可覆盖 aria-label", () => {
+    render(() => (
+      <Questionnaire defaultItem="q1">
+        <QuestionnaireProgress aria-label="问卷进度" />
+        <QuestionnaireItem name="q1" />
+      </Questionnaire>
+    ));
+
+    flush();
+
+    expect(progress()).toHaveAttribute("aria-label", "问卷进度");
+  });
+
   it("默认显示 Question X of Y，并同步 ARIA 数值", async () => {
     render(() => (
       <Questionnaire defaultItem="q1">

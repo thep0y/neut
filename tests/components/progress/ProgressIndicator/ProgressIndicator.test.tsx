@@ -24,7 +24,7 @@ describe("ProgressIndicator", () => {
 
     expect(indicator.style.width).toBe("25%");
     flush();
-    expect(indicator.getAttribute("data-progressing")).toBe("true");
+    expect(indicator).toHaveAttribute("data-progressing", "");
   });
 
   it("边界值下宽度为 0% / 100%，data-progressing 为 false", () => {
@@ -32,17 +32,13 @@ describe("ProgressIndicator", () => {
     flush();
     expect(indicatorOf(zero.container).style.width).toBe("0%");
     flush();
-    expect(indicatorOf(zero.container).getAttribute("data-progressing")).toBe(
-      "false",
-    );
+    expect(indicatorOf(zero.container)).not.toHaveAttribute("data-progressing");
 
     const full = render(() => <Progress value={100} />);
     flush();
     expect(indicatorOf(full.container).style.width).toBe("100%");
     flush();
-    expect(indicatorOf(full.container).getAttribute("data-progressing")).toBe(
-      "false",
-    );
+    expect(indicatorOf(full.container)).not.toHaveAttribute("data-progressing");
   });
 
   it("合并类名与 classList 并透传其余属性", () => {

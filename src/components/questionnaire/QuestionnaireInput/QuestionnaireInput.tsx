@@ -20,7 +20,7 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
 
   const engine = useQuestionnaireInput({
     type: () => props.type ?? "text",
-    defaultValue: () => props.defaultValue,
+    defaultValue: props.defaultValue,
     value: () => props.value,
     disabled: () => props.disabled,
     onChange: (event, details) => props.onChange?.(event, details),

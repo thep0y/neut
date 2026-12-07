@@ -34,7 +34,7 @@ export const useSlider = <T extends number | number[]>({
   // 受控 / 非受控模式
   const isControlled = () => local.value !== undefined;
 
-  const [internalValues, setInternalValues] = createSignal<number[]>(() =>
+  const [internalValues, setInternalValues] = createSignal<number[]>(
     toArray(local.defaultValue),
   );
 

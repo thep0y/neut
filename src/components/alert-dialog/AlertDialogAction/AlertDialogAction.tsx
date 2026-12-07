@@ -14,6 +14,7 @@ export const AlertDialogAction = (props: AlertDialogActionProps) => {
         // 用 callEventHandler 而不是 props.onClick?.(event)：Solid 的 bound
         // handler 是 [fn, data] 数组，直接调用会静默不执行。
         callEventHandler(props.onClick, event);
+        if (event.defaultPrevented) return;
         setOpen(false, "close-press", event);
       }}
     />

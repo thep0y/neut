@@ -22,7 +22,14 @@ export function ComboboxList<T = any>(props: {
       if (index < 0 || !list) return;
       const option =
         list.querySelectorAll<HTMLElement>('[role="option"]')[index];
-      option?.scrollIntoView?.({ block: "nearest" });
+      if (!option) return;
+      // 只滚列表自身，避免 scrollIntoView 连带滚动页面。
+      const top = option.offsetTop - list.offsetTop;
+      const bottom = top + option.offsetHeight;
+      const viewTop = list.scrollTop;
+      const viewBottom = viewTop + list.clientHeight;
+      if (top < viewTop) list.scrollTop = top;
+      else if (bottom > viewBottom) list.scrollTop = bottom - list.clientHeight;
     },
   );
 

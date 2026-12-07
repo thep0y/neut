@@ -62,7 +62,8 @@ describe("CalendarDay 基本渲染", () => {
   });
 
   it("当天套用 today 插槽", () => {
-    const { cell } = renderDay({ day: new Date() });
+    const today = new Date(2024, 4, 15);
+    const { cell } = renderDay({ day: today, today });
 
     flush();
 

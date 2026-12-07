@@ -25,6 +25,20 @@ describe("Bubble - 默认值与变体", () => {
     expect(element.getAttribute("data-align")).toBe("start");
   });
 
+  it("variant/align 显式 undefined 时仍按默认值，并渲染 children", () => {
+    const { container } = render(() => (
+      <Bubble variant={undefined} align={undefined}>
+        <span data-testid="content">内容</span>
+      </Bubble>
+    ));
+    const element = bubbleOf(container);
+    flush();
+
+    expect(element.getAttribute("data-variant")).toBe("default");
+    expect(element.getAttribute("data-align")).toBe("start");
+    expect(container.querySelector('[data-testid="content"]')).not.toBeNull();
+  });
+
   it("variant 写入 data-variant，并换成对应变体的类名", () => {
     const plain = bubbleOf(render(() => <Bubble />).container);
     const ghost = bubbleOf(render(() => <Bubble variant="ghost" />).container);

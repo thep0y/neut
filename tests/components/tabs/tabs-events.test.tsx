@@ -37,6 +37,32 @@ describe("Tabs 用户事件处理器", () => {
     expect(getByText("panel-b")).toBeInTheDocument();
   });
 
+  it("用户 onClick preventDefault 时取消内部激活", async () => {
+    const { getAllByRole, getByText, queryByText } = render(() => (
+      <Tabs defaultValue="a">
+        <TabsList>
+          <TabsTrigger value="a">a</TabsTrigger>
+          <TabsTrigger
+            value="b"
+            onClick={(event: MouseEvent) => event.preventDefault()}
+          >
+            b
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="a">panel-a</TabsContent>
+        <TabsContent value="b">panel-b</TabsContent>
+      </Tabs>
+    ));
+    const user = userEvent.setup();
+
+    await user.click(getAllByRole("tab")[1]);
+
+    flush();
+
+    expect(getByText("panel-a")).toBeInTheDocument();
+    expect(queryByText("panel-b")).toBeNull();
+  });
+
   it("用户的 onClick 传 bound 形式时按 (data, event) 调用", async () => {
     // Solid 的 EventHandlerUnion 里，数组是 **bound handler**：
     // `{ 0: (data, event) => void, 1: data }`，约定 data 在前、event 在后。

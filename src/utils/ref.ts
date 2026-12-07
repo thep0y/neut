@@ -10,6 +10,9 @@ import { createEffect, createSignal, onCleanup } from "solid-js";
 export function createRefEffect<T extends HTMLElement = HTMLElement>(
   setup: (el: T) => () => void,
 ) {
+  // 服务端没有真实元素，ref 回调仍会被调用；此时既不应挂监听，也不应在
+  // render 阶段写 signal（Solid 2 SERVER_WRITE）。
+  if (typeof window === "undefined") return () => {};
   const [element, setElement] = createSignal<T | undefined>(undefined);
 
   // compute 只负责读取元素；effect 阶段挂监听并返回 cleanup。

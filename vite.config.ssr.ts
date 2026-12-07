@@ -1,10 +1,9 @@
 /**
- * SSR 产物配置暂缓（deferred）。
+ * SSR 产物配置。
  *
- * 当前 @neut/ui 的 SSR 产物结构尚未整理完成，不作为发布特性：
- * - `bun run build` 不执行本配置，不生成 dist/server；
- * - package.json exports 不提供 node 条件；
- * - 本文件保留给后续修复 SSR 产物结构时使用，恢复前不要接入 build / check:build。
+ * `bun run build` 先构建客户端产物，再执行本配置生成 dist/server；
+ * package.json 为每个公开入口提供 node 条件，`check:build` 会跑
+ * check-ssr / check-hydration 验证服务端渲染与水合。
  */
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";

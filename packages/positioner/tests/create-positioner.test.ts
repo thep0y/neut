@@ -417,6 +417,40 @@ describe("createPositioner", () => {
     cleanup();
   });
 
+  it("autoUpdate accessor 变化时解绑/重挂订阅", () => {
+    const reference = elementWithRect(REF);
+    const floating = elementWithRect(FLOATING);
+    const addSpy = vi.spyOn(window, "addEventListener");
+    const removeSpy = vi.spyOn(window, "removeEventListener");
+    const [enabled, setEnabled] = createSignal(true);
+
+    const { cleanup } = renderHook(() =>
+      createPositioner(
+        () => reference,
+        () => floating,
+        {
+          autoUpdate: () => enabled(),
+        },
+      ),
+    );
+
+    const resizeAdds = () =>
+      addSpy.mock.calls.filter(([type]) => type === "resize").length;
+    const resizeRemoves = () =>
+      removeSpy.mock.calls.filter(([type]) => type === "resize").length;
+    expect(resizeAdds()).toBe(1);
+
+    setEnabled(false);
+    flush();
+    expect(resizeRemoves()).toBe(1);
+
+    setEnabled(true);
+    flush();
+    expect(resizeAdds()).toBe(2);
+
+    cleanup();
+  });
+
   it("autoUpdate 可传细粒度配置", () => {
     const reference = elementWithRect(REF);
     const floating = elementWithRect(FLOATING);

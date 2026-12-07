@@ -5,7 +5,7 @@ import { flush } from "solid-js";
 
 /** BreadcrumbEllipsis：折叠标记，视觉上隐藏但对辅助技术保留 "More" 文案。 */
 describe("BreadcrumbEllipsis", () => {
-  it("渲染省略号与 sr-only 文案，且对辅助技术隐藏", () => {
+  it("渲染省略号与 sr-only 文案，并让辅助技术读到 More", () => {
     const { container } = render(() => <BreadcrumbEllipsis />);
     const ellipsis = container.querySelector(
       '[data-slot="breadcrumb-ellipsis"]',
@@ -15,9 +15,7 @@ describe("BreadcrumbEllipsis", () => {
 
     expect(ellipsis.tagName).toBe("SPAN");
     flush();
-    expect(ellipsis.getAttribute("role")).toBe("presentation");
-    flush();
-    expect(ellipsis.getAttribute("aria-hidden")).toBe("true");
+    expect(ellipsis).not.toHaveAttribute("aria-hidden");
     flush();
     expect(ellipsis.querySelector("svg")).not.toBeNull();
     flush();
