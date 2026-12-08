@@ -69,7 +69,7 @@
 | P2 批次 | 已修复 | Checkbox onChange 不再丢弃、aria-labelledby 指向外部 label；Switch 默认 id + 外部 label；Label for 按 id 精确查找；ScrollArea viewport 可聚焦；ScrollBar 死三元清理；Progress data-progressing 改 presence；Slider thumb 属性保护与 labelledby 继承；ComboboxList 只滚列表；DatePicker Intl/占位符缓存；TimePicker DisplayNames 缓存；Popover isVisible 消费；NumberInput 表单值改 hidden 原始数字；Sidebar cookie 补 SameSite/Secure；Input 的 onInput/onChange 第二参透传事件，受控拒绝复位改到批次后 effect（避免同批次误判导致文本闪回）；Textarea 补齐受控复位与 onValueChange 事件；positioner 暴露 rects，TooltipArrow 不再在渲染期读 gBCR；浮层嵌套选择器抽到共享 floating-layer 工具；NumberInput 增加/减少按钮可本地化；Textarea 增加 onValueChange 并接入 Field ARIA；InputGroupAddon 用 data-slot 精确定位控件；QuestionnaireNavigation 统一走 callEventHandler 支持 bound handler；Toaster 的 dir 改为首帧 ltr、挂载后读取文档方向，避免 hydration mismatch；SheetClose/ComboboxClear/QuestionnaireProgress/Pagination/SidebarRail/Breadcrumb 的默认 aria-label 均可覆盖，并有回归测试；Breadcrumb/Pagination 的省略号不再 aria-hidden，sr-only 文案可被读屏读取，装饰图标单独 aria-hidden；SidebarTrigger 补默认可访问名并支持覆盖；ComboboxClear 图标的 className 修正为合法的 pointer-events-none，清除时把点击事件写入 ChangeEventDetails；ComboboxChip 移除时同样透传点击事件；ComboboxInput/ChipsInput 的 focus/click/input 打开事件也写入 ChangeEventDetails。 |
 | P2-06 长函数 | 已修复（装配例外） | anchoring/Combobox/SelectContent/engine/NumberInput 的判断与副作用都已拆到独立模块；`createAnchoring` 保留为纯装配函数，并在源码注释说明不再按 20 行规则切分的理由。 |
 | P1-10 Select 生命周期 | 已修复（限制） | 传 `items` 且未开 `deferItems` 时，关闭态卸载整个 Portal，选项与 autoUpdate 一起释放；`SelectValue` 从 items 读标签。无 items/deferItems 仍保留选项常驻以保住已注册标签（明确 API 限制：需要关闭态卸载请提供 items），但 `autoUpdate` 改为 `() => ctx.open()`，关闭态不再订阅祖先/窗口；positioner 的 autoUpdate 现支持 accessor。 |
-| P0-01 SSR | 已修复 | build 增加 dist/server；exports 为每个入口加 node 条件；check:build 串联 check-ssr/check-hydration；修复 Drawer ref/effect 在服务端写 signal 的 SERVER_WRITE，check-ssr 在 development 条件下捕获服务端诊断。 |
+| P0-01 SSR | 暂缓（未打包） | 维护者决定当前版本只发布单份生产产物：`build` 不生成 `dist/server`，`exports` 不提供 `node` 条件，`check:build` 仅校验客户端产物并禁止 `dist/server` 出现；`vite.config.ssr.ts` 与 check-ssr/check-hydration 保留待恢复。此前修复的 Drawer ref/effect SERVER_WRITE 仍保留。 |
 
 验证：组件测试与门禁结果见文末命令记录。
 
@@ -139,9 +139,11 @@
 
 ## 3. P0：发布范围
 
-### P0-01 SSR / hydration（已修复）
+### P0-01 SSR / hydration（暂缓：当前不打包 SSR 产物）
 
-**修复结果（2026-12-03）**：
+**维护者决定（2026-12-08）**：SSR 产物结构尚未整理完成，不作为发布特性。`build` 只产出单份生产客户端产物，`exports` 不提供 `node` 条件，`check:build` 只校验客户端产物并显式禁止 `dist/server`；`vite.config.ssr.ts` 与 `check-ssr` / `check-hydration` 保留供后续恢复，恢复前不接入 `build` / `check:build`。
+
+**此前已完成的准备（保留在源码中）**：
 
 - `bun run build` 先构建客户端，再用 `vite.config.ssr.ts` 生成 `dist/server`；
 - `package.json` 的公开入口全部增加 `node` 条件；

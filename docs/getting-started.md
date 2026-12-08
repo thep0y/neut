@@ -7,7 +7,7 @@
 节流警告）在构建时被静态裁掉，**不会在生产环境执行**。
 
 这些诊断只在仓库源码 / 测试中运行，不再提供 `dist/dev` 或 `development` export
-条件。样式统一使用 `@neut/ui/ui.css`。提供 `dist/server` 与 `node` exports 条件，可直接用于 SSR/SSG；`check:build` 会跑服务端渲染与水合冒烟。
+条件。样式统一使用 `@neut/ui/ui.css`。当前版本暂不提供 SSR 产物。
 
 ## 环境要求
 

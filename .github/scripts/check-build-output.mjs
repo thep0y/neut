@@ -82,14 +82,11 @@ if (!existsSync(uiCss)) {
   }
 }
 
-// SSR 产物必须与客户端产物一起发布：缺 dist/server 时 Node 条件会回退到
-// 客户端入口，SSR 消费者会在 import 阶段直接触发 Client-only API。
-const serverEntry = path.join(serverDir, "index.js");
-if (!existsSync(serverEntry)) {
-  failures.push("找不到 dist/server/index.js；build 必须同时生成 SSR 产物。");
-} else if (!read(serverEntry).includes("./components/")) {
+// SSR 产物暂缓：当前 build 不生成 dist/server；若根 dist 里出现该目录，
+// 说明构建脚本被改回了 SSR 流程，直接失败，避免发布结构不正确的服务端产物。
+if (existsSync(serverDir)) {
   failures.push(
-    "dist/server/index.js 不是 @neut/ui 的服务端入口（没有 ./components/ 引用）。",
+    "发现 dist/server：当前版本暂不打包 SSR 产物，build 不应生成 dist/server。",
   );
 }
 
@@ -132,20 +129,6 @@ for (const key of [".", "./hooks", "./utils", "./components/*"]) {
   }
 }
 
-const nodeTargets = {
-  ".": "./dist/server/index.js",
-  "./hooks": "./dist/server/hooks/index.js",
-  "./utils": "./dist/server/utils/index.js",
-  "./components/*": "./dist/server/components/*/index.js",
-};
-for (const [key, expected] of Object.entries(nodeTargets)) {
-  if (pkgExports?.[key]?.node !== expected) {
-    failures.push(
-      `package.json 的 exports["${key}"].node 不是 ${expected}；Node/SSR 会回退到客户端入口。`,
-    );
-  }
-}
-
 if (failures.length > 0) {
   console.error("构建产物校验失败：");
   for (const failure of failures) console.error(`  - ${failure}`);
@@ -153,5 +136,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  "构建产物校验通过：positioner 在包内 dist，根入口仍是 @neut/ui，客户端与 SSR 产物、exports 条件一致。",
+  "构建产物校验通过：positioner 在包内 dist，根入口仍是 @neut/ui，单份生产产物与 exports 条件一致；SSR 产物按计划暂缓。",
 );
