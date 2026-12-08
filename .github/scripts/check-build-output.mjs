@@ -14,7 +14,7 @@
  *
  * 注意：只做产物形状校验，不 import 包（导入会受 Solid 客户端/服务端条件影响）。
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "../..");
@@ -116,6 +116,43 @@ if (existsSync(imageEntry) && read(imageEntry).includes("trackImageForLcp")) {
   failures.push(
     "生产产物 dist/components/image/Image.js 仍引用 trackImageForLcp；开发期 LCP 追踪没有裁掉。",
   );
+}
+
+// ---- peer 依赖不得进入产物 ----
+// @lucide/solid 等 peerDependency 必须保持 external：一旦内联，preserveModules 会把
+// 依赖以 dist/node_modules/.bun/<pkg>@<ver>_<hash>/… 的物理路径写进 import，
+// 产物既绑定本机 bun 虚拟仓哈希，又在发布包里塞进第二份实现，还绕过了
+// 依赖自身的 exports 条件（例如 @lucide/solid 的 "solid" 源码条件）。
+const distNodeModules = path.join(root, "dist/node_modules");
+if (existsSync(distNodeModules)) {
+  failures.push(
+    "dist/node_modules 存在：依赖被打进产物了，peer 依赖必须保持 external。",
+  );
+}
+
+/** 递归收集 dist 下的 .js 产物，检查是否出现 node_modules 物理路径引用 */
+function collectBuiltJs(dir) {
+  const out = [];
+  if (!existsSync(dir)) return out;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === "node_modules") continue;
+      out.push(...collectBuiltJs(full));
+    } else if (entry.name.endsWith(".js")) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+for (const file of collectBuiltJs(path.join(root, "dist"))) {
+  const source = read(file);
+  if (source.includes("node_modules/")) {
+    failures.push(
+      `${path.relative(root, file)} 引用了 node_modules 物理路径；依赖被打进产物了，必须保持 external。`,
+    );
+  }
 }
 
 const pkgExports = JSON.parse(
