@@ -1,3 +1,7 @@
+/**
+ * SSR / hydration 检查暂缓：当前 build 不生成 dist/server，本脚本不接入 check:build。
+ * 修复 SSR 产物结构后再恢复。
+ */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";

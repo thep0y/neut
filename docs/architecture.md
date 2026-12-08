@@ -157,7 +157,7 @@ const Component = dynamic(() => props.component ?? "div");
 - `bun run build` 生成单份 `dist/`（客户端，`solidPlugin({ ssr: true })` 的
   hydratable DOM）；不再生成 `dist/dev`。开发期诊断由 `import.meta.env.DEV` 守卫，
   生产构建时静态裁掉，不在运行时执行。
-- **SSR 产物**：`bun run build` 先构建客户端，再用 `vite.config.ssr.ts` 生成
-  `dist/server`；`package.json` 的每个公开入口都提供 `node` 条件。`check:build`
-  会执行 `check-ssr`（渲染代表性组件、检查服务端诊断）与 `check-hydration`。客户端产物仍保持 hydratable，便于将来恢复。
+- **SSR 产物暂缓**：当前版本不生成 `dist/server`，`exports` 也不提供 `node` 条件；
+  `vite.config.ssr.ts` 与 SSR/hydration 脚本保留给后续修复产物结构时使用，不接入
+  `build` / `check:build`。客户端产物仍保持 hydratable，便于将来恢复。
 - `dist/` 是生成物，不要手改。
