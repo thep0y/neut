@@ -102,8 +102,8 @@
 | bunx tsc --noEmit | exit 0 |
 | bunx tsc -p packages/positioner/tsconfig.json --noEmit | exit 0 |
 | bunx biome check src tests packages/positioner/src packages/positioner/tests .github/scripts ... | 0 error，19 info（useTemplate） |
-| bun run test:coverage | 480 + 14 files，5,674 + 252 tests 全绿 |
-| 覆盖率 | statements 99.84%，branches 98.21%，functions 100%，lines 99.98% |
+| bun run test:coverage | 470 + 14 files，5,597 + 252 tests 全绿 |
+| 覆盖率 | statements 99.83%，branches 98.36%，functions 100%，lines 99.98% |
 | bun run check:branches | 真实源码构造零遗漏（68 个编译器归因产物、37 个不可达放行、0 未分类） |
 | bun run build | exit 0，dist/index.js 39.47 kB（gzip 6.97 kB），单份生产产物 |
 | bun run check:build | 通过；dist/server 被显式禁止 |
@@ -657,7 +657,7 @@ month 变化时把 focusedDay 收敛到当前网格（优先选中日/月初）�
 
 ### 8.2 配置/文档漂移
 
-- vitest.config.ts 注释仍写“当前 5051/5404 = 93.46%”，实测 branches 98.21%；阈值注释过期。
+- vitest.config.ts 注释仍写“当前 5051/5404 = 93.46%”，实测 branches 98.36%；阈值注释过期。
 - SOLID2_MIGRATION.md 仍写“迁移已完成，待合并”；classList 章节同时存在“保留公开 prop”和“已移除”两种说法。
 - 旧 AUDIT_REPORT.md 中 P1-4 之后的很多条目已在后续批次修复，但正文仍保留旧结论；旧 SOLID2_AUDIT_REPORT.md 的 158 批修复记录与当前代码混杂。
 - docs/architecture.md 的 SSR 暂缓说明是准确的，但 README/组件 DESIGN 中仍有“SSR 友好”的模糊措辞，应统一。
@@ -773,7 +773,7 @@ month 变化时把 focusedDay 收敛到当前网格（优先选中日/月初）�
 6. 门禁：
 
     bunx tsc --noEmit -> 0
-    bun run test:coverage -> 5,674 + 252 passed；99.84/98.21/100/99.98
+    bun run test:coverage -> 5,597 + 252 passed；99.83/98.36/100/99.98
     bun run build -> 0；check:build -> 0；check:branches -> 0
     node .github/scripts/check-ssr.mjs -> 失败（SSR 暂缓）
 

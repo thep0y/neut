@@ -69,6 +69,7 @@ export const ScrollArea = (props: ScrollAreaProps) => {
           viewportId,
         }}
       >
+        {/* tabindex 刻意保留：滚动区域必须键盘可达（WCAG 2.1.1），规则见 biome.json override */}
         <div
           ref={metrics.setup}
           id={viewportId}

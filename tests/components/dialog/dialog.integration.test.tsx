@@ -949,7 +949,6 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
           <button type="button" hidden>
             隐藏
           </button>
-          {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: 模拟第三方内容中 aria-hidden 的可聚焦元素，用于验证过滤器 */}
           <button type="button" tabindex="-1" aria-hidden="true">
             辅助技术隐藏
           </button>

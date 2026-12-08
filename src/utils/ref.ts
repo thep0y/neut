@@ -13,7 +13,12 @@ export function createRefEffect<T extends HTMLElement = HTMLElement>(
   // 服务端没有真实元素，ref 回调仍会被调用；此时既不应挂监听，也不应在
   // render 阶段写 signal（Solid 2 SERVER_WRITE）。
   if (typeof window === "undefined") return () => {};
-  const [element, setElement] = createSignal<T | undefined>(undefined);
+  // ownedWrite：下面的 onCleanup 会在 owner 卸载时清掉元素引用。Solid 2 默认
+  // 禁止在受控作用域（组件 / 清理函数）里写信号，这个写入是刻意的收尾动作，
+  // 显式声明后即可通过 REACTIVE_WRITE_IN_OWNED_SCOPE 守卫。
+  const [element, setElement] = createSignal<T | undefined>(undefined, {
+    ownedWrite: true,
+  });
 
   // compute 只负责读取元素；effect 阶段挂监听并返回 cleanup。
   createEffect(

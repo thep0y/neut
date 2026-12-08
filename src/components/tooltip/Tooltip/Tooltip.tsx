@@ -51,7 +51,12 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   const disabled = createMemo(() => !!props.disabled);
 
   const [reference, setReference] = createSignal<Element>();
-  const [floating, setFloating] = createSignal<HTMLElement>();
+  // TooltipContent 在 owner cleanup 里会把它清回 undefined（避免上层读到已
+  // detached 节点的 0 矩形），属于刻意在受控作用域内的写入。
+  const [floating, setFloating] = createSignal<HTMLElement | undefined>(
+    undefined,
+    { ownedWrite: true },
+  );
   const [pendingSlideFrom, setPendingSlideFrom] = createSignal<Rect>();
   const [suppressExitAnimation, setSuppressExitAnimation] = createSignal(false);
 

@@ -128,7 +128,6 @@ export const Checkbox = (props: CheckboxProps) => {
       >
         <CheckboxIndicator checked={checked()} />
       </span>
-      {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: 隐藏的原生 checkbox 只用于表单同步，焦点由外层 span 管理 */}
       <input
         ref={(el) => {
           inputRef = el;
