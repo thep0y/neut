@@ -64,6 +64,11 @@
 
 - 分支内的提交也按职责拆分（实现 / 测试 / 文档可以放在同一个分支，但不要塞进同一个提交）。
 - PR 的目标分支是 `main`。
+- **PR 合并后必须立即删除对应的功能分支（本地与远程都要删）**，这条是硬性规则，不是建议：
+  - 合并后在 GitHub 上点 “Delete branch”，或执行 `git push origin --delete <branch>`；
+  - 删除本地分支 `git branch -d <branch>`（已合并才删；`-d` 拒绝时先确认是否真的未合并）；
+  - 合并后继续在旧分支上追加提交会导致改动“游离”在 `main` 之外，是返工与冲突的主要来源；
+  - 定期清理遗留分支：`git fetch --prune` 后可用 `git branch --merged origin/main`（本地）与 `git branch -r --merged origin/main`（远程）找出已合并分支。只删已合并的；未合并的分支（例如被放弃的 WIP）需要先确认归属再处理。
 - 有依赖关系的改动用 stacked PR：后一个 PR 的 base 指向被依赖的分支，前一个合并后 GitHub 会自动把 base 改成 `main`。
 - 合并前必须通过 `bun run check`、`bun run test:coverage`、`bun run check:branches`；不要绕过 PR 直接 push。
 - 提交信息用 Conventional Commits（`feat(...)` / `fix(...)` / `docs(...)` 等），破坏性变更加 `!`。
