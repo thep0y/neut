@@ -34,7 +34,7 @@
 ## 迁移后的当前门禁（2026-12-02 实测）
 
 - bun run check：通过（根 + positioner tsc、Biome）。
-- bun run test:coverage：480 + 14 个测试文件，5,674 + 252 个测试通过；statements 99.84%、branches 98.21%、functions 100%、lines 99.98%。
+- bun run test:coverage：470 + 14 个测试文件，5,597 + 252 个测试通过；statements 99.83%、branches 98.36%、functions 100%、lines 99.98%。
 - bun run check:branches：真实源码构造零遗漏（68 个编译器归因产物、37 个不可达放行、0 未分类）。
 - bun run build：单份 production 产物；开发期诊断在构建时裁掉，不在生产执行。
   **SSR 产物**：build 生成 dist/server，exports 为每个入口提供 node 条件；check:build 校验产物形状并跑 SSR/hydration。
