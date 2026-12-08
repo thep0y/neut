@@ -35,6 +35,7 @@ export const TabsContent = (props: TabsContentProps) => {
 
   return (
     <Show when={mounted()}>
+      {/* tabindex 刻意保留：APG 要求 tabpanel 可 Tab 进入，规则见 biome.json override */}
       <div
         id={contentId}
         role="tabpanel"

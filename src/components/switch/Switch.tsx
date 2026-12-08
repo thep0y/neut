@@ -133,7 +133,6 @@ export const Switch = (props: SwitchProps) => {
       </span>
       {/* 隐藏 input 放在可见 span 之外：role=switch 元素内再嵌可交互 input 会触发
         axe 的 nested-interactive；表单语义与 label for 转发不受影响。 */}
-      {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: 隐藏的原生 checkbox 只用于表单同步，焦点由外层 span 管理 */}
       <input
         ref={(el) => {
           inputRef = el;

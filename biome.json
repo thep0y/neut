@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "assist": {
     "actions": {
       "source": {
@@ -8,6 +8,19 @@
     }
   },
   "overrides": [
+    {
+      "includes": [
+        "src/components/scroll-area/ScrollArea/ScrollArea.tsx",
+        "src/components/tabs/TabsContent/TabsContent.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "off"
+          }
+        }
+      }
+    },
     {
       "includes": ["tests/**", "packages/positioner/tests/**"],
       "linter": {
