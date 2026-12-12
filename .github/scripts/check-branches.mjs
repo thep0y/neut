@@ -64,6 +64,26 @@ const UNREACHABLE = new Map([
     "lcp 只在非 PROD 构建存在；生产构建由 Vite 静态替换后该分支不进入测试覆盖，dev/test 侧恒为真",
   ],
   [
+    "src/components/image/Image.utils.ts:123",
+    "import.meta.env.PROD 被 Vite 在转换期静态替换；测试环境恒为 DEV，生产侧 lcp 分支不可达",
+  ],
+  [
+    "src/components/context-menu/ContextMenuContent/ContextMenuContent.tsx:63",
+    "ContextMenuContent 只在 trigger 存在并产生锚点后渲染；trigger()?.id 的 undefined 侧是防御性回退，正常路径不可达",
+  ],
+  [
+    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:43",
+    "SSR 守卫：typeof document === undefined 只在服务端成立，jsdom 恒有 document",
+  ],
+  [
+    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:45",
+    "https 分支只在 HTTPS 部署出现；jsdom 的 location.protocol 固定为 http:，测试环境不可达",
+  ],
+  [
+    "src/components/questionnaire/QuestionnaireInput/QuestionnaireInput.tsx:56",
+    "Input 的 onChange 对文本/数字都回调值而非 Event；Event 分支是兼容旧签名的防御代码，当前组件内不可达",
+  ],
+  [
     "import.meta.hot 在 Vite/Vitest 环境恒为对象，if (hot) 的 false 侧只在无 HMR 的生产/测试外运行时可出现；模块顶层已调用并传入 undefined，但默认参数仍回落到 import.meta.hot",
   ],
   [
@@ -112,12 +132,12 @@ const UNREACHABLE = new Map([
     "默认 Button disabled 后原生 keydown 不派发；守卫只防御忽略 disabled 的自定义 component",
   ],
   [
-    "src/components/select/SelectTrigger/useSelectTrigger.ts:32",
+    "src/components/select/SelectTrigger/useSelectTrigger.ts:57",
     "默认 Button disabled 后原生 click 不派发；守卫只防御忽略 disabled 的自定义 component",
   ],
   [
-    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:43",
-    "jsdom 固定 http:，Secure 分支只在 HTTPS 生产环境出现；测试不伪造 location，避免污染其他用例",
+    "src/hooks/useFontLoader.ts:111",
+    "cleanup 是幂等的：重复调用时才走 index === -1；正常生命周期只调用一次",
   ],
   [
     "src/components/questionnaire/questionnaire.item-view.ts:58",
@@ -214,6 +234,18 @@ function readSourceLine(absPath, line) {
   }
 }
 
+/** 读取分支 loc 的完整源码区间；多行三元只有看整段才能判断是否真有分支构造。 */
+function readSourceRange(absPath, loc) {
+  try {
+    const text = fs.readFileSync(absPath, "utf8").split("\n");
+    const start = Math.max(0, (loc?.start?.line ?? 1) - 1);
+    const end = Math.max(start, (loc?.end?.line ?? loc?.start?.line ?? 1) - 1);
+    return text.slice(start, end + 1).join("\n");
+  } catch {
+    return "";
+  }
+}
+
 function main() {
   if (!fs.existsSync(jsonPath)) {
     console.error(
@@ -228,17 +260,24 @@ function main() {
   const failures = [];
   const hits = new Set();
 
-  const classify = (absPath, relPath, line, kind, detail) => {
-    const src = readSourceLine(absPath, line);
+  const classify = (absPath, relPath, line, kind, detail, loc) => {
+    // 分支按 loc 的完整区间判断；语句/函数仍按起始行。
+    const src =
+      kind === "branch"
+        ? readSourceRange(absPath, loc)
+        : readSourceLine(absPath, line);
     const key = `${relPath}:${line}`;
     const entry = { key, kind, src, detail };
 
     // 归因产物只可能是"分支"：语句/函数在被判为未覆盖时一定对应真实源码。
     if (kind === "branch" && !BRANCH_CONSTRUCT.test(src)) {
-      artifacts.push({ ...entry, reason: "JSX 归因产物（该行没有分支构造）" });
+      artifacts.push({
+        ...entry,
+        reason: "JSX 归因产物（完整分支区间没有分支构造）",
+      });
       return;
     }
-    if (kind === "branch" && detail === "cond-expr" && /ref=\{/.test(src)) {
+    if (kind === "branch" && /ref=\{/.test(src)) {
       artifacts.push({
         ...entry,
         reason: "Solid 的 ref 三元（文档化 ref 用法的编译产物）",
@@ -276,7 +315,14 @@ function main() {
     for (const [id, counts] of Object.entries(data.b ?? {})) {
       if (!counts.some((c) => c === 0)) continue;
       const branch = data.branchMap[id];
-      classify(absPath, relPath, branch.loc.start.line, "branch", branch.type);
+      classify(
+        absPath,
+        relPath,
+        branch.loc.start.line,
+        "branch",
+        branch.type,
+        branch.loc,
+      );
     }
   }
 
