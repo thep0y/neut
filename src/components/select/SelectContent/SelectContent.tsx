@@ -58,29 +58,25 @@ export function SelectContent(props: SelectContentProps) {
   /**
    * 选项是否挂载。
    *
-   * `deferItems` 模式下首次打开才挂载（挂载后保持）：日历这类场景会在页面上
+   * `deferItems` 模式下**首次打开**才挂载（挂载后保持）：日历这类场景会在页面上
    * 同时存在多个下拉，年份各 200+ 项，若一开始就全部挂载，初始渲染与后续
-   * 打开下拉时的布局/测量都会被大量节点拖慢。首次打开的一次性成本可接受，
-   * 之后复用同一批节点，翻月/选年都不会重建。
+   * 打开下拉时的布局/测量都会被大量节点拖慢。
+   *
+   * 不能在挂载后用 setTimeout 预热：一个页面上多个年份下拉会同时批量注册
+   * 上千个 option，Solid 的 flush 和 Select 的投影会在计时器里阻塞主线程，
+   * 直接触发浏览器的 "setTimeout handler took 100ms+" 告警。工作应等到用户
+   * 真正打开下拉时再做。
    */
   const [itemsMounted, setItemsMounted] = createSignal(!props.deferItems);
 
   createEffect(
     () => ({
       defer: !!props.deferItems,
-      mounted: itemsMounted(),
       open: ctx.open(),
     }),
-    ({ defer, mounted, open }) => {
-      if (!defer || mounted) return;
-      if (open) {
-        setItemsMounted(true);
-        return;
-      }
-      // 首次打开前用一个空闲任务预热，避免首帧一次性挂载数百个 option；
-      // 用户提前打开时由上面的 open 分支立即挂载，effect 重跑会清掉 timer。
-      const timer = window.setTimeout(() => setItemsMounted(true), 0);
-      return () => window.clearTimeout(timer);
+    ({ defer, open }) => {
+      if (!defer || !open) return;
+      setItemsMounted(true);
     },
   );
 

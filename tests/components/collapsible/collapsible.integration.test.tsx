@@ -53,13 +53,8 @@ describe("Collapsible - 组合行为", () => {
 
     fireEvent.click(trigger());
     flush();
-    // 退场窗口内仍保留 DOM，先切 closed 让 CSS 播放。
-    expect(queryByTestId("body")).not.toBeNull();
-    expect(
-      document
-        .querySelector('[data-slot="collapsible-content"]')
-        ?.getAttribute("data-state"),
-    ).toBe("closed");
+    // 没有自定义 CSS 动画时关闭立即卸载。
+    expect(queryByTestId("body")).toBeNull();
     flush();
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     flush();
@@ -92,7 +87,31 @@ describe("Collapsible - 组合行为", () => {
     flush();
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
     flush();
-    expect(queryByTestId("body")).not.toBeNull();
+    expect(queryByTestId("body")).toBeNull();
+  });
+
+  it("快速连续开关不产生响应式诊断", () => {
+    const [open, setOpen] = createSignal(false);
+    const view = render(() => (
+      <Collapsible open={open()}>
+        <CollapsibleTrigger>详情</CollapsibleTrigger>
+        <CollapsibleContent>
+          <p data-testid="body">折叠内容</p>
+        </CollapsibleContent>
+      </Collapsible>
+    ));
+
+    setOpen(true);
+    flush();
+    setOpen(false);
+    flush();
+    setOpen(true);
+    flush();
+    expect(view.queryByTestId("body")).not.toBeNull();
+
+    setOpen(false);
+    flush();
+    expect(view.queryByTestId("body")).toBeNull();
   });
 
   it("受控组合：内容跟随外部 open，而不是自身点击", () => {
@@ -129,12 +148,7 @@ describe("Collapsible - 组合行为", () => {
 
     setOpen(false);
     flush();
-    expect(view.queryByTestId("body")).not.toBeNull();
-    expect(
-      view.container
-        .querySelector('[data-slot="collapsible-content"]')
-        ?.getAttribute("data-state"),
-    ).toBe("closed");
+    expect(view.queryByTestId("body")).toBeNull();
   });
 });
 

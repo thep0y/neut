@@ -1,4 +1,4 @@
-import { createEffect } from "solid-js";
+import { createEffect, untrack } from "solid-js";
 import { useSelectContext } from "../Select/Select.context";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
 import type { ValidComponent } from "@solidjs/web";
@@ -33,20 +33,22 @@ export function useSelectTrigger<T extends ValidComponent>(
   createEffect(
     () => ({
       open: ctx.open(),
-      active: ctx.activeValue(),
       value: ctx.value(),
       items: ctx.items.map((item) => ({
         value: item.value,
         disabled: item.disabled,
       })),
     }),
-    ({ open, active, value, items }) => {
+    ({ open, value, items }) => {
       if (!open) {
         openedByTrigger = false;
         return;
       }
       if (!openedByTrigger || items.length === 0) return;
       openedByTrigger = false;
+      // activeValue 是本 effect 的写入目标，不能在 compute 里读，否则会形成
+      // “effect 写自己的输入 → 再跑一次”的反馈；这里只读一次当前位置。
+      const active = untrack(() => ctx.activeValue());
       if (active !== undefined && items.some((it) => it.value === active))
         return;
       ctx.setActiveValue(value ?? items.find((it) => !it.disabled)?.value);

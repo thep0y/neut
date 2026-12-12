@@ -64,6 +64,25 @@ describe("SelectTrigger - 可访问名称", () => {
 });
 
 describe("SelectTrigger - 用户事件可取消", () => {
+  it("disabled 时点击与键盘都不打开", () => {
+    render(() => (
+      <Select disabled>
+        <SelectTrigger />
+      </Select>
+    ));
+
+    flush();
+    trigger().dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true }),
+    );
+    flush();
+    expect(trigger()).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.keyDown(trigger(), { key: "ArrowDown" });
+    flush();
+    expect(trigger()).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("onClick / onKeyDown preventDefault 时不打开", () => {
     render(() => (
       <Select>

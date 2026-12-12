@@ -1,6 +1,6 @@
 import { render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Collapsible } from "~/components/collapsible/Collapsible/Collapsible";
 import { CollapsibleContent } from "~/components/collapsible/CollapsibleContent/CollapsibleContent";
 
@@ -22,6 +22,10 @@ function renderContent(
     );
   return { ...view, content };
 }
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("CollapsibleContent - 挂载与卸载", () => {
   it("默认关闭时不渲染内容", () => {
@@ -66,8 +70,38 @@ describe("CollapsibleContent - 挂载与卸载", () => {
 
     setOpen(false);
     flush();
+    // 没有自定义 CSS 动画时立即卸载，不为不存在的退场等待 300ms。
+    expect(content()).toBeNull();
+  });
+});
+
+describe("CollapsibleContent - 自定义退场动画", () => {
+  it("有 CSS animation 时保留 DOM，animationend 后卸载", () => {
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      animationName: "collapse-out",
+      animationDuration: "0.2s",
+      animationDelay: "0s",
+    } as CSSStyleDeclaration);
+    const [open, setOpen] = createSignal(true);
+    const view = render(() => (
+      <Collapsible open={open()}>
+        <CollapsibleContent>正文</CollapsibleContent>
+      </Collapsible>
+    ));
+    const content = () =>
+      view.container.querySelector<HTMLElement>(
+        '[data-slot="collapsible-content"]',
+      );
+
+    flush();
+    setOpen(false);
+    flush();
     expect(content()).not.toBeNull();
     expect(content()).toHaveAttribute("data-state", "closed");
+
+    content()!.dispatchEvent(new Event("animationend", { bubbles: true }));
+    flush();
+    expect(content()).toBeNull();
   });
 });
 
