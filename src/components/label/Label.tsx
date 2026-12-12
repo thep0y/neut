@@ -20,6 +20,15 @@ export const Label = (props: LabelProps) => {
           `[aria-labelledby="${CSS.escape(htmlFor)}"]`,
         );
       if (!target) return;
+      // 原生可标注元素交给 <label for> 的默认转发：浏览器会 focus/click 目标。
+      // 这里再手动 click + preventDefault 会阻止文本框获得焦点（浏览器实测）。
+      if (
+        target.matches(
+          "input, select, textarea, button, meter, output, progress",
+        )
+      ) {
+        return;
+      }
       // 这里点的是 `for` 指向的自定义控件（可见的那个），
       // 原生 `<label for>` 转发的是隐藏的原生控件，两者分工不同，不会重复。
       // 自定义控件一侧必须避免"再代理一次"（见 Checkbox 的可见 span），

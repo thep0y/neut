@@ -52,6 +52,16 @@ function transitionEnd(element: HTMLElement) {
   element.dispatchEvent(new Event("transitionend", { bubbles: true }));
 }
 
+function animationEvent(
+  element: HTMLElement,
+  type: "animationstart" | "animationend",
+  animationName: string,
+) {
+  const event = new Event(type, { bubbles: true });
+  Object.defineProperty(event, "animationName", { value: animationName });
+  element.dispatchEvent(event);
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
 });
@@ -103,6 +113,35 @@ describe("usePresence 退场", () => {
     expect(result()).toBe(true);
 
     animationEnd(element);
+    flush();
+    expect(result()).toBe(false);
+  });
+
+  it("关闭时忽略入场动画的 animationend，只认退场动画", () => {
+    const element = document.createElement("div");
+    const child = document.createElement("span");
+    element.appendChild(child);
+    element.getAnimations = () => [{} as Animation];
+    const { result, setVisible } = setup({ visible: true, element });
+
+    setVisible(false);
+    flush();
+    expect(result()).toBe(true);
+
+    // 子元素的 animationstart 不能当成本元素的退场开始。
+    animationEvent(child, "animationstart", "enter");
+    // 入场动画在关闭前已经 start，关闭后才收到它的 end。
+    animationEvent(element, "animationend", "enter");
+    flush();
+    expect(result()).toBe(true);
+
+    animationEvent(element, "animationstart", "exit");
+    // 已经有退场动画名后，别的动画 end 仍然要忽略。
+    animationEvent(element, "animationend", "enter");
+    flush();
+    expect(result()).toBe(true);
+
+    animationEvent(element, "animationend", "exit");
     flush();
     expect(result()).toBe(false);
   });

@@ -71,7 +71,7 @@ describe("createTimePickerState - 受控/非受控", () => {
     expect(onValueChange.mock.calls[0]![1].reason).toBe("option-press");
   });
 
-  it("非受控：无值时以本次交互时刻为基准，只改被操作的字段", () => {
+  it("非受控：无值时以本次交互时刻为基准，未操作字段的秒归零", () => {
     const { state } = mountState();
 
     state.setUnitValue("minute", 45);
@@ -88,7 +88,20 @@ describe("createTimePickerState - 受控/非受控", () => {
     flush();
     expect(state.value()?.getMinutes()).toBe(45);
     flush();
-    expect(state.value()?.getSeconds()).toBe(30);
+    expect(state.value()?.getSeconds()).toBe(0);
+  });
+
+  it("无值且只选小时时，分钟/秒/毫秒都从零开始", () => {
+    const { state } = mountState();
+
+    state.setUnitValue("hour", 9);
+
+    flush();
+
+    expect(state.value()?.getHours()).toBe(9);
+    expect(state.value()?.getMinutes()).toBe(0);
+    expect(state.value()?.getSeconds()).toBe(0);
+    expect(state.value()?.getMilliseconds()).toBe(0);
   });
 
   it("非受控：跨午夜后首次选择使用当天日期，而不是挂载日期", () => {

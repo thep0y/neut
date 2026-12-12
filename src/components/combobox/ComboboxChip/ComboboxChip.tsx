@@ -30,7 +30,7 @@ export function ComboboxChip<T = unknown>(props: {
           data-slot="combobox-chip-remove"
           aria-label={props.removeLabel ?? "Remove"}
           class="-ml-1 opacity-50 hover:opacity-100"
-          onClick={(event) => ctx.selectItem(props.value, event)}
+          onClick={(event) => ctx.selectItem(props.value, event, "chip-remove")}
           icon={<X class="pointer-events-none" />}
         />
       </Show>

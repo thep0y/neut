@@ -8,7 +8,7 @@ export interface UseSelectItemResult {
   label: () => string;
   isSelected: () => boolean;
   isActive: () => boolean;
-  select: () => void;
+  select: (event?: Event) => void;
   onMouseEnter: () => void;
 }
 
@@ -51,9 +51,9 @@ export function useSelectItem<T extends SelectOptionValue = SelectOptionValue>(
   const isSelected = () => ctx.isSelected(props().value);
   const isActive = () => ctx.isActive(props().value);
 
-  const select = () => {
+  const select = (event?: Event) => {
     if (ctx.disabled() || props().disabled) return;
-    ctx.selectValue(props().value);
+    ctx.selectValue(props().value, event);
   };
 
   const onMouseEnter = () => {

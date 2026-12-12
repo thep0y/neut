@@ -117,12 +117,46 @@ describe("HoverCard - 初始状态与 ARIA", () => {
     expect(trigger()).toHaveAttribute("data-state", "closed");
   });
 
+  it("关闭时保留调用方 aria-describedby", () => {
+    renderCard({ triggerProps: { "aria-describedby": "external-help" } });
+
+    flush();
+
+    expect(trigger()).toHaveAttribute("aria-describedby", "external-help");
+  });
+
+  it("调用方 aria-describedby 与 content id 合并", () => {
+    renderCard({
+      defaultOpen: true,
+      triggerProps: { "aria-describedby": "external-help" },
+    });
+
+    flush();
+
+    expect(trigger()).toHaveAttribute(
+      "aria-describedby",
+      `external-help ${content()!.id}`,
+    );
+  });
+
   it("关闭时 trigger 没有 aria-describedby", () => {
     renderCard();
 
     flush();
 
     expect(trigger()).not.toHaveAttribute("aria-describedby");
+  });
+
+  it("保留用户 onFocusIn 并保持内容打开", () => {
+    const onFocusIn = vi.fn();
+    renderCard({ defaultOpen: true, contentProps: { onFocusIn } });
+
+    flush();
+    fireEvent.focusIn(content()!);
+    flush();
+
+    expect(onFocusIn).toHaveBeenCalledTimes(1);
+    expect(content()).toBeInTheDocument();
   });
 
   it("defaultOpen 时初始打开并建立关联", () => {

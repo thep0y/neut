@@ -6,6 +6,7 @@ import type {
   ToastVariant,
 } from "../Toast/Toast.types";
 import type { JSX } from "@solidjs/web";
+import type { ToastStore } from "../state/store";
 
 export type Offset =
   | {
@@ -33,6 +34,8 @@ export interface ToastOptions {
 }
 
 export interface ToasterProps {
+  /** 独立 store；SSR/多请求时与 createToastStore() 的实例配套使用 */
+  store?: ToastStore;
   id?: string;
   invert?: boolean;
   /** @deprecated Toast 不再自行设置明暗主题，请直接设置 <html data-theme="..."> */

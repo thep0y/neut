@@ -134,7 +134,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
     isDisabled,
     onMoveMonth: props.onMoveMonth,
     seed: selectedAnchor,
-    dir: () => props.dir ?? "ltr",
+    dir: () => props.dir,
   });
   const isInMonth = (day: Date) =>
     day.getFullYear() === props.monthDate().getFullYear() &&
@@ -201,12 +201,19 @@ export function CalendarMonth(props: CalendarMonthProps) {
         class={props.slotClass("month_grid")}
         onKeyDown={focus.handleKeyDown}
       >
-        <div class={props.slotClass("weekdays")}>
+        <div role="row" class={props.slotClass("weekdays")}>
           <Show when={props.showWeekNumber}>
-            <div class={props.slotClass("week_number_header")} />
+            <div
+              role="columnheader"
+              class={props.slotClass("week_number_header")}
+            />
           </Show>
           <For each={weekdayLabels()}>
-            {(label) => <div class={props.slotClass("weekday")}>{label}</div>}
+            {(label) => (
+              <div role="columnheader" class={props.slotClass("weekday")}>
+                {label}
+              </div>
+            )}
           </For>
         </div>
 

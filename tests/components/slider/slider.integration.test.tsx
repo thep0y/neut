@@ -342,9 +342,9 @@ describe("Slider 组合行为", () => {
 
     flush();
 
-    expect(slider.control()).toHaveAttribute("data-disabled", "true");
+    expect(slider.control()).toHaveAttribute("data-disabled", "");
     flush();
-    expect(thumb).toHaveAttribute("data-disabled", "true");
+    expect(thumb).toHaveAttribute("data-disabled", "");
     flush();
     expect(thumb).toHaveAttribute("aria-disabled", "true");
     flush();

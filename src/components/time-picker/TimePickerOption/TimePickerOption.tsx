@@ -35,13 +35,7 @@ export function TimePickerOption(props: TimePickerOptionProps): JSX.Element {
             ? "true"
             : "false"
       }
-      aria-disabled={
-        props.disabled === undefined
-          ? undefined
-          : props.disabled
-            ? "true"
-            : "false"
-      }
+      aria-disabled={props.disabled ? "true" : undefined}
       data-value={String(props.value)}
       data-selected={props.selected ? "true" : undefined}
       data-highlighted={props.selected ? "true" : undefined}

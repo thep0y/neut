@@ -17,75 +17,83 @@ interface TableColumns<TData> {
  * 不挂在公开的 Column 上。列对象自身只负责列语义（排序、显隐、过滤值）。
  */
 export function createTableColumns<TData>(options: {
-  columns: ColumnDef<TData>[];
+  columns: ColumnDef<TData>[] | Accessor<ColumnDef<TData>[]>;
   state: TableStateAccessors;
 }): TableColumns<TData> {
   const { state } = options;
   const accessors = new Map<string, (row: TData) => unknown>();
   const comparators = new Map<string, (a: TData, b: TData) => number>();
   const filterFns = new Map<string, FilterFn<TData>>();
+  const defs = createMemo(() =>
+    typeof options.columns === "function" ? options.columns() : options.columns,
+  );
 
-  const allColumns: Column<TData>[] = options.columns.map((def, index) => {
-    const id = def.id ?? def.accessorKey ?? String(index);
-    const accessor =
-      def.accessorFn ??
-      ((row: TData) =>
-        def.accessorKey !== undefined
-          ? (row as Record<string, unknown>)[def.accessorKey]
-          : undefined);
-    accessors.set(id, accessor);
+  const allColumns = createMemo<Column<TData>[]>(() => {
+    accessors.clear();
+    comparators.clear();
+    filterFns.clear();
+    return defs().map((def, index) => {
+      const id = def.id ?? def.accessorKey ?? String(index);
+      const accessor =
+        def.accessorFn ??
+        ((row: TData) =>
+          def.accessorKey !== undefined
+            ? (row as Record<string, unknown>)[def.accessorKey]
+            : undefined);
+      accessors.set(id, accessor);
 
-    if (typeof def.filterFn === "function") filterFns.set(id, def.filterFn);
+      if (typeof def.filterFn === "function") filterFns.set(id, def.filterFn);
 
-    comparators.set(id, (a, b) => {
-      const fn = def.sortingFn;
-      if (typeof fn === "function") return fn(accessor(a), accessor(b));
-      if (fn === "text") {
-        return String(accessor(a) ?? "").localeCompare(
-          String(accessor(b) ?? ""),
-        );
-      }
-      return compareValues(accessor(a), accessor(b));
-    });
-
-    const column: Column<TData> = {
-      id,
-      columnDef: def,
-      getCanSort: () => def.enableSorting !== false,
-      getIsSorted: () => sortFlags[id] || false,
-      toggleSorting: (desc) => {
-        if (def.enableSorting === false) return;
-        const entry = state.sorting().find((s) => s.id === id);
-        if (desc === undefined) {
-          if (!entry) state.setSorting([{ id, desc: false }]);
-          else if (!entry.desc) state.setSorting([{ id, desc: true }]);
-          else state.setSorting([]);
-          return;
+      comparators.set(id, (a, b) => {
+        const fn = def.sortingFn;
+        if (typeof fn === "function") return fn(accessor(a), accessor(b));
+        if (fn === "text") {
+          return String(accessor(a) ?? "").localeCompare(
+            String(accessor(b) ?? ""),
+          );
         }
-        state.setSorting([{ id, desc }]);
-      },
-      getCanHide: () => def.enableHiding !== false,
-      getIsVisible: () => visibilityFlags[id] !== false,
-      toggleVisibility: (value) => {
-        if (def.enableHiding === false) return;
-        const visible = state.columnVisibility()[id] !== false;
-        state.setColumnVisibility({
-          ...state.columnVisibility(),
-          [id]: value ?? !visible,
-        });
-      },
-      getFilterValue: () => filterFlags[id],
-      setFilterValue: (value) => {
-        const others = state.columnFilters().filter((f) => f.id !== id);
-        state.setColumnFilters(
-          value === undefined || value === ""
-            ? others
-            : [...others, { id, value }],
-        );
-      },
-    };
+        return compareValues(accessor(a), accessor(b));
+      });
 
-    return column;
+      const column: Column<TData> = {
+        id,
+        columnDef: def,
+        getCanSort: () => def.enableSorting !== false,
+        getIsSorted: () => sortFlags[id] || false,
+        toggleSorting: (desc) => {
+          if (def.enableSorting === false) return;
+          const entry = state.sorting().find((s) => s.id === id);
+          if (desc === undefined) {
+            if (!entry) state.setSorting([{ id, desc: false }]);
+            else if (!entry.desc) state.setSorting([{ id, desc: true }]);
+            else state.setSorting([]);
+            return;
+          }
+          state.setSorting([{ id, desc }]);
+        },
+        getCanHide: () => def.enableHiding !== false,
+        getIsVisible: () => visibilityFlags[id] !== false,
+        toggleVisibility: (value) => {
+          if (def.enableHiding === false) return;
+          const visible = state.columnVisibility()[id] !== false;
+          state.setColumnVisibility({
+            ...state.columnVisibility(),
+            [id]: value ?? !visible,
+          });
+        },
+        getFilterValue: () => filterFlags[id],
+        setFilterValue: (value) => {
+          const others = state.columnFilters().filter((f) => f.id !== id);
+          state.setColumnFilters(
+            value === undefined || value === ""
+              ? others
+              : [...others, { id, value }],
+          );
+        },
+      };
+
+      return column;
+    });
   });
 
   /**
@@ -95,7 +103,7 @@ export function createTableColumns<TData>(options: {
    */
   const visibilityFlags = createProjection<Record<string, boolean>>((draft) => {
     const visibility = state.columnVisibility();
-    for (const column of allColumns) {
+    for (const column of allColumns()) {
       const visible = visibility[column.id] !== false;
       if (draft[column.id] !== visible) draft[column.id] = visible;
     }
@@ -103,7 +111,7 @@ export function createTableColumns<TData>(options: {
   const sortFlags = createProjection<Record<string, "" | "asc" | "desc">>(
     (draft) => {
       const sorting = state.sorting();
-      for (const column of allColumns) {
+      for (const column of allColumns()) {
         const entry = sorting.find((item) => item.id === column.id);
         const value = entry ? (entry.desc ? "desc" : "asc") : "";
         if (draft[column.id] !== value) draft[column.id] = value;
@@ -113,22 +121,26 @@ export function createTableColumns<TData>(options: {
   );
   const filterFlags = createProjection<Record<string, unknown>>((draft) => {
     const filters = state.columnFilters();
-    for (const column of allColumns) {
+    for (const column of allColumns()) {
       const value = filters.find((item) => item.id === column.id)?.value ?? "";
       if (draft[column.id] !== value) draft[column.id] = value;
     }
   }, {});
 
-  const byId = new Map(allColumns.map((column) => [column.id, column]));
+  const byId = createMemo(
+    () => new Map(allColumns().map((column) => [column.id, column])),
+  );
 
   const visibleColumns = createMemo(() =>
-    allColumns.filter((column) => column.getIsVisible()),
+    allColumns().filter((column) => column.getIsVisible()),
   );
 
   return {
-    allColumns,
+    get allColumns() {
+      return allColumns();
+    },
     visibleColumns,
-    getColumn: (id) => byId.get(id),
+    getColumn: (id) => byId().get(id),
     getAccessor: (id) => accessors.get(id),
     getComparator: (id) => comparators.get(id),
     getFilterFn: (id) => filterFns.get(id),

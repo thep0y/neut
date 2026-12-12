@@ -103,6 +103,27 @@ describe("Calendar - 网格语义与 roving focus", () => {
     expect(document.activeElement).toBe(dateButton("2024-05-15"));
   });
 
+  it("dir=ltr 时左右键按视觉方向移动", async () => {
+    render(() => (
+      <Calendar
+        defaultMonth={MAY_15}
+        selected={MAY_15}
+        locale="en-US"
+        dir="ltr"
+      />
+    ));
+    await tick();
+    dateButton("2024-05-15")!.focus();
+
+    press("ArrowRight");
+    await tick();
+    expect(document.activeElement).toBe(dateButton("2024-05-16"));
+
+    press("ArrowLeft");
+    await tick();
+    expect(document.activeElement).toBe(dateButton("2024-05-15"));
+  });
+
   it("showOutsideDays=false 时外部日期不可聚焦、不可选", async () => {
     render(() => (
       <Calendar

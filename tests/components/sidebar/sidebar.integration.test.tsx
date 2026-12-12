@@ -142,14 +142,12 @@ describe("sidebar 集成 - 初始渲染", () => {
     flush();
 
     expect(
-      document.querySelector(
-        '[data-slot="sidebar-menu-button"][data-active="true"]',
-      ),
+      document.querySelector('[data-slot="sidebar-menu-button"][data-active]'),
     ).toHaveTextContent("首页");
     flush();
     expect(
       document.querySelector('[data-slot="sidebar-menu-sub-button"]'),
-    ).toHaveAttribute("data-active", "false");
+    ).not.toHaveAttribute("data-active");
   });
 });
 

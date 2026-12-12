@@ -16,7 +16,7 @@ export const CollapsibleTrigger = (props: CollapsibleTriggerProps) => {
     <Button
       {...props}
       data-slot="collapsible-trigger"
-      data-panel-open={dataBoolean(open())}
+      data-panel-open={open() ? "" : undefined}
       aria-expanded={dataBoolean(open())}
       aria-controls={contentId}
       onClick={handleClick}

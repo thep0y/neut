@@ -41,7 +41,7 @@ describe("Collapsible - 组合行为", () => {
 
     expect(queryByTestId("body")).toBeNull();
     flush();
-    expect(root().getAttribute("data-open")).toBe("false");
+    expect(root().getAttribute("data-open")).toBeNull();
 
     fireEvent.click(trigger());
     flush();
@@ -49,15 +49,16 @@ describe("Collapsible - 组合行为", () => {
     flush();
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
     flush();
-    expect(root().getAttribute("data-open")).toBe("true");
+    expect(root().getAttribute("data-open")).toBe("");
 
     fireEvent.click(trigger());
     flush();
+    // 没有自定义 CSS 动画时关闭立即卸载。
     expect(queryByTestId("body")).toBeNull();
     flush();
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     flush();
-    expect(root().getAttribute("data-open")).toBe("false");
+    expect(root().getAttribute("data-open")).toBeNull();
   });
 
   it("trigger 的 aria-controls 指向 content 的 id", () => {
@@ -87,6 +88,30 @@ describe("Collapsible - 组合行为", () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
     flush();
     expect(queryByTestId("body")).toBeNull();
+  });
+
+  it("快速连续开关不产生响应式诊断", () => {
+    const [open, setOpen] = createSignal(false);
+    const view = render(() => (
+      <Collapsible open={open()}>
+        <CollapsibleTrigger>详情</CollapsibleTrigger>
+        <CollapsibleContent>
+          <p data-testid="body">折叠内容</p>
+        </CollapsibleContent>
+      </Collapsible>
+    ));
+
+    setOpen(true);
+    flush();
+    setOpen(false);
+    flush();
+    setOpen(true);
+    flush();
+    expect(view.queryByTestId("body")).not.toBeNull();
+
+    setOpen(false);
+    flush();
+    expect(view.queryByTestId("body")).toBeNull();
   });
 
   it("受控组合：内容跟随外部 open，而不是自身点击", () => {

@@ -71,6 +71,7 @@ export function useHoverCardContent(props: () => HoverCardContentProps) {
   return {
     ctx,
     pos,
+    isVisible,
     mounted,
     animationState,
     contentElement,

@@ -82,7 +82,7 @@ describe("SliderThumb", () => {
     expect(thumb(container).style.getPropertyValue("--position")).toBe("60%");
   });
 
-  it("可用状态：可聚焦（tabindex=0）、aria-disabled=false、data-disabled=false", () => {
+  it("可用状态：可聚焦（tabindex=0），不输出 disabled 状态属性", () => {
     const { container } = render(() => <SliderThumb index={0} />, {
       wrapper: wrapper(fakeCtx()),
     });
@@ -91,9 +91,9 @@ describe("SliderThumb", () => {
 
     expect(thumb(container)).toHaveAttribute("tabindex", "0");
     flush();
-    expect(thumb(container)).toHaveAttribute("aria-disabled", "false");
+    expect(thumb(container)).not.toHaveAttribute("aria-disabled");
     flush();
-    expect(thumb(container)).toHaveAttribute("data-disabled", "false");
+    expect(thumb(container)).not.toHaveAttribute("data-disabled");
   });
 
   it("disabled：移出 tab 序列（tabindex=-1）并标记 aria-disabled/true", () => {
@@ -107,7 +107,7 @@ describe("SliderThumb", () => {
     flush();
     expect(thumb(container)).toHaveAttribute("aria-disabled", "true");
     flush();
-    expect(thumb(container)).toHaveAttribute("data-disabled", "true");
+    expect(thumb(container)).toHaveAttribute("data-disabled", "");
   });
 
   it("获得焦点时把 activeThumbIndex 切到自己", () => {

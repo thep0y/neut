@@ -23,7 +23,7 @@ export interface UseCalendarFocusOptions {
   /** 初始焦点锚点（选中日期）；不在当前月时回退到月初 */
   seed?: () => Date | undefined;
   /** 根节点方向；auto 时读取网格实际计算方向 */
-  dir?: Accessor<"ltr" | "rtl" | "auto">;
+  dir?: Accessor<"ltr" | "rtl" | "auto" | undefined>;
 }
 
 /**

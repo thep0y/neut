@@ -60,6 +60,7 @@ describe("handleLoading", () => {
     expect(event.type).toBe("load");
     flush();
     expect(event.target).toBe(img);
+    expect(event.currentTarget).toBe(img);
   });
 
   it("调用 onLoadingComplete 并传入 img", async () => {

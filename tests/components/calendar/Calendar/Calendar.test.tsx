@@ -460,6 +460,48 @@ describe("Calendar - 月份导航", () => {
     expect(document.querySelector('[data-date="2024-07-01"]')).toBe(julyFirst);
   });
 
+  it("父组件改 defaultMonth 不会覆盖用户已翻到的月份", () => {
+    const [defaultMonth, setDefaultMonth] = createSignal(JUNE_2024);
+    render(() => <Calendar defaultMonth={defaultMonth()} locale="en-US" />);
+
+    fireEvent.click(document.querySelector('button[aria-label="Next month"]')!);
+    flush();
+    flush();
+    expect(document.body.textContent).toContain("July 2024");
+
+    setDefaultMonth(new Date(2024, 8, 1));
+    flush();
+    flush();
+
+    expect(document.body.textContent).toContain("July 2024");
+    expect(document.body.textContent).not.toContain("September 2024");
+  });
+
+  it("range 跨月选终点后展示月份留在终点月", () => {
+    render(() => (
+      <Calendar
+        defaultMonth={new Date(2024, 11, 1)}
+        defaultSelected={{ from: new Date(2024, 11, 18) }}
+        mode="range"
+        locale="en-US"
+      />
+    ));
+
+    fireEvent.click(document.querySelector('button[aria-label="Next month"]')!);
+    flush();
+    flush();
+    expect(document.body.textContent).toContain("January 2025");
+
+    const end = document.querySelector<HTMLElement>('[data-date="2025-01-20"]');
+    expect(end).not.toBeNull();
+    fireEvent.click(end!);
+    flush();
+    flush();
+
+    expect(document.body.textContent).toContain("January 2025");
+    expect(document.body.textContent).not.toContain("December 2024");
+  });
+
   it("点『上一月』切到上个月", () => {
     renderCalendar();
 

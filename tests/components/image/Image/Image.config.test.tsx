@@ -24,7 +24,7 @@ describe("useImageConfig / ImageConfigContext", () => {
 
     expect(config.loader).toBe("default");
     flush();
-    expect(config.path).toBe("/_next/image");
+    expect(config.path).toBe("/_image");
     flush();
     expect(config.deviceSizes).toEqual(imageConfigDefault.deviceSizes);
   });

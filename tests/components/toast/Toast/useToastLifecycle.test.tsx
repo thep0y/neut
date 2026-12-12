@@ -83,6 +83,33 @@ describe("useToastLifecycle 进出场", () => {
     expect(onRemove).not.toHaveBeenCalled();
   });
 
+  it("自动关闭早于入场 rAF 时，open 后立即收尾而不是永久停留", () => {
+    const callbacks: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      callbacks.push(cb);
+      return 1;
+    });
+    const onRemove = vi.fn();
+    renderHook(() =>
+      useToastLifecycle({
+        toast: () => ({ id: "t1", title: "已保存" }),
+        duration: () => 100,
+        onRemove,
+      }),
+    );
+    flush();
+
+    vi.advanceTimersByTime(100);
+    flush();
+
+    for (const callback of callbacks) callback(0);
+    flush();
+    vi.advanceTimersByTime(200);
+    flush();
+
+    expect(onRemove).toHaveBeenCalledWith("t1");
+  });
+
   it("close 先回调 onDismiss，动画结束后再移除", () => {
     const onDismiss = vi.fn();
     const { result, onRemove } = setup({ onDismiss });

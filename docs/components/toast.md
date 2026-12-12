@@ -23,6 +23,20 @@ toast.promise(save(), {
 });
 ```
 
+## SSR / 多请求
+
+默认的 `toast()` 使用模块级单例，适合浏览器全局通知。SSR 或同一进程处理多个请求时，
+应为每个请求创建独立 store，并把同一实例同时交给 toast API 与 `<Toaster>`：
+
+```tsx
+import { Toaster, createToastStore } from "@neut/ui";
+
+const store = createToastStore();
+store.createToast({ message: "已保存", type: "success" });
+
+<Toaster store={store} />;
+```
+
 ## Toaster props
 
 | Prop | 类型 | 默认值 | 说明 |

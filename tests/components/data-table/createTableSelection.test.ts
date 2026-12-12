@@ -97,7 +97,7 @@ describe("createTableSelection - 批量切换", () => {
 
     flush();
 
-    expect(result.state.rowSelection()).toEqual({ "0": false, "1": false });
+    expect(result.state.rowSelection()).toEqual({});
   });
 
   it("显式传 true / false 时按值设置", () => {
@@ -109,6 +109,6 @@ describe("createTableSelection - 批量切换", () => {
     const clear = setup([row("0", true)]);
     clear.selection.toggleAllPageRowsSelected(false);
     flush();
-    expect(clear.state.rowSelection()).toEqual({ "0": false });
+    expect(clear.state.rowSelection()).toEqual({});
   });
 });

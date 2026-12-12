@@ -60,9 +60,21 @@ export function useScrollEdges(
 
       const resizeObserver = new ResizeObserver(refresh);
       resizeObserver.observe(el);
-      if (el.firstElementChild) resizeObserver.observe(el.firstElementChild);
 
-      const mutationObserver = new MutationObserver(refresh);
+      // 首个子元素会随条件渲染被替换；不能只在挂载时 observe 一次旧节点。
+      let observedChild = el.firstElementChild;
+      if (observedChild) resizeObserver.observe(observedChild);
+      const refreshAndObserve = () => {
+        const nextChild = el.firstElementChild;
+        if (nextChild !== observedChild) {
+          if (observedChild) resizeObserver.unobserve(observedChild);
+          observedChild = nextChild;
+          if (observedChild) resizeObserver.observe(observedChild);
+        }
+        refresh();
+      };
+
+      const mutationObserver = new MutationObserver(refreshAndObserve);
       mutationObserver.observe(el, { childList: true, subtree: true });
 
       el.addEventListener("scroll", refresh, { passive: true });

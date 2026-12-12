@@ -11,14 +11,16 @@ import type { CheckboxProps } from "./Checkbox.types";
 import { callEventHandler, cn, createChangeEventDetails } from "~/utils";
 import { classes } from "./Checkbox.styles";
 import { CheckboxIndicator } from "../CheckboxIndicator";
+import { useOptionalFieldContext } from "~/components/field/Field/Field.context";
 
 export const Checkbox = (props: CheckboxProps) => {
+  const field = useOptionalFieldContext();
   const defaultID = createUniqueId();
   const generatedLabelId = createUniqueId();
   const [externalLabelId, setExternalLabelId] = createSignal<string>();
   const merged = merge({ defaultChecked: false } as const, props);
   // 显式 undefined 不能击穿默认 id（merge 语义）。
-  const id = () => merged.id ?? defaultID;
+  const id = () => (typeof props.id === "string" ? props.id : defaultID);
 
   const others = omit(
     merged as unknown as Record<string, unknown>,
@@ -33,6 +35,8 @@ export const Checkbox = (props: CheckboxProps) => {
     "class",
     "onClick",
     "onKeyDown",
+    "aria-describedby",
+    "aria-invalid",
   );
 
   // defaultChecked 只作为初始种子读取一次（非受控模式的初始值）。
@@ -41,6 +45,23 @@ export const Checkbox = (props: CheckboxProps) => {
   );
 
   const checked = createMemo(() => merged.checked ?? internalChecked());
+
+  const describedBy = () => {
+    const ids = [props["aria-describedby"], field?.describedBy()].filter(
+      (value): value is string => typeof value === "string" && value.length > 0,
+    );
+    return ids.length > 0 ? ids.join(" ") : undefined;
+  };
+  const invalid = () => (field?.invalid() ? "true" : props["aria-invalid"]);
+
+  // 与 Input/Textarea 一样，把真实 id 注册给 Field；注销只清自己的 id。
+  createEffect(
+    () => id(),
+    (next) => {
+      field?.registerControl(next);
+      return () => field?.unregisterControl(next);
+    },
+  );
 
   let inputRef: HTMLInputElement | undefined;
 
@@ -118,6 +139,8 @@ export const Checkbox = (props: CheckboxProps) => {
             ? (props["aria-labelledby"] ?? externalLabelId())
             : undefined
         }
+        aria-describedby={describedBy()}
+        aria-invalid={invalid()}
         class={[cn(classes, merged.class)]}
         onClick={(event) => handleClick(event)}
         onKeyDown={(event) => {
@@ -136,7 +159,9 @@ export const Checkbox = (props: CheckboxProps) => {
         type="checkbox"
         checked={checked()}
         tabindex={-1}
-        aria-hidden="true"
+        // inert 而不是 aria-hidden：程序化 click()/label 转发仍能切换，但不会
+        // 把焦点移进隐藏 input（aria-hidden + focus 会被 Chrome 拦截并告警）。
+        inert
         name={merged.name}
         class="sr-only"
         disabled={merged.disabled}

@@ -239,7 +239,7 @@ describe("ToastViewport 逐条渲染", () => {
 
     flush();
 
-    expect(toasts()[0]).toHaveAttribute("data-rich-colors", "true");
+    expect(toasts()[0]).toHaveAttribute("data-rich-colors", "");
   });
 
   it("Toaster 级 variant 下发给每条 toast", () => {

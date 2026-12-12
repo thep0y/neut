@@ -31,6 +31,7 @@ interface Options {
   multiple: Accessor<boolean>;
   disabled: Accessor<boolean>;
   invalid: Accessor<boolean>;
+  describedBy?: Accessor<string | undefined>;
 }
 
 interface QuestionnaireItemDomProps {
@@ -151,8 +152,14 @@ export function useQuestionnaireItem(
       answers: answers(),
     });
 
-  const describedBy = () =>
-    buildDescribedBy(descriptions.ids(), errors.ids(), invalid());
+  const describedBy = () => {
+    const external = options.describedBy?.();
+    return buildDescribedBy(
+      external ? [external, ...descriptions.ids()] : descriptions.ids(),
+      errors.ids(),
+      invalid(),
+    );
+  };
 
   const keyshortcuts = () =>
     buildItemKeyshortcuts({
@@ -180,7 +187,9 @@ export function useQuestionnaireItem(
     registerAnswerControl,
     registerAnswerSelection,
     registerDescription: descriptions.register,
+    registerDescriptionAtRender: descriptions.registerAtRender,
     registerError: errors.register,
+    registerErrorAtRender: errors.registerAtRender,
     setAnswerDefault,
     setAnswerSelectionFromInteraction,
     syncControlledAnswerSelection,

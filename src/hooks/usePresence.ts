@@ -1,10 +1,4 @@
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from "solid-js";
+import { type Accessor, createEffect, createSignal, untrack } from "solid-js";
 
 export const EXIT_FALLBACK_MS = 300;
 /** 自定义动画可能比默认兜底更长，留一点余量再强制卸载 */
@@ -95,48 +89,37 @@ export interface UsePresenceOptions {
  */
 export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
   const fallbackMs = options.fallbackMs ?? EXIT_FALLBACK_MS;
-  /**
-   * 退场动画是否已经结束。mounted 用 memo 派生（visible 变化时必须同帧一致），
-   * effect 只负责接动画/兜底定时器并把 exitDone 置真；不要再回写 mounted
-   * 信号，否则会触发 EFFECT_RELAY_TEAR。
-   */
-  // 初始值不读取 visible：首次 effect 会按 visible/element 状态收敛，
-  // 避免在组件体里对 visible 做一次性快照。
-  const [exitDone, setExitDone] = createSignal(false);
-  const mounted = createMemo<boolean>((previous) => {
-    if (options.visible()) return true;
-    return !!previous && !exitDone();
-  });
+  // mounted 是 effect 维护的“挂载状态机”，不是从 visible 派生的 memo：
+  // 关闭时是否等待退场取决于运行时的 CSS 动画，属于 effect 测得的领域状态。
+  // 若用 memo 读 visible + effect 回写 exitDone，快速开关会出现
+  // EFFECT_RELAY_TEAR（memo 先看到新 visible + 旧 exitDone，再被 effect 纠正）。
+  const [mounted, setMounted] = createSignal(untrack(() => options.visible()));
 
   let wasVisible: boolean | undefined;
-  // compute 只读依赖；effect 里落 mounted 状态并接动画/兜底定时器。
+  // compute 只读依赖；effect 只写 mounted，不读它，避免写自己的输入。
   createEffect(
     // suppress 只标记"这次关闭要立即卸载"，不要在 compute 里读：apply 里
-    // clear 它等于让 effect 写自己的依赖，会多跑一轮（EFFECT_WRITES_OWN_SOURCE，
-    // 中间还会渲染一帧旧状态）。apply 阶段用 untrack 取当前值，只消费一次。
+    // clear 它等于让 effect 写自己的依赖，会多跑一轮（EFFECT_WRITES_OWN_SOURCE）。
     () => ({ visible: options.visible(), element: options.element() }),
     ({ visible, element }) => {
-      // SSR 没有退场动画，也不该在服务端写信号（Solid 2 SERVER_WRITE）。
-      // mounted 本身由 visible 派生：visible=true 时已经是 true，关闭态保持 false。
-      if (typeof window === "undefined") return;
+      // SSR 不运行 effect；初始 mounted 已由 visible 快照决定。
       const previous = wasVisible;
       wasVisible = visible;
 
       if (visible) {
-        setExitDone(false);
+        setMounted(true);
         return;
       }
-      // 走到这里必然 !visible；首次运行（previous === undefined）或元素还没
-      // 挂载时视为立即退出。
+      // 首次运行（previous === undefined）或元素还没挂载时视为立即退出。
       if (!previous || !element) {
-        setExitDone(true);
+        setMounted(false);
         return;
       }
       const suppress =
         options.suppressExitAnimation && untrack(options.suppressExitAnimation);
       if (suppress) {
         options.clearSuppressExitAnimation!();
-        setExitDone(true);
+        setMounted(false);
         return;
       }
 
@@ -150,22 +133,41 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
               style.transitionProperty === "none"
             : style.animationName === "none" || style.animationName === "";
         if (noMotion) {
-          setExitDone(true);
+          setMounted(false);
           return;
         }
       }
 
-      const eventName =
-        options.waitFor === "transition" ? "transitionend" : "animationend";
+      const isAnimation = options.waitFor !== "transition";
+      const eventName = isAnimation ? "animationend" : "transitionend";
+      // 关闭瞬间元素上可能还跑着入场动画；先等一个 animationstart 记录
+      // 退场动画名，再只认这个名字的 animationend，避免入场 end 提前卸载。
+      let sawStart =
+        !isAnimation || (element.getAnimations?.().length ?? 0) === 0;
+      let exitAnimationName: string | undefined;
+      const handleStart = (event: Event) => {
+        if (event.target !== element) return;
+        sawStart = true;
+        exitAnimationName = (event as AnimationEvent).animationName;
+      };
       const handleEnd = (event: Event) => {
         // 忽略从子元素冒泡上来的结束事件，只认元素自己播放的那个动画
         if (event.target !== element) return;
-        setExitDone(true);
+        if (isAnimation) {
+          if (!sawStart) return;
+          const name = (event as AnimationEvent).animationName;
+          if (exitAnimationName !== undefined && name !== exitAnimationName)
+            return;
+        }
+        setMounted(false);
       };
+      if (isAnimation) element.addEventListener("animationstart", handleStart);
       element.addEventListener(eventName, handleEnd);
       const wait = resolveExitWaitMs(element, options.waitFor, fallbackMs);
-      const fallback = window.setTimeout(() => setExitDone(true), wait);
+      const fallback = window.setTimeout(() => setMounted(false), wait);
       return () => {
+        if (isAnimation)
+          element.removeEventListener("animationstart", handleStart);
         element.removeEventListener(eventName, handleEnd);
         window.clearTimeout(fallback);
       };

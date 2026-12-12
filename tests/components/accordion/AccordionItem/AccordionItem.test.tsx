@@ -38,9 +38,10 @@ describe("AccordionItem - 结构与状态", () => {
     flush();
     expect(items[0]?.getAttribute("data-orientation")).toBe("vertical");
     flush();
-    expect(items[0]?.getAttribute("data-open")).toBe("true");
+    expect(items[0]?.getAttribute("data-open")).toBe("");
     flush();
-    expect(items[1]?.getAttribute("data-open")).toBe("false");
+    expect(items[1]?.getAttribute("data-open")).toBeNull();
+    expect(items[1]?.getAttribute("data-closed")).toBe("");
   });
 
   it("disabled 映射成 data-disabled，未禁用时属性缺失", () => {

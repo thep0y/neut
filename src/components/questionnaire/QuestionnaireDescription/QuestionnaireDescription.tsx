@@ -11,6 +11,7 @@ export function QuestionnaireDescription<T extends ValidComponent = "p">(
   const item = useQuestionnaireItemContext("QuestionnaireDescription");
   const rest = omit(props, "id", "class", "component");
   const id = props.id ?? createUniqueId();
+  item.registerDescriptionAtRender?.(id);
   onSettled(() => item.registerDescription(id));
   const Component = dynamic(() => (props.component as ValidComponent) ?? "p");
 

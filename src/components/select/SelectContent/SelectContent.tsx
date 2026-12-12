@@ -24,7 +24,7 @@ export function SelectContent(props: SelectContentProps) {
 
   useEscapeLayer({
     enabled: () => ctx.open() && !ctx.disabled(),
-    onEscape: () => ctx.close(),
+    onEscape: (event) => ctx.close("escape-key", event),
   });
 
   const rest = omit(
@@ -58,29 +58,25 @@ export function SelectContent(props: SelectContentProps) {
   /**
    * 选项是否挂载。
    *
-   * `deferItems` 模式下首次打开才挂载（挂载后保持）：日历这类场景会在页面上
+   * `deferItems` 模式下**首次打开**才挂载（挂载后保持）：日历这类场景会在页面上
    * 同时存在多个下拉，年份各 200+ 项，若一开始就全部挂载，初始渲染与后续
-   * 打开下拉时的布局/测量都会被大量节点拖慢。首次打开的一次性成本可接受，
-   * 之后复用同一批节点，翻月/选年都不会重建。
+   * 打开下拉时的布局/测量都会被大量节点拖慢。
+   *
+   * 不能在挂载后用 setTimeout 预热：一个页面上多个年份下拉会同时批量注册
+   * 上千个 option，Solid 的 flush 和 Select 的投影会在计时器里阻塞主线程，
+   * 直接触发浏览器的 "setTimeout handler took 100ms+" 告警。工作应等到用户
+   * 真正打开下拉时再做。
    */
   const [itemsMounted, setItemsMounted] = createSignal(!props.deferItems);
 
   createEffect(
     () => ({
       defer: !!props.deferItems,
-      mounted: itemsMounted(),
       open: ctx.open(),
     }),
-    ({ defer, mounted, open }) => {
-      if (!defer || mounted) return;
-      if (open) {
-        setItemsMounted(true);
-        return;
-      }
-      // 首次打开前用一个空闲任务预热，避免首帧一次性挂载数百个 option；
-      // 用户提前打开时由上面的 open 分支立即挂载，effect 重跑会清掉 timer。
-      const timer = window.setTimeout(() => setItemsMounted(true), 0);
-      return () => window.clearTimeout(timer);
+    ({ defer, open }) => {
+      if (!defer || !open) return;
+      setItemsMounted(true);
     },
   );
 
@@ -95,7 +91,7 @@ export function SelectContent(props: SelectContentProps) {
         !ctx.reference()?.contains(target) && !ctx.floating()?.contains(target)
       );
     },
-    onOutside: () => ctx.setOpen(false),
+    onOutside: (event) => ctx.setOpen(false, "outside-press", event),
   });
 
   // 打开时把键盘事件绑到 document，这样不需要抢 focus 也能用方向键
@@ -110,10 +106,10 @@ export function SelectContent(props: SelectContentProps) {
 
   useSelectScrollActive(ctx, contentElement);
 
-  // 传了 items 标签表时，关闭态可以安全卸载整个 Portal：SelectValue 仍能从
-  // items 读取 label，且 positioner 的 autoUpdate 会随 floating ref 卸载而解绑。
-  // 没传 items 或显式 deferItems 时保留常驻，避免丢掉已注册选项的标签。
-  const canUnmount = () => ctx.hasProvidedItems() && !props.deferItems;
+  // 关闭态默认卸载整个 Portal，避免 200 项年份下拉在关闭后仍常驻整棵选项树。
+  // SelectValue 的已选 label 由 labelCache 保留（unregisterItem 不删缓存）；
+  // 只有显式 deferItems 保留"首次挂载后常驻"的预热语义。
+  const canUnmount = () => !props.deferItems;
 
   return (
     <Show when={ctx.open() || !canUnmount()}>
@@ -124,12 +120,10 @@ export function SelectContent(props: SelectContentProps) {
         动画也放在这一层，两者会互相冲突（细节见 SelectContent.utils.ts 顶部
         的注释）。
 
-        传 items 时关闭态直接卸载 Portal（canUnmount）；没传 items 或
-        deferItems 时保留常驻，用 visibility/pointer-events 隐藏：
-        SelectItem 通过 onSettled 向 ctx 注册 item 元数据，如果关闭时把子节点
-        卸载掉，ctx.items 会被清空，SelectValue 就无法再用 item.label 渲染
-        已选值。让子节点持续挂载，items 的注册生命周期才和 SelectContent
-        本身一致；隐藏只是视觉/交互上的关闭，不影响数据。
+        默认关闭态直接卸载 Portal（canUnmount）；deferItems 时保留常驻，
+        用 visibility/pointer-events 隐藏。SelectItem 通过 onSettled 向 ctx
+        注册 item 元数据，关闭卸载后 ctx.items 会清空，但 labelCache 仍保留
+        最近一次注册的 label，SelectValue 不会退回原始 value。
       */}
         <div
           data-slot="select-content"
@@ -161,7 +155,7 @@ export function SelectContent(props: SelectContentProps) {
             ref={setContentElement}
             id={ctx.contentId}
             role="listbox"
-            aria-labelledby={ctx.triggerId}
+            aria-labelledby={ctx.reference()?.id ?? ctx.triggerId}
             data-state={animationState()}
             {...dataAttrs()}
             style={{

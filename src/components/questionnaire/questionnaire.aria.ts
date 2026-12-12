@@ -13,17 +13,23 @@ interface IdRegistry {
   ids: Accessor<string[]>;
   /** 登记一个 id（重复登记不会加两次），返回注销函数 */
   register: (id: string) => () => void;
+  /** SSR 渲染期登记：没有 effect/onSettled，直接写普通数组 */
+  registerAtRender: (id: string) => void;
 }
 
-/** 生成 id 集合并提供登记/注销：描述与错误的多个来源各自登记，读取时合并 */
 export function createIdRegistry(): IdRegistry {
   const [ids, setIds] = createSignal<string[]>([]);
+  const renderIds: string[] = [];
 
   return {
-    ids,
+    ids: () => (typeof window === "undefined" ? renderIds : ids()),
     register(id) {
       setIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
       return () => setIds((prev) => prev.filter((value) => value !== id));
+    },
+    registerAtRender(id) {
+      if (typeof window !== "undefined") return;
+      if (!renderIds.includes(id)) renderIds.push(id);
     },
   };
 }

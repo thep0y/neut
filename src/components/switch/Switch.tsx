@@ -1,4 +1,5 @@
 import {
+  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -14,13 +15,15 @@ import {
   dataBoolean,
 } from "~/utils";
 import { classes } from "./Switch.styles";
+import { useOptionalFieldContext } from "~/components/field/Field/Field.context";
 
 export const Switch = (props: SwitchProps) => {
+  const field = useOptionalFieldContext();
   const defaultID = createUniqueId();
   const generatedLabelId = createUniqueId();
   const [externalLabelId, setExternalLabelId] = createSignal<string>();
   const merged = merge({ size: "md" } as const, props);
-  const id = () => merged.id ?? defaultID;
+  const id = () => (typeof props.id === "string" ? props.id : defaultID);
 
   const others = omit(
     merged,
@@ -35,6 +38,8 @@ export const Switch = (props: SwitchProps) => {
     "class",
     "onClick",
     "onKeyDown",
+    "aria-describedby",
+    "aria-invalid",
   );
 
   // defaultChecked 只读一次作为初始值；不能写成 createSignal(() => ...)，
@@ -80,6 +85,23 @@ export const Switch = (props: SwitchProps) => {
     merged.checked !== undefined ? merged.checked : internalChecked(),
   );
 
+  const describedBy = () => {
+    const ids = [props["aria-describedby"], field?.describedBy()].filter(
+      (value): value is string => typeof value === "string" && value.length > 0,
+    );
+    return ids.length > 0 ? ids.join(" ") : undefined;
+  };
+  const invalid = () => (field?.invalid() ? "true" : props["aria-invalid"]);
+
+  // 与 Input/Checkbox 一样，把真实 id 注册给 Field；注销只清自己的 id。
+  createEffect(
+    () => id(),
+    (next) => {
+      field?.registerControl(next);
+      return () => field?.unregisterControl(next);
+    },
+  );
+
   let inputRef: HTMLInputElement | undefined;
 
   onSettled(() => {
@@ -96,13 +118,7 @@ export const Switch = (props: SwitchProps) => {
         data-size={props.size ?? "md"}
         data-checked={checked() ? "" : undefined}
         data-unchecked={checked() ? undefined : ""}
-        data-disabled={
-          merged.disabled === undefined
-            ? undefined
-            : merged.disabled
-              ? "true"
-              : "false"
-        }
+        data-disabled={merged.disabled ? "" : undefined}
         role="switch"
         tabindex={merged.disabled ? -1 : 0}
         // 指向真正的外部 <label>；隐藏 input 没有文本，不能作为名字来源。
@@ -112,13 +128,9 @@ export const Switch = (props: SwitchProps) => {
             : undefined
         }
         aria-checked={dataBoolean(checked())}
-        aria-disabled={
-          merged.disabled === undefined
-            ? undefined
-            : merged.disabled
-              ? "true"
-              : "false"
-        }
+        aria-describedby={describedBy()}
+        aria-invalid={invalid()}
+        aria-disabled={merged.disabled ? "true" : undefined}
         class={[cn(classes.switch, merged.class)]}
         onClick={handleClick}
         onKeyDown={handleKeyDown}

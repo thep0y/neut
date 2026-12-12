@@ -11,7 +11,12 @@ import {
     SelectValue,
 } from "@neut/ui";
 
-<Select defaultValue="solid" onValueChange={(value) => console.log(value)}>
+<Select
+  defaultValue="solid"
+  onValueChange={(value, details) => {
+    if (!confirm(`选择 ${value}?`)) details.cancel();
+  }}
+>
     <SelectTrigger class="w-48">
         <SelectValue placeholder="选择框架" />
     </SelectTrigger>
@@ -27,10 +32,11 @@ import {
 
 | Prop | 类型 | 说明 |
 | :--- | :--- | :--- |
-| `value` | `T \| null` | 受控值；`null` 表示清空，`undefined` 表示非受控 |
+| `value` | `T \| null` | 受控值；`null` 表示受控空值，`undefined` 表示非受控 |
 | `defaultValue` | `T` | 非受控初始值 |
-| `onValueChange` | `(value: T) => void` | 选择变化 |
-| `open` / `defaultOpen` / `onOpenChange` | — | 受控开合 |
+| `onValueChange` | `(value: T, details: SelectValueChangeDetails) => void` | 选择变化；`details.cancel()` 可拒绝本次提交（值不变、面板不关闭） |
+| `open` / `defaultOpen` | `boolean` | 受控/非受控开合 |
+| `onOpenChange` | `(open: boolean, details: SelectOpenChangeDetails) => void` | 开合变化；`details.reason` 为 `trigger-press` / `item-press` / `escape-key` / `outside-press` / `tab-key`，`cancel()` 可拒绝 |
 | `disabled` | `boolean` | 禁用 |
 | `lockScroll` | `boolean`（默认 true） | 打开时锁页面滚动 |
 | `items` | `SelectItemMeta<T>[]` | 已选项 label 表；选项未挂载（`deferItems`）时 `SelectValue` 仍能显示 label |
@@ -77,7 +83,8 @@ import {
 ## 行为细节
 
 - `SelectTrigger` 的点击/键盘由 `useSelectTrigger` 处理，`aria-controls` 指向打开时的 listbox。
-- `SelectContent` 关闭时**不卸载子节点**，而是用 `visibility` 隐藏；否则 `SelectItem` 注销后
-  `SelectValue` 无法再用 item.label 渲染已选值。
+- `SelectContent` 默认关闭即卸载 Portal；`deferItems` 时首次打开后常驻，用 `visibility` 隐藏。
+  已选 label 由 `labelCache` 保留；没有 `items` 且从未打开过的受控初值无法推断 label，
+  这种场景请提供 `items`。
 - 键盘：`ArrowUp`/`ArrowDown` 移动高亮，`Enter`/`Space` 选择，`Escape` 关闭，`Tab` 关闭。
-- 点击外部在捕获阶段监听并 `stopPropagation`，避免点击穿透到下方元素。
+- 点击外部在捕获阶段监听，但**不** `stopPropagation`：外部点击仍会到达真实目标；需要阻断的调用方自行处理。

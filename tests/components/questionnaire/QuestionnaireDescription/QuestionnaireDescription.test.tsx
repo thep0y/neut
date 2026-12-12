@@ -70,6 +70,23 @@ describe("QuestionnaireDescription - 渲染与注册", () => {
     expect(itemFieldset()).toHaveAttribute("aria-describedby", "desc-1");
   });
 
+  it("Item 的 describedBy 可显式补充 SSR/外部提示 id", () => {
+    render(() => (
+      <Questionnaire>
+        <QuestionnaireItem name="q1" describedBy="server-hint">
+          <QuestionnaireDescription id="d1">一</QuestionnaireDescription>
+        </QuestionnaireItem>
+      </Questionnaire>
+    ));
+
+    flush();
+
+    expect(itemFieldset()).toHaveAttribute(
+      "aria-describedby",
+      "server-hint d1",
+    );
+  });
+
   it("多个描述以空格合并到 aria-describedby", () => {
     render(() => (
       <Questionnaire>

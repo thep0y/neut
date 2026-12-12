@@ -24,7 +24,7 @@ import { Image } from "@neut/ui";
 | `loading` | `"lazy" \| "eager"` | 原生 loading |
 | `placeholder` | `"blur" \| "empty" \| "data:image/…"` | 占位 |
 | `blurDataURL` | `string` | blur 占位图 |
-| `unoptimized` | `boolean` | 关闭优化（仍生成 srcSet 结构） |
+| `unoptimized` | `boolean` | 直接输出原图；`srcSet`/`sizes` 会从 DOM 上移除 |
 | `overrideSrc` | `string` | 覆盖最终 src |
 | `onLoad` | `(event) => void` | 加载完成 |
 
@@ -34,8 +34,9 @@ Next.js 12 的 `layout` / `objectFit` / `objectPosition` / `lazyBoundary` / `laz
 
 ## 行为
 
-- 默认配置里 `loader: "default"`，生成 `/_next/image?url=…&w=…&q=…` 形式的 srcSet；
-  没有 Next.js 服务端时请传自定义 `loader` 或 `unoptimized`。
+- 默认 loader 生成 `<config.path>?url=…&w=…&q=…` 形式的 srcSet；默认 `path` 是
+  `/_image`。没有对应图片优化服务时请传自定义 `loader` 或 `unoptimized`；
+  否则本地图片会请求不存在的优化端点。
 - `fill` 时要求父元素 `position: relative`，否则开发环境会警告。
 - 开发环境会校验：缺少 `alt`、`width`/`height`、非法 `placeholder`、loader 返回宽度缺失等。
   这些警告通过 `logger.hot("image-dev", "warn")` 按时间窗口节流（默认 1000ms / 5 条），

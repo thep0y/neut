@@ -298,7 +298,7 @@ describe("useResizablePanelGroup - 面板注册与注销", () => {
 
     flush();
 
-    expect(readLayout(result)).toEqual({ a: 50 });
+    expect(readLayout(result)).toEqual({ a: 100 });
 
     cleanup();
   });

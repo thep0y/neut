@@ -1,4 +1,5 @@
 import userEvent from "@testing-library/user-event";
+import { fireEvent } from "@solidjs/testing-library";
 import { For, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { ComboboxChip } from "~/components/combobox/ComboboxChip/ComboboxChip";
@@ -94,11 +95,34 @@ describe("combobox chips 集成 - 增删", () => {
 
     flush();
 
-    expect(onValueChange).toHaveBeenCalledWith(["banana"], expect.anything());
+    expect(onValueChange).toHaveBeenCalledWith(
+      ["banana"],
+      expect.objectContaining({ reason: "chip-remove" }),
+    );
     flush();
     expect(
       allBySlot("combobox-chip").map((c) => c.firstChild?.textContent),
     ).toEqual(["banana"]);
+  });
+
+  it("chip 删除后焦点在移除按钮上，Escape 仍能关闭 Combobox", async () => {
+    const onOpenChange = vi.fn();
+    renderChips({
+      defaultValue: ["apple", "banana"],
+      onOpenChange,
+    });
+    const user = userEvent.setup();
+
+    const removeButtons = allBySlot("combobox-chip-remove");
+    await user.click(removeButtons[0]);
+    flush();
+
+    const remaining = allBySlot("combobox-chip-remove")[0] as HTMLElement;
+    remaining.focus();
+    fireEvent.keyDown(remaining, { key: "Escape" });
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
   it("chips 输入框与选项过滤联动，输入清空后恢复全部", async () => {

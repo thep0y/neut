@@ -35,7 +35,7 @@ function renderButton(
 afterEach(() => {});
 
 describe("SidebarMenuButton - 无 tooltip", () => {
-  it("默认渲染为 button，size=md 且 data-active=false", () => {
+  it("默认渲染为 button，size=md 且未激活时不输出 data-active", () => {
     renderButton(() => <SidebarMenuButton>项目</SidebarMenuButton>);
 
     flush();
@@ -46,7 +46,7 @@ describe("SidebarMenuButton - 无 tooltip", () => {
     flush();
     expect(menuButton()).toHaveAttribute("data-size", "md");
     flush();
-    expect(menuButton()).toHaveAttribute("data-active", "false");
+    expect(menuButton()).not.toHaveAttribute("data-active");
     flush();
     expect(menuButton()).toHaveClass("h-8", "text-sm");
   });
@@ -64,16 +64,16 @@ describe("SidebarMenuButton - 无 tooltip", () => {
     flush();
 
     expect(menuButton()).toHaveAttribute("data-size", "md");
-    expect(menuButton()).toHaveAttribute("data-active", "false");
+    expect(menuButton()).not.toHaveAttribute("data-active");
     expect(menuButton()).toHaveClass("h-8", "text-sm");
   });
 
-  it("isActive 为 true 时输出 data-active=true", () => {
+  it("isActive 为 true 时输出 presence 形式的 data-active", () => {
     renderButton(() => <SidebarMenuButton isActive>项目</SidebarMenuButton>);
 
     flush();
 
-    expect(menuButton()).toHaveAttribute("data-active", "true");
+    expect(menuButton()).toHaveAttribute("data-active", "");
   });
 
   it("variant=outline 应用描边变体样式", () => {

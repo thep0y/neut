@@ -31,7 +31,11 @@ export function createTableRows<TData>(options: {
       toggleSelected: (value) => {
         const current = state.rowSelection();
         const next = value ?? current[id] !== true;
-        state.setRowSelection({ ...current, [id]: next });
+        const selection = { ...current };
+        // 只保存被选中的键；false 键会让 rowSelection/投影随历史行数膨胀。
+        if (next) selection[id] = true;
+        else delete selection[id];
+        state.setRowSelection(selection);
       },
       getVisibleCells: () =>
         options.getVisibleColumns().map((column) => {

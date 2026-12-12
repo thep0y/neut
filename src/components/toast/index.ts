@@ -20,4 +20,11 @@ export type {
   isAction,
 } from "./Toast";
 
-export { getHistory, getToasts, toast, useSonner } from "./state";
+export {
+  createToastStore,
+  getHistory,
+  getToasts,
+  toast,
+  useSonner,
+} from "./state";
+export type { ToastStore } from "./state";

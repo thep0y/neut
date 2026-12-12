@@ -3,11 +3,11 @@ import type { CalendarClassNames, CalendarProps } from "~/components/calendar";
 import type { PopoverSide } from "~/components/popover";
 
 export interface DatePickerProps extends BaseProps {
-  /** 受控选中日期；不传则内部自管理（非受控模式） */
-  value?: Date | undefined;
+  /** 受控选中日期；null 表示受控空值，undefined 表示非受控模式 */
+  value?: Date | null;
   /** 非受控模式下的初始选中日期 */
-  defaultValue?: Date | undefined;
-  onValueChange?: (date: Date | undefined) => void;
+  defaultValue?: Date | null;
+  onValueChange?: (date: Date | null) => void;
   placeholder?: string;
   disabled?: boolean;
   min?: Date;

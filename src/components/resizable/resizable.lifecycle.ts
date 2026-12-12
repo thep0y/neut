@@ -118,6 +118,15 @@ export function createPanelLifecycle(
         ctx.registry.remove(meta);
         ctx.onRegistryChange();
         ctx.sizes.remove(meta.id);
+        // 卸载一个面板后把剩余尺寸重新归一化到 100%，否则 flex-grow 总和
+        // 小于 100，容器尾部会留下空白。
+        const remaining = ctx.registry
+          .ordered()
+          .map((item) => ctx.sizes.sizeOf(item.id));
+        if (initialized && remaining.length > 0) {
+          ctx.sizes.applyAll(normalizeSizes(remaining, bounds()));
+          ctx.commit();
+        }
       };
     },
   };

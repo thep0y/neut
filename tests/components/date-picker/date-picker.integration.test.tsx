@@ -78,15 +78,9 @@ describe("DatePicker - 浮层开关", () => {
   });
 
   it("受控 value 变化时，打开中的日历月份跟随", () => {
-    const [value, setValue] = createSignal<Date | undefined>(
-      new Date(2025, 3, 29),
-    );
+    const [value, setValue] = createSignal<Date | null>(new Date(2025, 3, 29));
     const { container } = render(() => (
-      <DatePicker
-        value={value()}
-        onValueChange={(next) => setValue(next as Date | undefined)}
-        locale="en-US"
-      />
+      <DatePicker value={value()} onValueChange={setValue} locale="en-US" />
     ));
 
     flush();
@@ -207,6 +201,34 @@ describe("DatePicker - 选择日期", () => {
     setValue(target);
     flush();
     expect(triggerOf(container).textContent).toContain("April 10, 2025");
+  });
+
+  it("受控 null 能真正清空并显示 placeholder", () => {
+    const [value, setValue] = createSignal<Date | null>(APRIL_29_2025);
+    const { container } = render(() => (
+      <DatePicker value={value()} onValueChange={setValue} locale="en-US" />
+    ));
+
+    expect(triggerOf(container).textContent).toContain("April 29, 2025");
+
+    setValue(null);
+    flush();
+
+    expect(triggerOf(container).textContent).toContain("Pick a date");
+    expect(triggerOf(container).getAttribute("data-empty")).toBe("true");
+  });
+
+  it("再次点击已选日期可取消选中（受控 null）", () => {
+    const [value, setValue] = createSignal<Date | null>(APRIL_29_2025);
+    const { container } = render(() => (
+      <DatePicker value={value()} onValueChange={setValue} locale="en-US" />
+    ));
+
+    openPicker(container);
+    fireEvent.click(dayButton(APRIL_29_2025)!);
+    flush();
+
+    expect(value()).toBeNull();
   });
 
   it("min / max 之外的日期禁用，点击不回调", () => {
