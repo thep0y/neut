@@ -1002,9 +1002,12 @@ Solid 2 的 createSignal(fn) 是可写派生信号：依赖变化时会重新执
 | P2-28 Image loader | defaultLoader 使用 config.path，默认配置改为 /_image；补自定义 path 测试与文档 |
 | P2-30 FontLoader | 同一元素多实例用语言栈，交错卸载保留仍在生效的 data-lang；补测试 |
 | P2-31 Presence | 关闭时等退场 animationstart 记录动画名，只认该名字的 animationend；补入场 end 误判测试 |
-| P2-35 Collapsible | 关闭默认保留退场窗口，补 data-open/data-closed；keepMounted 才立即 hidden；测试同步 |
+| P2-35 Collapsible | 补 data-open/data-closed；有 CSS animation 时保留退场并在 animationend 后卸载，无动画时立即卸载（skipWhenNoAnimation），不再白等 300ms；keepMounted 才 hidden |
 | P2-36 Toast SSR | 抽出 createToastStore；Toaster 支持 store prop；公开 createToastStore/ToastStore，补独立实例与 Toaster 隔离渲染测试；文档补 SSR 用法 |
 | i18n 债务 | 审计所有默认英文文案的覆盖入口，新增 docs/i18n.md 统一说明；Avatar 默认 alt 与 QuestionnaireError 文案已本地化 |
+| dev 性能 - Select 预热 | `deferItems` 不再在 setTimeout(0) 里预热选项；多个年份下拉曾在页面加载时集中注册上千项并阻塞主线程，触发 setTimeout 100ms+ 告警。改为首次打开时才挂载 |
+| Checkbox 焦点告警 | 隐藏原生 input 从 aria-hidden 改为 inert；label 转发/程序化 click 仍能切换，但不会把焦点移入 aria-hidden 子树，消除 Chrome "Blocked aria-hidden" 警告 |
+| dev 性能 - DataTable rAF | Solid performance tracks 保留但关闭 rich 模式并只画 >=5ms 运行；默认 rich 在每个 span 生成 performance.measure，data-table 首次挂载 rAF 从 75ms 降到约 42ms，低于浏览器长任务告警阈值 |
 | P2-32 Tabs SSR | trigger/content id 改为渲染期派生（rootId+value），SSR 首帧即有 aria 关联；选中项首帧 tabindex=0 |
 | P2-09 Dialog 焦点 | 焦点陷阱跟随 show && open |
 | P2-12 Calendar grid | 表头补 row/columnheader |
@@ -1030,7 +1033,7 @@ Solid 2 的 createSignal(fn) 是可写派生信号：依赖变化时会重新执
 本轮验证（2026-12-08 修复后）：
 
 - bun run check：通过（根 + positioner tsc、Biome）。
-- bun run test:coverage：**通过**；根 5,651 测试 / 470 文件，positioner 253 测试 / 14 文件；functions 100%、statements 99.84%、branches 98.51%、lines 99.98%。
+- bun run test:coverage：**通过**；根 5,654 测试 / 470 文件，positioner 253 测试 / 14 文件；functions 100%、statements 99.85%、branches 98.52%、lines 99.98%。
 - bun run test:e2e:strict：**通过**（Chromium：全部 dev 示例审计 + field/select/combobox/calendar/resizable/sidebar/tooltip 交互回归，无 console error / pageerror）。
 - bun run check:branches：**通过**，根与 positioner 均 0 未分类缺口。
 - bun run check:docs：**通过**，60 个组件目录均已登记。
