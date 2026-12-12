@@ -59,9 +59,10 @@ const table = createTable({
 | 选项 | 类型 | 说明 |
 | :--- | :--- | :--- |
 | `data` | `Accessor<T[]>` | **必须传 accessor**（Solid 惯用法），不是普通数组 |
-| `columns` | `ColumnDef<T>[]` | 列定义 |
+| `columns` | `ColumnDef<T>[] \| Accessor<ColumnDef<T>[]>` | 列定义；传 accessor 可在运行时增删/改列 |
 | `getRowId` | `(row, index) => string` | 行 id；缺省用索引 |
 | `initialState` | `Partial<TableState>` | 排序/过滤/显隐/选择/分页初始值 |
+| `state` | `Partial<TableState>` | 受控切片；传入的切片以外部值为准，setter 只回调，未传的切片仍非受控 |
 | `onSortingChange` / `onColumnFiltersChange` / `onColumnVisibilityChange` / `onRowSelectionChange` / `onPaginationChange` | — | 观察状态变化 |
 
 `ColumnDef`：`id`、`accessorKey`、`accessorFn`、`header`、`cell`、`enableSorting`、`enableHiding`、
