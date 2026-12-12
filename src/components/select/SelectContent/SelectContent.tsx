@@ -24,7 +24,7 @@ export function SelectContent(props: SelectContentProps) {
 
   useEscapeLayer({
     enabled: () => ctx.open() && !ctx.disabled(),
-    onEscape: () => ctx.close(),
+    onEscape: (event) => ctx.close("escape-key", event),
   });
 
   const rest = omit(
@@ -95,7 +95,7 @@ export function SelectContent(props: SelectContentProps) {
         !ctx.reference()?.contains(target) && !ctx.floating()?.contains(target)
       );
     },
-    onOutside: () => ctx.setOpen(false),
+    onOutside: (event) => ctx.setOpen(false, "outside-press", event),
   });
 
   // 打开时把键盘事件绑到 document，这样不需要抢 focus 也能用方向键
@@ -110,10 +110,10 @@ export function SelectContent(props: SelectContentProps) {
 
   useSelectScrollActive(ctx, contentElement);
 
-  // 传了 items 标签表时，关闭态可以安全卸载整个 Portal：SelectValue 仍能从
-  // items 读取 label，且 positioner 的 autoUpdate 会随 floating ref 卸载而解绑。
-  // 没传 items 或显式 deferItems 时保留常驻，避免丢掉已注册选项的标签。
-  const canUnmount = () => ctx.hasProvidedItems() && !props.deferItems;
+  // 关闭态默认卸载整个 Portal，避免 200 项年份下拉在关闭后仍常驻整棵选项树。
+  // SelectValue 的已选 label 由 labelCache 保留（unregisterItem 不删缓存）；
+  // 只有显式 deferItems 保留"首次挂载后常驻"的预热语义。
+  const canUnmount = () => !props.deferItems;
 
   return (
     <Show when={ctx.open() || !canUnmount()}>
@@ -124,12 +124,10 @@ export function SelectContent(props: SelectContentProps) {
         动画也放在这一层，两者会互相冲突（细节见 SelectContent.utils.ts 顶部
         的注释）。
 
-        传 items 时关闭态直接卸载 Portal（canUnmount）；没传 items 或
-        deferItems 时保留常驻，用 visibility/pointer-events 隐藏：
-        SelectItem 通过 onSettled 向 ctx 注册 item 元数据，如果关闭时把子节点
-        卸载掉，ctx.items 会被清空，SelectValue 就无法再用 item.label 渲染
-        已选值。让子节点持续挂载，items 的注册生命周期才和 SelectContent
-        本身一致；隐藏只是视觉/交互上的关闭，不影响数据。
+        默认关闭态直接卸载 Portal（canUnmount）；deferItems 时保留常驻，
+        用 visibility/pointer-events 隐藏。SelectItem 通过 onSettled 向 ctx
+        注册 item 元数据，关闭卸载后 ctx.items 会清空，但 labelCache 仍保留
+        最近一次注册的 label，SelectValue 不会退回原始 value。
       */}
         <div
           data-slot="select-content"
@@ -161,7 +159,7 @@ export function SelectContent(props: SelectContentProps) {
             ref={setContentElement}
             id={ctx.contentId}
             role="listbox"
-            aria-labelledby={ctx.triggerId}
+            aria-labelledby={ctx.reference()?.id ?? ctx.triggerId}
             data-state={animationState()}
             {...dataAttrs()}
             style={{

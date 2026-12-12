@@ -4,7 +4,7 @@ import {
   createSignal,
   createUniqueId,
 } from "solid-js";
-import { useHoverIntent } from "~/hooks";
+import { useEscapeLayer, useHoverIntent } from "~/hooks";
 import { TooltipContext } from "./Tooltip.context";
 import { useTooltipProviderContext } from "../TooltipProvider/TooltipProvider.context";
 import { useTooltipGroupContext } from "../TooltipGroup/TooltipGroup.context";
@@ -111,6 +111,13 @@ export function Tooltip(props: TooltipProps): JSX.Element {
     reason: TooltipChangeEventReason = "none",
     event?: Event,
   ) => intent.closeImmediate(reason, event);
+
+  // hover 打开时焦点通常不在 trigger 上，trigger 的 keydown 收不到 Escape；
+  // 用共享 Escape 层兜底，同时保证栈顶只关当前浮层。
+  useEscapeLayer({
+    enabled: open,
+    onEscape: (event) => closeImmediate("escape-key", event),
+  });
 
   /**
    * 专门给 <TooltipGroup> 抢占用的关闭方式：和 closeImmediate 的区别是，

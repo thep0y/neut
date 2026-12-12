@@ -36,15 +36,20 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
     const openState = typeof value === "function" ? value(open()) : value;
     // 受控判定只看 open，不看回调是否存在；否则 defaultOpen + onOpenChange
     // 这种最常见的“通知但不接管”用法会永远打不开。
-    if (merged.open === undefined) _setOpen(openState);
+    if (merged.open === undefined) {
+      _setOpen(openState);
+      // cookie 是"非受控状态已经落地"的副作用；受控父级可能拒绝变化，
+      // 这时不能把用户想要的值写进 cookie。SSR 下没有 document。
+      if (typeof document !== "undefined") {
+        const secure =
+          typeof location !== "undefined" && location.protocol === "https:"
+            ? "; Secure"
+            : "";
+        // biome-ignore lint/suspicious/noDocumentCookie: This sets the cookie to keep the sidebar state.
+        document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
+      }
+    }
     merged.onOpenChange?.(openState);
-
-    const secure =
-      typeof location !== "undefined" && location.protocol === "https:"
-        ? "; Secure"
-        : "";
-    // biome-ignore lint/suspicious/noDocumentCookie: This sets the cookie to keep the sidebar state.
-    document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
   };
 
   // Helper to toggle the sidebar.

@@ -94,7 +94,7 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
   };
 
   const openSubmenu = (reason: ContextMenuChangeEventReason, event?: Event) => {
-    if (disabled()) return;
+    if (!root.open() || disabled()) return;
     const id = itemId();
     if (!id) return;
     cancelClose();

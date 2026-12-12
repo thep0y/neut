@@ -36,9 +36,13 @@ export function useResizableHandle(options: Options) {
   const onKeyDown = (event: KeyboardEvent) => {
     if (options.disabled()) return;
 
+    const groupSize = ctx.groupSizePx();
     const handle = event.currentTarget as HTMLElement;
     handleResizableHandleKeyDown(event, handle, {
-      stepPercent: (ctx.keyboardResizeBy() / (ctx.groupSizePx() || 1)) * 100,
+      // 隐藏/未布局容器（clientWidth=0）下 10px 会被换算成 1000%；箭头调整
+      // 退化为 0，折叠/展开仍然可用。
+      stepPercent:
+        groupSize > 0 ? (ctx.keyboardResizeBy() / groupSize) * 100 : 0,
       rtl: ctx.orientation() === "horizontal" && ctx.isRtl(),
       resolveAdjacent: (target) => ctx.resolveAdjacent(target),
       nudgeAdjacent: (target, delta) => ctx.nudgeAdjacent(target, delta),

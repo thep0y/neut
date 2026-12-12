@@ -5,7 +5,7 @@ import {
   buildItemKeyshortcuts,
   createIdRegistry,
 } from "~/components/questionnaire/questionnaire.aria";
-import { flush } from "solid-js";
+import { createRoot, flush } from "solid-js";
 
 describe("createIdRegistry", () => {
   it("初始为空", () => {
@@ -51,6 +51,26 @@ describe("createIdRegistry", () => {
     expect(() => unregister()).not.toThrow();
     flush();
     expect(result.ids()).toEqual([]);
+  });
+});
+
+describe("createIdRegistry - SSR 渲染期登记", () => {
+  it("没有 window 时 registerAtRender 直接进入 ids", () => {
+    const dispose = createRoot((disposeRoot) => {
+      const registry = createIdRegistry();
+      const originalWindow = globalThis.window;
+      // @ts-expect-error 模拟服务端
+      delete globalThis.window;
+      try {
+        registry.registerAtRender("desc-1");
+        registry.registerAtRender("desc-1");
+        expect(registry.ids()).toEqual(["desc-1"]);
+      } finally {
+        globalThis.window = originalWindow;
+      }
+      return disposeRoot;
+    });
+    dispose();
   });
 });
 

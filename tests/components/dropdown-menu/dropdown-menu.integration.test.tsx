@@ -67,6 +67,39 @@ function trigger(): HTMLElement {
   ) as HTMLElement;
 }
 
+it("没有 trigger 的受控打开仍回退到内部 triggerId", () => {
+  render(() => (
+    <DropdownMenu defaultOpen>
+      <DropdownMenuContent>
+        <DropdownMenuItem>菜单项</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ));
+
+  flush();
+
+  expect(content()?.getAttribute("aria-labelledby")).toMatch(
+    /^dropdown-menu-trigger-/,
+  );
+});
+
+it("自定义 trigger id 后 menu 的 aria-labelledby 指向实际节点", () => {
+  render(() => (
+    <DropdownMenu defaultOpen>
+      <DropdownMenuTrigger id="file-menu">打开菜单</DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem>菜单项</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ));
+
+  flush();
+
+  const menu = content();
+  expect(menu).toHaveAttribute("aria-labelledby", "file-menu");
+  expect(document.getElementById("file-menu")).toBe(trigger());
+});
+
 function content(): HTMLElement | null {
   return document.querySelector('[data-slot="dropdown-menu-content"]');
 }

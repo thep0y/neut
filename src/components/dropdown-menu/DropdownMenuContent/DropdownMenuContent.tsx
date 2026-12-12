@@ -62,7 +62,7 @@ export function DropdownMenuContent(props: DropdownMenuContentProps) {
       dataSlot="dropdown-menu-content"
       consumeHide
       contentId={root.contentId}
-      labelledBy={root.triggerId}
+      labelledBy={root.trigger()?.id ?? root.triggerId}
       orientation={root.orientation}
       disabled={root.disabled}
       open={root.open}

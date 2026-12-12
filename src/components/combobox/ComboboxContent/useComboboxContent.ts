@@ -1,5 +1,5 @@
-import { createEffect } from "solid-js";
-import { useOutsidePress } from "~/hooks";
+import { createEffect, createSignal } from "solid-js";
+import { useOutsidePress, usePresence } from "~/hooks";
 import {
   createPositioner,
   flip,
@@ -52,6 +52,12 @@ export const useComboboxContent = (
     },
   );
 
+  const [contentElement, setContentElement] = createSignal<HTMLElement>();
+  const mounted = usePresence({
+    visible: () => ctx.open(),
+    element: contentElement,
+  });
+
   useOutsidePress({
     enabled: () => ctx.open(),
     isOutside: (event) => {
@@ -76,5 +82,12 @@ export const useComboboxContent = (
     };
   };
 
-  return { ctx, style };
+  return {
+    ctx,
+    style,
+    placement: pos.placement,
+    mounted,
+    contentElement,
+    setContentElement,
+  };
 };

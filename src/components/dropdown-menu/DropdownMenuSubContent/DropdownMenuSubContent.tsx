@@ -79,14 +79,14 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
       positionerSlot="dropdown-menu-sub-positioner"
       dataSlot="dropdown-menu-sub-content"
       contentId={runtime.popupCtx.menuId}
-      labelledBy={submenu.root.triggerId}
+      labelledBy={submenu.itemId() ?? submenu.root.triggerId}
       orientation={submenu.orientation}
       disabled={submenu.root.disabled}
       open={submenu.open}
       side={side}
       dir={() => props.dir}
       registerMenuElement={submenu.root.registerMenuElement}
-      class={cn("w-auto min-w-[96px] shadow-lg", props.class)}
+      class={cn("w-auto min-w-24 shadow-lg", props.class)}
       style={props.style}
       onKeyDown={props.onKeyDown}
       onPointerEnter={() => {

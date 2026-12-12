@@ -48,6 +48,37 @@ describe("ComboboxContent - 渲染", () => {
     expect(bySlot("combobox-content")).toBeNull();
   });
 
+  it("关闭时保留一帧 data-closed，退场结束后再卸载", async () => {
+    vi.useFakeTimers();
+    try {
+      const [open, setOpen] = createSignal(true);
+      render(() => (
+        <Combobox items={["apple"]} open={open()}>
+          <ComboboxInput />
+          <ComboboxContent>
+            <ComboboxList>
+              {(item: string) => (
+                <ComboboxItem value={item}>{item}</ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      ));
+      flush();
+      expect(bySlot("combobox-content")).toHaveAttribute("data-open", "");
+
+      setOpen(false);
+      flush();
+      expect(bySlot("combobox-content")).toHaveAttribute("data-closed", "");
+
+      await vi.advanceTimersByTimeAsync(300);
+      flush();
+      expect(bySlot("combobox-content")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("open=true 时通过 Portal 挂到 document.body（脱离渲染容器）", () => {
     const { container } = renderContent();
 

@@ -41,7 +41,7 @@ describe("Collapsible - 组合行为", () => {
 
     expect(queryByTestId("body")).toBeNull();
     flush();
-    expect(root().getAttribute("data-open")).toBe("false");
+    expect(root().getAttribute("data-open")).toBeNull();
 
     fireEvent.click(trigger());
     flush();
@@ -49,15 +49,21 @@ describe("Collapsible - 组合行为", () => {
     flush();
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
     flush();
-    expect(root().getAttribute("data-open")).toBe("true");
+    expect(root().getAttribute("data-open")).toBe("");
 
     fireEvent.click(trigger());
     flush();
-    expect(queryByTestId("body")).toBeNull();
+    // 退场窗口内仍保留 DOM，先切 closed 让 CSS 播放。
+    expect(queryByTestId("body")).not.toBeNull();
+    expect(
+      document
+        .querySelector('[data-slot="collapsible-content"]')
+        ?.getAttribute("data-state"),
+    ).toBe("closed");
     flush();
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     flush();
-    expect(root().getAttribute("data-open")).toBe("false");
+    expect(root().getAttribute("data-open")).toBeNull();
   });
 
   it("trigger 的 aria-controls 指向 content 的 id", () => {
@@ -86,7 +92,7 @@ describe("Collapsible - 组合行为", () => {
     flush();
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
     flush();
-    expect(queryByTestId("body")).toBeNull();
+    expect(queryByTestId("body")).not.toBeNull();
   });
 
   it("受控组合：内容跟随外部 open，而不是自身点击", () => {
@@ -123,7 +129,12 @@ describe("Collapsible - 组合行为", () => {
 
     setOpen(false);
     flush();
-    expect(view.queryByTestId("body")).toBeNull();
+    expect(view.queryByTestId("body")).not.toBeNull();
+    expect(
+      view.container
+        .querySelector('[data-slot="collapsible-content"]')
+        ?.getAttribute("data-state"),
+    ).toBe("closed");
   });
 });
 

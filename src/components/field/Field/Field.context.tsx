@@ -1,7 +1,6 @@
 import {
   createMemo,
   createSignal,
-  createUniqueId,
   useContext,
   type Accessor,
   type ParentProps,
@@ -9,8 +8,8 @@ import {
 import { createRequiredContext } from "~/utils/context";
 
 export interface FieldContextValue {
-  /** 当前控件 id；Input 挂载后会用实际 id 覆盖。 */
-  controlId: Accessor<string>;
+  /** 当前控件 id；Input/Checkbox/Switch 等挂载后会用实际 id 覆盖。 */
+  controlId: Accessor<string | undefined>;
   labelId: Accessor<string | undefined>;
   descriptionId: Accessor<string | undefined>;
   errorId: Accessor<string | undefined>;
@@ -18,6 +17,8 @@ export interface FieldContextValue {
   describedBy: Accessor<string | undefined>;
   invalid: Accessor<boolean>;
   registerControl: (id: string) => void;
+  /** 只清理自己写入的 id，避免多个控件交替挂载时误清后挂载者。 */
+  unregisterControl: (id: string) => void;
   registerLabel: (id: string | undefined) => void;
   registerDescription: (id: string | undefined) => void;
   registerError: (id: string | undefined) => void;
@@ -27,8 +28,9 @@ const { Context: FieldContext } =
   createRequiredContext<FieldContextValue>("Field");
 
 export function FieldProvider(props: ParentProps) {
-  const initialControlId = createUniqueId();
-  const [controlId, setControlId] = createSignal(initialControlId);
+  // 用一个栈保存已挂载控件，最后注册者生效；先卸载的控件不会清掉仍在的控件。
+  const [controlIds, setControlIds] = createSignal<string[]>([]);
+  const controlId = createMemo(() => controlIds().at(-1));
   const [labelId, setLabelId] = createSignal<string>();
   const [descriptionId, setDescriptionId] = createSignal<string>();
   const [errorId, setErrorId] = createSignal<string>();
@@ -48,7 +50,13 @@ export function FieldProvider(props: ParentProps) {
     errorId,
     describedBy,
     invalid,
-    registerControl: setControlId,
+    registerControl: (id) =>
+      setControlIds((current) => [
+        ...current.filter((item) => item !== id),
+        id,
+      ]),
+    unregisterControl: (id) =>
+      setControlIds((current) => current.filter((item) => item !== id)),
     registerLabel: setLabelId,
     registerDescription: setDescriptionId,
     registerError: setErrorId,

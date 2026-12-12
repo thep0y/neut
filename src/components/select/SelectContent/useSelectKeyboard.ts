@@ -96,11 +96,11 @@ export function useSelectKeyboard(ctx: ReturnType<typeof useSelectContext>) {
           ctx.activeValue() !== undefined &&
           enabledItems().some((it) => it.value === ctx.activeValue())
         ) {
-          ctx.selectValue(ctx.activeValue()!);
+          ctx.selectValue(ctx.activeValue()!, e);
         }
         break;
       case "Tab":
-        ctx.setOpen(false);
+        ctx.setOpen(false, "tab-key", e);
         break;
       default:
         // 可打印字符：typeahead 跳转（忽略带修饰键的组合键与输入法组合）。

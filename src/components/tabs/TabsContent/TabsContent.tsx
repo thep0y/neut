@@ -1,4 +1,4 @@
-import { createUniqueId, onSettled, Show, omit } from "solid-js";
+import { Show, omit } from "solid-js";
 import { cn } from "~/utils";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import type { TabsContentProps } from "./TabsContent.types";
@@ -16,13 +16,7 @@ export const TabsContent = (props: TabsContentProps) => {
   );
   const ctx = useTabsContext();
 
-  const id = createUniqueId();
-  const contentId = `tabs-content-${id}`;
-
-  onSettled(() => {
-    ctx.setContentId(props.value, contentId);
-    return () => ctx.setContentId(props.value, undefined);
-  });
+  const contentId = () => ctx.getContentId(props.value);
 
   const selected = () => ctx.isSelected(props.value);
   const mounted = () => selected() || !!props.forceMount;
@@ -37,7 +31,7 @@ export const TabsContent = (props: TabsContentProps) => {
     <Show when={mounted()}>
       {/* tabindex 刻意保留：APG 要求 tabpanel 可 Tab 进入，规则见 biome.json override */}
       <div
-        id={contentId}
+        id={contentId()}
         role="tabpanel"
         data-slot="tabs-content"
         aria-labelledby={ctx.getTriggerId(props.value)}

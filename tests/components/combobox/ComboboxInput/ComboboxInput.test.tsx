@@ -63,6 +63,24 @@ describe("ComboboxInput - 渲染", () => {
     expect(comboboxInput()).toHaveAttribute("aria-invalid", "true");
   });
 
+  it.each([
+    [false, "false"],
+    ["grammar", "grammar"],
+    ["spelling", "spelling"],
+  ])("aria-invalid=%s 时输出 %s", (input, expected) => {
+    renderInput({}, { "aria-invalid": input });
+    flush();
+
+    expect(comboboxInput()).toHaveAttribute("aria-invalid", expected);
+  });
+
+  it("未传 aria-invalid 时不输出该属性", () => {
+    renderInput();
+    flush();
+
+    expect(comboboxInput()).not.toHaveAttribute("aria-invalid");
+  });
+
   it("children 渲染在输入组末尾", () => {
     renderInput({}, { children: <span data-slot="trailing">尾槽</span> });
 

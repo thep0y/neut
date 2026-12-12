@@ -22,7 +22,8 @@ export function defaultLoader({
   src,
   width,
   quality,
-}: ImageLoaderProps): string {
+  config,
+}: ImageLoaderProps & { config?: { path?: string } }): string {
   if (import.meta.env.DEV) {
     const missingValues: string[] = [];
     if (!src) missingValues.push("src");
@@ -43,7 +44,7 @@ export function defaultLoader({
   params.set("url", src);
   params.set("w", String(width));
   if (quality) params.set("q", String(quality));
-  return `/_image?${params.toString()}`;
+  return `${config?.path ?? "/_image"}?${params.toString()}`;
 }
 
 interface ImgAttrsData {

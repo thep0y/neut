@@ -60,7 +60,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
         runtime={runtime}
         dataSlot="context-menu-content"
         contentId={root.contentId}
-        labelledBy={root.triggerId}
+        labelledBy={root.trigger()?.id ?? root.triggerId}
         orientation={root.orientation}
         disabled={root.disabled}
         open={root.open}

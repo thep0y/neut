@@ -123,6 +123,32 @@ describe("TooltipArrow - context 驱动的方向与偏移", () => {
     expect(arrow.style.getPropertyValue("--arrow-offset")).toBe("29px");
   });
 
+  it("align=end 时从 floating 右边缘反推箭头中心", () => {
+    const reference = document.createElement("div");
+    stubWidth(reference, 60);
+    const floating = document.createElement("div");
+    stubWidth(floating, 200);
+    const value: TooltipContentContextValue = {
+      middlewareData: () => ({ arrow: { x: 24, side: "top" } }),
+      reference: () => reference,
+      floating: () => floating,
+      placement: () => "top-end",
+      setArrowElement: vi.fn(),
+      animationState: () => "open",
+    };
+
+    const { container } = render(() => (
+      <TooltipContentContext value={value}>
+        <TooltipArrow />
+      </TooltipContentContext>
+    ));
+    const arrow = arrowFrom(container);
+    flush();
+
+    // floating 宽 200，x=24 是箭头左边缘；end 对齐取右边缘再减半个箭头
+    expect(arrow.style.getPropertyValue("--arrow-offset")).toBe("171px");
+  });
+
   it("有 rects 时用 positioner 测量值，不再读 gBCR", () => {
     const reference = document.createElement("div");
     const floating = document.createElement("div");

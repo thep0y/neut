@@ -1,5 +1,5 @@
 import { createUniqueId, omit, merge } from "solid-js";
-import { cn, createRefEffect } from "~/utils";
+import { cn, createRefEffect, forwardRef, mergeRefs } from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { buildPanelStyleText, roundPercent } from "../resizable.utils";
 import type { ResizablePanelProps } from "../resizable.types";
@@ -31,6 +31,7 @@ export function ResizablePanel(props: ResizablePanelProps) {
     "panelRef",
     "class",
     "style",
+    "ref",
     "children",
   );
 
@@ -42,7 +43,10 @@ export function ResizablePanel(props: ResizablePanelProps) {
     <div
       {...rest}
       id={merged.id}
-      ref={createRefEffect(register)}
+      ref={mergeRefs(
+        createRefEffect(register),
+        forwardRef<HTMLDivElement>(() => merged.ref as never),
+      )}
       data-slot="resizable-panel"
       data-panel-id={id}
       data-panel-size={roundPercent(size())}

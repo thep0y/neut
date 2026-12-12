@@ -1,4 +1,4 @@
-import { createSignal, type Accessor } from "solid-js";
+import { createSignal, untrack, type Accessor } from "solid-js";
 import type { DomMeasure } from "./message-scroller.dom-measure";
 import type { ScrollCommands } from "./message-scroller.commands";
 import type { ScrollState } from "./message-scroller.scroll-state";
@@ -84,8 +84,9 @@ export interface Anchoring {
 export function createAnchoring(options: AnchoringOptions): Anchoring {
   // 初始遮罩由 defaultScrollPosition 的 writable derived signal 派生，
   // 之后一律由命令式流程收敛。
+  // 只读一次作为初始遮罩；之后的 provider 配置变化不能把已清除的遮罩重新打开。
   const [pendingScroll, setPendingScroll] = createSignal(
-    () => options.options().defaultScrollPosition !== "start",
+    untrack(() => options.options().defaultScrollPosition !== "start"),
   );
 
   const handledScrollAnchors = new WeakSet<HTMLElement>();

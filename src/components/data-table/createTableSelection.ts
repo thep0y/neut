@@ -29,7 +29,10 @@ export function createTableSelection<TData>(options: {
       const rows = options.pageRows();
       const target = value ?? !rows.every((row) => row.getIsSelected());
       const next = { ...state.rowSelection() };
-      for (const row of rows) next[row.id] = target;
+      for (const row of rows) {
+        if (target) next[row.id] = true;
+        else delete next[row.id];
+      }
       state.setRowSelection(next);
     },
   };

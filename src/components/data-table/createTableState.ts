@@ -1,4 +1,10 @@
-import { createProjection, createSignal, type Accessor } from "solid-js";
+import {
+  createEffect,
+  createProjection,
+  createSignal,
+  untrack,
+  type Accessor,
+} from "solid-js";
 import type {
   ColumnFiltersState,
   ColumnVisibilityState,
@@ -29,19 +35,75 @@ export function createTableState<TData>(
 ): TableStateAccessors {
   const initial = options.initialState ?? {};
 
-  const [sorting, setSortingSignal] = createSignal<SortingState>(
+  const [sortingSignal, setSortingSignal] = createSignal<SortingState>(
     initial.sorting ?? [],
   );
-  const [columnFilters, setColumnFiltersSignal] =
+  const [columnFiltersSignal, setColumnFiltersSignal] =
     createSignal<ColumnFiltersState>(initial.columnFilters ?? []);
-  const [columnVisibility, setColumnVisibilitySignal] =
+  const [columnVisibilitySignal, setColumnVisibilitySignal] =
     createSignal<ColumnVisibilityState>(initial.columnVisibility ?? {});
-  const [rowSelection, setRowSelectionSignal] = createSignal<RowSelectionState>(
-    initial.rowSelection ?? {},
-  );
-  const [pagination, setPaginationSignal] = createSignal<PaginationState>(
+  const [rowSelectionSignal, setRowSelectionSignal] =
+    createSignal<RowSelectionState>(initial.rowSelection ?? {});
+  const [paginationSignal, setPaginationSignal] = createSignal<PaginationState>(
     initial.pagination ?? { pageIndex: 0, pageSize: 10 },
   );
+
+  // 传入对应切片即进入受控模式：读取走外部 state，setter 只回调不写内部。
+  // 初始快照用 untrack 一次性读取，后续由 effect 跟踪 props；避免在渲染期
+  // 直接读调用方的 signal 触发 STRICT_READ_UNTRACKED。
+  const [controlledSorting, setControlledSorting] = createSignal(
+    untrack(() => options.state?.sorting),
+  );
+  const [controlledFilters, setControlledFilters] = createSignal(
+    untrack(() => options.state?.columnFilters),
+  );
+  const [controlledVisibility, setControlledVisibility] = createSignal(
+    untrack(() => options.state?.columnVisibility),
+  );
+  const [controlledSelection, setControlledSelection] = createSignal(
+    untrack(() => options.state?.rowSelection),
+  );
+  const [controlledPagination, setControlledPagination] = createSignal(
+    untrack(() => options.state?.pagination),
+  );
+
+  createEffect(
+    () => options.state?.sorting,
+    (value) => {
+      setControlledSorting(value);
+    },
+  );
+  createEffect(
+    () => options.state?.columnFilters,
+    (value) => {
+      setControlledFilters(value);
+    },
+  );
+  createEffect(
+    () => options.state?.columnVisibility,
+    (value) => {
+      setControlledVisibility(value);
+    },
+  );
+  createEffect(
+    () => options.state?.rowSelection,
+    (value) => {
+      setControlledSelection(value);
+    },
+  );
+  createEffect(
+    () => options.state?.pagination,
+    (value) => {
+      setControlledPagination(value);
+    },
+  );
+
+  const sorting = () => controlledSorting() ?? sortingSignal();
+  const columnFilters = () => controlledFilters() ?? columnFiltersSignal();
+  const columnVisibility = () =>
+    controlledVisibility() ?? columnVisibilitySignal();
+  const rowSelection = () => controlledSelection() ?? rowSelectionSignal();
+  const pagination = () => controlledPagination() ?? paginationSignal();
 
   /**
    * 选中标记按 row id 分片：行组件只读自己的叶子，切换一行的勾选不会让
@@ -51,7 +113,7 @@ export function createTableState<TData>(
   const selectionFlags = createProjection<Record<string, boolean>>((draft) => {
     const selection = rowSelection();
     for (const key of Object.keys(draft)) {
-      if (!(key in selection) && draft[key]) draft[key] = false;
+      if (!(key in selection) && draft[key]) delete draft[key];
     }
     for (const key of Object.keys(selection)) {
       const selected = selection[key] === true;
@@ -63,28 +125,29 @@ export function createTableState<TData>(
   return {
     sorting,
     setSorting: (state) => {
-      setSortingSignal(state);
+      if (controlledSorting() === undefined) setSortingSignal(state);
       options.onSortingChange?.(state);
     },
     columnFilters,
     setColumnFilters: (state) => {
-      setColumnFiltersSignal(state);
+      if (controlledFilters() === undefined) setColumnFiltersSignal(state);
       options.onColumnFiltersChange?.(state);
     },
     columnVisibility,
     setColumnVisibility: (state) => {
-      setColumnVisibilitySignal(state);
+      if (controlledVisibility() === undefined)
+        setColumnVisibilitySignal(state);
       options.onColumnVisibilityChange?.(state);
     },
     rowSelection,
     isRowSelected,
     setRowSelection: (state) => {
-      setRowSelectionSignal(state);
+      if (controlledSelection() === undefined) setRowSelectionSignal(state);
       options.onRowSelectionChange?.(state);
     },
     pagination,
     setPagination: (state) => {
-      setPaginationSignal(state);
+      if (controlledPagination() === undefined) setPaginationSignal(state);
       options.onPaginationChange?.(state);
     },
   };

@@ -109,6 +109,23 @@ describe("useFontLoader", () => {
     cleanup();
   });
 
+  it("多实例交错卸载时保留仍在生效的语言", async () => {
+    const { useFontLoader: load } = await freshModule();
+    const first = renderHook(() => load({ langs: "en" }));
+    flush();
+    const second = renderHook(() => load({ langs: "ja" }));
+    flush();
+    expect(document.documentElement.getAttribute("data-lang")).toBe("ja");
+
+    first.cleanup();
+    flush();
+    expect(document.documentElement.getAttribute("data-lang")).toBe("ja");
+
+    second.cleanup();
+    flush();
+    expect(document.documentElement.hasAttribute("data-lang")).toBe(false);
+  });
+
   it("apply=false 时只预加载字体，不写 data-lang", async () => {
     const { useFontLoader: load } = await freshModule();
     const { cleanup } = renderHook(() => load({ langs: "ko", apply: false }));

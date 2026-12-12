@@ -117,14 +117,15 @@ describe("TooltipContent - 渲染与 ARIA", () => {
     );
   });
 
-  it("外层承担定位，data-placement 与 opacity 一同给出", () => {
+  it("外层承担定位，reference 被隐藏时同时关闭透明度与命中", () => {
     renderContent();
 
     const positioner = content()!.parentElement!.parentElement!;
     flush();
     expect(positioner).toHaveAttribute("data-placement");
     flush();
-    expect(positioner.style.opacity).toBe("1");
+    expect(positioner.style.opacity).toBe("0");
+    expect(positioner.style.pointerEvents).toBe("none");
   });
 });
 

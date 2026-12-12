@@ -75,13 +75,14 @@ describe("AccordionTrigger - 结构与 ARIA", () => {
     flush();
     expect(closed.button().getAttribute("aria-expanded")).toBe("false");
     flush();
-    expect(closed.button().getAttribute("data-open")).toBe("false");
+    expect(closed.button().getAttribute("data-open")).toBeNull();
+    expect(closed.button().getAttribute("data-closed")).toBe("");
 
     const opened = renderTrigger({ value: "a" }, { defaultValue: ["a"] });
     flush();
     expect(opened.button().getAttribute("aria-expanded")).toBe("true");
     flush();
-    expect(opened.button().getAttribute("data-open")).toBe("true");
+    expect(opened.button().getAttribute("data-open")).toBe("");
   });
 
   it("aria-controls 指向内容区的 id且与 h3 上的 data 属性一致", () => {
@@ -95,7 +96,7 @@ describe("AccordionTrigger - 结构与 ARIA", () => {
       /^accordion-content-/,
     );
     flush();
-    expect(heading().getAttribute("data-open")).toBe("false");
+    expect(heading().getAttribute("data-open")).toBeNull();
     flush();
     expect(
       container.querySelector('[data-slot="accordion-trigger-icon"]'),
@@ -486,7 +487,7 @@ describe("AccordionTrigger - 用户 onClick", () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
     flush();
-    expect(getButton().getAttribute("data-open")).toBe("true");
+    expect(getButton().getAttribute("data-open")).toBe("");
   });
 
   it("用户 preventDefault 时不切换", () => {
@@ -509,6 +510,6 @@ describe("AccordionTrigger - 用户 onClick", () => {
 
     expect(onClick).toHaveBeenCalledTimes(1);
     flush();
-    expect(getButton().getAttribute("data-open")).toBe("false");
+    expect(getButton().getAttribute("data-open")).toBeNull();
   });
 });

@@ -66,7 +66,8 @@ describe("CollapsibleContent - 挂载与卸载", () => {
 
     setOpen(false);
     flush();
-    expect(content()).toBeNull();
+    expect(content()).not.toBeNull();
+    expect(content()).toHaveAttribute("data-state", "closed");
   });
 });
 

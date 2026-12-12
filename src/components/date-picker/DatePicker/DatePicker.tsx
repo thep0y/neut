@@ -55,18 +55,21 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
     "style",
   );
 
-  // defaultValue 只读一次作为初始值，setter 覆盖成用户选择的日期。
-  const [internalValue, setInternalValue] = createSignal<Date | undefined>(
-    props.defaultValue,
+  // defaultValue 只读一次作为初始值；null 是受控空值，undefined 才是非受控。
+  const [internalValue, setInternalValue] = createSignal<Date | null>(
+    props.defaultValue ?? null,
   );
   const [open, setOpen] = createSignal(false);
-  const value = createMemo(() =>
-    props.value !== undefined ? props.value : internalValue(),
-  );
+  const isControlled = () => props.value !== undefined;
+  const value = createMemo<Date | undefined>(() => {
+    const next = isControlled() ? props.value : internalValue();
+    return next ?? undefined;
+  });
 
   const setValue = (date: Date | undefined) => {
-    if (props.value === undefined) setInternalValue(date);
-    props.onValueChange?.(date);
+    const next = date ?? null;
+    if (!isControlled()) setInternalValue(next);
+    props.onValueChange?.(next);
   };
 
   const localeCode = createMemo(() =>

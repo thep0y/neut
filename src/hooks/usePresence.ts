@@ -155,17 +155,36 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
         }
       }
 
-      const eventName =
-        options.waitFor === "transition" ? "transitionend" : "animationend";
+      const isAnimation = options.waitFor !== "transition";
+      const eventName = isAnimation ? "animationend" : "transitionend";
+      // 关闭瞬间元素上可能还跑着入场动画；先等一个 animationstart 记录
+      // 退场动画名，再只认这个名字的 animationend，避免入场 end 提前卸载。
+      let sawStart =
+        !isAnimation || (element.getAnimations?.().length ?? 0) === 0;
+      let exitAnimationName: string | undefined;
+      const handleStart = (event: Event) => {
+        if (event.target !== element) return;
+        sawStart = true;
+        exitAnimationName = (event as AnimationEvent).animationName;
+      };
       const handleEnd = (event: Event) => {
         // 忽略从子元素冒泡上来的结束事件，只认元素自己播放的那个动画
         if (event.target !== element) return;
+        if (isAnimation) {
+          if (!sawStart) return;
+          const name = (event as AnimationEvent).animationName;
+          if (exitAnimationName !== undefined && name !== exitAnimationName)
+            return;
+        }
         setExitDone(true);
       };
+      if (isAnimation) element.addEventListener("animationstart", handleStart);
       element.addEventListener(eventName, handleEnd);
       const wait = resolveExitWaitMs(element, options.waitFor, fallbackMs);
       const fallback = window.setTimeout(() => setExitDone(true), wait);
       return () => {
+        if (isAnimation)
+          element.removeEventListener("animationstart", handleStart);
         element.removeEventListener(eventName, handleEnd);
         window.clearTimeout(fallback);
       };

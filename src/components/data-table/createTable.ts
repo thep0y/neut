@@ -102,7 +102,9 @@ export function createTable<TData>(
         return state.rowSelection();
       },
       get pagination() {
-        return state.pagination();
+        // 公开状态必须是"当前生效页"：过滤/删除让页数缩小时，读时钳制的
+        // pageIndex 也要反映到 state，否则 UI 会显示 Page 3 of 2。
+        return { ...state.pagination(), pageIndex: pageIndex() };
       },
     },
   };

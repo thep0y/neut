@@ -392,6 +392,22 @@ describe("Dialog - 关闭途径", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
+  it("手动组合 DialogOverlay 时只保留一个遮罩", async () => {
+    render(() => (
+      <Dialog defaultOpen>
+        <DialogOverlay />
+        <DialogContent>内容</DialogContent>
+      </Dialog>
+    ));
+    flush();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    flush();
+
+    const overlays = document.querySelectorAll('[data-slot="dialog-overlay"]');
+    expect(overlays).toHaveLength(1);
+    expect(overlays[0]).not.toHaveAttribute("data-dialog-overlay-internal");
+  });
+
   it("overlay 用户 onClick preventDefault 时取消关闭", () => {
     const onOpenChange = vi.fn();
     render(() => (

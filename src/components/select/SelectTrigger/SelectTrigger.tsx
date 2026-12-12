@@ -61,7 +61,7 @@ export const SelectTrigger = <
       {...rest}
       onClick={(event: MouseEvent) => {
         callEventHandler(props.onClick, event);
-        if (!event.defaultPrevented) handleClick();
+        if (!event.defaultPrevented) handleClick(event);
       }}
       disabled={isDisabled()}
       icon={<ChevronDownIcon />}
@@ -73,6 +73,7 @@ export const SelectTrigger = <
         attachRef,
       )}
       id={props.id ?? ctx.triggerId}
+      data-slot="select-trigger"
       role="combobox"
       // role=combobox 的可访问名称不能来自内容：有 SelectValue 时用
       // aria-labelledby 指向它；没有 SelectValue 时退回 aria-label。
