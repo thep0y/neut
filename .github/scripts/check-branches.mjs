@@ -132,7 +132,7 @@ const UNREACHABLE = new Map([
     "默认 Button disabled 后原生 keydown 不派发；守卫只防御忽略 disabled 的自定义 component",
   ],
   [
-    "src/components/select/SelectTrigger/useSelectTrigger.ts:57",
+    "src/components/select/SelectTrigger/useSelectTrigger.ts:59",
     "默认 Button disabled 后原生 click 不派发；守卫只防御忽略 disabled 的自定义 component",
   ],
   [
@@ -182,10 +182,6 @@ const UNREACHABLE = new Map([
   ],
   [
     "src/components/drawer/DrawerContent/DrawerContent.tsx:39",
-    "SSR 分支只在 Node（无 window）下进入，jsdom 单测恒有 window；由 check-ssr/check-hydration 覆盖",
-  ],
-  [
-    "src/hooks/usePresence.ts:121",
     "SSR 分支只在 Node（无 window）下进入，jsdom 单测恒有 window；由 check-ssr/check-hydration 覆盖",
   ],
   [
