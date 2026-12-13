@@ -8,7 +8,7 @@ import { Checkbox } from "~/components/checkbox/Checkbox/Checkbox";
  *
  * 实现要点（决定了断言该怎么写）：
  * - 可见元素是 `role="checkbox"` 的 `<span>`，真正的 `<input type="checkbox">`
- *   是 `sr-only` + `aria-hidden`（只负责表单提交与可访问状态镜像）；
+ *   是 `sr-only` + `inert`（只负责表单提交与可访问状态镜像，且不接收焦点）；
  * - `onCheckedChange` 是**自研回调**：收到的是新的 `boolean`，不是原生事件；
  * - `data-checked` / `data-disabled` 驱动样式。
  */
@@ -76,7 +76,8 @@ describe("Checkbox - 渲染与 ARIA", () => {
     flush();
     expect(hiddenInput()).toHaveAttribute("name", "terms");
     flush();
-    expect(hiddenInput()).toHaveAttribute("aria-hidden", "true");
+    expect(hiddenInput()).toHaveAttribute("inert");
+    expect(hiddenInput()).not.toHaveAttribute("aria-hidden");
   });
 
   it("disabled 时移出 tab 序列", () => {

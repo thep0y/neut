@@ -57,7 +57,8 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
       class={classes.title}
       data-testid={props["data-testid"]}
       data-orientation={ctx.orientation}
-      data-open={dataBoolean(open())}
+      data-open={open() ? "" : undefined}
+      data-closed={open() ? undefined : ""}
       data-disabled={disabled() ? "" : null}
     >
       <Component
@@ -79,14 +80,16 @@ export const AccordionTrigger = (props: AccordionTriggerProps) => {
         onClick={handleClick}
         onKeyDown={handleKeyDown}
         data-orientation={ctx.orientation}
-        data-open={dataBoolean(open())}
+        data-open={open() ? "" : undefined}
+        data-closed={open() ? undefined : ""}
         disabled={isNative() ? disabled() : undefined}
       >
         {props.children}
         <ChevronDown
           class={classes.chevron}
           data-slot="accordion-trigger-icon"
-          data-open={dataBoolean(open())}
+          data-open={open() ? "" : undefined}
+          data-closed={open() ? undefined : ""}
         />
       </Component>
     </h3>

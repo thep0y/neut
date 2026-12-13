@@ -9,8 +9,17 @@ export function QuestionnaireError<T extends ValidComponent = "p">(
   props: QuestionnaireErrorProps<T>,
 ) {
   const item = useQuestionnaireItemContext("QuestionnaireError");
-  const rest = omit(props, "id", "class", "component", "children");
+  const rest = omit(
+    props,
+    "id",
+    "class",
+    "component",
+    "children",
+    "requiredMessage",
+    "optionalMessage",
+  );
   const id = props.id ?? createUniqueId();
+  item.registerErrorAtRender?.(id);
   onSettled(() => item.registerError(id));
   const Component = dynamic(() => (props.component as ValidComponent) ?? "p");
 
@@ -26,8 +35,9 @@ export function QuestionnaireError<T extends ValidComponent = "p">(
     >
       {props.children ??
         (item.required()
-          ? "Choose an answer to continue."
-          : "Choose an answer or skip this question.")}
+          ? (props.requiredMessage ?? "Choose an answer to continue.")
+          : (props.optionalMessage ??
+            "Choose an answer or skip this question."))}
     </Component>
   );
 }

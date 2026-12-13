@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   clearToastHistory,
   createToast,
+  createToastStore,
   dismissToast,
   getHistory,
   getToasts,
@@ -17,6 +18,23 @@ function ids() {
 afterEach(() => {
   for (const item of [...getToasts()]) removeToast(item.id);
   clearToastHistory();
+});
+
+describe("createToastStore", () => {
+  it("每个实例独立，互不污染全局单例", () => {
+    const first = createToastStore();
+    const second = createToastStore();
+    const id = first.createToast({ message: "请求 A" });
+    flush();
+
+    expect(first.getToasts().map((item) => item.id)).toEqual([id]);
+    expect(second.getToasts()).toEqual([]);
+    expect(getToasts().some((item) => item.id === id)).toBe(false);
+
+    first.removeToast(id);
+    flush();
+    expect(first.getHistory().map((item) => item.id)).toEqual([id]);
+  });
 });
 
 describe("store 读取入口", () => {

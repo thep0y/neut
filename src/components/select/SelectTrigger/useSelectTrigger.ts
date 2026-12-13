@@ -1,3 +1,4 @@
+import { createEffect, untrack } from "solid-js";
 import { useSelectContext } from "../Select/Select.context";
 import type { SelectTriggerProps } from "./SelectTrigger.types";
 import type { ValidComponent } from "@solidjs/web";
@@ -7,7 +8,7 @@ export interface UseSelectTriggerResult {
   ctx: ReturnType<typeof useSelectContext>;
   isDisabled: () => boolean;
   /** 内部 click 行为；由组件在用户 onClick 之后调用。 */
-  handleClick: () => void;
+  handleClick: (event?: Event) => void;
   /** 内部 keydown 行为；由组件在用户 onKeyDown 之后调用。 */
   handleKeyDown: (event: KeyboardEvent) => void;
   /** keydown 用元素级监听，保证非冒泡事件也能打开（原生 button 的 Enter/Space 场景）。 */
@@ -21,17 +22,43 @@ export function useSelectTrigger<T extends ValidComponent>(
 
   const isDisabled = () => ctx.disabled() || !!props().disabled;
 
-  const openAndHighlightSelected = () => {
-    ctx.setActiveValue(
-      ctx.value() ?? ctx.items.find((it) => !it.disabled)?.value,
-    );
-    ctx.setOpen(true);
+  let openedByTrigger = false;
+  const openAndHighlightSelected = (event?: Event) => {
+    // 内容树在首次打开时才挂载，这里还读不到 option；先记下意图，
+    // 等 items 注册完的 effect 再补初始高亮。
+    openedByTrigger = true;
+    ctx.setOpen(true, "trigger-press", event);
   };
 
-  const handleClick = () => {
+  createEffect(
+    () => ({
+      open: ctx.open(),
+      value: ctx.value(),
+      items: ctx.items.map((item) => ({
+        value: item.value,
+        disabled: item.disabled,
+      })),
+    }),
+    ({ open, value, items }) => {
+      if (!open) {
+        openedByTrigger = false;
+        return;
+      }
+      if (!openedByTrigger || items.length === 0) return;
+      openedByTrigger = false;
+      // activeValue 是本 effect 的写入目标，不能在 compute 里读，否则会形成
+      // “effect 写自己的输入 → 再跑一次”的反馈；这里只读一次当前位置。
+      const active = untrack(() => ctx.activeValue());
+      if (active !== undefined && items.some((it) => it.value === active))
+        return;
+      ctx.setActiveValue(value ?? items.find((it) => !it.disabled)?.value);
+    },
+  );
+
+  const handleClick = (event?: Event) => {
     if (isDisabled()) return;
-    if (ctx.open()) ctx.setOpen(false);
-    else openAndHighlightSelected();
+    if (ctx.open()) ctx.setOpen(false, "trigger-press", event);
+    else openAndHighlightSelected(event);
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -40,14 +67,14 @@ export function useSelectTrigger<T extends ValidComponent>(
     if (!ctx.open()) {
       if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
         event.preventDefault();
-        openAndHighlightSelected();
+        openAndHighlightSelected(event);
       }
       return;
     }
 
     if (event.key === "Escape") {
       event.stopPropagation();
-      ctx.close();
+      ctx.close("escape-key", event);
     }
   };
 

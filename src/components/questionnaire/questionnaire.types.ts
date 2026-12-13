@@ -70,6 +70,8 @@ export type QuestionnaireItemProps = PolymorphicProps<
     disabled?: boolean;
     invalid?: boolean;
     onStatusChange?: (status: QuestionnaireItemStatus) => void;
+    /** 额外挂到 fieldset 的 aria-describedby（SSR/外部提示可用） */
+    describedBy?: string;
     "aria-labelledby"?: string;
   },
   false
@@ -124,7 +126,17 @@ export type QuestionnaireInputProps = PolymorphicProps<
 >;
 
 export type QuestionnaireErrorProps<T extends ValidComponent = "p"> =
-  PolymorphicProps<T, BaseProps & { id?: string; children?: JSX.Element }>;
+  PolymorphicProps<
+    T,
+    BaseProps & {
+      id?: string;
+      children?: JSX.Element;
+      /** 必填题未作答时的提示；缺省英文，便于应用层本地化 */
+      requiredMessage?: JSX.Element;
+      /** 可跳过题未作答时的提示；缺省英文，便于应用层本地化 */
+      optionalMessage?: JSX.Element;
+    }
+  >;
 
 export type QuestionnaireNavigationProps = PolymorphicProps<
   "button",

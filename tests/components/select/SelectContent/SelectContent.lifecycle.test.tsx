@@ -30,6 +30,27 @@ function renderSelect() {
 }
 
 describe("SelectContent - 关闭态生命周期", () => {
+  it("没有 items 时关闭态也卸载整棵选项树", () => {
+    render(() => (
+      <Select defaultOpen>
+        <SelectTrigger>
+          <SelectValue placeholder="请选择" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">苹果</SelectItem>
+          <SelectItem value="banana">香蕉</SelectItem>
+        </SelectContent>
+      </Select>
+    ));
+    flush();
+    expect(options()).toHaveLength(2);
+
+    fireEvent.click(document.querySelector<HTMLElement>('[role="combobox"]')!);
+    flush();
+
+    expect(options()).toHaveLength(0);
+  });
+
   it("传 items 时关闭态不挂载选项，值标签仍可读，开合后重新挂载", () => {
     renderSelect();
     flush();

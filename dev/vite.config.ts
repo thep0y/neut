@@ -13,7 +13,10 @@ export default defineConfig({
     },
   },
   plugins: [
-    solidPlugin(),
+    // 保留 Solid performance tracks，但不用 rich 模式（每个 span 生成
+    // performance.measure），并只画 >=5ms 的运行；否则 data-table 这类
+    // 组件密集页面的首次 rAF 挂载会被测量本身拖到 50ms+ 并触发浏览器告警。
+    solidPlugin({ performanceTracks: { rich: false, minMs: 5 } }),
     tailwindcss(),
     {
       name: "Reaplace env variables",

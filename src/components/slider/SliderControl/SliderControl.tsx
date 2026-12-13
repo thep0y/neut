@@ -23,13 +23,7 @@ export const SliderControl = (props: SliderControlProps) => {
     <div
       data-slot="slider-control"
       data-orientation={ctx.orientation()}
-      data-disabled={
-        ctx.disabled() === undefined
-          ? undefined
-          : ctx.disabled()
-            ? "true"
-            : "false"
-      }
+      data-disabled={ctx.disabled() ? "" : undefined}
       onPointerDown={(event) => {
         callEventHandler(props.onPointerDown, event);
         if (!event.defaultPrevented) handlePointerDown(event);

@@ -1,11 +1,13 @@
-import { render } from "@solidjs/testing-library";
-import { createSignal, flush } from "solid-js";
+import { fireEvent, render } from "@solidjs/testing-library";
+import { Show, createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Field } from "~/components/field/Field/Field";
 import { FieldDescription } from "~/components/field/FieldDescription/FieldDescription";
 import { FieldError } from "~/components/field/FieldError/FieldError";
 import { FieldLabel } from "~/components/field/FieldLabel/FieldLabel";
 import { Input } from "~/components/input/Input";
+import { Checkbox } from "~/components/checkbox/Checkbox/Checkbox";
+import { Switch } from "~/components/switch/Switch";
 
 function control(): HTMLInputElement {
   return document.querySelector("input") as HTMLInputElement;
@@ -53,6 +55,10 @@ describe("Field - 自动 ARIA 关联", () => {
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input.getAttribute("aria-describedby")).toBe(error.id);
     expect(error).toHaveAttribute("role", "alert");
+    expect(view.container.querySelector('[data-slot="field"]')).toHaveAttribute(
+      "data-invalid",
+      "true",
+    );
   });
 
   it("错误移除后清理 aria-invalid 与 describedby", () => {
@@ -89,6 +95,98 @@ describe("Field - 自动 ARIA 关联", () => {
 
     expect(label()).toHaveAttribute("id", "email-label");
     expect(input).toHaveAttribute("aria-labelledby", "email-label");
+  });
+
+  it("Field 内 Checkbox 也能接 label/description/error，并可点击标签切换", () => {
+    const view = render(() => (
+      <Field>
+        <FieldLabel>接受条款</FieldLabel>
+        <Checkbox />
+        <FieldDescription>请阅读条款。</FieldDescription>
+        <FieldError errors={[{ message: "必选" }]} />
+      </Field>
+    ));
+    flush();
+
+    const input = document.querySelector(
+      'input[type="checkbox"]',
+    ) as HTMLInputElement;
+    const box = view.container.querySelector(
+      '[data-slot="checkbox"]',
+    ) as HTMLElement;
+    const description = view.container.querySelector(
+      '[data-slot="field-description"]',
+    )!;
+    const error = view.container.querySelector('[data-slot="field-error"]')!;
+
+    expect(label().htmlFor).toBe(input.id);
+    expect(box).toHaveAttribute(
+      "aria-describedby",
+      `${description.id} ${error.id}`,
+    );
+    expect(box).toHaveAttribute("aria-invalid", "true");
+    expect(view.container.querySelector('[data-slot="field"]')).toHaveAttribute(
+      "data-invalid",
+      "true",
+    );
+
+    fireEvent.click(label());
+    flush();
+    expect(input.checked).toBe(true);
+  });
+
+  it("多个控件交替卸载时只清自己的 control id", () => {
+    const [showSecond, setShowSecond] = createSignal(false);
+    render(() => (
+      <Field>
+        <FieldLabel>选择</FieldLabel>
+        <Checkbox id="first-control" />
+        <Show when={showSecond()}>
+          <Checkbox id="second-control" />
+        </Show>
+      </Field>
+    ));
+
+    flush();
+    expect(label().htmlFor).toBe("first-control");
+
+    setShowSecond(true);
+    flush();
+    expect(label().htmlFor).toBe("second-control");
+
+    setShowSecond(false);
+    flush();
+    expect(label().htmlFor).toBe("first-control");
+  });
+
+  it("Field 内 Switch 也能接 label/description/error", () => {
+    const view = render(() => (
+      <Field>
+        <FieldLabel>通知</FieldLabel>
+        <Switch />
+        <FieldDescription>开启后会收到提醒。</FieldDescription>
+        <FieldError errors={[{ message: "必选" }]} />
+      </Field>
+    ));
+    flush();
+
+    const input = document.querySelector(
+      'input[type="checkbox"]',
+    ) as HTMLInputElement;
+    const sw = view.container.querySelector(
+      '[data-slot="switch"]',
+    ) as HTMLElement;
+    const description = view.container.querySelector(
+      '[data-slot="field-description"]',
+    )!;
+    const error = view.container.querySelector('[data-slot="field-error"]')!;
+
+    expect(label().htmlFor).toBe(input.id);
+    expect(sw).toHaveAttribute(
+      "aria-describedby",
+      `${description.id} ${error.id}`,
+    );
+    expect(sw).toHaveAttribute("aria-invalid", "true");
   });
 
   it("调用方传入的 Input id 会同步到 label 的 for", () => {

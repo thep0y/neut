@@ -16,6 +16,8 @@ import {
   useSonner,
 } from "./store";
 
+export { createToastStore, type ToastStore } from "./store";
+
 const toastFunction = (message: JSX.Element, data?: ExternalToast) =>
   createToast({ ...data, message });
 

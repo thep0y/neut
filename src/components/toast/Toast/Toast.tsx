@@ -1,5 +1,5 @@
 import { Show, createMemo } from "solid-js";
-import { cn, dataBoolean } from "~/utils";
+import { cn } from "~/utils";
 import { toastVariants } from "./Toast.styles";
 import type {
   ToastClassnames,
@@ -104,7 +104,7 @@ export function Toast(props: ToastProps) {
       data-type={toastType()}
       data-state={animationState()}
       data-variant={variant()}
-      data-rich-colors={dataBoolean(richColors())}
+      data-rich-colors={richColors() ? "" : undefined}
       data-invert={invert() ? "" : undefined}
       data-swiping={swipe.offset() ? "" : undefined}
       onPointerDown={swipe.onPointerDown}
@@ -133,7 +133,7 @@ export function Toast(props: ToastProps) {
         classes().toast,
         classes()[toastType()],
         invert() &&
-          "bg-foreground text-background [&_[data-slot=toast-description]]:text-background/80 [&_[data-slot=toast-close]]:text-background/80",
+          "bg-foreground text-background **:data-[slot=toast-description]:text-background/80 **:data-[slot=toast-close]:text-background/80",
       )}
       style={toastStyle()}
     >

@@ -1,5 +1,5 @@
 import { Show, onSettled, omit, createEffect } from "solid-js";
-import { cn } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import type { AvatarImageProps } from "./AvatarImage.types";
 import { useAvatarContext } from "../Avatar/Avatar.context";
 
@@ -13,7 +13,7 @@ export const AvatarImage = (props: AvatarImageProps) => {
     return () => setImagePresent(false);
   });
 
-  const others = omit(props, "alt", "class");
+  const others = omit(props, "alt", "class", "onError");
 
   const handleError = () => {
     setImageLoadFailed(true);
@@ -31,8 +31,12 @@ export const AvatarImage = (props: AvatarImageProps) => {
     <Show when={!imageLoadFailed()}>
       <img
         data-slot="avatar-image"
-        alt={props.alt ?? "Avatar Image"}
-        onError={handleError}
+        // 没有提供名称时按装饰图片处理，避免输出英文占位 alt。
+        alt={props.alt ?? ""}
+        onError={(event) => {
+          handleError();
+          callEventHandler(props.onError, event);
+        }}
         class={[
           cn("aspect-square size-full rounded-full object-cover", props.class),
         ]}

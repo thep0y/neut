@@ -47,6 +47,11 @@ export function handleLoading(
     if (onLoad) {
       const event = new Event("load");
       Object.defineProperty(event, "target", { writable: false, value: img });
+      // 手写 Event 没有派发期 currentTarget；公开 OnLoad 类型却承诺了它。
+      Object.defineProperty(event, "currentTarget", {
+        writable: false,
+        value: img,
+      });
       onLoad(
         event as Event & { currentTarget: HTMLImageElement; target: Element },
       );

@@ -194,7 +194,8 @@ export function renderEngine(overrides: Partial<EngineOptions> = {}) {
 
 /** 只冲刷微任务（MutationObserver 等），不推进到下一帧 */
 export async function flushState(): Promise<void> {
-  await vi.advanceTimersByTimeAsync(0);
+  // 滚动提交现在合并到下一帧（rAF=16ms）；推进一帧让状态落地。
+  await vi.advanceTimersByTimeAsync(16);
 }
 
 /**

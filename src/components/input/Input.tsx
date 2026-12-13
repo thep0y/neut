@@ -40,6 +40,7 @@ export const Input = (props: InputProps) => {
     () => inputId(),
     (next) => {
       field?.registerControl(next);
+      return () => field?.unregisterControl(next);
     },
   );
 

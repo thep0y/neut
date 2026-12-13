@@ -212,6 +212,14 @@ export function useMenuSubTrigger(options: UseMenuSubTriggerOptions) {
     },
   );
 
+  // 根菜单关闭后，之前悬停排队的定时器不能再把子菜单打开。
+  createEffect(
+    () => submenu.root.open(),
+    (isOpen) => {
+      if (!isOpen) clearOpenTimer();
+    },
+  );
+
   const handlePointerEnter = () => {
     entry.highlight();
     submenu.cancelClose();

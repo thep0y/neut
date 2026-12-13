@@ -5,14 +5,18 @@ import {
   createSignal,
   createStore,
   createUniqueId,
+  untrack,
 } from "solid-js";
 import { useScrollLock } from "~/hooks";
+import { createChangeEventDetails } from "~/utils";
 import { SelectContext } from "./Select.context";
 import type {
   SelectContextValue,
   SelectItemMeta,
+  SelectOpenChangeReason,
   SelectOptionValue,
   SelectProps,
+  SelectValueChangeReason,
 } from "./Select.types";
 import type { JSX } from "@solidjs/web";
 
@@ -49,9 +53,20 @@ export function Select<T extends SelectOptionValue = string>(
       : (internalValue() as T | undefined);
   const value = createMemo<T | undefined>(() => currentValue() ?? undefined);
 
-  const setValue = (v: T) => {
+  const setValue = (
+    v: T,
+    reason: SelectValueChangeReason = "item-press",
+    event?: Event,
+  ) => {
+    const details = createChangeEventDetails(
+      reason,
+      event,
+      reference() as Element | undefined,
+    );
+    props.onValueChange?.(v, details);
+    if (details.isCanceled) return false;
     if (props.value === undefined) setInternalValue(v as unknown);
-    props.onValueChange?.(v);
+    return true;
   };
 
   const [internalOpen, setInternalOpen] = createSignal(
@@ -69,9 +84,20 @@ export function Select<T extends SelectOptionValue = string>(
     allowedSelector: '[data-slot="select-content"]',
   });
 
-  const setOpen = (next: boolean) => {
+  const setOpen = (
+    next: boolean,
+    reason: SelectOpenChangeReason = "none",
+    event?: Event,
+  ) => {
+    const details = createChangeEventDetails(
+      reason,
+      event,
+      reference() as Element | undefined,
+    );
+    props.onOpenChange?.(next, details);
+    if (details.isCanceled) return false;
     if (props.open === undefined) setInternalOpen(next);
-    props.onOpenChange?.(next);
+    return true;
   };
 
   const [reference, setReference] = createSignal<Element>();
@@ -125,6 +151,7 @@ export function Select<T extends SelectOptionValue = string>(
   // 最近一次注册过的 label：选项卸载后仍保留，供 deferItems 模式的
   // SelectValue 在选项未挂载时也能显示正确文本。
   const labelCache = new Map<SelectOptionValue, string>();
+
   const providedItems = () => props.items;
   const itemLabelMap = createMemo(() => {
     const map = new Map<SelectOptionValue, string>();
@@ -153,11 +180,14 @@ export function Select<T extends SelectOptionValue = string>(
     });
   };
 
-  const unregisterItem = (value: SelectOptionValue) => {
+  const unregisterItem = (itemValue: SelectOptionValue) => {
     setItems((list) => {
-      const idx = list.findIndex((it) => it.value === value);
+      const idx = list.findIndex((it) => it.value === itemValue);
       if (idx !== -1) list.splice(idx, 1);
     });
+    // 选项 id 跟着 item 生命周期回收；已选值仍保留 label，避免 SelectValue 回退。
+    optionIds.delete(itemFlagKey(itemValue));
+    if (untrack(value) !== itemValue) labelCache.delete(itemValue);
   };
 
   // Escape/外部关闭时若焦点掉回 body，把焦点还给触发器（选项点选路径
@@ -178,16 +208,17 @@ export function Select<T extends SelectOptionValue = string>(
     },
   );
 
-  const close = () => setOpen(false);
+  const close = (reason: SelectOpenChangeReason = "none", event?: Event) =>
+    setOpen(false, reason, event);
 
-  const closeAndFocusTrigger = () => {
-    setOpen(false);
+  const closeAndFocusTrigger = (event?: Event) => {
+    if (!setOpen(false, "item-press", event)) return;
     (reference() as HTMLElement | undefined)?.focus?.();
   };
 
-  const selectValue = (v: SelectOptionValue) => {
-    setValue(v as T);
-    closeAndFocusTrigger();
+  const selectValue = (v: SelectOptionValue, event?: Event) => {
+    if (!setValue(v as T, "item-press", event)) return;
+    closeAndFocusTrigger(event);
   };
 
   const ctx: SelectContextValue = {
@@ -208,7 +239,6 @@ export function Select<T extends SelectOptionValue = string>(
     get items() {
       return items;
     },
-    hasProvidedItems: () => providedItems() !== undefined,
     labelOf(value) {
       const registered = itemLabelMap().get(value);
       if (registered !== undefined) return registered;

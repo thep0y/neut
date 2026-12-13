@@ -519,6 +519,74 @@ describe("ResizablePanel 命令式句柄", () => {
   });
 });
 
+describe("ResizableHandle 用户处理器与 ref", () => {
+  it("组合用户 onPointerDown/onKeyDown，并透传 ref", () => {
+    const onPointerDown = vi.fn();
+    const onKeyDown = vi.fn();
+    let handleRef: HTMLElement | undefined;
+
+    const { container } = render(() => (
+      <ResizablePanelGroup>
+        <ResizablePanel id="a">A</ResizablePanel>
+        <ResizableHandle
+          ref={(el) => {
+            handleRef = el;
+          }}
+          onPointerDown={onPointerDown}
+          onKeyDown={onKeyDown}
+        />
+        <ResizablePanel id="b">B</ResizablePanel>
+      </ResizablePanelGroup>
+    ));
+    const handle = container.querySelector(
+      '[data-slot="resizable-handle"]',
+    ) as HTMLElement;
+
+    fireEvent.pointerDown(handle, { button: 0, clientX: 100 });
+    fireEvent.pointerCancel(handle, { pointerId: 1 });
+    fireEvent.lostPointerCapture(handle, { pointerId: 1 });
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+    flush();
+
+    expect(onPointerDown).toHaveBeenCalledTimes(1);
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(handleRef).toBe(handle);
+  });
+});
+
+describe("ResizableHandle 用户 preventDefault", () => {
+  it("用户阻止默认行为时跳过内部拖拽/键盘处理", () => {
+    const prevent = vi.fn((event: Event) => event.preventDefault());
+    const { container } = render(() => (
+      <ResizablePanelGroup>
+        <ResizablePanel id="a">A</ResizablePanel>
+        <ResizableHandle
+          onPointerDown={prevent}
+          onPointerMove={prevent}
+          onPointerUp={prevent}
+          onPointerCancel={prevent}
+          onLostPointerCapture={prevent}
+          onKeyDown={prevent}
+        />
+        <ResizablePanel id="b">B</ResizablePanel>
+      </ResizablePanelGroup>
+    ));
+    const handle = container.querySelector(
+      '[data-slot="resizable-handle"]',
+    ) as HTMLElement;
+
+    fireEvent.pointerDown(handle, { button: 0, clientX: 100 });
+    fireEvent.pointerMove(handle, { clientX: 140 });
+    fireEvent.pointerUp(handle);
+    fireEvent.pointerCancel(handle);
+    fireEvent.lostPointerCapture(handle);
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+    flush();
+
+    expect(prevent).toHaveBeenCalledTimes(6);
+  });
+});
+
 describe("ResizableHandle 无障碍契约", () => {
   it("横向 group 里分隔条是 vertical，并给出 aria-value*", async () => {
     const { handle } = renderLayout();

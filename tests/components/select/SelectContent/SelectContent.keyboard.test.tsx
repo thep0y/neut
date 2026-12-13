@@ -113,7 +113,7 @@ describe("SelectContent - 文档级键盘", () => {
 
     flush();
 
-    expect(onValueChange).toHaveBeenCalledWith("apple");
+    expect(onValueChange).toHaveBeenCalledWith("apple", expect.anything());
   });
 
   it("空格同样选中当前高亮项", async () => {
@@ -128,7 +128,7 @@ describe("SelectContent - 文档级键盘", () => {
 
     flush();
 
-    expect(onValueChange).toHaveBeenCalledWith("apple");
+    expect(onValueChange).toHaveBeenCalledWith("apple", expect.anything());
   });
 
   it("没有高亮时 Enter 不选中任何项", async () => {
@@ -154,7 +154,7 @@ describe("SelectContent - 文档级键盘", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
   it("Tab 关闭面板但不阻止默认行为", async () => {
@@ -165,7 +165,7 @@ describe("SelectContent - 文档级键盘", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
     flush();
     expect(notCanceled).toBe(true);
   });
@@ -216,7 +216,7 @@ describe("SelectContent - 点击外部", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
     expect(reachedTarget).toBe(true);
   });
 

@@ -1,4 +1,5 @@
 import { createMemo, createSignal, createUniqueId } from "solid-js";
+import { useEscapeLayer } from "~/hooks";
 import { ComboboxContext } from "./Combobox.context";
 import { useComboboxActiveIndex } from "./useComboboxActiveIndex";
 import { useComboboxFiltering } from "./useComboboxFiltering";
@@ -10,6 +11,7 @@ import type {
   ComboboxContextValue,
   ComboboxOpenChangeReason,
   ComboboxProps,
+  ComboboxValueChangeReason,
 } from "./Combobox.types";
 import type { JSX } from "@solidjs/web";
 
@@ -69,23 +71,37 @@ export function Combobox<T = unknown>(props: ComboboxProps<T>): JSX.Element {
   const close = (reason: ComboboxOpenChangeReason = "none", event?: Event) =>
     setOpen(false, reason, event);
 
-  const selectItem = (item: T, event?: Event) => {
+  // Popup 级 Escape：焦点可能在 chip 移除按钮上，不能只依赖输入框的 onKeyDown。
+  useEscapeLayer({
+    enabled: open,
+    onEscape: (event) => close("escape-key", event),
+  });
+
+  const selectItem = (
+    item: T,
+    event?: Event,
+    reason: ComboboxValueChangeReason = "item-press",
+  ) => {
     if (disabled() || isItemDisabled(item)) return;
+    const removing = isSelected(item);
     const applied = setValue(
       props.multiple
-        ? isSelected(item)
+        ? removing
           ? selectedItems().filter((selected) => selected !== item)
           : [...selectedItems(), item]
         : item,
-      "item-press",
+      reason,
       event,
     );
     // 值变更被 cancel() 时，输入框的展示与关闭也不该跟着变，
     // 否则会出现"值没改但输入框被回填/面板被关掉"的不一致状态
     if (!applied) return;
     if (props.multiple) {
-      setInputValue("");
-      setFilterValue("");
+      // 移除 chip 时保留用户正在输入的过滤词；只有新增选中项才清空。
+      if (!removing) {
+        setInputValue("");
+        setFilterValue("");
+      }
     } else {
       setInputValue(itemToStringValue()(item));
       setFilterValue("");

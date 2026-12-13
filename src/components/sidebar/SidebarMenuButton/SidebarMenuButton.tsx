@@ -1,7 +1,7 @@
 import { Show, omit } from "solid-js";
 import type { ValidComponent } from "@solidjs/web";
 import type { SidebarMenuButtonProps } from "./SidebarMenuButton.types";
-import { cn, dataBoolean } from "~/utils";
+import { cn } from "~/utils";
 import { useSidebar } from "../SidebarProvider";
 import { sidebarMenuButtonVariants } from "./SidebarMenuButton.styles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
@@ -34,7 +34,7 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
         data-slot="sidebar-menu-button"
         data-sidebar="menu-button"
         data-size={size()}
-        data-active={dataBoolean(isActive())}
+        data-active={isActive() ? "" : undefined}
         class={[
           cn(
             sidebarMenuButtonVariants({

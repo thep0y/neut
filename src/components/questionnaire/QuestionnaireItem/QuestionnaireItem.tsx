@@ -1,4 +1,11 @@
-import { children, createEffect, merge, omit, untrack } from "solid-js";
+import {
+  children,
+  createEffect,
+  createMemo,
+  merge,
+  omit,
+  untrack,
+} from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { cn, createRefEffect } from "~/utils";
 import { QuestionnaireItemContext } from "../questionnaire.context";
@@ -18,6 +25,12 @@ interface ItemFieldsetProps {
 /** Provider 内部的 fieldset shell：在 Item owner 下解析 children 一次。 */
 function QuestionnaireItemFieldset(props: ItemFieldsetProps) {
   const resolved = children(() => props.children);
+  const content = createMemo(() => resolved());
+  const describedBy = createMemo(() => {
+    // 先解析 children，让 Description/Error 在 SSR 渲染期登记的 id 可见。
+    content();
+    return props.engine.describedBy();
+  });
   return (
     <fieldset
       {...props.rest}
@@ -29,7 +42,7 @@ function QuestionnaireItemFieldset(props: ItemFieldsetProps) {
       hidden={!props.engine.context.active()}
       inert={!props.engine.context.active()}
       tabindex={-1}
-      aria-describedby={props.engine.describedBy()}
+      aria-describedby={describedBy()}
       aria-invalid={props.engine.context.invalid() ? "true" : undefined}
       aria-keyshortcuts={props.engine.keyshortcuts()}
       data-slot="questionnaire-item"
@@ -44,7 +57,7 @@ function QuestionnaireItemFieldset(props: ItemFieldsetProps) {
         ),
       ]}
     >
-      {resolved()}
+      {content()}
     </fieldset>
   );
 }
@@ -63,6 +76,7 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
     "disabled",
     "invalid",
     "onStatusChange",
+    "describedBy",
     "class",
     "children",
   );
@@ -73,6 +87,7 @@ export function QuestionnaireItem(props: QuestionnaireItemProps) {
     multiple: () => merged.multiple,
     disabled: () => merged.disabled,
     invalid: () => merged.invalid,
+    describedBy: () => merged.describedBy,
   });
 
   let lastStatus: QuestionnaireItemStatus | undefined;

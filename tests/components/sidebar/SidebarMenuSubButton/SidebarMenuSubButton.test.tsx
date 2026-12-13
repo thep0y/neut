@@ -11,7 +11,7 @@ function button(): HTMLElement {
 }
 
 describe("SidebarMenuSubButton", () => {
-  it("默认渲染为 a，且默认 size=md、data-active=false", () => {
+  it("默认渲染为 a，且默认 size=md、未激活时不输出 data-active", () => {
     render(() => <SidebarMenuSubButton href="/x">子按钮</SidebarMenuSubButton>);
 
     flush();
@@ -22,7 +22,7 @@ describe("SidebarMenuSubButton", () => {
     flush();
     expect(button()).toHaveAttribute("data-size", "md");
     flush();
-    expect(button()).toHaveAttribute("data-active", "false");
+    expect(button()).not.toHaveAttribute("data-active");
     flush();
     expect(button()).toHaveAttribute("href", "/x");
   });
@@ -37,16 +37,16 @@ describe("SidebarMenuSubButton", () => {
 
     expect(button().tagName).toBe("A");
     expect(button()).toHaveAttribute("data-size", "md");
-    expect(button()).toHaveAttribute("data-active", "false");
+    expect(button()).not.toHaveAttribute("data-active");
     expect(button()).toHaveTextContent("子按钮");
   });
 
-  it("isActive 为 true 时输出 data-active=true", () => {
+  it("isActive 为 true 时输出 presence 形式的 data-active", () => {
     render(() => <SidebarMenuSubButton isActive>当前</SidebarMenuSubButton>);
 
     flush();
 
-    expect(button()).toHaveAttribute("data-active", "true");
+    expect(button()).toHaveAttribute("data-active", "");
   });
 
   it("size=sm 时输出 data-size=sm", () => {

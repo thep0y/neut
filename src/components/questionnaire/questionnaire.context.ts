@@ -64,7 +64,9 @@ export interface QuestionnaireItemContextValue {
   registerAnswerControl: (entry: QuestionnaireAnswerEntry) => () => void;
   registerAnswerSelection: (id: string, initialSelected: boolean) => () => void;
   registerDescription: (id: string) => () => void;
+  registerDescriptionAtRender?: (id: string) => void;
   registerError: (id: string) => () => void;
+  registerErrorAtRender?: (id: string) => void;
   setAnswerDefault: (id: string, selected: boolean) => void;
   setAnswerSelectionFromInteraction: (id: string, selected: boolean) => void;
   syncControlledAnswerSelection: (id: string, selected: boolean) => void;

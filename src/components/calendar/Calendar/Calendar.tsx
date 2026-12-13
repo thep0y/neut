@@ -1,4 +1,4 @@
-import { For, createMemo, createSignal, omit, merge } from "solid-js";
+import { For, createMemo, createSignal, omit, merge, untrack } from "solid-js";
 import { cn } from "~/utils";
 import { CalendarMonth } from "./CalendarMonth";
 import { calendarClassNames } from "./Calendar.styles";
@@ -66,6 +66,9 @@ export function Calendar(props: CalendarProps): JSX.Element {
     "class",
     "style",
     "dir",
+    "today",
+    "previousMonthLabel",
+    "nextMonthLabel",
   );
 
   const mode = (): CalendarMode => merged.mode ?? "single";
@@ -87,8 +90,9 @@ export function Calendar(props: CalendarProps): JSX.Element {
   // 非受控时由 setMonth 覆盖内部值。
   // 初始展示月份是“随 month/selected 派生、可被翻月覆盖”的状态：
   // 用函数形式声明依赖，外部选择变化时重新对齐。
-  const [internalMonth, setInternalMonth] = createSignal<Date>(() =>
-    startOfMonth(resolveInitialMonth(props)),
+  // defaultMonth/selected 只用于初始化展示月份；之后由用户翻月或受控 month 接管。
+  const [internalMonth, setInternalMonth] = createSignal<Date>(
+    untrack(() => startOfMonth(resolveInitialMonth(props))),
   );
   const currentMonth = createMemo(() =>
     startOfMonth(merged.month ?? internalMonth()),

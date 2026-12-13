@@ -1,5 +1,11 @@
 import { Show, createSignal, omit, merge } from "solid-js";
-import { cn, createRefEffect } from "~/utils";
+import {
+  callEventHandler,
+  cn,
+  createRefEffect,
+  forwardRef,
+  mergeRefs,
+} from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { gripClasses, handleClasses } from "./ResizableHandle.styles";
 import { useResizableHandle } from "./useResizableHandle";
@@ -19,6 +25,13 @@ export function ResizableHandle(props: ResizableHandleProps) {
     "disabled",
     "withHandle",
     "onDragging",
+    "onPointerDown",
+    "onPointerMove",
+    "onPointerUp",
+    "onPointerCancel",
+    "onLostPointerCapture",
+    "onKeyDown",
+    "ref",
     "children",
   );
 
@@ -40,11 +53,14 @@ export function ResizableHandle(props: ResizableHandleProps) {
   return (
     <div
       {...rest}
-      ref={createRefEffect((el) => {
-        setElement(el);
+      ref={mergeRefs(
+        createRefEffect((el) => {
+          setElement(el);
 
-        return () => setElement(undefined);
-      })}
+          return () => setElement(undefined);
+        }),
+        forwardRef<HTMLDivElement>(() => merged.ref as never),
+      )}
       id={merged.id}
       role="separator"
       aria-orientation={separatorOrientation()}
@@ -56,12 +72,31 @@ export function ResizableHandle(props: ResizableHandleProps) {
       data-orientation={ctx.orientation()}
       data-disabled={merged.disabled ? "" : undefined}
       data-dragging={ctx.dragging() ? "" : undefined}
-      onPointerDown={handlers.onPointerDown}
-      onPointerMove={handlers.onPointerMove}
-      onPointerUp={handlers.onPointerUp}
-      onPointerCancel={handlers.onPointerCancel}
-      onLostPointerCapture={handlers.onLostPointerCapture}
-      onKeyDown={handlers.onKeyDown}
+      onPointerDown={(event) => {
+        callEventHandler(merged.onPointerDown, event);
+        if (!event.defaultPrevented) handlers.onPointerDown(event);
+      }}
+      onPointerMove={(event) => {
+        callEventHandler(merged.onPointerMove, event);
+        if (!event.defaultPrevented) handlers.onPointerMove(event);
+      }}
+      onPointerUp={(event) => {
+        callEventHandler(merged.onPointerUp, event);
+        if (!event.defaultPrevented) handlers.onPointerUp(event);
+      }}
+      onPointerCancel={(event) => {
+        callEventHandler(merged.onPointerCancel, event);
+        // 取消/丢失 capture 必须执行内部清理，即使调用方 preventDefault。
+        handlers.onPointerCancel(event);
+      }}
+      onLostPointerCapture={(event) => {
+        callEventHandler(merged.onLostPointerCapture, event);
+        handlers.onLostPointerCapture(event);
+      }}
+      onKeyDown={(event) => {
+        callEventHandler(merged.onKeyDown, event);
+        if (!event.defaultPrevented) handlers.onKeyDown(event);
+      }}
       class={[cn(handleClasses, merged.class)]}
     >
       <Show when={merged.withHandle}>

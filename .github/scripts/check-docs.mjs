@@ -191,6 +191,11 @@ const componentDirs = (
   await readdir(path.join(root, "src/components"), { withFileTypes: true })
 )
   .filter((entry) => entry.isDirectory())
+  // 与 buildEntries() 同一口径：只有带 index.ts 的目录才是真实公开入口，
+  // 空目录/未完成目录不应被要求登记进文档。
+  .filter((entry) =>
+    existsSync(path.join(root, "src/components", entry.name, "index.ts")),
+  )
   .map((entry) => entry.name);
 const undocumentedComponents = componentDirs.filter(
   (name) => !normalizedDoc.includes(name.replace(/-/g, "")),
@@ -234,6 +239,10 @@ if (
         `  ${path.relative(root, violation.file)} -> ${violation.href}`,
       );
     }
+  }
+  if (undocumentedComponents.length > 0) {
+    console.error("以下组件目录未登记进 docs/components.md：");
+    for (const name of undocumentedComponents) console.error(`  ${name}`);
   }
   process.exit(1);
 }

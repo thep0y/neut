@@ -23,7 +23,8 @@ describe("Collapsible - 结构与状态", () => {
 
     expect(root.tagName).toBe("DIV");
     flush();
-    expect(root.getAttribute("data-open")).toBe("false");
+    expect(root.getAttribute("data-open")).toBeNull();
+    expect(root.getAttribute("data-closed")).toBe("");
   });
 
   it("defaultOpen 为 true 时初始打开，data-open 与 context 都是 true", () => {
@@ -35,7 +36,7 @@ describe("Collapsible - 结构与状态", () => {
 
     flush();
 
-    expect(rootOf(container).getAttribute("data-open")).toBe("true");
+    expect(rootOf(container).getAttribute("data-open")).toBe("");
     flush();
     expect(getByTestId("open").textContent).toBe("true");
   });
@@ -45,7 +46,7 @@ describe("Collapsible - 结构与状态", () => {
 
     flush();
 
-    expect(rootOf(container).getAttribute("data-open")).toBe("false");
+    expect(rootOf(container).getAttribute("data-open")).toBeNull();
   });
 
   it("受控 open 决定状态，外部回写后 UI 跟随", () => {
@@ -58,19 +59,19 @@ describe("Collapsible - 结构与状态", () => {
 
     flush();
 
-    expect(rootOf(container).getAttribute("data-open")).toBe("false");
+    expect(rootOf(container).getAttribute("data-open")).toBeNull();
     flush();
     expect(getByTestId("open").textContent).toBe("false");
 
     setOpen(true);
     flush();
-    expect(rootOf(container).getAttribute("data-open")).toBe("true");
+    expect(rootOf(container).getAttribute("data-open")).toBe("");
     flush();
     expect(getByTestId("open").textContent).toBe("true");
 
     setOpen(false);
     flush();
-    expect(rootOf(container).getAttribute("data-open")).toBe("false");
+    expect(rootOf(container).getAttribute("data-open")).toBeNull();
   });
 });
 

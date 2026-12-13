@@ -7,7 +7,7 @@ import type {
   RowSelectionState,
   SortingState,
 } from "~/components/data-table/data-table.types";
-import { createEffect, flush } from "solid-js";
+import { createEffect, createSignal, flush } from "solid-js";
 
 /**
  * 状态切片：每个 setter 都要"写内部 signal + 转发 onChange"，
@@ -131,6 +131,101 @@ describe("createTableState - setter 与 onChange", () => {
     flush();
 
     expect(result.sorting()).toEqual(sorting);
+  });
+});
+
+describe("createTableState - 受控切片", () => {
+  it("传入 state.sorting 时只回调，外部回写后才更新", () => {
+    const [sorting, setSorting] = createSignal<SortingState>([
+      { id: "name", desc: false },
+    ]);
+    const onSortingChange = vi.fn();
+    const state = {
+      get sorting() {
+        return sorting();
+      },
+    };
+    const { result } = renderHook(() =>
+      createTableState({ ...base, state, onSortingChange }),
+    );
+    flush();
+
+    const next: SortingState = [{ id: "age", desc: true }];
+    result.setSorting(next);
+    flush();
+
+    expect(onSortingChange).toHaveBeenCalledWith(next);
+    expect(result.sorting()).toEqual([{ id: "name", desc: false }]);
+
+    setSorting(next);
+    flush();
+    expect(result.sorting()).toEqual(next);
+  });
+});
+
+describe("createTableState - 其他受控切片", () => {
+  it("filters/visibility/selection/pagination 受控时只回调", () => {
+    const [filters, setFilters] = createSignal<ColumnFiltersState>([]);
+    const [visibility, setVisibility] = createSignal({});
+    const [selection, setSelection] = createSignal<RowSelectionState>({});
+    const [pagination, setPagination] = createSignal<PaginationState>({
+      pageIndex: 0,
+      pageSize: 10,
+    });
+    const onColumnFiltersChange = vi.fn();
+    const onColumnVisibilityChange = vi.fn();
+    const onRowSelectionChange = vi.fn();
+    const onPaginationChange = vi.fn();
+    const state = {
+      get columnFilters() {
+        return filters();
+      },
+      get columnVisibility() {
+        return visibility();
+      },
+      get rowSelection() {
+        return selection();
+      },
+      get pagination() {
+        return pagination();
+      },
+    };
+    const { result } = renderHook(() =>
+      createTableState({
+        ...base,
+        state,
+        onColumnFiltersChange,
+        onColumnVisibilityChange,
+        onRowSelectionChange,
+        onPaginationChange,
+      }),
+    );
+    flush();
+
+    result.setColumnFilters([{ id: "a", value: 1 }]);
+    result.setColumnVisibility({ a: false });
+    result.setRowSelection({ "0": true });
+    result.setPagination({ pageIndex: 2, pageSize: 5 });
+    flush();
+
+    expect(result.columnFilters()).toEqual([]);
+    expect(result.columnVisibility()).toEqual({});
+    expect(result.rowSelection()).toEqual({});
+    expect(result.pagination()).toEqual({ pageIndex: 0, pageSize: 10 });
+    expect(onColumnFiltersChange).toHaveBeenCalledTimes(1);
+    expect(onColumnVisibilityChange).toHaveBeenCalledTimes(1);
+    expect(onRowSelectionChange).toHaveBeenCalledTimes(1);
+    expect(onPaginationChange).toHaveBeenCalledTimes(1);
+
+    setFilters([{ id: "b", value: 2 }]);
+    setVisibility({ b: true });
+    setSelection({ "1": true });
+    setPagination({ pageIndex: 1, pageSize: 20 });
+    flush();
+    expect(result.columnFilters()).toEqual([{ id: "b", value: 2 }]);
+    expect(result.columnVisibility()).toEqual({ b: true });
+    expect(result.rowSelection()).toEqual({ "1": true });
+    expect(result.pagination()).toEqual({ pageIndex: 1, pageSize: 20 });
   });
 });
 

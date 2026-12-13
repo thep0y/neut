@@ -26,8 +26,11 @@ export function DialogSurface(props: DialogSurfaceProps) {
     "onAnimationEnd",
   );
 
-  const { handleKeyDown } = useDialogFocus(open);
+  // 焦点陷阱跟随“真正卸载”的 show，而不是 open：退场动画期间 surface 仍可见、
+  // aria-modal 仍成立，不能让焦点在 open=false 的瞬间就归还。
+  const { handleKeyDown } = useDialogFocus(() => show() && open());
 
+  const [externalOverlay, setExternalOverlay] = createSignal(false);
   const [titleID, setTitleID] = createSignal<string>();
   const [descriptionID, setDescriptionID] = createSignal<string>();
   const contentContext = { setTitleID, setDescriptionID };
@@ -54,6 +57,26 @@ export function DialogSurface(props: DialogSurfaceProps) {
     },
   );
 
+  // 手动组合 <DialogOverlay/> 时隐藏内建遮罩，避免双遮罩。Portal 内两者是
+  // 兄弟节点，渲染提交后按标记区分即可。
+  createEffect(
+    () => show(),
+    (isOpen) => {
+      if (!isOpen) {
+        setExternalOverlay(false);
+        return;
+      }
+      queueMicrotask(() => {
+        if (!surfaceRef?.isConnected) return;
+        // 手动组合的 Overlay 可能渲染在 Portal 外，按整页查找。
+        const hasExternal = Array.from(
+          document.querySelectorAll('[data-slot="dialog-overlay"]'),
+        ).some((el) => !el.hasAttribute("data-dialog-overlay-internal"));
+        setExternalOverlay(hasExternal);
+      });
+    },
+  );
+
   return (
     <Show when={show()}>
       <DialogContentContext value={contentContext}>
@@ -63,12 +86,15 @@ export function DialogSurface(props: DialogSurfaceProps) {
             class="fixed inset-0 select-none"
             aria-hidden="true"
           />
-          <DialogOverlay
-            {...(props.dismissOnOverlayClick === undefined
-              ? {}
-              : { dismissOnOverlayClick: props.dismissOnOverlayClick })}
-            class={props.overlayClass}
-          />
+          <Show when={!externalOverlay()}>
+            <DialogOverlay
+              internal
+              {...(props.dismissOnOverlayClick === undefined
+                ? {}
+                : { dismissOnOverlayClick: props.dismissOnOverlayClick })}
+              class={props.overlayClass}
+            />
+          </Show>
           <span data-type="inside" class="sr-only" aria-hidden="true" />
           {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: role 为 dialog/alertdialog，二者都支持 aria-labelledby/aria-describedby */}
           {/* biome-ignore lint/a11y/noStaticElementInteractions: surface 是 dialog 角色容器，键盘由焦点陷阱与内部控件处理 */}

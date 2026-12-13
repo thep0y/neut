@@ -7,8 +7,28 @@ const FOCUSABLE_SELECTOR = [
   "input:not([disabled]):not([type='hidden'])",
   "select:not([disabled])",
   "textarea:not([disabled])",
+  "iframe",
+  "audio[controls]",
+  "video[controls]",
+  "summary",
+  "[contenteditable]:not([contenteditable='false'])",
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
+
+/** 浏览器里判断真实可见；jsdom 没有 checkVisibility，保留原有 DOM 断言。 */
+function isVisible(element: HTMLElement): boolean {
+  if (element.hidden) return false;
+  if (element.closest('[aria-hidden="true"],[inert]')) return false;
+  if (typeof element.checkVisibility === "function") {
+    return (
+      element.checkVisibility({
+        checkOpacity: true,
+        checkVisibilityCSS: true,
+      }) && element.getClientRects().length > 0
+    );
+  }
+  return element.getAttribute("aria-hidden") !== "true";
+}
 
 /**
  * 模态 Dialog 的焦点边界：打开时记住焦点来源，关闭时还回去；
@@ -41,8 +61,7 @@ export function useFocusTrap(
 
   const focusable = (surface: HTMLElement): HTMLElement[] =>
     [...surface.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
-      (element) =>
-        !element.hidden && element.getAttribute("aria-hidden") !== "true",
+      isVisible,
     );
 
   const restoreFocus = () => {

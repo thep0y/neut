@@ -94,6 +94,35 @@ describe("Tooltip - 初始状态与 ARIA", () => {
     expect(trigger()).toHaveAttribute("aria-describedby", content()!.id);
   });
 
+  it("调用方已有的 aria-describedby 与 tooltip id 合并", () => {
+    render(() => (
+      <Tooltip defaultOpen>
+        <TooltipTrigger aria-describedby="external-help">悬停我</TooltipTrigger>
+        <TooltipContent>提示内容</TooltipContent>
+      </Tooltip>
+    ));
+
+    flush();
+
+    expect(trigger()).toHaveAttribute(
+      "aria-describedby",
+      `external-help ${content()!.id}`,
+    );
+  });
+
+  it("关闭时保留调用方 aria-describedby", () => {
+    render(() => (
+      <Tooltip>
+        <TooltipTrigger aria-describedby="external-help">悬停我</TooltipTrigger>
+        <TooltipContent>提示内容</TooltipContent>
+      </Tooltip>
+    ));
+
+    flush();
+
+    expect(trigger()).toHaveAttribute("aria-describedby", "external-help");
+  });
+
   it("content 是 role=tooltip", () => {
     renderTooltip({ defaultOpen: true });
 
@@ -232,6 +261,19 @@ describe("Tooltip - 键盘与焦点（跳过延时）", () => {
     flush();
 
     expect(trigger()).toHaveAttribute("data-state", "closed");
+  });
+
+  it("焦点不在 trigger 时 Escape 也能关闭 hover tooltip", async () => {
+    renderTooltip({ defaultOpen: true });
+    flush();
+    expect(content()).not.toBeNull();
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await vi.advanceTimersByTimeAsync(300);
+    flush();
+
+    expect(trigger()).toHaveAttribute("data-state", "closed");
+    expect(content()).toBeNull();
   });
 
   it("Escape 在未打开时不做任何事", async () => {

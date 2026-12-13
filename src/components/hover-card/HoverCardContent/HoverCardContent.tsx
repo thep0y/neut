@@ -10,7 +10,7 @@ import type { HoverCardContentProps } from "../hover-card.types";
  * 内容可交互——鼠标移入取消关闭计时(keepOpen),移出才走 closeDelay。
  */
 export function HoverCardContent(props: HoverCardContentProps) {
-  const { ctx, pos, mounted, animationState, setContentElement } =
+  const { ctx, pos, isVisible, mounted, animationState, setContentElement } =
     useHoverCardContent(() => props);
 
   const rest = omit(
@@ -26,6 +26,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
     "id",
     "onMouseEnter",
     "onMouseLeave",
+    "onFocusIn",
   );
 
   return (
@@ -41,7 +42,8 @@ export function HoverCardContent(props: HoverCardContentProps) {
           style={{
             ...pos.floatingStyles(),
             "z-index": 1000,
-            opacity: pos.isPositioned() ? 1 : 0,
+            opacity: isVisible() && pos.isPositioned() ? 1 : 0,
+            "pointer-events": isVisible() ? "auto" : "none",
           }}
         >
           <div
@@ -56,7 +58,10 @@ export function HoverCardContent(props: HoverCardContentProps) {
               props["aria-label"] ??
               (props["aria-labelledby"] ? undefined : "Hover card")
             }
-            onFocusIn={() => ctx.keepOpen()}
+            onFocusIn={(event) => {
+              ctx.keepOpen();
+              callEventHandler(props.onFocusIn, event);
+            }}
             data-slot="hover-card-content"
             data-state={animationState()}
             data-side={getSide(pos.placement())}

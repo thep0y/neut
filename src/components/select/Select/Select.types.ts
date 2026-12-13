@@ -1,6 +1,26 @@
 import type { Accessor, ParentProps } from "solid-js";
+import type { ChangeEventDetails } from "~/utils";
 
 export type SelectOptionValue = string | number;
+
+export type SelectValueChangeReason =
+  | "item-press"
+  | "trigger-press"
+  | "clear-press"
+  | "none";
+
+export type SelectOpenChangeReason =
+  | "trigger-press"
+  | "item-press"
+  | "escape-key"
+  | "outside-press"
+  | "tab-key"
+  | "none";
+
+export type SelectValueChangeDetails =
+  ChangeEventDetails<SelectValueChangeReason>;
+export type SelectOpenChangeDetails =
+  ChangeEventDetails<SelectOpenChangeReason>;
 
 export interface SelectItemMeta<
   T extends SelectOptionValue = SelectOptionValue,
@@ -19,11 +39,11 @@ export interface SelectProps<T extends SelectOptionValue = string>
   value?: T | null;
   /** 非受控模式下的初始选中值 */
   defaultValue?: T;
-  onValueChange?: (value: T) => void;
+  onValueChange?: (value: T, details: SelectValueChangeDetails) => void;
   /** 受控 open 状态；不传则内部自管理 */
   open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean, details: SelectOpenChangeDetails) => void;
   disabled?: boolean;
   /**
    * 打开时是否锁定页面滚动，默认 true：锁住文档滚动并拦截浮层之外的
@@ -41,9 +61,17 @@ export interface SelectContextValue<
   T extends SelectOptionValue = SelectOptionValue,
 > {
   value: Accessor<T | null | undefined>;
-  setValue: (v: T) => void;
+  setValue: (
+    value: T,
+    reason?: SelectValueChangeReason,
+    event?: Event,
+  ) => boolean;
   open: Accessor<boolean>;
-  setOpen: (v: boolean) => void;
+  setOpen: (
+    value: boolean,
+    reason?: SelectOpenChangeReason,
+    event?: Event,
+  ) => boolean;
   disabled: Accessor<boolean>;
   contentId: string;
   /** trigger 元素的 id，供 listbox 的 aria-labelledby 引用 */
@@ -60,8 +88,6 @@ export interface SelectContextValue<
   setFloating: (el: HTMLElement | undefined) => void;
   /** 已注册的选项列表（响应式 store），SelectContent/SelectValue 都要读 */
   items: SelectItemMeta<T>[];
-  /** 根组件是否传了 items 标签表；SelectContent 据此决定关闭时能否安全卸载 */
-  hasProvidedItems: Accessor<boolean>;
   /**
    * 取某个 value 的展示 label：已注册项优先，其次 `items` prop，
    * 再次最近一次注册过的缓存（选项卸载后仍保留，供 SelectValue 使用）。
@@ -85,7 +111,7 @@ export interface SelectContextValue<
   /** 按 value 读取高亮标记（store 投影，只通知变化的项） */
   isActive: (v: T) => boolean;
   /** 选中某项后调用：设值、关闭、把 focus 还给 trigger */
-  selectValue: (v: T) => void;
+  selectValue: (value: T, event?: Event) => void;
   /** 单纯关闭（不选择任何值），键盘 Esc / 点击外部时用 */
-  close: () => void;
+  close: (reason?: SelectOpenChangeReason, event?: Event) => void;
 }

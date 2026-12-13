@@ -17,7 +17,8 @@ export function ComboboxClear(props: {
       disabled={ctx.disabled() || props.disabled}
       class={props.class}
       onClick={(event) => {
-        ctx.setValue(null);
+        // cancel() 否决清空时，输入与面板都不应跟着变。
+        if (!ctx.setValue(null, "clear-press", event)) return;
         ctx.setInputValue("");
         ctx.setFilterValue("");
         ctx.setOpen(false, "clear-press", event);

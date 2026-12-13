@@ -291,6 +291,19 @@ describe("flip", () => {
     expect(result.reset).toEqual({ placement: "left" });
   });
 
+  it("horizontal 方向带 offset 时按 x/y 轴分别加偏移", () => {
+    const result = flip({ boundary: VIEWPORT }).fn(
+      consistentState({
+        placement: "right",
+        reference: rect(900, 300, 100, 40),
+        floating: rect(0, 0, 200, 100),
+        middlewareData: { offset: { mainAxis: 10, crossAxis: 4 } },
+      }),
+    );
+
+    expect(result.reset).toEqual({ placement: "left" });
+  });
+
   it("缺省 boundary 时用视口边界（padding 参与收缩）", () => {
     // jsdom 的 clientWidth/Height 默认 0，显式设置以构造真实边界
     Object.defineProperty(document.documentElement, "clientWidth", {

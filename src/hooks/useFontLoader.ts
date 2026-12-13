@@ -90,6 +90,35 @@ function loadGoogleFonts(langs: Lang[]): void {
   }
 }
 
+// 多个 hook 可能同时作用在 documentElement 上；用栈记录每个元素上的语言，
+// 卸载时只移除自己那一层，避免 A 卸载把 B 正在用的 data-lang 删掉。
+const languageStacks = new WeakMap<
+  Element,
+  { original: string | null; stack: string[] }
+>();
+
+function applyLanguage(el: Element, lang: string): () => void {
+  const state = languageStacks.get(el) ?? {
+    original: el.getAttribute("data-lang"),
+    stack: [],
+  };
+  languageStacks.set(el, state);
+  state.stack.push(lang);
+  el.setAttribute("data-lang", lang);
+
+  return () => {
+    const index = state.stack.lastIndexOf(lang);
+    if (index !== -1) state.stack.splice(index, 1);
+    if (state.stack.length > 0) {
+      el.setAttribute("data-lang", state.stack[state.stack.length - 1]!);
+      return;
+    }
+    languageStacks.delete(el);
+    if (state.original === null) el.removeAttribute("data-lang");
+    else el.setAttribute("data-lang", state.original);
+  };
+}
+
 // ─── Hook ─────────────────────────────────────────────────────
 export function useFontLoader(options?: UseFontLoaderOptions) {
   const { langs = "en", targetRef, apply = true } = options ?? {};
@@ -106,12 +135,6 @@ export function useFontLoader(options?: UseFontLoaderOptions) {
 
     if (!apply || validLangs.length === 0) return;
     const el = targetRef ?? document.documentElement;
-    const prev = el.getAttribute("data-lang");
-    el.setAttribute("data-lang", validLangs[0]!);
-
-    return () => {
-      if (prev === null) el.removeAttribute("data-lang");
-      else el.setAttribute("data-lang", prev);
-    };
+    return applyLanguage(el, validLangs[0]!);
   });
 }

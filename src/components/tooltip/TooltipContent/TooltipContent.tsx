@@ -20,6 +20,7 @@ export function TooltipContent(props: TooltipContentProps) {
   const {
     ctx,
     pos,
+    isVisible,
     mounted,
     animationState,
     setArrowElement,
@@ -73,7 +74,8 @@ export function TooltipContent(props: TooltipContentProps) {
           style={{
             ...pos.floatingStyles(),
             "z-index": 1000,
-            opacity: pos.isPositioned() ? 1 : 0,
+            opacity: isVisible() && pos.isPositioned() ? 1 : 0,
+            "pointer-events": isVisible() ? "auto" : "none",
           }}
         >
           {/*

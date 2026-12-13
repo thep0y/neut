@@ -7,6 +7,10 @@ import { SelectContent } from "~/components/select/SelectContent/SelectContent";
 import { SelectItem } from "~/components/select/SelectItem/SelectItem";
 import { SelectTrigger } from "~/components/select/SelectTrigger/SelectTrigger";
 import { SelectValue } from "~/components/select/SelectValue/SelectValue";
+import type {
+  SelectOpenChangeDetails,
+  SelectValueChangeDetails,
+} from "~/components/select/Select/Select.types";
 
 /**
  * Select 集成测试。
@@ -21,10 +25,10 @@ function renderSelect(
   props: {
     defaultValue?: string;
     value?: string;
-    onValueChange?: (v: string) => void;
+    onValueChange?: (v: string, details: SelectValueChangeDetails) => void;
     defaultOpen?: boolean;
     open?: boolean;
-    onOpenChange?: (open: boolean) => void;
+    onOpenChange?: (open: boolean, details: SelectOpenChangeDetails) => void;
     disabled?: boolean;
     placeholder?: string;
     items?: Array<{ value: string; label: string; disabled?: boolean }>;
@@ -36,6 +40,7 @@ function renderSelect(
   ];
   return render(() => (
     <Select
+      items={items}
       defaultValue={props.defaultValue}
       value={props.value}
       onValueChange={props.onValueChange}
@@ -59,11 +64,10 @@ function renderSelect(
 }
 
 /**
- * 注意：`SelectTrigger` 默认渲染 `<Button>`，因此 DOM 上是
- * `data-slot="button"` 而不是 `select-trigger`。
+ * SelectTrigger 显式覆盖 data-slot="select-trigger"，不再沿用 Button 的 button。
  */
 function trigger(): HTMLElement {
-  return document.querySelector("button") as HTMLElement;
+  return document.querySelector('[data-slot="select-trigger"]') as HTMLElement;
 }
 
 /**
@@ -127,6 +131,27 @@ describe("Select - listbox 关联", () => {
   });
 });
 
+describe("Select - 自定义 trigger id", () => {
+  it("listbox 的 aria-labelledby 指向实际渲染的 trigger id", () => {
+    render(() => (
+      <Select defaultOpen>
+        <SelectTrigger id="framework">
+          <SelectValue placeholder="请选择" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="solid">Solid</SelectItem>
+        </SelectContent>
+      </Select>
+    ));
+
+    flush();
+
+    const listbox = document.querySelector('[role="listbox"]') as HTMLElement;
+    expect(listbox).toHaveAttribute("aria-labelledby", "framework");
+    expect(document.getElementById("framework")).toBe(trigger());
+  });
+});
+
 describe("Select - 基础状态", () => {
   it("默认关闭：不渲染 content", () => {
     renderSelect();
@@ -175,7 +200,7 @@ describe("Select - 基础状态", () => {
 
     expect(isOpen()).toBe(true);
     flush();
-    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
   it("再次点击 trigger 关闭", async () => {
@@ -189,7 +214,76 @@ describe("Select - 基础状态", () => {
 
     expect(isOpen()).toBe(false);
     flush();
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
+  });
+
+  it("受控值没有对应选项时打开不抛错（异步/URL 值）", async () => {
+    renderSelect({ open: true, value: "missing" });
+    await waitForMount();
+    flush();
+
+    expect(trigger()).toBeInTheDocument();
+    expect(items()).toHaveLength(2);
+  });
+
+  it("再次打开时保留上一次高亮，不重置到 disabled 项", async () => {
+    renderSelect({ defaultValue: "banana" });
+    const user = userEvent.setup();
+
+    await user.click(trigger());
+    flush();
+    await user.click(trigger());
+    flush();
+    await user.click(trigger());
+    flush();
+
+    const active = items().find((item) =>
+      item.className.includes("bg-neutral-100"),
+    );
+    expect(active).toHaveTextContent("香蕉");
+  });
+
+  it("onOpenChange 收到 trigger-press，并且 cancel() 可拒绝打开", async () => {
+    const onOpenChange = vi.fn((_open, details) => details.cancel());
+    renderSelect({ onOpenChange });
+    const user = userEvent.setup();
+
+    await user.click(trigger());
+    flush();
+
+    expect(isOpen()).toBe(false);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: "trigger-press", isCanceled: true }),
+    );
+  });
+
+  it("选中项被 cancel() 时值不变、面板不关闭", async () => {
+    const onValueChange = vi.fn((_value, details) => details.cancel());
+    renderSelect({ defaultOpen: true, onValueChange });
+
+    fireEvent.click(items()[1]!);
+    flush();
+
+    expect(isOpen()).toBe(true);
+    expect(onValueChange).toHaveBeenCalledWith(
+      "banana",
+      expect.objectContaining({ reason: "item-press", isCanceled: true }),
+    );
+  });
+
+  it("onOpenChange 拒绝关闭时选中值仍提交，但面板保持打开", async () => {
+    const onOpenChange = vi.fn((open, details) => {
+      if (!open) details.cancel();
+    });
+    const onValueChange = vi.fn();
+    renderSelect({ defaultOpen: true, onOpenChange, onValueChange });
+
+    fireEvent.click(items()[1]!);
+    flush();
+
+    expect(onValueChange).toHaveBeenCalledWith("banana", expect.anything());
+    expect(isOpen()).toBe(true);
   });
 
   it("disabled 时点击不打开", async () => {
@@ -220,7 +314,7 @@ describe("Select - 选项交互", () => {
 
     flush();
 
-    expect(onValueChange).toHaveBeenCalledWith("banana");
+    expect(onValueChange).toHaveBeenCalledWith("banana", expect.anything());
     flush();
     expect(isOpen()).toBe(false);
     flush();
@@ -365,7 +459,7 @@ describe("Select - Trigger 键盘", () => {
 
     expect(isOpen()).toBe(true);
     flush();
-    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
   });
 
   /**
@@ -434,7 +528,7 @@ describe("Select - Trigger 键盘", () => {
 
     expect(isOpen()).toBe(false);
     flush();
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
   it("打开时按方向键不重复触发 onOpenChange", async () => {
@@ -575,7 +669,7 @@ describe("Select - 受控模式", () => {
 
     flush();
 
-    expect(onValueChange).toHaveBeenCalledWith("banana");
+    expect(onValueChange).toHaveBeenCalledWith("banana", expect.anything());
     // 受控：UI 仍显示外部传入的 apple
     flush();
     expect(trigger()).toHaveTextContent("苹果");
@@ -584,7 +678,13 @@ describe("Select - 受控模式", () => {
   it("外部回写受控 value 后展示跟随", async () => {
     const [value, setValue] = createSignal("apple");
     render(() => (
-      <Select value={value()}>
+      <Select
+        value={value()}
+        items={[
+          { value: "apple", label: "苹果" },
+          { value: "banana", label: "香蕉" },
+        ]}
+      >
         <SelectTrigger>
           <SelectValue placeholder="请选择" />
         </SelectTrigger>
@@ -618,7 +718,7 @@ describe("Select - 受控模式", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(true);
+    expect(onOpenChange).toHaveBeenCalledWith(true, expect.anything());
     flush();
     expect(isOpen()).toBe(false);
   });
@@ -632,7 +732,7 @@ describe("Select - 受控模式", () => {
 
     flush();
 
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
     flush();
     expect(isOpen()).toBe(true);
   });
@@ -680,7 +780,7 @@ describe("select - disabled 守卫（回归）", () => {
     renderSelect({ disabled: true, onOpenChange, onValueChange });
 
     const trigger = document.querySelector(
-      '[data-slot="select-trigger"], button',
+      '[data-slot="select-trigger"]',
     ) as HTMLElement;
     fireEvent.click(trigger);
     flush();
@@ -690,12 +790,8 @@ describe("select - disabled 守卫（回归）", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
     flush();
     expect(onValueChange).not.toHaveBeenCalled();
-    // 浮层元素始终挂载，可见性由 style 控制——未打开时应是隐藏的
-    const outer = document.querySelector(
-      '[data-slot="select-content"]',
-    ) as HTMLElement;
-    flush();
-    expect(outer.style.visibility).toBe("hidden");
+    // 默认关闭即卸载 Portal，不再留下隐藏的选项树。
+    expect(document.querySelector('[data-slot="select-content"]')).toBeNull();
   });
 
   it("disabled 时键盘也不打开", () => {
@@ -703,7 +799,7 @@ describe("select - disabled 守卫（回归）", () => {
     renderSelect({ disabled: true, onOpenChange });
 
     const trigger = document.querySelector(
-      '[data-slot="select-trigger"], button',
+      '[data-slot="select-trigger"]',
     ) as HTMLElement;
     trigger.focus();
     fireEvent.keyDown(trigger, { key: "ArrowDown" });

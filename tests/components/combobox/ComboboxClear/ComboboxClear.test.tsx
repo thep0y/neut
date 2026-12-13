@@ -90,6 +90,34 @@ describe("ComboboxClear", () => {
     expect(comboboxInput().value).toBe("");
   });
 
+  it("onValueChange 里 cancel() 时不清输入、不关面板", async () => {
+    const onValueChange = vi.fn((_value, details) => details.cancel());
+    const onOpenChange = vi.fn();
+    renderCombobox(
+      {
+        open: true,
+        defaultValue: "apple",
+        onValueChange,
+        onOpenChange,
+      },
+      () => (
+        <>
+          <ComboboxInput />
+          <ComboboxClear />
+        </>
+      ),
+    );
+    const user = userEvent.setup();
+    flush();
+
+    await user.click(bySlot("combobox-clear") as HTMLElement);
+    flush();
+
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(comboboxInput().value).toBe("apple");
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("class 透传到按钮", () => {
     renderClear({}, { class: "my-clear" });
 

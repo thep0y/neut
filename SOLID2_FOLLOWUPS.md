@@ -2,7 +2,7 @@
 
 > 状态：**待排期**。Solid 1.9 → 2.0 迁移已合入 main，本计划作为后续 minor/refactor 版本。
 > 背景：迁移过程中已对部分对象/数组状态使用 `createSignal`，需要按“读取粒度 + 写入方式 + 外部 API”重新审视，但不做无差别迁移。
-> 注意：默认值快照问题（default* 不应使用 writable derived signal）不属于本计划，已在 [AUDIT_REPORT.md](./AUDIT_REPORT.md) P1-01 单独立项。
+> 注意：默认值/派生信号问题（default* 不应使用 writable derived signal 覆盖用户写入）不属于本计划，已在 [AUDIT_REPORT.md](./AUDIT_REPORT.md) P1-06 与 §2 判据 11/12 单独立项。
 
 ## 1. 结论先行
 

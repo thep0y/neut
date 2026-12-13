@@ -16,6 +16,17 @@ describe("defaultLoader", () => {
     );
   });
 
+  it("使用 config.path 作为优化端点", () => {
+    flush();
+    expect(
+      defaultLoader({
+        src: "/a.jpg",
+        width: 640,
+        config: { path: "/custom-image" },
+      }),
+    ).toBe("/custom-image?url=%2Fa.jpg&w=640");
+  });
+
   it("未传 quality 时省略 q 参数", () => {
     flush();
     expect(defaultLoader({ src: "/a.jpg", width: 640 })).toBe(

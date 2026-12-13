@@ -105,19 +105,16 @@ describe("Toast 渲染", () => {
 
   it("richColors 默认为 false，toast 级设置优先于 Toaster 默认值", () => {
     flush();
-    expect(renderToast().element()).toHaveAttribute(
-      "data-rich-colors",
-      "false",
-    );
+    expect(renderToast().element()).not.toHaveAttribute("data-rich-colors");
     flush();
     expect(renderToast({ defaultRichColors: true }).element()).toHaveAttribute(
       "data-rich-colors",
-      "true",
+      "",
     );
     flush();
     expect(
       renderToast({ defaultRichColors: true }, { richColors: false }).element(),
-    ).toHaveAttribute("data-rich-colors", "false");
+    ).not.toHaveAttribute("data-rich-colors");
   });
 
   it("透传 testId 到 data-testid", () => {

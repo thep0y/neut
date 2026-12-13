@@ -46,9 +46,11 @@ Select                 # 根:value/open/disabled + 选项注册表 + context
   `createPositioner` 的 `autoUpdate` 传 `() => ctx.open()`，关闭态停掉祖先/窗口监听，
   打开时重新挂载并调用 `update()`。
 - 选项本身可选延迟挂载：`<SelectContent deferItems>` 首次打开时才渲染 `children`，
-  并在空闲帧（`requestIdleCallback`，无则 `setTimeout 0`）预热；之后保持挂载。
-  用于年份这类上百项、且页面上会同时存在多个实例的场景，避免初始渲染与每次
-  开合都重建/测量大量节点。
+  之后保持挂载。用于年份这类上百项、且页面上会同时存在多个实例的场景，避免
+  初始渲染与每次开合都重建/测量大量节点。
+  关闭态**不做空闲预热**：多个年份下拉的预热会集中在同一个计时器里注册上千个
+  option，Solid flush 与投影计算会阻塞主线程并触发 `setTimeout handler took 100ms+`
+  告警；工作应等到用户真正打开下拉时再做。
 - `onValueChange` 只回调值，没有事件详情（与 Combobox 不同）。
 
 ## 4. 定位：side/align + 选中项对齐

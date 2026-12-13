@@ -1,4 +1,4 @@
-import { createEffect, createUniqueId, onSettled, omit } from "solid-js";
+import { onSettled, omit } from "solid-js";
 import { cn, dataBoolean } from "~/utils";
 import { useTabsContext } from "../Tabs/Tabs.context";
 import { useTabsListContext } from "../TabsList/TabsList.context";
@@ -19,8 +19,7 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
   const ctx = useTabsContext();
   const listCtx = useTabsListContext();
 
-  const id = createUniqueId();
-  const triggerId = `tabs-trigger-${id}`;
+  const triggerId = () => ctx.getTriggerId(props.value);
 
   let elementRef: HTMLButtonElement | undefined;
 
@@ -33,6 +32,9 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
   const tabindex = () => {
     if (disabled()) return -1;
     const highlighted = ctx.highlightedValue();
+    // 选中项在 SSR 首帧就应为 0；不能只依赖客户端注册表。导航后高亮
+    // 已离开选中项时不再回退，否则两个 trigger 会同时是 0。
+    if (ctx.value() === props.value && highlighted === props.value) return 0;
     if (highlighted === props.value && ctx.isUsable(props.value)) return 0;
     if (
       (highlighted === undefined || !ctx.isUsable(highlighted)) &&
@@ -42,15 +44,6 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
     }
     return -1;
   };
-
-  // value 运行时可改：id 注册跟着最新值走，旧值在 cleanup 里注销。
-  createEffect(
-    () => props.value,
-    (value) => {
-      ctx.setTriggerId(value, triggerId);
-      return () => ctx.setTriggerId(value, undefined);
-    },
-  );
 
   onSettled(() =>
     ctx.registerTrigger({
@@ -67,7 +60,7 @@ export const TabsTrigger = (props: TabsTriggerProps) => {
         elementRef = el;
       }}
       role="tab"
-      id={triggerId}
+      id={triggerId()}
       data-slot="tabs-trigger"
       data-active={selected() ? "" : null}
       data-highlighted={ctx.highlightedValue() === props.value ? "" : null}

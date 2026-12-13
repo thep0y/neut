@@ -36,7 +36,7 @@ describe("CollapsibleTrigger - 结构与 ARIA", () => {
     flush();
     expect(trigger().getAttribute("data-slot")).toBe("collapsible-trigger");
     flush();
-    expect(trigger().getAttribute("data-panel-open")).toBe("false");
+    expect(trigger().getAttribute("data-panel-open")).toBeNull();
     flush();
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     flush();
@@ -50,7 +50,7 @@ describe("CollapsibleTrigger - 结构与 ARIA", () => {
 
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
     flush();
-    expect(trigger().getAttribute("data-panel-open")).toBe("true");
+    expect(trigger().getAttribute("data-panel-open")).toBe("");
   });
 });
 
@@ -63,7 +63,7 @@ describe("CollapsibleTrigger - 非受控交互", () => {
     flush();
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
     flush();
-    expect(trigger().getAttribute("data-panel-open")).toBe("true");
+    expect(trigger().getAttribute("data-panel-open")).toBe("");
     flush();
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
 
@@ -100,7 +100,7 @@ describe("CollapsibleTrigger - 受控模式", () => {
     flush();
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     flush();
-    expect(trigger().getAttribute("data-panel-open")).toBe("false");
+    expect(trigger().getAttribute("data-panel-open")).toBeNull();
   });
 
   it("外部回写 open 后 aria-expanded 跟随", () => {
@@ -123,7 +123,7 @@ describe("CollapsibleTrigger - 受控模式", () => {
     flush();
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
     flush();
-    expect(trigger().getAttribute("data-panel-open")).toBe("true");
+    expect(trigger().getAttribute("data-panel-open")).toBe("");
   });
 });
 

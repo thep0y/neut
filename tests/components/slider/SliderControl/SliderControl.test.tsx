@@ -19,7 +19,7 @@ function wrapper(value: SliderCtx) {
 }
 
 function control(container: HTMLElement): HTMLElement {
-  return container.querySelector("div[data-disabled]") as HTMLElement;
+  return container.querySelector('[data-slot="slider-control"]') as HTMLElement;
 }
 
 describe("SliderControl", () => {
@@ -46,17 +46,17 @@ describe("SliderControl", () => {
 
     expect(control(container)).toHaveAttribute("data-orientation", "vertical");
     flush();
-    expect(control(container)).toHaveAttribute("data-disabled", "true");
+    expect(control(container)).toHaveAttribute("data-disabled", "");
   });
 
-  it("disabled=false 时 data-disabled 为 false", () => {
+  it("disabled=false 时不输出 data-disabled", () => {
     const { container } = render(() => <SliderControl />, {
       wrapper: wrapper(fakeCtx()),
     });
 
     flush();
 
-    expect(control(container)).toHaveAttribute("data-disabled", "false");
+    expect(control(container)).not.toHaveAttribute("data-disabled");
   });
 
   it("透传 class、classList 与其余属性", () => {

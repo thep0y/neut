@@ -168,6 +168,46 @@ describe("useFocusTrap - Tab 循环", () => {
     dispose();
   });
 
+  it("跳过浏览器判定为不可见的节点", () => {
+    const { surface, dispose } = setupTrap();
+    const first = surface.querySelector<HTMLElement>("#first")!;
+    Object.defineProperty(first, "checkVisibility", {
+      configurable: true,
+      value: () => false,
+    });
+    surface.focus();
+
+    const event = pressTab(surface);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(surface.querySelector("#middle"));
+    dispose();
+  });
+
+  it("checkVisibility=true 但布局矩形为空时仍跳过", () => {
+    const { surface, dispose } = setupTrap();
+    const first = surface.querySelector<HTMLElement>("#first")!;
+    const middle = surface.querySelector<HTMLElement>("#middle")!;
+    Object.defineProperty(first, "checkVisibility", {
+      configurable: true,
+      value: () => true,
+    });
+    first.getClientRects = () => [] as unknown as DOMRectList;
+    Object.defineProperty(middle, "checkVisibility", {
+      configurable: true,
+      value: () => true,
+    });
+    middle.getClientRects = () =>
+      [{ width: 10, height: 10 }] as unknown as DOMRectList;
+    surface.focus();
+
+    const event = pressTab(surface);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(middle);
+    dispose();
+  });
+
   it("焦点在容器上时 Tab 进第一项、Shift+Tab 进最后一项", () => {
     const { surface, dispose } = setupTrap();
     surface.focus();

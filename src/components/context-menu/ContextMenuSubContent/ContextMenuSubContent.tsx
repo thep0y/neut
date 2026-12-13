@@ -82,7 +82,7 @@ export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
       runtime={runtime}
       dataSlot="context-menu-sub-content"
       contentId={runtime.popupCtx.menuId}
-      labelledBy={submenu.root.triggerId}
+      labelledBy={submenu.itemId() ?? submenu.root.triggerId}
       orientation={submenu.orientation}
       disabled={submenu.root.disabled}
       open={submenu.open}

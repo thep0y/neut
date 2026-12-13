@@ -82,6 +82,29 @@ describe("QuestionnaireError - 渲染与无效态", () => {
     );
   });
 
+  it("requiredMessage / optionalMessage 可本地化默认文案", () => {
+    render(() => (
+      <Questionnaire>
+        <QuestionnaireItem name="q1" required invalid>
+          <QuestionnaireError requiredMessage="请先作答" />
+        </QuestionnaireItem>
+      </Questionnaire>
+    ));
+    flush();
+    expect(error()).toHaveTextContent("请先作答");
+
+    document.body.innerHTML = "";
+    render(() => (
+      <Questionnaire>
+        <QuestionnaireItem name="q2" invalid>
+          <QuestionnaireError optionalMessage="请作答或跳过" />
+        </QuestionnaireItem>
+      </Questionnaire>
+    ));
+    flush();
+    expect(error()).toHaveTextContent("请作答或跳过");
+  });
+
   it("children 覆盖默认文案", () => {
     render(() => (
       <Questionnaire>

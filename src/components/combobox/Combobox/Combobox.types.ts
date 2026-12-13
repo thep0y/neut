@@ -70,8 +70,12 @@ export interface ComboboxContextValue<T = unknown> {
     value: T | T[] | null,
     reason?: ComboboxValueChangeReason,
     event?: Event,
+  ) => boolean;
+  selectItem: (
+    item: T,
+    event?: Event,
+    reason?: ComboboxValueChangeReason,
   ) => void;
-  selectItem: (item: T, event?: Event) => void;
   isSelected: (item: T) => boolean;
   /** 按 item 读取高亮标记（store 投影，只通知变化的项） */
   isItemActive: (item: T) => boolean;

@@ -58,7 +58,7 @@ export function SelectItem(props: SelectItemProps) {
       onClick={(event: MouseEvent) => {
         callEventHandler(props.onClick, event);
         if (event.defaultPrevented || props.disabled) return;
-        select();
+        select(event);
       }}
     >
       {props.children ?? props.label ?? props.value}

@@ -1,7 +1,11 @@
 import { render } from "@solidjs/testing-library";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "~/components/toast/Toaster/Toaster";
-import { removeToast, toast as toastApi } from "~/components/toast/state/toast";
+import {
+  createToastStore,
+  removeToast,
+  toast as toastApi,
+} from "~/components/toast/state/toast";
 import type { ExternalToast } from "~/components/toast/Toast/Toast.types";
 import { flush } from "solid-js";
 
@@ -37,6 +41,18 @@ afterEach(() => {
 });
 
 describe("Toaster 容器", () => {
+  it("store prop 渲染独立实例，不读全局单例", () => {
+    const store = createToastStore();
+    store.createToast({ message: "请求内 toast" });
+
+    render(() => <Toaster store={store} />);
+    flush();
+
+    expect(renderedToasts()).toHaveLength(1);
+    expect(renderedToasts()[0]).toHaveTextContent("请求内 toast");
+    expect(toastApi.getToasts()).toEqual([]);
+  });
+
   it("挂到 body 上并渲染带 live region 语义的视口", () => {
     addToast("已保存");
 
@@ -63,12 +79,15 @@ describe("Toaster 容器", () => {
     expect(viewport).toHaveAttribute("data-position", "bottom-right");
   });
 
-  it("没有 toast 时不渲染视口", () => {
+  it("没有 toast 时也保留空的 live region", () => {
     render(() => <Toaster />);
 
     flush();
 
-    expect(viewports()).toHaveLength(0);
+    // live region 必须在第一条 toast 之前就存在，否则读屏不会播报第一次新增。
+    expect(viewports()).toHaveLength(1);
+    expect(viewports()[0]).toHaveAttribute("aria-live", "polite");
+    expect(viewports()[0]?.children).toHaveLength(0);
   });
 
   it("containerAriaLabel 可自定义，customAriaLabel 优先", () => {
@@ -485,7 +504,7 @@ describe("Toaster 配置下发", () => {
 
     flush();
 
-    expect(renderedToasts()[0]).toHaveAttribute("data-rich-colors", "true");
+    expect(renderedToasts()[0]).toHaveAttribute("data-rich-colors", "");
   });
 
   it("根级 variant 下发给 toast", () => {

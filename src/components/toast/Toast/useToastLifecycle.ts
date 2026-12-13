@@ -59,6 +59,8 @@ export function useToastLifecycle(
   // signal 写入是 staged 的；close 幂等必须用同步标记判断，否则同一 tick
   // 连续 close 会重复回调、重复排队移除。
   let open = false;
+  // 自动关闭可能早于入场 rAF（隐藏标签页里 rAF 被挂起）；先记下，等 open 后收尾。
+  let closeRequested = false;
 
   // 自动关闭计时器与暂停状态。剩余时间用 Date.now 差值累计，恢复时从
   // 剩余值重新计时，而不是重置成完整 duration。
@@ -109,6 +111,10 @@ export function useToastLifecycle(
     const raf = requestAnimationFrame(() => {
       open = true;
       setAnimationState("open");
+      if (closeRequested) {
+        closeRequested = false;
+        finishClose(snapshotToast());
+      }
     });
     return () => cancelAnimationFrame(raf);
   });
@@ -144,7 +150,10 @@ export function useToastLifecycle(
   };
 
   const finishClose = (snapshot: ToastSnapshot, allowRevive = false) => {
-    if (!open) return;
+    if (!open) {
+      closeRequested = true;
+      return;
+    }
     open = false;
     revivable = allowRevive;
     clearTimer();

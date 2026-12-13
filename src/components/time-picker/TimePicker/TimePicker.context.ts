@@ -82,8 +82,11 @@ export function createTimePickerState(
     options,
   ) => {
     if (props.disabled || props.readOnly) return;
-    // 无值时以本次交互时刻为基准，避免长挂载/跨午夜后仍用创建时刻的日期。
-    const current = value() ?? new Date();
+    // 无值时以本次交互时刻为基准，避免长挂载/跨午夜后仍用创建时刻的日期；
+    // 未选中的分钟/秒/毫秒归零，避免只点"9 时"却提交 9:37:42.318。
+    const now = new Date();
+    now.setMinutes(0, 0, 0);
+    const current = value() ?? now;
     const next = withUnit(current, unit, unitValue, hourCycle());
 
     // 先通知外部:onValueChange 中 cancel() 可阻止组件提交本次变更

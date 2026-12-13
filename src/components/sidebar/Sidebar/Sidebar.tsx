@@ -24,6 +24,7 @@ export const Sidebar = (props: SidebarProps) => {
     "variant",
     "collapsible",
     "class",
+    "role",
     "children",
   );
 
@@ -51,11 +52,15 @@ export const Sidebar = (props: SidebarProps) => {
         fallback={
           <Sheet open={openMobile()} onOpenChange={setOpenMobile}>
             <SheetContent
+              {...others}
               data-sidebar="sidebar"
               data-mobile="true"
               side={merged.side}
               showCloseButton={false}
-              class="w-[min(18rem,85vw)] bg-sidebar p-0 text-sidebar-foreground"
+              class={[
+                "w-[min(18rem,85vw)] bg-sidebar p-0 text-sidebar-foreground",
+                merged.class,
+              ]}
             >
               <SheetHeader class="sr-only">
                 <SheetTitle>Sidebar</SheetTitle>

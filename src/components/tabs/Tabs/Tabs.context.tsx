@@ -2,10 +2,10 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  createUniqueId,
   type Accessor,
   type ParentProps,
 } from "solid-js";
-import { createStore } from "solid-js";
 import type { TabsValue } from "./Tabs.types";
 import { createRequiredContext } from "~/utils/context";
 
@@ -45,11 +45,9 @@ export interface TabsContextValue {
   isFirstEnabled: (value: TabsValue) => boolean;
   /** 该 value 对应的 trigger 当前是否可用(已注册且未 disabled) */
   isUsable: (value: TabsValue) => boolean;
-  /** value -> triggerId / contentId 交叉注册,供 aria-controls / aria-labelledby 使用 */
-  setTriggerId: (value: TabsValue, id: string | undefined) => void;
-  getTriggerId: (value: TabsValue) => string | undefined;
-  setContentId: (value: TabsValue, id: string | undefined) => void;
-  getContentId: (value: TabsValue) => string | undefined;
+  /** value -> triggerId / contentId 派生，SSR 与客户端首帧一致 */
+  getTriggerId: (value: TabsValue) => string;
+  getContentId: (value: TabsValue) => string;
 }
 
 const { Context: TabsContext, use: useTabsContextBase } =
@@ -75,10 +73,9 @@ export function TabsProvider(
     null,
   );
   const [triggerOrder, setTriggerOrder] = createSignal<TriggerEntry[]>([]);
-  const [ids, setIds] = createStore<{
-    trigger: Record<string, string>;
-    content: Record<string, string>;
-  }>({ trigger: {}, content: {} });
+  const rootId = createUniqueId();
+  const valueKey = (value: TabsValue) =>
+    String(value).replace(/[^a-zA-Z0-9_-]/g, "_");
 
   // 受控优先:props.value 存在时读外部值,否则读内部状态
   const value = (): TabsValue | undefined => props.value ?? internalValue();
@@ -142,18 +139,12 @@ export function TabsProvider(
   const isFirstEnabled = (v: TabsValue) => firstEnabledValue() === v;
   const isUsable = (v: TabsValue) => usableValues().has(v);
 
-  const setTriggerId = (v: TabsValue, id: string | undefined) =>
-    setIds((draft) => {
-      if (id === undefined) delete draft.trigger[String(v)];
-      else draft.trigger[String(v)] = id;
-    });
-  const getTriggerId = (v: TabsValue) => ids.trigger[String(v)];
-  const setContentId = (v: TabsValue, id: string | undefined) =>
-    setIds((draft) => {
-      if (id === undefined) delete draft.content[String(v)];
-      else draft.content[String(v)] = id;
-    });
-  const getContentId = (v: TabsValue) => ids.content[String(v)];
+  // 渲染期即可派生，不依赖 onSettled/effect：SSR 首帧也能输出正确的
+  // aria-controls / aria-labelledby，水合前后 id 不变。
+  const getTriggerId = (v: TabsValue) =>
+    `tabs-trigger-${rootId}-${valueKey(v)}`;
+  const getContentId = (v: TabsValue) =>
+    `tabs-content-${rootId}-${valueKey(v)}`;
 
   const contextValue: TabsContextValue = {
     value,
@@ -168,9 +159,7 @@ export function TabsProvider(
     getTriggers: triggers,
     isFirstEnabled,
     isUsable,
-    setTriggerId,
     getTriggerId,
-    setContentId,
     getContentId,
   };
 

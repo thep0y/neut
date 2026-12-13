@@ -39,26 +39,14 @@ export const SliderThumb = (props: SliderThumbProps) => {
       data-slot="slider-thumb"
       data-index={props.index}
       data-orientation={ctx.orientation()}
-      data-disabled={
-        ctx.disabled() === undefined
-          ? undefined
-          : ctx.disabled()
-            ? "true"
-            : "false"
-      }
+      data-disabled={ctx.disabled() ? "" : undefined}
       // 滑块语义：屏幕阅读器要能读出当前值与范围（对齐 Base UI / Radix 的 ARIA）
       role="slider"
       aria-valuemin={ctx.min()}
       aria-valuemax={ctx.max()}
       aria-valuenow={value()}
       aria-orientation={ctx.orientation()}
-      aria-disabled={
-        ctx.disabled() === undefined
-          ? undefined
-          : ctx.disabled()
-            ? "true"
-            : "false"
-      }
+      aria-disabled={ctx.disabled() ? "true" : undefined}
       // role="slider" 是可交互角色，必须可聚焦（biome 的 useFocusableInteractive）
       tabindex={ctx.disabled() ? -1 : 0}
       class={[cn(classes, props.class)]}

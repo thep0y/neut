@@ -93,7 +93,16 @@ export function useMessageScrollerEffects(
       if (!vp) return;
       untrack(options.ensureVisibilityObserver);
 
-      const onScroll = () => options.syncAfterScroll();
+      let scrollFrame = 0;
+      // 一帧内可能触发几十次 scroll；同步 commitState/capturePrependAnchor
+      // 会反复读布局。合并到下一帧，只处理最后一次。
+      const onScroll = () => {
+        if (scrollFrame !== 0) return;
+        scrollFrame = window.requestAnimationFrame(() => {
+          scrollFrame = 0;
+          options.syncAfterScroll();
+        });
+      };
       const onIntent = () => options.releaseFollow();
       const onKeyDown = (event: KeyboardEvent) => {
         if (NAV_KEYS.has(event.key)) options.releaseFollow();
@@ -120,6 +129,7 @@ export function useMessageScrollerEffects(
         vp.removeEventListener("keydown", onKeyDown);
         resize?.disconnect();
         window.cancelAnimationFrame(frame);
+        window.cancelAnimationFrame(scrollFrame);
       };
     },
   );

@@ -27,6 +27,7 @@ export const Textarea = (props: TextareaProps) => {
     () => textareaId(),
     (next) => {
       field?.registerControl(next);
+      return () => field?.unregisterControl(next);
     },
   );
 

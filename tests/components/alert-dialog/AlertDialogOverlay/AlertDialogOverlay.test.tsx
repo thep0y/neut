@@ -29,7 +29,7 @@ function overlay(): HTMLElement {
 
 describe("AlertDialogOverlay", () => {
   it("渲染带 alert data-slot 的装饰层，并保留 presentation 语义", () => {
-    renderOverlay(undefined, { open: true });
+    renderOverlay(undefined, { open: true, show: true });
 
     flush();
 
@@ -41,19 +41,19 @@ describe("AlertDialogOverlay", () => {
   });
 
   it("data-open 跟随开关：打开 true、关闭 false", () => {
-    const { unmount } = renderOverlay(undefined, { open: true });
+    const { unmount } = renderOverlay(undefined, { open: true, show: true });
     flush();
     expect(overlay()).toHaveAttribute("data-open", "true");
 
     unmount();
     renderOverlay(undefined, { open: false });
     flush();
-    expect(overlay()).toHaveAttribute("data-open", "false");
+    expect(overlay()).toBeNull();
   });
 
   it("默认点击遮罩请求关闭（alert 的 Content 会关掉这个默认值）", () => {
     const setOpen = vi.fn();
-    renderOverlay(undefined, { open: true, setOpen });
+    renderOverlay(undefined, { open: true, show: true, setOpen });
 
     fireEvent.click(overlay());
 
@@ -69,7 +69,7 @@ describe("AlertDialogOverlay", () => {
     const setOpen = vi.fn();
     renderOverlay(
       { onClick, dismissOnOverlayClick: false },
-      { open: true, setOpen },
+      { open: true, show: true, setOpen },
     );
 
     fireEvent.click(overlay());
@@ -82,10 +82,13 @@ describe("AlertDialogOverlay", () => {
   });
 
   it("合并外部 class 与 classList，并透传其余属性", () => {
-    renderOverlay({
-      class: ["my-overlay", { "is-dark": true }],
-      "data-testid": "overlay-extra",
-    } as OverlayProps);
+    renderOverlay(
+      {
+        class: ["my-overlay", { "is-dark": true }],
+        "data-testid": "overlay-extra",
+      } as OverlayProps,
+      { open: true, show: true },
+    );
 
     flush();
 

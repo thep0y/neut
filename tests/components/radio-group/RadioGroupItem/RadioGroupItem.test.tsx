@@ -3,6 +3,7 @@ import { createSignal, flush } from "solid-js";
 import { describe, expect, it, vi } from "vitest";
 import { RadioGroup } from "~/components/radio-group/RadioGroup/RadioGroup";
 import { RadioGroupItem } from "~/components/radio-group/RadioGroupItem/RadioGroupItem";
+import { Label } from "~/components/label/Label";
 
 /**
  * RadioGroupItem：role=radio 的按钮。点击/Enter/Space 选中，
@@ -25,6 +26,26 @@ function renderGroup(
     )!;
   return { ...view, item };
 }
+
+describe("RadioGroupItem - 外部 Label", () => {
+  it("Label for 指向 item id 时可选中", () => {
+    const view = render(() => (
+      <RadioGroup defaultValue="a">
+        <RadioGroupItem id="radio-b" value="b" />
+        <Label for="radio-b">选项 B</Label>
+      </RadioGroup>
+    ));
+    flush();
+
+    fireEvent.click(view.container.querySelector('[data-slot="label"]')!);
+    flush();
+
+    expect(view.container.querySelector('[data-value="b"]')).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+  });
+});
 
 describe("RadioGroupItem - 渲染", () => {
   it("渲染 role=radio 的 button，并带上 data 属性", () => {

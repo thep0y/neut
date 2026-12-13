@@ -29,7 +29,14 @@ export const HoverCardTrigger = <T extends ValidComponent = "a">(
       data-slot="hover-card-trigger"
       data-state={ctx.open() ? "open" : "closed"}
       data-popup-open={ctx.open() ? "" : undefined}
-      aria-describedby={ctx.open() ? ctx.contentId : undefined}
+      aria-describedby={
+        [
+          (props as { "aria-describedby"?: string })["aria-describedby"],
+          ctx.open() ? ctx.contentId : undefined,
+        ]
+          .filter((id): id is string => typeof id === "string" && id.length > 0)
+          .join(" ") || undefined
+      }
     />
   );
 };

@@ -1,11 +1,4 @@
-import {
-  For,
-  Show,
-  type Component,
-  createSignal,
-  merge,
-  onSettled,
-} from "solid-js";
+import { For, type Component, createSignal, merge, onSettled } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { removeToast, useSonner } from "../state/toast";
 import type { ToasterProps } from "./Toaster.types";
@@ -44,7 +37,8 @@ export const Toaster: Component<ToasterProps> = (props) => {
     return documentDir();
   };
 
-  const sonner = useSonner();
+  const sonner = props.store?.useSonner() ?? useSonner();
+  const removeToastFromStore = props.store?.removeToast ?? removeToast;
 
   const { expanded, setExpanded, possiblePositions, visibleToastsForPosition } =
     useToaster({
@@ -66,28 +60,29 @@ export const Toaster: Component<ToasterProps> = (props) => {
       >
         <For each={possiblePositions()}>
           {(position) => (
-            <Show when={visibleToastsForPosition(position).length > 0}>
-              <ToastViewport
-                position={position}
-                toasts={visibleToastsForPosition(position)}
-                expanded={expanded()}
-                gap={merged.gap}
-                ariaLabel={merged.customAriaLabel ?? merged.containerAriaLabel}
-                offset={merged.offset}
-                mobileOffset={merged.mobileOffset}
-                style={merged.style}
-                closeButton={merged.closeButton}
-                duration={merged.duration}
-                icons={merged.icons}
-                variant={merged.variant}
-                richColors={merged.richColors}
-                invert={merged.invert}
-                swipeDirections={merged.swipeDirections}
-                toastOptions={merged.toastOptions}
-                onExpandChange={setExpanded}
-                onRemove={removeToast}
-              />
-            </Show>
+            // 视口始终挂载：live region 必须早于第一条 toast 存在于 DOM，
+            // 否则读屏会把"容器 + 内容同帧出现"当成没有新增。空视口没有内容，
+            // 不产生可见布局。
+            <ToastViewport
+              position={position}
+              toasts={visibleToastsForPosition(position)}
+              expanded={expanded()}
+              gap={merged.gap}
+              ariaLabel={merged.customAriaLabel ?? merged.containerAriaLabel}
+              offset={merged.offset}
+              mobileOffset={merged.mobileOffset}
+              style={merged.style}
+              closeButton={merged.closeButton}
+              duration={merged.duration}
+              icons={merged.icons}
+              variant={merged.variant}
+              richColors={merged.richColors}
+              invert={merged.invert}
+              swipeDirections={merged.swipeDirections}
+              toastOptions={merged.toastOptions}
+              onExpandChange={setExpanded}
+              onRemove={removeToastFromStore}
+            />
           )}
         </For>
       </div>

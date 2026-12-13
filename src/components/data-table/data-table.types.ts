@@ -127,9 +127,15 @@ export interface DataTable<TData> {
 export interface CreateTableOptions<TData> {
   /** 数据源(响应式 accessor，Solid 惯用法) */
   data: Accessor<TData[]>;
-  columns: ColumnDef<TData>[];
+  /** 列定义；传 accessor 可在运行时增删/改列 */
+  columns: ColumnDef<TData>[] | Accessor<ColumnDef<TData>[]>;
   getRowId?: (row: TData, index: number) => string;
   initialState?: Partial<TableState>;
+  /**
+   * 受控状态切片；传入的切片以外部值为准，setter 只回调不写内部。
+   * 可与 initialState/其他切片混用（未传的切片仍是非受控）。
+   */
+  state?: Partial<TableState>;
   onSortingChange?: (state: SortingState) => void;
   onColumnFiltersChange?: (state: ColumnFiltersState) => void;
   onColumnVisibilityChange?: (state: ColumnVisibilityState) => void;

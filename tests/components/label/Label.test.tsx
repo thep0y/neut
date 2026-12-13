@@ -146,6 +146,21 @@ describe("Label - for 关联的点击转发", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it("for 指向原生 input 时交给 label 默认转发，不阻止 focus", () => {
+    render(() => (
+      <>
+        <Label for="native-name">姓名</Label>
+        <input id="native-name" />
+      </>
+    ));
+
+    const notPrevented = fireEvent.click(label());
+
+    flush();
+
+    expect(notPrevented).toBe(true);
+  });
+
   it("for 指向的关联控件不存在时点击静默返回", () => {
     const onClick = vi.fn();
     render(() => (

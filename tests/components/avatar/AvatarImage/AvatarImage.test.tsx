@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { createSignal } from "solid-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Avatar } from "~/components/avatar/Avatar/Avatar";
 import { AvatarFallback } from "~/components/avatar/AvatarFallback/AvatarFallback";
 import { AvatarImage } from "~/components/avatar/AvatarImage/AvatarImage";
@@ -15,7 +15,7 @@ function imageOf(container: HTMLElement): HTMLImageElement | null {
 }
 
 describe("AvatarImage", () => {
-  it("默认渲染 img，alt 缺省时用 Avatar Image", () => {
+  it("默认渲染 img，alt 缺省时为空（装饰图片）", () => {
     const { container } = render(() => (
       <Avatar>
         <AvatarImage src="/a.png" />
@@ -27,7 +27,7 @@ describe("AvatarImage", () => {
 
     expect(image.tagName).toBe("IMG");
     flush();
-    expect(image.getAttribute("alt")).toBe("Avatar Image");
+    expect(image.getAttribute("alt")).toBe("");
     flush();
     expect(image.getAttribute("src")).toBe("/a.png");
   });
@@ -71,6 +71,26 @@ describe("AvatarImage", () => {
 
     expect(imageOf(container)).toBeNull();
     flush();
+    expect(
+      container.querySelector('[data-slot="avatar-fallback"]')?.textContent,
+    ).toBe("AB");
+  });
+
+  it("用户 onError 仍被调用，同时保留内部失败回退", () => {
+    const onError = vi.fn();
+    const { container } = render(() => (
+      <Avatar>
+        <AvatarImage src="/broken.png" alt="头像" onError={onError} />
+        <AvatarFallback>AB</AvatarFallback>
+      </Avatar>
+    ));
+
+    flush();
+    fireEvent.error(imageOf(container)!);
+    flush();
+
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(imageOf(container)).toBeNull();
     expect(
       container.querySelector('[data-slot="avatar-fallback"]')?.textContent,
     ).toBe("AB");

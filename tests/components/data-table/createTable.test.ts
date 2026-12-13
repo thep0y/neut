@@ -40,6 +40,31 @@ function setup(
   return result;
 }
 
+describe("createTable - 列定义响应式", () => {
+  it("columns 传 accessor 时列集合跟随外部变化", () => {
+    const [columns, setColumns] = createSignal<ColumnDef<Person>[]>([
+      { id: "name", accessorKey: "name" },
+    ]);
+    const { result } = renderHook(() =>
+      createTable<Person>({ data: () => people, columns }),
+    );
+    flush();
+    expect(result.getAllColumns().map((column) => column.id)).toEqual(["name"]);
+
+    setColumns([
+      { id: "name", accessorKey: "name" },
+      { id: "age", accessorKey: "age" },
+    ]);
+    flush();
+
+    expect(result.getAllColumns().map((column) => column.id)).toEqual([
+      "name",
+      "age",
+    ]);
+    expect(result.getColumn("age")).toBeDefined();
+  });
+});
+
 describe("createTable - 基本模型", () => {
   it("默认分页 10 条，能拿到行模型与列", () => {
     const result = setup();
@@ -240,7 +265,7 @@ describe("createTable - 分页命令", () => {
     flush();
 
     expect(result.getPageCount()).toBe(2);
-    expect(result.state.pagination.pageIndex).toBe(5);
+    expect(result.state.pagination.pageIndex).toBe(1);
     expect(result.getCanPreviousPage()).toBe(true);
     expect(result.getCanNextPage()).toBe(false);
 
@@ -314,7 +339,7 @@ describe("createTable - 选择", () => {
 
     result.table.toggleAllPageRowsSelected(false);
     flush();
-    expect(result.table.state.rowSelection).toEqual({ "0": false, "1": false });
+    expect(result.table.state.rowSelection).toEqual({});
   });
 
   it("getFilteredSelectedRowModel 只给出被过滤后仍选中且可见的行", () => {

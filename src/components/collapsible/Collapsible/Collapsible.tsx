@@ -1,4 +1,3 @@
-import { dataBoolean } from "~/utils";
 import { createMemo, createSignal, createUniqueId, omit } from "solid-js";
 import type { CollapsibleProps } from "./Collapsible.types";
 import { CollapsibleContext } from "./Collapsible.context";
@@ -34,7 +33,8 @@ export const Collapsible = (props: CollapsibleProps) => {
     <div
       data-slot="collapsible"
       data-state={open() ? "open" : "closed"}
-      data-open={dataBoolean(open())}
+      data-open={open() ? "" : undefined}
+      data-closed={open() ? undefined : ""}
       {...others}
     >
       <CollapsibleContext value={{ open, setOpen, contentId, keepMounted }}>

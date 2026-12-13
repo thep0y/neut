@@ -66,6 +66,8 @@ async function scrollTo(
   fixture.viewport.scrollTop = top;
   syncRow(fixture.row, { offset: 0, height: 900, scrollTop: top });
   fixture.viewport.dispatchEvent(new Event("scroll"));
+  // 同一帧的第二次 scroll 应被合并。
+  fixture.viewport.dispatchEvent(new Event("scroll"));
   await flushState();
 }
 

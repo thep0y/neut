@@ -292,7 +292,7 @@ describe("Switch - disabled 状态", () => {
 
     flush();
 
-    expect(sw()).toHaveAttribute("data-disabled", "true");
+    expect(sw()).toHaveAttribute("data-disabled", "");
   });
 
   it("disabled 时原生 input 也禁用", () => {
