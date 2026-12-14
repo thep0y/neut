@@ -6,12 +6,7 @@ import type { VirtualElement } from "~/lib";
  * 逻辑方向会按 `dir` 解析成 left / right(RTL 下相反)。
  */
 export type ContextMenuSide =
-  | "top"
-  | "right"
-  | "bottom"
-  | "left"
-  | "inline-start"
-  | "inline-end";
+  "top" | "right" | "bottom" | "left" | "inline-start" | "inline-end";
 
 /** Base UI 的 `Align` */
 export type ContextMenuAlign = "start" | "center" | "end";

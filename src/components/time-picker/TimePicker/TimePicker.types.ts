@@ -16,11 +16,7 @@ export type TimePickerUnitValue = number | TimePickerMeridiem;
 
 /** 对齐仓库既有 ChangeEventDetails 的 reason 取值 */
 export type TimePickerChangeReason =
-  | "option-press"
-  | "keyboard"
-  | "clear"
-  | "input"
-  | "none";
+  "option-press" | "keyboard" | "clear" | "input" | "none";
 
 export interface TimePickerOptionMeta {
   value: TimePickerUnitValue;

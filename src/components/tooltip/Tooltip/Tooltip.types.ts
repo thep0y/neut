@@ -3,12 +3,7 @@ import type { Rect } from "~/lib";
 import type { ChangeEventDetails } from "~/utils";
 
 export type TooltipChangeEventReason =
-  | "hover"
-  | "focus"
-  | "escape-key"
-  | "mousedown"
-  | "group-claim"
-  | "none";
+  "hover" | "focus" | "escape-key" | "mousedown" | "group-claim" | "none";
 
 export type TooltipChangeEventDetails =
   ChangeEventDetails<TooltipChangeEventReason>;

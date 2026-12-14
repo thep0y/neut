@@ -2,11 +2,7 @@ import type { ChangeEventDetails } from "~/utils";
 import type { BaseProps, PolymorphicProps } from "~/types";
 
 export type DialogChangeEventReason =
-  | "trigger-press"
-  | "close-press"
-  | "overlay-press"
-  | "escape-key"
-  | "none";
+  "trigger-press" | "close-press" | "overlay-press" | "escape-key" | "none";
 
 type DialogChangeEventDetails = ChangeEventDetails<DialogChangeEventReason>;
 

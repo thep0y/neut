@@ -5,10 +5,7 @@ import type { ValidComponent } from "@solidjs/web";
 import type { ChangeEventDetails } from "~/utils";
 
 export type HoverCardChangeEventReason =
-  | "hover"
-  | "focus"
-  | "escape-key"
-  | "none";
+  "hover" | "focus" | "escape-key" | "none";
 
 export type HoverCardChangeEventDetails =
   ChangeEventDetails<HoverCardChangeEventReason>;

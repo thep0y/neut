@@ -4,10 +4,7 @@ import type { ChangeEventDetails } from "~/utils";
 export type SelectOptionValue = string | number;
 
 export type SelectValueChangeReason =
-  | "item-press"
-  | "trigger-press"
-  | "clear-press"
-  | "none";
+  "item-press" | "trigger-press" | "clear-press" | "none";
 
 export type SelectOpenChangeReason =
   | "trigger-press"
