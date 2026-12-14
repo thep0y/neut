@@ -2,10 +2,7 @@ import type { Accessor, ParentProps } from "solid-js";
 import type { ChangeEventDetails } from "~/utils";
 
 export type PopoverChangeEventReason =
-  | "trigger-press"
-  | "outside-press"
-  | "escape-key"
-  | "none";
+  "trigger-press" | "outside-press" | "escape-key" | "none";
 
 export type PopoverChangeEventDetails =
   ChangeEventDetails<PopoverChangeEventReason>;

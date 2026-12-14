@@ -2,12 +2,7 @@ import type { JSX } from "@solidjs/web";
 import type { BaseProps, MouseEventHandler, PolymorphicProps } from "~/types";
 
 export type ButtonVariant =
-  | "primary"
-  | "outline"
-  | "secondary"
-  | "ghost"
-  | "destructive"
-  | "link";
+  "primary" | "outline" | "secondary" | "ghost" | "destructive" | "link";
 
 type ButtonSize = "md" | "xs" | "sm" | "lg";
 

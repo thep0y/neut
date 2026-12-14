@@ -17,10 +17,7 @@ import type { CalendarDayMatcher } from "./Calendar.types";
 
 /** `disabled` prop 的形态 */
 type CalendarDisabled =
-  | boolean
-  | CalendarDayMatcher
-  | CalendarDayMatcher[]
-  | undefined;
+  boolean | CalendarDayMatcher | CalendarDayMatcher[] | undefined;
 
 interface DateBounds {
   min?: Date;

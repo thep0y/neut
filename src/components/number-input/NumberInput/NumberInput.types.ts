@@ -1,11 +1,7 @@
 import type { BaseProps } from "~/types";
 
 export type NumberInputChangeReason =
-  | "input"
-  | "button-press"
-  | "keyboard"
-  | "blur"
-  | "none";
+  "input" | "button-press" | "keyboard" | "blur" | "none";
 
 /**
  * onValueChange 的第二个参数,语义对齐仓库既有的 `ChangeEventDetails`。

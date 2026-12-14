@@ -2,9 +2,7 @@ import type { Accessor, ParentProps } from "solid-js";
 import type { BaseProps, PolymorphicProps } from "~/types";
 
 export type MessageScrollerDefaultScrollPosition =
-  | "start"
-  | "end"
-  | "last-anchor";
+  "start" | "end" | "last-anchor";
 export type MessageScrollerButtonDirection = "start" | "end";
 export type MessageScrollerScrollAlign = "start" | "center" | "end" | "nearest";
 

@@ -30,10 +30,7 @@ export interface TableState {
 }
 
 export type SortingFn =
-  | "auto"
-  | "text"
-  | "alphanumeric"
-  | ((a: unknown, b: unknown) => number);
+  "auto" | "text" | "alphanumeric" | ((a: unknown, b: unknown) => number);
 export type FilterFn<TData> = (row: TData, filterValue: unknown) => boolean;
 
 export interface ColumnDef<TData> {

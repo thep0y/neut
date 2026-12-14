@@ -1,12 +1,7 @@
 import type { JSX } from "@solidjs/web";
 
 export type ToastTypes =
-  | "success"
-  | "info"
-  | "warning"
-  | "error"
-  | "loading"
-  | "default";
+  "success" | "info" | "warning" | "error" | "loading" | "default";
 
 /**
  * 表面样式：
