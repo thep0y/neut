@@ -96,6 +96,12 @@ export function useHoverScroll(options: UseHoverScrollOptions): void {
       };
 
       const onPointerMove = (event: PointerEvent) => {
+        // 只服务无按键的鼠标 hover：按下拖动或触摸移动时应交还给原生滚动/点击，
+        // 否则按住列表项后继续轻微移动会重新启动自动滚动。
+        if (event.pointerType !== "mouse" || event.buttons !== 0) {
+          stop();
+          return;
+        }
         const rect = element.getBoundingClientRect();
         const fromTop = event.clientY - rect.top;
         const fromBottom = rect.bottom - event.clientY;

@@ -29,10 +29,13 @@ export const ScrollBar = (props: ScrollBarProps) => {
     "class",
     "onPointerDown",
     "onKeyDown",
+    "onFocusIn",
+    "onFocusOut",
   );
 
   const [trackEl, setTrackEl] = createSignal<HTMLDivElement>();
   const [active, setActive] = createSignal(false);
+  const [focused, setFocused] = createSignal(false);
 
   const isVerticalAxis = () => isVertical(orientation());
 
@@ -48,14 +51,22 @@ export const ScrollBar = (props: ScrollBarProps) => {
         ? el.clientHeight
         : el.clientWidth
       : 0;
-    return computeThumbStyle(orientation(), metrics(), trackSize);
+    const rtl =
+      !!el && !isVerticalAxis() && getComputedStyle(el).direction === "rtl";
+    return computeThumbStyle(orientation(), metrics(), trackSize, rtl);
   });
 
   const ariaValueNow = createMemo(() => computeAriaValueNow(metrics()));
   const scrollable = () => metrics().scrollable;
 
-  const visible = createMemo(() =>
-    isScrollBarVisible(ctx.hovering(), ctx.dragging(), orientation(), active()),
+  const visible = createMemo(
+    () =>
+      isScrollBarVisible(
+        ctx.hovering(),
+        ctx.dragging(),
+        orientation(),
+        active(),
+      ) || focused(),
   );
 
   const interaction = useScrollBarInteraction({
@@ -88,6 +99,14 @@ export const ScrollBar = (props: ScrollBarProps) => {
       onKeyDown={(event) => {
         callEventHandler(props.onKeyDown, event);
         if (!event.defaultPrevented) interaction.onKeyDown(event);
+      }}
+      onFocusIn={(event) => {
+        callEventHandler(props.onFocusIn, event);
+        setFocused(true);
+      }}
+      onFocusOut={(event) => {
+        callEventHandler(props.onFocusOut, event);
+        setFocused(false);
       }}
       data-orientation={orientation()}
       data-hovering={ctx.hovering() ? "" : undefined}

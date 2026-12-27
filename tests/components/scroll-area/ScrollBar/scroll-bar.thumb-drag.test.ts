@@ -62,7 +62,7 @@ function setup(
 
   /** 通过真实派发让 event.currentTarget 指向 thumb */
   const startDrag = (init: PointerEventInit = {}) => {
-    const event = pointer("pointerdown", init);
+    const event = pointer("pointerdown", { button: 0, ...init });
     const target = options.withThumb === false ? document.body : thumb;
     target.addEventListener(
       "pointerdown",
@@ -76,10 +76,23 @@ function setup(
   };
 
   const move = (init: PointerEventInit = {}) =>
-    window.dispatchEvent(pointer("pointermove", init));
-  const up = () => window.dispatchEvent(pointer("pointerup"));
+    window.dispatchEvent(pointer("pointermove", { buttons: 1, ...init }));
+  const up = (init: PointerEventInit = {}) =>
+    window.dispatchEvent(pointer("pointerup", init));
+  const cancel = (init: PointerEventInit = {}) =>
+    window.dispatchEvent(pointer("pointercancel", init));
 
-  return { viewport, track, thumb, session, onDragChange, startDrag, move, up };
+  return {
+    viewport,
+    track,
+    thumb,
+    session,
+    onDragChange,
+    startDrag,
+    move,
+    up,
+    cancel,
+  };
 }
 
 afterEach(() => {});
@@ -114,6 +127,16 @@ describe("createThumbDrag 前置条件", () => {
 
     flush();
 
+    expect(onDragChange).not.toHaveBeenCalled();
+  });
+
+  it("非左键按下不进入拖动", () => {
+    const { onDragChange, startDrag } = setup();
+
+    const event = startDrag({ button: 2 });
+
+    flush();
+    expect(event.defaultPrevented).toBe(true);
     expect(onDragChange).not.toHaveBeenCalled();
   });
 });
@@ -186,6 +209,65 @@ describe("createThumbDrag 拖动", () => {
     expect(onDragChange).toHaveBeenLastCalledWith(false);
     flush();
     expect(viewport.scrollTop).toBe(100);
+  });
+
+  it("pointercancel 结束拖动；不匹配的 pointerId 被忽略", () => {
+    const { viewport, onDragChange, startDrag, move, up, cancel } = setup();
+
+    startDrag({ pointerId: 1, clientY: 0 });
+    move({ pointerId: 2, clientY: 50 });
+    up({ pointerId: 2 });
+    cancel({ pointerId: 2 });
+    flush();
+    expect(viewport.scrollTop).toBe(0);
+    expect(onDragChange).toHaveBeenCalledTimes(1);
+
+    move({ pointerId: 1, clientY: 50 });
+    cancel({ pointerId: 1 });
+    move({ pointerId: 1, clientY: 200 });
+    flush();
+    expect(viewport.scrollTop).toBe(100);
+    expect(onDragChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("移动事件 buttons=0 时结束拖动", () => {
+    const { viewport, onDragChange, startDrag, move } = setup();
+
+    startDrag({ pointerId: 1, clientY: 0 });
+    move({ pointerId: 1, clientY: 50, buttons: 0 });
+    move({ pointerId: 1, clientY: 100 });
+
+    flush();
+    expect(viewport.scrollTop).toBe(0);
+    expect(onDragChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("拖动中再次按下会先结束旧会话", () => {
+    const { viewport, onDragChange, startDrag, move } = setup();
+
+    startDrag({ pointerId: 1, clientY: 0 });
+    startDrag({ pointerId: 2, clientY: 0 });
+    move({ pointerId: 1, clientY: 50 });
+    move({ pointerId: 2, clientY: 50 });
+
+    flush();
+    expect(viewport.scrollTop).toBe(100);
+    expect(onDragChange.mock.calls.map(([value]) => value)).toEqual([
+      true,
+      false,
+      true,
+    ]);
+  });
+
+  it("横向 RTL 拖动按负 scrollLeft 计算起点与目标", () => {
+    const { viewport, startDrag, move } = setup({ orientation: "horizontal" });
+    viewport.style.direction = "rtl";
+
+    startDrag({ pointerId: 1, clientX: 0 });
+    move({ pointerId: 1, clientX: 50 });
+
+    flush();
+    expect(viewport.scrollLeft).toBe(-100);
   });
 });
 

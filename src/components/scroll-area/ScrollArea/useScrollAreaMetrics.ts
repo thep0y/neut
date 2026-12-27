@@ -44,7 +44,7 @@ export function useScrollAreaMetrics(): ScrollAreaMetrics {
   );
 
   let viewport: HTMLDivElement | undefined;
-  let content: Element | null = null;
+  let contents: Element[] = [];
   let observer: ResizeObserver | null = null;
   let mutations: MutationObserver | null = null;
 
@@ -57,21 +57,27 @@ export function useScrollAreaMetrics(): ScrollAreaMetrics {
         viewport.scrollHeight,
       ),
     );
+    const rtl = getComputedStyle(viewport).direction === "rtl";
     setHorizontal(
       computeMetrics(
         viewport.clientWidth,
-        viewport.scrollLeft,
+        rtl ? Math.abs(viewport.scrollLeft) : viewport.scrollLeft,
         viewport.scrollWidth,
       ),
     );
   };
 
+  const sameContents = (next: Element[]) =>
+    next.length === contents.length &&
+    next.every((element, index) => contents[index] === element);
+
   const observeContent = () => {
-    const next = viewport?.firstElementChild ?? null;
-    if (!observer || next === content) return;
-    if (content) observer.unobserve(content);
-    content = next;
-    if (content) observer.observe(content);
+    if (!observer) return;
+    const next = Array.from(viewport!.children);
+    if (sameContents(next)) return;
+    for (const element of contents) observer.unobserve(element);
+    contents = next;
+    for (const element of contents) observer.observe(element);
   };
 
   const setup = (el: HTMLDivElement) => {
@@ -81,7 +87,7 @@ export function useScrollAreaMetrics(): ScrollAreaMetrics {
     observer?.disconnect();
     observer = new ResizeObserver(() => measure());
     observer.observe(el);
-    content = null;
+    contents = [];
     // 内容还没挂载，先不观察；onSettled 时再观察真实的内容元素
     observeContent();
 
@@ -111,7 +117,7 @@ export function useScrollAreaMetrics(): ScrollAreaMetrics {
       observer = null;
       mutations?.disconnect();
       mutations = null;
-      content = null;
+      contents = [];
       viewport?.removeEventListener("scroll", measure);
       viewport = undefined;
       setVertical(EMPTY_METRICS);

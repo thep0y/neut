@@ -28,6 +28,7 @@ export function computeThumbStyle(
   orientation: Orientation,
   metrics: ScrollMetrics,
   trackSize: number,
+  rtl = false,
 ): { height?: string; width?: string; transform: string } {
   const trackInnerSize = trackSize - TRACK_PADDING_PX;
   const thumbSize = Math.max(trackInnerSize * metrics.thumbRatio, MIN_THUMB_PX);
@@ -36,7 +37,10 @@ export function computeThumbStyle(
 
   return isVertical(orientation)
     ? { height: `${thumbSize}px`, transform: `translateY(${offset}px)` }
-    : { width: `${thumbSize}px`, transform: `translateX(${offset}px)` };
+    : {
+        width: `${thumbSize}px`,
+        transform: `translateX(${rtl ? -offset : offset}px)`,
+      };
 }
 
 /** ARIA `aria-valuenow`：0–100 的整数滚动位置 */
@@ -66,8 +70,10 @@ export function maxScrollOf(
 export function scrollPosOf(
   orientation: Orientation,
   viewport: HTMLElement,
+  rtl = false,
 ): number {
-  return isVertical(orientation) ? viewport.scrollTop : viewport.scrollLeft;
+  if (isVertical(orientation)) return viewport.scrollTop;
+  return rtl ? Math.abs(viewport.scrollLeft) : viewport.scrollLeft;
 }
 
 /** 把滚动位置写回当前轴 */
@@ -75,11 +81,12 @@ export function applyScrollPos(
   orientation: Orientation,
   viewport: HTMLElement,
   value: number,
+  rtl = false,
 ): void {
   if (isVertical(orientation)) {
     viewport.scrollTop = value;
   } else {
-    viewport.scrollLeft = value;
+    viewport.scrollLeft = rtl ? (value === 0 ? 0 : -value) : value;
   }
 }
 

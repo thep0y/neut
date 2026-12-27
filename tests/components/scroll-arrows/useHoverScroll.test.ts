@@ -66,9 +66,15 @@ function setup(
     useHoverScroll({ target, canScrollUp, canScrollDown, enabled }),
   );
 
-  const move = (clientY: number) =>
+  const move = (clientY: number, init: PointerEventInit = {}) =>
     element.dispatchEvent(
-      new PointerEvent("pointermove", { clientY, bubbles: true }),
+      new PointerEvent("pointermove", {
+        clientY,
+        bubbles: true,
+        pointerType: "mouse",
+        buttons: 0,
+        ...init,
+      }),
     );
   const down = () =>
     element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
@@ -277,6 +283,32 @@ describe("useHoverScroll - 停止条件", () => {
     expect(element.scrollTop).toBeCloseTo(scrolled);
   });
 
+  it("按下后继续移动不会重新启动悬停滚动", async () => {
+    const { element, move, down } = setup({ canScrollUp: false });
+    move(390);
+    await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
+    await flushFrames(1);
+    const scrolled = element.scrollTop;
+
+    down();
+    move(392, { buttons: 1 });
+    await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
+    await flushFrames(2);
+
+    flush();
+    expect(element.scrollTop).toBeCloseTo(scrolled);
+  });
+
+  it("触摸移动不触发悬停滚动", async () => {
+    const { element, move } = setup({ canScrollUp: false });
+    move(390, { pointerType: "touch", buttons: 1 });
+    await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
+    await flushFrames(2);
+
+    flush();
+    expect(element.scrollTop).toBe(0);
+  });
+
   it("滚轮 / 键盘 / 触摸 / 指针离开都会停止", async () => {
     for (const eventName of [
       "wheel",
@@ -394,7 +426,11 @@ describe("useHoverScroll - 生命周期", () => {
     expect(second.scrollTop).toBe(0);
 
     second.dispatchEvent(
-      new PointerEvent("pointermove", { clientY: 390, bubbles: true }),
+      new PointerEvent("pointermove", {
+        clientY: 390,
+        bubbles: true,
+        pointerType: "mouse",
+      }),
     );
     await vi.advanceTimersByTimeAsync(HOVER_SCROLL_DELAY);
     await flushFrames(1);

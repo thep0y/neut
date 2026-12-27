@@ -145,6 +145,17 @@ describe("ScrollBar.utils - computeThumbStyle", () => {
     flush();
     expect(atEnd.transform).toBe("translateY(100px)");
   });
+
+  it("横向 RTL 时滑块位移取反", () => {
+    const style = computeThumbStyle(
+      "horizontal",
+      metrics({ thumbRatio: 0.25, thumbOffset: 1 }),
+      102,
+      true,
+    );
+
+    expect(style).toEqual({ width: "25px", transform: "translateX(-75px)" });
+  });
 });
 
 describe("ScrollBar.utils - computeAriaValueNow", () => {
@@ -212,6 +223,17 @@ describe("ScrollBar.utils - 轴向读写", () => {
     expect(maxScrollOf("horizontal", vp)).toBe(600);
   });
 
+  it("横向 RTL 读取负 scrollLeft 的绝对值", () => {
+    const vp = fakeViewport({
+      clientWidth: 300,
+      scrollWidth: 900,
+      scrollLeft: -180,
+    });
+
+    flush();
+    expect(scrollPosOf("horizontal", vp, true)).toBe(180);
+  });
+
   it("竖向写回 scrollTop，不动 scrollLeft", () => {
     const vp = fakeViewport({ scrollTop: 0, scrollLeft: 0 });
 
@@ -234,6 +256,15 @@ describe("ScrollBar.utils - 轴向读写", () => {
     expect(vp.scrollLeft).toBe(55);
     flush();
     expect(vp.scrollTop).toBe(0);
+  });
+
+  it("横向 RTL 写回负 scrollLeft", () => {
+    const vp = fakeViewport({ scrollTop: 0, scrollLeft: 0 });
+
+    applyScrollPos("horizontal", vp, 55, true);
+
+    flush();
+    expect(vp.scrollLeft).toBe(-55);
   });
 });
 

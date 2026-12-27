@@ -41,35 +41,49 @@ export function createThumbDrag(ctx: ThumbDragContext): ThumbDragSession {
   const start = (event: PointerEvent) => {
     event.preventDefault();
     event.stopPropagation();
+    if (event.button !== 0) return;
 
     const vp = ctx.viewport();
     const track = ctx.track();
     const thumb = event.currentTarget as HTMLDivElement | null;
     if (!vp || !track || !thumb) return;
+    if (detach) detach();
 
     const axis = ctx.orientation();
     const vertical = isVertical(axis);
+    const rtl = !vertical && getComputedStyle(vp).direction === "rtl";
+    const pointerId = event.pointerId;
     const startPointer = pointerCoord(axis, event);
-    const startScroll = scrollPosOf(axis, vp);
+    const startScroll = scrollPosOf(axis, vp, rtl);
     const maxScroll = maxScrollOf(axis, vp);
     const trackSize = vertical ? track.clientHeight : track.clientWidth;
     const thumbSize = vertical ? thumb.clientHeight : thumb.clientWidth;
     const ratio = thumbDragRatio(maxScroll, trackSize, thumbSize);
 
     const onMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
+      if (moveEvent.buttons === 0) {
+        detach?.();
+        return;
+      }
       const delta = pointerCoord(axis, moveEvent) - startPointer;
       applyScrollPos(
         axis,
         vp,
         scrollFromDrag(startScroll, delta, ratio, maxScroll),
+        rtl,
       );
     };
 
-    const onUp = () => detach?.();
+    const onUp = (upEvent: PointerEvent) => {
+      if (upEvent.pointerId !== pointerId) return;
+      detach?.();
+    };
 
     detach = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       detach = null;
       ctx.onDragChange(false);
     };
@@ -77,6 +91,7 @@ export function createThumbDrag(ctx: ThumbDragContext): ThumbDragSession {
     ctx.onDragChange(true);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   };
 
   return {
