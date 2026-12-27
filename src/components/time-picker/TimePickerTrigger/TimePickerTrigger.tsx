@@ -28,6 +28,7 @@ export function TimePickerTrigger<
       {...(props as PopoverTriggerProps<T>)}
       variant={props.variant ?? "outline"}
       disabled={ctx.disabled() || props.disabled}
+      dir={props.dir ?? ctx.dir()}
       data-empty={ctx.value() === undefined ? "true" : "false"}
       class={cn(
         "w-40 justify-between text-left font-normal tabular-nums",

@@ -71,12 +71,14 @@ export function useTimePickerColumn(props: () => TimePickerColumnProps) {
   };
 
   const moveColumn = (direction: 1 | -1) => {
-    const next = resolveNextUnit(
-      ctx.units(),
-      props().unit,
-      direction,
-      ctx.dir() === "rtl",
-    );
+    const dir = ctx.dir();
+    const rtl =
+      dir === "rtl"
+        ? true
+        : dir === "ltr"
+          ? false
+          : getComputedStyle(listElement()!).direction === "rtl";
+    const next = resolveNextUnit(ctx.units(), props().unit, direction, rtl);
     if (!next) return;
     ctx.setActiveUnit(next);
     ctx.getColumnElement(next)?.focus();

@@ -418,6 +418,23 @@ describe("TimePicker 集成 - 12 小时制与秒", () => {
     flush();
     expect(listbox("Minute")).not.toHaveAttribute("aria-activedescendant");
   });
+
+  it("12 小时制 hourStep=2 时 0 点选中 12 点选项而非悬空", () => {
+    renderTimePicker({
+      defaultOpen: true,
+      hourCycle: 12,
+      hourStep: 2,
+      locale: "en-US",
+      defaultValue: new Date(2024, 0, 1, 0, 0),
+    });
+
+    flush();
+
+    const twelve = optionAt("Hour", "12");
+    expect(twelve).toHaveAttribute("aria-selected", "true");
+    flush();
+    expect(listbox("Hour")).toHaveAttribute("aria-activedescendant", twelve.id);
+  });
 });
 
 describe("TimePicker 集成 - 受控模式", () => {

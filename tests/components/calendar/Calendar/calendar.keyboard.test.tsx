@@ -336,3 +336,78 @@ describe("Calendar - roving focus 防御分支", () => {
     expect(document.activeElement).toBe(dateButton("2024-05-15"));
   });
 });
+
+describe("Calendar - 月末键盘翻页", () => {
+  it("PageDown 从 1 月 31 日落到闰年 2 月 29 日", async () => {
+    render(() => (
+      <Calendar
+        defaultMonth={new Date(2024, 0, 31)}
+        selected={new Date(2024, 0, 31)}
+        locale="en-US"
+      />
+    ));
+    await tick();
+    dateButton("2024-01-31")!.focus();
+
+    press("PageDown");
+    await tick();
+    await tick();
+
+    expect(document.activeElement).toBe(dateButton("2024-02-29"));
+  });
+
+  it("PageUp 从 3 月 31 日落到 2 月 29 日而不是留在 3 月", async () => {
+    render(() => (
+      <Calendar
+        defaultMonth={new Date(2024, 2, 31)}
+        selected={new Date(2024, 2, 31)}
+        locale="en-US"
+      />
+    ));
+    await tick();
+    dateButton("2024-03-31")!.focus();
+
+    press("PageUp");
+    await tick();
+    await tick();
+
+    expect(document.activeElement).toBe(dateButton("2024-02-29"));
+  });
+});
+
+describe("Calendar - 多月视图键盘导航", () => {
+  it("ArrowRight 进入已展示的邻月时不翻走视图，并在到达 max 时仍停在原月份范围", async () => {
+    render(() => (
+      <Calendar
+        numberOfMonths={2}
+        defaultMonth={new Date(2024, 1, 1)}
+        selected={new Date(2024, 1, 29)}
+        max={new Date(2024, 2, 15)}
+        locale="en-US"
+      />
+    ));
+    await tick();
+    dateButton("2024-02-29")!.focus();
+
+    press("ArrowRight");
+    await tick();
+    await tick();
+
+    const marchFirst = document.querySelector(
+      'button[data-date="2024-03-01"]:not([data-outside="true"])',
+    );
+    expect(document.activeElement).toBe(marchFirst);
+    expect(document.body.textContent).toContain("February 2024");
+    expect(document.body.textContent).toContain("March 2024");
+    expect(document.body.textContent).not.toContain("April 2024");
+
+    press("ArrowRight");
+    await tick();
+    expect(document.activeElement).toBe(
+      document.querySelector(
+        'button[data-date="2024-03-02"]:not([data-outside="true"])',
+      ),
+    );
+    expect(document.body.textContent).not.toContain("April 2024");
+  });
+});

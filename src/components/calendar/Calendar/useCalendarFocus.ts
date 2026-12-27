@@ -9,7 +9,16 @@ import {
 
 /** 翻月时保留日号（addMonths 是“月初”辅助函数，不适合键盘 PageUp/PageDown）。 */
 function shiftMonth(date: Date, delta: number): Date {
-  return new Date(date.getFullYear(), date.getMonth() + delta, date.getDate());
+  const lastDay = new Date(
+    date.getFullYear(),
+    date.getMonth() + delta + 1,
+    0,
+  ).getDate();
+  return new Date(
+    date.getFullYear(),
+    date.getMonth() + delta,
+    Math.min(date.getDate(), lastDay),
+  );
 }
 
 type WeekStartsOn = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -24,6 +33,10 @@ export interface UseCalendarFocusOptions {
   seed?: () => Date | undefined;
   /** 根节点方向；auto 时读取网格实际计算方向 */
   dir?: Accessor<"ltr" | "rtl" | "auto" | undefined>;
+  /** 当前视图可见的首个展示月份 */
+  visibleFrom: Accessor<Date>;
+  /** 当前视图可见的最后一个展示月份 */
+  visibleTo: Accessor<Date>;
 }
 
 /**
@@ -59,8 +72,11 @@ export function useCalendarFocus(options: UseCalendarFocusOptions) {
   const focusDate = (date: Date) => {
     // 等本轮 DOM/write 提交后再聚焦，避免跨月时目标按钮还没挂载。
     onFlush(() => {
-      grid()
-        ?.querySelector<HTMLElement>(`[data-date="${formatISODate(date)}"]`)
+      const root = grid()?.closest("[data-slot=calendar]") ?? grid();
+      root
+        ?.querySelector<HTMLElement>(
+          `button[data-date="${formatISODate(date)}"]:not([data-outside="true"])`,
+        )
         ?.focus();
     });
   };
@@ -74,6 +90,16 @@ export function useCalendarFocus(options: UseCalendarFocusOptions) {
 
   const moveAcrossMonth = (date: Date) => {
     if (options.isDisabled(date)) return;
+    const targetMonth = startOfMonth(date);
+    const visibleFrom = startOfMonth(options.visibleFrom());
+    const visibleTo = startOfMonth(options.visibleTo());
+    if (
+      targetMonth.getTime() >= visibleFrom.getTime() &&
+      targetMonth.getTime() <= visibleTo.getTime()
+    ) {
+      moveFocus(date);
+      return;
+    }
     pending = date;
     const delta =
       (date.getFullYear() - options.monthDate().getFullYear()) * 12 +

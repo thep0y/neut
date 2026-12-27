@@ -60,6 +60,9 @@ interface CalendarMonthProps {
   slotClass: (key: keyof CalendarClassNames) => string;
   /** 根节点方向；auto 时由焦点引擎读实际计算方向 */
   dir?: "ltr" | "rtl" | "auto";
+  /** 多月视图的可见月份范围；单月/独立使用时回退到本栏 monthDate */
+  visibleFrom?: Accessor<Date>;
+  visibleTo?: Accessor<Date>;
 }
 
 /**
@@ -135,6 +138,8 @@ export function CalendarMonth(props: CalendarMonthProps) {
     onMoveMonth: props.onMoveMonth,
     seed: selectedAnchor,
     dir: () => props.dir,
+    visibleFrom: () => props.visibleFrom?.() ?? props.monthDate(),
+    visibleTo: () => props.visibleTo?.() ?? props.monthDate(),
   });
   const isInMonth = (day: Date) =>
     day.getFullYear() === props.monthDate().getFullYear() &&
@@ -167,7 +172,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
               props.slotClass("button_previous"),
             )}
           >
-            <ChevronLeft class="size-4" />
+            <ChevronLeft class="size-4 rtl:rotate-180" />
           </button>
           <button
             type="button"
@@ -179,7 +184,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
               props.slotClass("button_next"),
             )}
           >
-            <ChevronRight class="size-4" />
+            <ChevronRight class="size-4 rtl:rotate-180" />
           </button>
         </div>
       </Show>
@@ -221,7 +226,7 @@ export function CalendarMonth(props: CalendarMonthProps) {
           {(week) => (
             <div role="row" class={props.slotClass("week")}>
               <Show when={props.showWeekNumber}>
-                <div class={props.slotClass("week_number")}>
+                <div role="rowheader" class={props.slotClass("week_number")}>
                   {getISOWeekNumber(week[0]!.day)}
                 </div>
               </Show>

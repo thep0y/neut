@@ -30,4 +30,8 @@ export interface DatePickerProps extends BaseProps {
   contentClass?: string;
   /** Calendar 根节点的 class */
   calendarClass?: string;
+  /** 上一月按钮的可访问名；缺省按 locale 本地化 */
+  previousMonthLabel?: string;
+  /** 下一月按钮的可访问名；缺省按 locale 本地化 */
+  nextMonthLabel?: string;
 }

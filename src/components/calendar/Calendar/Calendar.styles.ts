@@ -26,15 +26,15 @@ export const calendarClassNames: Record<keyof CalendarClassNames, string> = {
   week: "mt-2 flex w-full",
   week_number_header: "w-(--cell-size) select-none",
   week_number: "text-[0.8rem] text-muted-foreground select-none",
-  day: "relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius) [&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)",
+  day: "relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none [&:last-child[data-selected=true]_button]:rounded-e-(--cell-radius) [&:first-child[data-selected=true]_button]:rounded-s-(--cell-radius)",
   outside: "text-muted-foreground aria-selected:text-muted-foreground",
   disabled: "text-muted-foreground opacity-50",
   hidden: "invisible",
   today:
     "rounded-(--cell-radius) bg-muted text-foreground data-[selected=true]:rounded-none",
   range_start:
-    "relative isolate z-0 rounded-l-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:right-0 after:w-4 after:bg-muted",
+    "relative isolate z-0 rounded-s-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:inset-e-0 after:w-4 after:bg-muted",
   range_middle: "rounded-none",
   range_end:
-    "relative isolate z-0 rounded-r-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:left-0 after:w-4 after:bg-muted",
+    "relative isolate z-0 rounded-e-(--cell-radius) bg-muted after:absolute after:inset-y-0 after:inset-s-0 after:w-4 after:bg-muted",
 };

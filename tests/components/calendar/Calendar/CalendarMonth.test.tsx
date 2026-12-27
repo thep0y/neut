@@ -97,6 +97,19 @@ describe("CalendarMonth 导航", () => {
     flush();
     expect(navButtons()[1]).toBeDisabled();
   });
+
+  it("RTL 下上/下月图标镜像旋转", () => {
+    const { navButtons } = renderMonth({ dir: "rtl" });
+
+    flush();
+
+    expect(
+      navButtons()[0].querySelector("svg")?.getAttribute("class"),
+    ).toContain("rtl:rotate-180");
+    expect(
+      navButtons()[1].querySelector("svg")?.getAttribute("class"),
+    ).toContain("rtl:rotate-180");
+  });
 });
 
 describe("CalendarMonth 网格", () => {
@@ -131,6 +144,60 @@ describe("CalendarMonth 网格", () => {
     expect(container.querySelector(".slot-week_number")).toHaveTextContent(
       "21",
     );
+    flush();
+    expect(container.querySelector(".slot-week_number")).toHaveAttribute(
+      "role",
+      "rowheader",
+    );
+  });
+
+  it("独立渲染时方向键在月内移动焦点，不触发翻月", async () => {
+    const { container, onMoveMonth } = renderMonth({
+      selected: new Date(2024, 5, 15),
+    });
+    flush();
+    const current = container.querySelector(
+      'button[data-date="2024-06-15"]',
+    ) as HTMLElement;
+    current.focus();
+
+    container.querySelector('[role="grid"]')!.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await Promise.resolve();
+    flush();
+    await Promise.resolve();
+
+    expect(document.activeElement).toBe(
+      container.querySelector('button[data-date="2024-06-16"]'),
+    );
+    expect(onMoveMonth).not.toHaveBeenCalled();
+  });
+
+  it("独立渲染时跨月方向键按本栏月份范围请求翻月", () => {
+    const { container, onMoveMonth } = renderMonth({
+      selected: new Date(2024, 5, 30),
+    });
+    flush();
+    const current = container.querySelector(
+      'button[data-date="2024-06-30"]',
+    ) as HTMLElement;
+    current.focus();
+
+    container.querySelector('[role="grid"]')!.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    flush();
+
+    expect(onMoveMonth).toHaveBeenCalledWith(1);
   });
 
   it("点击某天回调 onSelectDay", () => {

@@ -49,6 +49,7 @@ function mountColumns(
   options: Partial<FakeTimePickerContextOptions> & {
     units?: TimePickerUnit[];
     initialValues?: Partial<Record<TimePickerUnit, number | "AM" | "PM">>;
+    containerDir?: "ltr" | "rtl";
   } = {},
 ) {
   const fake = createFakeTimePickerContext({
@@ -65,7 +66,11 @@ function mountColumns(
 
   const view = render(() => (
     <TimePickerContext value={fake.ctx}>
-      <For each={fake.ctx.units()}>{(unit) => <ColumnProbe unit={unit} />}</For>
+      <div dir={options.containerDir}>
+        <For each={fake.ctx.units()}>
+          {(unit) => <ColumnProbe unit={unit} />}
+        </For>
+      </div>
     </TimePickerContext>
   ));
 
@@ -319,6 +324,38 @@ describe("useTimePickerColumn - 跨列移动", () => {
     expect(fake.ctx.activeUnit()).toBe("second");
     flush();
     expect(document.activeElement).toBe(list("second"));
+  });
+
+  it("dir=auto 时按容器实际计算方向处理左右键", () => {
+    const { fake, list } = mountColumns({
+      units: ["hour", "minute", "meridiem"],
+      dir: "auto",
+      containerDir: "rtl",
+    });
+
+    fireEvent.keyDown(list("hour"), { key: "ArrowLeft" });
+
+    flush();
+
+    expect(fake.ctx.activeUnit()).toBe("minute");
+    flush();
+    expect(document.activeElement).toBe(list("minute"));
+  });
+
+  it("显式 dir=ltr 时即使容器 rtl 仍按 ltr 移动", () => {
+    const { fake, list } = mountColumns({
+      units: ["hour", "minute", "meridiem"],
+      dir: "ltr",
+      containerDir: "rtl",
+    });
+
+    fireEvent.keyDown(list("hour"), { key: "ArrowLeft" });
+
+    flush();
+
+    expect(fake.ctx.activeUnit()).toBe("meridiem");
+    flush();
+    expect(document.activeElement).toBe(list("meridiem"));
   });
 
   it("当前列不在 units 中时不动焦点", () => {

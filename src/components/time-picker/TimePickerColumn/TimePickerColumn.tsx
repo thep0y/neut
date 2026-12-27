@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { For, omit } from "solid-js";
 import { cn, createRefEffect } from "~/utils";
 import { ScrollArrows } from "~/components/scroll-arrows";
 import { TimePickerOption } from "../TimePickerOption";
@@ -17,6 +17,7 @@ import type { JSX } from "@solidjs/web";
  */
 export function TimePickerColumn(props: TimePickerColumnProps): JSX.Element {
   const ctx = useTimePickerContext("TimePickerColumn");
+  const rest = omit(props, "unit", "label", "class");
   const {
     options,
     selected,
@@ -43,6 +44,7 @@ export function TimePickerColumn(props: TimePickerColumnProps): JSX.Element {
       data-slot="time-picker-column"
       data-unit={props.unit}
       class={cn("relative flex flex-col", props.class)}
+      {...rest}
     >
       <div
         ref={createRefEffect(attachList)}

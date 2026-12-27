@@ -19,6 +19,8 @@ function renderColumn(
     label?: string;
     class?: any;
     selected?: number;
+    dir?: "ltr" | "rtl" | "auto";
+    style?: Record<string, string>;
   } = {},
 ) {
   const fake = createFakeTimePickerContext({
@@ -36,6 +38,8 @@ function renderColumn(
         unit={options.unit ?? "hour"}
         label={options.label}
         class={options.class}
+        dir={options.dir}
+        style={options.style}
       />
     </TimePickerContext>
   ));
@@ -126,6 +130,21 @@ describe("TimePickerColumn - 渲染与 ARIA", () => {
     expect(column).toHaveClass("my-column");
     flush();
     expect(column).toHaveClass("relative");
+  });
+
+  it("BaseProps 的 style / dir 透传到外层列元素", () => {
+    const { container } = renderColumn({
+      dir: "rtl",
+      style: { color: "red" },
+    });
+    const column = container.querySelector(
+      '[data-slot="time-picker-column"]',
+    ) as HTMLElement;
+
+    flush();
+
+    expect(column).toHaveAttribute("dir", "rtl");
+    expect(column.style.color).toBe("red");
   });
 });
 

@@ -123,6 +123,24 @@ describe("DatePicker - 浮层开关", () => {
     flush();
     expect(calendarRoot()).not.toBeNull();
   });
+
+  it("键盘打开后焦点进入弹层（modal），Tab 可继续进入日历", async () => {
+    vi.useFakeTimers();
+    const { container } = render(() => (
+      <DatePicker defaultValue={APRIL_29_2025} locale="en-US" />
+    ));
+    const trigger = triggerOf(container);
+    trigger.focus();
+
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    flush();
+    await vi.advanceTimersByTimeAsync(32);
+    flush();
+
+    const dialog = content()!;
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    expect(document.activeElement).toHaveAttribute("tabindex", "-1");
+  });
 });
 
 describe("DatePicker - 选择日期", () => {
@@ -177,6 +195,27 @@ describe("DatePicker - 选择日期", () => {
     expect(triggerOf(container).textContent).toContain("April 15, 2025");
   });
 
+  it("非受控取消选中后日历不残留旧选中态（浮层退场期间重开）", () => {
+    const onValueChange = vi.fn();
+    const { container } = render(() => (
+      <DatePicker locale="en-US" onValueChange={onValueChange} />
+    ));
+    const target = new Date();
+
+    openPicker(container);
+    fireEvent.click(dayButton(target)!);
+    flush();
+    // 浮层退场期间重开：Calendar 实例仍挂载
+    openPicker(container);
+    fireEvent.click(dayButton(target)!);
+    flush();
+
+    expect(onValueChange).toHaveBeenLastCalledWith(null);
+    expect(triggerOf(container).textContent).toContain("Pick a date");
+    expect(dayButton(target)).toHaveAttribute("aria-pressed", "false");
+    expect(dayButton(target)).not.toHaveAttribute("data-selected-single");
+  });
+
   it("受控：点选只回调 onValueChange，展示文本等外部回写", () => {
     const [value, setValue] = createSignal<Date | undefined>(APRIL_29_2025);
     const onValueChange = vi.fn();
@@ -216,6 +255,35 @@ describe("DatePicker - 选择日期", () => {
 
     expect(triggerOf(container).textContent).toContain("Pick a date");
     expect(triggerOf(container).getAttribute("data-empty")).toBe("true");
+  });
+
+  it("locale=zh-CN 时上下月按钮 aria-label 本地化", () => {
+    const { container } = render(() => (
+      <DatePicker defaultValue={APRIL_29_2025} locale="zh-CN" />
+    ));
+    openPicker(container);
+
+    expect(
+      document.querySelector('button[aria-label="上个月"]'),
+    ).not.toBeNull();
+    expect(
+      document.querySelector('button[aria-label="下个月"]'),
+    ).not.toBeNull();
+  });
+
+  it("previousMonthLabel / nextMonthLabel 可覆盖本地化默认值", () => {
+    const { container } = render(() => (
+      <DatePicker
+        defaultValue={APRIL_29_2025}
+        locale="zh-CN"
+        previousMonthLabel="Prev"
+        nextMonthLabel="Next"
+      />
+    ));
+    openPicker(container);
+
+    expect(document.querySelector('button[aria-label="Prev"]')).not.toBeNull();
+    expect(document.querySelector('button[aria-label="Next"]')).not.toBeNull();
   });
 
   it("再次点击已选日期可取消选中（受控 null）", () => {
@@ -281,7 +349,12 @@ describe("DatePicker - class 与属性透传", () => {
 
     expect(content()?.className).toContain("my-content");
     flush();
-    expect(content()?.getAttribute("data-align")).toBe("end");
+    // rtl 下 align=end 是逻辑终点，映射为物理 start
+    expect(content()?.getAttribute("data-align")).toBe("start");
+    flush();
+    expect(triggerOf(container)).toHaveAttribute("dir", "rtl");
+    flush();
+    expect(content()).toHaveAttribute("dir", "rtl");
     flush();
     expect(["top", "bottom", "left", "right"]).toContain(
       content()?.getAttribute("data-side"),
@@ -296,6 +369,19 @@ describe("DatePicker - class 与属性透传", () => {
 });
 
 describe("DatePicker - 非本月日期默认值", () => {
+  it("默认日历日期按钮保留 ghost 变体样式", () => {
+    const { container } = render(() => (
+      <DatePicker defaultValue={APRIL_29_2025} locale="en-US" />
+    ));
+
+    openPicker(container);
+    flush();
+
+    expect(dayButton(new Date(2025, 3, 15))?.className).toContain(
+      "hover:bg-muted",
+    );
+  });
+
   it("默认显示非本月日期（与 Calendar/shadcn 一致）", () => {
     const { container } = render(() => (
       <DatePicker defaultValue={APRIL_29_2025} locale="en-US" />

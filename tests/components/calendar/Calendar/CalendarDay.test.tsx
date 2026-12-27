@@ -4,6 +4,7 @@ import {
   CalendarDay,
   type CalendarDayProps,
 } from "~/components/calendar/Calendar/CalendarDay";
+import { calendarClassNames } from "~/components/calendar/Calendar/Calendar.styles";
 import type { CalendarClassNames } from "~/components/calendar/Calendar/Calendar.types";
 import { flush } from "solid-js";
 
@@ -201,6 +202,8 @@ describe("CalendarDay 非本月日期与点击", () => {
     expect(cell()).toHaveClass("slot-outside");
     flush();
     expect(button()).toHaveClass("text-muted-foreground");
+    flush();
+    expect(button()).toHaveAttribute("data-outside", "true");
   });
 
   it("showOutsideDays=false 时非本月日期额外隐藏", () => {
@@ -236,5 +239,34 @@ describe("CalendarDay 非本月日期与点击", () => {
     // toLocaleDateString() 的默认区域，不断言具体格式，只断言属性存在
     flush();
     expect(button().getAttribute("data-day")).toBeTruthy();
+  });
+
+  it("区间起点/终点使用逻辑方向圆角，RTL 下自动镜像", () => {
+    const selected = { from: new Date(2024, 4, 13), to: new Date(2024, 4, 17) };
+    const start = renderDay({
+      mode: "range",
+      selected,
+      day: new Date(2024, 4, 13),
+      slotClass: (key) => calendarClassNames[key],
+    });
+    const end = renderDay({
+      mode: "range",
+      selected,
+      day: new Date(2024, 4, 17),
+      slotClass: (key) => calendarClassNames[key],
+    });
+
+    flush();
+
+    expect(start.cell().className).toContain("rounded-s-(--cell-radius)");
+    expect(start.cell().className).toContain("after:inset-e-0");
+    expect(start.button().className).toContain(
+      "data-[range-start=true]:rounded-s-(--cell-radius)",
+    );
+    expect(end.cell().className).toContain("rounded-e-(--cell-radius)");
+    expect(end.cell().className).toContain("after:inset-s-0");
+    expect(end.button().className).toContain(
+      "data-[range-end=true]:rounded-e-(--cell-radius)",
+    );
   });
 });

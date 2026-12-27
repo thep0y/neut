@@ -118,6 +118,30 @@ describe("getUnitOptions - hour", () => {
     expect(options[11]).toEqual({ value: 12, label: "12" });
   });
 
+  it("12 小时制 hourStep=2 仍包含 12 点", () => {
+    expect(
+      getUnitOptions("hour", config({ hourCycle: 12, hourStep: 2 })).map(
+        (o) => o.value,
+      ),
+    ).toEqual([2, 4, 6, 8, 10, 12]);
+  });
+
+  it("12 小时制 hourStep=6 映射为 6 / 12 两项", () => {
+    expect(
+      getUnitOptions("hour", config({ hourCycle: 12, hourStep: 6 })).map(
+        (o) => o.value,
+      ),
+    ).toEqual([6, 12]);
+  });
+
+  it("12 小时制 hourStep=12 去重后保留唯一的 12 点", () => {
+    expect(
+      getUnitOptions("hour", config({ hourCycle: 12, hourStep: 12 })).map(
+        (o) => o.value,
+      ),
+    ).toEqual([12]);
+  });
+
   it("步长 6 时只保留 0/6/12/18", () => {
     flush();
     expect(

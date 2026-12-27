@@ -434,6 +434,10 @@ describe("getFirstDate", () => {
     flush();
     expect(getFirstDate(undefined)).toBeUndefined();
   });
+
+  it("null（受控空值）返回 undefined", () => {
+    expect(getFirstDate(null)).toBeUndefined();
+  });
 });
 
 describe("formatWeekday", () => {
@@ -585,5 +589,16 @@ describe("resolveInitialMonth", () => {
     flush();
 
     expect(resolved.getTime()).toBeGreaterThanOrEqual(before);
+  });
+
+  it("selected 为 null（受控空值）时不回退 defaultSelected", () => {
+    const before = Date.now();
+    const resolved = resolveInitialMonth({
+      selected: null,
+      defaultSelected: new Date(2020, 0, 1),
+    });
+    const after = Date.now();
+    expect(resolved.getTime()).toBeGreaterThanOrEqual(before);
+    expect(resolved.getTime()).toBeLessThanOrEqual(after);
   });
 });

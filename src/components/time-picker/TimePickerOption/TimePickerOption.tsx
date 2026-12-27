@@ -47,7 +47,10 @@ export function TimePickerOption(props: TimePickerOptionProps): JSX.Element {
         "data-disabled:pointer-events-none data-disabled:opacity-50",
         props.class,
       )}
-      onClick={(event) => props.onSelect?.(event)}
+      onClick={(event) => {
+        if (props.disabled) return;
+        props.onSelect?.(event);
+      }}
     >
       {props.children ?? String(props.value)}
     </div>

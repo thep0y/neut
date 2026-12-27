@@ -11,6 +11,7 @@ import {
   isBefore,
   isBeforeOrSame,
   isSameDay,
+  startOfMonth,
 } from "./Calendar.utils";
 
 import type { CalendarDayMatcher } from "./Calendar.types";
@@ -19,7 +20,7 @@ import type { CalendarDayMatcher } from "./Calendar.types";
 type CalendarDisabled =
   boolean | CalendarDayMatcher | CalendarDayMatcher[] | undefined;
 
-interface DateBounds {
+export interface DateBounds {
   min?: Date;
   max?: Date;
 }
@@ -41,7 +42,10 @@ export function isDayDisabled(
   return matchers.some((matcher) => matchesMatcher(day, matcher));
 }
 
-/** 判断单条 matcher 是否命中；区间端点都按“日”粒度包含。 */
+/**
+ * 判断单条 matcher 是否命中；区间端点都按“日”粒度包含。
+ * 多个边界按 AND 校验集中在此，拆开后早退分支重复且不易核对组合语义。
+ */
 function matchesMatcher(day: Date, matcher: CalendarDayMatcher): boolean {
   if (typeof matcher === "function") return matcher(day);
   if (matcher instanceof Date) return isSameDay(day, matcher);
@@ -49,20 +53,24 @@ function matchesMatcher(day: Date, matcher: CalendarDayMatcher): boolean {
   if ("dayOfWeek" in matcher && matcher.dayOfWeek) {
     return matcher.dayOfWeek.includes(day.getDay());
   }
+  let matchedBound = false;
   if ("before" in matcher && matcher.before) {
-    return isBefore(day, matcher.before);
+    matchedBound = true;
+    if (!isBefore(day, matcher.before)) return false;
   }
   if ("after" in matcher && matcher.after) {
-    return isAfter(day, matcher.after);
+    matchedBound = true;
+    if (!isAfter(day, matcher.after)) return false;
   }
-  if ("from" in matcher || "to" in matcher) {
-    const afterStart =
-      matcher.from === undefined || isAfterOrSame(day, matcher.from);
-    const beforeEnd =
-      matcher.to === undefined || isBeforeOrSame(day, matcher.to);
-    return afterStart && beforeEnd;
+  if ("from" in matcher && matcher.from) {
+    matchedBound = true;
+    if (!isAfterOrSame(day, matcher.from)) return false;
   }
-  return false;
+  if ("to" in matcher && matcher.to) {
+    matchedBound = true;
+    if (!isBeforeOrSame(day, matcher.to)) return false;
+  }
+  return matchedBound;
 }
 
 export interface MonthOption {
@@ -99,19 +107,46 @@ export function buildMonthOptions(
 
 /**
  * 生成年份下拉项：有 `min` / `max` 时夹到其年份，否则以前后 100 年为范围。
- * `max < min` 时返回空数组（不产生负数长度）。
+ * 单边边界超出 span 时向该侧扩展，避免下拉为空；`max < min` 返回空数组。
+ * 起止年份需一起推导才能保证 start <= end，故不拆成两个独立函数。
  */
 export function buildYearOptions(
   bounds: DateBounds,
   currentYear: number,
   span = 100,
 ): number[] {
-  const startYear = bounds.min ? bounds.min.getFullYear() : currentYear - span;
-  const endYear = bounds.max ? bounds.max.getFullYear() : currentYear + span;
+  const minYear = bounds.min?.getFullYear();
+  const maxYear = bounds.max?.getFullYear();
+  let startYear = currentYear - span;
+  let endYear = currentYear + span;
+  if (minYear !== undefined) {
+    startYear = minYear;
+    if (maxYear === undefined) endYear = Math.max(endYear, minYear + span);
+  }
+  if (maxYear !== undefined) {
+    endYear = maxYear;
+    if (minYear === undefined) startYear = Math.min(startYear, maxYear - span);
+  }
+  if (startYear > endYear) return [];
   return Array.from(
-    { length: Math.max(0, endYear - startYear + 1) },
+    { length: endYear - startYear + 1 },
     (_, i) => startYear + i,
   );
+}
+
+/** 把月份夹到 min / max 所在月份区间内，保证翻页/下拉不会落到整月越界的死月。 */
+export function clampMonth(month: Date, bounds: DateBounds): Date {
+  const normalized = startOfMonth(month);
+  const { min, max } = bounds;
+  if (min) {
+    const minMonth = startOfMonth(min);
+    if (normalized.getTime() < minMonth.getTime()) return minMonth;
+  }
+  if (max) {
+    const maxMonth = startOfMonth(max);
+    if (normalized.getTime() > maxMonth.getTime()) return maxMonth;
+  }
+  return normalized;
 }
 
 /** 是否还能往前翻月（`min` 已到达或超过当前月时不能） */

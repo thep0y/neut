@@ -12,7 +12,15 @@ import type { JSX } from "@solidjs/web";
  */
 export function TimePickerContent(props: TimePickerContentProps): JSX.Element {
   const ctx = useTimePickerContext("TimePickerContent");
-  const rest = omit(props, "side", "align", "sideOffset", "class", "children");
+  const rest = omit(
+    props,
+    "side",
+    "align",
+    "sideOffset",
+    "class",
+    "children",
+    "dir",
+  );
 
   // 列容器只在浮层打开时创建(PopoverContent 内部有 <Show> + Portal),
   // 因此 ref 恰好每次打开触发一次,可以安全地把焦点移入第一列。
@@ -33,6 +41,7 @@ export function TimePickerContent(props: TimePickerContentProps): JSX.Element {
       side={props.side ?? "bottom"}
       align={props.align ?? "start"}
       sideOffset={props.sideOffset}
+      dir={props.dir ?? ctx.dir()}
       class={cn("w-auto p-2", props.class)}
       {...rest}
     >
