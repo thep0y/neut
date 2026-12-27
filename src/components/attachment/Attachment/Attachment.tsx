@@ -1,4 +1,4 @@
-import { omit, merge } from "solid-js";
+import { omit } from "solid-js";
 import { cn } from "~/utils";
 import { attachmentVariants } from "./Attachment.styles";
 import type { AttachmentProps } from "./Attachment.types";
@@ -8,38 +8,26 @@ import type { AttachmentProps } from "./Attachment.types";
  * 移植自 shadcn Base UI 版 Attachment。
  */
 export const Attachment = (props: AttachmentProps) => {
-  const merged = merge(
-    {
-      state: "done",
-      size: "default",
-      orientation: "horizontal",
-    } as const,
-    props,
-  );
+  const state = () => props.state ?? "done";
+  const size = () => props.size ?? "default";
+  const orientation = () => props.orientation ?? "horizontal";
 
-  const rest = omit(
-    merged,
-    "state",
-    "size",
-    "orientation",
-    "class",
-    "children",
-  );
+  const rest = omit(props, "state", "size", "orientation", "class", "children");
 
   return (
     <div
       {...rest}
       data-slot="attachment"
-      data-state={merged.state}
-      data-size={merged.size}
-      data-orientation={merged.orientation}
+      data-state={state()}
+      data-size={size()}
+      data-orientation={orientation()}
       class={[
         cn(
           attachmentVariants({
-            size: merged.size,
-            orientation: merged.orientation,
+            size: size(),
+            orientation: orientation(),
           }),
-          merged.class,
+          props.class,
         ),
       ]}
     >

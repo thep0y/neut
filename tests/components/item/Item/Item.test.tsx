@@ -19,6 +19,7 @@ describe("Item - 默认值", () => {
     flush();
 
     expect(element.tagName).toBe("DIV");
+    expect(element.getAttribute("role")).toBe("listitem");
     flush();
     expect(element.className).toContain("border-transparent");
     flush();
@@ -31,6 +32,43 @@ describe("Item - 默认值", () => {
     flush();
 
     expect(itemOf(container)?.tagName).toBe("LI");
+  });
+
+  it("component=a 时不覆盖交互元素语义", () => {
+    const button = render(() => (
+      <Item component="a" href="/x">
+        条目
+      </Item>
+    ));
+    flush();
+    const link = button.container.querySelector('[data-slot="item"]');
+    expect(link?.tagName).toBe("A");
+    expect(link).not.toHaveAttribute("role");
+  });
+
+  it("调用方显式 role 优先于默认 listitem", () => {
+    const { container } = render(() => <Item role="option" />);
+    flush();
+    expect(itemOf(container)).toHaveAttribute("role", "option");
+  });
+
+  it("component/variant/size 显式 undefined 时回落到默认值", () => {
+    const { container } = render(() => (
+      <Item
+        component={undefined}
+        variant={undefined}
+        size={undefined}
+        {...{ role: undefined }}
+      />
+    ));
+    const element = itemOf(container)!;
+
+    flush();
+
+    expect(element.tagName).toBe("DIV");
+    expect(element.getAttribute("data-variant")).toBe("ghost");
+    expect(element.getAttribute("data-size")).toBe("sm");
+    expect(element.getAttribute("role")).toBe("listitem");
   });
 
   it("合并外部 class 与 classList", () => {

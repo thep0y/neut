@@ -28,4 +28,21 @@ describe("ItemSeparator", () => {
     flush();
     expect(element.className).toContain("is-thin");
   });
+
+  it("默认作为列表装饰不暴露 separator 角色，可按需恢复", () => {
+    const view = render(() => (
+      <>
+        <ItemSeparator />
+        <ItemSeparator decorative={false} />
+      </>
+    ));
+    const [decorative, semantic] = Array.from(
+      view.container.querySelectorAll('[data-slot="item-separator"]'),
+    );
+
+    flush();
+
+    expect(decorative).toHaveAttribute("role", "none");
+    expect(semantic).toHaveAttribute("role", "separator");
+  });
 });

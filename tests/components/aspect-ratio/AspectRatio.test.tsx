@@ -41,6 +41,18 @@ describe("AspectRatio", () => {
     expect(el.style.getPropertyValue("max-width")).toBe("320px");
   });
 
+  it("用户 style 里的 --ratio 不能覆盖 ratio prop", () => {
+    const { container } = render(() => (
+      <AspectRatio ratio={16 / 9} style={{ "--ratio": 1 }} />
+    ));
+
+    flush();
+
+    expect(ratioOf(container).style.getPropertyValue("--ratio")).toBe(
+      String(16 / 9),
+    );
+  });
+
   it("渲染 children", () => {
     const { container } = render(() => (
       <AspectRatio ratio={4 / 3}>

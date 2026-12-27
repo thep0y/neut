@@ -71,6 +71,21 @@ describe("Progress - ARIA 与状态", () => {
     expect(low.getAttribute("aria-valuetext")).toBe("0%");
   });
 
+  it("NaN 值回落为 0，不输出非法 ARIA/宽度", () => {
+    const { container } = render(() => <Progress value={Number.NaN} />);
+    const element = progressOf(container);
+
+    flush();
+
+    expect(element.getAttribute("aria-valuenow")).toBe("0");
+    expect(element.getAttribute("aria-valuetext")).toBe("0%");
+    expect(
+      element
+        .querySelector('[data-slot="progress-indicator"]')
+        ?.getAttribute("style"),
+    ).toContain("0%");
+  });
+
   it("值变化时 aria 与状态跟着更新", () => {
     const { container } = render(() => <Progress value={10} />);
     const element = progressOf(container);
