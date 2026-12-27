@@ -18,7 +18,7 @@ const [date, setDate] = createSignal<Date | undefined>(new Date());
 | Prop | 类型 | 默认值 | 说明 |
 | :--- | :--- | :--- | :--- |
 | `mode` | `"single" \| "multiple" \| "range"` | `"single"` | 选择模式 |
-| `selected` / `defaultSelected` | `Date \| Date[] \| DateRange \| undefined` | — | 受控/非受控值 |
+| `selected` / `defaultSelected` | `Date \| Date[] \| DateRange \| null \| undefined` | — | 受控/非受控值；`selected={null}` 表示受控空值（不会回退到内部选择） |
 | `onSelect` | `(selected) => void` | — | 选择变化 |
 | `month` / `defaultMonth` | `Date` | — | 受控/非受控展示月份 |
 | `onMonthChange` | `(month: Date) => void` | — | 月份变化 |
@@ -29,9 +29,11 @@ const [date, setDate] = createSignal<Date | undefined>(new Date());
 | `captionLayout` | `"label" \| "dropdown"` | `"label"` | 标题或月份/年份下拉 |
 | `locale` | `string \| { code? }` | — | Intl locale |
 | `min` / `max` | `Date` | — | 可选范围 |
-| `disabled` | `boolean \| (date) => boolean` | — | 禁用 |
+| `disabled` | `boolean \| CalendarDayMatcher \| CalendarDayMatcher[]` | — | 禁用日期或匹配器（Date / 函数 / 区间 / before+after / dayOfWeek） |
 | `buttonVariant` | `ButtonVariant` | — | 导航按钮样式 |
 | `classNames` | `Partial<CalendarClassNames>` | — | 局部类名覆盖 |
+| `previousMonthLabel` / `nextMonthLabel` | `string` | — | 上/下月按钮的可访问名；缺省英文 |
+| `today` | `Date` | — | “今天”的参考日期 |
 
 `CalendarClassNames` 的键与 shadcn/react-day-picker 对齐：`root`、`months`、`month`、`nav`、
 `button_previous`、`button_next`、`month_caption`、`dropdowns`、`dropdown_root`、`dropdown`、
@@ -40,13 +42,13 @@ const [date, setDate] = createSignal<Date | undefined>(new Date());
 
 ## 无障碍与状态
 
-- 每个日期是原生 `<button>`，因此可以用 Tab 聚焦、Enter/Space 选择；选中状态用 `aria-pressed`。
-- 当前月份由导航按钮切换（`aria-label="Previous month"` / `"Next month"`）。
-- **没有实现** `role="grid"` 与方向键在日期间的 roving focus；需要完整网格键盘语义时请自行在
-  `Calendar` 外层补充，或使用其他日历组件。
+- 日程网格使用 `role="grid"`，日期按钮通过 roving tabindex 保持唯一 Tab 停靠点；方向键移动日期、
+  `Home`/`End` 到一周首尾、`PageUp`/`PageDown` 翻月（月末自动夹到目标月最后一天），`Enter`/`Space` 选择。
+- 当前月份由导航按钮或月份/年份下拉切换；默认导航标签是 `Previous/Next month`，可传
+  `previousMonthLabel` / `nextMonthLabel` 本地化。显示周数时周数格使用 `role="rowheader"`。
 - 范围选择的中间态通过 `data-range-start` / `data-range-middle` / `data-range-end` 表达。
-- 今天、禁用、非本月日期不是 `data-*` 属性，而是分别通过 `classNames.today` /
-  `classNames.disabled` / `classNames.outside` 加类名；禁用日期同时有原生 `disabled`。
+- 今天、禁用、非本月日期通过 `classNames.today` / `classNames.disabled` / `classNames.outside`
+  加类名；禁用日期同时有原生 `disabled` 与 `aria-disabled`。
 
 ## 与 DatePicker 的关系
 

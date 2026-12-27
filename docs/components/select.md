@@ -83,8 +83,8 @@ import {
 ## 行为细节
 
 - `SelectTrigger` 的点击/键盘由 `useSelectTrigger` 处理，`aria-controls` 指向打开时的 listbox。
-- `SelectContent` 默认关闭即卸载 Portal；`deferItems` 时首次打开后常驻，用 `visibility` 隐藏。
-  已选 label 由 `labelCache` 保留；没有 `items` 且从未打开过的受控初值无法推断 label，
-  这种场景请提供 `items`。
+- `SelectContent` 关闭态：传入 `items` 且未传 `deferItems` 时会卸载 Portal（label 从 `items` 读取）；
+  未传 `items` 时保留常驻以维持选项注册与初始 label；`deferItems` 时首次打开才挂载选项，
+  之后常驻并用 `visibility` 隐藏。
 - 键盘：`ArrowUp`/`ArrowDown` 移动高亮，`Enter`/`Space` 选择，`Escape` 关闭，`Tab` 关闭。
 - 点击外部在捕获阶段监听，但**不** `stopPropagation`：外部点击仍会到达真实目标；需要阻断的调用方自行处理。
