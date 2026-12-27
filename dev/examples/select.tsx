@@ -228,7 +228,7 @@ function SelectTriggerVariants() {
     <div class="flex flex-wrap items-center justify-center gap-3">
       <For each={["outline", "secondary", "ghost"] as const}>
         {(variant) => (
-          <Select defaultValue="apple">
+          <Select defaultValue="apple" items={fruits}>
             <SelectTrigger variant={variant} class="w-36">
               <SelectValue />
             </SelectTrigger>
@@ -270,7 +270,7 @@ function SelectItemAlignment() {
         <span class="text-sm text-muted-foreground">
           alignItemWithTrigger (default)
         </span>
-        <Select defaultValue="apple">
+        <Select defaultValue="apple" items={fruits}>
           <SelectTrigger class="w-45">
             <SelectValue />
           </SelectTrigger>
@@ -287,7 +287,7 @@ function SelectItemAlignment() {
         <span class="text-sm text-muted-foreground">
           alignItemWithTrigger=false
         </span>
-        <Select defaultValue="apple">
+        <Select defaultValue="apple" items={fruits}>
           <SelectTrigger class="w-45">
             <SelectValue />
           </SelectTrigger>

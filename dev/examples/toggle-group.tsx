@@ -196,34 +196,38 @@ function ToggleGroupCustom() {
       >
         <ToggleGroupItem
           value="light"
-          aria-label="Light"
           class="flex size-16 flex-col items-center justify-center rounded-xl"
         >
-          <span class="text-2xl leading-none font-light">Aa</span>
+          <span aria-hidden="true" class="text-2xl leading-none font-light">
+            Aa
+          </span>
           <span class="text-xs text-muted-foreground">Light</span>
         </ToggleGroupItem>
         <ToggleGroupItem
           value="normal"
-          aria-label="Normal"
           class="flex size-16 flex-col items-center justify-center rounded-xl"
         >
-          <span class="text-2xl leading-none font-normal">Aa</span>
+          <span aria-hidden="true" class="text-2xl leading-none font-normal">
+            Aa
+          </span>
           <span class="text-xs text-muted-foreground">Normal</span>
         </ToggleGroupItem>
         <ToggleGroupItem
           value="medium"
-          aria-label="Medium"
           class="flex size-16 flex-col items-center justify-center rounded-xl"
         >
-          <span class="text-2xl leading-none font-medium">Aa</span>
+          <span aria-hidden="true" class="text-2xl leading-none font-medium">
+            Aa
+          </span>
           <span class="text-xs text-muted-foreground">Medium</span>
         </ToggleGroupItem>
         <ToggleGroupItem
           value="bold"
-          aria-label="Bold"
           class="flex size-16 flex-col items-center justify-center rounded-xl"
         >
-          <span class="text-2xl leading-none font-bold">Aa</span>
+          <span aria-hidden="true" class="text-2xl leading-none font-bold">
+            Aa
+          </span>
           <span class="text-xs text-muted-foreground">Bold</span>
         </ToggleGroupItem>
       </ToggleGroup>

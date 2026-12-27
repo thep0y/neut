@@ -11,7 +11,7 @@ import type { Section } from "./shared";
 
 function PaginationBasic() {
   return (
-    <Pagination>
+    <Pagination aria-label="Pagination basic">
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious href="#" />
@@ -35,7 +35,7 @@ function PaginationBasic() {
 
 function PaginationWithEllipsis() {
   return (
-    <Pagination>
+    <Pagination aria-label="Pagination with ellipsis">
       <PaginationContent>
         <PaginationItem>
           <PaginationPrevious href="#" />

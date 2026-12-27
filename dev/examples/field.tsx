@@ -8,7 +8,6 @@ import {
   FieldLabel,
   FieldLegend,
   FieldSet,
-  FieldTitle,
   Input,
 } from "~/index";
 import type { Section } from "./shared";
@@ -43,7 +42,7 @@ function FieldHorizontal() {
         <Field orientation="horizontal">
           <Checkbox id="field-marketing" defaultChecked />
           <FieldContent>
-            <FieldTitle>Marketing emails</FieldTitle>
+          <FieldLabel for="field-marketing">Marketing emails</FieldLabel>
             <FieldDescription>
               Receive updates about new products.
             </FieldDescription>
@@ -59,8 +58,8 @@ function FieldWithError() {
     <FieldSet class="w-full max-w-sm">
       <FieldGroup>
         <Field data-invalid="true">
-          <FieldLabel for="field-error">Username</FieldLabel>
-          <Input id="field-error" aria-invalid="true" value="ad" />
+          <FieldLabel for="field-error-username">Username</FieldLabel>
+          <Input id="field-error-username" aria-invalid="true" value="ad" />
           <FieldError
             errors={[{ message: "Username must be at least 3 characters." }]}
           />

@@ -144,7 +144,12 @@ const files = [
 
 function AttachmentGroupDemo() {
   return (
-    <AttachmentGroup class="w-full max-w-md">
+    <AttachmentGroup
+      class="w-full max-w-md rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      role="region"
+      aria-label="Attachments"
+      tabindex="0"
+    >
       <For each={files}>
         {(file) => (
           <Attachment>

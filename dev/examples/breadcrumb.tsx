@@ -11,7 +11,7 @@ import type { Section } from "./shared";
 
 function BreadcrumbBasic() {
   return (
-    <Breadcrumb>
+    <Breadcrumb aria-label="Breadcrumb basic">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink href="#">Home</BreadcrumbLink>
@@ -31,7 +31,7 @@ function BreadcrumbBasic() {
 
 function BreadcrumbEllipsisExample() {
   return (
-    <Breadcrumb>
+    <Breadcrumb aria-label="Breadcrumb with ellipsis">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink href="#">Docs</BreadcrumbLink>

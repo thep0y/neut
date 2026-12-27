@@ -56,9 +56,6 @@ import {
   SelectTrigger,
   SelectValue,
   Slider,
-  Tabs,
-  TabsList,
-  TabsTrigger,
   ToggleGroup,
   ToggleGroupItem,
   Tooltip,
@@ -941,7 +938,7 @@ function MessageScrollerOpeningPosition() {
           </MessageScrollerProvider>
         </CardContent>
         <CardFooter class="flex items-center justify-center border-t">
-          <Tabs
+          <ToggleGroup
             value={position()}
             onValueChange={(value) => {
               if (
@@ -953,16 +950,18 @@ function MessageScrollerOpeningPosition() {
                 setPositionKey((key) => key + 1);
               }
             }}
-            class="w-full"
+            variant="outline"
+            size="sm"
+            class="grid w-full grid-cols-3"
           >
-            <TabsList class="w-full">
-              <For each={openingPositions}>
-                {(option) => (
-                  <TabsTrigger value={option.value}>{option.label}</TabsTrigger>
-                )}
-              </For>
-            </TabsList>
-          </Tabs>
+            <For each={openingPositions}>
+              {(option) => (
+                <ToggleGroupItem value={option.value}>
+                  {option.label}
+                </ToggleGroupItem>
+              )}
+            </For>
+          </ToggleGroup>
         </CardFooter>
       </Card>
       <div class="mx-auto max-w-sm px-0.5 text-center text-xs text-muted-foreground">

@@ -66,6 +66,8 @@ const EmptyPage = lazy(() => import("./pages/empty-page"));
 const TooltipPage = lazy(() => import("./pages/tooltip-page"));
 const ToastPage = lazy(() => import("./pages/toast-page"));
 const TablePage = lazy(() => import("./pages/table-page"));
+const ImagePage = lazy(() => import("./pages/image-page"));
+const ScrollArrowsPage = lazy(() => import("./pages/scroll-arrows-page"));
 
 export const routes: DevRoute[] = [
   {
@@ -118,6 +120,12 @@ export const routes: DevRoute[] = [
   { path: "/empty", title: "Empty", component: EmptyPage },
   { path: "/toast", title: "Toast", component: ToastPage },
   { path: "/table", title: "Table", component: TablePage },
+  { path: "/image", title: "Image", component: ImagePage },
+  {
+    path: "/scroll-arrows",
+    title: "Scroll Arrows",
+    component: ScrollArrowsPage,
+  },
   { path: "/time-picker", title: "Time Picker", component: TimePickerPage },
   { path: "/accordion", title: "Accordion", component: AccordionPage },
   { path: "/alert", title: "Alert", component: AlertPage },

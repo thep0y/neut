@@ -2,7 +2,9 @@ import { Progress, ProgressLabel, ProgressValue } from "~/index";
 import type { Section } from "./shared";
 
 function ProgressBasic() {
-  return <Progress value={60} class="w-full max-w-sm" />;
+  return (
+    <Progress value={60} class="w-full max-w-sm" aria-label="Upload progress" />
+  );
 }
 
 function ProgressWithLabel() {
@@ -19,9 +21,9 @@ function ProgressWithLabel() {
 function ProgressSteps() {
   return (
     <div class="flex w-full max-w-sm flex-col gap-4">
-      <Progress value={25} />
-      <Progress value={50} />
-      <Progress value={100} />
+      <Progress value={25} aria-label="Step 1 progress" />
+      <Progress value={50} aria-label="Step 2 progress" />
+      <Progress value={100} aria-label="Step 3 complete" />
     </div>
   );
 }
