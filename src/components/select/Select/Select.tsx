@@ -146,7 +146,10 @@ export function Select<T extends SelectOptionValue = string>(
     optionIds.set(key, id);
     return id;
   };
-  const [valueMounted, setValueMounted] = createSignal(false);
+  // SelectValue 的文本派生变化会主动更新该标记，属于受控作用域内的刻意写入。
+  const [valueMounted, setValueMounted] = createSignal(false, {
+    ownedWrite: true,
+  });
 
   // 最近一次注册过的 label：选项卸载后仍保留，供 deferItems 模式的
   // SelectValue 在选项未挂载时也能显示正确文本。
@@ -239,6 +242,7 @@ export function Select<T extends SelectOptionValue = string>(
     get items() {
       return items;
     },
+    itemsProvided: () => props.items !== undefined,
     labelOf(value) {
       const registered = itemLabelMap().get(value);
       if (registered !== undefined) return registered;

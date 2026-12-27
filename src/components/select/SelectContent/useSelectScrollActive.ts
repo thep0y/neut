@@ -12,7 +12,7 @@ export function useSelectScrollActive(
   createEffect(
     () => ({ active: ctx.activeValue(), el: content() }),
     ({ active, el }) => {
-      if (!active || !el) return;
+      if (active === undefined || !el) return;
       const option = el.querySelector<HTMLElement>(
         `[data-value="${CSS.escape(String(active))}"]`,
       );

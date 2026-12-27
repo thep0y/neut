@@ -55,6 +55,16 @@ export const SelectTrigger = <
     "onClick",
     "onKeyDown",
   );
+  const ariaLabel = () =>
+    props["aria-label"] ??
+    (props["aria-labelledby"] === undefined && !ctx.valueMounted()
+      ? "Select"
+      : undefined);
+  const ariaLabelledBy = () =>
+    props["aria-labelledby"] ??
+    (props["aria-label"] === undefined && ctx.valueMounted()
+      ? ctx.valueId
+      : undefined);
 
   return (
     <Component
@@ -77,13 +87,8 @@ export const SelectTrigger = <
       role="combobox"
       // role=combobox 的可访问名称不能来自内容：有 SelectValue 时用
       // aria-labelledby 指向它；没有 SelectValue 时退回 aria-label。
-      aria-label={
-        props["aria-label"] ?? (ctx.valueMounted() ? undefined : "Select")
-      }
-      aria-labelledby={
-        props["aria-labelledby"] ??
-        (ctx.valueMounted() ? ctx.valueId : undefined)
-      }
+      aria-label={ariaLabel()}
+      aria-labelledby={ariaLabelledBy()}
       aria-haspopup="listbox"
       aria-expanded={dataBoolean(ctx.open())}
       aria-controls={ctx.open() ? ctx.contentId : undefined}

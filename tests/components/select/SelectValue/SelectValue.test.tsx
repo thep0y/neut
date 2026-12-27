@@ -44,6 +44,25 @@ describe("SelectValue - 展示文本推导", () => {
     expect(triggerText()).toContain("苹果");
   });
 
+  it("关闭态且未传 items 时 defaultValue 仍显示 label", async () => {
+    render(() => (
+      <Select defaultValue="apple">
+        <SelectTrigger>
+          <SelectValue placeholder="请选择" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">苹果</SelectItem>
+        </SelectContent>
+      </Select>
+    ));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    flush();
+
+    expect(triggerText()).toContain("苹果");
+  });
+
   it("显式 label 优先于 children", async () => {
     await renderValue({
       defaultValue: "apple",

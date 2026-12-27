@@ -1,4 +1,4 @@
-import { createMemo, onSettled } from "solid-js";
+import { createEffect, createMemo, onCleanup } from "solid-js";
 import { useSelectContext } from "../Select/Select.context";
 import type { SelectValueProps } from "./SelectValue.types";
 import { cn } from "~/utils";
@@ -12,12 +12,15 @@ export function SelectValue(props: SelectValueProps) {
     return ctx.labelOf(v as never);
   });
 
-  // role="combobox" 不允许从内容取名（axe button-name），
-  // 因此把 value 元素登记成 trigger 的 aria-labelledby 目标。
-  onSettled(() => {
-    ctx.setValueMounted(true);
-    return () => ctx.setValueMounted(false);
-  });
+  // role="combobox" 不能从空内容取名；只有真正渲染出可读文本时才登记 value 元素。
+  const hasText = () => (label() ?? props.placeholder ?? "") !== "";
+  createEffect(
+    () => hasText(),
+    (hasText) => {
+      ctx.setValueMounted(hasText);
+    },
+  );
+  onCleanup(() => ctx.setValueMounted(false));
 
   return (
     <span
