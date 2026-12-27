@@ -258,12 +258,14 @@ describe("ResizablePanel", () => {
     expect(panels()[0].style.flexGrow).toBe("50");
   });
 
-  it("初始化前用 defaultSize 作为 fallback", () => {
+  it("初始化前统一使用等权 fallback，避免混合 defaultSize 导致比例失真", () => {
     const { panels } = renderLayout();
 
     flush();
 
-    expect(panels()[0]).toHaveAttribute("data-panel-size", "50");
+    expect(panels()[0]).toHaveAttribute("data-panel-size", "1");
+    expect(panels()[1]).toHaveAttribute("data-panel-size", "1");
+    expect(panels()[0]?.style.flexGrow).toBe("1");
   });
 
   it("未指定 id 时自动生成 data-panel-id", async () => {
@@ -658,6 +660,29 @@ describe("ResizableHandle 无障碍契约", () => {
     expect(handle).toHaveAttribute("aria-valuenow", "0");
     flush();
     expect(handle).toHaveAttribute("aria-valuemax", "100");
+  });
+
+  it("aria-valuemin/max 反映两侧面板的真实约束", async () => {
+    const { container } = render(() => (
+      <ResizablePanelGroup>
+        <ResizablePanel id="a" defaultSize={50} minSize={30} maxSize={70}>
+          A
+        </ResizablePanel>
+        <ResizableHandle />
+        <ResizablePanel id="b" defaultSize={50} minSize={20}>
+          B
+        </ResizablePanel>
+      </ResizablePanelGroup>
+    ));
+    const handle = container.querySelector(
+      '[data-slot="resizable-handle"]',
+    ) as HTMLElement;
+    await flushInit();
+
+    flush();
+    expect(handle).toHaveAttribute("aria-valuemin", "30");
+    flush();
+    expect(handle).toHaveAttribute("aria-valuemax", "70");
   });
 });
 

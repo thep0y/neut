@@ -10,6 +10,8 @@ import { useResizablePanelGroupContext } from "../resizable.context";
 import { gripClasses, handleClasses } from "./ResizableHandle.styles";
 import { useResizableHandle } from "./useResizableHandle";
 import type { ResizableHandleProps } from "../resizable.types";
+import { pairConstraintsOf } from "../resizable.constraints";
+import { pairBounds } from "../resizable.resize";
 
 /**
  * 两个面板之间的分隔条:支持拖拽、方向键、Home/End、Enter/Space 折叠。
@@ -40,6 +42,15 @@ export function ResizableHandle(props: ResizableHandleProps) {
     const el = element();
     return el ? ctx.resolveAdjacent(el) : undefined;
   };
+  const bounds = () => {
+    const current = adjacent();
+    if (!current) return { min: 0, max: 100 };
+    const { lo, hi } = pairBounds(
+      pairConstraintsOf(current.prev, current.next),
+      current.total,
+    );
+    return { min: Math.round(lo), max: Math.round(hi) };
+  };
 
   const handlers = useResizableHandle({
     disabled: () => merged.disabled,
@@ -65,8 +76,8 @@ export function ResizableHandle(props: ResizableHandleProps) {
       role="separator"
       aria-orientation={separatorOrientation()}
       aria-valuenow={Math.round(adjacent()?.prevSize ?? 0)}
-      aria-valuemin={0}
-      aria-valuemax={Math.round(adjacent()?.total ?? 100)}
+      aria-valuemin={bounds().min}
+      aria-valuemax={bounds().max}
       tabindex={merged.disabled ? -1 : 0}
       data-slot="resizable-handle"
       data-orientation={ctx.orientation()}

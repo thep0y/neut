@@ -35,10 +35,10 @@ interface UseResizablePanelOptions {
 export function useResizablePanel(options: UseResizablePanelOptions) {
   const { ctx, id, local } = options;
 
-  // 引擎初始化前的 fallback（例如 SSR 首屏）：按 defaultSize 比例，未指定则等分。
+  // 引擎初始化前统一使用等权 fallback（例如 SSR 首屏）：不能拿 defaultSize
+  // 的百分比与未指定面板的权重 1 直接混用，否则 50% 与“未指定”会变成 50:1。
   // 初始化后 store 里就是归一化到 100 的百分比。
-  const fallbackSize =
-    local.defaultSize === undefined ? 1 : parseSize(local.defaultSize, 1);
+  const fallbackSize = 1;
 
   const size = () => ctx.sizes()[id] ?? fallbackSize;
 

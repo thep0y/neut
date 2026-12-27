@@ -56,9 +56,23 @@ export function readSavedLayout(
     const raw = storage.getItem(key);
     if (!raw) return undefined;
     const parsed = JSON.parse(raw) as unknown;
-    return typeof parsed === "object" && parsed !== null
-      ? (parsed as ResizableLayout)
-      : undefined;
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      Array.isArray(parsed)
+    ) {
+      return undefined;
+    }
+    const layout: ResizableLayout = {};
+    let valid = false;
+    for (const [id, value] of Object.entries(parsed)) {
+      if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+        continue;
+      }
+      layout[id] = value;
+      valid = true;
+    }
+    return valid ? layout : undefined;
   } catch {
     return undefined;
   }

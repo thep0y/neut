@@ -227,4 +227,23 @@ describe("readSavedLayout", () => {
     flush();
     expect(readSavedLayout({ autoSaveId: "str", storage })).toBeUndefined();
   });
+
+  it("过滤数组、非数字、非有限数字与负数，保留合法布局项", () => {
+    const storage = memoryStorage({
+      [`${STORAGE_PREFIX}arr`]: "[1,2]",
+      [`${STORAGE_PREFIX}bad`]: JSON.stringify({ a: "oops" }),
+      [`${STORAGE_PREFIX}nan`]: '{"a":1e400}',
+      [`${STORAGE_PREFIX}neg`]: JSON.stringify({ a: -5 }),
+      [`${STORAGE_PREFIX}mixed`]: JSON.stringify({ a: 50, b: "oops", c: -1 }),
+    });
+
+    flush();
+    expect(readSavedLayout({ autoSaveId: "arr", storage })).toBeUndefined();
+    expect(readSavedLayout({ autoSaveId: "bad", storage })).toBeUndefined();
+    expect(readSavedLayout({ autoSaveId: "nan", storage })).toBeUndefined();
+    expect(readSavedLayout({ autoSaveId: "neg", storage })).toBeUndefined();
+    expect(readSavedLayout({ autoSaveId: "mixed", storage })).toEqual({
+      a: 50,
+    });
+  });
 });

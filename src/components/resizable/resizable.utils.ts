@@ -36,10 +36,13 @@ export function normalizeSizes(
   const sum = result.reduce((acc, value) => acc + value, 0);
   if (sum <= 0) {
     const equal = 100 / raw.length;
-    return raw.map(() => equal);
-  }
-  for (let index = 0; index < result.length; index += 1) {
-    result[index] = (result[index]! * 100) / sum;
+    for (let index = 0; index < raw.length; index += 1) {
+      result[index] = equal;
+    }
+  } else {
+    for (let index = 0; index < result.length; index += 1) {
+      result[index] = (result[index]! * 100) / sum;
+    }
   }
 
   for (let iteration = 0; iteration < 4; iteration += 1) {
