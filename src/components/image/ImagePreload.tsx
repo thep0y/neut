@@ -38,7 +38,15 @@ export function getImagePreloadHead(): HTMLHeadElement | undefined {
 }
 
 function linkKey(attrs: ImagePreloadProps["imgAttributes"]): string {
-  return `__img-preload-${attrs.src}-${attrs.srcSet ?? ""}-${attrs.sizes ?? ""}`;
+  const fields = [
+    attrs.src,
+    attrs.srcSet ?? "",
+    attrs.sizes ?? "",
+    attrs.crossorigin ?? "",
+    attrs.referrerpolicy ?? "",
+    attrs.fetchpriority ?? "",
+  ];
+  return `__img-preload-${fields.map((value) => encodeURIComponent(value)).join("|")}`;
 }
 
 /**
@@ -75,20 +83,48 @@ function findLink(
   ).find((link) => link.dataset.imgKey === key);
 }
 
-function syncLink(
+function createLink(
   head: HTMLHeadElement,
   attrs: ImagePreloadProps["imgAttributes"],
 ): HTMLLinkElement {
-  const key = linkKey(attrs);
-  const existing = findLink(head, key);
-  if (existing) return existing;
-
   const link = document.createElement("link");
   for (const [name, value] of Object.entries(preloadAttrs(attrs))) {
     link.setAttribute(name, value);
   }
   head.appendChild(link);
   return link;
+}
+
+// 客户端创建的 preload link 记录引用计数；多个同 key 的 Image 共用一份，
+// SSR/外部已存在的 link 不在表中，不归任何客户端实例清理。
+const ownedPreloadLinks = new WeakMap<HTMLLinkElement, number>();
+
+function releasePreloadLink(link: HTMLLinkElement): void {
+  const owners = ownedPreloadLinks.get(link)!;
+  if (owners > 1) {
+    ownedPreloadLinks.set(link, owners - 1);
+    return;
+  }
+  ownedPreloadLinks.delete(link);
+  link.remove();
+}
+
+function acquirePreloadLink(
+  head: HTMLHeadElement,
+  attrs: ImagePreloadProps["imgAttributes"],
+): { release: () => void } {
+  const existing = findLink(head, linkKey(attrs));
+  if (existing) {
+    const owners = ownedPreloadLinks.get(existing);
+    if (owners !== undefined) {
+      ownedPreloadLinks.set(existing, owners + 1);
+      return { release: () => releasePreloadLink(existing) };
+    }
+    return { release: () => {} };
+  }
+  const link = createLink(head, attrs);
+  ownedPreloadLinks.set(link, 1);
+  return { release: () => releasePreloadLink(link) };
 }
 
 const ImagePreload: Component<ImagePreloadProps> = (props) => {
@@ -124,11 +160,7 @@ const ImagePreload: Component<ImagePreloadProps> = (props) => {
   // SSR 已输出的 link 带 data-img-key，这里按 key 认领，不会重复插入。
   createEffect(preloadSignature, () => {
     const attrs = untrack(() => props.imgAttributes);
-    const existed = findLink(head, linkKey(attrs)) !== undefined;
-    const link = syncLink(head, attrs);
-    // 已存在的 link（另一实例/SSR hydrate）不归本实例清理。
-    if (existed) return;
-    return () => link.remove();
+    return acquirePreloadLink(head, attrs).release;
   });
 
   return null;

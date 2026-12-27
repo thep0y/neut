@@ -45,6 +45,15 @@ export const Image: Component<ImageProps> = (props) => {
   const [blurComplete, setBlurComplete] = createSignal(false);
   const [showAltText, setShowAltText] = createSignal(false);
 
+  // 组件保持挂载而 src 切换时，上一张图的加载态不能污染下一张图。
+  createEffect(
+    () => props.src,
+    () => {
+      setBlurComplete(false);
+      setShowAltText(false);
+    },
+  );
+
   // ── 派生属性 ──────────────────────────────────────────────────────────────
   // getImgProps 将 ImageProps 转换为原生 img 可接受的属性集
   // 只在不依赖加载状态的输入变化时重算：dev 校验、loader、LCP 登记都是

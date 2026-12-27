@@ -140,9 +140,17 @@ describe("ImageElement - ref 桥接", () => {
       HTMLImageElement.prototype,
       "complete",
     );
+    const naturalWidthDescriptor = Object.getOwnPropertyDescriptor(
+      HTMLImageElement.prototype,
+      "naturalWidth",
+    );
     Object.defineProperty(HTMLImageElement.prototype, "complete", {
       configurable: true,
       get: () => true,
+    });
+    Object.defineProperty(HTMLImageElement.prototype, "naturalWidth", {
+      configurable: true,
+      get: () => 100,
     });
     try {
       const onLoad = vi.fn();
@@ -165,6 +173,64 @@ describe("ImageElement - ref 桥接", () => {
         );
       } else {
         delete (HTMLImageElement.prototype as { complete?: boolean }).complete;
+      }
+      if (naturalWidthDescriptor) {
+        Object.defineProperty(
+          HTMLImageElement.prototype,
+          "naturalWidth",
+          naturalWidthDescriptor,
+        );
+      } else {
+        delete (HTMLImageElement.prototype as { naturalWidth?: number })
+          .naturalWidth;
+      }
+    }
+  });
+
+  it("complete 为 true 但 naturalWidth 为 0 的失败缓存不触发 onLoad", async () => {
+    const descriptor = Object.getOwnPropertyDescriptor(
+      HTMLImageElement.prototype,
+      "complete",
+    );
+    const naturalWidthDescriptor = Object.getOwnPropertyDescriptor(
+      HTMLImageElement.prototype,
+      "naturalWidth",
+    );
+    Object.defineProperty(HTMLImageElement.prototype, "complete", {
+      configurable: true,
+      get: () => true,
+    });
+    Object.defineProperty(HTMLImageElement.prototype, "naturalWidth", {
+      configurable: true,
+      get: () => 0,
+    });
+    try {
+      const onLoad = vi.fn();
+      renderElement({ onLoad });
+
+      await flushDecode();
+      flush();
+
+      expect(onLoad).not.toHaveBeenCalled();
+    } finally {
+      if (descriptor) {
+        Object.defineProperty(
+          HTMLImageElement.prototype,
+          "complete",
+          descriptor,
+        );
+      } else {
+        delete (HTMLImageElement.prototype as { complete?: boolean }).complete;
+      }
+      if (naturalWidthDescriptor) {
+        Object.defineProperty(
+          HTMLImageElement.prototype,
+          "naturalWidth",
+          naturalWidthDescriptor,
+        );
+      } else {
+        delete (HTMLImageElement.prototype as { naturalWidth?: number })
+          .naturalWidth;
       }
     }
   });

@@ -8,7 +8,8 @@ export function applyDevChecks(
 ): boolean {
   if (import.meta.env.PROD) return unoptimized;
 
-  const { merged, config, loader, src, style, blurDataURL } = inputs;
+  const { merged, config, loader, src, style, blurDataURL, placeholder } =
+    inputs;
   return runDevChecks({
     src,
     config,
@@ -25,7 +26,7 @@ export function applyDevChecks(
       loading: merged.loading,
       priority: merged.priority,
       preload: merged.preload,
-      placeholder: merged.placeholder,
+      placeholder,
       blurDataURL,
     },
     otherKeys: Object.keys(inputs.others),

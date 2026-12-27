@@ -64,6 +64,7 @@ export function getImgProps(
   const config = normalizeConfig(imgConf ?? imageConfigDefault);
   const inputs = resolveImageInputs(props, config);
   const { merged, loader, src, fill } = inputs;
+  const { placeholder } = inputs;
 
   // unoptimized / lazy 的推导：data:、blob:、config.unoptimized、.svg 都跳过优化
   const pureUnoptimized = computeUnoptimized(merged, config, src) || !src;
@@ -78,7 +79,7 @@ export function getImgProps(
   });
   const placeholderStyle = computePlaceholderStyle({
     blurComplete,
-    placeholder: merged.placeholder,
+    placeholder,
     blurDataURL: inputs.blurDataURL,
     stat: inputs.stat,
     widthInt: inputs.widthInt,
@@ -118,19 +119,19 @@ export function getImgProps(
       unoptimized,
       ...(deferDevChecks && !import.meta.env.PROD ? { runDevChecks } : {}),
       preload: merged.preload || merged.priority,
-      placeholder: merged.placeholder,
+      placeholder,
       fill,
       lcp: import.meta.env.PROD
         ? undefined
         : {
             src: imgAttributes.src,
             loading: loadingFinal,
-            placeholder: merged.placeholder,
+            placeholder,
           },
       state: {
         fill,
         style: inputs.style,
-        placeholder: merged.placeholder,
+        placeholder,
         blurDataURL: inputs.blurDataURL,
         stat: inputs.stat,
         widthInt: inputs.widthInt,

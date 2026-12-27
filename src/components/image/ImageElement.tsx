@@ -77,8 +77,9 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
       }
     }
 
-    // 图片在组件挂载前已完成加载（cached 场景）
-    if (img.complete) {
+    // 图片在组件挂载前已完成加载（cached 场景）。complete 对失败缓存同样为
+    // true，必须同时确认 naturalWidth > 0，否则会把坏图误报为加载成功。
+    if (img.complete && img.naturalWidth > 0) {
       handleLoading(
         img,
         props.placeholder,
@@ -104,6 +105,7 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
       // React 19 使用 camelCase fetchPriority；SolidJS 直接透传 JSX 属性即可
       alt={props.alt}
       loading={props.loading}
+      fetchpriority={props.fetchpriority}
       width={props.width}
       height={props.height}
       decoding={rawProps.decoding ?? "async"}
@@ -116,6 +118,7 @@ const ImageElement: Component<ImageElementProps> = (rawProps) => {
       ref={handleRef}
       onLoad={(e) => {
         const img = e.currentTarget as HTMLImageElement;
+        props.setShowAltText(false);
         handleLoading(
           img,
           props.placeholder,
