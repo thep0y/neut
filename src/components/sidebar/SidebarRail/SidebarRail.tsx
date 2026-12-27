@@ -13,6 +13,7 @@ export const SidebarRail = (props: SidebarRailProps) => {
       data-sidebar="rail"
       data-slot="sidebar-rail"
       aria-label="Toggle Sidebar"
+      type="button"
       tabindex={-1}
       onClick={(event) => {
         callEventHandler(props.onClick, event);

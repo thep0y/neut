@@ -41,6 +41,7 @@ describe("SidebarMenuButton - 无 tooltip", () => {
     flush();
 
     expect(menuButton().tagName).toBe("BUTTON");
+    expect(menuButton()).toHaveAttribute("type", "button");
     flush();
     expect(menuButton()).toHaveAttribute("data-sidebar", "menu-button");
     flush();
@@ -117,6 +118,15 @@ describe("SidebarMenuButton - 无 tooltip", () => {
     expect(menuButton().tagName).toBe("A");
     flush();
     expect(menuButton()).toHaveAttribute("href", "/home");
+  });
+
+  it("显式 type 可覆盖默认 button 类型", () => {
+    renderButton(() => (
+      <SidebarMenuButton type="submit">提交</SidebarMenuButton>
+    ));
+
+    flush();
+    expect(menuButton()).toHaveAttribute("type", "submit");
   });
 
   it("class 与 classList 参与合并", () => {

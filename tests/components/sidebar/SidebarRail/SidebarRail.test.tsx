@@ -31,6 +31,7 @@ describe("SidebarRail", () => {
     flush();
 
     expect(rail().tagName).toBe("BUTTON");
+    expect(rail()).toHaveAttribute("type", "button");
     flush();
     expect(rail()).toHaveAttribute("data-sidebar", "rail");
     flush();
