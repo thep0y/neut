@@ -75,12 +75,13 @@ export function TabsProvider(
   const [triggerOrder, setTriggerOrder] = createSignal<TriggerEntry[]>([]);
   const rootId = createUniqueId();
   const valueKey = (value: TabsValue) =>
-    String(value).replace(/[^a-zA-Z0-9_-]/g, "_");
+    `${typeof value === "number" ? "n" : "s"}-${encodeURIComponent(String(value))}`;
 
   // 受控优先:props.value 存在时读外部值,否则读内部状态
   const value = (): TabsValue | undefined => props.value ?? internalValue();
 
   const setValue = (next: TabsValue) => {
+    if (value() === next) return;
     // 受控模式:只通知外部,不改本地状态
     if (props.value !== undefined) {
       props.onValueChange?.(next);
