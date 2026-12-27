@@ -37,6 +37,15 @@ export const Toaster: Component<ToasterProps> = (props) => {
     return documentDir();
   };
 
+  // Solid 2 的 merge 允许显式 undefined 覆盖默认值；公共组件需要在这里
+  // 兜底，避免包装组件透传可选 prop 时把 undefined 送进滚动/热键逻辑。
+  const position = () => merged.position ?? "bottom-right";
+  const hotkey = () => merged.hotkey ?? ["altKey", "KeyT"];
+  const visibleToasts = () => merged.visibleToasts ?? 3;
+  const gap = () => merged.gap ?? 14;
+  const ariaLabel = () =>
+    merged.customAriaLabel ?? merged.containerAriaLabel ?? "Notifications";
+
   const sonner = props.store?.useSonner() ?? useSonner();
   const removeToastFromStore = props.store?.removeToast ?? removeToast;
 
@@ -44,10 +53,10 @@ export const Toaster: Component<ToasterProps> = (props) => {
     useToaster({
       toasts: () => sonner.toasts,
       toasterId: () => merged.id,
-      position: () => merged.position,
-      visibleToasts: () => merged.visibleToasts,
+      position,
+      visibleToasts,
       expand: () => merged.expand,
-      hotkey: () => merged.hotkey,
+      hotkey,
     });
 
   return (
@@ -67,8 +76,8 @@ export const Toaster: Component<ToasterProps> = (props) => {
               position={position}
               toasts={visibleToastsForPosition(position)}
               expanded={expanded()}
-              gap={merged.gap}
-              ariaLabel={merged.customAriaLabel ?? merged.containerAriaLabel}
+              gap={gap()}
+              ariaLabel={ariaLabel()}
               offset={merged.offset}
               mobileOffset={merged.mobileOffset}
               style={merged.style}

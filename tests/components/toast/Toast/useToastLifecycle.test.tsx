@@ -289,6 +289,41 @@ describe("useToastLifecycle 自动关闭", () => {
     expect(() => result.pause()).not.toThrow();
   });
 
+  it("loading toast 在 pause 后 resume 不会用 0ms 定时器误触发关闭", () => {
+    const onAutoClose = vi.fn();
+    const { result } = setup({ type: "loading", onAutoClose });
+    flush();
+
+    result.pause("hover");
+    expect(() => result.resume("hover")).not.toThrow();
+    vi.advanceTimersByTime(10_000);
+    flush();
+
+    expect(onAutoClose).not.toHaveBeenCalled();
+    expect(result.animationState()).toBe("open");
+  });
+
+  it("暂停期间改成常驻后，resume 不会沿用旧计时器关闭 toast", () => {
+    const onAutoClose = vi.fn();
+    const { result, setToast } = setup({ onAutoClose }, 1000);
+    flush();
+
+    result.pause("hover");
+    setToast({
+      id: "t1",
+      title: "改为常驻",
+      duration: Infinity,
+      onAutoClose,
+    });
+    flush();
+    result.resume("hover");
+    vi.advanceTimersByTime(10_000);
+    flush();
+
+    expect(onAutoClose).not.toHaveBeenCalled();
+    expect(result.animationState()).toBe("open");
+  });
+
   it("重复 pause 不会重复扣减，未暂停时 resume 是空操作", () => {
     const onAutoClose = vi.fn();
     const { result } = setup({ onAutoClose }, 1000);
@@ -350,6 +385,36 @@ describe("useToastLifecycle 自动关闭", () => {
     vi.advanceTimersByTime(1000);
     flush();
     expect(onAutoClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("挂载时页面已经隐藏，也能暂停并等到可见后继续", () => {
+    const onAutoClose = vi.fn();
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      value: true,
+    });
+    try {
+      setup({ onAutoClose }, 1000);
+      flush();
+
+      vi.advanceTimersByTime(5000);
+      flush();
+      expect(onAutoClose).not.toHaveBeenCalled();
+
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        value: false,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+      vi.advanceTimersByTime(1000);
+      flush();
+      expect(onAutoClose).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        value: false,
+      });
+    }
   });
 
   it("退场计时器在卸载时被清理", () => {

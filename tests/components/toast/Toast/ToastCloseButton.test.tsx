@@ -43,6 +43,21 @@ describe("ToastCloseButton", () => {
     expect(button).toHaveClass("close-extra");
   });
 
+  it("支持传入自定义关闭图标", () => {
+    const { container } = render(() => (
+      <ToastCloseButton
+        icon={<span data-icon="custom-close" />}
+        onClose={vi.fn()}
+      />
+    ));
+
+    flush();
+
+    expect(
+      container.querySelector('[data-icon="custom-close"]'),
+    ).not.toBeNull();
+  });
+
   it("点击回调 onClose", () => {
     const onClose = vi.fn();
     const { container } = render(() => <ToastCloseButton onClose={onClose} />);

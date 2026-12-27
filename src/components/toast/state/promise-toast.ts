@@ -35,7 +35,6 @@ export function createPromiseToast<Data = unknown>(
   let id: string | undefined;
   if (data.loading !== undefined) {
     id = ports.show({
-      ...data,
       type: "loading",
       message: data.loading,
     } as CreateToastInput);
@@ -63,7 +62,8 @@ export function createPromiseToast<Data = unknown>(
     });
   };
 
-  Promise.resolve(typeof promise === "function" ? promise() : promise)
+  Promise.resolve()
+    .then(() => (typeof promise === "function" ? promise() : promise))
     .then((result) => settle("success", result))
     .catch((error) => settle("error", error))
     .finally(() => {

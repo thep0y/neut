@@ -156,6 +156,28 @@ describe("createToast", () => {
     flush();
     expect(getToasts()[0].description).toBe("补充说明");
   });
+
+  it("同 id 更新时保留 dismissible:false，显式传入 true 才覆盖", () => {
+    createToast({ id: "a", message: "一", dismissible: false });
+    flush();
+
+    createToast({ id: "a", message: "二" });
+    flush();
+    expect(getToasts()[0].dismissible).toBe(false);
+
+    createToast({ id: "a", message: "三", dismissible: true });
+    flush();
+    expect(getToasts()[0].dismissible).toBe(true);
+  });
+
+  it("message 缺省且无可更新条目时 title 保持 undefined", () => {
+    const id = createToast({});
+    flush();
+
+    expect(getToasts()[0]?.id).toBe(id);
+    expect(getToasts()[0]?.title).toBeUndefined();
+    expect(getToasts()[0]?.dismissible).toBe(true);
+  });
 });
 
 describe("dismissToast", () => {

@@ -1,5 +1,5 @@
 import { Show } from "solid-js";
-import { isAction, type ToastT } from "./Toast.types";
+import { isAction, type ToastClassnames, type ToastT } from "./Toast.types";
 import { getToastAction } from "./Toast.utils";
 import { ToastActionButton } from "./ToastActionButton";
 import type { JSX } from "@solidjs/web";
@@ -12,12 +12,14 @@ import type { JSX } from "@solidjs/web";
  */
 export function ToastActions(props: {
   toast: ToastT;
+  classes?: ToastClassnames;
   actionButtonStyle?: JSX.CSSProperties;
   cancelButtonStyle?: JSX.CSSProperties;
   onClose: () => void;
 }) {
   const action = () => props.toast.action;
   const cancel = () => props.toast.cancel;
+  const classes = () => ({ ...props.toast.classes, ...props.classes });
 
   return (
     <>
@@ -26,7 +28,7 @@ export function ToastActions(props: {
           <ToastActionButton
             action={entry()}
             variant="action"
-            class={props.toast.classes?.actionButton}
+            class={classes().actionButton}
             style={props.actionButtonStyle}
             onClose={props.onClose}
           />
@@ -38,7 +40,7 @@ export function ToastActions(props: {
           <ToastActionButton
             action={entry()}
             variant="cancel"
-            class={props.toast.classes?.cancelButton}
+            class={classes().cancelButton}
             style={props.cancelButtonStyle}
             onClose={props.onClose}
           />

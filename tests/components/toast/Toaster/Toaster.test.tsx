@@ -550,4 +550,85 @@ describe("Toaster 配置下发", () => {
 
     expect(document.querySelector('[data-icon="ok"]')).not.toBeNull();
   });
+
+  it("toastOptions.classes 下发到 icon / action / cancel / close 子部件", () => {
+    toastApi.success("一", {
+      action: { label: "撤销", onClick: () => {} },
+      cancel: { label: "取消", onClick: () => {} },
+    });
+
+    render(() => (
+      <Toaster
+        closeButton
+        toastOptions={{
+          classes: {
+            icon: "opt-icon",
+            actionButton: "opt-action",
+            cancelButton: "opt-cancel",
+            closeButton: "opt-close",
+          },
+        }}
+      />
+    ));
+    flush();
+
+    expect(document.querySelector('[data-slot="toast-icon"]')).toHaveClass(
+      "opt-icon",
+    );
+    expect(document.querySelector('[data-slot="toast-action"]')).toHaveClass(
+      "opt-action",
+    );
+    expect(document.querySelector('[data-slot="toast-cancel"]')).toHaveClass(
+      "opt-cancel",
+    );
+    expect(document.querySelector('[data-slot="toast-close"]')).toHaveClass(
+      "opt-close",
+    );
+  });
+
+  it("icons.close 可替换关闭按钮图标", () => {
+    addToast("一");
+
+    render(() => (
+      <Toaster
+        closeButton
+        icons={{ close: <span data-icon="close-custom" /> }}
+      />
+    ));
+    flush();
+
+    expect(
+      document.querySelector(
+        '[data-slot="toast-close"] [data-icon="close-custom"]',
+      ),
+    ).not.toBeNull();
+  });
+
+  it("显式 undefined 的 position / hotkey / visibleToasts / gap / ariaLabel 回落到默认值", () => {
+    for (const message of ["一", "二", "三", "四"]) addToast(message);
+
+    render(() => (
+      <Toaster
+        position={undefined}
+        hotkey={undefined}
+        visibleToasts={undefined}
+        gap={undefined}
+        containerAriaLabel={undefined}
+      />
+    ));
+    const [viewport] = viewports();
+    flush();
+
+    expect(viewport).toHaveAttribute("data-position", "bottom-right");
+    expect(viewport.style.gap).toBe("14px");
+    expect(viewport).toHaveAttribute("aria-label", "Notifications");
+    expect(renderedToasts()).toHaveLength(3);
+
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { altKey: true, code: "KeyT" }),
+    );
+    flush();
+    expect(viewport).toHaveClass("flex-col-reverse");
+    expect(renderedToasts()).toHaveLength(4);
+  });
 });
