@@ -33,13 +33,29 @@ export function useItemSizeMeasure(
         );
       };
 
-      measure();
-
-      // 同一个 observer 同时监听两个元素，回调合并触发
+      // 同一个 observer 监听 viewport、track 与首个子项：track 宽度通常等于
+      // viewport，首项自身换列宽（如 basis-1/2 → basis-full）时只有观察它才能重测。
       const ro = new ResizeObserver(measure);
       ro.observe(viewport);
       ro.observe(track);
-      return () => ro.disconnect();
+      let observedItem = track.firstElementChild as HTMLElement | null;
+      if (observedItem) ro.observe(observedItem);
+      measure();
+
+      const mutation = new MutationObserver(() => {
+        const nextItem = track.firstElementChild as HTMLElement | null;
+        if (nextItem !== observedItem) {
+          if (observedItem) ro.unobserve(observedItem);
+          observedItem = nextItem;
+          if (observedItem) ro.observe(observedItem);
+        }
+        measure();
+      });
+      mutation.observe(track, { childList: true });
+      return () => {
+        mutation.disconnect();
+        ro.disconnect();
+      };
     },
   );
 }

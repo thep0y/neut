@@ -1,16 +1,24 @@
-import { For, createMemo } from "solid-js";
+import { For, createMemo, omit } from "solid-js";
 import { cn } from "~/utils";
 import { useCarouselContext } from "../Carousel";
 import type { CarouselDotsProps } from "./CarouselDots.types";
 
 export const CarouselDots = (props: CarouselDotsProps) => {
-  const { currentIndex, itemCount, scrollTo } = useCarouselContext();
-  const dots = createMemo(() =>
-    Array.from({ length: itemCount() }, (_, index) => index),
-  );
+  const { currentIndex, itemCount, scrollTo, visibleCount } =
+    useCarouselContext();
+  const others = omit(props, "class", "aria-label", "dotLabel", "children");
+  const dots = createMemo(() => {
+    const count = itemCount();
+    if (count === 0) return [];
+    return Array.from(
+      { length: Math.max(1, count - visibleCount() + 1) },
+      (_, index) => index,
+    );
+  });
 
   return (
     <div
+      {...others}
       role="group"
       aria-label={props["aria-label"] ?? "Slide navigation"}
       class={[cn("flex items-center justify-center gap-1.5 pt-3", props.class)]}

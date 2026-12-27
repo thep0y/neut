@@ -74,7 +74,7 @@ describe("useCarousel - 可见数影响 canScrollNext", () => {
     expect(api.canScrollNext()).toBe(true);
   });
 
-  it("按四舍五入而不是向下取整计算可见数", () => {
+  it("只把完整显示的 item 计入可见数，并按完整可见数计算边界", () => {
     const { api } = createCarousel();
     api.setItemSize(340);
     api.setViewportSize(1000);
@@ -85,16 +85,16 @@ describe("useCarousel - 可见数影响 canScrollNext", () => {
     api.registerItem();
     flush();
 
-    // 1000 / 340 = 2.94…：round -> 3（3 个 item 刚好占满，不能往后）
-    // 若实现用 floor -> 2，则这里会误判为 true
+    // 1000 / 340 = 2.94…：只有 2 个完整可见，第 3 个右侧仍有 20px 被裁切。
     flush();
-    expect(api.canScrollNext()).toBe(false);
-
-    api.registerItem();
-
-    flush();
-    flush();
+    expect(api.visibleCount()).toBe(2);
     expect(api.canScrollNext()).toBe(true);
+
+    api.scrollNext();
+
+    flush();
+    expect(api.currentIndex()).toBe(1);
+    expect(api.canScrollNext()).toBe(false);
   });
 });
 
@@ -164,6 +164,22 @@ describe("useCarousel - scrollTo", () => {
     expect(api.currentIndex()).toBe(1);
   });
 
+  it("多张可见时非循环最大索引为 count - visibleCount", () => {
+    const { api } = createCarousel();
+    api.setItemSize(340);
+    api.setViewportSize(1000);
+    for (let index = 0; index < 4; index += 1) {
+      api.registerItem();
+      flush();
+    }
+
+    flush();
+    expect(api.visibleCount()).toBe(2);
+    api.scrollTo(99);
+    flush();
+    expect(api.currentIndex()).toBe(2);
+  });
+
   it("循环时负数与越界都环绕到另一端", () => {
     const { api } = createCarousel({ loop: true });
     api.registerItem();
@@ -184,6 +200,24 @@ describe("useCarousel - scrollTo", () => {
     api.scrollTo(4);
     flush();
     expect(api.currentIndex()).toBe(1);
+  });
+
+  it("多张可见时循环只在合法起始位置之间环绕", () => {
+    const { api } = createCarousel({ loop: true });
+    api.setItemSize(340);
+    api.setViewportSize(1000);
+    for (let index = 0; index < 4; index += 1) {
+      api.registerItem();
+      flush();
+    }
+
+    flush();
+    api.scrollTo(3);
+    flush();
+    expect(api.currentIndex()).toBe(0);
+    api.scrollTo(2);
+    flush();
+    expect(api.currentIndex()).toBe(2);
   });
 
   it("没有任何 item 时忽略跳转请求", () => {
@@ -253,5 +287,23 @@ describe("useCarousel - registerItem", () => {
     unregisterB();
     flush();
     expect(api.itemCount()).toBe(0);
+  });
+
+  it("item 数量减少后 currentIndex 自动收敛到新的合法起始索引", () => {
+    const { api } = createCarousel();
+    const cleanups = Array.from({ length: 3 }, () => api.registerItem());
+    flush();
+    api.scrollTo(2);
+    flush();
+    expect(api.currentIndex()).toBe(2);
+
+    cleanups[2]!();
+    flush();
+    expect(api.itemCount()).toBe(2);
+    expect(api.currentIndex()).toBe(1);
+
+    cleanups[1]!();
+    flush();
+    expect(api.currentIndex()).toBe(0);
   });
 });

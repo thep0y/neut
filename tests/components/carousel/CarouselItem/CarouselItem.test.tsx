@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@solidjs/testing-library";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Orientation } from "~/components/carousel/Carousel/Carousel.types";
 import {
   Carousel,
@@ -62,6 +62,35 @@ describe("CarouselItem - slide 语义", () => {
     expect(item(container, 2)).toHaveAttribute("aria-label", "Slide 3");
   });
 
+  it("透传原生属性并允许覆盖 aria-label", () => {
+    const onClick = vi.fn();
+    const { container } = render(() => (
+      <Carousel>
+        <CarouselContent>
+          <CarouselItem
+            index={0}
+            id="slide-a"
+            data-track="a"
+            aria-label="商品详情"
+            style={{ "background-color": "red" }}
+            onClick={onClick}
+          >
+            内容
+          </CarouselItem>
+        </CarouselContent>
+      </Carousel>
+    ));
+    const slide = item(container, 0);
+
+    flush();
+    expect(slide).toHaveAttribute("id", "slide-a");
+    expect(slide).toHaveAttribute("data-track", "a");
+    expect(slide).toHaveAttribute("aria-label", "商品详情");
+    expect(slide.style.backgroundColor).toBe("red");
+    fireEvent.click(slide);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it("未传 index 时使用无编号的 aria-label，但不把 slide 隐藏", () => {
     render(() => (
       <Carousel>
@@ -102,6 +131,14 @@ describe("CarouselItem - 当前项标记", () => {
     expect(item(container, 0)).toHaveAttribute("aria-hidden", "true");
     flush();
     expect(item(container, 1)).toHaveAttribute("aria-hidden", "false");
+  });
+
+  it("不可见 slide 同时标记 inert，避免内部可聚焦元素被 Tab 进入", () => {
+    const { container } = setup({ count: 2 });
+
+    flush();
+    expect(item(container, 0)).not.toHaveAttribute("inert");
+    expect(item(container, 1)).toHaveAttribute("inert");
   });
 });
 

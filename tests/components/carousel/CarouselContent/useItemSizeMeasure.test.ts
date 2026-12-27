@@ -146,7 +146,7 @@ describe("useItemSizeMeasure - 缺失元素", () => {
 });
 
 describe("useItemSizeMeasure - ResizeObserver", () => {
-  it("同时观察 viewport 与 track，尺寸变化后重新测量", () => {
+  it("同时观察 viewport、track 与首个子项，尺寸变化后重新测量", () => {
     const { viewport, track, firstItem } = createElements();
     stubOffsetBox(viewport, { width: 800 });
     stubOffsetBox(firstItem, { width: 200 });
@@ -163,7 +163,7 @@ describe("useItemSizeMeasure - ResizeObserver", () => {
 
     const instance = resizeObserver.instances[0];
     flush();
-    expect(instance.observed).toEqual([viewport, track]);
+    expect(instance.observed).toEqual([viewport, track, firstItem]);
 
     stubOffsetBox(firstItem, { width: 250 });
     stubOffsetBox(viewport, { width: 1000 });
@@ -174,6 +174,115 @@ describe("useItemSizeMeasure - ResizeObserver", () => {
     expect(setItemSize).toHaveBeenLastCalledWith(250);
     flush();
     expect(setViewportSize).toHaveBeenLastCalledWith(1000);
+  });
+
+  it("首个子项替换后重新观察新首项并测量", async () => {
+    const { viewport, track, firstItem, secondItem } = createElements();
+    stubOffsetBox(viewport, { width: 800 });
+    stubOffsetBox(firstItem, { width: 200 });
+    stubOffsetBox(secondItem, { width: 120 });
+    const resizeObserver = stubResizeObserver();
+    const setItemSize = vi.fn();
+
+    renderMeasure({
+      viewport,
+      track,
+      setItemSize,
+      setViewportSize: vi.fn(),
+    });
+    flush();
+    const instance = resizeObserver.instances[0]!;
+    expect(instance.observed).toEqual([viewport, track, firstItem]);
+
+    track.removeChild(firstItem);
+    await Promise.resolve();
+    flush();
+
+    expect(instance.observed).toEqual([viewport, track, secondItem]);
+    expect(setItemSize).toHaveBeenLastCalledWith(120);
+  });
+
+  it("空 track 之后加入首个子项时补观察并测量", async () => {
+    const viewport = document.createElement("div");
+    const track = document.createElement("div");
+    viewport.appendChild(track);
+    const firstItem = stubOffsetBox(document.createElement("div"), {
+      width: 160,
+    });
+    stubOffsetBox(viewport, { width: 640 });
+    const resizeObserver = stubResizeObserver();
+    const setItemSize = vi.fn();
+
+    renderMeasure({
+      viewport,
+      track,
+      setItemSize,
+      setViewportSize: vi.fn(),
+    });
+    flush();
+    const instance = resizeObserver.instances[0]!;
+    expect(instance.observed).toEqual([viewport, track]);
+
+    track.appendChild(firstItem);
+    await Promise.resolve();
+    flush();
+
+    expect(instance.observed).toEqual([viewport, track, firstItem]);
+    expect(setItemSize).toHaveBeenLastCalledWith(160);
+  });
+
+  it("新增兄弟项但首项未变时只重测、不重复观察", async () => {
+    const { viewport, track, firstItem } = createElements();
+    stubOffsetBox(viewport, { width: 800 });
+    stubOffsetBox(firstItem, { width: 200 });
+    const resizeObserver = stubResizeObserver();
+    const setItemSize = vi.fn();
+
+    renderMeasure({
+      viewport,
+      track,
+      setItemSize,
+      setViewportSize: vi.fn(),
+    });
+    flush();
+    const instance = resizeObserver.instances[0]!;
+    const thirdItem = stubOffsetBox(document.createElement("div"), {
+      width: 99,
+    });
+    stubOffsetBox(firstItem, { width: 240 });
+    track.appendChild(thirdItem);
+    await Promise.resolve();
+    flush();
+
+    expect(instance.observed).toEqual([viewport, track, firstItem]);
+    expect(setItemSize).toHaveBeenLastCalledWith(240);
+  });
+
+  it("移除唯一首项后取消观察旧首项", async () => {
+    const viewport = document.createElement("div");
+    const track = document.createElement("div");
+    const firstItem = document.createElement("div");
+    track.appendChild(firstItem);
+    viewport.appendChild(track);
+    stubOffsetBox(viewport, { width: 640 });
+    stubOffsetBox(firstItem, { width: 160 });
+    const resizeObserver = stubResizeObserver();
+
+    renderMeasure({
+      viewport,
+      track,
+      setItemSize: vi.fn(),
+      setViewportSize: vi.fn(),
+    });
+    flush();
+    const instance = resizeObserver.instances[0]!;
+    expect(instance.observed).toEqual([viewport, track, firstItem]);
+
+    track.removeChild(firstItem);
+    await Promise.resolve();
+    flush();
+
+    expect(instance.observed).toEqual([viewport, track]);
   });
 
   it("卸载时断开观察", () => {

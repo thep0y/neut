@@ -27,13 +27,15 @@ export function useKeyboardNavigation(options: KeyboardNavigationOptions) {
     // 轮播内的输入框/可编辑区域自己处理方向键与 Home/End，不能当成翻页。
     if (e.defaultPrevented || isEditableTarget(e.target)) return;
     const isH = orientation() === "horizontal";
-    if ((isH && e.key === "ArrowLeft") || (!isH && e.key === "ArrowUp")) {
+    const rtl =
+      isH &&
+      getComputedStyle(e.currentTarget as HTMLElement).direction === "rtl";
+    const prevKey = rtl ? "ArrowRight" : "ArrowLeft";
+    const nextKey = rtl ? "ArrowLeft" : "ArrowRight";
+    if ((isH && e.key === prevKey) || (!isH && e.key === "ArrowUp")) {
       e.preventDefault();
       scrollPrev();
-    } else if (
-      (isH && e.key === "ArrowRight") ||
-      (!isH && e.key === "ArrowDown")
-    ) {
+    } else if ((isH && e.key === nextKey) || (!isH && e.key === "ArrowDown")) {
       e.preventDefault();
       scrollNext();
     } else if (e.key === "Home") {
