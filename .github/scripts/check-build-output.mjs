@@ -18,6 +18,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "../..");
+const distDir = path.join(root, "dist");
 const positionerEntry = path.join(root, "packages/positioner/dist/index.js");
 const uiEntry = path.join(root, "dist/index.js");
 const uiTypes = path.join(root, "dist/index.d.ts");
@@ -52,7 +53,9 @@ if (!existsSync(positionerEntry)) {
   );
 }
 
-if (existsSync(uiEntry)) {
+if (!existsSync(uiEntry)) {
+  failures.push("找不到 dist/index.js；@neut/ui 根入口缺失。");
+} else {
   const entry = read(uiEntry);
   if (!entry.includes("./components/")) {
     failures.push(
@@ -61,7 +64,9 @@ if (existsSync(uiEntry)) {
   }
 }
 
-if (existsSync(uiTypes) && !read(uiTypes).includes("./components/accordion")) {
+if (!existsSync(uiTypes)) {
+  failures.push("找不到 dist/index.d.ts；@neut/ui 类型入口缺失。");
+} else if (!read(uiTypes).includes("./components/accordion")) {
   failures.push(
     "dist/index.d.ts 不是 @neut/ui 的类型入口，疑似被其他构建覆盖。",
   );
@@ -146,11 +151,63 @@ function collectBuiltJs(dir) {
   return out;
 }
 
+/** 递归收集 dist 下的声明文件 */
+function collectBuiltDts(dir) {
+  const out = [];
+  if (!existsSync(dir)) return out;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...collectBuiltDts(full));
+    } else if (entry.name.endsWith(".d.ts")) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
 for (const file of collectBuiltJs(path.join(root, "dist"))) {
   const source = read(file);
   if (source.includes("node_modules/")) {
     failures.push(
       `${path.relative(root, file)} 引用了 node_modules 物理路径；依赖被打进产物了，必须保持 external。`,
+    );
+  }
+}
+
+// ---- 声明文件不得泄漏源码布局路径或根配置文件 ----
+// 发布包只包含 dist；任何从 dist/**/*.d.ts 出发落到 dist 外的相对引用，在消费者
+// 安装后都解析不到（例如曾出现 ../../packages/positioner/src）。
+const relativeSpecifierRE = /["'](\.\.?\/[^"']+)["']/g;
+for (const file of collectBuiltDts(distDir)) {
+  const source = read(file);
+  for (const match of source.matchAll(relativeSpecifierRE)) {
+    const specifier = match[1];
+    const resolved = path.resolve(path.dirname(file), specifier);
+    const insideDist = path.relative(distDir, resolved);
+    if (insideDist.startsWith("..") || path.isAbsolute(insideDist)) {
+      failures.push(
+        `${path.relative(root, file)} 的声明引用越出 dist：${specifier}`,
+      );
+    }
+  }
+}
+
+const leakedConfigDeclarations = [
+  "dist/vite.config.d.ts",
+  "dist/vite.config.ssr.d.ts",
+  "dist/vite.shared.d.ts",
+  "dist/vitest.config.d.ts",
+  "dist/vitest.setup.d.ts",
+  "dist/playwright.config.d.ts",
+  "dist/packages/positioner/vite.config.d.ts",
+  "dist/packages/positioner/vitest.config.d.ts",
+  "dist/packages/positioner/vitest.setup.d.ts",
+];
+for (const file of leakedConfigDeclarations) {
+  if (existsSync(path.join(root, file))) {
+    failures.push(
+      `${file} 泄漏了构建/测试配置的声明文件，应限制 dts include。`,
     );
   }
 }

@@ -28,12 +28,25 @@ export default defineConfig({
   plugins: [
     dts({
       entryRoot: "src",
+      include: ["src"],
       exclude: [
         "tests/**",
         "vite.config.ts",
         "vitest.config.ts",
         "vitest.setup.ts",
       ],
+      // 与根构建一致：声明诊断默认只打印不失败，必须提升为构建错误，
+      // 否则 check:build 只看 JS 入口，声明缺失会被放过。
+      afterDiagnostic(diagnostics) {
+        const errors = diagnostics.filter(
+          (diagnostic) => diagnostic.category === 1,
+        );
+        if (errors.length > 0) {
+          throw new Error(
+            `positioner 声明文件生成失败：发现 ${errors.length} 个 TypeScript 错误`,
+          );
+        }
+      },
     }),
   ],
 });

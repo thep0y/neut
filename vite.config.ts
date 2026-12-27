@@ -8,9 +8,11 @@ import {
   isLibraryExternal,
   libraryAlias,
   repoRoot,
+  rewritePositionerDtsSpecifiers,
 } from "./vite.shared";
 
 const entries = buildEntries();
+const outDir = path.resolve(repoRoot, "dist");
 
 export default defineConfig({
   resolve: { alias: libraryAlias, conditions: ["solid"] },
@@ -19,9 +21,9 @@ export default defineConfig({
     tailwindcss(),
     dts({
       entryRoot: "src",
-      // 测试用例在 tests/ 下。tsconfig 的 include 含 tests（为了让 tsc 检查测试），
-      // 而 unplugin-dts 会按 tsconfig 的文件列表生成声明，所以这里必须显式排除，
-      // 否则会把 tests/**/*.d.ts 一起发布出去（src/** 的排除保留为兜底）。
+      // tsconfig 的 include 还包含 tests、根配置文件与 packages/positioner/tests；
+      // 这里只生成真正会发布的源码声明，避免把测试或 vite/vitest 配置带进 dist。
+      include: ["src", "packages/positioner/src"],
       exclude: [
         "tests/**",
         "src/**/*.test.ts",
@@ -29,6 +31,15 @@ export default defineConfig({
         "src/**/*.spec.ts",
         "src/**/*.spec.tsx",
       ],
+      // positioner 在 dist 内以 packages/positioner/src 落盘；把声明中按源码
+      // 布局生成的 ../../packages/... 路径改写到包内，保证仅含 dist 的发布包可解析。
+      beforeWriteFile(filePath, content) {
+        if (filePath.endsWith(".map")) return;
+        return {
+          filePath,
+          content: rewritePositionerDtsSpecifiers(filePath, content, outDir),
+        };
+      },
       // unplugin-dts 默认只打印声明错误，不会让 build 失败；这里把诊断提升为
       // 构建错误，避免 TS4058 这类"d.ts 没生成但 build 仍然绿"的问题再次漏掉。
       afterDiagnostic(diagnostics) {
@@ -61,7 +72,7 @@ export default defineConfig({
       output: {
         // 绝对路径：rolldown 的 output.dir 按 process.cwd() 解析，不能假设
         // 构建总是从仓库根启动（positioner 曾因此把 JS 写进根 dist）。
-        dir: path.resolve(repoRoot, "dist"),
+        dir: outDir,
         entryFileNames: "[name].js",
         preserveModules: true,
         preserveModulesRoot: "src",
