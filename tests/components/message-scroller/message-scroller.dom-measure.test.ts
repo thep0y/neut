@@ -239,6 +239,36 @@ describe("createDomMeasure contentBottom", () => {
     spy.mockRestore();
   });
 
+  it("invalidate 后重新读取 padding 样式", () => {
+    const viewport = document.createElement("div");
+    measured(viewport, { top: 0, bottom: 400 });
+    const content = document.createElement("div");
+    const row = document.createElement("div");
+    stubRect(row, { top: 0, bottom: 300 });
+    content.append(row);
+    let padStart = 4;
+    let padEnd = 6;
+    const original = window.getComputedStyle.bind(window);
+    const spy = vi.spyOn(window, "getComputedStyle").mockImplementation(
+      (element: Element) =>
+        ({
+          ...original(element),
+          paddingBlockStart: `${padStart}px`,
+          paddingBlockEnd: `${padEnd}px`,
+        }) as unknown as CSSStyleDeclaration,
+    );
+    const { result } = setup({ viewport, content });
+    flush();
+
+    expect(result.contentBottom()).toBe(306);
+    padStart = 10;
+    padEnd = 20;
+    expect(result.contentBottom()).toBe(306);
+    result.invalidate();
+    expect(result.contentBottom()).toBe(320);
+    spy.mockRestore();
+  });
+
   it("排除 spacer 的高度", () => {
     const viewport = document.createElement("div");
     measured(viewport, { top: 0, bottom: 400 });

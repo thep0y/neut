@@ -97,6 +97,7 @@ export function createScrollCommands(
       return;
     }
     if (auto) options.state.beginAutoScroll();
+    options.state.expectScroll(next);
     viewport.scrollTo({ top: next, behavior });
     options.state.schedule();
   };

@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderHook } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
 import {
   addRowAtOffset,
+  ENGINE_DEFAULTS,
   flushState,
   measured,
   renderEngine,
@@ -8,7 +11,7 @@ import {
   stubResizeObserver,
   syncRow,
 } from "~tests/components/message-scroller/test-utils";
-import { flush } from "solid-js";
+import { useMessageScrollerEngine } from "~/components/message-scroller/useMessageScrollerEngine";
 
 /**
  * 引擎的「跟随 / 让位 / 命令 / spacer」行为。
@@ -153,6 +156,48 @@ describe("useMessageScrollerEngine - 跟随与让位", () => {
 
     expect(fixture.viewport.scrollTop).toBe(600);
     fixture.cleanup();
+  });
+
+  it("autoScroll 动态关闭后不再跟随，并重新暴露向下滚动能力", async () => {
+    const dom = setupDom({
+      scrollTop: 0,
+      scrollHeight: 1300,
+      clientHeight: 400,
+    });
+    const row = addRowAtOffset(dom.content, "m1", {
+      offset: 0,
+      height: 900,
+      scrollTop: 0,
+    });
+    const [autoScroll, setAutoScroll] = createSignal(true);
+    const hook = renderHook(() =>
+      useMessageScrollerEngine(() => ({
+        ...ENGINE_DEFAULTS,
+        autoScroll: autoScroll(),
+      })),
+    );
+    hook.result.setViewport(dom.viewport);
+    hook.result.setContent(dom.content);
+    hook.result.registerItem({ id: "m1", element: row });
+    await flushState();
+    const fixture = { ...hook, row, ...dom };
+    await scrollTo(fixture, 600);
+    flush();
+    expect(hook.result.scrollableEnd()).toBe(false);
+
+    setAutoScroll(false);
+    flush();
+    addRowAtOffset(dom.content, "m2", {
+      offset: 900,
+      height: 300,
+      scrollTop: 600,
+    });
+    await flushState();
+    flush();
+
+    expect(dom.viewport.scrollTop).toBe(600);
+    expect(hook.result.scrollableEnd()).toBe(true);
+    hook.cleanup();
   });
 
   it("触摸移动与键盘滚动键同样让位", async () => {

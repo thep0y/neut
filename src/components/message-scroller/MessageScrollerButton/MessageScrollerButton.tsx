@@ -44,6 +44,8 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
     merged["aria-label"] ??
     (merged.direction === "end" ? "Scroll to end" : "Scroll to start");
   const Component = dynamic(() => merged.component as ValidComponent);
+  const type = () =>
+    String(merged.component) === "button" ? merged.type : undefined;
   const handleClick = (event: MouseEvent & { currentTarget: Element }) => {
     if (!active()) return;
     callEventHandler(merged.onClick, event);
@@ -61,7 +63,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
   return (
     <Component
       {...rest}
-      type={merged.type}
+      type={type()}
       data-slot="message-scroller-button"
       data-direction={merged.direction}
       data-variant={merged.variant}

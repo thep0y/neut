@@ -122,6 +122,7 @@ describe("MessageScrollerButton - 结构与默认值", () => {
     flush();
 
     expect(buttonOf(container)?.tagName).toBe("DIV");
+    expect(buttonOf(container)?.hasAttribute("type")).toBe(false);
   });
 });
 

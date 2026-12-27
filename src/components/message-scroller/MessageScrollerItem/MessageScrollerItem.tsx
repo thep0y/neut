@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { createEffect, createSignal, omit } from "solid-js";
 import { cn, createRefEffect } from "~/utils";
 import { useMessageScrollerContext } from "../message-scroller.context";
 import type { MessageScrollerItemProps } from "../message-scroller.types";
@@ -9,19 +9,27 @@ import type { MessageScrollerItemProps } from "../message-scroller.types";
  */
 export function MessageScrollerItem(props: MessageScrollerItemProps) {
   const ctx = useMessageScrollerContext("MessageScrollerItem");
+  const [element, setElement] = createSignal<HTMLElement>();
+  const ref = createRefEffect((el) => {
+    setElement(el);
+    return () => setElement(undefined);
+  });
+  createEffect(
+    () => ({ element: element(), messageId: props.messageId }),
+    (state) => {
+      if (!state.element) return;
+      return ctx.registerItem({
+        id: state.messageId,
+        element: state.element,
+      });
+    },
+  );
   const rest = omit(props, "class", "messageId", "scrollAnchor");
 
   return (
     <div
       {...rest}
-      ref={createRefEffect((el) => {
-        const unregister = ctx.registerItem({
-          id: props.messageId,
-          element: el,
-        });
-
-        return unregister;
-      })}
+      ref={ref}
       data-slot="message-scroller-item"
       data-message-id={props.messageId}
       data-scroll-anchor={props.scrollAnchor === true ? "true" : "false"}
