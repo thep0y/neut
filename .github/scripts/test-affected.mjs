@@ -43,15 +43,29 @@ import { existsSync, readFileSync } from "node:fs";
 const GLOBAL_TRIGGERS = [
   "vitest.config.ts",
   "vitest.setup.ts",
+  "tests/utils/diagnostics.ts",
   "vite.config.ts",
+  "vite.shared.ts",
+  "packages/positioner/vitest.config.ts",
+  "packages/positioner/vitest.setup.ts",
+  "packages/positioner/tsconfig.json",
+  "packages/positioner/package.json",
   "tsconfig.json",
   "package.json",
   "bun.lock",
   "bun.lockb",
   "biome.json",
   ".github/workflows/pr-check.yml",
-  ".github/scripts/check-no-tracked-effect.mjs",
+  ".github/scripts/check-solid-apis.mjs",
   "TESTING.md",
+];
+
+const ROOT_VITEST = ["vitest", "run"];
+const POSITIONER_VITEST = [
+  "vitest",
+  "run",
+  "--config",
+  "packages/positioner/vitest.config.ts",
 ];
 
 /**
@@ -148,6 +162,23 @@ function testsDependingOnHelpers(helperFiles) {
   return hits;
 }
 
+function runSuite(args, dryRun) {
+  console.log(
+    `\n运行：bunx ${args.join(" ")}${args.includes("--changed") ? "（不校验覆盖率）" : ""}`,
+  );
+  if (dryRun) return 0;
+  const run = spawnSync("bunx", args, { stdio: "inherit" });
+  return run.status ?? 1;
+}
+
+function runAndExit(runs, dryRun) {
+  for (const args of runs) {
+    const status = runSuite(args, dryRun);
+    if (status !== 0) process.exit(status);
+  }
+  process.exit(0);
+}
+
 function main() {
   const { base, dryRun, fallbackFull } = parseArgs(process.argv.slice(2));
 
@@ -175,9 +206,7 @@ function main() {
     console.log(
       `\n${reason} → 跑**全量**测试（覆盖率门禁请用 bun run test:coverage）`,
     );
-    if (dryRun) return;
-    const run = spawnSync("bunx", ["vitest", "run"], { stdio: "inherit" });
-    process.exit(run.status ?? 1);
+    runAndExit([ROOT_VITEST, POSITIONER_VITEST], dryRun);
   }
 
   // 方案：让 vitest 自己按模块图挑（--changed），再补上"改了脚手架"的情况。
@@ -201,16 +230,13 @@ function main() {
     runs.push(["vitest", "run", ...helperDependents]);
   }
   runs.push(["vitest", "run", "--changed", base]);
+  const touchesPositioner = changed.some(
+    (f) =>
+      f.startsWith("packages/positioner/") ||
+      f === "tests/utils/diagnostics.ts",
+  );
+  if (touchesPositioner) runs.push(POSITIONER_VITEST);
 
-  for (const args of runs) {
-    console.log(
-      `\n运行：bunx ${args.join(" ")}${args.includes("--changed") ? "（不校验覆盖率）" : ""}`,
-    );
-    if (dryRun) continue;
-    const run = spawnSync("bunx", args, { stdio: "inherit" });
-    if ((run.status ?? 1) !== 0) process.exit(run.status ?? 1);
-  }
-  if (dryRun) return;
-  process.exit(0);
+  runAndExit(runs, dryRun);
 }
 main();

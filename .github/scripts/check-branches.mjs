@@ -56,15 +56,15 @@ const UNREACHABLE = new Map([
   ],
 
   [
-    "src/components/image/Image.tsx:71",
+    "src/components/image/Image.tsx:80",
     "import.meta.env.PROD 被 Vite 在转换期静态替换；测试环境恒为 DEV，生产侧分支不可达",
   ],
   [
-    "src/components/image/Image.tsx:81",
+    "src/components/image/Image.tsx:90",
     "lcp 只在非 PROD 构建存在；生产构建由 Vite 静态替换后该分支不进入测试覆盖，dev/test 侧恒为真",
   ],
   [
-    "src/components/image/Image.utils.ts:123",
+    "src/components/image/Image.utils.ts:124",
     "import.meta.env.PROD 被 Vite 在转换期静态替换；测试环境恒为 DEV，生产侧 lcp 分支不可达",
   ],
   [
@@ -72,15 +72,15 @@ const UNREACHABLE = new Map([
     "ContextMenuContent 只在 trigger 存在并产生锚点后渲染；trigger()?.id 的 undefined 侧是防御性回退，正常路径不可达",
   ],
   [
-    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:43",
+    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:58",
     "SSR 守卫：typeof document === undefined 只在服务端成立，jsdom 恒有 document",
   ],
   [
-    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:45",
+    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:60",
     "https 分支只在 HTTPS 部署出现；jsdom 的 location.protocol 固定为 http:，测试环境不可达",
   ],
   [
-    "src/components/questionnaire/QuestionnaireInput/QuestionnaireInput.tsx:56",
+    "src/components/questionnaire/QuestionnaireInput/QuestionnaireInput.tsx:57",
     "Input 的 onChange 对文本/数字都回调值而非 Event；Event 分支是兼容旧签名的防御代码，当前组件内不可达",
   ],
   [
@@ -148,7 +148,7 @@ const UNREACHABLE = new Map([
     "DOM 顺序相等时按注册顺序兜底；生产路径中不同节点已由 compareDocumentOrder 分出先后",
   ],
   [
-    "src/components/questionnaire/useQuestionnaireRoot.ts:167",
+    "src/components/questionnaire/useQuestionnaireRoot.ts:178",
     "导航聚焦的兜底：pendingFocus 只在 navigate(name) 且 name 与当前激活项不同时设置，随后 activeName 由派生逻辑跟随到该名字；所有内部导航源（enabled 列表、resolveName）都只产出 enabled 中的名字，因此 state.list 必含该 handle",
   ],
 
@@ -169,15 +169,15 @@ const UNREACHABLE = new Map([
     "末尾 return 0：a===b 与任一方未连接已在上方返回；连接且不同的节点必置 FOLLOWING 或 PRECEDING",
   ],
   [
-    "src/hooks/useScrollLock.ts:111",
+    "src/hooks/useScrollLock.ts:121",
     "重复释放守卫：Solid 的 onCleanup 只触发一次，acquireLock 的释放函数在公开 API 上没有第二次调用入口",
   ],
   [
-    "src/components/radio-group/RadioGroupItem/RadioGroupItem.tsx:69",
+    "src/components/radio-group/RadioGroupItem/RadioGroupItem.tsx:89",
     "只有 item 被移出 radiogroup 才会走 closest 的 null 侧；Solid 委托事件对已移出子树的节点不再分发，单测无法构造",
   ],
   [
-    "src/components/radio-group/RadioGroupItem/RadioGroupItem.tsx:75",
+    "src/components/radio-group/RadioGroupItem/RadioGroupItem.tsx:95",
     "当前 item enabled 才会进入 keydown 分支，同组可用项至少包含自身；空数组仅在元素脱离 DOM 结构时出现",
   ],
   [
@@ -189,11 +189,11 @@ const UNREACHABLE = new Map([
     "middleware 可以不返回 data；当前测试的 middleware 都返回了 data，false 侧是契约允许的防御分支",
   ],
   [
-    "packages/positioner/src/middleware/containing-block-offset.ts:66",
+    "packages/positioner/src/middleware/containing-block-offset.ts:65",
     "window.scrollX 在所有支持的浏览器/jsdom 都是 number，?? pageXOffset 的右侧是旧浏览器兜底",
   ],
   [
-    "packages/positioner/src/middleware/containing-block-offset.ts:70",
+    "packages/positioner/src/middleware/containing-block-offset.ts:69",
     "window.scrollY 在所有支持的浏览器/jsdom 都是 number，?? pageYOffset 的右侧是旧浏览器兜底",
   ],
   [
