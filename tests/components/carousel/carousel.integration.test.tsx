@@ -171,7 +171,7 @@ describe("carousel 整机 - 水平导航", () => {
 
     fireEvent.click(next);
     flush();
-    expect(selected()).toEqual(["false", "false", "true", "false", "false"]);
+    expect(selected()).toEqual(["false", "false", "true"]);
     flush();
     expect([0, 1, 2, 3, 4].map((i) => slideHidden(container, i))).toEqual([
       "true",
@@ -182,6 +182,49 @@ describe("carousel 整机 - 水平导航", () => {
     ]);
     flush();
     expect(next).toBeDisabled();
+  });
+
+  it("多张可见时 dots 只到最后一个合法起始页，End 不会滚出轨道空白", () => {
+    const resizeObserver = stubResizeObserver();
+    const { container } = render(() => <CarouselFixture count={5} />);
+    applyLayout(resizeObserver, container, {
+      itemWidth: 200,
+      viewportWidth: 600,
+    });
+
+    flush();
+    const dots = screen.getAllByRole("button", { name: /^Go to slide/ });
+    expect(dots).toHaveLength(3);
+
+    fireEvent.click(dots[2]!);
+    flush();
+    expect(selected()).toEqual(["false", "false", "true"]);
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-400px, 0, 0);"),
+    );
+
+    const root = container.querySelector("[data-slot=carousel]") as HTMLElement;
+    fireEvent.keyDown(root, { key: "Home" });
+    fireEvent.keyDown(root, { key: "End" });
+    flush();
+    expect(selected()).toEqual(["false", "false", "true"]);
+  });
+
+  it("非整除列宽时轨道位移受最大可滚动距离约束，不露出尾部空白", () => {
+    const resizeObserver = stubResizeObserver();
+    const { container } = render(() => <CarouselFixture count={3} />);
+    applyLayout(resizeObserver, container, {
+      itemWidth: 340,
+      viewportWidth: 1000,
+    });
+
+    flush();
+    fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
+    flush();
+    expect(normalizeTransform(queryTrack(container).style.transform)).toBe(
+      normalizeTransform("transform: translate3d(-20px, 0, 0);"),
+    );
+    expect(screen.getByRole("button", { name: "Next slide" })).toBeDisabled();
   });
 });
 
@@ -575,5 +618,28 @@ describe("carousel 整机 - 键盘导航", () => {
     expect(fireEvent.keyDown(root, { key: "a" })).toBe(true);
     flush();
     expect(selected()).toEqual(["true", "false", "false"]);
+  });
+
+  it("横向 RTL 下左右键方向反转", () => {
+    const { container } = render(() => (
+      <Carousel dir="rtl">
+        <CarouselContent>
+          <CarouselItem index={0}>一</CarouselItem>
+          <CarouselItem index={1}>二</CarouselItem>
+        </CarouselContent>
+        <CarouselDots />
+      </Carousel>
+    ));
+    const root = container.querySelector("[data-slot=carousel]") as HTMLElement;
+    root.style.direction = "rtl";
+
+    flush();
+    fireEvent.keyDown(root, { key: "ArrowLeft" });
+    flush();
+    expect(selected()).toEqual(["false", "true"]);
+
+    fireEvent.keyDown(root, { key: "ArrowRight" });
+    flush();
+    expect(selected()).toEqual(["true", "false"]);
   });
 });

@@ -114,13 +114,20 @@ export function useQuestionnaireChoice(options: Options) {
     const target = event.target as HTMLInputElement;
     const details = createQuestionnaireChangeDetails();
     options.onChange?.(event, details);
+    const controlled = options.checked?.();
     const next = decideChoiceSelectionChange({
       canceled: event.defaultPrevented || details.isCanceled,
-      controlled: options.checked?.(),
+      controlled,
       status: item.status(),
       checked: target.checked,
     });
     if (next !== null) item.setAnswerSelectionFromInteraction(id, next);
+    // 原生控件在 change 前已翻转 checked；受控方若拒绝/规范化变更，
+    // 必须把 DOM 拉回受控值，否则视觉状态与 FormData 都会偏离受控状态。
+    if (controlled !== undefined) {
+      const expected = checkedResolved();
+      if (target.checked !== expected) target.checked = expected;
+    }
   };
 
   /** aria-keyshortcuts：只有"可用且当前勾选"时才附上 Enter 提示 */

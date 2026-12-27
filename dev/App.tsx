@@ -89,7 +89,12 @@ function AppLayout(props: RouteSectionProps) {
 
   return (
     <SidebarProvider>
-      <Sidebar collapsible="offcanvas" class="border-r">
+      <Sidebar
+        collapsible="offcanvas"
+        class="border-r"
+        role="navigation"
+        aria-label="Components"
+      >
         <SidebarHeader>
           <Brand />
         </SidebarHeader>

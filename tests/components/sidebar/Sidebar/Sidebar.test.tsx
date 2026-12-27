@@ -123,6 +123,16 @@ describe("Sidebar - 桌面外壳", () => {
       container.querySelector('[data-slot="sidebar-container"]'),
     ).toHaveClass("fixed", "inset-y-0", "z-10", "hidden", "h-svh");
   });
+
+  it("role 透传到 sidebar-container，而不是被静默丢弃", () => {
+    const { container } = renderSidebar({ role: "navigation" });
+
+    flush();
+
+    expect(
+      container.querySelector('[data-slot="sidebar-container"]'),
+    ).toHaveAttribute("role", "navigation");
+  });
 });
 
 describe("Sidebar - collapsible=none", () => {

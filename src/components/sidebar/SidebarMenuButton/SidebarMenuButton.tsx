@@ -16,6 +16,7 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
   const isActive = () => props.isActive ?? false;
   const variant = () => props.variant ?? "ghost";
   const size = () => props.size ?? "md";
+  const type = () => (component() === "button" ? "button" : undefined);
 
   const others = omit(
     props as unknown as Record<string, unknown>,
@@ -35,6 +36,7 @@ export const SidebarMenuButton = <T extends ValidComponent = "button">(
         data-sidebar="menu-button"
         data-size={size()}
         data-active={isActive() ? "" : undefined}
+        type={type()}
         class={[
           cn(
             sidebarMenuButtonVariants({

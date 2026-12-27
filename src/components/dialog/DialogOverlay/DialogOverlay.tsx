@@ -1,4 +1,4 @@
-import { Show, omit } from "solid-js";
+import { Show, createEffect, omit } from "solid-js";
 import type { DialogOverlayProps } from "./DialogOverlay.types";
 import { callEventHandler, cn, dataBoolean } from "~/utils";
 import { classes } from "./DialogOverlay.styles";
@@ -16,7 +16,17 @@ export const DialogOverlay = (props: DialogOverlayProps) => {
     "internal",
   );
 
-  const { show, open, setOpen } = useDialogContext();
+  const { show, open, setOpen, registerExternalOverlay } = useDialogContext();
+
+  // 同一 Dialog 实例内的手写遮罩登记到根上下文，由 DialogSurface 决定是否渲染内建遮罩。
+  // 使用实例级注册而不是全文档查询，避免多个 Dialog 互相吞掉遮罩。
+  createEffect(
+    () => props.internal,
+    (internal) => {
+      if (internal) return;
+      return registerExternalOverlay();
+    },
+  );
 
   return (
     <Show when={show()}>

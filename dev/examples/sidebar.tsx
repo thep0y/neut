@@ -5,7 +5,6 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
-  SidebarInset,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
@@ -48,12 +47,12 @@ function SidebarBasic() {
           </SidebarGroup>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset class="p-6">
+      <div class="relative flex w-full flex-1 flex-col bg-background p-6">
         <h3 class="text-lg font-semibold">Dashboard</h3>
         <p class="mt-2 text-sm text-muted-foreground">
-          SidebarProvider + Sidebar + SidebarInset compose an app shell.
+          SidebarProvider + Sidebar compose an app shell next to the content.
         </p>
-      </SidebarInset>
+      </div>
     </SidebarProvider>
   );
 }

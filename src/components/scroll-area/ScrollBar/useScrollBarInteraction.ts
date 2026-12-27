@@ -35,6 +35,23 @@ interface ScrollBarInteraction {
   onKeyDown: (event: KeyboardEvent) => void;
 }
 
+const isOrthogonalArrow = (key: string, vertical: boolean) =>
+  vertical
+    ? key === "ArrowLeft" || key === "ArrowRight"
+    : key === "ArrowUp" || key === "ArrowDown";
+
+const resolveKeyboardDelta = (
+  event: KeyboardEvent,
+  pageSize: number,
+  rtl: boolean,
+) => {
+  const delta = keyboardScrollDelta(event.key, pageSize);
+  if (delta === undefined) return undefined;
+  if (!rtl) return delta;
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") return -delta;
+  return delta;
+};
+
 export function useScrollBarInteraction({
   track,
   viewport,
@@ -62,11 +79,13 @@ export function useScrollBarInteraction({
    * 已用变异测试确认删除后所有用例仍通过）。
    */
   const onTrackPointerDown = (event: PointerEvent) => {
+    if (event.button !== 0) return;
     const vp = viewport();
     const el = track();
     if (!vp || !el) return;
 
     const axis = orientation();
+    const rtl = !isVertical(axis) && getComputedStyle(vp).direction === "rtl";
     const target = scrollFromTrackClick(
       axis,
       el.getBoundingClientRect(),
@@ -74,7 +93,7 @@ export function useScrollBarInteraction({
       maxScrollOf(axis, vp),
     );
     vp.scrollTo({
-      [isVertical(axis) ? "top" : "left"]: target,
+      [isVertical(axis) ? "top" : "left"]: rtl ? -target : target,
       behavior: "smooth",
     });
   };
@@ -85,17 +104,21 @@ export function useScrollBarInteraction({
     if (!vp) return;
 
     const axis = orientation();
-    const pageSize = isVertical(axis) ? vp.clientHeight : vp.clientWidth;
-    const delta = keyboardScrollDelta(event.key, pageSize);
+    const vertical = isVertical(axis);
+    if (isOrthogonalArrow(event.key, vertical)) return;
+    const pageSize = vertical ? vp.clientHeight : vp.clientWidth;
+    const rtl = !vertical && getComputedStyle(vp).direction === "rtl";
+    const delta = resolveKeyboardDelta(event, pageSize, rtl);
     if (delta === undefined) return;
 
     event.preventDefault();
-    const scrollSize = isVertical(axis) ? vp.scrollHeight : vp.scrollWidth;
+    const scrollSize = vertical ? vp.scrollHeight : vp.scrollWidth;
     const max = maxScrollOf(axis, vp);
     applyScrollPos(
       axis,
       vp,
-      scrollFromKeyboard(scrollPosOf(axis, vp), delta, max, scrollSize),
+      scrollFromKeyboard(scrollPosOf(axis, vp, rtl), delta, max, scrollSize),
+      rtl,
     );
   };
 

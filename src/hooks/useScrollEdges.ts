@@ -54,7 +54,11 @@ export function useScrollEdges(
   createEffect(
     () => target(),
     (el) => {
-      if (!el) return;
+      if (!el) {
+        setCanScrollUp(false);
+        setCanScrollDown(false);
+        return;
+      }
 
       refreshElement(el);
 

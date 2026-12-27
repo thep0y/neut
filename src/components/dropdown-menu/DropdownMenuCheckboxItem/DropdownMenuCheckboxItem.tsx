@@ -2,6 +2,7 @@ import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
 import { callEventHandler, cn, dataBoolean } from "~/utils";
 import { useMenuCheckableItem } from "~/components/context-menu/context-menu.items";
+import { composeEventHandlers } from "~/components/context-menu/context-menu.utils";
 import {
   dropdownMenuCheckableItemClass,
   dropdownMenuIndicatorClass,
@@ -22,6 +23,8 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
     "closeOnClick",
     "id",
     "onClick",
+    "onPointerEnter",
+    "onPointerMove",
   );
 
   const { entry, checked, handleClick, setElement } = useMenuCheckableItem({
@@ -51,8 +54,12 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
       data-disabled={props.disabled ? "" : undefined}
       aria-disabled={props.disabled ? "true" : undefined}
       onClick={handleClick}
-      onPointerEnter={() => entry.highlight()}
-      onPointerMove={() => entry.highlight()}
+      onPointerEnter={composeEventHandlers(props.onPointerEnter, () =>
+        entry.highlight(),
+      )}
+      onPointerMove={composeEventHandlers(props.onPointerMove, () =>
+        entry.highlight(),
+      )}
       class={cn(dropdownMenuCheckableItemClass, props.class)}
       {...rest}
     >

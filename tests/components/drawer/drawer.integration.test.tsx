@@ -395,6 +395,42 @@ describe("drawer 集成 - 打开与关闭流程", () => {
     expect(popupEl()).not.toHaveAttribute("aria-modal");
   });
 
+  it("modal=false 时不抢焦点，也不拦截 Tab", async () => {
+    render(() => (
+      <Drawer modal={false}>
+        <DrawerTrigger>打开</DrawerTrigger>
+        <DrawerContent>
+          <button type="button" data-testid="inside">
+            内部
+          </button>
+        </DrawerContent>
+      </Drawer>
+    ));
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    outside.focus();
+
+    fireEvent.click(trigger());
+    await nextFrame();
+    flush();
+    expect(document.activeElement).toBe(outside);
+
+    const inside = document.querySelector<HTMLButtonElement>(
+      '[data-testid="inside"]',
+    )!;
+    inside.focus();
+    const tab = new KeyboardEvent("keydown", {
+      key: "Tab",
+      bubbles: true,
+      cancelable: true,
+    });
+    inside.dispatchEvent(tab);
+    flush();
+
+    expect(tab.defaultPrevented).toBe(false);
+    expect(document.activeElement).toBe(inside);
+  });
+
   it("disablePointerDismissal=true 时点击外部不关闭，Esc 仍可关闭", () => {
     const onOpenChange = vi.fn();
     render(() => (

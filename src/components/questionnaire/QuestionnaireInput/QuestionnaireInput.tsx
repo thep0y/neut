@@ -16,6 +16,7 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
     "disabled",
     "onChange",
     "class",
+    "id",
   );
 
   const engine = useQuestionnaireInput({
@@ -40,7 +41,7 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
             el.defaultValue = props.defaultValue;
           }
         }}
-        id={engine.id}
+        id={props.id ?? engine.id}
         type={props.type ?? "text"}
         name={engine.name()}
         form={engine.formValue()}

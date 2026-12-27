@@ -51,9 +51,25 @@ describe("AlertDialogOverlay", () => {
     expect(overlay()).toBeNull();
   });
 
-  it("默认点击遮罩请求关闭（alert 的 Content 会关掉这个默认值）", () => {
+  it("默认点击遮罩不关闭（AlertDialog 默认必须显式选择）", () => {
     const setOpen = vi.fn();
     renderOverlay(undefined, { open: true, show: true, setOpen });
+
+    fireEvent.click(overlay());
+
+    flush();
+
+    expect(setOpen).not.toHaveBeenCalled();
+    flush();
+    expect(overlay()).toBeInTheDocument();
+  });
+
+  it("显式 dismissOnOverlayClick=true 时点击遮罩关闭", () => {
+    const setOpen = vi.fn();
+    renderOverlay(
+      { dismissOnOverlayClick: true },
+      { open: true, show: true, setOpen },
+    );
 
     fireEvent.click(overlay());
 

@@ -121,4 +121,41 @@ describe("Sidebar - 移动端 Sheet", () => {
     flush();
     expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull();
   });
+
+  it("离开移动端断点后 openMobile 自动复位，回到移动端不会自动弹出 Sheet", () => {
+    let listener: ((event: MediaQueryListEvent) => void) | undefined;
+    let matches = true;
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        get matches() {
+          return matches;
+        },
+        media: "(max-width: 767px)",
+        addEventListener: (
+          _event: string,
+          callback: (event: MediaQueryListEvent) => void,
+        ) => {
+          listener = callback;
+        },
+        removeEventListener: () => {},
+      })),
+    );
+    render(() => <MobileSidebar />);
+    flush();
+    fireEvent.click(document.querySelector('[data-testid="open-mobile"]')!);
+    flush();
+    expect(
+      document.querySelector('[data-slot="sheet-content"]'),
+    ).not.toBeNull();
+
+    matches = false;
+    listener?.({ matches: false } as MediaQueryListEvent);
+    flush();
+    matches = true;
+    listener?.({ matches: true } as MediaQueryListEvent);
+    flush();
+
+    expect(document.querySelector('[data-slot="sheet-content"]')).toBeNull();
+  });
 });

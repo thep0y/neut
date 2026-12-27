@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@solidjs/testing-library";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   Carousel,
   CarouselContent,
@@ -75,6 +75,29 @@ describe("CarouselDots - 渲染", () => {
       "justify-center",
       "gap-4",
     );
+  });
+
+  it("透传未消费的原生属性与事件", () => {
+    const onClick = vi.fn();
+    render(() => (
+      <Carousel>
+        <CarouselContent>
+          <CarouselItem index={0}>一</CarouselItem>
+        </CarouselContent>
+        <CarouselDots
+          data-track="dots"
+          style={{ gap: "4px" }}
+          onClick={onClick}
+        />
+      </Carousel>
+    ));
+    const group = screen.getByRole("group", { name: "Slide navigation" });
+
+    flush();
+    expect(group).toHaveAttribute("data-track", "dots");
+    expect(group.style.gap).toBe("4px");
+    screen.getByRole("button", { name: "Go to slide 1" }).click();
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
 

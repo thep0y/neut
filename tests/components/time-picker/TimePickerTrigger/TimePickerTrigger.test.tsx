@@ -109,6 +109,22 @@ describe("TimePickerTrigger - ARIA 与状态", () => {
 
     expect(trigger()).toBeDisabled();
   });
+
+  it("TimePicker 的 dir 透传到触发器", () => {
+    renderTrigger({ dir: "rtl" });
+
+    flush();
+
+    expect(trigger()).toHaveAttribute("dir", "rtl");
+  });
+
+  it("触发器自身 dir 覆盖 TimePicker 的 dir", () => {
+    renderTrigger({ dir: "rtl" }, { dir: "ltr" });
+
+    flush();
+
+    expect(trigger()).toHaveAttribute("dir", "ltr");
+  });
 });
 
 describe("TimePickerTrigger - 变体与透传", () => {

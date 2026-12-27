@@ -76,6 +76,9 @@ export function PopoverContent(props: PopoverContentProps) {
         >
           <div
             id={ctx.contentId}
+            aria-labelledby={ctx.titleId()}
+            aria-describedby={ctx.descriptionId()}
+            aria-modal={ctx.modal() ? "true" : undefined}
             ref={(el) => setContentEl(el)}
             role="dialog"
             tabindex={ctx.modal() ? -1 : undefined}

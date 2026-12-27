@@ -58,6 +58,8 @@ export function createVisibility(options: VisibilityOptions): Visibility {
 
   const visibleIds = new Set<string>();
   let observer: IntersectionObserver | null = null;
+  let observerViewport: HTMLElement | undefined;
+  let observerRootMargin: string | undefined;
   let visibilityFrame: number | null = null;
   let visibilitySubscribers = 0;
 
@@ -122,7 +124,18 @@ export function createVisibility(options: VisibilityOptions): Visibility {
       return;
     }
     const viewport = options.viewport();
+    const rootMargin = `${-(options.options().scrollMargin + options.options().scrollPreviousItemPeek)}px 0px 0px 0px`;
+    // viewport 被替换或阅读留白变化后，旧 observer 的 root/rootMargin 已失效；
+    // 必须重建并重新 observe 已注册行，否则可见性会永远停更。
+    if (
+      observer &&
+      (observerViewport !== viewport || observerRootMargin !== rootMargin)
+    ) {
+      stopObserver();
+    }
     if (!observer && viewport) {
+      observerViewport = viewport;
+      observerRootMargin = rootMargin;
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
@@ -135,7 +148,7 @@ export function createVisibility(options: VisibilityOptions): Visibility {
         },
         {
           root: viewport,
-          rootMargin: `${-(options.options().scrollMargin + options.options().scrollPreviousItemPeek)}px 0px 0px 0px`,
+          rootMargin,
           threshold: [0, 0.01, 0.5, 1],
         },
       );
@@ -163,7 +176,9 @@ export function createVisibility(options: VisibilityOptions): Visibility {
     visibleMessageIds,
     schedule,
     ensureObserver() {
-      if (visibilitySubscribers > 0 && !observer) startObserver();
+      // 即使 observer 已存在也要检查 root/rootMargin 是否过期，由 startObserver
+      // 决定复用还是重建。
+      if (visibilitySubscribers > 0) startObserver();
     },
     observe(element) {
       observer?.observe(element);

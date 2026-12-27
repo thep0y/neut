@@ -11,8 +11,10 @@ export const CarouselContent = (props: CarouselContentProps) => {
 
   const {
     currentIndex,
+    itemCount,
     orientation,
     itemSize,
+    viewportSize,
     setItemSize,
     setViewportSize,
     scrollPrev,
@@ -38,7 +40,10 @@ export const CarouselContent = (props: CarouselContentProps) => {
   const translate = () => {
     // translateX = -(index * itemSize) + dragOffset，写成减法以保留原有
     // 未拖动时的 "-0px" 输出；拖动时 dragOffset 为负表示向左拖。
-    const offset = currentIndex() * itemSize() - drag.dragOffset();
+    // 最大位移受实际内容宽度约束，避免非整除列宽时滚出轨道尾部空白。
+    const maxOffset = Math.max(0, itemCount() * itemSize() - viewportSize());
+    const base = Math.min(currentIndex() * itemSize(), maxOffset);
+    const offset = base - drag.dragOffset();
     return orientation() === "horizontal"
       ? `translate3d(-${offset}px, 0, 0)`
       : `translate3d(0, -${offset}px, 0)`;

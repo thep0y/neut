@@ -1,4 +1,4 @@
-import { For, createMemo, createSignal, omit, merge, untrack } from "solid-js";
+import { For, createMemo, createSignal, omit, untrack } from "solid-js";
 import { cn } from "~/utils";
 import { CalendarMonth } from "./CalendarMonth";
 import { calendarClassNames } from "./Calendar.styles";
@@ -11,6 +11,7 @@ import type {
 import {
   buildMonthOptions,
   buildYearOptions,
+  clampMonth,
   canMoveNext,
   canMovePrev,
 } from "./Calendar.options";
@@ -30,18 +31,9 @@ import type { JSX } from "@solidjs/web";
  * 支持 single、multiple、range 三种模式，以及 label/dropdown 两种标题布局。
  */
 export function Calendar(props: CalendarProps): JSX.Element {
-  // Solid 2 的 merge 会把显式 undefined 当作"覆盖"而不是"没传"，所以
-  // mode / numberOfMonths 这类"调用方常原样透传"的 prop 不放进默认值对象，
-  // 统一由下面的 accessor 用 ?? 归一（等价于原来的 mergeDefaults 语义）。
-  const merged = merge(
-    {
-      showOutsideDays: true,
-      captionLayout: "label" as CalendarProps["captionLayout"],
-      buttonVariant: "ghost" as CalendarProps["buttonVariant"],
-      weekStartsOn: 0 as 0 | 1 | 2 | 3 | 4 | 5 | 6,
-    },
-    props,
-  );
+  // 调用方常把可选 prop 原样透传（显式 undefined）；Solid 2 的 merge 会把它
+  // 当作覆盖默认值，因此默认值统一在下方用 ?? 归一，不放进 merge 默认对象。
+  const merged = props;
 
   const rest = omit(
     merged,
@@ -73,6 +65,13 @@ export function Calendar(props: CalendarProps): JSX.Element {
 
   const mode = (): CalendarMode => merged.mode ?? "single";
   const numberOfMonths = (): number => merged.numberOfMonths ?? 1;
+  const showOutsideDays = (): boolean => merged.showOutsideDays ?? true;
+  const captionLayout = (): "label" | "dropdown" =>
+    merged.captionLayout ?? "label";
+  const buttonVariant = (): CalendarProps["buttonVariant"] =>
+    merged.buttonVariant ?? "ghost";
+  const weekStartsOn = (): 0 | 1 | 2 | 3 | 4 | 5 | 6 =>
+    merged.weekStartsOn ?? 0;
 
   // defaultSelected 只读一次作为初始值，setter 覆盖成用户本地编辑值。
   const [internalSelected, setInternalSelected] =
@@ -99,7 +98,7 @@ export function Calendar(props: CalendarProps): JSX.Element {
   );
 
   const setMonth = (next: Date) => {
-    const value = startOfMonth(next);
+    const value = clampMonth(next, { min: merged.min, max: merged.max });
     if (merged.month === undefined) setInternalMonth(value);
     merged.onMonthChange?.(value);
   };
@@ -163,18 +162,22 @@ export function Calendar(props: CalendarProps): JSX.Element {
               canNext={canNext()}
               showNavigation={slot.index === 0}
               onMoveMonth={moveMonth}
-              captionLayout={merged.captionLayout}
+              captionLayout={captionLayout()}
               localeCode={localeCode()}
               monthOptions={monthOptions}
               yearOptions={yearOptions()}
               onSelectMonth={setMonth}
               showWeekNumber={merged.showWeekNumber}
-              weekStartsOn={merged.weekStartsOn}
+              weekStartsOn={weekStartsOn()}
               mode={mode()}
               selected={selected()}
-              showOutsideDays={merged.showOutsideDays}
+              showOutsideDays={showOutsideDays()}
               dir={merged.dir}
-              buttonVariant={merged.buttonVariant}
+              buttonVariant={buttonVariant()}
+              visibleFrom={() => currentMonth()}
+              visibleTo={() =>
+                addMonths(currentMonth(), monthSlots().length - 1)
+              }
               disabled={merged.disabled}
               min={merged.min}
               max={merged.max}

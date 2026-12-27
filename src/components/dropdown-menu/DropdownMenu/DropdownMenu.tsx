@@ -64,6 +64,12 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
     open,
     finalFocus,
     trigger,
+    isInsideContent: (active) => {
+      for (const el of menuElements) {
+        if (el.contains(active)) return true;
+      }
+      return false;
+    },
   });
 
   const commit = (

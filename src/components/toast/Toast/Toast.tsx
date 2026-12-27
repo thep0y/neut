@@ -167,7 +167,7 @@ function ToastBody(props: {
   icons?: ToastIcons;
   closeButton: boolean;
   closeButtonAriaLabel?: string;
-  classes?: ToastClassnames;
+  classes: ToastClassnames;
   descriptionClass?: string;
   actionButtonStyle?: JSX.CSSProperties;
   cancelButtonStyle?: JSX.CSSProperties;
@@ -175,7 +175,11 @@ function ToastBody(props: {
 }) {
   return (
     <>
-      <ToastIcon toast={props.toast} icons={props.icons} />
+      <ToastIcon
+        toast={props.toast}
+        icons={props.icons}
+        classes={props.classes}
+      />
       <ToastContent
         toast={props.toast}
         classes={props.classes}
@@ -183,6 +187,7 @@ function ToastBody(props: {
       />
       <ToastActions
         toast={props.toast}
+        classes={props.classes}
         actionButtonStyle={props.actionButtonStyle}
         cancelButtonStyle={props.cancelButtonStyle}
         onClose={props.onClose}
@@ -190,7 +195,8 @@ function ToastBody(props: {
       <Show when={isCloseButtonVisible(props.toast, props.closeButton)}>
         <ToastCloseButton
           ariaLabel={props.closeButtonAriaLabel}
-          class={props.toast.classes?.closeButton}
+          class={props.classes.closeButton}
+          icon={props.icons?.close}
           onClose={props.onClose}
         />
       </Show>

@@ -9,32 +9,21 @@ export function useDropdownMenuTrigger(
   ownDisabled: () => boolean,
 ) {
   const ctx = useDropdownMenuContext("DropdownMenuTrigger");
+  const disabled = () => ctx.disabled() || ownDisabled();
 
-  const attachListeners = (el: Element) => {
-    const disabled = () => ctx.disabled() || ownDisabled();
-
-    const onClick = (event: Event) => {
-      if (disabled()) return;
-      ctx.toggle(event);
-    };
-
-    const onKeyDown = (event: Event) => {
-      if (disabled()) return;
-      const e = event as KeyboardEvent;
-      if (!["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) return;
-      e.preventDefault();
-      if (ctx.open()) return;
-      if (e.key === "ArrowUp") ctx.openWithHighlight("last", e);
-      else ctx.openWithHighlight("first", e);
-    };
-
-    el.addEventListener("click", onClick);
-    el.addEventListener("keydown", onKeyDown);
-    return () => {
-      el.removeEventListener("click", onClick);
-      el.removeEventListener("keydown", onKeyDown);
-    };
+  const handleClick = (event: Event) => {
+    if (disabled()) return;
+    ctx.toggle(event);
   };
 
-  return { ctx, attachListeners };
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (disabled()) return;
+    if (!["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) return;
+    event.preventDefault();
+    if (ctx.open()) return;
+    if (event.key === "ArrowUp") ctx.openWithHighlight("last", event);
+    else ctx.openWithHighlight("first", event);
+  };
+
+  return { ctx, handleClick, handleKeyDown };
 }

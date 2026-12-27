@@ -318,3 +318,56 @@ describe("RadioGroup - 缺少 Provider", () => {
     error.mockRestore();
   });
 });
+
+describe("RadioGroup - 表单 reset（回归）", () => {
+  it("非受控 form.reset() 恢复 defaultValue 并同步隐藏字段", async () => {
+    const view = render(() => (
+      <form>
+        <RadioGroup name="size" defaultValue="a">
+          <RadioGroupItem value="a" />
+          <RadioGroupItem value="b" />
+        </RadioGroup>
+      </form>
+    ));
+    flush();
+    const form = view.container.querySelector("form")!;
+    const items = Array.from(
+      view.container.querySelectorAll<HTMLElement>('[role="radio"]'),
+    );
+
+    fireEvent.click(items[1]!);
+    flush();
+    expect(new FormData(form).get("size")).toBe("b");
+
+    form.reset();
+    await Promise.resolve();
+    flush();
+
+    expect(items[0]).toHaveAttribute("aria-checked", "true");
+    expect(items[1]).toHaveAttribute("aria-checked", "false");
+    expect(new FormData(form).get("size")).toBe("a");
+  });
+
+  it("受控 form.reset() 后保持外部受控值", async () => {
+    const view = render(() => (
+      <form>
+        <RadioGroup name="size" value="b">
+          <RadioGroupItem value="a" />
+          <RadioGroupItem value="b" />
+        </RadioGroup>
+      </form>
+    ));
+    flush();
+    const form = view.container.querySelector("form")!;
+
+    form.reset();
+    await Promise.resolve();
+    flush();
+
+    expect(view.container.querySelector('[data-value="b"]')).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    expect(new FormData(form).get("size")).toBe("b");
+  });
+});

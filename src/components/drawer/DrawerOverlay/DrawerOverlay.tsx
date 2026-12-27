@@ -1,5 +1,5 @@
 import { omit } from "solid-js";
-import { cn } from "~/utils";
+import { callEventHandler, cn } from "~/utils";
 import { useDrawerContext } from "../Drawer/Drawer.context";
 import type { DrawerOverlayProps } from "./DrawerOverlay.types";
 
@@ -34,10 +34,7 @@ export function DrawerOverlay(props: DrawerOverlayProps) {
         // 「点遮罩关闭」由 Drawer 根组件在 document 上的 pointerdown 捕获统一处理——
         // 这里再关一次会让一次真实点击产生两次 onOpenChange（pointerdown + click），
         // 而且第二次是在已经关闭之后重复回调。
-        const userOnClick = props.onClick as
-          | ((e: typeof event) => void)
-          | undefined;
-        userOnClick?.(event);
+        callEventHandler(props.onClick, event);
       }}
     />
   );

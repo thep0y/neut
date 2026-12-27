@@ -52,15 +52,14 @@ export function createToastStore(): ToastStore {
       const next: ToastT = {
         ...data,
         id,
-        title: data.message,
-        dismissible: data.dismissible ?? true,
+        // 更新已有 toast 时，未传入的 title/dismissible 必须保留旧值，
+        // 不能在 settle/同 id 更新时把 dismissible:false 重置成 true。
+        title: data.message ?? existing?.title,
+        dismissible: data.dismissible ?? existing?.dismissible ?? true,
       } as ToastT;
 
       if (existing) {
-        Object.assign(existing, next, {
-          title: data.message ?? existing.title,
-          delete: false,
-        });
+        Object.assign(existing, next, { delete: false });
       } else {
         list.push(next);
       }

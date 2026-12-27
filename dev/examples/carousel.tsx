@@ -25,7 +25,7 @@ function Slide(props: { index: number; value: number }) {
 function CarouselBasic() {
   return (
     <div class="w-full max-w-md px-12">
-      <Carousel loop class="w-full">
+      <Carousel loop class="w-full" aria-label="Basic slides">
         <CarouselContent>
           {SLIDES.map((value, index) => (
             <Slide index={index} value={value} />
@@ -41,7 +41,13 @@ function CarouselBasic() {
 function CarouselAutoplay() {
   return (
     <div class="w-full max-w-md">
-      <Carousel autoPlay autoPlayInterval={2500} loop class="w-full">
+      <Carousel
+        autoPlay
+        autoPlayInterval={2500}
+        loop
+        class="w-full"
+        aria-label="Autoplay slides"
+      >
         <CarouselContent>
           {SLIDES.map((value, index) => (
             <Slide index={index} value={value} />
@@ -56,7 +62,12 @@ function CarouselAutoplay() {
 function CarouselVertical() {
   return (
     <div class="w-full max-w-xs py-12">
-      <Carousel orientation="vertical" loop class="w-full">
+      <Carousel
+        orientation="vertical"
+        loop
+        class="w-full"
+        aria-label="Vertical slides"
+      >
         <CarouselContent class="h-64">
           {SLIDES.map((value, index) => (
             <CarouselItem index={index} class="basis-1/2">

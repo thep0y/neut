@@ -5,7 +5,7 @@ import {
   contextWrapper,
   fakeContext,
 } from "~tests/components/message-scroller/test-utils";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * 一行：把 `messageId` / `scrollAnchor` 映射成引擎读取的 data 属性，
@@ -133,6 +133,28 @@ describe("MessageScrollerItem - 与引擎的接线", () => {
       id: undefined,
       element: expect.any(HTMLElement),
     });
+  });
+
+  it("messageId 变化时注销旧 id 并用新 id 重新注册", () => {
+    const [id, setId] = createSignal("m1");
+    const unregister = vi.fn();
+    const registerItem = vi.fn(() => unregister);
+
+    const { container } = render(
+      () => <MessageScrollerItem messageId={id()} />,
+      { wrapper: contextWrapper(fakeContext({ registerItem })) },
+    );
+    flush();
+    const element = container.querySelector(
+      '[data-slot="message-scroller-item"]',
+    );
+    expect(registerItem).toHaveBeenLastCalledWith({ id: "m1", element });
+
+    setId("m2");
+    flush();
+
+    expect(unregister).toHaveBeenCalledTimes(1);
+    expect(registerItem).toHaveBeenLastCalledWith({ id: "m2", element });
   });
 });
 

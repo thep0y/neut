@@ -125,17 +125,15 @@ export function getUnitOptions(
 ): TimePickerOptionMeta[] {
   switch (unit) {
     case "hour": {
-      // 12 小时制直接按展示值 1..12 生成,避免 24h→12h 映射后出现重复项
+      const hours = range(0, 23, config.hourStep);
+      // 12 小时制从 24h 步进集合映射到 1..12 并去重排序，保证 12 点始终可选
       if (config.hourCycle === 12) {
-        return range(1, 12, config.hourStep).map((hour) => ({
-          value: hour,
-          label: pad2(hour),
-        }));
+        const displays = Array.from(
+          new Set(hours.map((hour) => (hour % 12 === 0 ? 12 : hour % 12))),
+        ).sort((a, b) => a - b);
+        return displays.map((hour) => ({ value: hour, label: pad2(hour) }));
       }
-      return range(0, 23, config.hourStep).map((hour) => ({
-        value: hour,
-        label: pad2(hour),
-      }));
+      return hours.map((hour) => ({ value: hour, label: pad2(hour) }));
     }
     case "minute":
       return range(0, 59, config.minuteStep).map((minute) => ({

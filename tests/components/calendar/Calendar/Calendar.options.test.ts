@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildMonthOptions,
   buildYearOptions,
+  clampMonth,
   canMoveNext,
   canMovePrev,
   chunkIntoWeeks,
@@ -224,6 +225,45 @@ describe("buildYearOptions", () => {
       buildYearOptions({ min: D(1, 0, 2030), max: D(1, 0, 2020) }, 2024),
     ).toEqual([]);
   });
+
+  it("只有远期 min 时仍包含 min 所在年份并向后扩展 span", () => {
+    const years = buildYearOptions({ min: new Date(2200, 0, 1) }, 2024, 100);
+    expect(years[0]).toBe(2200);
+    expect(years.at(-1)).toBe(2300);
+  });
+
+  it("只有远期 max 时仍包含 max 所在年份并向前扩展 span", () => {
+    const years = buildYearOptions({ max: new Date(1800, 0, 1) }, 2024, 100);
+    expect(years[0]).toBe(1700);
+    expect(years.at(-1)).toBe(1800);
+  });
+});
+
+describe("clampMonth", () => {
+  it("无 min / max 时只归一到月初", () => {
+    expect(clampMonth(new Date(2024, 5, 18), {})).toEqual(new Date(2024, 5, 1));
+  });
+
+  it("早于 min 所在月时夹到 min 月", () => {
+    expect(
+      clampMonth(new Date(2024, 2, 10), { min: new Date(2024, 5, 15) }),
+    ).toEqual(new Date(2024, 5, 1));
+  });
+
+  it("晚于 max 所在月时夹到 max 月", () => {
+    expect(
+      clampMonth(new Date(2025, 5, 1), { max: new Date(2025, 1, 10) }),
+    ).toEqual(new Date(2025, 1, 1));
+  });
+
+  it("在边界内时保留目标月份", () => {
+    expect(
+      clampMonth(new Date(2024, 7, 20), {
+        min: new Date(2024, 5, 15),
+        max: new Date(2025, 1, 10),
+      }),
+    ).toEqual(new Date(2024, 7, 1));
+  });
 });
 
 describe("canMovePrev", () => {
@@ -392,6 +432,30 @@ describe("isDayDisabled - CalendarDayMatcher", () => {
 
   it("空 matcher 不匹配任何日期", () => {
     expect(isDayDisabled(D(10), { disabled: {} })).toBe(false);
+  });
+
+  it("同时给 before 与 after 时两者都要满足（AND）", () => {
+    const disabled = { after: D(10), before: D(20) };
+    expect(isDayDisabled(D(5), { disabled })).toBe(false);
+    expect(isDayDisabled(D(11), { disabled })).toBe(true);
+    expect(isDayDisabled(D(19), { disabled })).toBe(true);
+    expect(isDayDisabled(D(21), { disabled })).toBe(false);
+  });
+
+  it("from / to 都未定义时不匹配任何日期", () => {
+    expect(isDayDisabled(D(10), { disabled: { from: undefined } })).toBe(false);
+    expect(isDayDisabled(D(10), { disabled: { to: undefined } })).toBe(false);
+  });
+
+  it("matcher 字段显式为 undefined 时不匹配任何日期", () => {
+    const disabled = [
+      { dayOfWeek: undefined },
+      { before: undefined },
+      { after: undefined },
+    ];
+    expect(
+      disabled.every((matcher) => !isDayDisabled(D(10), { disabled: matcher })),
+    ).toBe(true);
   });
 
   it("matcher 不能绕过 min/max 硬边界", () => {

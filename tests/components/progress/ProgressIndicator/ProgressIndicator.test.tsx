@@ -60,4 +60,18 @@ describe("ProgressIndicator", () => {
     flush();
     expect(indicator.id).toBe("i");
   });
+
+  it("用户 style 与宽度合并，不能覆盖内部 width", () => {
+    const { container } = render(() => (
+      <Progress value={25}>
+        <ProgressIndicator style={{ background: "red", width: "10%" }} />
+      </Progress>
+    ));
+    const indicator = indicatorOf(container);
+
+    flush();
+
+    expect(indicator.style.width).toBe("25%");
+    expect(indicator.style.background).toBe("red");
+  });
 });

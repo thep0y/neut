@@ -7,14 +7,14 @@ import { useProgressContext } from "../Progress";
 export const ProgressIndicator = (props: ProgressIndicatorProps) => {
   const { value } = useProgressContext();
 
-  const others = omit(props, "class");
+  const others = omit(props, "class", "style");
 
   return (
     <div
       data-slot="progress-indicator"
       class={[cn(classes, "inset-s-0 h-[inherit]", props.class)]}
       data-progressing={value() > 0 && value() < 100 ? "" : undefined}
-      style={{ width: `${value()}%` }}
+      style={{ ...props.style, width: `${value()}%` }}
       {...others}
     />
   );

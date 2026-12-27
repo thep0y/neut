@@ -1,5 +1,6 @@
 import { createEffect, type Accessor } from "solid-js";
 import { isOverflowElement } from "~/lib";
+import { isInsideFloatingLayer } from "~/utils/floating-layer";
 
 export interface UseScrollLockOptions {
   /**
@@ -12,9 +13,10 @@ export interface UseScrollLockOptions {
 // 多个浮层/嵌套浮层可能同时持锁,用计数避免其中一个关闭就提前恢复页面滚动。
 let lockCount = 0;
 let release: (() => void) | undefined;
-// 各持锁浮层允许滚动的容器选择器。preventScroll 读取的是实时集合,
-// 因此即使某个选择器在锁生效之后才加入,也能立即对它放行。
-const allowedSelectors = new Set<string>();
+// 各持锁浮层允许滚动的容器选择器及引用计数。preventScroll 读取的是实时集合,
+// 内层先关闭时只移除自己那一份,不能继续放行已关闭浮层的容器;
+// 同一选择器被多层同时使用时仍保留直到最后一层释放。
+const allowedSelectors = new Map<string, number>();
 
 /**
  * 页面的滚动容器:html 自己建立了滚动上下文时锁 html,否则锁 body
@@ -38,7 +40,10 @@ function supportsStableScrollbarGutter(): boolean {
 
 function isWithinAllowedScroll(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
-  for (const selector of allowedSelectors) {
+  // Portal 到 body 的浮层（含嵌套且 lockScroll=false 的 Popover/菜单等）都属于
+  // 浮层 UI，锁滚动期间必须允许其内部滚动；不能只依赖该层自己持锁时登记的 selector。
+  if (isInsideFloatingLayer(target)) return true;
+  for (const selector of allowedSelectors.keys()) {
     if (target.closest(selector)) return true;
   }
   return false;
@@ -103,7 +108,12 @@ function lockViewport(): () => void {
 
 function acquireLock(allowedSelector?: string): () => void {
   lockCount += 1;
-  if (allowedSelector) allowedSelectors.add(allowedSelector);
+  if (allowedSelector) {
+    allowedSelectors.set(
+      allowedSelector,
+      (allowedSelectors.get(allowedSelector) ?? 0) + 1,
+    );
+  }
   if (lockCount === 1) release = lockViewport();
 
   let released = false;
@@ -111,6 +121,11 @@ function acquireLock(allowedSelector?: string): () => void {
     if (released) return;
     released = true;
     lockCount -= 1;
+    if (allowedSelector) {
+      const count = allowedSelectors.get(allowedSelector)! - 1;
+      if (count === 0) allowedSelectors.delete(allowedSelector);
+      else allowedSelectors.set(allowedSelector, count);
+    }
     if (lockCount === 0) {
       release?.();
       release = undefined;

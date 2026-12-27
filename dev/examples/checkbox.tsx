@@ -17,11 +17,11 @@ function CheckboxControlled() {
   return (
     <div class="flex items-center gap-2">
       <Checkbox
-        id="checkbox-controlled"
+        id="checkbox-controlled-input"
         checked={checked()}
         onCheckedChange={setChecked}
       />
-      <Label for="checkbox-controlled">
+      <Label for="checkbox-controlled-input">
         Notifications: {checked() ? "on" : "off"}
       </Label>
     </div>
@@ -31,8 +31,8 @@ function CheckboxControlled() {
 function CheckboxDisabled() {
   return (
     <div class="flex items-center gap-2">
-      <Checkbox id="checkbox-disabled" disabled />
-      <Label for="checkbox-disabled">Disabled checkbox</Label>
+      <Checkbox id="checkbox-disabled-input" disabled />
+      <Label for="checkbox-disabled-input">Disabled checkbox</Label>
     </div>
   );
 }

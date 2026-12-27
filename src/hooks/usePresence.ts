@@ -150,6 +150,7 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
         sawStart = true;
         exitAnimationName = (event as AnimationEvent).animationName;
       };
+      let fallback: number | undefined;
       const handleEnd = (event: Event) => {
         // 忽略从子元素冒泡上来的结束事件，只认元素自己播放的那个动画
         if (event.target !== element) return;
@@ -159,12 +160,19 @@ export function usePresence(options: UsePresenceOptions): Accessor<boolean> {
           if (exitAnimationName !== undefined && name !== exitAnimationName)
             return;
         }
+        // 用户回调先执行并 preventDefault 表示接管退场；跳过内部卸载并取消兜底，
+        // 与 AccordionContent 的约定保持一致。
+        if (event.defaultPrevented) {
+          window.clearTimeout(fallback);
+          fallback = undefined;
+          return;
+        }
         setMounted(false);
       };
       if (isAnimation) element.addEventListener("animationstart", handleStart);
       element.addEventListener(eventName, handleEnd);
       const wait = resolveExitWaitMs(element, options.waitFor, fallbackMs);
-      const fallback = window.setTimeout(() => setMounted(false), wait);
+      fallback = window.setTimeout(() => setMounted(false), wait);
       return () => {
         if (isAnimation)
           element.removeEventListener("animationstart", handleStart);

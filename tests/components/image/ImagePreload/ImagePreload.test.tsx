@@ -216,4 +216,84 @@ describe("ImagePreload", () => {
 
     expect(links().length).toBe(count);
   });
+
+  it("多个实例共享同 key 的 preload link，全部卸载后才移除", () => {
+    const attributes = {
+      src: "https://example.com/shared.png",
+      srcSet: undefined,
+      sizes: undefined,
+      crossorigin: undefined,
+      referrerpolicy: undefined,
+      fetchpriority: undefined,
+    };
+    const first = render(() => <ImagePreload imgAttributes={attributes} />);
+    flush();
+    const second = render(() => <ImagePreload imgAttributes={attributes} />);
+    flush();
+
+    expect(links().length).toBe(1);
+
+    first.unmount();
+    flush();
+    expect(links().length).toBe(1);
+
+    second.unmount();
+    flush();
+    expect(links().length).toBe(0);
+  });
+
+  it("crossorigin 等 preload 属性变化时更新 link", () => {
+    const [crossorigin, setCrossorigin] = createSignal<
+      "anonymous" | "use-credentials"
+    >("anonymous");
+    render(() => (
+      <ImagePreload
+        imgAttributes={{
+          src: "https://example.com/attr.png",
+          srcSet: undefined,
+          sizes: undefined,
+          crossorigin: crossorigin(),
+          referrerpolicy: undefined,
+          fetchpriority: "high",
+        }}
+      />
+    ));
+    flush();
+    expect(links()[0]?.getAttribute("crossorigin")).toBe("anonymous");
+
+    setCrossorigin("use-credentials");
+    flush();
+
+    expect(links().length).toBe(1);
+    expect(links()[0]?.getAttribute("crossorigin")).toBe("use-credentials");
+    expect(links()[0]?.getAttribute("fetchpriority")).toBe("high");
+  });
+
+  it("已存在但非本实例创建的 link 不会被卸载清理", () => {
+    const attributes = {
+      src: "https://example.com/preexisting.png",
+      srcSet: undefined,
+      sizes: undefined,
+      crossorigin: undefined,
+      referrerpolicy: undefined,
+      fetchpriority: undefined,
+    };
+    const seed = render(() => <ImagePreload imgAttributes={attributes} />);
+    flush();
+    const clone = links()[0]!.cloneNode(true) as HTMLLinkElement;
+    seed.unmount();
+    flush();
+    document.head.appendChild(clone);
+
+    const view = render(() => <ImagePreload imgAttributes={attributes} />);
+    flush();
+    expect(links().length).toBe(1);
+    expect(links()[0]).toBe(clone);
+
+    view.unmount();
+    flush();
+    expect(links().length).toBe(1);
+    expect(clone.isConnected).toBe(true);
+    clone.remove();
+  });
 });

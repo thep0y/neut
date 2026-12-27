@@ -94,12 +94,12 @@ describe("useResizablePanel 尺寸", () => {
     expect(result.size()).toBe(42);
   });
 
-  it("store 里没有时用 defaultSize 作为 fallback", () => {
+  it("store 里没有时统一使用等权 fallback，不混用百分比与权重", () => {
     const { result } = setup({ sizes: () => ({}) }, { defaultSize: "40%" });
 
     flush();
 
-    expect(result.size()).toBe(40);
+    expect(result.size()).toBe(1);
   });
 
   it("没有 defaultSize 时 fallback 为 1", () => {

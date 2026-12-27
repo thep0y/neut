@@ -1,5 +1,4 @@
 import type { Middleware } from "../types";
-import { getCachedComputedStyle } from "../utils/dom";
 
 const TRANSFORM_STYLE_PROPS = [
   "transform",
@@ -89,47 +88,57 @@ export function containingBlockOffset(): Middleware {
 
 interface AncestorCacheEntry {
   found: Element | null;
-  /** 校验 DOM 结构/内联样式未变，避免缓存跨样式修改陈旧 */
+  /** floating 当时的父节点；元素被移动到别的父树下时必须失效 */
+  rootParent: Element | null;
+  /** 校验 DOM 结构及全部属性（style/class/data-* 等）未变，避免缓存跨样式修改陈旧 */
   path: Array<{
     node: Element;
     parent: Element | null;
-    styleAttr: string | null;
-    classAttr: string | null;
+    attributes: string;
   }>;
 }
 
 const ancestorCache = new WeakMap<Element, AncestorCacheEntry>();
 
+function getAttributesSignature(el: Element): string {
+  return Array.from(el.attributes)
+    .map((attribute) => `${attribute.name}=${attribute.value}`)
+    .join("\u0000");
+}
+
 /** 从 floating 的父节点向上找第一个会重新定义包含块的祖先（含 <html>） */
 function findContainingBlockAncestor(floatingEl: HTMLElement): Element | null {
+  const rootParent = floatingEl.parentElement;
   const cached = ancestorCache.get(floatingEl);
   if (cached) {
-    const valid = cached.path.every(
-      (entry) =>
-        entry.node.parentElement === entry.parent &&
-        entry.node.getAttribute("style") === entry.styleAttr &&
-        entry.node.getAttribute("class") === entry.classAttr,
-    );
+    const valid =
+      cached.rootParent === rootParent &&
+      cached.path.every(
+        (entry) =>
+          entry.node.parentElement === entry.parent &&
+          getAttributesSignature(entry.node) === entry.attributes,
+      );
     if (valid) return cached.found;
   }
 
   const path: AncestorCacheEntry["path"] = [];
-  let node: Element | null = floatingEl.parentElement;
+  let node: Element | null = rootParent;
   let found: Element | null = null;
   while (node) {
     path.push({
       node,
       parent: node.parentElement,
-      styleAttr: node.getAttribute("style"),
-      classAttr: node.getAttribute("class"),
+      attributes: getAttributesSignature(node),
     });
-    if (establishesContainingBlock(getCachedComputedStyle(node))) {
+    // 这里不用 getCachedComputedStyle：data-* 等属性变化可能同帧改变 computed
+    // style，而它的缓存只按 style/class 失效；缓存命中时不会走到这里。
+    if (establishesContainingBlock(getComputedStyle(node))) {
       found = node;
       break;
     }
     node = node.parentElement;
   }
 
-  ancestorCache.set(floatingEl, { found, path });
+  ancestorCache.set(floatingEl, { found, rootParent, path });
   return found;
 }

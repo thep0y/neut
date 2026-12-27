@@ -88,6 +88,88 @@ describe("AccordionContent - 挂载与卸载", () => {
     expect(panel()).toHaveAttribute("hidden", "until-found");
   });
 
+  it("hiddenUntilFound 命中 beforematch 时走正常展开流程并同步状态", () => {
+    const onValueChange = vi.fn();
+    const view = render(() => (
+      <Accordion hiddenUntilFound onValueChange={onValueChange}>
+        <AccordionItem value="a">
+          <AccordionTrigger>标题</AccordionTrigger>
+          <AccordionContent>正文</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const panel = view.container.querySelector<HTMLElement>(
+      '[data-slot="accordion-content"]',
+    )!;
+
+    flush();
+    const event = new Event("beforematch", { bubbles: true, cancelable: true });
+    panel.dispatchEvent(event);
+    flush();
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(onValueChange).toHaveBeenCalledWith(["a"]);
+    expect(panel.getAttribute("data-open")).toBe("true");
+    expect(panel).not.toHaveAttribute("hidden");
+    expect(
+      view.container
+        .querySelector("[data-accordion-trigger]")
+        ?.getAttribute("aria-expanded"),
+    ).toBe("true");
+  });
+
+  it("hiddenUntilFound 的禁用项不会因 beforematch 展开", () => {
+    const onValueChange = vi.fn();
+    const view = render(() => (
+      <Accordion hiddenUntilFound onValueChange={onValueChange}>
+        <AccordionItem value="a" disabled>
+          <AccordionTrigger>标题</AccordionTrigger>
+          <AccordionContent>正文</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const panel = view.container.querySelector<HTMLElement>(
+      '[data-slot="accordion-content"]',
+    )!;
+
+    flush();
+    const event = new Event("beforematch", { bubbles: true, cancelable: true });
+    panel.dispatchEvent(event);
+    flush();
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(panel).toHaveAttribute("hidden", "until-found");
+  });
+
+  it("用户 onBeforeMatch preventDefault 时不再执行内部展开", () => {
+    const onValueChange = vi.fn();
+    const onBeforeMatch = vi.fn((event: Event) => event.preventDefault());
+    const view = render(() => (
+      <Accordion hiddenUntilFound onValueChange={onValueChange}>
+        <AccordionItem value="a">
+          <AccordionTrigger>标题</AccordionTrigger>
+          <AccordionContent onBeforeMatch={onBeforeMatch}>
+            正文
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const panel = view.container.querySelector<HTMLElement>(
+      '[data-slot="accordion-content"]',
+    )!;
+
+    flush();
+    const event = new Event("beforematch", { bubbles: true, cancelable: true });
+    panel.dispatchEvent(event);
+    flush();
+
+    expect(onBeforeMatch).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(true);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(panel).toHaveAttribute("hidden", "until-found");
+  });
+
   it("keepMounted 时收起动画结束也不卸载", () => {
     const { panel, container } = renderContent(
       { value: "a" },
@@ -128,10 +210,35 @@ describe("AccordionContent - 挂载与卸载", () => {
     // 收起时 data-open 已是 false，但仍挂在 DOM 上等待动画
     flush();
     expect(panel()?.getAttribute("data-open")).toBe("false");
+    // 退场动画播放期间不能加 hidden，否则浏览器里 animationend 永远不会触发
+    expect(panel()).not.toHaveAttribute("hidden");
 
     endCollapseAnimation(panel()!);
     flush();
     expect(panel()).toBeNull();
+  });
+
+  it("退场没有收到 animationend 时由兜底定时器卸载", () => {
+    vi.useFakeTimers();
+    try {
+      const { panel, container } = renderContent();
+      const trigger = container.querySelector<HTMLButtonElement>(
+        "[data-accordion-trigger]",
+      )!;
+
+      fireEvent.click(trigger);
+      flush();
+      fireEvent.click(trigger);
+      flush();
+      expect(panel()).not.toBeNull();
+      expect(panel()).not.toHaveAttribute("hidden");
+
+      vi.advanceTimersByTime(350);
+      flush();
+      expect(panel()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("动画名不匹配时保持挂载（只认 accordion-up）", () => {
@@ -304,5 +411,69 @@ describe("AccordionContent - 用户回调与 style", () => {
     expect(onAnimationEnd.mock.calls[0]?.[0]?.defaultPrevented).toBe(true);
     // 用户 preventDefault 后内部不再把 mounted 标记为结束，内容保留。
     expect(panel()).not.toBeNull();
+  });
+
+  it("用户 preventDefault 接管退场后，兜底定时器也不会卸载内容", () => {
+    vi.useFakeTimers();
+    try {
+      const view = render(() => (
+        <Accordion defaultValue={["a"]}>
+          <AccordionItem value="a">
+            <AccordionTrigger>标题</AccordionTrigger>
+            <AccordionContent
+              onAnimationEnd={(event) => event.preventDefault()}
+            >
+              正文
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      ));
+      const panel = () =>
+        view.container.querySelector<HTMLElement>(
+          '[data-slot="accordion-content"]',
+        );
+
+      flush();
+      fireEvent.click(view.container.querySelector("button")!);
+      flush();
+      endCollapseAnimation(panel()!);
+      flush();
+
+      vi.advanceTimersByTime(1000);
+      flush();
+      expect(panel()).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("展开动画结束时用户 preventDefault 不影响内容的正常展开态", () => {
+    const onAnimationEnd = vi.fn((event: Event) => event.preventDefault());
+    const view = render(() => (
+      <Accordion defaultValue={["a"]}>
+        <AccordionItem value="a">
+          <AccordionTrigger>标题</AccordionTrigger>
+          <AccordionContent onAnimationEnd={onAnimationEnd}>
+            正文
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ));
+    const panel = view.container.querySelector<HTMLElement>(
+      '[data-slot="accordion-content"]',
+    )!;
+
+    flush();
+    const event = new Event("animationend", {
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(event, "animationName", { value: "accordion-down" });
+    panel.dispatchEvent(event);
+    flush();
+
+    expect(onAnimationEnd).toHaveBeenCalledTimes(1);
+    expect(panel.getAttribute("data-open")).toBe("true");
+    expect(panel).not.toHaveAttribute("hidden");
   });
 });

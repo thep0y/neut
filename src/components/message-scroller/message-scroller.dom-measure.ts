@@ -29,6 +29,8 @@ export interface DomMeasure {
   contentBottom: () => number;
   /** 最大可滚动距离 */
   maxScrollTop: () => number;
+  /** 让缓存的 padding 失效（尺寸/响应式样式变化后由引擎调用） */
+  invalidate: () => void;
 }
 
 export function createDomMeasure(options: DomMeasureOptions): DomMeasure {
@@ -106,5 +108,8 @@ export function createDomMeasure(options: DomMeasureOptions): DomMeasure {
     itemTopInViewport,
     contentBottom,
     maxScrollTop,
+    invalidate() {
+      paddingEl = undefined;
+    },
   };
 }

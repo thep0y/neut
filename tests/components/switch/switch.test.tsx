@@ -21,6 +21,7 @@ function renderSwitch(
     value?: string;
     onKeyDown?: (event: KeyboardEvent) => void;
     onClick?: (event: MouseEvent) => void;
+    onChange?: (event: Event) => void;
   } = {},
 ) {
   return render(() => (
@@ -35,6 +36,7 @@ function renderSwitch(
       value={props.value}
       onKeyDown={props.onKeyDown}
       onClick={props.onClick}
+      onChange={props.onChange}
     />
   ));
 }
@@ -511,6 +513,7 @@ describe("Switch - 原生表单与可访问名（回归）", () => {
     expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
     flush();
     expect(sw()).toHaveAttribute("aria-checked", "true");
+    expect(document.activeElement).toBe(sw());
     flush();
     expect(hiddenInput().checked).toBe(true);
   });
@@ -623,5 +626,91 @@ describe("Switch - 隐藏 input 的边界", () => {
     flush();
 
     expect(onCheckedChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("Switch - 表单 reset 与事件接线（回归）", () => {
+  it("用户 onChange 在鼠标、键盘与 label 点击时都会触发", () => {
+    const onChange = vi.fn();
+    render(() => (
+      <div>
+        <Switch id="sw-events" onChange={onChange} />
+        <label for="sw-events">Wifi</label>
+      </div>
+    ));
+
+    fireEvent.click(sw());
+    flush();
+    expect(onChange).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(sw(), { key: " " });
+    flush();
+    expect(onChange).toHaveBeenCalledTimes(2);
+
+    fireEvent.click(document.querySelector("label")!);
+    flush();
+    expect(onChange).toHaveBeenCalledTimes(3);
+  });
+
+  it("用户 onChange preventDefault 时不切换并复位原生 input", () => {
+    const onChange = vi.fn((event: Event) => event.preventDefault());
+    renderSwitch({ onChange });
+
+    const input = hiddenInput();
+    input.checked = true;
+    fireEvent(input, new Event("change", { bubbles: true, cancelable: true }));
+    flush();
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(sw()).toHaveAttribute("aria-checked", "false");
+    expect(hiddenInput().checked).toBe(false);
+  });
+
+  it("键盘 Enter 激活也会调用用户 onClick 并切换", () => {
+    const onClick = vi.fn();
+    renderSwitch({ onClick });
+
+    fireEvent.keyDown(sw(), { key: "Enter" });
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(sw()).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("非受控 form.reset() 恢复 defaultChecked 并同步可见状态", async () => {
+    const view = render(() => (
+      <form>
+        <Switch id="sw-reset" name="sw" defaultChecked />
+      </form>
+    ));
+    const form = view.container.querySelector("form")!;
+
+    fireEvent.click(sw());
+    flush();
+    expect(sw()).toHaveAttribute("aria-checked", "false");
+
+    form.reset();
+    await Promise.resolve();
+    flush();
+
+    expect(sw()).toHaveAttribute("aria-checked", "true");
+    expect(hiddenInput().checked).toBe(true);
+    expect(new FormData(form).get("sw")).toBe("on");
+  });
+
+  it("受控 form.reset() 后把原生 input 拉回受控值", async () => {
+    const view = render(() => (
+      <form>
+        <Switch checked />
+      </form>
+    ));
+    const form = view.container.querySelector("form")!;
+
+    form.reset();
+    await Promise.resolve();
+    flush();
+
+    expect(sw()).toHaveAttribute("aria-checked", "true");
+    expect(hiddenInput().checked).toBe(true);
   });
 });

@@ -149,10 +149,9 @@ export function resolveInitialMonth(
     "month" | "defaultMonth" | "selected" | "defaultSelected"
   >,
 ): Date {
-  return (
-    props.month ??
-    props.defaultMonth ??
-    getFirstDate(props.selected ?? props.defaultSelected) ??
-    new Date()
-  );
+  const selectedDate =
+    props.selected !== undefined
+      ? getFirstDate(props.selected)
+      : getFirstDate(props.defaultSelected);
+  return props.month ?? props.defaultMonth ?? selectedDate ?? new Date();
 }

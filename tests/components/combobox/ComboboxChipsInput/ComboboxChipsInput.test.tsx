@@ -6,6 +6,7 @@ import { ComboboxChipsInput } from "~/components/combobox/ComboboxChipsInput/Com
 import { ComboboxContent } from "~/components/combobox/ComboboxContent/ComboboxContent";
 import { ComboboxItem } from "~/components/combobox/ComboboxItem/ComboboxItem";
 import { ComboboxList } from "~/components/combobox/ComboboxList/ComboboxList";
+import { ComboboxTrigger } from "~/components/combobox/ComboboxTrigger/ComboboxTrigger";
 import {
   bySlot,
   comboboxInput,
@@ -23,7 +24,7 @@ import { flush } from "solid-js";
  */
 function renderChipsInput(
   options: Parameters<typeof renderCombobox>[0] = {},
-  inputProps: { placeholder?: string; class?: any } = {},
+  inputProps: Record<string, unknown> = {},
 ): ReturnType<typeof renderCombobox> {
   return renderCombobox(
     { open: true, ...options },
@@ -110,6 +111,30 @@ describe("ComboboxChipsInput", () => {
     flush();
 
     expect(comboboxInput()).toBeDisabled();
+  });
+
+  it("透传 id/name/required 与 aria 命名属性", () => {
+    renderChipsInput(
+      {},
+      {
+        id: "chip-search",
+        name: "tags",
+        required: true,
+        "aria-label": "标签",
+        "aria-labelledby": "tags-label",
+        "aria-describedby": "tags-desc",
+      },
+    );
+
+    flush();
+
+    const input = comboboxInput();
+    expect(input).toHaveAttribute("id", "chip-search");
+    expect(input).toHaveAttribute("name", "tags");
+    expect(input.required).toBe(true);
+    expect(input).toHaveAttribute("aria-label", "标签");
+    expect(input).toHaveAttribute("aria-labelledby", "tags-label");
+    expect(input).toHaveAttribute("aria-describedby", "tags-desc");
   });
 });
 
@@ -318,5 +343,54 @@ describe("ComboboxChipsInput - Backspace 删除 chip（回归）", () => {
     flush();
 
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("ComboboxChipsInput - 点击重新打开与 Trigger 聚焦（回归）", () => {
+  it("关闭状态下点击输入框请求打开面板", () => {
+    const onOpenChange = vi.fn();
+    renderChipsInput({ open: false, onOpenChange });
+
+    fireEvent.click(comboboxInput());
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: "trigger-press" }),
+    );
+  });
+
+  it("打开状态下点击输入框不重复请求打开", () => {
+    const onOpenChange = vi.fn();
+    renderChipsInput({ open: true, onOpenChange });
+
+    fireEvent.click(comboboxInput());
+    flush();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("通过 ComboboxTrigger 打开后焦点移入 chips 输入框", () => {
+    renderCombobox({ defaultOpen: false }, () => (
+      <ComboboxChips>
+        <ComboboxChipsInput placeholder="搜索" />
+        <ComboboxTrigger />
+      </ComboboxChips>
+    ));
+    const trigger = bySlot("combobox-trigger")!;
+
+    trigger.focus();
+    fireEvent.click(trigger);
+    flush();
+
+    expect(document.activeElement).toBe(bySlot("combobox-chip-input"));
+  });
+
+  it("没有 ComboboxChips 锚点时打开也不会报错", () => {
+    renderCombobox({ defaultOpen: true }, () => <ComboboxChipsInput />);
+
+    flush();
+
+    expect(bySlot("combobox-chip-input")).not.toBeNull();
   });
 });

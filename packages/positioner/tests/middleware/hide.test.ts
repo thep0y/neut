@@ -276,6 +276,21 @@ describe("hide - 裁剪祖先", () => {
     }
   });
 
+  it("overflow: clip 祖先同样参与裁剪", () => {
+    const { state, cleanup } = clippedState({
+      overflow: "clip",
+      containerRect: rect(100, 300, 200, 100),
+      referenceRect: rect(120, 500, 50, 20),
+    });
+
+    try {
+      const result = hide({ boundary: VIEWPORT }).fn(state);
+      expect(result.data).toEqual({ referenceHidden: true });
+    } finally {
+      cleanup();
+    }
+  });
+
   it("虚拟参照元素用 contextElement 的裁剪祖先判断", () => {
     const container = document.createElement("div");
     container.style.overflow = "hidden";
@@ -308,5 +323,33 @@ describe("hide - 裁剪祖先", () => {
     expect(hide({ boundary: VIEWPORT }).fn(state).data).toEqual({
       referenceHidden: false,
     });
+  });
+
+  it("escaped 使用 reference 的裁剪祖先边界，而不只是视口", () => {
+    const card = document.createElement("div");
+    card.style.overflow = "hidden";
+    card.getBoundingClientRect = () => asDOMRect(rect(100, 100, 200, 200));
+    const reference = document.createElement("button");
+    reference.getBoundingClientRect = () => asDOMRect(rect(120, 120, 50, 20));
+    card.appendChild(reference);
+    document.body.appendChild(card);
+    const state = middlewareState({
+      x: 400,
+      y: 100,
+      placement: "bottom",
+      reference: rect(120, 120, 50, 20),
+      floating: rect(0, 0, 140, 80),
+    });
+    state.elements.reference = reference;
+
+    try {
+      const result = hide({ boundary: VIEWPORT, strategy: "escaped" }).fn(
+        state,
+      );
+      // floating 在视口内，但完全在卡片裁剪区外
+      expect(result.data).toEqual({ escaped: true });
+    } finally {
+      card.remove();
+    }
   });
 });

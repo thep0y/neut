@@ -241,6 +241,21 @@ describe("Tooltip - 键盘与焦点（跳过延时）", () => {
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
+  it("focus 打开时 onOpenChange 的 details.event 是对应的焦点事件", async () => {
+    const onOpenChange = vi.fn();
+    renderTooltip({ onOpenChange });
+    const focusEvent = new FocusEvent("focus");
+
+    fireEvent(trigger(), focusEvent);
+    await vi.advanceTimersByTimeAsync(0);
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ reason: "focus", event: focusEvent }),
+    );
+  });
+
   it("blur 立即关闭，不等 closeDelay", async () => {
     renderTooltip({ defaultOpen: true, closeDelay: 1000 });
 

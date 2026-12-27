@@ -22,6 +22,8 @@ describe("MessageHeader", () => {
     expect(element.classList.contains("px-3")).toBe(true);
     flush();
     expect(element.classList.contains("text-muted-foreground")).toBe(true);
+    flush();
+    expect(element.classList.contains("self-start!")).toBe(true);
   });
 
   it("ghost 气泡时去掉左右内边距（父级选择器）", () => {

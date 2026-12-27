@@ -16,9 +16,28 @@ const PLACEHOLDERS: Record<string, string> = {
   es: "Elegir una fecha",
 };
 
+const NAV_LABELS: Record<string, { previous: string; next: string }> = {
+  en: { previous: "Previous month", next: "Next month" },
+  zh: { previous: "上个月", next: "下个月" },
+  ja: { previous: "前の月", next: "次の月" },
+  ko: { previous: "이전 달", next: "다음 달" },
+  fr: { previous: "Mois précédent", next: "Mois suivant" },
+  de: { previous: "Vorheriger Monat", next: "Nächster Monat" },
+  es: { previous: "Mes anterior", next: "Mes siguiente" },
+};
+
+function languageOf(locale?: string): string | undefined {
+  return locale?.toLowerCase().split(/[-_]/)[0];
+}
+
 function placeholderFor(locale?: string): string {
-  const language = locale?.toLowerCase().split(/[-_]/)[0] ?? "en";
+  const language = languageOf(locale) ?? "en";
   return PLACEHOLDERS[language] ?? PLACEHOLDERS.en!;
+}
+
+function navLabelsFor(locale?: string): { previous: string; next: string } {
+  const language = languageOf(locale) ?? "en";
+  return NAV_LABELS[language] ?? NAV_LABELS.en!;
 }
 
 /**
@@ -53,6 +72,9 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
     "calendarClass",
     "class",
     "style",
+    "dir",
+    "previousMonthLabel",
+    "nextMonthLabel",
   );
 
   // defaultValue 只读一次作为初始值；null 是受控空值，undefined 才是非受控。
@@ -75,6 +97,7 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
   const localeCode = createMemo(() =>
     typeof props.locale === "string" ? props.locale : props.locale?.code,
   );
+  const navLabels = createMemo(() => navLabelsFor(localeCode()));
 
   // 文档默认值：调用方原样透传可选 prop（`placeholder={props.placeholder}`）时
   // 可能是显式 undefined，这里统一归一
@@ -110,10 +133,11 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
   });
 
   return (
-    <Popover open={open()} onOpenChange={setOpen}>
+    <Popover open={open()} onOpenChange={setOpen} modal>
       <PopoverTrigger
         variant="outline"
         disabled={props.disabled}
+        dir={props.dir}
         data-empty={value() === undefined ? "true" : undefined}
         class={[
           cn(
@@ -133,11 +157,12 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
         side={props.side ?? "bottom"}
         align={props.align ?? "start"}
         sideOffset={props.sideOffset}
+        dir={props.dir}
         class={cn("w-auto p-0", props.contentClass)}
       >
         <Calendar
           mode="single"
-          selected={value()}
+          selected={value() ?? null}
           onSelect={(date) => {
             setValue(date as Date | undefined);
             // 选完日期后关闭浮层，交互上和常见 DatePicker 一致。
@@ -146,6 +171,9 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
           }}
           month={month()}
           onMonthChange={setMonth}
+          dir={props.dir}
+          previousMonthLabel={props.previousMonthLabel ?? navLabels().previous}
+          nextMonthLabel={props.nextMonthLabel ?? navLabels().next}
           min={props.min}
           max={props.max}
           // Solid 2 的 merge 会让显式 undefined 覆盖 Calendar 的默认 true；

@@ -29,7 +29,6 @@ describe("SidebarTrigger", () => {
     ));
 
     flush();
-
     expect(trigger().tagName).toBe("BUTTON");
     flush();
     expect(trigger()).toHaveAttribute("data-sidebar", "trigger");
@@ -93,6 +92,34 @@ describe("SidebarTrigger", () => {
     expect(document.cookie).toContain("sidebar_state=false");
 
     clearCookies();
+  });
+
+  it("移动端图标跟随 openMobile 状态", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: true,
+        media: "(max-width: 767px)",
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      })),
+    );
+    render(() => (
+      <SidebarProvider>
+        <SidebarTrigger aria-label="切换" />
+      </SidebarProvider>
+    ));
+    flush();
+    expect(trigger().querySelector("svg")).toHaveClass("lucide-panel-right");
+
+    fireEvent.click(trigger());
+    flush();
+    expect(trigger().querySelector("svg")).toHaveClass("lucide-panel-left");
+
+    fireEvent.click(trigger());
+    flush();
+    expect(trigger().querySelector("svg")).toHaveClass("lucide-panel-right");
+    vi.unstubAllGlobals();
   });
 
   it("用户 onClick preventDefault 时取消侧边栏切换", () => {

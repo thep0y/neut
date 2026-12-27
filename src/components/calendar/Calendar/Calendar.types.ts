@@ -8,7 +8,7 @@ export interface DateRange {
   to?: Date;
 }
 
-export type CalendarSelected = Date | Date[] | DateRange | undefined;
+export type CalendarSelected = Date | Date[] | DateRange | null | undefined;
 
 export interface CalendarClassNames {
   root?: string;
@@ -49,7 +49,7 @@ export type CalendarDayMatcher =
 export interface CalendarProps extends BaseProps {
   /** 选择模式，默认 'single' */
   mode?: CalendarMode;
-  /** 受控选中值；不传则内部自管理 */
+  /** 受控选中值；null 表示受控空值；不传/undefined 则内部自管理 */
   selected?: CalendarSelected;
   defaultSelected?: CalendarSelected;
   onSelect?: (selected: CalendarSelected) => void;

@@ -5,7 +5,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "~/components/input-group";
-import { cn } from "~/utils";
+import { cn, createRefEffect } from "~/utils";
 import { useNumberInputHandlers } from "./useNumberInputHandlers";
 import { useNumberInputModel } from "./useNumberInputModel";
 import type { NumberInputProps } from "./NumberInput.types";
@@ -52,6 +52,19 @@ export function NumberInput(props: NumberInputProps): JSX.Element {
         />
       </InputGroupAddon>
       <InputGroupInput
+        ref={createRefEffect((el) => {
+          const form = el.form;
+          if (!form) return () => {};
+          const onReset = () => {
+            // 等浏览器完成原生 reset 后再同步模型与可见文本，避免被 reset 默认行为覆盖。
+            queueMicrotask(() => {
+              model.reset();
+              el.value = model.text();
+            });
+          };
+          form.addEventListener("reset", onReset);
+          return () => form.removeEventListener("reset", onReset);
+        })}
         id={props.id}
         role="spinbutton"
         inputmode="decimal"

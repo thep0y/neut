@@ -15,6 +15,7 @@ import type {
   ContextMenuSide,
 } from "../context-menu.types";
 import { ContextMenuPopupContext } from "../context-menu.context";
+import { useContextMenuPortal } from "../ContextMenuPortal/ContextMenuPortal.context";
 import {
   getContextMenuTransformOrigin,
   resolveContextMenuDataSide,
@@ -59,7 +60,7 @@ interface ContextMenuPopupSurfaceProps {
   /** 是否把 hide 中间件的 referenceHidden 用于隐藏定位层（Dropdown 使用） */
   consumeHide?: boolean;
   /** Portal 挂载容器，默认 body */
-  container?: HTMLElement;
+  container?: Element | ShadowRoot;
 }
 
 /**
@@ -71,6 +72,7 @@ interface ContextMenuPopupSurfaceProps {
  */
 export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
   const runtime = props.runtime;
+  const container = props.container ?? useContextMenuPortal();
   // 菜单类浮层：有 data-closed 动画时等 animationend，没有动画（jsdom、
   // 用户禁用动画）就立即卸载，避免为不存在的动画白等 300ms。
   const mounted = usePresence({
@@ -117,7 +119,7 @@ export function ContextMenuPopupSurface(props: ContextMenuPopupSurfaceProps) {
 
   return (
     <Show when={mounted()}>
-      <Portal mount={props.container}>
+      <Portal mount={container}>
         <div
           ref={createRefEffect((el) => {
             runtime.setPositionerEl(el);

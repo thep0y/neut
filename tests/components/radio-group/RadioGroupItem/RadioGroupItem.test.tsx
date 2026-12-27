@@ -45,6 +45,45 @@ describe("RadioGroupItem - 外部 Label", () => {
       "true",
     );
   });
+
+  it("外部 Label 的 id 会成为 item 的 aria-labelledby", () => {
+    const view = render(() => (
+      <RadioGroup defaultValue="a">
+        <RadioGroupItem id="radio-b" value="b" />
+        <Label for="radio-b">选项 B</Label>
+      </RadioGroup>
+    ));
+    const item = view.container.querySelector('[data-value="b"]')!;
+    const label = view.container.querySelector('[data-slot="label"]')!;
+
+    flush();
+
+    expect(label.id).not.toBe("");
+    expect(item).toHaveAttribute("aria-labelledby", label.id);
+  });
+
+  it("显式 aria-label / aria-labelledby 优先于外部 Label 自动关联", () => {
+    const view = render(() => (
+      <RadioGroup defaultValue="a">
+        <RadioGroupItem value="a" id="radio-a" aria-label="选项 A" />
+        <Label for="radio-a">A 标签</Label>
+        <RadioGroupItem
+          value="b"
+          id="radio-b"
+          aria-label="选项 B"
+          aria-labelledby="custom-label"
+        />
+        <Label for="radio-b">B 标签</Label>
+      </RadioGroup>
+    ));
+    const itemA = view.container.querySelector('[data-value="a"]')!;
+    const itemB = view.container.querySelector('[data-value="b"]')!;
+
+    flush();
+
+    expect(itemA).not.toHaveAttribute("aria-labelledby");
+    expect(itemB).toHaveAttribute("aria-labelledby", "custom-label");
+  });
 });
 
 describe("RadioGroupItem - 渲染", () => {
@@ -157,6 +196,17 @@ describe("RadioGroupItem - 点击选中", () => {
     flush();
 
     expect(item("a").getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("点击已选中项不重复触发 onValueChange", () => {
+    const onValueChange = vi.fn();
+    const { item } = renderGroup({ defaultValue: "a", onValueChange });
+
+    item("a").click();
+    flush();
+
+    expect(item("a").getAttribute("aria-checked")).toBe("true");
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it("onValueChange 收到新值", () => {

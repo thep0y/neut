@@ -109,7 +109,8 @@ export function SelectContent(props: SelectContentProps) {
   // 关闭态默认卸载整个 Portal，避免 200 项年份下拉在关闭后仍常驻整棵选项树。
   // SelectValue 的已选 label 由 labelCache 保留（unregisterItem 不删缓存）；
   // 只有显式 deferItems 保留"首次挂载后常驻"的预热语义。
-  const canUnmount = () => !props.deferItems;
+  // 传了 items 时关闭态可卸载选项；没传 items 时需要保留挂载来维持已注册 label。
+  const canUnmount = () => ctx.itemsProvided() && !props.deferItems;
 
   return (
     <Show when={ctx.open() || !canUnmount()}>

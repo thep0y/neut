@@ -1,5 +1,6 @@
 import { cn } from "~/utils";
 import { X } from "@lucide/solid";
+import type { JSX } from "@solidjs/web";
 import type { ToastT } from "./Toast.types";
 
 /**
@@ -9,6 +10,7 @@ import type { ToastT } from "./Toast.types";
 export function ToastCloseButton(props: {
   ariaLabel?: string;
   class?: string;
+  icon?: JSX.Element;
   onClose: () => void;
 }) {
   return (
@@ -22,7 +24,7 @@ export function ToastCloseButton(props: {
       )}
       onClick={(): void => props.onClose()}
     >
-      <X class="size-3.5" />
+      {props.icon ?? <X class="size-3.5" />}
     </button>
   );
 }

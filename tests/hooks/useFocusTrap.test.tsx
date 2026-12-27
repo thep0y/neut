@@ -184,6 +184,35 @@ describe("useFocusTrap - Tab 循环", () => {
     dispose();
   });
 
+  it("跳过 tabindex=-1 的原生控件", () => {
+    const { surface, dispose } = setupTrap();
+    const first = surface.querySelector<HTMLButtonElement>("#first")!;
+    first.tabIndex = -1;
+
+    surface.focus();
+    const event = pressTab(surface);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(surface.querySelector("#middle"));
+    dispose();
+  });
+
+  it("跳过位于 inert 祖先内的按钮", () => {
+    const { surface, dispose } = setupTrap();
+    const first = surface.querySelector<HTMLElement>("#first")!;
+    const wrapper = document.createElement("div");
+    wrapper.setAttribute("inert", "");
+    surface.insertBefore(wrapper, first);
+    wrapper.appendChild(first);
+    surface.focus();
+
+    const event = pressTab(surface);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(surface.querySelector("#middle"));
+    dispose();
+  });
+
   it("checkVisibility=true 但布局矩形为空时仍跳过", () => {
     const { surface, dispose } = setupTrap();
     const first = surface.querySelector<HTMLElement>("#first")!;

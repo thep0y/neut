@@ -11,8 +11,8 @@ export const AspectRatio = (props: AspectRatioProps) => {
       data-slot="aspect-ratio"
       class={[cn(classes, props.class)]}
       {...others}
-      // 放在 spread 之后：用户 style 里其它属性可以生效，但 --ratio 必须保留。
-      style={{ "--ratio": props.ratio, ...(props.style as object) }}
+      // 用户 style 的其它属性生效，但显式 ratio 必须最后写入，避免被 --ratio 覆盖。
+      style={{ ...(props.style as object), "--ratio": props.ratio }}
     >
       {props.children}
     </div>

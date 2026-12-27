@@ -199,6 +199,7 @@ export function createAnchoring(options: AnchoringOptions): Anchoring {
     scheduleVisibility: options.scheduleVisibility,
     commitState: options.commitState,
     capturePrependAnchor,
+    invalidateMeasure: options.measure.invalidate,
   });
   const handleResize = resizeActions.handleResize;
   const syncAfterScroll = resizeActions.syncAfterScroll;

@@ -9,7 +9,7 @@ import {
 
 function ToggleUsage() {
   return (
-    <Toggle aria-label="Toggle bookmark" size="sm" variant="outline">
+    <Toggle size="sm" variant="outline">
       <Bookmark class="group-aria-pressed/toggle:fill-foreground" />
       Bookmark
     </Toggle>
@@ -19,11 +19,11 @@ function ToggleUsage() {
 function ToggleOutline() {
   return (
     <div class="flex flex-wrap items-center gap-2">
-      <Toggle variant="outline" aria-label="Toggle italic">
+      <Toggle variant="outline">
         <Italic />
         Italic
       </Toggle>
-      <Toggle variant="outline" aria-label="Toggle bold">
+      <Toggle variant="outline">
         <Bold />
         Bold
       </Toggle>
@@ -33,7 +33,7 @@ function ToggleOutline() {
 
 function ToggleText() {
   return (
-    <Toggle aria-label="Toggle italic">
+    <Toggle>
       <Italic />
       Italic
     </Toggle>
@@ -43,13 +43,13 @@ function ToggleText() {
 function ToggleSizes() {
   return (
     <div class="flex flex-wrap items-center gap-2">
-      <Toggle variant="outline" aria-label="Toggle small" size="sm">
+      <Toggle variant="outline" size="sm">
         Small
       </Toggle>
-      <Toggle variant="outline" aria-label="Toggle default" size="default">
+      <Toggle variant="outline" size="default">
         Default
       </Toggle>
-      <Toggle variant="outline" aria-label="Toggle large" size="lg">
+      <Toggle variant="outline" size="lg">
         Large
       </Toggle>
     </div>
@@ -59,10 +59,10 @@ function ToggleSizes() {
 function ToggleDisabled() {
   return (
     <div class="flex flex-wrap items-center gap-2">
-      <Toggle aria-label="Toggle disabled" disabled>
+      <Toggle disabled>
         Disabled
       </Toggle>
-      <Toggle variant="outline" aria-label="Toggle disabled outline" disabled>
+      <Toggle variant="outline" disabled>
         Disabled
       </Toggle>
     </div>
@@ -85,12 +85,7 @@ function ToggleRtl() {
   return (
     <div class="flex flex-col items-center gap-4">
       <LanguageSwitch language={language} onChange={setLanguage} />
-      <Toggle
-        aria-label="Toggle bookmark"
-        size="sm"
-        variant="outline"
-        dir={t().dir}
-      >
+      <Toggle size="sm" variant="outline" dir={t().dir}>
         <Bookmark class="group-aria-pressed/toggle:fill-foreground" />
         {t().label}
       </Toggle>

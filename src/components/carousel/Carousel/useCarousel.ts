@@ -2,7 +2,7 @@ import { createSignal } from "solid-js";
 import type { CarouselOptions } from "./Carousel.types";
 
 export function useCarousel(opts: CarouselOptions) {
-  const [currentIndex, setCurrentIndex] = createSignal(0);
+  const [rawIndex, setRawIndex] = createSignal(0);
   const [itemCount, setItemCount] = createSignal(0);
   const [itemSize, setItemSize] = createSignal(0);
   const [viewportSize, setViewportSize] = createSignal(0);
@@ -10,17 +10,26 @@ export function useCarousel(opts: CarouselOptions) {
   const loop = () => opts.loop ?? false;
   const orientation = () => opts.orientation ?? "horizontal";
 
+  /** 显示索引用派生访问器收敛：item 数量减少或可见数变化后自动回到合法范围。 */
+  const currentIndex = () => {
+    const count = itemCount();
+    if (count === 0) return 0;
+    if (loop()) {
+      const positions = Math.max(1, count - visibleCount() + 1);
+      return ((rawIndex() % positions) + positions) % positions;
+    }
+    return Math.max(0, Math.min(rawIndex(), count - visibleCount()));
+  };
+
   /**
    * 视口内能完整显示的 item 数量。
-   * itemSize > 0 时才能计算，否则回退到 1（保守估计）。
-   * 使用 Math.round 而非 Math.floor：
-   *   浮点测量误差（如 333.33px × 3 ≠ 1000px）可能导致
-   *   floor 少算一个，round 能消除亚像素误差。
+   * 用 floor 而不是 round：部分露出的 item 不能被当成完整可见，否则会把
+   * 被裁切的尾部判成已显示而提前禁用翻页。未测量时保守回退到 1。
    */
   const visibleCount = () => {
     const iSize = itemSize();
     if (iSize <= 0) return 1;
-    return Math.round(viewportSize() / iSize);
+    return Math.max(1, Math.floor(viewportSize() / iSize));
   };
 
   const canScrollPrev = () => loop() || currentIndex() > 0;
@@ -32,9 +41,12 @@ export function useCarousel(opts: CarouselOptions) {
     const count = itemCount();
     if (count === 0) return;
     if (loop()) {
-      setCurrentIndex(((index % count) + count) % count);
+      // 循环时只在“合法起始位置”之间环绕，避免滚到末尾后露出一屏空白。
+      const positions = Math.max(1, count - visibleCount() + 1);
+      setRawIndex(((index % positions) + positions) % positions);
     } else {
-      setCurrentIndex(Math.max(0, Math.min(index, count - 1)));
+      const maxStart = Math.max(0, count - visibleCount());
+      setRawIndex(Math.max(0, Math.min(index, maxStart)));
     }
   };
 

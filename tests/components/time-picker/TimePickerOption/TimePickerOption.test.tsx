@@ -149,4 +149,15 @@ describe("TimePickerOption - 点击", () => {
 
     expect(onParentClick).toHaveBeenCalledTimes(1);
   });
+
+  it("disabled 时点击不触发 onSelect", () => {
+    const onSelect = vi.fn();
+    renderOption({ value: 3, disabled: true, onSelect });
+
+    fireEvent.click(screen.getByRole("option"));
+
+    flush();
+
+    expect(onSelect).not.toHaveBeenCalled();
+  });
 });

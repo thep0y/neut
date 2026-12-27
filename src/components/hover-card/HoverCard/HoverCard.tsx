@@ -1,5 +1,5 @@
 import { createMemo, createSignal, createUniqueId } from "solid-js";
-import { useHoverIntent } from "~/hooks";
+import { useEscapeLayer, useHoverIntent } from "~/hooks";
 import { HoverCardContext } from "../hover-card.context";
 import { createChangeEventDetails } from "~/utils";
 import type {
@@ -73,6 +73,13 @@ export function HoverCard(props: HoverCardProps): JSX.Element {
   ) => intent.closeImmediate(reason, event);
 
   const keepOpen = intent.keepOpen;
+
+  // 悬停打开的卡片焦点通常不在 trigger 上，trigger 的 keydown 收不到 Escape；
+  // 与 Tooltip 一样用共享 Escape 层兜底，同时允许焦点在卡片内容内时关闭。
+  useEscapeLayer({
+    enabled: open,
+    onEscape: (event) => closeImmediate("escape-key", event),
+  });
 
   const ctx: HoverCardContextValue = {
     open,

@@ -180,6 +180,24 @@ describe("usePresence 退场", () => {
     expect(result()).toBe(false);
   });
 
+  it("animationend 被 preventDefault 时跳过卸载并取消兜底定时器", () => {
+    const element = document.createElement("div");
+    element.addEventListener("animationend", (event) => event.preventDefault());
+    const { result, setVisible } = setup({ visible: true, element });
+
+    setVisible(false);
+    flush();
+    element.dispatchEvent(
+      new Event("animationend", { bubbles: true, cancelable: true }),
+    );
+    flush();
+    expect(result()).toBe(true);
+
+    vi.advanceTimersByTime(EXIT_FALLBACK_MS * 2);
+    flush();
+    expect(result()).toBe(true);
+  });
+
   it("被抢占时跳过退场动画立即卸载", () => {
     const element = document.createElement("div");
     const {

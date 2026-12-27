@@ -15,6 +15,12 @@ export function ComboboxInput(props: {
   disabled?: boolean;
   showClear?: boolean;
   class?: string;
+  id?: string;
+  name?: string;
+  required?: boolean;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
   "aria-invalid"?: string | boolean;
   children?: JSX.Element;
 }) {
@@ -44,6 +50,20 @@ export function ComboboxInput(props: {
     return current !== "";
   };
 
+  const ariaInvalid = () => {
+    const value = local["aria-invalid"];
+    if (typeof value === "boolean") return value ? "true" : "false";
+    if (
+      value === "true" ||
+      value === "false" ||
+      value === "grammar" ||
+      value === "spelling"
+    ) {
+      return value;
+    }
+    return undefined;
+  };
+
   return (
     <InputGroup
       ref={createRefEffect((el) => {
@@ -68,6 +88,12 @@ export function ComboboxInput(props: {
         }}
         // combobox 语义：输入框是 combobox 本体，浮层里的列表是它的 listbox
         role="combobox"
+        id={props.id}
+        name={props.name}
+        required={props.required}
+        aria-label={props["aria-label"]}
+        aria-labelledby={props["aria-labelledby"]}
+        aria-describedby={props["aria-describedby"]}
         aria-expanded={dataBoolean(ctx.open())}
         aria-controls={ctx.open() ? ctx.listId : undefined}
         aria-autocomplete="list"
@@ -75,16 +101,7 @@ export function ComboboxInput(props: {
         aria-activedescendant={activeOptionId()}
         placeholder={local.placeholder}
         disabled={disabled()}
-        aria-invalid={
-          local["aria-invalid"] === true
-            ? "true"
-            : local["aria-invalid"] === false
-              ? "false"
-              : local["aria-invalid"] === "grammar" ||
-                  local["aria-invalid"] === "spelling"
-                ? local["aria-invalid"]
-                : undefined
-        }
+        aria-invalid={ariaInvalid()}
         value={ctx.inputValue()}
         onInput={(value, event) => {
           const next = String(value);

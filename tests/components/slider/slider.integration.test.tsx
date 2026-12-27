@@ -51,6 +51,20 @@ describe("Slider 组合行为", () => {
     expect(onValueChange).toHaveBeenCalledWith(25, expect.anything());
   });
 
+  it("pointerdown 后把焦点移到被操作的 thumb", () => {
+    const slider = setup({ defaultValue: 20 });
+    slider.layout();
+
+    fireEvent.pointerDown(slider.control(), {
+      button: 0,
+      pointerId: 1,
+      clientX: 50,
+    });
+    flush();
+
+    expect(document.activeElement).toBe(slider.thumbs()[0]);
+  });
+
   it("RTL：根节点带 dir，指针从右往左递增", () => {
     const onValueChange = vi.fn();
     const slider = setup({ defaultValue: 0, dir: "rtl", onValueChange });

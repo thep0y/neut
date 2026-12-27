@@ -45,8 +45,8 @@ export const FieldError = (props: FieldErrorProps) => {
   createEffect(
     () => (resolved() ? id() : undefined),
     (next) => {
-      field?.registerError(next);
-      return () => field?.registerError(undefined);
+      if (next === undefined) return;
+      return field?.registerError(next);
     },
   );
 

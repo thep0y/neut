@@ -95,12 +95,18 @@ export function Popover(props: PopoverProps): JSX.Element {
   };
 
   const contentId = `popover-${createUniqueId()}`;
+  const [titleId, setTitleId] = createSignal<string>();
+  const [descriptionId, setDescriptionId] = createSignal<string>();
 
   const ctx: PopoverContextValue = {
     open,
     disabled,
     modal,
     contentId,
+    titleId,
+    setTitleId,
+    descriptionId,
+    setDescriptionId,
     reference,
     setReference,
     floating,

@@ -27,6 +27,8 @@ export function fakeDialogContext(overrides: FakeDialogContextOverrides = {}) {
     open,
     show,
     setSurface: () => {},
+    hasExternalOverlay: () => false,
+    registerExternalOverlay: () => () => {},
     setOpen: (next: boolean) => {
       setOpen(next);
       overrides.setOpen?.(next);

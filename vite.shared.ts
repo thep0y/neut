@@ -44,6 +44,37 @@ export const libraryAlias = {
 };
 
 /**
+ * positioner 源码经 preserveModules 输出到 dist/packages/positioner/src，
+ * 但 unplugin-dts 会按源码布局生成指向 dist 外的相对路径。
+ * 写声明文件前，把这类路径按“声明文件的最终输出位置”重算到 dist 内。
+ */
+const POSITIONER_SOURCE_SPECIFIER =
+  /(["'])((?:\.\.\/)+packages\/positioner\/src(?:\/[^"']*)?)\1/g;
+
+export function rewritePositionerDtsSpecifiers(
+  filePath: string,
+  content: string,
+  outDir: string,
+): string {
+  const fileDir = path.dirname(filePath);
+  return content.replace(
+    POSITIONER_SOURCE_SPECIFIER,
+    (_match, quote: string, specifier: string) => {
+      const suffix = specifier.slice(
+        specifier.indexOf("packages/positioner/src"),
+      );
+      const target = path.resolve(outDir, suffix);
+      let relativePath = path
+        .relative(fileDir, target)
+        .split(path.sep)
+        .join("/");
+      if (!relativePath.startsWith(".")) relativePath = `./${relativePath}`;
+      return `${quote}${relativePath}${quote}`;
+    },
+  );
+}
+
+/**
  * 依赖外置判定：positioner 打进产物，源码内部模块打进产物，
  * 其余 node_modules 依赖保持 external（由消费者安装）。
  */

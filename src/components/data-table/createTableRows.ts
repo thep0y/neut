@@ -41,7 +41,7 @@ export function createTableRows<TData>(options: {
         options.getVisibleColumns().map((column) => {
           const columnId = column.id;
           const cached = cellCache.get(columnId);
-          if (cached) return cached;
+          if (cached?.column === column) return cached;
           const cell: Cell<TData> = {
             id: `${id}:${columnId}`,
             column,

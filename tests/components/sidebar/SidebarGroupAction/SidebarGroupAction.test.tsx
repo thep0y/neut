@@ -16,6 +16,7 @@ describe("SidebarGroupAction", () => {
     flush();
 
     expect(action().tagName).toBe("BUTTON");
+    expect(action()).toHaveAttribute("type", "button");
     flush();
     expect(action()).toHaveAttribute("data-sidebar", "group-action");
     flush();
@@ -49,6 +50,7 @@ describe("SidebarGroupAction", () => {
     flush();
 
     expect(action().tagName).toBe("A");
+    expect(action()).not.toHaveAttribute("type");
     flush();
     expect(action()).toHaveAttribute("href", "/new");
 

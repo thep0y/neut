@@ -277,6 +277,24 @@ describe("TooltipGroup - 组内抢占", () => {
     expect(slideLayer.style.transition).toContain("transform 150ms");
   });
 
+  it("键盘 focus 立即打开时也抢占并关闭正在悬停的旧 tooltip", async () => {
+    renderTwoTooltips();
+    fireEvent.pointerEnter(triggers()[0]!);
+    await vi.advanceTimersByTimeAsync(0);
+    flush();
+    expect(contents()).toHaveLength(1);
+    stubRect(floatingElement(), { top: 300, bottom: 320, height: 20 });
+
+    fireEvent.focus(triggers()[1]!);
+    await vi.advanceTimersByTimeAsync(0);
+    flush();
+
+    expect(contents()).toHaveLength(1);
+    expect(contents()[0]).toHaveTextContent("提示二");
+    expect(triggers()[0]).toHaveAttribute("data-state", "closed");
+    expect(triggers()[1]).toHaveAttribute("data-state", "open");
+  });
+
   it("旧浮层矩形全为 0 时放弃滑入，新 tooltip 仍走自己的 openDelay", async () => {
     renderTwoTooltips(300);
     fireEvent.pointerEnter(triggers()[0]!);

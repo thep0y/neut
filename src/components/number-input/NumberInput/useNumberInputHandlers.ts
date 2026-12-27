@@ -20,13 +20,16 @@ export function useNumberInputHandlers(
   };
 
   const handleBlur = (event?: FocusEvent) => {
-    // 必须先取用户敲进去的文本再改 focused：置为 false 会让"外部值变化则同步文本"
-    // 的 effect 同步跑起来，把 text 改写成 format(value())，于是这里就会解析
-    // 一个被覆盖过的字符串（自定义 format 时甚至直接解析失败、把输入清空）
     const raw = model.text();
     const valueBeforeCommit = model.value();
+    const edited = model.draft() !== undefined;
     model.setFocused(false);
     model.setDraft(undefined);
+    // 没编辑过（例如自定义 format 显示 5%，只是聚焦后失焦）或只读时不能重新解析显示文本。
+    if (props().readOnly || !edited) {
+      model.setRejected(null);
+      return;
+    }
     const parsed = model.parse(raw);
     if (parsed === null) {
       if (valueBeforeCommit !== null) model.commit(null, "blur", event);
@@ -78,7 +81,8 @@ export function useNumberInputHandlers(
       }
       case "Escape":
         event.preventDefault();
-        model.setDraft(model.format(model.value()));
+        model.setRejected(null);
+        model.setDraft(undefined);
         break;
       default:
         break;

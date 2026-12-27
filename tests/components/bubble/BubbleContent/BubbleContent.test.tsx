@@ -117,6 +117,28 @@ describe("BubbleContent - 多态", () => {
     expect(link.getAttribute("rel")).toBe("noreferrer");
   });
 
+  it("component=button 缺省 type=button，放在表单里点击不会提交", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
+    const onClick = vi.fn();
+    const { getByRole } = render(() => (
+      <form onSubmit={onSubmit}>
+        <BubbleContent component="button" onClick={onClick}>
+          发送
+        </BubbleContent>
+      </form>
+    ));
+    const button = getByRole("button", { name: "发送" });
+
+    flush();
+
+    expect(button).toHaveAttribute("type", "button");
+    await user.click(button);
+    flush();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it("多态路径同样合并 class 与 classList，内置类名保留", () => {
     const { container } = render(() => (
       <BubbleContent

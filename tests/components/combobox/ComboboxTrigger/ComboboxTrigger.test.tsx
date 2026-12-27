@@ -6,6 +6,7 @@ import { ComboboxList } from "~/components/combobox/ComboboxList/ComboboxList";
 import { ComboboxTrigger } from "~/components/combobox/ComboboxTrigger/ComboboxTrigger";
 import { bySlot, renderCombobox } from "../test-utils";
 import { flush } from "solid-js";
+import type { JSX } from "@solidjs/web";
 
 /**
  * `ComboboxTrigger`：弹层（Popup）模式的按钮触发器。
@@ -19,10 +20,11 @@ function renderTrigger(
     class?: any;
     "aria-label"?: string;
   } = {},
+  children: JSX.Element | null = "选择水果",
 ) {
   return renderCombobox({ ...options }, () => (
     <>
-      <ComboboxTrigger {...triggerProps}>选择水果</ComboboxTrigger>
+      <ComboboxTrigger {...triggerProps}>{children}</ComboboxTrigger>
       <ComboboxContent>
         <ComboboxList>
           {(item: string) => <ComboboxItem value={item}>{item}</ComboboxItem>}
@@ -115,7 +117,7 @@ describe("ComboboxTrigger", () => {
 
 describe("ComboboxTrigger - 可访问名称", () => {
   it("默认 aria-label=Toggle options（图标按钮必须有名称）", () => {
-    renderTrigger();
+    renderTrigger({}, {}, null);
 
     flush();
 
@@ -123,6 +125,15 @@ describe("ComboboxTrigger - 可访问名称", () => {
       "aria-label",
       "Toggle options",
     );
+  });
+
+  it("有可见 children 时不输出默认 aria-label，由内容提供名称", () => {
+    renderTrigger();
+
+    flush();
+
+    expect(bySlot("combobox-trigger")).not.toHaveAttribute("aria-label");
+    expect(bySlot("combobox-trigger")).toHaveTextContent("选择水果");
   });
 
   it("用户 aria-label 覆盖默认值", () => {

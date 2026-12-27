@@ -35,17 +35,16 @@ export function hide(options: HideOptions = {}): Middleware {
       const { padding = 0, strategy = "referenceHidden" } = options;
       const boundary =
         options.boundary ?? getViewportBoundary(positionStrategy, padding);
+      const referenceElement =
+        elements.reference instanceof Element
+          ? elements.reference
+          : (elements.reference as VirtualElement | undefined)?.contextElement;
 
       const data: HideData = {};
 
       if (strategy === "referenceHidden") {
         // 视觉边界 = 视口边界 ∩ 所有裁剪祖先。只看视口会把「在滚动容器里
         // 已被裁掉、但坐标仍在视口内」的 trigger 当成可见，浮层就会悬空。
-        const referenceElement =
-          elements.reference instanceof Element
-            ? elements.reference
-            : (elements.reference as VirtualElement | undefined)
-                ?.contextElement;
         const clippingRect = getClippingRect(
           referenceElement,
           boundary,
@@ -61,11 +60,19 @@ export function hide(options: HideOptions = {}): Middleware {
       }
 
       if (strategy === "escaped") {
+        // escaped 表示 floating 已完全离开 reference 所在的可见边界
+        //（视口 ∩ reference 的裁剪祖先），不是仅比较视口；否则卡片内被裁剪的
+        // trigger 即使浮层还留在视口里也不会被判为 escaped。
+        const clippingRect = getClippingRect(
+          referenceElement,
+          boundary,
+          positionStrategy,
+        );
         const escaped =
-          x + rects.floating.width <= boundary.x ||
-          y + rects.floating.height <= boundary.y ||
-          x >= boundary.x + boundary.width ||
-          y >= boundary.y + boundary.height;
+          x + rects.floating.width <= clippingRect.x ||
+          y + rects.floating.height <= clippingRect.y ||
+          x >= clippingRect.x + clippingRect.width ||
+          y >= clippingRect.y + clippingRect.height;
         data.escaped = escaped;
       }
 

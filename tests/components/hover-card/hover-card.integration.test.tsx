@@ -459,6 +459,127 @@ describe("HoverCard - 键盘与焦点（跳过延时）", () => {
   });
 });
 
+describe("HoverCard - 悬停打开后的关闭路径（回归）", () => {
+  it("悬停打开后焦点在页面其他位置时 Escape 也能关闭", async () => {
+    const onOpenChange = vi.fn();
+    renderCard({ delay: 0, onOpenChange });
+
+    fireEvent.pointerEnter(trigger());
+    await vi.advanceTimersByTimeAsync(0);
+    flush();
+    expect(trigger()).toHaveAttribute("data-state", "open");
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    await vi.advanceTimersByTimeAsync(0);
+    flush();
+
+    expect(trigger()).toHaveAttribute("data-state", "closed");
+    expect(onOpenChange).toHaveBeenLastCalledWith(
+      false,
+      expect.objectContaining({ reason: "escape-key" }),
+    );
+  });
+
+  it("焦点在卡片内容内时 Escape 同样关闭", () => {
+    renderCard({ defaultOpen: true });
+    flush();
+    const link = document.createElement("a");
+    link.href = "#detail";
+    content()!.appendChild(link);
+    link.focus();
+
+    fireEvent.keyDown(link, { key: "Escape" });
+    flush();
+
+    expect(trigger()).toHaveAttribute("data-state", "closed");
+  });
+
+  it("焦点离开卡片到页面外部时关闭，移到空目标也关闭", () => {
+    renderCard({ defaultOpen: true });
+    flush();
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+
+    fireEvent(
+      content()!,
+      new FocusEvent("focusout", {
+        bubbles: true,
+        cancelable: true,
+        relatedTarget: outside,
+      }),
+    );
+    flush();
+    expect(trigger()).toHaveAttribute("data-state", "closed");
+
+    renderCard({ defaultOpen: true });
+    flush();
+    const surfaces = document.querySelectorAll('[role="dialog"]');
+    const second = surfaces[surfaces.length - 1]!;
+    fireEvent(
+      second,
+      new FocusEvent("focusout", {
+        bubbles: true,
+        cancelable: true,
+        relatedTarget: null,
+      }),
+    );
+    flush();
+    expect(
+      document.querySelectorAll('[data-slot="hover-card-trigger"]')[1],
+    ).toHaveAttribute("data-state", "closed");
+  });
+
+  it("焦点仍在卡片内或移回 trigger 时保持打开", () => {
+    renderCard({ defaultOpen: true });
+    flush();
+    const inner = document.createElement("button");
+    content()!.appendChild(inner);
+
+    fireEvent(
+      content()!,
+      new FocusEvent("focusout", {
+        bubbles: true,
+        cancelable: true,
+        relatedTarget: inner,
+      }),
+    );
+    flush();
+    expect(trigger()).toHaveAttribute("data-state", "open");
+
+    fireEvent(
+      content()!,
+      new FocusEvent("focusout", {
+        bubbles: true,
+        cancelable: true,
+        relatedTarget: trigger(),
+      }),
+    );
+    flush();
+    expect(trigger()).toHaveAttribute("data-state", "open");
+  });
+
+  it("用户 onFocusOut 调用 preventDefault 时跳过关闭", () => {
+    const onFocusOut = vi.fn((event: FocusEvent) => event.preventDefault());
+    renderCard({ defaultOpen: true, contentProps: { onFocusOut } });
+    flush();
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+
+    fireEvent(
+      content()!,
+      new FocusEvent("focusout", {
+        bubbles: true,
+        cancelable: true,
+        relatedTarget: outside,
+      }),
+    );
+    flush();
+
+    expect(onFocusOut).toHaveBeenCalledTimes(1);
+    expect(trigger()).toHaveAttribute("data-state", "open");
+  });
+});
+
 describe("HoverCard - 内容可交互（keepOpen）", () => {
   it("鼠标移入内容会取消待关闭计时", async () => {
     stubViewport();

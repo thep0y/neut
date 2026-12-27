@@ -4,7 +4,7 @@ import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireChoice } from "~/components/questionnaire/QuestionnaireChoice";
 import { QuestionnaireItem } from "~/components/questionnaire/QuestionnaireItem";
 import type { JSX } from "@solidjs/web";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * QuestionnaireChoice：固定选项 = 视觉隐藏的原生 radio/checkbox + 自绘指示器 +
@@ -175,6 +175,42 @@ describe("QuestionnaireChoice - 选中态", () => {
     expect(input().checked).toBe(false);
     flush();
     expect(label()).toHaveAttribute("data-unchecked");
+  });
+
+  it("受控 checked=false 时拒绝点击变更，并回滚原生 checked", () => {
+    renderChoice({ choice: { checked: false } });
+    flush();
+
+    fireEvent.click(input());
+    flush();
+
+    expect(input().checked).toBe(false);
+    expect(label()).toHaveAttribute("data-unchecked");
+  });
+
+  it("受控点击后父级同步更新 checked，状态跟随新值", () => {
+    const [checked, setChecked] = createSignal(false);
+    render(() => (
+      <Questionnaire>
+        <QuestionnaireItem name="q1">
+          <QuestionnaireChoice
+            value="a"
+            checked={checked()}
+            onChange={() => setChecked(true)}
+          >
+            选项 A
+          </QuestionnaireChoice>
+        </QuestionnaireItem>
+      </Questionnaire>
+    ));
+    flush();
+
+    fireEvent.click(input());
+    flush();
+
+    expect(checked()).toBe(true);
+    expect(input().checked).toBe(true);
+    expect(label()).toHaveAttribute("data-checked");
   });
 
   it("点击未选中项后选中并回调 onChange", () => {

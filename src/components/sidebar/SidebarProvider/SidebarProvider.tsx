@@ -1,4 +1,11 @@
-import { createMemo, createSignal, onSettled, omit, merge } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  onSettled,
+  omit,
+  merge,
+} from "solid-js";
 import type { SidebarProviderProps } from "./SidebarProvider.types";
 import {
   SIDEBAR_COOKIE_MAX_AGE,
@@ -26,6 +33,14 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
   const isMobile = useIsMobile();
 
   const [openMobile, setOpenMobile] = createSignal(false);
+
+  // 离开移动端断点时收起移动 Sheet，避免回到移动端后无操作自动弹出。
+  createEffect(
+    () => isMobile(),
+    (mobile) => {
+      if (!mobile) setOpenMobile(false);
+    },
+  );
 
   // 内部状态；是否受控只看 merged.open 是否存在（见 setOpen）。
   // defaultOpen 只读一次作为初始值，setter 覆盖成本地开关状态。

@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ContextMenu } from "~/components/context-menu/ContextMenu/ContextMenu";
+import { ContextMenuTrigger } from "~/components/context-menu/ContextMenuTrigger/ContextMenuTrigger";
 import { useContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import type { ContextMenuContextValue } from "~/components/context-menu/context-menu.types";
 
@@ -228,6 +229,55 @@ describe("ContextMenu - 打开状态", () => {
     flush();
 
     expect(ctx.open()).toBe(true);
+  });
+
+  it("先 openAt 后关闭，外部受控重新打开时回退到触发器当前位置", () => {
+    const [open, setOpen] = createSignal(false);
+    let ctx!: ContextMenuContextValue;
+    render(() => (
+      <ContextMenu open={open()} onOpenChange={setOpen}>
+        <ContextMenuTrigger>区域</ContextMenuTrigger>
+        <Probe
+          capture={(value) => {
+            ctx = value;
+          }}
+        />
+      </ContextMenu>
+    ));
+    flush();
+
+    ctx.openAt(11, 22, undefined, undefined, "trigger-press");
+    flush();
+    expect(ctx.anchor()?.getBoundingClientRect()).toMatchObject({
+      x: 11,
+      y: 22,
+    });
+    ctx.closeAll("escape-key");
+    flush();
+    expect(ctx.open()).toBe(false);
+
+    const trigger = document.querySelector(
+      '[data-slot="context-menu-trigger"]',
+    ) as HTMLElement;
+    trigger.getBoundingClientRect = () =>
+      ({
+        left: 200,
+        top: 100,
+        width: 40,
+        height: 20,
+        x: 200,
+        y: 100,
+        right: 240,
+        bottom: 120,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    setOpen(true);
+    flush();
+
+    expect(ctx.anchor()?.getBoundingClientRect()).toMatchObject({
+      x: 220,
+      y: 110,
+    });
   });
 });
 

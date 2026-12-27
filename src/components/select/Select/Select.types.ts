@@ -85,6 +85,8 @@ export interface SelectContextValue<
   setFloating: (el: HTMLElement | undefined) => void;
   /** 已注册的选项列表（响应式 store），SelectContent/SelectValue 都要读 */
   items: SelectItemMeta<T>[];
+  /** 根组件是否传入了 items 标签表；决定关闭态能否卸载选项树 */
+  itemsProvided: Accessor<boolean>;
   /**
    * 取某个 value 的展示 label：已注册项优先，其次 `items` prop，
    * 再次最近一次注册过的缓存（选项卸载后仍保留，供 SelectValue 使用）。

@@ -182,6 +182,22 @@ describe("ScrollArea - 渲染与 ARIA", () => {
     flush();
     expect(track).toHaveAttribute("role", "scrollbar");
   });
+
+  it("默认同时挂载垂直与水平 ScrollBar", () => {
+    const { container } = render(() => (
+      <ScrollArea>
+        <div>内容</div>
+      </ScrollArea>
+    ));
+    const bars = container.querySelectorAll(
+      '[data-slot="scroll-area-scrollbar"]',
+    );
+
+    flush();
+    expect(
+      Array.from(bars).map((bar) => bar.getAttribute("data-orientation")),
+    ).toEqual(["vertical", "horizontal"]);
+  });
 });
 
 describe("ScrollArea - 指标计算与更新", () => {

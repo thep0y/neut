@@ -67,6 +67,9 @@ export function useToastLifecycle(
   let timer: ReturnType<typeof setTimeout> | undefined;
   let remaining = 0;
   let startedAt = 0;
+  // 只有存在有限正数 duration 时才允许 pause/resume 重排定时器；
+  // loading、0、Infinity 都没有可恢复的自动关闭行为。
+  let autoCloseArmed = false;
   // 暂停源集合：hover / focus / 页面隐藏互相独立，任一源释放都不能提前恢复。
   const pauses = new Set<ToastPauseSource>();
   let exitTimer: ReturnType<typeof setTimeout> | undefined;
@@ -100,12 +103,18 @@ export function useToastLifecycle(
   };
 
   const resume = (source: ToastPauseSource = "hover") => {
-    if (!pauses.delete(source) || pauses.size > 0 || timer !== undefined)
+    if (
+      !pauses.delete(source) ||
+      pauses.size > 0 ||
+      timer !== undefined ||
+      !autoCloseArmed
+    )
       return;
     startTimer();
   };
 
-  let onAutoClose: () => void;
+  // 定时器只会在自动关闭 effect 写入该回调并置 autoCloseArmed 之后启动。
+  let onAutoClose!: () => void;
 
   onSettled(() => {
     const raf = requestAnimationFrame(() => {
@@ -126,6 +135,7 @@ export function useToastLifecycle(
       else resume("hidden");
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
+    if (document.hidden) pause("hidden");
     return () => {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       clearTimer();
@@ -156,6 +166,7 @@ export function useToastLifecycle(
     }
     open = false;
     revivable = allowRevive;
+    autoCloseArmed = false;
     clearTimer();
     pauses.clear();
 
@@ -205,6 +216,7 @@ export function useToastLifecycle(
   // 自动关闭计时器：compute 订阅 delete/type/duration 与 Toaster 级兜底 duration，
   // effect 只负责排定时器并返回清理函数。
   createEffect(snapshotToast, (snapshot) => {
+    autoCloseArmed = false;
     clearTimer();
     if (snapshot.deleted || snapshot.loading) return;
 
@@ -218,6 +230,7 @@ export function useToastLifecycle(
       snapshot.onAutoClose?.(snapshot.toast);
       finishClose(snapshot);
     };
+    autoCloseArmed = true;
     // 有暂停源时先不排计时器；最后一个源 resume 时再从完整剩余时间开始。
     if (pauses.size === 0) startTimer();
 

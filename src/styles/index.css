@@ -104,10 +104,10 @@
       --secondary: oklch(0.97 0 0);
       --secondary-foreground: oklch(0.205 0 0);
       --muted: oklch(0.97 0 0);
-      --muted-foreground: oklch(0.556 0 0);
+      --muted-foreground: oklch(0.54 0 0);
       --accent: oklch(0.97 0 0);
       --accent-foreground: oklch(0.205 0 0);
-      --destructive: oklch(0.577 0.245 27.325);
+      --destructive: oklch(0.53 0.245 27.325);
       --success: oklch(0.596 0.145 163.225);
       --success-foreground: oklch(0.985 0 0);
       --warning: oklch(0.555 0.163 48.998);
@@ -233,135 +233,127 @@
  *   不改变视觉尺寸，避免把紧凑布局撑开；
  * - 日历单元格 28px → 36px（7 列在 320px 屏幕上仍放得下）。
  */
-@media (pointer: coarse) {
-    :is(
-        [data-slot="toggle"],
-        [data-slot="tabs-trigger"],
-        [data-slot="dropdown-menu-item"],
-        [data-slot="context-menu-item"],
-        [data-slot="combobox-item"],
-        [data-slot="pagination-link"]
-    ) {
-        min-width: 2.75rem;
-        min-height: 2.75rem;
-    }
+/*
+ * 触控增强必须放进 components 层：未分层规则会压过所有 Tailwind 工具类，
+ * 导致触摸设备上用户的 `absolute`、`size-*`、`min-h-*` 等类全部失效。
+ * 这里只用 min-* 兜底默认尺寸，用户显式宽度/高度仍然优先。
+ */
+@layer components {
+    @media (pointer: coarse) {
+        :is(
+            [data-slot="toggle"],
+            [data-slot="tabs-trigger"],
+            [data-slot="dropdown-menu-item"],
+            [data-slot="context-menu-item"],
+            [data-slot="combobox-item"],
+            [data-slot="pagination-link"]
+        ) {
+            min-width: 2.75rem;
+            min-height: 2.75rem;
+        }
 
-    /* Button 保留 xs/sm/md/lg 的高度层级；小于 44 的档位用 ::after
-       把命中区补到 44，不把四种尺寸压成同一个高度。 */
-    [data-slot="button"] {
-        position: relative;
-        min-width: 2.75rem;
-    }
+        /* Button 保留 xs/sm/md/lg 的高度层级；小于 44 的档位用 ::after
+           把命中区补到 44，不把四种尺寸压成同一个高度。 */
+        :where([data-slot="button"]) {
+            position: relative;
+            min-width: 2.75rem;
+        }
 
-    [data-slot="button"]:not([data-size]),
-    [data-slot="button"][data-size="md"] {
-        min-height: 2.75rem;
-    }
+        [data-slot="button"]:not([data-size]),
+        [data-slot="button"][data-size="md"] {
+            min-height: 2.75rem;
+        }
 
-    [data-slot="button"][data-size="xs"] {
-        min-height: 2.25rem;
-    }
+        [data-slot="button"][data-size="xs"] {
+            min-height: 2.25rem;
+        }
 
-    [data-slot="button"][data-size="sm"] {
-        min-height: 2.5rem;
-    }
+        [data-slot="button"][data-size="sm"] {
+            min-height: 2.5rem;
+        }
 
-    [data-slot="button"][data-size="lg"] {
-        min-height: 3rem;
-    }
+        [data-slot="button"][data-size="lg"] {
+            min-height: 3rem;
+        }
 
-    [data-slot="button"]::after {
-        content: "";
-        position: absolute;
-        inset-block: calc((2.75rem - 100%) / -2);
-        inset-inline: 0;
-    }
+        [data-slot="button"]::after {
+            content: "";
+            position: absolute;
+            inset-block: calc((2.75rem - 100%) / -2);
+            inset-inline: 0;
+        }
 
-    [data-slot="tabs-list"] {
-        height: auto;
-        min-height: 2.75rem;
-    }
+        [data-slot="tabs-list"] {
+            min-height: 2.75rem;
+        }
 
-    [data-slot="select-content"] [role="option"],
-    [data-slot="combobox-content"] [role="option"] {
-        min-height: 2.75rem;
-    }
+        [data-slot="select-content"] [role="option"],
+        [data-slot="combobox-content"] [role="option"] {
+            min-height: 2.75rem;
+        }
 
-    [data-slot="calendar"] {
-        --cell-size: 2.25rem;
-    }
+        [data-slot="calendar"] {
+            --cell-size: 2.25rem;
+        }
 
-    /* Checkbox / Radio / Switch 是普通流内元素，需要 relative 作为伪元素定位基准。
-       Slider thumb 本身就是 absolute（left/top 来自 --position），不能改成
-       relative，否则会脱离轨道位置、掉到 flex 末尾。 */
-    :is(
-        [data-slot="checkbox"],
-        [data-slot="radio-group-item"],
-        [data-slot="switch"]
-    ) {
-        position: relative;
-    }
+        /* Radio 没有自带的 ::after 命中区，单独补齐；Checkbox/Switch 的
+           基础工具类已经提供伪元素，由各自的样式文件维护尺寸。 */
+        [data-slot="radio-group-item"]::after {
+            content: "";
+            position: absolute;
+            inset: -0.875rem;
+        }
 
-    :is(
-        [data-slot="checkbox"],
-        [data-slot="radio-group-item"],
-        [data-slot="switch"],
-        [data-slot="slider-thumb"]
-    )::after {
-        content: "";
-        position: absolute;
-        inset: -0.875rem;
-    }
+        /* 移动端默认视觉尺寸：小控件不能只靠透明命中区，视觉本身也要够大。
+           用 min-* 而不是 width/height，避免把用户传入的 size-* 压掉。 */
+        :is(
+            [data-slot="checkbox"],
+            [data-slot="radio-group-item"]
+        ) {
+            min-width: 1.25rem;
+            min-height: 1.25rem;
+        }
 
-    /* 移动端默认视觉尺寸：小控件不能只靠透明命中区，视觉本身也要够大 */
-    :is(
-        [data-slot="checkbox"],
-        [data-slot="radio-group-item"]
-    ) {
-        width: 1.25rem;
-        height: 1.25rem;
-    }
+        [data-slot="switch"][data-size="md"] {
+            min-width: 2.75rem;
+            min-height: 1.625rem;
+        }
 
-    [data-slot="switch"][data-size="md"] {
-        width: 2.75rem;
-        height: 1.625rem;
-    }
+        [data-slot="switch"][data-size="md"] [data-slot="switch-thumb"] {
+            min-width: 1.375rem;
+            min-height: 1.375rem;
+        }
 
-    [data-slot="switch"][data-size="md"] [data-slot="switch-thumb"] {
-        width: 1.375rem;
-        height: 1.375rem;
-    }
+        [data-slot="switch"][data-size="sm"] {
+            min-width: 2.5rem;
+            min-height: 1.5rem;
+        }
 
-    [data-slot="switch"][data-size="sm"] {
-        width: 2.5rem;
-        height: 1.5rem;
-    }
+        [data-slot="switch"][data-size="sm"] [data-slot="switch-thumb"] {
+            min-width: 1.25rem;
+            min-height: 1.25rem;
+        }
 
-    [data-slot="switch"][data-size="sm"] [data-slot="switch-thumb"] {
-        width: 1.25rem;
-        height: 1.25rem;
-    }
+        [data-slot="slider-thumb"] {
+            min-width: 1.25rem;
+            min-height: 1.25rem;
+        }
 
-    [data-slot="slider-thumb"] {
-        width: 1.25rem;
-        height: 1.25rem;
-    }
+        [data-slot="slider-track"][data-orientation="horizontal"] {
+            min-height: 0.375rem;
+        }
 
-    [data-slot="slider-track"][data-orientation="horizontal"] {
-        height: 0.375rem;
-    }
+        [data-slot="slider-track"][data-orientation="vertical"] {
+            min-width: 0.375rem;
+        }
 
-    [data-slot="slider-track"][data-orientation="vertical"] {
-        width: 0.375rem;
-    }
+        [data-slot="resizable-handle"]::after {
+            min-width: 0.75rem;
+        }
 
-    [data-slot="resizable-handle"]::after {
-        width: 0.75rem;
-    }
-
-    [data-slot="resizable-handle"][aria-orientation="horizontal"]::after {
-        width: 100%;
-        height: 0.75rem;
+        [data-slot="resizable-handle"][aria-orientation="horizontal"]::after {
+            min-height: 0.75rem;
+        }
     }
 }
 

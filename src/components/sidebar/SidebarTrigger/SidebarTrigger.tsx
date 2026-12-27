@@ -6,7 +6,8 @@ import { useSidebar } from "../SidebarProvider";
 import { PanelLeft, PanelRight } from "@lucide/solid";
 
 export const SidebarTrigger = (props: SidebarTriggerProps) => {
-  const { toggleSidebar, open } = useSidebar();
+  const { toggleSidebar, open, isMobile, openMobile } = useSidebar();
+  const expanded = () => (isMobile() ? openMobile() : open());
   const others = omit(props, "class", "onClick", "aria-label");
 
   return (
@@ -24,7 +25,7 @@ export const SidebarTrigger = (props: SidebarTriggerProps) => {
         toggleSidebar();
       }}
       icon={
-        open() ? (
+        expanded() ? (
           <PanelLeft class="cn-rtl-flip" />
         ) : (
           <PanelRight class="cn-rtl-flip" />

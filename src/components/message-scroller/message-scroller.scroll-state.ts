@@ -49,6 +49,8 @@ export interface ScrollState {
   beginAutoScroll: () => void;
   /** 关闭该状态并清掉计时器 */
   endAutoScroll: () => void;
+  /** 标记一次程序化滚动的目标位置，用于区分用户滚动与命令滚动 */
+  expectScroll: (target: number) => void;
   /** 滚轮/触摸/键盘滚动：立刻把位置交还读者 */
   releaseFollow: () => void;
   dispose: () => void;
@@ -76,6 +78,7 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
     ? "following-bottom"
     : "free-scrolling";
   let lastScrollTop = 0;
+  let pendingProgrammaticTarget: number | null = null;
   let autoscrollingTimer: number | null = null;
   // Solid 2 的 signal 写入是 staged 的；同一 tick 内 begin/end 必须用同步标记判断，
   // 否则 endAutoScroll 会读到尚未落盘的 false，留下一个不会结束的“自动滚动中”。
@@ -94,6 +97,17 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
     };
   };
 
+  // 程序化滚动的首帧/中间帧不能误判成用户离开锚点；到达目标后清除标记，
+  // 之后的向上滚动才触发释放。
+  const consumeProgrammaticScroll = (top: number): boolean => {
+    if (pendingProgrammaticTarget === null) return false;
+    if (Math.abs(top - pendingProgrammaticTarget) > AT_EDGE_TOLERANCE) {
+      return true;
+    }
+    pendingProgrammaticTarget = null;
+    return true;
+  };
+
   /** 按当前位置与内容状态迁移模式（滚轮/触摸等意图由 releaseFollow 处理） */
   const updateModeFromScroll = (state: { start: boolean; end: boolean }) => {
     const viewport = options.viewport();
@@ -102,6 +116,13 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
     const top = viewport.scrollTop;
     const movedUp = top < lastScrollTop - AT_EDGE_TOLERANCE;
     lastScrollTop = top;
+    const programmatic = consumeProgrammaticScroll(top);
+
+    // autoScroll 被动态关闭后，即使还没触发滚动，也不能再停留在 following；
+    // 否则新内容不再跟随，但 scrollableEnd 仍被强制隐藏。
+    if (!options.options().autoScroll && mode === "following-bottom") {
+      mode = "free-scrolling";
+    }
 
     if (
       options.options().autoScroll &&
@@ -111,12 +132,11 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
     ) {
       mode = "following-bottom";
     } else if (
-      mode === "following-bottom" &&
-      state.end &&
       movedUp &&
-      !autoscrollingFlag
+      !autoscrollingFlag &&
+      !programmatic &&
+      mode !== "free-scrolling"
     ) {
-      // 读者主动往回滚：交出控制权
       mode = "free-scrolling";
     }
   };
@@ -192,16 +212,14 @@ export function createScrollState(options: ScrollStateOptions): ScrollState {
     schedule,
     beginAutoScroll,
     endAutoScroll,
+    expectScroll(target) {
+      pendingProgrammaticTarget = target;
+    },
     releaseFollow() {
-      // 只有"还在跟随/锚定/过渡"时才需要让位；已经自由滚动就不动
-      if (
-        mode === "following-bottom" ||
-        mode === "anchored-to-message" ||
-        mode === "settling-jump"
-      ) {
-        endAutoScroll();
-        mode = "free-scrolling";
-      }
+      // 任何用户滚动意图都结束自动滚动并交还控制权；free 下重复调用无副作用。
+      endAutoScroll();
+      pendingProgrammaticTarget = null;
+      mode = "free-scrolling";
     },
     dispose() {
       if (autoscrollingTimer !== null) {

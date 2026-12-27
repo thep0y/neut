@@ -227,6 +227,29 @@ describe("Tabs 键盘导航（集成）", () => {
     expect(document.activeElement).toBe(triggers[1]);
   });
 
+  it("未传 dir 时按祖先的实际书写方向解析 RTL", async () => {
+    const { getAllByRole } = render(() => (
+      <div dir="rtl" style={{ direction: "rtl" }}>
+        <Tabs defaultValue="account">
+          <TabsList>
+            <TabsTrigger value="account">account</TabsTrigger>
+            <TabsTrigger value="password">password</TabsTrigger>
+          </TabsList>
+          <TabsContent value="account">account-panel</TabsContent>
+          <TabsContent value="password">password-panel</TabsContent>
+        </Tabs>
+      </div>
+    ));
+    const triggers = getAllByRole("tab");
+    const user = userEvent.setup();
+
+    triggers[0].focus();
+    await user.keyboard("{ArrowLeft}");
+    flush();
+
+    expect(document.activeElement).toBe(triggers[1]);
+  });
+
   it("Enter 激活当前高亮的 tab", async () => {
     const onValueChange = vi.fn();
     const { getAllByRole, getByText } = renderTabs({
@@ -283,6 +306,42 @@ describe("Tabs 键盘导航（集成）", () => {
     expect(onValueChange).toHaveBeenCalledWith("password");
     flush();
     expect(getByText("password-panel")).toBeInTheDocument();
+  });
+
+  it("点击已激活的 tab 不重复触发 onValueChange；activateOnFocus 下点击新 tab 只回调一次", async () => {
+    const onValueChange = vi.fn();
+    const { getAllByRole } = renderTabs({
+      defaultValue: "account",
+      onValueChange,
+      listProps: { activateOnFocus: true },
+    });
+    const triggers = getAllByRole("tab");
+    const user = userEvent.setup();
+
+    await user.click(triggers[0]);
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    await user.click(triggers[1]);
+    flush();
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith("password");
+  });
+
+  it("number/string 与特殊字符值不会产生重复 DOM id", () => {
+    const { getAllByRole } = render(() => (
+      <Tabs defaultValue={1}>
+        <TabsList>
+          <TabsTrigger value={1}>数字</TabsTrigger>
+          <TabsTrigger value="1">字符串</TabsTrigger>
+          <TabsTrigger value="a b">空格</TabsTrigger>
+          <TabsTrigger value="a_b">下划线</TabsTrigger>
+        </TabsList>
+        <TabsContent value={1}>一</TabsContent>
+      </Tabs>
+    ));
+    const ids = getAllByRole("tab").map((tab) => tab.id);
+
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("用户自己的 onKeyDown 会被调用且不影响内部导航", async () => {

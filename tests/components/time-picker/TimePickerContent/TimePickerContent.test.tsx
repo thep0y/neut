@@ -20,6 +20,7 @@ type ContentOptions = Partial<FakeTimePickerContextOptions> & {
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
   class?: any;
+  contentDir?: "ltr" | "rtl" | "auto";
   children?: JSX.Element;
 };
 
@@ -38,6 +39,7 @@ function renderContent(options: ContentOptions = {}) {
           side={options.side}
           align={options.align}
           class={options.class}
+          dir={options.contentDir}
         >
           {options.children}
         </TimePickerContent>
@@ -108,6 +110,22 @@ describe("TimePickerContent - 列渲染", () => {
 
     flush();
 
+    expect(columnsContainer()).toHaveAttribute("dir", "rtl");
+    flush();
+    expect(content()).toHaveAttribute("dir", "rtl");
+    flush();
+    expect(content()).toHaveAttribute("data-align", "end");
+  });
+
+  it("显式 dir 覆盖 ctx.dir 并决定浮层对齐方向", () => {
+    renderContent({ dir: "rtl", contentDir: "ltr" });
+
+    flush();
+
+    expect(content()).toHaveAttribute("dir", "ltr");
+    flush();
+    expect(content()).toHaveAttribute("data-align", "start");
+    flush();
     expect(columnsContainer()).toHaveAttribute("dir", "rtl");
   });
 

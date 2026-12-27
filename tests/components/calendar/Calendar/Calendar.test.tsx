@@ -195,6 +195,29 @@ describe("Calendar - single 模式", () => {
     );
   });
 
+  it("受控 null 表示空选中，不回落 defaultSelected", () => {
+    const onSelect = vi.fn();
+    renderCalendar({
+      selected: null,
+      defaultSelected: new Date(2024, 5, 15),
+      onSelect,
+    });
+
+    flush();
+    expect(dayButton(new Date(2024, 5, 15))).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+
+    fireEvent.click(dayButton(new Date(2024, 5, 16))!);
+    flush();
+    expect(onSelect).toHaveBeenCalledWith(new Date(2024, 5, 16));
+    expect(dayButton(new Date(2024, 5, 16))).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
   it("defaultSelected 决定初始选中态", () => {
     renderCalendar({ defaultSelected: new Date(2024, 5, 10) });
 
@@ -664,6 +687,32 @@ describe("Calendar - captionLayout", () => {
     flush();
     expect(next.getMonth()).toBe(5);
   });
+
+  it("选择年份导致月份越界时按 max 夹到允许月份", async () => {
+    const onMonthChange = vi.fn();
+    renderCalendar({
+      captionLayout: "dropdown",
+      defaultMonth: new Date(2024, 5, 1),
+      min: new Date(2024, 5, 15),
+      max: new Date(2025, 1, 10),
+      onMonthChange,
+    });
+    await waitForMount();
+
+    const [, yearSelect] = selectTriggers();
+    fireEvent.click(yearSelect);
+    flush();
+    const option2025 = optionsOf(1).find(
+      (option) => option.textContent?.trim() === "2025",
+    )!;
+    fireEvent.click(option2025);
+    flush();
+
+    expect(onMonthChange).toHaveBeenLastCalledWith(new Date(2025, 1, 1));
+    const [monthTrigger, yearTrigger] = selectTriggers();
+    expect(monthTrigger).toHaveTextContent("February");
+    expect(yearTrigger).toHaveTextContent("2025");
+  });
 });
 
 describe("Calendar - 透传", () => {
@@ -714,5 +763,23 @@ describe("Calendar - 透传", () => {
     flush();
 
     expect(document.body.textContent).toContain("June 2024");
+  });
+
+  it("显式传入 undefined 不会覆盖 showOutsideDays / buttonVariant 默认值", () => {
+    const { container } = renderCalendar({
+      showOutsideDays: undefined,
+      buttonVariant: undefined,
+    });
+
+    flush();
+
+    const outside = dayButton(new Date(2024, 4, 26))!;
+    expect(outside).not.toBeDisabled();
+    expect(outside.closest('[role="gridcell"]')).not.toHaveAttribute(
+      "aria-hidden",
+    );
+    expect(container.querySelector("button[data-day]")?.className).toContain(
+      "hover:bg-muted",
+    );
   });
 });

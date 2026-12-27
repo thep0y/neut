@@ -1,6 +1,7 @@
 import { omit } from "solid-js";
 import { callEventHandler, cn } from "~/utils";
 import { useMenuActionItem } from "~/components/context-menu/context-menu.items";
+import { composeEventHandlers } from "~/components/context-menu/context-menu.utils";
 import { dropdownMenuItemClass } from "../dropdown-menu.styles";
 import type { DropdownMenuItemProps } from "./DropdownMenuItem.types";
 
@@ -16,6 +17,8 @@ export function DropdownMenuItem(props: DropdownMenuItemProps) {
     "closeOnClick",
     "id",
     "onClick",
+    "onPointerEnter",
+    "onPointerMove",
   );
 
   const { entry, handleClick, setElement } = useMenuActionItem({
@@ -40,8 +43,12 @@ export function DropdownMenuItem(props: DropdownMenuItemProps) {
       data-disabled={props.disabled ? "" : undefined}
       aria-disabled={props.disabled ? "true" : undefined}
       onClick={handleClick}
-      onPointerEnter={() => entry.highlight()}
-      onPointerMove={() => entry.highlight()}
+      onPointerEnter={composeEventHandlers(props.onPointerEnter, () =>
+        entry.highlight(),
+      )}
+      onPointerMove={composeEventHandlers(props.onPointerMove, () =>
+        entry.highlight(),
+      )}
       class={cn(dropdownMenuItemClass, props.class)}
       {...rest}
     >

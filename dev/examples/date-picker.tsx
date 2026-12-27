@@ -240,7 +240,7 @@ function DatePickerInput() {
           <Popover open={open()} onOpenChange={setOpen}>
             <PopoverTrigger
               component={InputGroupButton}
-              id="date-picker"
+              id="date-picker-input-trigger"
               variant="ghost"
               size="xs"
               aria-label="Select date"
@@ -348,7 +348,7 @@ function DatePickerNaturalLanguage() {
           <Popover open={open()} onOpenChange={setOpen}>
             <PopoverTrigger
               component={InputGroupButton}
-              id="date-picker"
+              id="date-picker-natural-trigger"
               variant="ghost"
               size="xs"
               aria-label="Select date"

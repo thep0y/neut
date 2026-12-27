@@ -1,4 +1,4 @@
-import type { Accessor, ParentProps } from "solid-js";
+import type { Accessor, ParentProps, Setter } from "solid-js";
 import type { ChangeEventDetails } from "~/utils";
 
 export type PopoverChangeEventReason =
@@ -28,6 +28,10 @@ export interface PopoverContextValue {
   disabled: Accessor<boolean>;
   modal: Accessor<boolean>;
   contentId: string;
+  titleId: Accessor<string | undefined>;
+  setTitleId: Setter<string | undefined>;
+  descriptionId: Accessor<string | undefined>;
+  setDescriptionId: Setter<string | undefined>;
   reference: Accessor<Element | undefined>;
   setReference: (el: Element | undefined) => void;
   floating: Accessor<HTMLElement | undefined>;

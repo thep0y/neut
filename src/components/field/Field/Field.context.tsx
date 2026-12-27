@@ -20,8 +20,9 @@ export interface FieldContextValue {
   /** 只清理自己写入的 id，避免多个控件交替挂载时误清后挂载者。 */
   unregisterControl: (id: string) => void;
   registerLabel: (id: string | undefined) => void;
-  registerDescription: (id: string | undefined) => void;
-  registerError: (id: string | undefined) => void;
+  /** 登记一条描述/错误 id，返回只移除自己的注销函数 */
+  registerDescription: (id: string) => () => void;
+  registerError: (id: string) => () => void;
 }
 
 const { Context: FieldContext } =
@@ -32,16 +33,21 @@ export function FieldProvider(props: ParentProps) {
   const [controlIds, setControlIds] = createSignal<string[]>([]);
   const controlId = createMemo(() => controlIds().at(-1));
   const [labelId, setLabelId] = createSignal<string>();
-  const [descriptionId, setDescriptionId] = createSignal<string>();
-  const [errorId, setErrorId] = createSignal<string>();
+  const [descriptionIds, setDescriptionIds] = createSignal<string[]>([]);
+  const [errorIds, setErrorIds] = createSignal<string[]>([]);
+  const descriptionId = createMemo(() => descriptionIds().at(-1));
+  const errorId = createMemo(() => errorIds().at(-1));
 
   const describedBy = createMemo(() => {
-    const ids = [descriptionId(), errorId()].filter((id): id is string =>
-      Boolean(id),
-    );
+    const ids = [...descriptionIds(), ...errorIds()];
     return ids.length > 0 ? ids.join(" ") : undefined;
   });
-  const invalid = createMemo(() => errorId() !== undefined);
+  const invalid = createMemo(() => errorIds().length > 0);
+
+  const registerId = (set: typeof setDescriptionIds, id: string) => {
+    set((ids) => [...ids.filter((item) => item !== id), id]);
+    return () => set((ids) => ids.filter((item) => item !== id));
+  };
 
   const value: FieldContextValue = {
     controlId,
@@ -58,8 +64,8 @@ export function FieldProvider(props: ParentProps) {
     unregisterControl: (id) =>
       setControlIds((current) => current.filter((item) => item !== id)),
     registerLabel: setLabelId,
-    registerDescription: setDescriptionId,
-    registerError: setErrorId,
+    registerDescription: (id) => registerId(setDescriptionIds, id),
+    registerError: (id) => registerId(setErrorIds, id),
   };
 
   return <FieldContext value={value}>{props.children}</FieldContext>;

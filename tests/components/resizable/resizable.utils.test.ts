@@ -149,6 +149,20 @@ describe("normalizeSizes", () => {
     expect(normalizeSizes([-1, -1], bounds)).toEqual([50, 50]);
   });
 
+  it("总和 <= 0 时仍遵守 max/min 约束", () => {
+    flush();
+    expect(
+      normalizeSizes(
+        [0, 0],
+        [
+          { min: 0, max: 40 },
+          { min: 0, max: 40 },
+        ],
+      ),
+    ).toEqual([40, 40]);
+    expect(normalizeSizes([0], [{ min: 0, max: 50 }])).toEqual([50]);
+  });
+
   it("归一化后超过 max 的项被固定为 max", () => {
     // 1:1 => 各 50，但第一项 max=20
     const result = normalizeSizes(

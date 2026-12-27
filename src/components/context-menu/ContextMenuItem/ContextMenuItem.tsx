@@ -1,6 +1,7 @@
 import { omit } from "solid-js";
 import { callEventHandler, cn } from "~/utils";
 import { useMenuActionItem } from "../context-menu.items";
+import { composeEventHandlers } from "../context-menu.utils";
 import { contextMenuItemClass } from "../context-menu.styles";
 import type { ContextMenuItemProps } from "./ContextMenuItem.types";
 
@@ -20,6 +21,8 @@ export function ContextMenuItem(props: ContextMenuItemProps) {
     "closeOnClick",
     "id",
     "onClick",
+    "onPointerEnter",
+    "onPointerMove",
   );
 
   const { entry, handleClick, setElement } = useMenuActionItem({
@@ -44,8 +47,12 @@ export function ContextMenuItem(props: ContextMenuItemProps) {
       data-disabled={props.disabled ? "" : undefined}
       aria-disabled={props.disabled ? "true" : undefined}
       onClick={handleClick}
-      onPointerEnter={() => entry.highlight()}
-      onPointerMove={() => entry.highlight()}
+      onPointerEnter={composeEventHandlers(props.onPointerEnter, () =>
+        entry.highlight(),
+      )}
+      onPointerMove={composeEventHandlers(props.onPointerMove, () =>
+        entry.highlight(),
+      )}
       class={cn(contextMenuItemClass, props.class)}
       {...rest}
     >

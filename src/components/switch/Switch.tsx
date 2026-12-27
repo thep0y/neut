@@ -38,6 +38,7 @@ export const Switch = (props: SwitchProps) => {
     "class",
     "onClick",
     "onKeyDown",
+    "onChange",
     "aria-describedby",
     "aria-invalid",
   );
@@ -48,22 +49,14 @@ export const Switch = (props: SwitchProps) => {
     props.defaultChecked ?? false,
   );
 
-  const toggle = (event: Event | undefined, reason: "press" | "keyboard") => {
-    const next = !checked();
-    const details = createChangeEventDetails(
-      reason,
-      event,
-      event?.currentTarget as Element | undefined,
-    );
-    merged.onCheckedChange?.(next, details);
-    if (details.isCanceled) return;
-    if (merged.checked === undefined) setInternalChecked(next);
-  };
+  let boxRef: HTMLElement | undefined;
+  let inputRef: HTMLInputElement | undefined;
+  let keyboardActivation = false;
 
   const handleClick = (event: MouseEvent) => {
     callEventHandler(merged.onClick, event);
     if (event.defaultPrevented || merged.disabled) return;
-    toggle(event, "press");
+    inputRef!.click();
   };
 
   /**
@@ -78,7 +71,12 @@ export const Switch = (props: SwitchProps) => {
 
     event.preventDefault();
     if (event.repeat) return;
-    toggle(event, "keyboard");
+    keyboardActivation = true;
+    try {
+      (event.currentTarget as HTMLElement).click();
+    } finally {
+      keyboardActivation = false;
+    }
   };
 
   const checked = createMemo(() =>
@@ -102,8 +100,6 @@ export const Switch = (props: SwitchProps) => {
     },
   );
 
-  let inputRef: HTMLInputElement | undefined;
-
   onSettled(() => {
     const label = inputRef!.labels?.[0];
     if (!label) return;
@@ -111,9 +107,28 @@ export const Switch = (props: SwitchProps) => {
     setExternalLabelId(label.id);
   });
 
+  onSettled(() => {
+    const input = inputRef!;
+    const form = input.form;
+    if (!form) return;
+    const onReset = () => {
+      queueMicrotask(() => {
+        if (merged.checked === undefined) {
+          setInternalChecked(!!props.defaultChecked);
+        }
+        input.checked = checked();
+      });
+    };
+    form.addEventListener("reset", onReset);
+    return () => form.removeEventListener("reset", onReset);
+  });
+
   return (
     <>
       <span
+        ref={(el) => {
+          boxRef = el;
+        }}
         data-slot="switch"
         data-size={props.size ?? "md"}
         data-checked={checked() ? "" : undefined}
@@ -163,9 +178,15 @@ export const Switch = (props: SwitchProps) => {
         // FormData 会永久分裂（Solid 的 checked={} 绑定不会从 DOM 回读）。
         onChange={(event) => {
           if (merged.disabled) return;
+          boxRef!.focus({ preventScroll: true });
+          callEventHandler(merged.onChange, event);
+          if (event.defaultPrevented) {
+            event.currentTarget.checked = checked();
+            return;
+          }
           const next = event.currentTarget.checked;
           const details = createChangeEventDetails(
-            "press",
+            keyboardActivation ? "keyboard" : "press",
             event,
             event.currentTarget,
           );

@@ -49,6 +49,10 @@ export const useSliderControl = () => {
     ctx.updateValue(index, value, e, "drag");
 
     const el = e.currentTarget as HTMLElement;
+    const thumb = el.querySelector<HTMLElement>(
+      `[data-slot="slider-thumb"][data-index="${index}"]`,
+    );
+    thumb?.focus({ preventScroll: true });
     el.setPointerCapture(e.pointerId);
   };
 

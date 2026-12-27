@@ -143,6 +143,27 @@ describe("useScrollAreaMetrics - 观察器绑定", () => {
     expect(viewport.firstElementChild).toBe(contentB);
   });
 
+  it("观察全部直接子元素，不只第一个", () => {
+    const { observed } = installResizeObserver();
+    let setupRef: ((el: HTMLDivElement) => void) | undefined;
+    render(() => {
+      const api = useScrollAreaMetrics();
+      setupRef = api.setup;
+      return (
+        <div ref={(el) => setupRef?.(el)}>
+          <div data-testid="first" />
+          <div data-testid="second" />
+        </div>
+      );
+    });
+    const first = document.querySelector('[data-testid="first"]');
+    const second = document.querySelector('[data-testid="second"]');
+
+    flush();
+    expect(observed).toContain(first);
+    expect(observed).toContain(second);
+  });
+
   it("内容替换后按新内容尺寸刷新指标", async () => {
     installResizeObserver();
     const { api, viewport, setChild } = renderHookHost();
@@ -250,6 +271,28 @@ describe("useScrollAreaMetrics - 测量", () => {
       thumbRatio: 1,
       thumbOffset: 0,
       scrollable: false,
+    });
+  });
+
+  it("横向 RTL 下把负 scrollLeft 转为正向滚动进度", () => {
+    installResizeObserver();
+    const { api, viewport } = renderHookHost();
+    viewport.style.direction = "rtl";
+    setMetrics(viewport, {
+      clientHeight: 200,
+      scrollHeight: 200,
+      clientWidth: 400,
+      scrollWidth: 1000,
+    });
+    viewport.scrollLeft = -300;
+
+    viewport.dispatchEvent(new Event("scroll"));
+    flush();
+
+    expect(api.horizontal()).toEqual({
+      thumbRatio: 0.4,
+      thumbOffset: 0.5,
+      scrollable: true,
     });
   });
 

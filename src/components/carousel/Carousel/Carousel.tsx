@@ -37,7 +37,8 @@ export const Carousel = (props: CarouselProps) => {
     scrollPrev: state.scrollPrev,
     scrollNext: state.scrollNext,
     scrollToStart: () => state.scrollTo(0),
-    scrollToEnd: () => state.scrollTo(Math.max(state.itemCount() - 1, 0)),
+    scrollToEnd: () =>
+      state.scrollTo(Math.max(state.itemCount() - state.visibleCount(), 0)),
   });
 
   return (

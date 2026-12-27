@@ -3,6 +3,7 @@ import type {
   ImageConfig,
   ImageLoaderWithConfig,
   ImageProps,
+  PlaceholderValue,
   StaticImport,
   StaticResolution,
 } from "./Image.types";
@@ -21,6 +22,7 @@ export interface ResolvedImageInputs {
   widthInt: number | undefined;
   heightInt: number | undefined;
   blurDataURL: string | undefined;
+  placeholder: PlaceholderValue;
   src: string;
   qualityInt: number | undefined;
 }
@@ -75,6 +77,9 @@ export function resolveImageInputs(
   // 静态导入（`import img from "./x.png"`）决定 src 与推导出的宽高
   const stat = resolveStaticImport(merged, merged.fill);
   const blurDataURL = merged.blurDataURL || stat.blurDataURL;
+  // merge 的默认值会被显式 placeholder={undefined} 覆盖，这里统一兜底，
+  // 避免后续 dev 校验/占位样式拿到 undefined 崩溃。
+  const placeholder = (merged.placeholder ?? "empty") as PlaceholderValue;
 
   return {
     config,
@@ -88,6 +93,7 @@ export function resolveImageInputs(
     widthInt: stat.widthInt,
     heightInt: stat.heightInt,
     blurDataURL,
+    placeholder,
     src: typeof merged.src === "string" ? merged.src : stat.src,
     qualityInt: getInt(merged.quality),
   };

@@ -1,7 +1,7 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Image } from "~/components/image/Image";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * Image 是组合层：解析 props（getImgProps）→ 渲染 ImageElement，
@@ -82,6 +82,39 @@ describe("Image - 基础渲染", () => {
     expect(img.getAttribute("height")).toBe("100");
     flush();
     expect(img.getAttribute("sizes")).toBe("50vw");
+  });
+
+  it("fetchpriority 会写到真实 img 上", () => {
+    const { container } = render(() => (
+      <Image
+        src="https://example.com/a.png"
+        alt="图"
+        width={200}
+        height={100}
+        fetchpriority="high"
+      />
+    ));
+
+    flush();
+
+    expect(imgOf(container).getAttribute("fetchpriority")).toBe("high");
+  });
+
+  it("placeholder 显式 undefined 时回退为空占位，不会抛错", () => {
+    const { container } = render(() => (
+      <Image
+        src="https://example.com/a.png"
+        alt="图"
+        width={100}
+        height={100}
+        placeholder={undefined}
+      />
+    ));
+
+    flush();
+
+    expect(imgOf(container)).not.toBeNull();
+    expect(imgOf(container).style.backgroundImage).toBe("");
   });
 
   it("fill 模式标成 data-nimg=fill 并带上定位类", () => {
@@ -172,6 +205,54 @@ describe("Image - 真实图片与占位", () => {
     flush();
 
     expect(imgOf(container).getAttribute("alt")).toBe("替代文本");
+  });
+
+  it("src 切换时重置错误态与 blur 占位状态", () => {
+    const [src, setSrc] = createSignal("https://example.com/broken.png");
+    const { container } = render(() => (
+      <Image
+        src={src()}
+        alt="图"
+        width={100}
+        height={100}
+        placeholder="blur"
+        blurDataURL="data:image/png;base64,AAAA"
+      />
+    ));
+    flush();
+    const img = imgOf(container);
+
+    fireEvent.error(img);
+    flush();
+    expect(img.style.color).not.toBe("transparent");
+    expect(img.style.backgroundImage).toBe("");
+
+    setSrc("https://example.com/good.png");
+    flush();
+
+    expect(img.style.color).toBe("transparent");
+    expect(img.style.backgroundImage).toContain("data:image/svg+xml");
+  });
+
+  it("加载失败后同图重试成功会重新隐藏 alt 文本", () => {
+    const { container } = render(() => (
+      <Image
+        src="https://example.com/retry.png"
+        alt="图"
+        width={100}
+        height={100}
+      />
+    ));
+    flush();
+    const img = imgOf(container);
+
+    fireEvent.error(img);
+    flush();
+    expect(img.style.color).not.toBe("transparent");
+
+    fireEvent.load(img);
+    flush();
+    expect(img.style.color).toBe("transparent");
   });
 });
 

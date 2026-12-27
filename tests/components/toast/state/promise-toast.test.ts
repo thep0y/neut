@@ -72,6 +72,38 @@ describe("createPromiseToast", () => {
     expect(ports.dismiss).not.toHaveBeenCalled();
   });
 
+  it("loading 阶段不把 description resolver 透传给 toast", async () => {
+    const ports = createPorts();
+    const done = vi.fn();
+    const finished = settled(done);
+    const description = vi.fn((value: number) => `结果 ${value}`);
+
+    createPromiseToast(
+      Promise.resolve(4),
+      {
+        loading: "加载中",
+        success: "成功",
+        description,
+        finally: done,
+      },
+      ports,
+    );
+
+    expect(description).not.toHaveBeenCalled();
+    expect(ports.show).toHaveBeenNthCalledWith(1, {
+      type: "loading",
+      message: "加载中",
+    });
+
+    await finished;
+    flush();
+
+    expect(description).toHaveBeenCalledWith(4);
+    expect(ports.show).toHaveBeenLastCalledWith(
+      expect.objectContaining({ description: "结果 4" }),
+    );
+  });
+
   it("没有 loading 时不预建 toast，id 为 undefined", async () => {
     const ports = createPorts();
     const done = vi.fn();
@@ -274,6 +306,38 @@ describe("createPromiseToast", () => {
     flush();
     expect(ports.show).toHaveBeenCalledWith(
       expect.objectContaining({ message: "成功" }),
+    );
+  });
+
+  it("promise 工厂同步抛错时仍进入 error 分支并执行 finally", async () => {
+    const ports = createPorts();
+    const done = vi.fn();
+    const finished = settled(done);
+    const error = vi.fn((reason: Error) => `失败：${reason.message}`);
+
+    createPromiseToast(
+      () => {
+        throw new Error("同步失败");
+      },
+      { loading: "加载中", error, finally: done },
+      ports,
+    );
+
+    expect(ports.show).toHaveBeenNthCalledWith(1, {
+      type: "loading",
+      message: "加载中",
+    });
+
+    await finished;
+    flush();
+
+    expect(error).toHaveBeenCalledWith(expect.any(Error));
+    expect(ports.show).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        id: "generated-1",
+        type: "error",
+        message: "失败：同步失败",
+      }),
     );
   });
 

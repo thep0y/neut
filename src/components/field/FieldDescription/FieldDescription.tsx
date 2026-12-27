@@ -11,10 +11,7 @@ export const FieldDescription = (props: FieldDescriptionProps) => {
 
   createEffect(
     () => id(),
-    (next) => {
-      field?.registerDescription(next);
-      return () => field?.registerDescription(undefined);
-    },
+    (next) => field?.registerDescription(next),
   );
 
   return (

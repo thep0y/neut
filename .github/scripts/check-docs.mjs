@@ -186,7 +186,13 @@ for (const file of docs) {
 // 组件目录覆盖守卫：新增组件必须同步进 docs/components.md，避免"代码有、文档没有"。
 const componentsDocPath = path.join(root, "docs/components.md");
 const componentsDoc = await readFile(componentsDocPath, "utf8");
-const normalizedDoc = componentsDoc.toLowerCase().replace(/[^a-z0-9]/g, "");
+// 只认组件表格第一列的粗体组件名（如 **ButtonGroup**），不再对整篇文档做
+// 子串匹配：否则 Table 会被 Data Table 顺带满足、Toggle 会被 ToggleGroup 满足。
+const documentedComponents = new Set(
+  [...componentsDoc.matchAll(/^\|\s*\*\*([A-Za-z0-9]+)\*\*\s*\|/gm)].map(
+    (match) => match[1].toLowerCase(),
+  ),
+);
 const componentDirs = (
   await readdir(path.join(root, "src/components"), { withFileTypes: true })
 )
@@ -198,7 +204,7 @@ const componentDirs = (
   )
   .map((entry) => entry.name);
 const undocumentedComponents = componentDirs.filter(
-  (name) => !normalizedDoc.includes(name.replace(/-/g, "")),
+  (name) => !documentedComponents.has(name.replace(/-/g, "").toLowerCase()),
 );
 
 // 本地相对链接守卫：文档间/文档到源码目录的链接必须真实存在。

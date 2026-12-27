@@ -25,7 +25,7 @@
     "build:positioner": "vite build --config packages/positioner/vite.config.ts",
     "check:positioner": "tsc -p packages/positioner/tsconfig.json --noEmit",
     "check:branches": "node .github/scripts/check-branches.mjs && COVERAGE_DIR=packages/positioner/coverage COVERAGE_PREFIX=packages/positioner/src/ node .github/scripts/check-branches.mjs",
-    "check:build": "node .github/scripts/check-build-output.mjs",
+    "check:build": "node .github/scripts/check-build-output.mjs && node .github/scripts/check-package-types.mjs",
     "check:solid2": "node .github/scripts/check-solid-apis.mjs",
     "check:docs": "node .github/scripts/check-docs.mjs",
     "test:e2e": "playwright test",

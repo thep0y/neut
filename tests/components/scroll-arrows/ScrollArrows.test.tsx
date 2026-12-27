@@ -59,7 +59,11 @@ function arrowsOf(container: HTMLElement) {
 /** 把指针移到容器某个 clientY 处 */
 function hover(element: HTMLElement, clientY: number) {
   element.dispatchEvent(
-    new PointerEvent("pointermove", { clientY, bubbles: true }),
+    new PointerEvent("pointermove", {
+      clientY,
+      bubbles: true,
+      pointerType: "mouse",
+    }),
   );
 }
 

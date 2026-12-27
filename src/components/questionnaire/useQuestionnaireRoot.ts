@@ -56,7 +56,16 @@ export function useQuestionnaireRoot(options: Options): {
     defaultItem: options.defaultItem,
     definitions: options.items,
   });
-  const { enabled, activeName, activeItem, total, index, first, last } = view;
+  const {
+    ordered,
+    enabled,
+    activeName,
+    activeItem,
+    total,
+    index,
+    first,
+    last,
+  } = view;
   const { current, itemDefinitions } = view;
 
   const resolveName = () =>
@@ -137,7 +146,9 @@ export function useQuestionnaireRoot(options: Options): {
   const handleReset = (event: Event) => {
     options.onReset?.(event);
     if (event.defaultPrevented) return;
-    for (const item of enabled()) item.reset();
+    // reset 必须覆盖 disabled 题目：它们仍保留答案状态，重新启用后不能
+    // 继续显示 reset 前的旧答案。
+    for (const item of ordered()) item.reset();
     navigate(resolveName());
   };
 

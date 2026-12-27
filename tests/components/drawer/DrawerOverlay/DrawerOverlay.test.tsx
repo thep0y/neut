@@ -76,6 +76,18 @@ describe("DrawerOverlay - 点击关闭", () => {
     expect(setOpen).not.toHaveBeenCalled();
   });
 
+  it("onClick 支持 Solid bound handler 数组", () => {
+    const handler = vi.fn();
+    renderOverlay({ onClick: [handler, { id: 7 }] } as never, {
+      open: () => true,
+    });
+
+    fireEvent.click(overlay());
+    flush();
+
+    expect(handler).toHaveBeenCalledWith({ id: 7 }, expect.any(MouseEvent));
+  });
+
   it("没有传 onClick 时点击遮罩不会报错，也不会自己关闭", () => {
     const setOpen = vi.fn();
     renderOverlay(undefined, { open: () => true, setOpen });

@@ -17,6 +17,9 @@ export function useTabsKeyboard(ctx: TabsContextValue) {
     orientation: ctx.orientation,
     dir: ctx.dir,
     loop: ctx.loop,
+    // 传入事件目标 tablist，让 dir=auto/未指定时按实际计算样式解析，
+    // 兼容祖先节点上的 dir，而不是只看 documentElement。
+    getDirectionElement: (event) => event.currentTarget as Element | null,
     // dir=auto 时由通用实现回退到 document.documentElement.dir
     onHighlight: ctx.setHighlightedValue,
   });

@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderHook } from "@solidjs/testing-library";
 import {
   addRowAtOffset,
+  ENGINE_DEFAULTS,
   flushFrames,
   renderEngine,
   setupDom,
   stubIntersectionObserver,
   stubRect,
 } from "~tests/components/message-scroller/test-utils";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
+import { useMessageScrollerEngine } from "~/components/message-scroller/useMessageScrollerEngine";
 
 /**
  * 引擎的「可见性与阅读锚点」行为。
@@ -306,7 +309,7 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
     hook.cleanup();
   });
 
-  it("订阅后更换视口元素不会重复建立观察器", async () => {
+  it("订阅后更换视口元素会以新 root 重建观察器", async () => {
     const observer = stubIntersectionObserver();
     const fixture = await mountVisibility({});
     const built = observer.instances.length;
@@ -319,7 +322,8 @@ describe("useMessageScrollerEngine - 可见性（有 IntersectionObserver）", (
 
     flush();
 
-    expect(observer.instances.length).toBe(built);
+    expect(observer.instances.length).toBe(built + 1);
+    expect(observer.last()?.options?.root).toBe(next);
     fixture.cleanup();
   });
 
@@ -465,5 +469,46 @@ describe("useMessageScrollerEngine - 行的注册与注销", () => {
     expect(observer.last()?.observed.size).toBe(0);
     flush();
     expect(fixture.result.currentAnchorId()).toBeNull();
+  });
+
+  it("scrollMargin 变化后以新 rootMargin 重建观察器", async () => {
+    const observer = stubIntersectionObserver();
+    const rows = buildFixture({});
+    const [margin, setMargin] = createSignal(0);
+    const hook = renderHook(() =>
+      useMessageScrollerEngine(() => ({
+        ...ENGINE_DEFAULTS,
+        defaultScrollPosition: "start",
+        scrollMargin: margin(),
+      })),
+    );
+    hook.result.setViewport(rows.viewport);
+    hook.result.setContent(rows.content);
+    hook.result.registerItem({ id: "m1", element: rows.m1 });
+    await flushFrames();
+    hook.result.subscribeVisibility();
+    await flushFrames();
+    const countBefore = observer.instances.length;
+
+    setMargin(10);
+    await flushFrames();
+
+    expect(observer.instances.length).toBe(countBefore + 1);
+    expect(String(observer.last()?.options?.rootMargin)).toBe(
+      "-74px 0px 0px 0px",
+    );
+    hook.cleanup();
+  });
+
+  it("viewport 与阅读留白不变时复用已有观察器", async () => {
+    const observer = stubIntersectionObserver();
+    const fixture = await mountVisibility({});
+    const countBefore = observer.instances.length;
+
+    fixture.result.setContent(document.createElement("div"));
+    await flushFrames();
+
+    expect(observer.instances.length).toBe(countBefore);
+    fixture.cleanup();
   });
 });

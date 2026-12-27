@@ -1,4 +1,4 @@
-import { omit } from "solid-js";
+import { createSignal, omit } from "solid-js";
 import { clamp } from "~/utils";
 import type { ProgressProps } from "./Progress.types";
 import { cn } from "~/utils";
@@ -9,9 +9,24 @@ import { ProgressContext } from "./Progress.context";
 
 export const Progress = (props: ProgressProps) => {
   const others = omit(props, "value", "class", "children");
+  const [labelIds, setLabelIds] = createSignal<string[]>([]);
+  const registerLabel = (id: string) => {
+    setLabelIds((prev) => [...prev, id]);
+    return () => setLabelIds((prev) => prev.filter((value) => value !== id));
+  };
 
   // 进度值对外限制在 0–100，避免负宽度或 aria-valuenow > max。
-  const value = () => clamp(props.value, 0, 100);
+  const value = () => {
+    const clamped = clamp(props.value, 0, 100);
+    return Number.isNaN(clamped) ? 0 : clamped;
+  };
+  const labelledBy = () => {
+    if (props["aria-labelledby"] !== undefined) return props["aria-labelledby"];
+    if (props["aria-label"] !== undefined || labelIds().length === 0) {
+      return undefined;
+    }
+    return labelIds().join(" ");
+  };
 
   return (
     <div
@@ -24,10 +39,12 @@ export const Progress = (props: ProgressProps) => {
       data-progressing={value() > 0 && value() < 100 ? "" : undefined}
       class={[cn(classes, props.class)]}
       {...others}
+      aria-labelledby={labelledBy()}
     >
       <ProgressContext
         value={{
           value,
+          registerLabel,
         }}
       >
         {props.children}

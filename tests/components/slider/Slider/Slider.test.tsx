@@ -1,4 +1,4 @@
-import { render } from "@solidjs/testing-library";
+import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import { Slider } from "~/components/slider/Slider";
 import { SliderControl } from "~/components/slider/SliderControl";
@@ -167,5 +167,67 @@ describe("Slider - 组合式用法", () => {
     expect(thumbs(container)[0]).toHaveClass("custom-thumb");
     flush();
     expect(container.querySelector('[data-slot="slider-track"]')).toBeNull();
+  });
+
+  it("children 为 false 时仍回退到默认结构", () => {
+    const { container } = render(() => (
+      <Slider defaultValue={30}>{false}</Slider>
+    ));
+
+    flush();
+
+    expect(thumbs(container)).toHaveLength(1);
+    flush();
+    expect(
+      container.querySelector('[data-slot="slider-control"]'),
+    ).not.toBeNull();
+  });
+});
+
+describe("Slider - 默认值与数值精度", () => {
+  it("默认 props 显式传 undefined 时仍按默认值工作", () => {
+    const { container } = render(() => (
+      <Slider
+        defaultValue={30}
+        min={undefined}
+        max={undefined}
+        step={undefined}
+        orientation={undefined}
+        dir={undefined}
+        disabled={undefined}
+        aria-label="音量"
+      />
+    ));
+    const thumb = thumbs(container)[0]!;
+
+    flush();
+
+    expect(root(container)).toHaveAttribute("data-orientation", "horizontal");
+    expect(root(container)).toHaveAttribute("dir", "ltr");
+    expect(thumb).toHaveAttribute("aria-valuemin", "0");
+    expect(thumb).toHaveAttribute("aria-valuemax", "100");
+    expect(thumb).toHaveAttribute("aria-valuenow", "30");
+
+    fireEvent.keyDown(thumb, { key: "ArrowRight" });
+    flush();
+
+    expect(thumb).toHaveAttribute("aria-valuenow", "31");
+  });
+
+  it("min 小数位多于 step 时仍精确吸附到 step 网格", () => {
+    const { container } = render(() => (
+      <Slider min={0.25} max={1.25} step={0.5} defaultValue={0.75} />
+    ));
+    const thumb = thumbs(container)[0]!;
+
+    flush();
+
+    fireEvent.keyDown(thumb, { key: "ArrowLeft" });
+    flush();
+    expect(thumb).toHaveAttribute("aria-valuenow", "0.25");
+
+    fireEvent.keyDown(thumb, { key: "ArrowRight" });
+    flush();
+    expect(thumb).toHaveAttribute("aria-valuenow", "0.75");
   });
 });

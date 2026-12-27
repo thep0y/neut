@@ -65,6 +65,26 @@ describe("useScrollEdges", () => {
     expect(result.canScrollDown()).toBe(false);
   });
 
+  it("target 变为 undefined 时自动复位已有状态", () => {
+    const [target, setTarget] = createSignal<HTMLElement | undefined>(
+      scrollContainer({
+        scrollTop: 100,
+        scrollHeight: 500,
+        clientHeight: 100,
+      }),
+    );
+    const { result } = renderHook(() => useScrollEdges(target));
+
+    flush();
+    expect(result.canScrollUp()).toBe(true);
+
+    setTarget(undefined);
+    flush();
+
+    expect(result.canScrollUp()).toBe(false);
+    expect(result.canScrollDown()).toBe(false);
+  });
+
   it("内容未超出容器时两个方向都为 false", () => {
     const { result } = renderHook(() =>
       useScrollEdges(() =>

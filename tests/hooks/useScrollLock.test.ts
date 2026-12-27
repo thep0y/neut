@@ -242,6 +242,87 @@ describe("useScrollLock", () => {
     cleanup();
   });
 
+  it("嵌套 Portal 浮层内容即使自身未登记 selector 也放行滚动", async () => {
+    const { useScrollLock: lock } = await freshModule();
+    const nested = document.createElement("div");
+    nested.setAttribute("data-slot", "popover-content");
+    const inner = document.createElement("span");
+    nested.appendChild(inner);
+    document.body.appendChild(nested);
+
+    const wheelEvent = new Event("wheel", { cancelable: true });
+    Object.defineProperty(wheelEvent, "target", { value: inner });
+    const { cleanup } = renderHook(() =>
+      lock(() => true, { allowedSelector: '[data-slot="dialog-content"]' }),
+    );
+
+    document.dispatchEvent(wheelEvent);
+    flush();
+
+    expect(wheelEvent.defaultPrevented).toBe(false);
+    cleanup();
+  });
+
+  it("内层释放自定义 allowedSelector 后不再放行该容器", async () => {
+    const { useScrollLock: lock } = await freshModule();
+    const innerContainer = document.createElement("div");
+    innerContainer.className = "inner-scroll";
+    const inner = document.createElement("span");
+    innerContainer.appendChild(inner);
+    document.body.appendChild(innerContainer);
+
+    const outer = renderHook(() =>
+      lock(() => true, { allowedSelector: ".outer-scroll" }),
+    );
+    const nested = renderHook(() =>
+      lock(() => true, { allowedSelector: ".inner-scroll" }),
+    );
+    flush();
+
+    const beforeRelease = new Event("wheel", { cancelable: true });
+    Object.defineProperty(beforeRelease, "target", { value: inner });
+    document.dispatchEvent(beforeRelease);
+    expect(beforeRelease.defaultPrevented).toBe(false);
+
+    nested.cleanup();
+    flush();
+
+    const afterRelease = new Event("wheel", { cancelable: true });
+    Object.defineProperty(afterRelease, "target", { value: inner });
+    document.dispatchEvent(afterRelease);
+    expect(afterRelease.defaultPrevented).toBe(true);
+
+    outer.cleanup();
+    flush();
+  });
+
+  it("相同 allowedSelector 由多个锁共享时释放一层仍继续放行", async () => {
+    const { useScrollLock: lock } = await freshModule();
+    const container = document.createElement("div");
+    container.className = "shared-scroll";
+    const inner = document.createElement("span");
+    container.appendChild(inner);
+    document.body.appendChild(container);
+
+    const first = renderHook(() =>
+      lock(() => true, { allowedSelector: ".shared-scroll" }),
+    );
+    const second = renderHook(() =>
+      lock(() => true, { allowedSelector: ".shared-scroll" }),
+    );
+    flush();
+    first.cleanup();
+    flush();
+
+    const wheelEvent = new Event("wheel", { cancelable: true });
+    Object.defineProperty(wheelEvent, "target", { value: inner });
+    document.dispatchEvent(wheelEvent);
+    expect(wheelEvent.defaultPrevented).toBe(false);
+
+    second.cleanup();
+    flush();
+  });
+
   it("不传 allowedSelector 时拦截所有滚轮事件", async () => {
     const { useScrollLock: lock } = await freshModule();
     const target = document.createElement("div");

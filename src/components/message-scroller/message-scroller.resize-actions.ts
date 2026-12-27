@@ -8,6 +8,7 @@ export interface ResizeActionsOptions {
   scheduleVisibility: () => void;
   commitState: () => void;
   capturePrependAnchor: () => void;
+  invalidateMeasure: () => void;
 }
 
 /**
@@ -18,6 +19,7 @@ export interface ResizeActionsOptions {
  */
 export function createResizeActions(options: ResizeActionsOptions) {
   const handleResize = () => {
+    options.invalidateMeasure();
     if (options.isFollowing() && options.autoScroll()) {
       options.scrollToEnd();
       return;

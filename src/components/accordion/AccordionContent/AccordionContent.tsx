@@ -1,5 +1,6 @@
 import { createEffect, createSignal, Show, omit, createMemo } from "solid-js";
 import { callEventHandler, cn } from "~/utils";
+import { resolveExitWaitMs } from "~/hooks";
 import { useAccordionContext } from "../Accordion/Accordion.context";
 import { useAccordionItemContext } from "../AccordionItem/AccordionItem.context";
 import type { AccordionContentProps } from "./AccordionContent.types";
@@ -7,7 +8,8 @@ import s from "./AccordionContent.styles";
 
 export const AccordionContent = (props: AccordionContentProps) => {
   const ctx = useAccordionContext("AccordionContent");
-  const { triggerId, open, contentId } =
+  const { toggle } = ctx;
+  const { value, triggerId, open, contentId, disabled } =
     useAccordionItemContext("AccordionContent");
 
   const others = omit(
@@ -19,6 +21,7 @@ export const AccordionContent = (props: AccordionContentProps) => {
     "style",
     "id",
     "onAnimationEnd",
+    "onBeforeMatch",
   );
 
   const keepMounted = () => props.keepMounted ?? ctx.keepMounted();
@@ -48,14 +51,29 @@ export const AccordionContent = (props: AccordionContentProps) => {
 
   let contentRef: HTMLDivElement | undefined;
   let panelRef: HTMLDivElement | undefined;
+  let exitTimer: number | undefined;
+  // 用户通过 preventDefault 接管退场后，兜底定时器不能再把内容卸载掉。
+  let userTookOverExit = false;
 
-  // Solid 会把 hidden 的字符串值归一成布尔属性，until-found 必须手写。
-  const applyHidden = (
+  const clearExitTimer = () => {
+    if (exitTimer !== undefined) {
+      window.clearTimeout(exitTimer);
+      exitTimer = undefined;
+    }
+  };
+
+  /**
+   * 关闭态是否真的隐藏元素：仅 keepMounted / hiddenUntilFound 需要 hidden；
+   * 普通关闭要留在屏幕上播放退场动画，提前 hidden 会让 CSS animation 永远不启动。
+   * Solid 会把 hidden 的字符串值归一成布尔属性，until-found 必须手写。
+   */
+  const syncHidden = (
     el: HTMLDivElement,
     isOpen: boolean,
     untilFound: boolean,
+    keep: boolean,
   ) => {
-    if (isOpen) {
+    if (isOpen || !keep) {
       el.removeAttribute("hidden");
     } else if (untilFound) {
       el.setAttribute("hidden", "until-found");
@@ -70,12 +88,13 @@ export const AccordionContent = (props: AccordionContentProps) => {
     () => ({
       mounted: mounted(),
       open: open(),
+      keep: keepContent(),
       hiddenUntilFound: hiddenUntilFound(),
     }),
     (state) => {
       if (!state.mounted) return;
       // mounted 为 true 时 Show 已渲染出 panel，ref 必定就绪
-      applyHidden(panelRef!, state.open, state.hiddenUntilFound);
+      syncHidden(panelRef!, state.open, state.hiddenUntilFound, state.keep);
     },
   );
 
@@ -83,7 +102,35 @@ export const AccordionContent = (props: AccordionContentProps) => {
   createEffect(
     () => open() || keepContent(),
     (visible) => {
-      if (visible) setAnimationDone(false);
+      if (visible) {
+        userTookOverExit = false;
+        clearExitTimer();
+        setAnimationDone(false);
+      }
+    },
+  );
+
+  // 退场动画没有触发 animationend（例如动画被禁用或浏览器跳过）时，按实际
+  // 动画时长兜底卸载，避免内容永久残留在 DOM。
+  createEffect(
+    () => ({ mounted: mounted(), open: open(), keep: keepContent() }),
+    (state) => {
+      clearExitTimer();
+      if (
+        !state.mounted ||
+        state.open ||
+        state.keep ||
+        userTookOverExit ||
+        !panelRef
+      ) {
+        return;
+      }
+      const wait = resolveExitWaitMs(panelRef, "animation", 300);
+      exitTimer = window.setTimeout(() => {
+        exitTimer = undefined;
+        setAnimationDone(true);
+      }, wait);
+      return clearExitTimer;
     },
   );
 
@@ -98,7 +145,13 @@ export const AccordionContent = (props: AccordionContentProps) => {
   const handleAnimationEnd = (e: AnimationEvent) => {
     // 用户回调先执行；preventDefault 表示用户自行接管动画结束后的行为。
     callEventHandler(props.onAnimationEnd, e);
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented) {
+      if (!open() && !keepContent()) {
+        userTookOverExit = true;
+        clearExitTimer();
+      }
+      return;
+    }
     if (!open() && e.animationName === "accordion-up" && !keepContent()) {
       // 只标记退场结束，mounted memo 会据此把内容卸载。
       // 已测量高度保留下来：再次打开时若面板没有真正卸载（同一批次内重新打开），
@@ -107,12 +160,23 @@ export const AccordionContent = (props: AccordionContentProps) => {
     }
   };
 
+  /**
+   * 浏览器页内查找命中 hidden=until-found 时会触发 beforematch。这里先阻止浏览器
+   * 绕过组件状态直接移除 hidden，再通过正常的展开流程同步 aria-expanded/open。
+   */
+  const handleBeforeMatch = (event: Event) => {
+    callEventHandler(props.onBeforeMatch, event);
+    if (event.defaultPrevented) return;
+    event.preventDefault();
+    if (!disabled()) toggle(value);
+  };
+
   return (
     <Show when={mounted()}>
       <div
         ref={(el) => {
           panelRef = el;
-          applyHidden(el, open(), hiddenUntilFound());
+          syncHidden(el, open(), hiddenUntilFound(), keepContent());
         }}
         id={contentId}
         role="region"
@@ -127,6 +191,7 @@ export const AccordionContent = (props: AccordionContentProps) => {
             panelHeight() !== null ? `${panelHeight()}px` : "auto",
         }}
         onAnimationEnd={handleAnimationEnd}
+        onBeforeMatch={handleBeforeMatch}
         {...others}
       >
         <div

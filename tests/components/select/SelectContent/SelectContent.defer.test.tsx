@@ -70,6 +70,9 @@ describe("SelectContent - deferItems", () => {
 
   it("open 时不触发预热任务（直接打开路径）", () => {
     vi.useFakeTimers();
+    // 打开态正常会排一帧 rAF 做进场动画；这里把它与预热定时器分开统计，
+    // 只断言没有额外的 setTimeout 预热任务。
+    vi.spyOn(globalThis, "requestAnimationFrame").mockReturnValue(0);
     const view = render(() => (
       <Select defaultOpen>
         <SelectTrigger>

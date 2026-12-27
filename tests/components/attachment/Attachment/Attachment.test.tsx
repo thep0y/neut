@@ -39,6 +39,19 @@ describe("Attachment - 默认值", () => {
     );
   });
 
+  it("state/size/orientation 显式 undefined 时仍写回默认 data 属性", () => {
+    const { container } = render(() => (
+      <Attachment state={undefined} size={undefined} orientation={undefined} />
+    ));
+    const element = attachmentOf(container);
+
+    flush();
+
+    expect(element.getAttribute("data-state")).toBe("done");
+    expect(element.getAttribute("data-size")).toBe("default");
+    expect(element.getAttribute("data-orientation")).toBe("horizontal");
+  });
+
   it("默认是横向行布局（items-center），纵向时不生效", () => {
     const horizontal = render(() => <Attachment />);
     flush();

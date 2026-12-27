@@ -25,6 +25,18 @@ describe("Marker - 默认值与变体", () => {
     expect(element.classList.contains("group/marker")).toBe(true);
   });
 
+  it("variant/component 显式 undefined 时仍按默认值渲染", () => {
+    const { container } = render(() => (
+      <Marker variant={undefined} component={undefined} />
+    ));
+    const element = markerOf(container);
+
+    flush();
+
+    expect(element.tagName).toBe("DIV");
+    expect(element.getAttribute("data-variant")).toBe("default");
+  });
+
   it("variant 写入 data-variant，separator 用两侧伪元素画分隔线", () => {
     const plain = markerOf(render(() => <Marker />).container);
     const separator = markerOf(

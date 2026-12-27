@@ -85,6 +85,28 @@ describe("Accordion - 结构与属性", () => {
 
     expect(getByTestId("open-a").textContent).toBe("true");
   });
+
+  it("非受控展开表区分 number 与 string 值", () => {
+    function ValueProbe() {
+      const ctx = useAccordionContext();
+      return (
+        <div>
+          <span data-testid="open-number">{String(ctx.isOpen(1))}</span>
+          <span data-testid="open-string">{String(ctx.isOpen("1"))}</span>
+        </div>
+      );
+    }
+    const { getByTestId } = render(() => (
+      <Accordion defaultValue={[1]}>
+        <ValueProbe />
+      </Accordion>
+    ));
+
+    flush();
+
+    expect(getByTestId("open-number").textContent).toBe("true");
+    expect(getByTestId("open-string").textContent).toBe("false");
+  });
 });
 
 describe("Accordion - 键盘导航", () => {
@@ -138,6 +160,36 @@ describe("Accordion - 键盘导航", () => {
     expect(document.activeElement).toBe(t3);
   });
 
+  it("跳过 aria-disabled 的非原生 trigger", () => {
+    const { getByTestId, container } = render(() => (
+      <Accordion>
+        <button type="button" data-accordion-trigger="" data-testid="t1">
+          一
+        </button>
+        <span
+          role="button"
+          aria-disabled="true"
+          data-accordion-trigger=""
+          data-testid="t2"
+        >
+          二
+        </span>
+        <button type="button" data-accordion-trigger="" data-testid="t3">
+          三
+        </button>
+      </Accordion>
+    ));
+    const root = rootOf(container)!;
+    const t1 = getByTestId("t1");
+    const t3 = getByTestId("t3");
+
+    t1.focus();
+    fireEvent.keyDown(root, { key: "ArrowDown" });
+    flush();
+
+    expect(document.activeElement).toBe(t3);
+  });
+
   it("orientation=horizontal 时用左右键导航，上下键不接管", () => {
     const { getByTestId, container } = render(() => (
       <Accordion orientation="horizontal">
@@ -166,6 +218,35 @@ describe("Accordion - 键盘导航", () => {
     expect(document.activeElement).toBe(t2);
 
     expect(fireEvent.keyDown(root, { key: "ArrowLeft" })).toBe(false);
+    flush();
+    expect(document.activeElement).toBe(t1);
+  });
+
+  it("横向 RTL 下左右方向键反转", () => {
+    const { getByTestId, container } = render(() => (
+      <Accordion
+        orientation="horizontal"
+        dir="rtl"
+        style={{ direction: "rtl" }}
+      >
+        <button type="button" data-accordion-trigger="" data-testid="t1">
+          一
+        </button>
+        <button type="button" data-accordion-trigger="" data-testid="t2">
+          二
+        </button>
+      </Accordion>
+    ));
+    const root = rootOf(container)!;
+    const t1 = getByTestId("t1");
+    const t2 = getByTestId("t2");
+
+    t1.focus();
+    flush();
+    fireEvent.keyDown(root, { key: "ArrowLeft" });
+    flush();
+    expect(document.activeElement).toBe(t2);
+    fireEvent.keyDown(root, { key: "ArrowRight" });
     flush();
     expect(document.activeElement).toBe(t1);
   });

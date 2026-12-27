@@ -138,7 +138,7 @@ describe("ScrollBar - 渲染与 ARIA", () => {
     ));
     const bars = Array.from(
       document.querySelectorAll<HTMLElement>(
-        '[data-slot="scroll-area-scrollbar"]',
+        '[data-slot="scroll-area-scrollbar"][data-orientation="vertical"]',
       ),
     );
     const viewports = Array.from(
@@ -197,6 +197,19 @@ describe("ScrollBar - 渲染与 ARIA", () => {
     expect(track.className).toContain("opacity-100");
   });
 
+  it("键盘聚焦滚动条时可见，失焦后隐藏", () => {
+    const { scrollBar } = setup();
+
+    flush();
+    expect(scrollBar.className).toContain("opacity-0");
+    fireEvent.focusIn(scrollBar);
+    flush();
+    expect(scrollBar.className).toContain("opacity-100");
+    fireEvent.focusOut(scrollBar);
+    flush();
+    expect(scrollBar.className).toContain("opacity-0");
+  });
+
   it("横向 orientation 透传到 track 与滑块", () => {
     const { scrollBar, thumb } = setup({ scrollBarOrientation: "horizontal" });
 
@@ -214,7 +227,7 @@ describe("ScrollBar - 拖动滑块", () => {
 
     // 比例 = maxScroll / (trackInner - thumb) = 600 / (400 - 100) = 2
     fireEvent.pointerDown(thumb, { clientY: 0 });
-    fireEvent.pointerMove(window, { clientY: 50 });
+    fireEvent.pointerMove(window, { clientY: 50, buttons: 1 });
 
     flush();
 
@@ -225,11 +238,11 @@ describe("ScrollBar - 拖动滑块", () => {
     const { viewport, thumb } = setup();
 
     fireEvent.pointerDown(thumb, { clientY: 0 });
-    fireEvent.pointerMove(window, { clientY: -500 });
+    fireEvent.pointerMove(window, { clientY: -500, buttons: 1 });
     flush();
     expect(viewport.scrollTop).toBe(0);
 
-    fireEvent.pointerMove(window, { clientY: 5000 });
+    fireEvent.pointerMove(window, { clientY: 5000, buttons: 1 });
     flush();
     expect(viewport.scrollTop).toBe(600);
   });
@@ -258,12 +271,12 @@ describe("ScrollBar - 拖动滑块", () => {
     const { viewport, thumb } = setup();
 
     fireEvent.pointerDown(thumb, { clientY: 0 });
-    fireEvent.pointerMove(window, { clientY: 50 });
+    fireEvent.pointerMove(window, { clientY: 50, buttons: 1 });
     flush();
     expect(viewport.scrollTop).toBe(100);
 
     fireEvent.pointerUp(window);
-    fireEvent.pointerMove(window, { clientY: 200 });
+    fireEvent.pointerMove(window, { clientY: 200, buttons: 1 });
 
     flush();
 
@@ -401,7 +414,7 @@ describe("ScrollBar - 横向交互", () => {
     setMetrics(thumb, { clientHeight: 20, clientWidth: 100 });
 
     fireEvent.pointerDown(thumb, { clientX: 0 });
-    fireEvent.pointerMove(window, { clientX: 50 });
+    fireEvent.pointerMove(window, { clientX: 50, buttons: 1 });
 
     flush();
 
@@ -450,6 +463,100 @@ describe("ScrollBar - 横向交互", () => {
     fireEvent.keyDown(scrollBar, { key: "Home" });
     flush();
     expect(viewport.scrollLeft).toBe(0);
+  });
+
+  it("垂直条忽略左右方向键，横向条忽略上下方向键", () => {
+    const vertical = setup();
+    fireEvent.keyDown(vertical.scrollBar, { key: "ArrowLeft" });
+    fireEvent.keyDown(vertical.scrollBar, { key: "ArrowRight" });
+    flush();
+    expect(vertical.viewport.scrollTop).toBe(0);
+
+    const horizontal = setup({ scrollBarOrientation: "horizontal" });
+    fireEvent.keyDown(horizontal.scrollBar, { key: "ArrowUp" });
+    fireEvent.keyDown(horizontal.scrollBar, { key: "ArrowDown" });
+    flush();
+    expect(horizontal.viewport.scrollLeft).toBe(0);
+  });
+
+  it("横向 RTL 下方向键与轨道点击使用反向 scrollLeft", () => {
+    const { viewport, scrollBar, thumb, scrollTo } = setup({
+      scrollBarOrientation: "horizontal",
+    });
+    viewport.style.direction = "rtl";
+    scrollBar.style.direction = "rtl";
+    setMetrics(viewport, {
+      clientHeight: 300,
+      scrollHeight: 300,
+      clientWidth: 400,
+      scrollWidth: 1000,
+    });
+    setMetrics(scrollBar, { clientHeight: 20, clientWidth: 202 });
+    setMetrics(thumb, { clientHeight: 20, clientWidth: 100 });
+    measure(scrollBar, { top: 0, left: 100, height: 20, width: 200 });
+
+    flush();
+    fireEvent.keyDown(scrollBar, { key: "ArrowLeft" });
+    flush();
+    expect(viewport.scrollLeft).toBe(-40);
+    fireEvent.keyDown(scrollBar, { key: "ArrowRight" });
+    flush();
+    expect(viewport.scrollLeft).toBe(0);
+    fireEvent.keyDown(scrollBar, { key: "PageDown" });
+    flush();
+    expect(viewport.scrollLeft).toBe(-400);
+    viewport.scrollLeft = 0;
+
+    fireEvent.pointerDown(scrollBar, { clientX: 200 });
+    flush();
+    expect(scrollTo).toHaveBeenCalledWith({ left: -300, behavior: "smooth" });
+
+    fireEvent.pointerDown(thumb, { clientX: 0 });
+    fireEvent.pointerMove(window, { clientX: 50, buttons: 1 });
+    flush();
+    expect(viewport.scrollLeft).toBe(-300);
+  });
+
+  it("右键点击 track 不触发滚动", () => {
+    const { scrollBar, scrollTo } = setup();
+    measure(scrollBar, { top: 100, left: 0, height: 200, width: 20 });
+
+    fireEvent.pointerDown(scrollBar, { clientY: 200, button: 2 });
+
+    flush();
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it("横向 RTL 初始渲染时滑块位移取反", () => {
+    const { container } = render(() => (
+      <ScrollArea orientation="horizontal" dir="rtl" aria-label="rtl">
+        <div>内容</div>
+      </ScrollArea>
+    ));
+    const viewport = container.querySelector(
+      '[data-slot="scroll-area-viewport"]',
+    ) as HTMLElement;
+    const scrollBar = container.querySelector(
+      '[data-slot="scroll-area-scrollbar"]',
+    ) as HTMLElement;
+    const thumb = container.querySelector(
+      '[data-slot="scroll-area-thumb"]',
+    ) as HTMLElement;
+    viewport.style.direction = "rtl";
+    scrollBar.style.direction = "rtl";
+    setMetrics(viewport, {
+      clientHeight: 200,
+      scrollHeight: 200,
+      clientWidth: 400,
+      scrollWidth: 1000,
+    });
+    setMetrics(scrollBar, { clientWidth: 402 });
+    viewport.scrollLeft = -300;
+
+    fireEvent.scroll(viewport);
+    flush();
+
+    expect(thumb.style.transform).toBe("translateX(-120px)");
   });
 });
 
@@ -540,7 +647,7 @@ describe("ScrollBar - 无可用视口时的守卫", () => {
 
     expect(() => {
       fireEvent.pointerDown(thumb, { clientY: 0 });
-      fireEvent.pointerMove(window, { clientY: 40 });
+      fireEvent.pointerMove(window, { clientY: 40, buttons: 1 });
     }).not.toThrow();
 
     // 拖动状态也不应被置位（提前 return）

@@ -240,6 +240,79 @@ describe("createScrollState commit 与模式迁移", () => {
     expect(result.isFollowing()).toBe(false);
   });
 
+  it.each(["anchored", "settling"] as const)(
+    "%s 状态下用户向上滚动会释放到自由滚动",
+    (stateName) => {
+      const { result, viewport } = setup({
+        autoScroll: true,
+        contentBottom: 1000,
+      });
+      viewport.scrollTop = 400;
+      if (stateName === "anchored") result.anchorTo();
+      else result.settleJump();
+      result.commit();
+
+      viewport.scrollTop = 300;
+      result.commit();
+      flush();
+      expect(result.isAnchored()).toBe(false);
+
+      // 已释放为 free，滚回实时边缘可重新跟随；若仍停留在过渡态则不会跟随
+      viewport.scrollTop = 600;
+      result.commit();
+      flush();
+      expect(result.isFollowing()).toBe(true);
+    },
+  );
+
+  it("程序化向上滚动未到达目标时不会提前释放锚定", () => {
+    const { result, viewport } = setup({ contentBottom: 1600 });
+    viewport.scrollTop = 400;
+    result.anchorTo();
+    result.commit();
+    result.expectScroll(100);
+
+    viewport.scrollTop = 200;
+    result.commit();
+    flush();
+    expect(result.isAnchored()).toBe(true);
+
+    viewport.scrollTop = 100;
+    result.commit();
+    flush();
+    expect(result.isAnchored()).toBe(true);
+
+    viewport.scrollTop = 50;
+    result.commit();
+    flush();
+    expect(result.isAnchored()).toBe(false);
+  });
+
+  it("autoScroll 动态关闭后 following 迁移为 free 并暴露可向下滚", () => {
+    const { result, viewport } = setup({ contentBottom: 1600 });
+    viewport.scrollTop = 400;
+    result.setFollowing();
+    result.commit();
+    flush();
+
+    expect(result.isFollowing()).toBe(false);
+    flush();
+    expect(result.scrollableEnd()).toBe(true);
+  });
+
+  it("自由滚动时向上滚动不会改变滚动模式", () => {
+    const { result, viewport } = setup({ contentBottom: 1600 });
+    viewport.scrollTop = 400;
+    result.commit();
+    viewport.scrollTop = 300;
+    result.commit();
+    flush();
+
+    expect(result.isFollowing()).toBe(false);
+    flush();
+    expect(result.scrollableEnd()).toBe(true);
+  });
+
   it("正在自动滚动时上移不会交出控制权", () => {
     const { result, viewport } = setup({
       autoScroll: true,

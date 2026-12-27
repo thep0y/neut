@@ -727,6 +727,21 @@ describe("useQuestionnaireRoot - 提交与重置", () => {
     cleanup();
   });
 
+  it("onReset 会同时重置 disabled 题目", () => {
+    const { result, cleanup, fakeItems } = renderRoot({ item: "q1" }, [
+      { name: "q1" },
+      { name: "q2", disabled: true },
+    ]);
+
+    result.formProps.onReset(new Event("reset"));
+    flush();
+
+    expect(fakeItems[0].resetSpy).toHaveBeenCalled();
+    expect(fakeItems[1].resetSpy).toHaveBeenCalled();
+
+    cleanup();
+  });
+
   it("onReset：用户 preventDefault 后不再重置题目", () => {
     const { result, cleanup, fakeItems } = renderRoot({ item: "q1" }, [
       { name: "q1" },

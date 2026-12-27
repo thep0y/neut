@@ -64,6 +64,7 @@ export const Checkbox = (props: CheckboxProps) => {
   );
 
   let inputRef: HTMLInputElement | undefined;
+  let boxRef: HTMLElement | undefined;
 
   // indeterminate 只是 DOM 属性，不是 HTML 特性，必须命令式同步。
   createEffect(
@@ -118,9 +119,28 @@ export const Checkbox = (props: CheckboxProps) => {
     setExternalLabelId(label.id);
   });
 
+  onSettled(() => {
+    const input = inputRef!;
+    const form = input.form;
+    if (!form) return;
+    const onReset = () => {
+      queueMicrotask(() => {
+        if (merged.checked === undefined) {
+          setInternalChecked(!!props.defaultChecked);
+        }
+        input.checked = checked();
+      });
+    };
+    form.addEventListener("reset", onReset);
+    return () => form.removeEventListener("reset", onReset);
+  });
+
   return (
     <>
       <span
+        ref={(el) => {
+          boxRef = el;
+        }}
         data-slot="checkbox"
         role="checkbox"
         tabindex={merged.disabled ? -1 : 0}
@@ -173,7 +193,12 @@ export const Checkbox = (props: CheckboxProps) => {
         // `<label for>` 的原生转发也落在这里，因此不会双触发
         onChange={(event) => {
           if (merged.disabled) return;
+          boxRef!.focus({ preventScroll: true });
           callEventHandler(merged.onChange, event);
+          if (event.defaultPrevented) {
+            event.currentTarget.checked = checked();
+            return;
+          }
           const next = event.currentTarget.checked;
           const details = createChangeEventDetails(
             "input-change",
