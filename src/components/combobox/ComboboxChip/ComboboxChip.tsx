@@ -27,6 +27,7 @@ export function ComboboxChip<T = unknown>(props: {
         <Button
           variant="ghost"
           size="xs"
+          disabled={ctx.disabled()}
           data-slot="combobox-chip-remove"
           aria-label={props.removeLabel ?? "Remove"}
           class="-ml-1 opacity-50 hover:opacity-100"

@@ -105,6 +105,29 @@ describe("combobox chips 集成 - 增删", () => {
     ).toEqual(["banana"]);
   });
 
+  it("带过滤词移除 chip 后输入词与过滤条件保持一致", async () => {
+    renderChips({ defaultValue: ["apple", "banana"] });
+    const user = userEvent.setup();
+
+    await user.type(comboboxInput(), "ban");
+    flush();
+    expect(comboboxOptions().map((o) => o.textContent)).toEqual(["banana"]);
+
+    await user.click(allBySlot("combobox-chip-remove")[0]!);
+    flush();
+
+    expect(comboboxInput().value).toBe("ban");
+    expect(comboboxOptions().map((o) => o.textContent)).toEqual(["banana"]);
+  });
+
+  it("根组件 disabled 时 chip 的移除按钮也禁用", () => {
+    renderChips({ disabled: true, defaultValue: ["apple"] });
+
+    flush();
+
+    expect(allBySlot("combobox-chip-remove")[0]).toBeDisabled();
+  });
+
   it("chip 删除后焦点在移除按钮上，Escape 仍能关闭 Combobox", async () => {
     const onOpenChange = vi.fn();
     renderChips({

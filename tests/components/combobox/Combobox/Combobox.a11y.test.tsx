@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { Combobox } from "~/components/combobox/Combobox/Combobox";
 import { ComboboxInput } from "~/components/combobox/ComboboxInput/ComboboxInput";
+import { ComboboxContent } from "~/components/combobox/ComboboxContent/ComboboxContent";
 import { ComboboxItem } from "~/components/combobox/ComboboxItem/ComboboxItem";
 import { ComboboxList } from "~/components/combobox/ComboboxList/ComboboxList";
 import { ComboboxTrigger } from "~/components/combobox/ComboboxTrigger/ComboboxTrigger";
@@ -245,5 +246,30 @@ describe("Combobox - 事件详情（回归）", () => {
         .querySelector('[data-slot="combobox-trigger"]')
         ?.getAttribute("aria-expanded"),
     ).toBe("false");
+  });
+
+  it("点击外部关闭时 reason 为 outside-press 且带原始事件", () => {
+    const onOpenChange = vi.fn();
+    render(() => (
+      <Combobox defaultOpen items={ITEMS} onOpenChange={onOpenChange}>
+        <ComboboxInput />
+        <ComboboxContent>
+          <ComboboxList>
+            {(item: string) => <ComboboxItem value={item}>{item}</ComboboxItem>}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    ));
+
+    fireEvent.pointerDown(document.body);
+    flush();
+
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({
+        reason: "outside-press",
+        event: expect.any(Event),
+      }),
+    );
   });
 });

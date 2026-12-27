@@ -66,7 +66,7 @@ export const useComboboxContent = (
         !ctx.reference()?.contains(target) && !ctx.floating()?.contains(target)
       );
     },
-    onOutside: () => ctx.close(),
+    onOutside: (event) => ctx.close("outside-press", event),
   });
 
   const style = () => {

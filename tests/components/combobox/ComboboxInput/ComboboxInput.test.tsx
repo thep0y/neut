@@ -65,6 +65,8 @@ describe("ComboboxInput - 渲染", () => {
 
   it.each([
     [false, "false"],
+    ["true", "true"],
+    ["false", "false"],
     ["grammar", "grammar"],
     ["spelling", "spelling"],
   ])("aria-invalid=%s 时输出 %s", (input, expected) => {
@@ -79,6 +81,30 @@ describe("ComboboxInput - 渲染", () => {
     flush();
 
     expect(comboboxInput()).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("透传 id/name/required 与 aria 命名属性", () => {
+    renderInput(
+      {},
+      {
+        id: "fruit-search",
+        name: "fruit",
+        required: true,
+        "aria-label": "水果",
+        "aria-labelledby": "fruit-label",
+        "aria-describedby": "fruit-desc",
+      },
+    );
+
+    flush();
+
+    const input = comboboxInput();
+    expect(input).toHaveAttribute("id", "fruit-search");
+    expect(input).toHaveAttribute("name", "fruit");
+    expect(input.required).toBe(true);
+    expect(input).toHaveAttribute("aria-label", "水果");
+    expect(input).toHaveAttribute("aria-labelledby", "fruit-label");
+    expect(input).toHaveAttribute("aria-describedby", "fruit-desc");
   });
 
   it("children 渲染在输入组末尾", () => {

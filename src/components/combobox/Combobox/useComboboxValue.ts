@@ -43,7 +43,10 @@ export function useComboboxValue<T>(options: ComboboxValueOptions<T>) {
   });
   const inputValue = createMemo(() => {
     const draft = editing();
-    if (draft !== null && draft.value === value()) return draft.text;
+    // 多选时的输入框是搜索草稿，不随选中数组变化而失效（例如移除 chip 后保留过滤词）。
+    if (draft !== null && (options.props.multiple || draft.value === value())) {
+      return draft.text;
+    }
     return selectedText();
   });
   const setInputValue = (text: string) => setEditing({ value: value(), text });

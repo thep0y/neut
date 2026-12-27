@@ -2,6 +2,7 @@ import { fireEvent } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ComboboxContent } from "~/components/combobox/ComboboxContent/ComboboxContent";
+import { ComboboxCollection } from "~/components/combobox/ComboboxCollection/ComboboxCollection";
 import { ComboboxGroup } from "~/components/combobox/ComboboxGroup/ComboboxGroup";
 import { ComboboxInput } from "~/components/combobox/ComboboxInput/ComboboxInput";
 import { ComboboxItem } from "~/components/combobox/ComboboxItem/ComboboxItem";
@@ -18,8 +19,8 @@ import { flush } from "solid-js";
 /**
  * `ComboboxList`：`role=listbox` 的滚动列表。
  *
- * 它在"分组 items"形态下**不做过滤**（过滤交给分组内部各自的集合），
- * 因为分组对象的 `String()` 没有可搜索的语义。
+ * 它在"分组 items"形态下按查询过滤掉没有匹配项的分组，叶子项过滤交给
+ * 分组内部各自的 `ComboboxCollection`。
  */
 describe("ComboboxList", () => {
   it("渲染为 role=listbox 且带 data-slot", () => {
@@ -66,7 +67,7 @@ describe("ComboboxList", () => {
     expect(comboboxOptions().map((o) => o.textContent)).toEqual(["banana"]);
   });
 
-  it("分组 items 时渲染分组本身且过滤不影响分组列表", async () => {
+  it("分组 items 时过滤掉没有匹配项的分组", async () => {
     const groups = [{ label: "水果", items: ["apple", "banana"] }];
     renderCombobox({ open: true, items: groups }, () => (
       <>
@@ -82,14 +83,62 @@ describe("ComboboxList", () => {
     ));
     const user = userEvent.setup();
 
-    // "zzz" 会让 filteredItems 变空；分组形态下列表读的是 items()，分组仍在
+    // "zzz" 没有匹配项，对应分组及其标题不应继续显示。
     await user.type(comboboxInput(), "zzz");
 
     flush();
 
-    expect(bySlot("combobox-group")).not.toBeNull();
+    expect(bySlot("combobox-group")).toBeNull();
     flush();
-    expect(bySlot("combobox-list")).toHaveTextContent("水果");
+    expect(bySlot("combobox-list")).not.toHaveTextContent("水果");
+  });
+
+  it("分组过滤保留有匹配项的组并跳过空组", async () => {
+    const groups = [
+      { label: "水果", items: ["apple"] },
+      { label: "饮料", items: ["banana"] },
+      { label: "空组" },
+    ];
+    renderCombobox({ open: true, items: groups }, () => (
+      <>
+        <ComboboxInput />
+        <ComboboxList>
+          {(group: (typeof groups)[number]) => (
+            <ComboboxGroup>
+              <ComboboxLabel>{group.label}</ComboboxLabel>
+              {"items" in group ? (
+                <ComboboxCollection items={group.items}>
+                  {(item: string) => (
+                    <ComboboxItem value={item}>{item}</ComboboxItem>
+                  )}
+                </ComboboxCollection>
+              ) : null}
+            </ComboboxGroup>
+          )}
+        </ComboboxList>
+      </>
+    ));
+    const user = userEvent.setup();
+
+    await user.type(comboboxInput(), "ban");
+    flush();
+
+    expect(bySlot("combobox-label")).toHaveTextContent("饮料");
+    expect(bySlot("combobox-list")).not.toHaveTextContent("水果");
+    expect(bySlot("combobox-list")).not.toHaveTextContent("空组");
+    expect(comboboxOptions().map((o) => o.textContent)).toEqual(["banana"]);
+  });
+
+  it("listbox 支持 aria-label 与 aria-labelledby 命名", () => {
+    renderCombobox({ open: true, items: ["apple"] }, () => (
+      <ComboboxList aria-label="水果选项">
+        {(item: string) => <ComboboxItem value={item}>{item}</ComboboxItem>}
+      </ComboboxList>
+    ));
+
+    flush();
+
+    expect(bySlot("combobox-list")).toHaveAttribute("aria-label", "水果选项");
   });
 
   it("非函数 children 时直接渲染该节点", () => {
