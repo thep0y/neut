@@ -186,6 +186,10 @@ export function createPositioner(
     }),
     ({ refEl, floatEl, autoUpdate }) => {
       if (!refEl || !floatEl || autoUpdate === false) return;
+      // autoUpdate 重新启用时（典型是浮层从关闭变为打开）坐标 effect 不会重跑，
+      // 这里必须立即重算一次，否则新挂载/重新显示时仍停留在旧坐标，直到下一次
+      // scroll/resize 才纠正。
+      update();
       return attachAutoUpdate(
         refEl,
         floatEl,

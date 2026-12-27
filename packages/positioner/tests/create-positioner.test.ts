@@ -451,6 +451,33 @@ describe("createPositioner", () => {
     cleanup();
   });
 
+  it("autoUpdate 从关闭恢复为开启时立即重新定位", () => {
+    const reference = elementWithRect(REF);
+    const floating = elementWithRect(FLOATING);
+    const [enabled, setEnabled] = createSignal(false);
+
+    const { result, cleanup } = renderHook(() =>
+      createPositioner(
+        () => reference,
+        () => floating,
+        {
+          autoUpdate: () => enabled(),
+        },
+      ),
+    );
+
+    // 初始 bottom 居中：100 + 25 - 100 = 25
+    expect(result.x()).toBe(25);
+
+    reference.getBoundingClientRect = () => asDOMRect(rect(400, 100, 50, 20));
+    setEnabled(true);
+    flush();
+
+    // 400 + 25 - 100 = 325；若只重挂监听而不立即重算会停留在 25
+    expect(result.x()).toBe(325);
+    cleanup();
+  });
+
   it("autoUpdate 可传细粒度配置", () => {
     const reference = elementWithRect(REF);
     const floating = elementWithRect(FLOATING);

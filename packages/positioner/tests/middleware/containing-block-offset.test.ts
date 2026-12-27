@@ -447,6 +447,83 @@ describe("containingBlockOffset", () => {
     }
   });
 
+  it("floating 被移动到新的 transform 祖先下时缓存失效", () => {
+    const oldParent = document.createElement("div");
+    const nextParent = document.createElement("div");
+    nextParent.setAttribute("style", "transform: translateZ(0)");
+    nextParent.getBoundingClientRect = () => asDOMRect(rect(40, 30, 300, 300));
+    const floating = document.createElement("div");
+    oldParent.appendChild(floating);
+    document.body.append(oldParent, nextParent);
+
+    const state = middlewareState({
+      x: 100,
+      y: 100,
+      placement: "bottom",
+      strategy: "fixed",
+    });
+    state.elements.floating = floating;
+    const middleware = containingBlockOffset();
+
+    try {
+      expect(middleware.fn(state).data).toEqual({ ancestor: null });
+
+      nextParent.appendChild(floating);
+      const result = middleware.fn(state);
+
+      expect(result.x).toBe(60);
+      expect(result.y).toBe(70);
+      expect(result.data).toMatchObject({
+        ancestor: nextParent,
+        offsetX: 40,
+        offsetY: 30,
+      });
+    } finally {
+      oldParent.remove();
+      nextParent.remove();
+    }
+  });
+
+  it("祖先 data-* 属性驱动 transform 变化时缓存与 computed style 都失效", () => {
+    const style = document.createElement("style");
+    style.textContent = `.cb-state[data-open="true"] { transform: translateZ(0); }`;
+    document.head.appendChild(style);
+    const ancestor = document.createElement("div");
+    ancestor.className = "cb-state";
+    ancestor.setAttribute("data-open", "false");
+    ancestor.getBoundingClientRect = () => asDOMRect(rect(30, 40, 300, 300));
+    const floating = document.createElement("div");
+    ancestor.appendChild(floating);
+    document.body.appendChild(ancestor);
+
+    const state = middlewareState({
+      x: 100,
+      y: 100,
+      placement: "bottom",
+      strategy: "fixed",
+    });
+    state.elements.floating = floating;
+    const middleware = containingBlockOffset();
+
+    try {
+      expect(middleware.fn(state).data).toEqual({ ancestor: null });
+
+      ancestor.setAttribute("data-open", "true");
+      const result = middleware.fn(state);
+
+      expect(result.x).toBe(70);
+      expect(result.y).toBe(60);
+      expect(result.data).toMatchObject({
+        ancestor,
+        offsetX: 30,
+        offsetY: 40,
+      });
+    } finally {
+      style.remove();
+      ancestor.remove();
+    }
+  });
+
   it("不产出坐标以外的副作用", () => {
     const { root, floating } = buildTree({});
     const state = middlewareState({ x: 42, y: 7, placement: "bottom" });

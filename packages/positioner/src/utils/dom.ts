@@ -6,6 +6,13 @@ export function getViewportRect(el: ReferenceElement): Rect {
   return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
 }
 
+const CLIPPING_OVERFLOW_PATTERN = /auto|scroll|overlay|hidden|clip/;
+
+function isClippingAncestor(el: Element): boolean {
+  const { overflow, overflowX, overflowY } = getCachedComputedStyle(el);
+  return CLIPPING_OVERFLOW_PATTERN.test(overflow + overflowX + overflowY);
+}
+
 /**
  * 根据 strategy 得到参与计算的矩形：
  * - fixed：直接用视口坐标（配合 position:fixed 使用最简单可靠）
@@ -45,19 +52,22 @@ export function getClippingRect(
   if (!element) return boundary;
 
   let result = boundary;
-  for (const ancestor of getOverflowAncestors(element)) {
-    if (!(ancestor instanceof Element)) continue;
-    const rect = getRectRelativeTo(ancestor, strategy);
-    const left = Math.max(result.x, rect.x);
-    const top = Math.max(result.y, rect.y);
-    const right = Math.min(result.x + result.width, rect.x + rect.width);
-    const bottom = Math.min(result.y + result.height, rect.y + rect.height);
-    result = {
-      x: left,
-      y: top,
-      width: Math.max(0, right - left),
-      height: Math.max(0, bottom - top),
-    };
+  let ancestor = element.parentElement;
+  while (ancestor) {
+    if (isClippingAncestor(ancestor)) {
+      const rect = getRectRelativeTo(ancestor, strategy);
+      const left = Math.max(result.x, rect.x);
+      const top = Math.max(result.y, rect.y);
+      const right = Math.min(result.x + result.width, rect.x + rect.width);
+      const bottom = Math.min(result.y + result.height, rect.y + rect.height);
+      result = {
+        x: left,
+        y: top,
+        width: Math.max(0, right - left),
+        height: Math.max(0, bottom - top),
+      };
+    }
+    ancestor = ancestor.parentElement;
   }
   return result;
 }
