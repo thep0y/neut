@@ -47,6 +47,13 @@ export function createTableColumns<TData>(options: {
       comparators.set(id, (a, b) => {
         const fn = def.sortingFn;
         if (typeof fn === "function") return fn(accessor(a), accessor(b));
+        if (fn === "alphanumeric") {
+          return String(accessor(a) ?? "").localeCompare(
+            String(accessor(b) ?? ""),
+            undefined,
+            { numeric: true },
+          );
+        }
         if (fn === "text") {
           return String(accessor(a) ?? "").localeCompare(
             String(accessor(b) ?? ""),
@@ -131,6 +138,13 @@ export function createTableColumns<TData>(options: {
     () => new Map(allColumns().map((column) => [column.id, column])),
   );
 
+  // 让读取 accessor/comparator/filterFn 的派生计算订阅列定义变化；
+  // 这些 map 在 allColumns 内原地重建，本身不是响应式源。
+  const columnMaps = createMemo(() => {
+    allColumns();
+    return { accessors, comparators, filterFns };
+  });
+
   const visibleColumns = createMemo(() =>
     allColumns().filter((column) => column.getIsVisible()),
   );
@@ -141,8 +155,8 @@ export function createTableColumns<TData>(options: {
     },
     visibleColumns,
     getColumn: (id) => byId().get(id),
-    getAccessor: (id) => accessors.get(id),
-    getComparator: (id) => comparators.get(id),
-    getFilterFn: (id) => filterFns.get(id),
+    getAccessor: (id) => columnMaps().accessors.get(id),
+    getComparator: (id) => columnMaps().comparators.get(id),
+    getFilterFn: (id) => columnMaps().filterFns.get(id),
   };
 }

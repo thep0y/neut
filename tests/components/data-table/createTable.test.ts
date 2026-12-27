@@ -63,6 +63,56 @@ describe("createTable - 列定义响应式", () => {
     ]);
     expect(result.getColumn("age")).toBeDefined();
   });
+
+  it("列定义变化后激活中的排序使用新比较器重算", () => {
+    const [columns, setColumns] = createSignal<ColumnDef<Person>[]>([
+      { id: "name", accessorKey: "name" },
+    ]);
+    const { result } = renderHook(() =>
+      createTable<Person>({ data: () => people, columns }),
+    );
+    flush();
+    result.getColumn("name")?.toggleSorting();
+    flush();
+    expect(result.getRowModel().rows.map((row) => row.original.age)).toEqual([
+      20, 30, 10,
+    ]);
+
+    setColumns([
+      {
+        id: "name",
+        accessorKey: "age",
+        sortingFn: (a, b) => Number(a) - Number(b),
+      },
+    ]);
+    flush();
+
+    expect(result.getRowModel().rows.map((row) => row.original.age)).toEqual([
+      10, 20, 30,
+    ]);
+  });
+
+  it("列定义变化后单元格使用新的 render 与 column", () => {
+    const [columns, setColumns] = createSignal<ColumnDef<Person>[]>([
+      { id: "name", accessorKey: "name", cell: () => "OLD" },
+    ]);
+    const { result } = renderHook(() =>
+      createTable<Person>({ data: () => people, columns }),
+    );
+    flush();
+
+    const row = result.getRowModel().rows[0]!;
+    const cached = row.getVisibleCells()[0]!;
+    expect(row.getVisibleCells()[0]).toBe(cached);
+    expect(cached.render()).toBe("OLD");
+
+    setColumns([{ id: "name", accessorKey: "name", cell: () => "NEW" }]);
+    flush();
+
+    const updated = row.getVisibleCells()[0]!;
+    expect(updated).not.toBe(cached);
+    expect(updated.render()).toBe("NEW");
+  });
 });
 
 describe("createTable - 基本模型", () => {

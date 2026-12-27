@@ -218,6 +218,27 @@ describe("createTableColumns - 比较器", () => {
     flush();
     expect(() => comparator({} as Person, {} as Person)).not.toThrow();
   });
+
+  it('sortingFn 为 "alphanumeric" 时按自然数字顺序比较', () => {
+    const result = setup([
+      {
+        id: "name",
+        accessorKey: "name",
+        sortingFn: "alphanumeric",
+        accessorFn: (row) => row.name,
+      },
+    ]);
+    const comparator = result.api.getComparator("name")!;
+    flush();
+
+    expect(
+      comparator({ name: "item2", age: 0 }, { name: "item10", age: 1 }),
+    ).toBeLessThan(0);
+    expect(
+      comparator({ name: "item10", age: 1 }, { name: "item2", age: 0 }),
+    ).toBeGreaterThan(0);
+    expect(() => comparator({} as Person, {} as Person)).not.toThrow();
+  });
 });
 
 describe("createTableColumns - 显隐", () => {
