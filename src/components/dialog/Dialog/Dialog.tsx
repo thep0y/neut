@@ -27,6 +27,11 @@ export const Dialog = (props: DialogProps) => {
   // 退场动画由共享 usePresence 统一处理：animationend 或 300ms 兜底后 show
   // 才变 false，Portal 内容此时才卸载。
   const [surface, setSurface] = createSignal<HTMLElement>();
+  const [externalOverlayCount, setExternalOverlayCount] = createSignal(0);
+  const registerExternalOverlay = () => {
+    setExternalOverlayCount((count) => count + 1);
+    return () => setExternalOverlayCount((count) => count - 1);
+  };
   const show = usePresence({
     visible: open,
     element: surface,
@@ -67,6 +72,8 @@ export const Dialog = (props: DialogProps) => {
         setSurface,
         open,
         setOpen,
+        hasExternalOverlay: () => externalOverlayCount() > 0,
+        registerExternalOverlay,
       }}
     >
       <div data-slot="dialog" {...others}>

@@ -338,6 +338,7 @@ describe("ContextMenu 集成 - 子菜单", () => {
               <ContextMenuItem>B-1</ContextMenuItem>
             </ContextMenuSubContent>
           </ContextMenuSub>
+          <ContextMenuItem>普通项</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
     ));
@@ -380,6 +381,23 @@ describe("ContextMenu 集成 - 子菜单", () => {
     expect(content()).toHaveAttribute("aria-activedescendant", subTrigger!.id);
     flush();
     expect(document.activeElement).toBe(content());
+  });
+
+  it("子菜单关闭后悬停父级普通项，高亮留在普通项而不是被旧触发器抢回", async () => {
+    renderSubs();
+    await waitForMount();
+    fireEvent.click(subTriggers()[0]!);
+    flush();
+    expect(subContents()).toHaveLength(1);
+
+    const plainItem = slots("context-menu-item")[0]!;
+    fireEvent.pointerEnter(plainItem);
+    flush();
+
+    expect(subContents()).toHaveLength(0);
+    expect(plainItem).toHaveAttribute("data-highlighted", "");
+    expect(subTriggers()[0]).not.toHaveAttribute("data-highlighted");
+    expect(content()).toHaveAttribute("aria-activedescendant", plainItem.id);
   });
 
   it("打开第二个子菜单时第一个以 sibling-open 关闭（兄弟互斥）", async () => {

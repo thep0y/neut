@@ -165,6 +165,53 @@ describe("ContextMenuItem - 点击与关闭", () => {
   });
 });
 
+describe("ContextMenuItem - 指针回调组合（回归）", () => {
+  it("传入 onPointerEnter / onPointerMove 时仍执行内部高亮", async () => {
+    const onPointerEnter = vi.fn();
+    const onPointerMove = vi.fn();
+    renderOpenMenu(() => (
+      <ContextMenuItem
+        onPointerEnter={onPointerEnter}
+        onPointerMove={onPointerMove}
+      >
+        复制
+      </ContextMenuItem>
+    ));
+    await waitForMount();
+
+    fireEvent.pointerMove(item());
+    flush();
+    expect(onPointerMove).toHaveBeenCalledTimes(1);
+    expect(item()).toHaveAttribute("data-highlighted", "");
+
+    fireEvent.pointerEnter(item());
+    flush();
+    expect(onPointerEnter).toHaveBeenCalledTimes(1);
+  });
+
+  it("onPointerEnter 调用 preventDefault 时跳过内部高亮", async () => {
+    renderOpenMenu(() => (
+      <>
+        <ContextMenuItem>第一项</ContextMenuItem>
+        <ContextMenuItem onPointerEnter={(event) => event.preventDefault()}>
+          第二项
+        </ContextMenuItem>
+      </>
+    ));
+    await waitForMount();
+
+    fireEvent(
+      slots("context-menu-item")[1]!,
+      new PointerEvent("pointerenter", { cancelable: true }),
+    );
+    flush();
+
+    expect(slots("context-menu-item")[1]!).not.toHaveAttribute(
+      "data-highlighted",
+    );
+  });
+});
+
 describe("ContextMenuItem - 高亮", () => {
   it("打开后第一项被高亮（aria-activedescendant 联动）", async () => {
     renderOpenMenu(() => (

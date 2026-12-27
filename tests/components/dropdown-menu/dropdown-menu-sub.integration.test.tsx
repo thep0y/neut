@@ -497,4 +497,27 @@ describe("DropdownMenuSub - 关闭延时与兄弟互斥", () => {
 
     expect(subTrigger()).toHaveAttribute("data-highlighted", "");
   });
+
+  it("子菜单关闭后悬停父级普通项，高亮留在普通项而不是被旧触发器抢回", async () => {
+    renderSubMenu();
+    await waitForMount();
+    fireEvent.click(subTrigger());
+    flush();
+    await vi.advanceTimersByTimeAsync(0);
+    flush();
+    expect(subContent()).toBeInTheDocument();
+
+    const parentItem = document.querySelector<HTMLElement>(
+      '[data-slot="dropdown-menu-item"]',
+    )!;
+    fireEvent.pointerEnter(parentItem);
+    flush();
+
+    expect(subContent()).toBeNull();
+    expect(parentItem).toHaveAttribute("data-highlighted", "");
+    expect(subTrigger()).not.toHaveAttribute("data-highlighted");
+    expect(
+      document.querySelector('[data-slot="dropdown-menu-content"]'),
+    ).toHaveAttribute("aria-activedescendant", parentItem.id);
+  });
 });

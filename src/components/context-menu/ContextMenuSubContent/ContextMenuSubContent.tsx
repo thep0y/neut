@@ -71,7 +71,12 @@ export function ContextMenuSubContent(props: ContextMenuSubContentProps) {
       if (!rootOpen || !id) return;
       if (parentOpenId && parentOpenId !== id) return;
       untrack(() => {
-        submenu.parentPopup.setActiveId(id);
+        // 高亮已经移到父级其他项时，不要把高亮抢回旧触发器；
+        // 但仍需把焦点收回父浮层（如鼠标从子浮层移到普通项）。
+        const currentActiveId = submenu.parentPopup.activeId();
+        if (currentActiveId === undefined || currentActiveId === id) {
+          submenu.parentPopup.setActiveId(id);
+        }
         submenu.parentPopup.popup()?.focus({ preventScroll: true });
       });
     },

@@ -10,6 +10,7 @@ import { AlertDialogDescription } from "~/components/alert-dialog/AlertDialogDes
 import { AlertDialogFooter } from "~/components/alert-dialog/AlertDialogFooter/AlertDialogFooter";
 import { AlertDialogHeader } from "~/components/alert-dialog/AlertDialogHeader/AlertDialogHeader";
 import { AlertDialogMedia } from "~/components/alert-dialog/AlertDialogMedia/AlertDialogMedia";
+import { AlertDialogOverlay } from "~/components/alert-dialog/AlertDialogOverlay/AlertDialogOverlay";
 import { AlertDialogTitle } from "~/components/alert-dialog/AlertDialogTitle/AlertDialogTitle";
 import { AlertDialogTrigger } from "~/components/alert-dialog/AlertDialogTrigger/AlertDialogTrigger";
 import type { AlertDialogProps } from "~/components/alert-dialog/AlertDialog/AlertDialog.types";
@@ -254,6 +255,30 @@ describe("alert-dialog 集成 - 打开与关闭流程", () => {
 });
 
 describe("alert-dialog 集成 - 必须显式选择", () => {
+  it("手动组合 AlertDialogOverlay 时只渲染一个遮罩，点击遮罩不关闭", () => {
+    const onOpenChange = vi.fn();
+    render(() => (
+      <AlertDialog defaultOpen onOpenChange={onOpenChange}>
+        <AlertDialogTrigger>删除</AlertDialogTrigger>
+        <AlertDialogOverlay />
+        <AlertDialogContent>正文</AlertDialogContent>
+      </AlertDialog>
+    ));
+
+    flush();
+
+    const overlays = document.querySelectorAll(
+      '[data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"]',
+    );
+    expect(overlays).toHaveLength(1);
+    expect(overlays[0]).toHaveAttribute("data-slot", "alert-dialog-overlay");
+
+    fireEvent.click(overlays[0] as HTMLElement);
+    flush();
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
   it("点击遮罩（含 pointerdown + click 的真实序列）不关闭，也不回调", () => {
     const onOpenChange = vi.fn();
     render(() => <Composed dialog={{ defaultOpen: true, onOpenChange }} />);

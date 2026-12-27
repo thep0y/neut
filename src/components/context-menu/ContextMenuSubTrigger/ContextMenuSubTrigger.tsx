@@ -2,6 +2,7 @@ import { omit } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
 import { callEventHandler, cn, createRefEffect } from "~/utils";
 import { useMenuSubTrigger } from "../context-menu.items";
+import { composeEventHandlers } from "../context-menu.utils";
 import { contextMenuSubTriggerClass } from "../context-menu.styles";
 import type { ContextMenuSubTriggerProps } from "./ContextMenuSubTrigger.types";
 
@@ -22,6 +23,9 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
     "closeDelay",
     "id",
     "onClick",
+    "onPointerEnter",
+    "onPointerLeave",
+    "onPointerMove",
   );
 
   const {
@@ -58,9 +62,17 @@ export function ContextMenuSubTrigger(props: ContextMenuSubTriggerProps) {
       data-disabled={disabled() ? "" : undefined}
       aria-disabled={disabled() ? "true" : undefined}
       onClick={handleClick}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
-      onPointerMove={() => entry.highlight()}
+      onPointerEnter={composeEventHandlers(
+        props.onPointerEnter,
+        handlePointerEnter,
+      )}
+      onPointerLeave={composeEventHandlers(
+        props.onPointerLeave,
+        handlePointerLeave,
+      )}
+      onPointerMove={composeEventHandlers(props.onPointerMove, () =>
+        entry.highlight(),
+      )}
       class={cn(contextMenuSubTriggerClass, props.class)}
       {...rest}
     >

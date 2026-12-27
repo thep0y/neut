@@ -2,6 +2,7 @@ import { Show, omit } from "solid-js";
 import { Check } from "@lucide/solid";
 import { callEventHandler, cn, dataBoolean } from "~/utils";
 import { useMenuRadioItem } from "../context-menu.items";
+import { composeEventHandlers } from "../context-menu.utils";
 import {
   contextMenuCheckableItemClass,
   contextMenuIndicatorClass,
@@ -24,6 +25,8 @@ export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
     "closeOnClick",
     "id",
     "onClick",
+    "onPointerEnter",
+    "onPointerMove",
   );
 
   const { entry, checked, disabled, handleClick, setElement } =
@@ -52,8 +55,12 @@ export function ContextMenuRadioItem(props: ContextMenuRadioItemProps) {
       data-disabled={disabled() ? "" : undefined}
       aria-disabled={disabled() ? "true" : undefined}
       onClick={handleClick}
-      onPointerEnter={() => entry.highlight()}
-      onPointerMove={() => entry.highlight()}
+      onPointerEnter={composeEventHandlers(props.onPointerEnter, () =>
+        entry.highlight(),
+      )}
+      onPointerMove={composeEventHandlers(props.onPointerMove, () =>
+        entry.highlight(),
+      )}
       class={cn(contextMenuCheckableItemClass, props.class)}
       {...rest}
     >

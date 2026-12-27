@@ -3,10 +3,13 @@ import type { BaseProps } from "~/types";
 
 /**
  * AlertDialogContent 复用 DialogSurface 的浮层能力（Portal + Overlay + 定位），
- * 因此必须把 `DialogSurfaceProps` 一并带上：`overlayClass` /
- * `dismissOnOverlayClick` 在运行时本来就会透传，漏掉类型等于让调用方无法使用。
+ * 因此保留 `overlayClass` 等透传能力；AlertDialog 必须显式选择，
+ * 遮罩点击关闭恒为关闭，不向调用方暴露 `dismissOnOverlayClick`。
  */
-export type AlertDialogContentProps = DialogSurfaceProps &
+export type AlertDialogContentProps = Omit<
+  DialogSurfaceProps,
+  "dismissOnOverlayClick"
+> &
   BaseProps & {
     size?: "default" | "sm";
   };

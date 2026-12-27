@@ -5,7 +5,10 @@ import {
   type Placement,
   type Side,
 } from "~/lib";
-import { createChangeEventDetails as createSharedChangeEventDetails } from "~/utils";
+import {
+  callEventHandler,
+  createChangeEventDetails as createSharedChangeEventDetails,
+} from "~/utils";
 import type {
   ContextMenuAlign,
   ContextMenuChangeEventDetails,
@@ -71,6 +74,20 @@ export function createChangeEventDetails<
   trigger?: Element,
 ): ContextMenuChangeEventDetails<R> {
   return createSharedChangeEventDetails(reason, event, trigger);
+}
+
+/**
+ * 组合用户事件回调与内部行为：用户 `preventDefault()` 表示自行处理，此时跳过内部逻辑。
+ * 菜单项的指针事件散落在 ContextMenu / DropdownMenu 两套组件中，统一收口以保证语义一致。
+ */
+export function composeEventHandlers<E extends Event>(
+  userHandler: unknown,
+  internalHandler: (event: E) => void,
+): (event: E) => void {
+  return (event) => {
+    callEventHandler(userHandler, event);
+    if (!event.defaultPrevented) internalHandler(event);
+  };
 }
 
 /**

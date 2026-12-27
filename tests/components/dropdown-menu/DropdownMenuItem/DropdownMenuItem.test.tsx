@@ -60,6 +60,31 @@ describe("DropdownMenuItem - 点击", () => {
   });
 });
 
+describe("DropdownMenuItem - 指针回调组合（回归）", () => {
+  it("传入 onPointerEnter / onPointerMove 时仍执行内部高亮", async () => {
+    const onPointerEnter = vi.fn();
+    const onPointerMove = vi.fn();
+    renderOpenMenu(() => (
+      <DropdownMenuItem
+        onPointerEnter={onPointerEnter}
+        onPointerMove={onPointerMove}
+      >
+        复制
+      </DropdownMenuItem>
+    ));
+    await waitForMount();
+
+    fireEvent.pointerMove(slot("dropdown-menu-item")!);
+    flush();
+    expect(onPointerMove).toHaveBeenCalledTimes(1);
+    expect(slot("dropdown-menu-item")!).toHaveAttribute("data-highlighted", "");
+
+    fireEvent.pointerEnter(slot("dropdown-menu-item")!);
+    flush();
+    expect(onPointerEnter).toHaveBeenCalledTimes(1);
+  });
+});
+
 afterEach(() => {
   vi.restoreAllMocks();
 });

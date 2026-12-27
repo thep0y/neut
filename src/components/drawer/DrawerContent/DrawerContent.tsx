@@ -44,9 +44,9 @@ export function DrawerContent(props: DrawerContentProps) {
     },
   );
 
-  // 打开后聚焦面板（键盘事件依赖它）
+  // 打开后聚焦面板（键盘事件依赖它）；非模态抽屉不抢焦点
   createEffect(
-    () => (visible() ? ctx.popup() : undefined),
+    () => (visible() && ctx.modal() ? ctx.popup() : undefined),
     (popup) => {
       popup?.focus({ preventScroll: true });
     },
@@ -93,7 +93,7 @@ export function DrawerContent(props: DrawerContentProps) {
                 (rest as { onKeyDown?: unknown }).onKeyDown,
                 event,
               );
-              if (!event.defaultPrevented) handleKeyDown(event);
+              if (ctx.modal() && !event.defaultPrevented) handleKeyDown(event);
             }}
             data-swipe-axis={axis()}
             data-swipe-direction={direction()}

@@ -2,8 +2,8 @@ import { omit } from "solid-js";
 import { dynamic, type ValidComponent } from "@solidjs/web";
 import { Button } from "~/components/button";
 import {
+  callEventHandler,
   cn,
-  createRefEffect,
   mergeRefs,
   dataBoolean,
   forwardRef,
@@ -18,20 +18,33 @@ export const DropdownMenuTrigger = <
   props: DropdownMenuTriggerProps<T>,
 ) => {
   const ownDisabled = () => Boolean((props as { disabled?: boolean }).disabled);
-  const { ctx, attachListeners } = useDropdownMenuTrigger(ownDisabled);
-  const attachRef = createRefEffect(attachListeners);
+  const { ctx, handleClick, handleKeyDown } =
+    useDropdownMenuTrigger(ownDisabled);
   const Component = dynamic(
     () => (props.component as ValidComponent) ?? Button<"button">,
+  );
+  const rest = omit(
+    props as unknown as Record<string, unknown>,
+    "component",
+    "onClick",
+    "onKeyDown",
   );
 
   return (
     <Component
-      {...omit(props, "component")}
+      {...rest}
       ref={mergeRefs(
         (el: Element) => ctx.setTrigger(el as HTMLElement),
         forwardRef(() => props.ref),
-        attachRef,
       )}
+      onClick={(event: MouseEvent) => {
+        callEventHandler(props.onClick, event);
+        if (!event.defaultPrevented) handleClick(event);
+      }}
+      onKeyDown={(event: KeyboardEvent) => {
+        callEventHandler(props.onKeyDown, event);
+        if (!event.defaultPrevented) handleKeyDown(event);
+      }}
       disabled={ctx.disabled() || ownDisabled()}
       id={(props as { id?: string }).id ?? ctx.triggerId}
       data-slot="dropdown-menu-trigger"

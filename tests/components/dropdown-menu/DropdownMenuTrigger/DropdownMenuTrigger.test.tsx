@@ -212,3 +212,43 @@ describe("DropdownMenuTrigger - 禁用守卫的默认与组合", () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 });
+
+describe("DropdownMenuTrigger - 用户事件组合（回归）", () => {
+  it("onClick 调用 preventDefault 时关闭内部打开行为", () => {
+    const onClick = vi.fn((event: MouseEvent) => event.preventDefault());
+    const onOpenChange = vi.fn();
+    render(() => (
+      <DropdownMenu onOpenChange={onOpenChange}>
+        <DropdownMenuTrigger onClick={onClick}>打开菜单</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>项</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ));
+
+    fireEvent.click(trigger());
+    flush();
+
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("onKeyDown 调用 preventDefault 时关闭内部打开行为", () => {
+    const prevent = vi.fn((event: KeyboardEvent) => event.preventDefault());
+    const onOpenChange = vi.fn();
+    render(() => (
+      <DropdownMenu onOpenChange={onOpenChange}>
+        <DropdownMenuTrigger onKeyDown={prevent}>打开菜单</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>项</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ));
+
+    fireEvent.keyDown(trigger(), { key: "ArrowDown" });
+    flush();
+
+    expect(prevent).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});

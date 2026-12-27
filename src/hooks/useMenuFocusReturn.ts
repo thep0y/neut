@@ -4,6 +4,8 @@ interface UseMenuFocusReturnOptions {
   open: Accessor<boolean>;
   finalFocus: Accessor<boolean>;
   trigger: Accessor<HTMLElement | undefined>;
+  /** 焦点是否仍在本次菜单的浮层内容内（不能按通用 data-slot 后缀猜测）。 */
+  isInsideContent: (active: Element) => boolean;
 }
 
 /**
@@ -42,8 +44,7 @@ export function useMenuFocusReturn(options: UseMenuFocusReturnOptions) {
       if (!shouldFocus) return;
       const active = document.activeElement;
       const insideClosingContent =
-        active instanceof Element &&
-        active.closest('[data-slot$="-content"]') !== null;
+        active instanceof Element && options.isInsideContent(active);
       // 外部点击时焦点已落在用户点中的目标上，不能抢；关闭中的菜单内容
       // 不算"用户目标"，它马上会被卸载，仍应把焦点还给触发器。
       if (active !== document.body && !insideClosingContent) return;

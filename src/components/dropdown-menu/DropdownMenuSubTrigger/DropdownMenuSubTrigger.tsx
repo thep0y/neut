@@ -2,6 +2,7 @@ import { omit } from "solid-js";
 import { ChevronRight } from "@lucide/solid";
 import { callEventHandler, cn, createRefEffect } from "~/utils";
 import { useMenuSubTrigger } from "~/components/context-menu/context-menu.items";
+import { composeEventHandlers } from "~/components/context-menu/context-menu.utils";
 import { dropdownMenuSubTriggerClass } from "../dropdown-menu.styles";
 import type { DropdownMenuSubTriggerProps } from "./DropdownMenuSubTrigger.types";
 
@@ -18,6 +19,9 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
     "closeDelay",
     "id",
     "onClick",
+    "onPointerEnter",
+    "onPointerLeave",
+    "onPointerMove",
   );
 
   const {
@@ -54,9 +58,17 @@ export function DropdownMenuSubTrigger(props: DropdownMenuSubTriggerProps) {
       data-disabled={disabled() ? "" : undefined}
       aria-disabled={disabled() ? "true" : undefined}
       onClick={handleClick}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
-      onPointerMove={() => entry.highlight()}
+      onPointerEnter={composeEventHandlers(
+        props.onPointerEnter,
+        handlePointerEnter,
+      )}
+      onPointerLeave={composeEventHandlers(
+        props.onPointerLeave,
+        handlePointerLeave,
+      )}
+      onPointerMove={composeEventHandlers(props.onPointerMove, () =>
+        entry.highlight(),
+      )}
       class={cn(dropdownMenuSubTriggerClass, props.class)}
       {...rest}
     >

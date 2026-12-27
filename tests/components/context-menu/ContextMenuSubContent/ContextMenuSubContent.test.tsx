@@ -260,10 +260,14 @@ describe("ContextMenuSubContent - 关闭后焦点归还的守卫（假子菜单�
     const [open, setOpen] = createSignal(false);
     const [rootOpen, setRootOpen] = createSignal(true);
     const [itemId, setItemId] = createSignal<string | undefined>(undefined);
-    const setActiveId = vi.fn();
+    const [activeId, setActiveIdValue] = createSignal<string | undefined>();
+    const setActiveId = vi.fn((id: string | undefined) => {
+      setActiveIdValue(id);
+    });
     const focus = vi.fn();
 
     const parentPopup = {
+      activeId,
       setActiveId,
       popup: () => ({ focus }),
     } as unknown as ContextMenuPopupContextValue;
@@ -314,7 +318,14 @@ describe("ContextMenuSubContent - 关闭后焦点归还的守卫（假子菜单�
       </ContextMenuSubmenuContext>
     ));
 
-    return { setOpen, setRootOpen, setItemId, setActiveId, focus };
+    return {
+      setOpen,
+      setRootOpen,
+      setItemId,
+      setActiveId,
+      setActiveIdValue,
+      focus,
+    };
   }
 
   it("关闭子菜单时如果根菜单也已关闭，则不抢父浮层焦点", () => {
@@ -358,6 +369,34 @@ describe("ContextMenuSubContent - 关闭后焦点归还的守卫（假子菜单�
 
     expect(h.setActiveId).toHaveBeenCalledWith("item-1");
     flush();
+    expect(h.focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it("父浮层高亮仍是自己时保持原高亮", () => {
+    const h = fakeHarness();
+
+    h.setItemId("item-1");
+    h.setActiveIdValue("item-1");
+    h.setOpen(true);
+    flush();
+    h.setOpen(false);
+    flush();
+
+    expect(h.setActiveId).toHaveBeenCalledWith("item-1");
+    expect(h.focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it("父浮层已高亮其他项时不覆盖高亮，但仍收回焦点", () => {
+    const h = fakeHarness();
+
+    h.setItemId("item-1");
+    h.setActiveIdValue("other-item");
+    h.setOpen(true);
+    flush();
+    h.setOpen(false);
+    flush();
+
+    expect(h.setActiveId).not.toHaveBeenCalled();
     expect(h.focus).toHaveBeenCalledWith({ preventScroll: true });
   });
 });

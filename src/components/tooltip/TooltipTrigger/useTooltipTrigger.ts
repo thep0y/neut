@@ -44,7 +44,7 @@ export function useTooltipTrigger(): UseTooltipTriggerResult {
     const onPointerLeave = (event: Event) => {
       ctx.requestClose("hover", event);
     };
-    const onFocus = () => {
+    const onFocus = (event: Event) => {
       // 紧跟在 mousedown 后面的这次 focus 是浏览器自动带出来的副作用，
       // 不代表用户在用键盘导航，不应该重新打开刚被 mousedown 关掉的 tooltip。
       if (isPointerDown) return;

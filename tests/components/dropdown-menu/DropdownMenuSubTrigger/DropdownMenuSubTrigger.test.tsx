@@ -88,3 +88,41 @@ describe("DropdownMenuSubTrigger - 高亮切换关闭子菜单", () => {
     expect(subTrigger()).toHaveAttribute("aria-expanded", "false");
   });
 });
+
+describe("DropdownMenuSubTrigger - 指针回调组合（回归）", () => {
+  it("用户 onPointerEnter / onPointerLeave 不阻止悬停展开与延时关闭", async () => {
+    const onPointerEnter = vi.fn();
+    const onPointerLeave = vi.fn();
+    render(() => (
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>打开菜单</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger
+              onPointerEnter={onPointerEnter}
+              onPointerLeave={onPointerLeave}
+            >
+              更多
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuItem>子项</DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ));
+    await waitForMount();
+
+    fireEvent.pointerEnter(subTrigger());
+    await vi.advanceTimersByTimeAsync(100);
+    flush();
+    expect(onPointerEnter).toHaveBeenCalledTimes(1);
+    expect(slot("dropdown-menu-sub-content")).toBeInTheDocument();
+
+    fireEvent.pointerLeave(subTrigger());
+    await vi.advanceTimersByTimeAsync(100);
+    flush();
+    expect(onPointerLeave).toHaveBeenCalledTimes(1);
+    expect(slot("dropdown-menu-sub-content")).toBeNull();
+  });
+});

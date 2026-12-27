@@ -1,4 +1,9 @@
-import { createMemo, createSignal, createUniqueId } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  createUniqueId,
+} from "solid-js";
 import { createVirtualElement, type VirtualElement } from "~/lib";
 import {
   useEscapeLayer,
@@ -54,6 +59,8 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   const [finalFocus, setFinalFocus] = createSignal(true);
   const [trigger, setTrigger] = createSignal<HTMLElement>();
   const [anchor, setAnchor] = createSignal<VirtualElement>();
+  // 当前锚点是否来自本次由 openAt 发起的打开；外部受控打开需要回退到触发器当前位置。
+  let anchorFromOpenAt = false;
   const contentId = `context-menu-content-${createUniqueId()}`;
   const triggerId = `context-menu-trigger-${createUniqueId()}`;
 
@@ -61,7 +68,7 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   // 用 memo 惰性派生而不是 effect 回写 anchor：首次打开就能读到锚点，
   // 不会出现"先不渲染、effect 跑完再渲染"的两帧，也不需要额外 signal 写入。
   const fallbackAnchor = createMemo<VirtualElement | undefined>(() => {
-    if (!open() || anchor() !== undefined) return undefined;
+    if (!open()) return undefined;
     const el = trigger();
     if (!el) return undefined;
     const rect = el.getBoundingClientRect();
@@ -71,7 +78,18 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
       contextElement: el,
     });
   });
-  const resolvedAnchor = () => anchor() ?? fallbackAnchor();
+  const resolvedAnchor = () => {
+    if (open() && !anchorFromOpenAt) return fallbackAnchor();
+    return anchor() ?? fallbackAnchor();
+  };
+
+  // 任意方式关闭（含外部受控关闭）后，下次重新打开都不能复用旧坐标锚点。
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) anchorFromOpenAt = false;
+    },
+  );
 
   // 打开期间锁定页面滚动(Base UI menu 的 modal 默认行为),关闭时恢复。
   // 菜单自身(含子菜单)允许继续滚动。没有锚点时菜单无法定位，也不应该锁滚动。
@@ -83,10 +101,19 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
   // 这里刻意不用响应式结构:它只在事件回调里读取,变化本身不需要驱动渲染。
   const menuElements = new Set<HTMLElement>();
 
+  const isInsideMenu = (node: Node | null): boolean => {
+    if (!node || !(node instanceof Element)) return false;
+    for (const el of menuElements) {
+      if (el.contains(node)) return true;
+    }
+    return false;
+  };
+
   const { restoreFocus, markClosedInternally } = useMenuFocusReturn({
     open,
     finalFocus,
     trigger,
+    isInsideContent: isInsideMenu,
   });
 
   const commit = (
@@ -116,7 +143,11 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     // 每次打开都换一个新的虚拟元素:即使菜单已经打开,右键到新位置也会
     // 触发 positioner 重新计算(autoUpdate 之外的一条路径)。
     setAnchor(createVirtualElement({ x, y, contextElement }));
-    if (!open()) commit(true, reason, event);
+    if (open()) {
+      anchorFromOpenAt = true;
+      return;
+    }
+    anchorFromOpenAt = commit(true, reason, event);
   };
 
   const closeAll = (reason: ContextMenuChangeEventReason, event?: Event) => {
@@ -124,17 +155,10 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
     const changed = commit(false, reason, event);
     // cancel() 之后菜单并没有真的关闭，因此也不该动焦点
     if (!changed) return;
+    anchorFromOpenAt = false;
     markClosedInternally();
     // 点击菜单外部时焦点应该留在用户刚点的目标上,不能把焦点抢回触发器。
     if (reason !== "outside-press" && finalFocus()) restoreFocus();
-  };
-
-  const isInsideMenu = (node: Node | null): boolean => {
-    if (!node || !(node instanceof Element)) return false;
-    for (const el of menuElements) {
-      if (el.contains(node)) return true;
-    }
-    return false;
   };
 
   const isInsideTrigger = (node: Node | null): boolean => {

@@ -525,6 +525,37 @@ describe("Popover - 内容子组件", () => {
     ).toBeInTheDocument();
   });
 
+  it("Title / Description 自动关联到 dialog 的 aria-labelledby / describedby，modal 时输出 aria-modal", () => {
+    renderPopover({ defaultOpen: true, modal: true });
+    flush();
+
+    const title = document.querySelector('[data-slot="popover-title"]')!;
+    const description = document.querySelector(
+      '[data-slot="popover-description"]',
+    )!;
+    const surface = content()!;
+    expect(surface).toHaveAttribute("aria-labelledby", title.id);
+    expect(surface).toHaveAttribute("aria-describedby", description.id);
+    expect(surface).toHaveAttribute("aria-modal", "true");
+  });
+
+  it("Title / Description 传入自定义 id 时按自定义 id 关联", () => {
+    render(() => (
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle id="custom-title">标题</PopoverTitle>
+          <PopoverDescription id="custom-description">描述</PopoverDescription>
+        </PopoverContent>
+      </Popover>
+    ));
+    flush();
+
+    expect(content()).toHaveAttribute("aria-labelledby", "custom-title");
+    expect(content()).toHaveAttribute("aria-describedby", "custom-description");
+    expect(content()).not.toHaveAttribute("aria-modal");
+  });
+
   it("内容区域渲染 children", () => {
     render(() => (
       <Popover defaultOpen>

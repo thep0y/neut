@@ -27,6 +27,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
     "onMouseEnter",
     "onMouseLeave",
     "onFocusIn",
+    "onFocusOut",
   );
 
   return (
@@ -61,6 +62,16 @@ export function HoverCardContent(props: HoverCardContentProps) {
             onFocusIn={(event) => {
               ctx.keepOpen();
               callEventHandler(props.onFocusIn, event);
+            }}
+            onFocusOut={(event) => {
+              callEventHandler(props.onFocusOut, event);
+              if (event.defaultPrevented) return;
+              const related = event.relatedTarget as Node | null;
+              const keepOpen =
+                related !== null &&
+                (ctx.floating()?.contains(related) ||
+                  ctx.reference()?.contains(related));
+              if (!keepOpen) ctx.closeImmediate("focus", event);
             }}
             data-slot="hover-card-content"
             data-state={animationState()}

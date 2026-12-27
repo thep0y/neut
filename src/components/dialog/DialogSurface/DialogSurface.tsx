@@ -8,7 +8,7 @@ import { callEventHandler, dataBoolean } from "~/utils";
 import { useDialogFocus } from "./useDialogFocus";
 
 export function DialogSurface(props: DialogSurfaceProps) {
-  const { show, open, setSurface } = useDialogContext();
+  const { show, open, setSurface, hasExternalOverlay } = useDialogContext();
   // children 是响应式的：函数 children（DialogContent/SheetContent 用它注入
   // 真实内容）每次渲染都要重新求值。不要缓存第一次结果，否则条件/列表
   // children 会被永久冻结在首帧（Solid 1 的一次性 children 语义）。
@@ -28,9 +28,8 @@ export function DialogSurface(props: DialogSurfaceProps) {
 
   // 焦点陷阱跟随“真正卸载”的 show，而不是 open：退场动画期间 surface 仍可见、
   // aria-modal 仍成立，不能让焦点在 open=false 的瞬间就归还。
-  const { handleKeyDown } = useDialogFocus(() => show() && open());
+  const { handleKeyDown } = useDialogFocus(show);
 
-  const [externalOverlay, setExternalOverlay] = createSignal(false);
   const [titleID, setTitleID] = createSignal<string>();
   const [descriptionID, setDescriptionID] = createSignal<string>();
   const contentContext = { setTitleID, setDescriptionID };
@@ -57,26 +56,6 @@ export function DialogSurface(props: DialogSurfaceProps) {
     },
   );
 
-  // 手动组合 <DialogOverlay/> 时隐藏内建遮罩，避免双遮罩。Portal 内两者是
-  // 兄弟节点，渲染提交后按标记区分即可。
-  createEffect(
-    () => show(),
-    (isOpen) => {
-      if (!isOpen) {
-        setExternalOverlay(false);
-        return;
-      }
-      queueMicrotask(() => {
-        if (!surfaceRef?.isConnected) return;
-        // 手动组合的 Overlay 可能渲染在 Portal 外，按整页查找。
-        const hasExternal = Array.from(
-          document.querySelectorAll('[data-slot="dialog-overlay"]'),
-        ).some((el) => !el.hasAttribute("data-dialog-overlay-internal"));
-        setExternalOverlay(hasExternal);
-      });
-    },
-  );
-
   return (
     <Show when={show()}>
       <DialogContentContext value={contentContext}>
@@ -86,7 +65,7 @@ export function DialogSurface(props: DialogSurfaceProps) {
             class="fixed inset-0 select-none"
             aria-hidden="true"
           />
-          <Show when={!externalOverlay()}>
+          <Show when={!hasExternalOverlay()}>
             <DialogOverlay
               internal
               {...(props.dismissOnOverlayClick === undefined

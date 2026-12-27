@@ -204,8 +204,8 @@ describe("AlertDialogContent - 必须显式选择", () => {
 
 describe("AlertDialogContent - overlayClass（回归）", () => {
   it("overlayClass 既能通过类型检查，也真的落到遮罩上", () => {
-    // 此前 AlertDialogContentProps 漏传 DialogSurfaceProps，
-    // `overlayClass` / `dismissOnOverlayClick` 在类型层直接报 TS2322
+    // AlertDialogContentProps 保留 DialogSurfaceProps 的 overlayClass，
+    // 但不再暴露与 AlertDialog 语义冲突的 dismissOnOverlayClick。
     render(() => (
       <AlertDialog defaultOpen>
         <AlertDialogContent overlayClass="my-overlay">内容</AlertDialogContent>

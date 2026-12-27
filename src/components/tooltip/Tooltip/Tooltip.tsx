@@ -105,7 +105,18 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   const openImmediate = (
     reason: TooltipChangeEventReason = "none",
     event?: Event,
-  ) => intent.openImmediate(reason, event);
+  ) => {
+    if (!disabled() && !open()) {
+      const claimedRect = group?.claim();
+      if (claimedRect) {
+        setPendingSlideFrom(claimedRect);
+        intent.clearTimers();
+        commit(true, "group-claim", event);
+        return;
+      }
+    }
+    intent.openImmediate(reason, event);
+  };
 
   const closeImmediate = (
     reason: TooltipChangeEventReason = "none",

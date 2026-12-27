@@ -1,5 +1,6 @@
 import type { ParentProps } from "solid-js";
 import { Portal } from "@solidjs/web";
+import { ContextMenuPortalContext } from "./ContextMenuPortal.context";
 
 /**
  * ContextMenuPortal props,对齐 Base UI `ContextMenu.Portal`。
@@ -17,5 +18,11 @@ export interface ContextMenuPortalProps extends ParentProps {
  * 该组件保留是为了与 shadcn/Base UI 的导出集合保持一致。
  */
 export function ContextMenuPortal(props: ContextMenuPortalProps) {
-  return <Portal mount={props.container}>{props.children}</Portal>;
+  return (
+    <Portal mount={props.container}>
+      <ContextMenuPortalContext value={props.container ?? null}>
+        {props.children}
+      </ContextMenuPortalContext>
+    </Portal>
+  );
 }

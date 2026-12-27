@@ -408,6 +408,35 @@ describe("Dialog - 关闭途径", () => {
     expect(overlays[0]).not.toHaveAttribute("data-dialog-overlay-internal");
   });
 
+  it("多个 Dialog 同时打开时手动遮罩只影响所属实例", () => {
+    const onFirstChange = vi.fn();
+    const onSecondChange = vi.fn();
+    render(() => (
+      <>
+        <Dialog defaultOpen onOpenChange={onFirstChange}>
+          <DialogOverlay />
+          <DialogContent>第一个</DialogContent>
+        </Dialog>
+        <Dialog defaultOpen onOpenChange={onSecondChange}>
+          <DialogContent>第二个</DialogContent>
+        </Dialog>
+      </>
+    ));
+
+    flush();
+
+    const overlays = document.querySelectorAll('[data-slot="dialog-overlay"]');
+    expect(overlays).toHaveLength(2);
+    expect(overlays[0]).not.toHaveAttribute("data-dialog-overlay-internal");
+    expect(overlays[1]).toHaveAttribute("data-dialog-overlay-internal");
+
+    fireEvent.click(overlays[0] as HTMLElement);
+    flush();
+
+    expect(onFirstChange).toHaveBeenCalledWith(false, expect.anything());
+    expect(onSecondChange).not.toHaveBeenCalled();
+  });
+
   it("overlay 用户 onClick preventDefault 时取消关闭", () => {
     const onOpenChange = vi.fn();
     render(() => (
@@ -868,6 +897,11 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
     fireEvent.click(document.querySelector('[data-slot="dialog-close"]')!);
 
     flush();
+    // 退场动画期间 surface 仍在，焦点不能提前归还
+    expect(document.activeElement).toBe(content());
+
+    fireEvent.animationEnd(content()!);
+    flush();
 
     expect(document.activeElement).toBe(triggerEl);
   });
@@ -882,6 +916,8 @@ describe("dialog 集成 - 焦点陷阱与恢复", () => {
     triggerEl.remove();
     fireEvent.click(document.querySelector('[data-slot="dialog-close"]')!);
 
+    flush();
+    fireEvent.animationEnd(content()!);
     flush();
 
     expect(document.activeElement).not.toBe(triggerEl);
@@ -1257,7 +1293,7 @@ describe("DialogSurface - onAnimationEnd 组合", () => {
     });
 
     flush();
-    fireEvent.click(document.querySelector('[data-slot="dialog-trigger"]')!);
+    fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
     flush();
 
     const el = content()!;
