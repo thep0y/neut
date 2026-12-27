@@ -204,4 +204,43 @@ describe("Field - 自动 ARIA 关联", () => {
     expect(label().htmlFor).toBe("email");
     expect(input).toHaveAttribute("aria-labelledby", label().id);
   });
+
+  it("多个 FieldDescription 与 FieldError 都并入 describedby，卸载其一不影响其余", () => {
+    const [showSecond, setShowSecond] = createSignal(true);
+    const view = render(() => (
+      <Field>
+        <FieldLabel>邮箱</FieldLabel>
+        <Input />
+        <FieldDescription>第一段说明</FieldDescription>
+        <Show when={showSecond()}>
+          <FieldDescription>第二段说明</FieldDescription>
+        </Show>
+        <FieldError errors={[{ message: "错误一" }]} />
+        <FieldError errors={[{ message: "错误二" }]} />
+      </Field>
+    ));
+    const input = control();
+
+    flush();
+
+    const descriptions = Array.from(
+      view.container.querySelectorAll('[data-slot="field-description"]'),
+    );
+    const errors = Array.from(
+      view.container.querySelectorAll('[data-slot="field-error"]'),
+    );
+    expect(descriptions).toHaveLength(2);
+    expect(input).toHaveAttribute(
+      "aria-describedby",
+      [...descriptions, ...errors].map((el) => el.id).join(" "),
+    );
+
+    setShowSecond(false);
+    flush();
+
+    expect(input).toHaveAttribute(
+      "aria-describedby",
+      [descriptions[0]!.id, ...errors.map((el) => el.id)].join(" "),
+    );
+  });
 });

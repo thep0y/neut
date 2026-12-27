@@ -3,6 +3,12 @@ import type { SliderProps } from "./Slider.types";
 import { createChangeEventDetails } from "~/utils";
 import type { NonNullableProps } from "~/types";
 
+function decimalPlaces(value: number): number {
+  const text = String(value);
+  const dot = text.indexOf(".");
+  return dot === -1 ? 0 : text.length - dot - 1;
+}
+
 export const useSlider = <T extends number | number[]>({
   local,
 }: {
@@ -55,11 +61,9 @@ export const useSlider = <T extends number | number[]>({
     trackEl = el;
   };
 
-  /** 从 step 推导需要保留的小数位数，例如 step=0.05 → 2 位 */
+  /** 保留 step 与 min 中较高的小数位，避免带小数的 min 被 step 精度截断 */
   const stepDecimals = createMemo(() => {
-    const s = local.step.toString();
-    const dot = s.indexOf(".");
-    return dot === -1 ? 0 : s.length - dot - 1;
+    return Math.max(decimalPlaces(local.step), decimalPlaces(local.min));
   });
 
   /** 将原始数值 snap 到 step 并 clamp 到 [min, max] */

@@ -1,4 +1,11 @@
-import { Show, createMemo, omit } from "solid-js";
+import {
+  Show,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  omit,
+  onSettled,
+} from "solid-js";
 import { callEventHandler, cn, createRefEffect, dataBoolean } from "~/utils";
 import { useRadioGroupContext } from "../RadioGroup";
 import type { RadioGroupItemProps } from "./RadioGroupItem.types";
@@ -20,10 +27,23 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     "children",
     "onClick",
     "onKeyDown",
+    "aria-labelledby",
   );
 
   const checked = createMemo(() => ctx.value() === props.value);
   const isDisabled = () => ctx.disabled() || !!props.disabled;
+  const generatedLabelId = createUniqueId();
+  const [externalLabelId, setExternalLabelId] = createSignal<string>();
+  let buttonRef: HTMLButtonElement | undefined;
+
+  // 外部 <label for> 关联到按钮时，把该 label 的 id 暴露为 aria-labelledby，
+  // 让读屏器/静态检查都能明确取得可访问名（不能依赖 label 是否包裹按钮）。
+  onSettled(() => {
+    const label = buttonRef?.labels?.[0];
+    if (!label) return;
+    if (!label.id) label.id = generatedLabelId;
+    setExternalLabelId(label.id);
+  });
 
   const select = (event: Event) => {
     ctx.setValue(props.value, event, "item-press");
@@ -93,15 +113,24 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
 
   return (
     <button
-      ref={createRefEffect((el) =>
-        ctx.registerItem(props.value, el, isDisabled),
-      )}
+      ref={createRefEffect((el) => {
+        buttonRef = el;
+        const unregister = ctx.registerItem(props.value, el, isDisabled);
+        return () => {
+          buttonRef = undefined;
+          unregister();
+        };
+      })}
       tabindex={ctx.tabStop() === props.value ? 0 : -1}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       type="button"
       role="radio"
       aria-checked={dataBoolean(checked())}
+      aria-labelledby={
+        props["aria-labelledby"] ??
+        (props["aria-label"] === undefined ? externalLabelId() : undefined)
+      }
       data-slot="radio-group-item"
       data-value={props.value}
       data-checked={checked() ? "" : undefined}

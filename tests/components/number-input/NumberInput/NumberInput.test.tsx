@@ -310,6 +310,40 @@ describe("NumberInput - 输入解析", () => {
 
     expect(input().value).toBe("13%");
   });
+
+  it("只自定义 format 时聚焦后失焦不清空值", () => {
+    const { input, onValueChange } = setup({
+      defaultValue: 5,
+      format: (v) => `${v}%`,
+    });
+    flush();
+    expect(input().value).toBe("5%");
+
+    fireEvent.focus(input());
+    fireEvent.blur(input());
+    flush();
+
+    expect(input().value).toBe("5%");
+    expect(input().getAttribute("aria-valuenow")).toBe("5");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("readOnly 且自定义 format 时失焦不清空值", () => {
+    const { input, onValueChange } = setup({
+      value: 5,
+      readOnly: true,
+      format: (v) => `${v}%`,
+    });
+    flush();
+
+    fireEvent.focus(input());
+    fireEvent.blur(input());
+    flush();
+
+    expect(input().value).toBe("5%");
+    expect(input().getAttribute("aria-valuenow")).toBe("5");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
 });
 
 describe("NumberInput - 失焦收敛", () => {
@@ -600,6 +634,60 @@ describe("NumberInput - 表单值", () => {
     flush();
 
     expect(new FormData(form).get("qty")).toBe("");
+  });
+
+  it("form.reset() 后恢复非受控默认值，未设默认值的字段清空", async () => {
+    const { container } = render(() => (
+      <form>
+        <NumberInput name="qty" defaultValue={2} />
+        <NumberInput />
+      </form>
+    ));
+    const form = container.querySelector("form")!;
+    const inputs = Array.from(
+      container.querySelectorAll<HTMLInputElement>('[role="spinbutton"]'),
+    );
+
+    for (const input of inputs) {
+      fireEvent.focus(input);
+      input.value = "7";
+      fireEvent.input(input);
+    }
+    flush();
+    expect(new FormData(form).get("qty")).toBe("7");
+
+    form.reset();
+    await Promise.resolve();
+    flush();
+
+    expect(inputs[0]!.value).toBe("2");
+    expect(inputs[1]!.value).toBe("");
+    expect(new FormData(form).get("qty")).toBe("2");
+  });
+
+  it("form.reset() 后受控模式重新应用当前受控文本", async () => {
+    const { container } = render(() => (
+      <form>
+        <NumberInput value={5} />
+      </form>
+    ));
+    const form = container.querySelector("form")!;
+    const input = container.querySelector<HTMLInputElement>(
+      '[role="spinbutton"]',
+    )!;
+
+    fireEvent.focus(input);
+    input.value = "9";
+    fireEvent.input(input);
+    flush();
+    expect(input.value).toBe("9");
+
+    form.reset();
+    await Promise.resolve();
+    flush();
+
+    expect(input.value).toBe("5");
+    expect(input.getAttribute("aria-valuenow")).toBe("5");
   });
 });
 

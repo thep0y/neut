@@ -98,6 +98,26 @@ describe("Label - for 关联的点击转发", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it("点击 label 时把焦点移入 for 指向的自定义控件", () => {
+    render(() => (
+      <>
+        <Label for="custom-focus">选项</Label>
+        <div
+          id="custom-focus"
+          role="checkbox"
+          tabindex="0"
+          aria-checked="false"
+          aria-labelledby="custom-focus"
+        />
+      </>
+    ));
+    const trigger = document.getElementById("custom-focus")!;
+
+    fireEvent.click(label());
+
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it("点击 label 内部的子元素同样转发", () => {
     const onClick = vi.fn();
     render(() => (

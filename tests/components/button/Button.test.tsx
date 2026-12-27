@@ -22,6 +22,49 @@ describe("Button", () => {
     expect(container.querySelector("button")).not.toHaveAttribute("id");
   });
 
+  it("type 显式 undefined 时仍为 button，且允许覆盖为 submit", () => {
+    const { container } = render(() => (
+      <form>
+        <Button type={undefined}>默认</Button>
+        <Button type="submit">提交</Button>
+      </form>
+    ));
+    const buttons = container.querySelectorAll("button");
+
+    expect(buttons[0]?.type).toBe("button");
+    expect(buttons[1]?.type).toBe("submit");
+  });
+
+  it("component 显式 undefined 时仍渲染 button", () => {
+    const { container } = render(() => (
+      <Button component={undefined}>保存</Button>
+    ));
+
+    expect(container.querySelector("button")).not.toBeNull();
+  });
+
+  it("variant 与 size 显式 undefined 时保留默认样式", () => {
+    const { container } = render(() => (
+      <Button variant={undefined} size={undefined}>
+        保存
+      </Button>
+    ));
+    const className = container.querySelector("button")?.className ?? "";
+
+    expect(className).toContain("bg-primary");
+    expect(className).toContain("h-8");
+  });
+
+  it("调用方可以覆盖 data-slot", () => {
+    const { container } = render(() => (
+      <Button data-slot="custom-trigger">保存</Button>
+    ));
+
+    expect(
+      container.querySelector("[data-slot='custom-trigger']"),
+    ).not.toBeNull();
+  });
+
   it("icon-only 用 aria-label 命名，不再渲染重复的 sr-only 文本", () => {
     const { getByRole, container } = render(() => (
       <Button icon={<span data-testid="icon" />} aria-label="关闭" />

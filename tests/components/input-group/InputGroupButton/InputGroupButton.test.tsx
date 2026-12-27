@@ -115,4 +115,34 @@ describe("InputGroupButton", () => {
 
     expect(clicked).toBe(1);
   });
+
+  it("variant/type/component 显式 undefined 时仍保留 ghost/button 默认值", () => {
+    const { container } = render(() => (
+      <InputGroupButton
+        variant={undefined}
+        type={undefined}
+        component={undefined}
+      >
+        点我
+      </InputGroupButton>
+    ));
+    const button = container.querySelector<HTMLButtonElement>(
+      '[data-slot="button"]',
+    );
+
+    flush();
+
+    expect(button?.type).toBe("button");
+    expect(button?.className).toContain("hover:bg-muted");
+  });
+
+  it("type=submit 透传到 Button", () => {
+    const { container } = render(() => (
+      <InputGroupButton type="submit">提交</InputGroupButton>
+    ));
+
+    expect(
+      container.querySelector<HTMLButtonElement>('[data-slot="button"]')?.type,
+    ).toBe("submit");
+  });
 });

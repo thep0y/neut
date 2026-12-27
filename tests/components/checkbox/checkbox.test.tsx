@@ -2,6 +2,7 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Checkbox } from "~/components/checkbox/Checkbox/Checkbox";
+import { Label } from "~/components/label/Label";
 
 /**
  * Checkbox 测试。
@@ -722,5 +723,73 @@ describe("Checkbox - 隐藏 input 在 disabled 下仍会收到 change（回归�
     expect(onCheckedChange).toHaveBeenCalledWith(true, expect.anything());
     flush();
     expect(box()).toHaveAttribute("aria-checked", "true");
+  });
+});
+
+describe("Checkbox - 表单 reset、事件取消与焦点（回归）", () => {
+  it("非受控 form.reset() 恢复 defaultChecked 并同步可见状态", async () => {
+    const view = render(() => (
+      <form>
+        <Checkbox id="cb-reset" name="cb" defaultChecked />
+      </form>
+    ));
+    const form = view.container.querySelector("form")!;
+
+    fireEvent.click(box());
+    flush();
+    expect(box()).toHaveAttribute("aria-checked", "false");
+
+    form.reset();
+    await Promise.resolve();
+    flush();
+
+    expect(box()).toHaveAttribute("aria-checked", "true");
+    expect(hiddenInput().checked).toBe(true);
+    expect(new FormData(form).get("cb")).toBe("on");
+  });
+
+  it("受控 form.reset() 后把原生 input 拉回受控值", async () => {
+    const view = render(() => (
+      <form>
+        <Checkbox checked />
+      </form>
+    ));
+    const form = view.container.querySelector("form")!;
+
+    form.reset();
+    await Promise.resolve();
+    flush();
+
+    expect(box()).toHaveAttribute("aria-checked", "true");
+    expect(hiddenInput().checked).toBe(true);
+  });
+
+  it("用户 onChange preventDefault 时不切换并复位原生 input", () => {
+    const onChange = vi.fn((event: Event) => event.preventDefault());
+    render(() => <Checkbox onChange={onChange} aria-label="接受" />);
+
+    const input = hiddenInput();
+    input.checked = true;
+    fireEvent(input, new Event("change", { bubbles: true, cancelable: true }));
+    flush();
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(box()).toHaveAttribute("aria-checked", "false");
+    expect(hiddenInput().checked).toBe(false);
+  });
+
+  it("点击外部 label 切换后焦点进入可见 checkbox", () => {
+    const view = render(() => (
+      <>
+        <Label for="cb-focus">接受</Label>
+        <Checkbox id="cb-focus" />
+      </>
+    ));
+
+    fireEvent.click(view.container.querySelector("label")!);
+    flush();
+
+    expect(box()).toHaveAttribute("aria-checked", "true");
+    expect(document.activeElement).toBe(box());
   });
 });

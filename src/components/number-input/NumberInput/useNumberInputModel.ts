@@ -35,6 +35,7 @@ export interface NumberInputModel {
     reason: NumberInputChangeReason,
     event?: Event,
   ) => boolean;
+  reset: () => void;
   stepBy: (
     delta: number,
     reason: NumberInputChangeReason,
@@ -136,6 +137,13 @@ export function useNumberInputModel(
     );
   };
 
+  /** 响应原生 form reset：非受控值回到默认值，并丢弃正在编辑的临时状态。 */
+  const reset = () => {
+    if (!isControlled()) setInternalValue(props().defaultValue ?? null);
+    setDraft(undefined);
+    setRejected(null);
+  };
+
   return {
     step,
     largeStep,
@@ -152,6 +160,7 @@ export function useNumberInputModel(
     parse,
     commit,
     commitClamped,
+    reset,
     stepBy,
     canDecrement,
     canIncrement,

@@ -50,6 +50,8 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     event?: Event,
     reason: "item-press" | "keyboard" = "item-press",
   ) => {
+    // 已是当前值时保持安静：单选项重复点击不应再次派发变更回调。
+    if (value() === next) return;
     const details = createChangeEventDetails(
       reason,
       event,
@@ -112,15 +114,28 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     focusItem,
   };
 
+  const observeRoot = (element: HTMLElement) => {
+    const observer = new MutationObserver(() =>
+      setRegistryVersion((version) => version + 1),
+    );
+    observer.observe(element, { childList: true, subtree: true });
+    const form = element.closest("form");
+    if (!form) return () => observer.disconnect();
+    const onReset = () => {
+      queueMicrotask(() => {
+        if (props.value === undefined) setInternalValue(props.defaultValue);
+      });
+    };
+    form.addEventListener("reset", onReset);
+    return () => {
+      observer.disconnect();
+      form.removeEventListener("reset", onReset);
+    };
+  };
+
   return (
     <div
-      ref={createRefEffect((element) => {
-        const observer = new MutationObserver(() =>
-          setRegistryVersion((version) => version + 1),
-        );
-        observer.observe(element, { childList: true, subtree: true });
-        return () => observer.disconnect();
-      })}
+      ref={createRefEffect(observeRoot)}
       role="radiogroup"
       data-slot="radio-group"
       class={[cn("grid w-full gap-2", props.class)]}
