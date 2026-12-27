@@ -574,6 +574,19 @@ describe("useQuestionnaireChoice - 交互事件", () => {
     cleanup();
   });
 
+  it("受控且目标 checked 与受控值一致时不改动目标", () => {
+    const { result, cleanup, calls } = renderChoice({ checked: true });
+    const event = changeEvent(true);
+
+    result.handleChange(event);
+    flush();
+
+    expect(calls.setAnswerSelectionFromInteraction).not.toHaveBeenCalled();
+    expect((event.target as HTMLInputElement).checked).toBe(true);
+
+    cleanup();
+  });
+
   it("受控 + skipped 且 checked 与目标一致时恢复选中", () => {
     const { result, cleanup, calls, setStatus } = renderChoice({
       checked: true,

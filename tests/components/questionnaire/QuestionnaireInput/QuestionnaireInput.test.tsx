@@ -4,7 +4,7 @@ import { Questionnaire } from "~/components/questionnaire/Questionnaire";
 import { QuestionnaireInput } from "~/components/questionnaire/QuestionnaireInput";
 import { QuestionnaireItem } from "~/components/questionnaire/QuestionnaireItem";
 import type { JSX } from "@solidjs/web";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * QuestionnaireInput：自由作答输入。未选中时用 `form=""` 排除在表单之外、
@@ -43,6 +43,7 @@ function renderInput(options: {
     value?: string;
     disabled?: boolean;
     onChange?: (event: Event) => void;
+    id?: string;
     classList?: Record<string, boolean>;
     class?: any;
     placeholder?: string;
@@ -64,6 +65,7 @@ function renderInput(options: {
           value={options.input?.value}
           disabled={options.input?.disabled}
           onChange={options.input?.onChange}
+          id={options.input?.id}
           class={[options.input?.class, options.input?.classList]}
           placeholder={options.input?.placeholder}
         />
@@ -102,6 +104,18 @@ describe("QuestionnaireInput - 渲染与可访问性", () => {
     flush();
 
     expect(input()).toHaveAttribute("placeholder", "请输入");
+  });
+
+  it("保留调用方传入的 id，外部 label 可关联到输入框", () => {
+    renderInput({
+      input: { id: "email" },
+      children: <label for="email">邮箱</label>,
+    });
+
+    flush();
+
+    expect(input()).toHaveAttribute("id", "email");
+    expect(document.querySelector("label")?.control).toBe(input());
   });
 });
 
@@ -236,6 +250,42 @@ describe("QuestionnaireInput - 禁用、无效与交互", () => {
     flush();
     expect(input()).not.toHaveAttribute("name");
   });
+
+  it("受控输入被父级拒绝时恢复为受控值", () => {
+    renderInput({ input: { value: "受控值", onChange: vi.fn() } });
+    flush();
+
+    fireEvent.change(input(), { target: { value: "被拒绝的值" } });
+    flush();
+
+    expect(input().value).toBe("受控值");
+    expect(input()).toHaveAttribute("data-filled");
+  });
+
+  it("受控输入父级接受变更后显示新值", () => {
+    const [value, setValue] = createSignal("初始");
+    render(() => (
+      <Questionnaire>
+        <QuestionnaireItem name="q1">
+          <QuestionnaireInput
+            aria-label="自由作答"
+            value={value()}
+            onChange={(event) =>
+              setValue((event.target as HTMLInputElement).value)
+            }
+          />
+        </QuestionnaireItem>
+      </Questionnaire>
+    ));
+    flush();
+
+    fireEvent.change(input(), { target: { value: "更新后" } });
+    flush();
+
+    expect(value()).toBe("更新后");
+    expect(input().value).toBe("更新后");
+    expect(input()).toHaveAttribute("data-filled");
+  });
 });
 
 describe("QuestionnaireInput - 重置", () => {
@@ -255,6 +305,23 @@ describe("QuestionnaireInput - 重置", () => {
     expect(input()).toHaveAttribute("data-filled");
     flush();
     expect(input()).toHaveAttribute("name", "q1");
+    expect(input().value).toBe("初始");
+  });
+
+  it("非受控且无 defaultValue：reset 清空已输入的值", () => {
+    renderInput({});
+    flush();
+
+    fireEvent.change(input(), { target: { value: "临时输入" } });
+    flush();
+    expect(input()).toHaveAttribute("data-filled");
+
+    fireEvent.reset(form());
+    flush();
+
+    expect(input().value).toBe("");
+    expect(input()).toHaveAttribute("data-empty");
+    expect(input()).not.toHaveAttribute("name");
   });
 
   it("受控：reset 不写内部填充状态，仍以外部值为准", () => {

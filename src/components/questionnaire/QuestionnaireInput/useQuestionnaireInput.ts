@@ -78,7 +78,11 @@ export function useQuestionnaireInput(options: Options) {
       if (state.version === state.seen) return;
       setResetSeen(state.version);
       if (!state.controlled) {
-        setInternalFilled(hasText(options.defaultValue));
+        const defaultValue = options.defaultValue;
+        setInternalFilled(hasText(defaultValue));
+        // 清空后的输入框已被 form="" 排除在表单外，浏览器原生 reset 不会
+        // 重置它，必须手动把 DOM 值拉回 defaultValue 才能与内部状态一致。
+        if (state.element) state.element.value = defaultValue ?? "";
         return;
       }
       // 受控值在 reset 后通常没变，JSX 不会重新赋值；显式把 DOM 拉回
@@ -97,10 +101,17 @@ export function useQuestionnaireInput(options: Options) {
     const target = event.target as HTMLInputElement;
     const details = createQuestionnaireChangeDetails();
     options.onChange?.(event, details);
-    if (event.defaultPrevented || details.isCanceled) return;
-    const nextFilled = hasText(target.value);
-    if (!controlled()) setInternalFilled(nextFilled);
-    item.setAnswerSelectionFromInteraction(id, nextFilled);
+    if (!event.defaultPrevented && !details.isCanceled) {
+      const nextFilled = hasText(target.value);
+      if (!controlled()) setInternalFilled(nextFilled);
+      item.setAnswerSelectionFromInteraction(id, nextFilled);
+    }
+    // 受控输入若父级不接受本次变更，原生 DOM 不会因值未变而自动回写，
+    // 需要显式恢复为受控值，避免页面显示和 FormData 提交被拒绝的内容。
+    if (controlled()) {
+      const controlledValue = options.value() as string;
+      if (target.value !== controlledValue) target.value = controlledValue;
+    }
   };
 
   return {

@@ -421,6 +421,24 @@ describe("useQuestionnaireInput - reset 边界", () => {
     expect(() => fake.setResetVersion(1)).not.toThrow();
     flush();
   });
+
+  it("非受控 input 尚未注册时 reset 也不抛错", () => {
+    const fake = createFakeItemContext();
+    renderHook(
+      () =>
+        useQuestionnaireInput({
+          type: () => "text",
+          defaultValue: "initial",
+          value: () => undefined,
+          disabled: () => false,
+        }),
+      { wrapper: fake.wrapper },
+    );
+    flush();
+
+    expect(() => fake.setResetVersion(1)).not.toThrow();
+    flush();
+  });
 });
 
 describe("useQuestionnaireInput - reset", () => {
@@ -504,6 +522,19 @@ describe("useQuestionnaireInput - 输入事件", () => {
     expect(result.filled()).toBe(false);
     flush();
     expect(calls.setAnswerSelectionFromInteraction).not.toHaveBeenCalled();
+
+    cleanup();
+  });
+
+  it("受控值未变化时保持 DOM 值不变", () => {
+    const { result, input, cleanup } = renderInput({ value: "hello" });
+    flush();
+    input.value = "hello";
+
+    result.inputProps().onChange(changeEvent("hello"));
+    flush();
+
+    expect(input.value).toBe("hello");
 
     cleanup();
   });
