@@ -61,7 +61,9 @@ export function useFocusTrap(
 
   const focusable = (surface: HTMLElement): HTMLElement[] =>
     [...surface.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
-      isVisible,
+      // 原生 button/a 等即使带 tabindex="-1" 也会被选择器命中，但它们不在
+      // 浏览器的 Tab 顺序里，必须排除，否则 Tab 循环会聚焦到不可 Tab 的控件。
+      (element) => element.tabIndex >= 0 && isVisible(element),
     );
 
   const restoreFocus = () => {
