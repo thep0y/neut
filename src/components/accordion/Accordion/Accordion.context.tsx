@@ -11,6 +11,9 @@ interface AccordionContextValue {
   toggle: (value: string | number) => void;
 }
 
+/** 非受控展开表按「类型 + 字符串」编码，避免 number 1 与 string "1" 互相命中。 */
+const valueKey = (value: AccordionValue) => `${typeof value}:${String(value)}`;
+
 const { Context: AccordionContext, use: useAccordionContextBase } =
   createRequiredContext<AccordionContextValue>("Accordion");
 
@@ -34,7 +37,7 @@ export function AccordionProvider(
     untrack(() =>
       (props.defaultValue ?? []).reduce(
         (acc, val) => {
-          acc[String(val)] = val;
+          acc[valueKey(val)] = val;
           return acc;
         },
         {} as Record<string, AccordionValue | undefined>,
@@ -48,7 +51,7 @@ export function AccordionProvider(
       return props.value.includes(value);
     }
     // 非受控模式：O(1) 的细粒度追踪，只订阅该 value 对应的 key
-    return openMap[String(value)] !== undefined;
+    return openMap[valueKey(value)] !== undefined;
   };
 
   const toggle = (value: string | number) => {
@@ -65,7 +68,7 @@ export function AccordionProvider(
     }
 
     // 非受控模式：细粒度更新，只改动涉及的 key
-    const key = String(value);
+    const key = valueKey(value);
 
     const isCurrentlyOpen = openMap[key] !== undefined;
     const current = Object.values(openMap).filter(

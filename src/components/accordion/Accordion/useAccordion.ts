@@ -9,8 +9,19 @@ export const useAccordion = (options: UseAccordionOptions) => {
   // 键盘无障碍导航
   const handleKeyDown = (e: KeyboardEvent) => {
     const horizontal = options.orientation() === "horizontal";
-    const previousKey = horizontal ? "ArrowLeft" : "ArrowUp";
-    const nextKey = horizontal ? "ArrowRight" : "ArrowDown";
+    const rtl =
+      horizontal &&
+      getComputedStyle(e.currentTarget as Element).direction === "rtl";
+    const previousKey = horizontal
+      ? rtl
+        ? "ArrowRight"
+        : "ArrowLeft"
+      : "ArrowUp";
+    const nextKey = horizontal
+      ? rtl
+        ? "ArrowLeft"
+        : "ArrowRight"
+      : "ArrowDown";
     const navigationKeys = [previousKey, nextKey, "Home", "End"];
     if (!navigationKeys.includes(e.key)) return;
 
@@ -24,7 +35,9 @@ export const useAccordion = (options: UseAccordionOptions) => {
     const container = e.currentTarget as HTMLElement;
     // 获取当前 Accordion 下所有未被禁用的 Trigger
     const triggers = Array.from(
-      container.querySelectorAll("[data-accordion-trigger]:not([disabled])"),
+      container.querySelectorAll(
+        '[data-accordion-trigger]:not([disabled]):not([aria-disabled="true"])',
+      ),
     ) as HTMLElement[];
 
     const currentIndex = triggers.indexOf(activeEl);
