@@ -24,9 +24,14 @@ Drawer（Root）
 - `swipeDirection`: `down`(默认) / `up` / `left` / `right`,驱动面板定位与进出场方向。
 - 面板默认四周留白(边距由 `--drawer-inset` 控制,默认 `0.75rem`)、四角圆角 + 完整描边;
   传 `class="[--drawer-inset:0px]"` 可回到 shadcn 默认的贴边形态。
-- `modal`(默认 true):显示遮罩 + **锁定页面滚动** + 点击外部关闭;
+- `modal`(默认 true):显示遮罩 + **锁定页面滚动** + **打开期间背景 `inert`** + 点击外部关闭;
   `disablePointerDismissal` 可禁止点击遮罩/外部关闭(仍可 Esc/Close)。
 - 打开时:`useScrollLock` 锁文档滚动并拦截浮层外滚轮/触摸,`[data-slot="drawer-popup"]` 内可滚动。
+- 背景 inert:模态打开期间经内部 `useModalInert(() => open() && modal())` 对 `document.body` 下
+  非浮层/非 Toaster 宿主持锁;`modal=false` 不持锁。打开前的焦点快照 effect 创建在持锁 effect 之前
+  (真实浏览器 inert 会把焦点移回 body,必须先记 previousFocus);持锁 effect 又创建在关闭兜底还焦
+  effect 之前,`open=false` 关闭起点先释放 inert 再还焦。与 Dialog 按 `show`(退场结束)释放不同,
+  退场过渡期间面板仍挂载但背景已恢复可交互(与 Popover 的取舍一致)。
 - 进出场:面板用 `transform` 过渡(按方向移出视口);打开时先以关闭位置挂载、rAF 后切到打开位置。
   关闭时保留挂载直到 `transitionend` 再卸载。
 - 拖拽关闭:pointer 起手 → 沿轴位移 → 抬手超过阈值(面板尺寸 30% 或 80px)关闭,否则回弹;
@@ -37,7 +42,7 @@ Drawer（Root）
 ## 3. 无障碍
 
 - Popup:`role="dialog"`、`aria-modal`(modal 时)、`aria-labelledby`/`aria-describedby`
-  (由 Title/Description 挂载时注册)、`tabindex="-1"`;打开后聚焦面板,关闭后焦点还给触发器。
+  (由 Title/Description 挂载时注册)、`tabindex="-1"`;打开后聚焦面板,关闭后焦点还给触发器;模态打开时背景宿主 `inert`。
 - Trigger:`aria-haspopup="dialog"`、`aria-expanded`、`aria-controls`、`data-state`。
 - 遮罩 `aria-hidden`;Esc 关闭。
 
@@ -54,3 +59,13 @@ Drawer（Root）
 - `modal="trap-focus"`;完整的拖拽物理(速度、超调 bleed、`data-expanded`)。
 - `DrawerContent` 的 `initialFocus` 等 Base UI 细粒度 props;RTL 细节。
 - dev 示例补齐(Snap Points / Nested)与交互走查。
+
+## 6. 测试
+
+测试位于 `tests/components/drawer/`(含 `drawer.integration.test.tsx`):
+
+- 打开/关闭、遮罩、焦点进入与还焦、滚动锁、退场 `transitionend` 卸载;
+- 模态打开时宿主 `inert`、面板宿主不被 `inert`;关闭 `open=false` 后立即释放(退场动画仍挂载);
+  `modal=false` 不产生 `inert`;Escape 关闭后 `transitionend` 还焦时背景已解除 `inert`;现有
+  「触发器已移除时还原打开前元素」等焦点恢复用例继续通过;
+- 拖拽关闭、方向、阈值与 `disablePointerDismissal`。

@@ -15,9 +15,10 @@ export const Input = (props: InputProps) => {
   const fallbackId = createUniqueId();
   const merged = merge({ id: fallbackId, type: "text" } as const, props);
 
+  // 控件 id 只由自己决定（显式 id 或 fallback）：不能回读 field.controlId，
+  // 否则同组多个控件会互相收养 id，注册表与 FieldLabel 的 for 会指向错控件。
   const inputId = () =>
     (typeof props.id === "string" ? props.id : undefined) ??
-    field?.controlId() ??
     (typeof merged.id === "string" ? merged.id : fallbackId);
 
   const others = omit(
@@ -39,7 +40,8 @@ export const Input = (props: InputProps) => {
   createEffect(
     () => inputId(),
     (next) => {
-      field?.registerControl(next);
+      // 同时登记禁用状态 accessor，Field 根据此自动输出 data-disabled。
+      field?.registerControl(next, () => !!merged.disabled);
       return () => field?.unregisterControl(next);
     },
   );

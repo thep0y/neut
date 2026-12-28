@@ -6,6 +6,7 @@ import {
   untrack,
 } from "solid-js";
 import { useScrollLock } from "~/hooks";
+import { useModalInert } from "~/hooks/modal-inert";
 import { createChangeEventDetails } from "~/utils";
 import { PopoverContext } from "./Popover.context";
 import type {
@@ -49,6 +50,14 @@ export function Popover(props: PopoverProps): JSX.Element {
   useScrollLock(() => open() && lockScroll(), {
     allowedSelector: '[data-slot="popover-content"]',
   });
+
+  // 模态 Popover 打开期间对背景持 inert 锁（modal=false 不持锁）。
+  // 必须放在下面"关闭还焦" effect 之前：open 变 false 时本 effect 的 cleanup
+  // 先释放 inert，根还焦与 PopoverContent 的 useFocusTrap 还焦才不会被 inert 拦住。
+  // 与 Dialog 的差异：Dialog 经 DialogSurface 随 show（退场结束）释放；Popover
+  // 退场动画约 100ms，这里按 open=false 关闭起点立即释放，背景提前恢复可交互。
+  // PopoverContent 保持现有 useFocusTrap（不传 inertBackground），避免重复持锁。
+  useModalInert(() => open() && modal());
 
   const [reference, setReference] = createSignal<Element>();
   const [floating, setFloating] = createSignal<HTMLElement>();

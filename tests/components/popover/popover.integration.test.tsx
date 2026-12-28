@@ -2,6 +2,10 @@ import { fireEvent, render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
 import { createEffect, createSignal, flush, Show } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Dialog } from "~/components/dialog/Dialog/Dialog";
+import { DialogContent } from "~/components/dialog/DialogContent/DialogContent";
+import { DialogTitle } from "~/components/dialog/DialogTitle/DialogTitle";
+import { DialogTrigger } from "~/components/dialog/DialogTrigger/DialogTrigger";
 import { usePopoverContext } from "~/components/popover";
 import { Popover } from "~/components/popover/Popover/Popover";
 import { PopoverContent } from "~/components/popover/PopoverContent/PopoverContent";
@@ -1274,5 +1278,197 @@ describe("Popover - 公开 context 兼容性", () => {
     expect(
       document.querySelector('[data-slot="popover-content-id-probe"]'),
     ).toHaveTextContent("public-id-b");
+  });
+});
+
+/**
+ * 模态 Popover 的背景 inert：锁由根组件在 open() && modal() 期间持有，
+ * PopoverContent 仍只用 useFocusTrap 做 Tab 循环与还焦（不传 inertBackground）。
+ */
+describe("Popover - modal 背景 inert", () => {
+  function hostContainer(): HTMLElement {
+    return trigger().parentElement as HTMLElement;
+  }
+
+  /** PopoverContent 的外层定位容器是 Portal 到 body 的直接子节点。 */
+  function portalHost(): HTMLElement {
+    return content()!.parentElement as HTMLElement;
+  }
+
+  it("modal 打开时背景宿主 inert、popover portal 不被 inert，关闭后 inert 移除", async () => {
+    renderPopover({ defaultOpen: true, modal: true });
+    await nextFrame();
+    flush();
+
+    const host = hostContainer();
+    const portal = portalHost();
+    expect(content()).not.toBeNull();
+    expect(host).toHaveAttribute("inert");
+    expect(portal).not.toHaveAttribute("inert");
+    expect(portal).toContainElement(content());
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+
+    // 退场动画期间内容仍挂载，但 inert 已在 open=false 起点释放。
+    expect(content()).not.toBeNull();
+    expect(host).not.toHaveAttribute("inert");
+    expect(portal).not.toHaveAttribute("inert");
+
+    finishExit();
+    expect(content()).toBeNull();
+  });
+
+  it("非 modal 打开时不会给背景宿主加 inert", async () => {
+    renderPopover({ defaultOpen: true });
+    await nextFrame();
+    flush();
+
+    expect(content()).not.toBeNull();
+    expect(hostContainer()).not.toHaveAttribute("inert");
+    expect(portalHost()).not.toHaveAttribute("inert");
+  });
+
+  it("Escape 关闭模态 Popover 后焦点还给 trigger，还焦时背景已解除 inert", async () => {
+    renderPopover({ modal: true });
+    const user = userEvent.setup();
+    const triggerEl = trigger();
+    const host = hostContainer();
+
+    await user.click(triggerEl);
+    flush();
+    await nextFrame();
+    flush();
+    expect(content()).toHaveFocus();
+    expect(host).toHaveAttribute("inert");
+
+    let inertWhenFocused: boolean | undefined;
+    triggerEl.addEventListener("focus", () => {
+      inertWhenFocused = host.hasAttribute("inert");
+    });
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+
+    expect(inertWhenFocused).toBe(false);
+    expect(host).not.toHaveAttribute("inert");
+    expect(document.activeElement).toBe(triggerEl);
+  });
+
+  it("触发器关闭模态 Popover 后焦点还给 trigger，还焦时背景已解除 inert", async () => {
+    renderPopover({ modal: true });
+    const user = userEvent.setup();
+    const triggerEl = trigger();
+    const host = hostContainer();
+
+    await user.click(triggerEl);
+    flush();
+    await nextFrame();
+    flush();
+    expect(content()).toHaveFocus();
+    expect(host).toHaveAttribute("inert");
+
+    let inertWhenFocused: boolean | undefined;
+    triggerEl.addEventListener("focus", () => {
+      inertWhenFocused = host.hasAttribute("inert");
+    });
+
+    // jsdom 不拦截 inert 上的点击；这里直接派发 click 触发 toggle 关闭，
+    // 避免 user-event 先把焦点移到背景中的 trigger 干扰还焦顺序断言。
+    fireEvent.click(triggerEl);
+    flush();
+
+    expect(inertWhenFocused).toBe(false);
+    expect(host).not.toHaveAttribute("inert");
+    expect(document.activeElement).toBe(triggerEl);
+  });
+
+  it("受控打开前焦点在 trigger 上，关闭时先释放 inert 再按 previousFocus 还焦", async () => {
+    const [open, setOpen] = createSignal(false);
+    render(() => (
+      <Popover open={open()} modal>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent>
+          <button type="button">内部按钮</button>
+        </PopoverContent>
+      </Popover>
+    ));
+    const host = hostContainer();
+    const triggerEl = trigger();
+    triggerEl.focus();
+
+    setOpen(true);
+    flush();
+    await nextFrame();
+    flush();
+    expect(host).toHaveAttribute("inert");
+    expect(content()).toHaveFocus();
+
+    let inertWhenFocused: boolean | undefined;
+    triggerEl.addEventListener("focus", () => {
+      inertWhenFocused = host.hasAttribute("inert");
+    });
+
+    setOpen(false);
+    flush();
+
+    expect(inertWhenFocused).toBe(false);
+    expect(host).not.toHaveAttribute("inert");
+    expect(document.activeElement).toBe(triggerEl);
+  });
+
+  it("模态 Popover 嵌套在 Dialog 内共享引用计数：关闭 Popover 不解除 Dialog 的 inert", async () => {
+    render(() => (
+      <div data-testid="app-host">
+        <Dialog defaultOpen>
+          <DialogTrigger>打开对话框</DialogTrigger>
+          <DialogContent showCloseButton={false}>
+            <DialogTitle>对话框标题</DialogTitle>
+            <Popover defaultOpen modal>
+              <PopoverTrigger>打开浮层</PopoverTrigger>
+              <PopoverContent>浮层内容</PopoverContent>
+            </Popover>
+          </DialogContent>
+        </Dialog>
+      </div>
+    ));
+    flush();
+    await nextFrame();
+    flush();
+
+    const host = document.querySelector<HTMLElement>(
+      '[data-testid="app-host"]',
+    )!.parentElement as HTMLElement;
+    const dialogContent = document.querySelector<HTMLElement>(
+      '[data-slot="dialog-content"]',
+    )!;
+    const dialogPortal = document.querySelector<HTMLElement>(
+      '[data-slot="dialog-portal"]',
+    )!;
+
+    expect(host).toHaveAttribute("inert");
+    expect(dialogPortal).not.toHaveAttribute("inert");
+    expect(portalHost()).not.toHaveAttribute("inert");
+
+    // 第一次 Escape 只关闭栈顶的 Popover；Dialog 仍打开，背景必须保持 inert。
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+    expect(content()).not.toBeNull();
+    expect(host).toHaveAttribute("inert");
+
+    finishExit();
+    expect(content()).toBeNull();
+    expect(dialogContent).toBeInTheDocument();
+    expect(host).toHaveAttribute("inert");
+
+    // 第二次 Escape 关闭 Dialog：DialogSurface 跟随 show，退场结束才释放 inert。
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+    expect(host).toHaveAttribute("inert");
+
+    fireEvent.animationEnd(dialogContent);
+    flush();
+    expect(dialogContent).not.toBeInTheDocument();
+    expect(host).not.toHaveAttribute("inert");
   });
 });

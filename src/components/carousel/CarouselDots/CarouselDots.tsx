@@ -31,10 +31,10 @@ export const CarouselDots = (props: CarouselDotsProps) => {
             aria-label={props.dotLabel?.(i) ?? `Go to slide ${i + 1}`}
             onClick={() => scrollTo(i)}
             class={cn(
-              "h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2",
+              "h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               i === currentIndex()
-                ? "w-6 bg-neutral-900"
-                : "w-2 bg-neutral-300 hover:bg-neutral-400",
+                ? "w-6 bg-primary"
+                : "w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50",
             )}
           />
         )}

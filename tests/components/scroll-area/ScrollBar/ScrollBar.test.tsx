@@ -283,20 +283,20 @@ describe("ScrollBar - 拖动滑块", () => {
     expect(viewport.scrollTop).toBe(100);
   });
 
-  it("拖动时滑块进入 active 高亮态，松开后恢复", () => {
+  it("拖动时滑块进入 active 高亮态（data-active presence），松开后恢复", () => {
     const { thumb } = setup();
 
     flush();
 
-    expect(thumb.className).not.toContain("bg-neutral-500");
+    expect(thumb).not.toHaveAttribute("data-active");
 
     fireEvent.pointerDown(thumb, { clientY: 0 });
     flush();
-    expect(thumb.className).toContain("bg-neutral-500");
+    expect(thumb).toHaveAttribute("data-active", "");
 
     fireEvent.pointerUp(window);
     flush();
-    expect(thumb.className).not.toContain("bg-neutral-500");
+    expect(thumb).not.toHaveAttribute("data-active");
   });
 });
 
@@ -650,9 +650,9 @@ describe("ScrollBar - 无可用视口时的守卫", () => {
       fireEvent.pointerMove(window, { clientY: 40, buttons: 1 });
     }).not.toThrow();
 
-    // 拖动状态也不应被置位（提前 return）
+    // 拖动状态也不应被置位（提前 return，不出现 data-active）
     flush();
-    expect(thumb.className).not.toContain("bg-neutral-500");
+    expect(thumb).not.toHaveAttribute("data-active");
   });
 });
 

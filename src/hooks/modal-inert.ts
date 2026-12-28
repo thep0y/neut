@@ -1,3 +1,4 @@
+import { type Accessor, createEffect } from "solid-js";
 import { FLOATING_CONTENT_SELECTOR } from "~/utils/floating-layer";
 
 /**
@@ -8,10 +9,13 @@ import { FLOATING_CONTENT_SELECTOR } from "~/utils/floating-layer";
  * - 只处理 `document.body` 的直接子节点；Portal 浮层通常是 body 的直接子节点，
  *   或包在 Portal 容器里，因此用「自身匹配或子树包含」识别浮层宿主；
  * - Toaster 的宿主也不能 inert，否则模态打开时 toast 上的操作按钮会失效；
+ * - Drawer 的遮罩是 body 的直接子节点（与 viewport 平级），也要保持可点：
+ *   遮罩关闭逻辑由 Drawer 根的 document 监听处理，但用户自己的 onClick 仍应收到事件；
  * - 嵌套模态用模块级引用计数，内层关闭不提前解除外层；
  * - 原本就带 `inert` 的节点不记录，释放时保持原样。
  */
 const TOASTER_SELECTOR = '[data-slot="toaster"]';
+const OVERLAY_SELECTOR = '[data-slot="drawer-overlay"]';
 
 let activeCount = 0;
 const inertedHosts = new Set<Element>();
@@ -22,7 +26,9 @@ const noop = () => {};
 function isExcludedHost(element: Element): boolean {
   return (
     element.matches(TOASTER_SELECTOR) ||
+    element.matches(OVERLAY_SELECTOR) ||
     element.matches(FLOATING_CONTENT_SELECTOR) ||
+    element.querySelector(OVERLAY_SELECTOR) !== null ||
     element.querySelector(FLOATING_CONTENT_SELECTOR) !== null
   );
 }
@@ -60,4 +66,23 @@ export function acquireModalInert(): () => void {
     for (const element of inertedHosts) element.removeAttribute("inert");
     inertedHosts.clear();
   };
+}
+
+/**
+ * 在组件内按 `active` 持有模态背景 inert 锁：`active` 为 true 时 acquire，
+ * 变为 false 或 owner 卸载时释放。
+ *
+ * 仅供 Popover / Drawer 根组件内部复用，不通过 `~/hooks` 公开导出；
+ * Dialog 家族仍由 `useFocusTrap` 的 `inertBackground` 统一管理。
+ * 调用方要把本 hook 放在"关闭还焦"的 effect 之前，让 `active` 变 false 时
+ * 先释放 inert、再执行还焦逻辑（否则真实浏览器会忽略对 inert 区域的 focus）。
+ */
+export function useModalInert(active: Accessor<boolean>): void {
+  createEffect(
+    () => active(),
+    (isActive) => {
+      if (!isActive) return;
+      return acquireModalInert();
+    },
+  );
 }

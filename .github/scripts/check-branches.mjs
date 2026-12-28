@@ -119,10 +119,10 @@ const UNREACHABLE = new Map([
     "import.meta.env.PROD 被 Vite 在转换期静态替换，测试环境恒为 DEV，生产侧在测试里不可达",
   ],
   [
-    "src/components/popover/Popover/Popover.tsx:87",
+    "src/components/popover/Popover/Popover.tsx:96",
     "纵深防御：Popover 作为状态所有者在 openPopover 上自守 disabled，不依赖调用方先检查；触发器侧同名守卫已被用例覆盖",
   ],
-  ["src/components/popover/Popover/Popover.tsx:96", "同上（togglePopover）"],
+  ["src/components/popover/Popover/Popover.tsx:105", "同上（togglePopover）"],
   [
     "src/components/popover/PopoverTrigger/usePopoverTrigger.ts:22",
     "默认 Button disabled 后原生 click 不派发；守卫只防御忽略 disabled 的自定义 component",
