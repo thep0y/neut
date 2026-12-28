@@ -1,3 +1,4 @@
+import { untrack } from "solid-js";
 import type { ResizablePanelGroupContextValue } from "../resizable.context";
 import type {
   ResizablePanelHandle,
@@ -6,7 +7,7 @@ import type {
 } from "../resizable.types";
 import { parseSize } from "../resizable.utils";
 
-/** 面板自己的配置（由 merge 合并默认值后得到，属性保持响应式读取） */
+/** 面板自己的配置（由 merge 合并默认值后得到；defaultSize 注册时取一次快照，其余保持响应式读取） */
 export interface ResizablePanelLocal {
   defaultSize?: ResizableSize;
   minSize: ResizableSize;
@@ -49,10 +50,14 @@ export function useResizablePanel(options: UseResizablePanelOptions) {
     maxSize: () => parseSize(local.maxSize, 100),
     collapsible: () => local.collapsible,
     collapsedSize: () => parseSize(local.collapsedSize, 0),
-    defaultSize:
+    // defaultSize 只在注册 meta 时读一次：buildMeta 由 createRefEffect 在 effect apply
+    // 阶段调用（未跟踪作用域），直接读响应式 props 会触发 STRICT_READ_UNTRACKED。
+    // 初始尺寸在面板生命周期内固定，父级后续改 default 不覆盖本地布局，用 untrack 声明快照。
+    defaultSize: untrack(() =>
       local.defaultSize === undefined
         ? undefined
         : parseSize(local.defaultSize, 0),
+    ),
     onResize: (value) => local.onResize?.(value),
     onCollapse: () => local.onCollapse?.(),
     onExpand: () => local.onExpand?.(),

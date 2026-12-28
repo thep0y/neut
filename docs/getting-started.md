@@ -66,6 +66,9 @@ export default defineConfig({
 > 不再需要单独引入 `toast.css` / `animate.css`。当前只有 `src/styles/index.css` 一个样式入口，
 > 它引入了 `animate.css`、`effects.css`、`i18n-font.css`；构建后统一输出为 `dist/ui.css`，安装包通过 `@neut/ui/ui.css` 导出。
 
+`ui.css` 是全部组件样式的合并产物，无法按组件做 CSS tree-shaking；只需要少数组件时，
+优先走[方式一：复制源码](#方式一复制源码)并只引入 `src/styles/index.css`。
+
 ## 主题 token
 
 颜色 token 以 CSS 变量暴露，默认是中性色。按需在 `:root` 覆盖，例如：
@@ -93,6 +96,31 @@ export default defineConfig({
 | 图表 | `--chart-1` … `--chart-5` |
 | 侧边栏 | `--sidebar` / `--sidebar-foreground` / `--sidebar-primary` / `--sidebar-primary-foreground` / `--sidebar-accent` / `--sidebar-accent-foreground` / `--sidebar-border` / `--sidebar-ring` |
 | 圆角 | `--radius`（并派生 `--radius-sm` … `--radius-4xl`） |
+
+### 覆盖顺序与全局样式共存
+
+`ui.css` 里的 token 与全局规则编译在 `@layer base` 中。未分层的自定义 CSS 天然优先于任何 layer，
+因此把主题覆盖写在 `@layer` 之外即可（即使写在 `@import` 之前也生效）；如果项目也把覆盖写进
+`@layer base`，必须放在 `@import "@neut/ui/ui.css";` **之后**。推荐顺序：
+
+```css
+@import "tailwindcss";
+@import "@neut/ui/ui.css";
+
+:root {
+    --primary: oklch(0.55 0.2 250);
+    --primary-foreground: oklch(0.985 0 0);
+}
+
+[data-theme="dark"] {
+    --primary: oklch(0.75 0.15 250);
+}
+```
+
+`ui.css` 还包含少量全局规则：`html { overscroll-behavior-y: none }`、`::selection`、
+`a:active` / `button:active` 的透明度、`* { border-color }`，以及 `data-lang` 的字体/行高规则。
+与既有设计系统共存时，可以在自己的样式表里覆盖这些规则；组件自身状态样式走 `data-*` 变体，
+不依赖 `.dark` class，主题切换只影响 token。
 
 ## 暗色模式
 
@@ -225,3 +253,17 @@ export function Demo() {
 - [组件目录](./components.md)：按类别查找组件与子部件
 - [架构说明](./architecture.md)：受控/非受控、事件详情与多态
 - [定位器](./positioner.md)：浮层定位与虚拟锚点
+
+## 从 0.1.x 升级注意
+
+0.1.3 修正了若干受控/空值语义与浮层行为，升级时请核对：
+
+- **DatePicker / Select 的 `null` 语义**：`null` 表示受控空值，`undefined` 表示非受控。
+  `DatePicker` 的 `value` / `defaultValue` / `onValueChange` 已改为 `Date | null`，`formatDate` 第二参可拿到 `localeCode`。
+  旧代码用 `value={maybeUndefined}` 表达“受控但暂时无值”时，需要改成 `value={value ?? null}`，否则会被当作非受控。
+- **Toast 历史与 store**：`getHistory()` 返回已移除 toast 的历史（新 → 旧，最多 20 条），当前列表用 `getToasts()`；
+  清空历史用 `clearHistory()`（等价于导出的 `clearToastHistory()`）。SSR/多实例场景请用 `createToastStore()`。
+- **事件回调第二参**：Select / TimePicker / Dialog 等 `onXxxChange` 的第二参为 `ChangeEventDetails`（`reason` / `event` / `cancel()`）；
+  JS 调用通常向后兼容，但 TypeScript 类型与文档需同步，详见[组件目录](./components.md)。
+- **模态背景 inert**：Dialog / AlertDialog / Sheet 模态打开期间会把浮层之外的宿主内容设为 `inert`，
+  关闭时恢复；嵌套模态用引用计数，浮层与 Toast 的 Portal 不受影响。详见 [Hooks](./hooks.md)。

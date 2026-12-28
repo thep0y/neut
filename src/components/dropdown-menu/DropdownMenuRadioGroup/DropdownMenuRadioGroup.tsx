@@ -1,4 +1,4 @@
-import { createMemo, createSignal, omit } from "solid-js";
+import { createMemo, createSignal, omit, untrack } from "solid-js";
 import {
   ContextMenuGroupContext,
   ContextMenuRadioGroupContext,
@@ -21,8 +21,11 @@ export function DropdownMenuRadioGroup(props: DropdownMenuRadioGroupProps) {
     "disabled",
   );
 
-  // 默认值只读一次作为初始值，setter 覆盖成本地选中项。
-  const [internalValue, setInternalValue] = createSignal(props.defaultValue);
+  // 默认值只读一次作为初始值：untrack 声明一次性快照，
+  // 父级后续改 defaultValue 不覆盖本地选中项（setter 覆盖成本地选中项）。
+  const [internalValue, setInternalValue] = createSignal(
+    untrack(() => props.defaultValue),
+  );
   const value = createMemo(() =>
     props.value !== undefined ? props.value : internalValue(),
   );

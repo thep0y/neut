@@ -27,7 +27,14 @@ export interface PopoverContextValue {
   open: Accessor<boolean>;
   disabled: Accessor<boolean>;
   modal: Accessor<boolean>;
+  /**
+   * 内容最终 id：默认自动生成，被 PopoverContent 传入的自定义 id 覆盖。
+   * 保持 `string` 以兼容既有外部消费方；Popover 侧用 getter 在读取时
+   * 追踪 override 信号，因此 JSX/effect 中读到的始终是最新值。
+   */
   contentId: string;
+  /** 供 PopoverContent 登记自定义 id；传 undefined 恢复自动生成 id。 */
+  setContentIdOverride: Setter<string | undefined>;
   titleId: Accessor<string | undefined>;
   setTitleId: Setter<string | undefined>;
   descriptionId: Accessor<string | undefined>;

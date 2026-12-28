@@ -852,3 +852,38 @@ describe("NumberInput - 事件详情", () => {
     expect(input().value).toBe("2");
   });
 });
+
+describe("NumberInput - 响应式默认值快照（回归）", () => {
+  it("父级用 signal 传 defaultValue：初值生效，后续改 default 不覆盖本地状态，reset 回到初始快照", async () => {
+    const [defaultValue, setDefaultValue] = createSignal<number | null>(2);
+    const view = render(() => (
+      <form>
+        <NumberInput name="qty" defaultValue={defaultValue()} />
+      </form>
+    ));
+    const form = view.container.querySelector("form")!;
+    const input = view.container.querySelector<HTMLInputElement>(
+      '[role="spinbutton"]',
+    )!;
+    const increase = view.getByRole("button", { name: "Increase" });
+    flush();
+
+    expect(input.value).toBe("2");
+    expect(input.getAttribute("aria-valuenow")).toBe("2");
+
+    fireEvent.click(increase);
+    flush();
+    expect(input.value).toBe("3");
+
+    setDefaultValue(10);
+    flush();
+    expect(input.value).toBe("3");
+    expect(input.getAttribute("aria-valuenow")).toBe("3");
+
+    form.reset();
+    await Promise.resolve();
+    flush();
+    expect(input.value).toBe("2");
+    expect(input.getAttribute("aria-valuenow")).toBe("2");
+  });
+});

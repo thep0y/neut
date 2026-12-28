@@ -100,7 +100,7 @@ function renderInput(
     () =>
       useQuestionnaireInput({
         type,
-        defaultValue: options.defaultValue,
+        defaultValue: () => options.defaultValue,
         value,
         disabled,
         onChange: options.onChange,
@@ -410,7 +410,7 @@ describe("useQuestionnaireInput - reset 边界", () => {
       () =>
         useQuestionnaireInput({
           type: () => "text",
-          defaultValue: "initial",
+          defaultValue: () => "initial",
           value: () => "hello",
           disabled: () => false,
         }),
@@ -428,7 +428,7 @@ describe("useQuestionnaireInput - reset 边界", () => {
       () =>
         useQuestionnaireInput({
           type: () => "text",
-          defaultValue: "initial",
+          defaultValue: () => "initial",
           value: () => undefined,
           disabled: () => false,
         }),

@@ -1,4 +1,10 @@
-import { createMemo, createSignal, createUniqueId, omit } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  createUniqueId,
+  omit,
+  untrack,
+} from "solid-js";
 import type { CollapsibleProps } from "./Collapsible.types";
 import { CollapsibleContext } from "./Collapsible.context";
 
@@ -12,9 +18,10 @@ export const Collapsible = (props: CollapsibleProps) => {
     "children",
   );
 
-  // defaultOpen 只读一次作为初始值，setter 覆盖成本地状态。
+  // defaultOpen 只读一次作为初始值：untrack 声明一次性快照，
+  // 父级后续改 default 不覆盖本地开关状态（setter 覆盖成本地状态）。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen || false,
+    untrack(() => props.defaultOpen || false),
   );
 
   const open = createMemo(() =>

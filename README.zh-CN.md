@@ -101,7 +101,7 @@ export default defineConfig({
 
 **主题与暗色模式**
 
-设计 token 是 CSS 自定义属性（`--background`、`--primary`、`--border` 等）。在 `:root` 里覆盖即可；暗色模式通过 `<html data-theme="dark">` 切换（不是 `.dark` class）：
+设计 token 是 CSS 自定义属性（`--background`、`--primary`、`--border` 等）。在 `:root` 里覆盖即可（写在 `@import "@neut/ui/ui.css"` 之后，或放在任何 `@layer` 之外，避免被 `ui.css` 的 `@layer base` 顺序压过）；暗色模式通过 `<html data-theme="dark">` 切换（不是 `.dark` class）：
 
 ```html
 <html data-theme="dark"></html>

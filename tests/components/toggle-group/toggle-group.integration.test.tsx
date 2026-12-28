@@ -541,3 +541,32 @@ describe("ToggleGroupItem - 禁用项的 focus 守卫（回归）", () => {
     ).not.toThrow();
   });
 });
+
+describe("ToggleGroup - 响应式默认值快照（回归）", () => {
+  it("父级用 signal 传 defaultValue：初值生效，后续改 default 不覆盖本地选中项", () => {
+    const [defaultValue, setDefaultValue] = createSignal("bold");
+    render(() => (
+      <ToggleGroup defaultValue={defaultValue()}>
+        <ToggleGroupItem value="bold">bold</ToggleGroupItem>
+        <ToggleGroupItem value="italic">italic</ToggleGroupItem>
+        <ToggleGroupItem value="underline">underline</ToggleGroupItem>
+      </ToggleGroup>
+    ));
+
+    flush();
+    const [bold, italic, underline] = items();
+    expect(bold).toHaveAttribute("aria-pressed", "true");
+    expect(italic).toHaveAttribute("aria-pressed", "false");
+
+    fireEvent.click(italic!);
+    flush();
+    expect(italic).toHaveAttribute("aria-pressed", "true");
+    expect(bold).toHaveAttribute("aria-pressed", "false");
+
+    setDefaultValue("underline");
+    flush();
+
+    expect(italic).toHaveAttribute("aria-pressed", "true");
+    expect(underline).toHaveAttribute("aria-pressed", "false");
+  });
+});

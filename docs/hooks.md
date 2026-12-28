@@ -35,9 +35,9 @@ const { canScrollUp, canScrollDown, refresh } = useScrollEdges(target);
 
 ```ts
 useFontLoader({
-    langs: ["zh-hans", "en"],
-    targetRef: document.body, // 可选，默认 document.documentElement
-    apply: true,              // false 时只预加载，不改 data-lang
+  langs: ["zh-hans", "en"],
+  targetRef: document.body, // 可选，默认 document.documentElement
+  apply: true, // false 时只预加载，不改 data-lang
 });
 ```
 
@@ -59,7 +59,7 @@ useOutsidePress({
   isOutside: (event) => !trigger()?.contains(event.target as Node),
   onOutside: (event) => close(event),
   eventName: "pointerdown", // 可选：pointerdown | contextmenu | mousedown
-  capture: true,            // 默认捕获阶段
+  capture: true, // 默认捕获阶段
 });
 ```
 
@@ -72,8 +72,8 @@ useOutsidePress({
 const mounted = usePresence({
   visible: () => open(),
   element: () => contentEl(),
-  waitFor: "animation",   // 默认 animation；Drawer 用 transition
-  fallbackMs: 300,        // 可选，默认 EXIT_FALLBACK_MS
+  waitFor: "animation", // 默认 animation；Drawer 用 transition
+  fallbackMs: 300, // 可选，默认 EXIT_FALLBACK_MS
   suppressExitAnimation: () => skipExit(), // 可选：抢占时立即卸载
   clearSuppressExitAnimation: () => clearSkipExit(),
 });
@@ -112,13 +112,51 @@ const { restoreFocus, markClosedInternally } = useMenuFocusReturn({
 });
 ```
 
+## useEscapeLayer
+
+共享 Escape 层栈：后打开的浮层压在先打开的上面，只有栈顶层处理 `Escape`。
+Dialog / Popover / Select 等浮层都通过它注册，避免一次 `Escape` 把整叠浮层全部关掉。
+
+```ts
+useEscapeLayer({
+  enabled: () => open(),
+  onEscape: (event) => setOpen(false),
+});
+```
+
+- 只有 `enabled()` 为 `true` 的层参与栈；层被禁用或卸载时自动出栈。
+- 输入法组合中的 `Escape` 与已被 `preventDefault()` 的 `Escape` 会被忽略。
+- 查询当前是否有打开的层：`hasOpenEscapeLayer(): boolean`。它是一次性读取，不参与响应式追踪，适合在事件处理器里调用。
+  需要响应 `Escape` 的全局快捷键处理器应先检查它并让路，避免同一次按键既关浮层又触发页面级操作：
+
+```ts
+import { hasOpenEscapeLayer } from "@neut/ui";
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && hasOpenEscapeLayer()) return;
+  // 页面级快捷键逻辑
+});
+```
+
 ## useFocusTrap
 
 模态浮层的焦点边界：`Tab` / `Shift+Tab` 在容器内首尾循环；打开时记住来源，
 关闭时按 `restoreFocus` 决定是否归还。
 
 ```ts
-const { handleKeyDown } = useFocusTrap(open, { restoreFocus: true });
+const { handleKeyDown } = useFocusTrap(open, {
+  restoreFocus: true, // 关闭时还原打开前焦点，默认 true
+  inertBackground: true, // 打开时把浮层之外的宿主内容设为 inert（模态 Dialog 用）
+});
 ```
 
 把 `handleKeyDown` 绑到浮层容器的 `onKeyDown` 上即可。
+
+- `inertBackground`：打开时把 `document.body` 下除浮层宿主（`FLOATING_CONTENT_SELECTOR`：
+  Dialog / AlertDialog / Sheet / Drawer 以及菜单、Select、Popover 等二级浮层）和 `[data-slot="toaster"]` 之外的直接子节点设为
+  `inert`；原本已带 `inert` 的节点保持原样，嵌套模态按引用计数、最后一层关闭才恢复，
+  SSR 与 `document.body` 尚未就绪时安全降级为 no-op。
+- 顺序约定：先记录打开前的焦点再 inert 背景，cleanup 时先解除背景 inert 再还原焦点；
+  否则真实浏览器会忽略对 inert 区域内元素的 `focus()`。
+- 模态 Dialog 经 `DialogSurface` 默认开启（Dialog / AlertDialog / Sheet）；Drawer 与 Popover
+  不开启背景 inert（Drawer 自行管理退场后的还焦）。

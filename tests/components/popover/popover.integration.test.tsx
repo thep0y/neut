@@ -1,7 +1,8 @@
 import { fireEvent, render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { createSignal, flush } from "solid-js";
+import { createEffect, createSignal, flush, Show } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { usePopoverContext } from "~/components/popover";
 import { Popover } from "~/components/popover/Popover/Popover";
 import { PopoverContent } from "~/components/popover/PopoverContent/PopoverContent";
 import { PopoverTrigger } from "~/components/popover/PopoverTrigger/PopoverTrigger";
@@ -936,5 +937,342 @@ describe("Popover - 异步 onOpenChange", () => {
     expect(onOpenChange).toHaveBeenCalledTimes(1);
     expect(trigger()).toHaveAttribute("aria-expanded", "true");
     expect(content()).not.toBeNull();
+  });
+});
+
+describe("Popover - defaultOpen 一次性快照", () => {
+  it("父级用 signal 传 defaultOpen 时无未跟踪读取诊断，且后续变化不覆盖本地状态", async () => {
+    const [defaultOpen, setDefaultOpen] = createSignal(true);
+    const user = userEvent.setup();
+
+    render(() => (
+      <Popover defaultOpen={defaultOpen()}>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent>内容</PopoverContent>
+      </Popover>
+    ));
+    flush();
+
+    expect(content()).toBeInTheDocument();
+
+    // defaultOpen 只是初始种子：父级后续变化不能覆盖已经落地的本地状态。
+    setDefaultOpen(false);
+    flush();
+    expect(content()).toBeInTheDocument();
+    expect(trigger()).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(trigger());
+    flush();
+    finishExit();
+    expect(content()).toBeNull();
+
+    setDefaultOpen(true);
+    flush();
+    expect(content()).toBeNull();
+    expect(trigger()).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("Popover - 自定义内容 id", () => {
+  it("PopoverContent 的自定义 id 落到内容上，trigger 的 aria-controls 指向它", () => {
+    render(() => (
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent id="settings-popover">
+          <PopoverTitle id="settings-title">设置</PopoverTitle>
+        </PopoverContent>
+      </Popover>
+    ));
+    flush();
+
+    const surface = content()!;
+    expect(surface.id).toBe("settings-popover");
+    expect(trigger()).toHaveAttribute("aria-controls", "settings-popover");
+    expect(surface).toHaveAttribute("aria-labelledby", "settings-title");
+  });
+
+  it("内容 id 响应式变化时，内容与 trigger 的 aria-controls 一起更新", () => {
+    const [contentId, setContentId] = createSignal<string | undefined>(
+      "popover-a",
+    );
+    render(() => (
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent id={contentId()}>内容</PopoverContent>
+      </Popover>
+    ));
+    flush();
+    expect(content()!.id).toBe("popover-a");
+    expect(trigger()).toHaveAttribute("aria-controls", "popover-a");
+
+    setContentId("popover-b");
+    flush();
+    expect(content()!.id).toBe("popover-b");
+    expect(trigger()).toHaveAttribute("aria-controls", "popover-b");
+
+    // 清空自定义 id 后回到自动生成 id，两边仍保持一致。
+    setContentId(undefined);
+    flush();
+    const autoId = content()!.id;
+    expect(autoId).toMatch(/^popover-/);
+    expect(trigger()).toHaveAttribute("aria-controls", autoId);
+  });
+
+  it("关闭动画结束卸载后重新打开，仍使用自定义 id 且 aria-controls 指向新内容", async () => {
+    render(() => (
+      <Popover modal>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent id="reopen-popover">内容</PopoverContent>
+      </Popover>
+    ));
+    const user = userEvent.setup();
+    flush();
+
+    await user.click(trigger());
+    flush();
+    const first = content()!;
+    expect(first.id).toBe("reopen-popover");
+    expect(trigger()).toHaveAttribute("aria-controls", "reopen-popover");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+    fireEvent.animationEnd(first);
+    flush();
+    expect(content()).toBeNull();
+
+    await user.click(trigger());
+    flush();
+    const second = content()!;
+    expect(second).not.toBe(first);
+    expect(second.id).toBe("reopen-popover");
+    expect(trigger()).toHaveAttribute("aria-controls", "reopen-popover");
+  });
+});
+
+describe("Popover - Title / Description 响应式 id", () => {
+  it("id 响应式变化时 DOM id 与 aria 关联一起更新，清空后回退到自动 id", () => {
+    const [titleId, setTitleId] = createSignal<string | undefined>(undefined);
+    const [descriptionId, setDescriptionId] = createSignal<string | undefined>(
+      "desc-a",
+    );
+    render(() => (
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent>
+          <PopoverTitle id={titleId()}>标题</PopoverTitle>
+          <PopoverDescription id={descriptionId()}>描述</PopoverDescription>
+        </PopoverContent>
+      </Popover>
+    ));
+    flush();
+
+    const title = document.querySelector('[data-slot="popover-title"]')!;
+    const description = document.querySelector(
+      '[data-slot="popover-description"]',
+    )!;
+    const generatedTitleId = title.id;
+    expect(generatedTitleId).toMatch(/^popover-title-/);
+    expect(content()).toHaveAttribute("aria-labelledby", generatedTitleId);
+    expect(description.id).toBe("desc-a");
+    expect(content()).toHaveAttribute("aria-describedby", "desc-a");
+
+    setTitleId("title-b");
+    setDescriptionId("desc-b");
+    flush();
+    expect(title.id).toBe("title-b");
+    expect(content()).toHaveAttribute("aria-labelledby", "title-b");
+    expect(description.id).toBe("desc-b");
+    expect(content()).toHaveAttribute("aria-describedby", "desc-b");
+
+    setTitleId(undefined);
+    setDescriptionId(undefined);
+    flush();
+    expect(title.id).toBe(generatedTitleId);
+    expect(content()).toHaveAttribute("aria-labelledby", generatedTitleId);
+    expect(description.id).toMatch(/^popover-description-/);
+    expect(content()).toHaveAttribute("aria-describedby", description.id);
+  });
+
+  it("Title / Description 卸载时清理 aria-labelledby / aria-describedby", () => {
+    const [mounted, setMounted] = createSignal(true);
+    render(() => (
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent>
+          <Show when={mounted()}>
+            <PopoverHeader>
+              <PopoverTitle>标题</PopoverTitle>
+              <PopoverDescription>描述</PopoverDescription>
+            </PopoverHeader>
+          </Show>
+        </PopoverContent>
+      </Popover>
+    ));
+    flush();
+    const surface = content()!;
+    expect(surface).toHaveAttribute("aria-labelledby");
+    expect(surface).toHaveAttribute("aria-describedby");
+
+    setMounted(false);
+    flush();
+    expect(surface).not.toHaveAttribute("aria-labelledby");
+    expect(surface).not.toHaveAttribute("aria-describedby");
+  });
+});
+
+describe("PopoverContent - 内部语义属性保护", () => {
+  it("用户传入的 aria-modal / tabindex / data-* 不能覆盖内部语义", async () => {
+    render(() => (
+      <Popover defaultOpen modal>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent
+          aria-modal="false"
+          tabindex={0}
+          data-slot="custom-slot"
+          data-open="custom-open"
+          data-closed="custom-closed"
+          data-side="custom-side"
+          data-align="custom-align"
+        >
+          内容
+        </PopoverContent>
+      </Popover>
+    ));
+    await nextFrame();
+    flush();
+
+    const el = content()!;
+    expect(el).toHaveAttribute("aria-modal", "true");
+    expect(el).toHaveAttribute("tabindex", "-1");
+    expect(el).toHaveAttribute("data-slot", "popover-content");
+    expect(el).toHaveAttribute("data-open", "");
+    expect(el).not.toHaveAttribute("data-closed");
+    expect(["top", "right", "bottom", "left"]).toContain(
+      el.getAttribute("data-side"),
+    );
+    expect(el).toHaveAttribute("data-align", "center");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+    expect(el).toHaveAttribute("data-closed", "");
+    expect(el).not.toHaveAttribute("data-open");
+  });
+
+  it("非 modal 时用户 aria-modal / tabindex 仍不能改变内部语义", () => {
+    render(() => (
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent aria-modal="true" tabindex={0}>
+          内容
+        </PopoverContent>
+      </Popover>
+    ));
+    flush();
+
+    expect(content()).not.toHaveAttribute("aria-modal");
+    expect(content()).not.toHaveAttribute("tabindex");
+  });
+
+  it("role、aria-label、aria-labelledby、aria-describedby 仍允许调用方覆盖", () => {
+    render(() => (
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent
+          role="region"
+          aria-label="设置面板"
+          aria-labelledby="custom-label"
+          aria-describedby="custom-description"
+        >
+          <PopoverTitle>标题</PopoverTitle>
+          <PopoverDescription>描述</PopoverDescription>
+        </PopoverContent>
+      </Popover>
+    ));
+    flush();
+
+    const el = content()!;
+    expect(el).toHaveAttribute("role", "region");
+    expect(el).toHaveAttribute("aria-label", "设置面板");
+    expect(el).toHaveAttribute("aria-labelledby", "custom-label");
+    expect(el).toHaveAttribute("aria-describedby", "custom-description");
+  });
+});
+
+describe("Popover - 关闭卸载后重开", () => {
+  it("关闭动画结束后旧内容节点被卸载，重新打开时焦点落到新内容上", async () => {
+    render(() => (
+      <Popover modal>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent>内容</PopoverContent>
+      </Popover>
+    ));
+    const user = userEvent.setup();
+    flush();
+
+    await user.click(trigger());
+    flush();
+    await nextFrame();
+    flush();
+
+    const first = content()!;
+    expect(first).toHaveFocus();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+    fireEvent.animationEnd(first);
+    flush();
+
+    expect(content()).toBeNull();
+    expect(first.isConnected).toBe(false);
+
+    await user.click(trigger());
+    flush();
+    await nextFrame();
+    flush();
+
+    const second = content()!;
+    expect(second).not.toBe(first);
+    expect(second).toHaveFocus();
+    expect(trigger()).toHaveAttribute("aria-controls", second.id);
+  });
+});
+
+describe("Popover - 公开 context 兼容性", () => {
+  it("usePopoverContext().contentId 仍是 string，并在 effect 中随自定义内容 id 响应式更新", () => {
+    const [contentId, setContentId] = createSignal("public-id-a");
+    let observed: unknown;
+    function IdProbe() {
+      const ctx = usePopoverContext("IdProbe");
+      createEffect(
+        () => ctx.contentId,
+        (value) => {
+          observed = value;
+        },
+      );
+      return <span data-slot="popover-content-id-probe">{ctx.contentId}</span>;
+    }
+
+    render(() => (
+      <Popover defaultOpen>
+        <PopoverTrigger>打开</PopoverTrigger>
+        <PopoverContent id={contentId()}>
+          <IdProbe />
+        </PopoverContent>
+      </Popover>
+    ));
+    flush();
+
+    expect(typeof observed).toBe("string");
+    expect(observed).toBe("public-id-a");
+    expect(
+      document.querySelector('[data-slot="popover-content-id-probe"]'),
+    ).toHaveTextContent("public-id-a");
+
+    setContentId("public-id-b");
+    flush();
+    expect(observed).toBe("public-id-b");
+    expect(
+      document.querySelector('[data-slot="popover-content-id-probe"]'),
+    ).toHaveTextContent("public-id-b");
   });
 });

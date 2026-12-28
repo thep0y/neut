@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { onSettled, flush } from "solid-js";
+import { createSignal, onSettled, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useContextMenuContext } from "~/components/context-menu/ContextMenu/ContextMenu.context";
 import type { ContextMenuContextValue } from "~/components/context-menu/context-menu.types";
@@ -224,5 +224,26 @@ describe("DropdownMenu - 点击 document 视为菜单外部", () => {
     expect(
       document.querySelector('[data-slot="dropdown-menu-content"]'),
     ).toBeNull();
+  });
+});
+
+describe("DropdownMenu - 响应式默认值快照（回归）", () => {
+  it("父级用 signal 传 defaultOpen：初值生效，后续改 default 不覆盖本地开关状态", async () => {
+    const [defaultOpen, setDefaultOpen] = createSignal(true);
+    let value: ProbeValue | undefined;
+    render(() => (
+      <DropdownMenu defaultOpen={defaultOpen()}>
+        <DropdownMenuTrigger>打开菜单</DropdownMenuTrigger>
+        <Probe onReady={(next) => (value = next)} />
+      </DropdownMenu>
+    ));
+    await Promise.resolve();
+    flush();
+    expect(value!.menu.open()).toBe(true);
+
+    setDefaultOpen(false);
+    flush();
+
+    expect(value!.menu.open()).toBe(true);
   });
 });

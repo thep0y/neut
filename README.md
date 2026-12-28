@@ -101,7 +101,7 @@ In your application entry stylesheet, import Tailwind first, then Neut's compile
 
 **Theme and dark mode**
 
-Design tokens are CSS custom properties (`--background`, `--primary`, `--border`, ...). Override them in `:root`, and switch dark mode with `data-theme="dark"` on `<html>` (not a `.dark` class):
+Design tokens are CSS custom properties (`--background`, `--primary`, `--border`, ...). Override them in `:root` after importing `@neut/ui/ui.css` (or outside any `@layer`) so the overrides win over `ui.css`'s `@layer base`; switch dark mode with `data-theme="dark"` on `<html>` (not a `.dark` class):
 
 ```html
 <html data-theme="dark">

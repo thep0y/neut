@@ -26,7 +26,7 @@ export function SelectValue(props: SelectValueProps) {
     <span
       id={ctx.valueId}
       data-slot="select-value"
-      class={cn(!label() && "text-neutral-500", props.class)}
+      class={cn(!label() && "text-muted-foreground", props.class)}
     >
       {label() ?? props.placeholder ?? ""}
     </span>

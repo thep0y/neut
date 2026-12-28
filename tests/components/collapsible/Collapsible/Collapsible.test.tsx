@@ -49,6 +49,24 @@ describe("Collapsible - 结构与状态", () => {
     expect(rootOf(container).getAttribute("data-open")).toBeNull();
   });
 
+  it("父级用 signal 传 defaultOpen：初值生效，后续改 default 不覆盖本地开关状态", () => {
+    const [defaultOpen, setDefaultOpen] = createSignal(true);
+    const { container, getByTestId } = render(() => (
+      <Collapsible defaultOpen={defaultOpen()}>
+        <Probe />
+      </Collapsible>
+    ));
+    flush();
+    expect(rootOf(container).getAttribute("data-open")).toBe("");
+    expect(getByTestId("open").textContent).toBe("true");
+
+    setDefaultOpen(false);
+    flush();
+
+    expect(rootOf(container).getAttribute("data-open")).toBe("");
+    expect(getByTestId("open").textContent).toBe("true");
+  });
+
   it("受控 open 决定状态，外部回写后 UI 跟随", () => {
     const [open, setOpen] = createSignal(false);
     const { container, getByTestId } = render(() => (

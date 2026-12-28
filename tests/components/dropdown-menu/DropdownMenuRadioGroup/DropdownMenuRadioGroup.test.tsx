@@ -4,7 +4,7 @@ import { DropdownMenuLabel } from "~/components/dropdown-menu/DropdownMenuLabel/
 import { DropdownMenuRadioGroup } from "~/components/dropdown-menu/DropdownMenuRadioGroup/DropdownMenuRadioGroup";
 import { DropdownMenuRadioItem } from "~/components/dropdown-menu/DropdownMenuRadioItem/DropdownMenuRadioItem";
 import { renderOpenMenu, slot, slots, waitForMount } from "../test-utils";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 function radioItems(): HTMLElement[] {
   return slots("dropdown-menu-radio-item");
@@ -62,6 +62,31 @@ describe("DropdownMenuRadioGroup - 非受控与受控", () => {
     expect(radioItems()[0]).toHaveAttribute("aria-checked", "false");
     flush();
     expect(radioItems()[1]).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("父级用 signal 传 defaultValue：初值生效，后续改 default 不覆盖本地选中项", async () => {
+    const [defaultValue, setDefaultValue] = createSignal("b");
+    renderOpenMenu(() => (
+      <DropdownMenuRadioGroup defaultValue={defaultValue()}>
+        <DropdownMenuRadioItem value="a">浅色</DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="b">深色</DropdownMenuRadioItem>
+      </DropdownMenuRadioGroup>
+    ));
+    flush();
+    expect(radioItems()[1]).toHaveAttribute("aria-checked", "true");
+
+    await waitForMount();
+    fireEvent.click(radioItems()[0]!);
+    flush();
+    expect(radioItems()[0]).toHaveAttribute("aria-checked", "true");
+
+    setDefaultValue("a");
+    flush();
+    setDefaultValue("b");
+    flush();
+
+    expect(radioItems()[0]).toHaveAttribute("aria-checked", "true");
+    expect(radioItems()[1]).toHaveAttribute("aria-checked", "false");
   });
 
   it("非受控下点击另一项写内部状态并回调", async () => {

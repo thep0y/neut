@@ -285,3 +285,123 @@ describe("useFocusTrap - Tab 循环", () => {
     dispose();
   });
 });
+
+describe("useFocusTrap - inertBackground", () => {
+  /** 背景宿主 + 一个包含浮层内容的 body 子节点（模拟 Portal 行为）。 */
+  function setupBackground() {
+    const background = document.createElement("div");
+    const backgroundButton = document.createElement("button");
+    background.appendChild(backgroundButton);
+    document.body.appendChild(background);
+
+    const floatingHost = document.createElement("div");
+    const surface = document.createElement("div");
+    surface.setAttribute("data-slot", "dialog-content");
+    surface.tabIndex = -1;
+    floatingHost.appendChild(surface);
+    document.body.appendChild(floatingHost);
+
+    backgroundButton.focus();
+    return { background, backgroundButton, floatingHost, surface };
+  }
+
+  it("打开时把背景设为 inert、浮层宿主保持可交互，关闭时先解除 inert 再还原焦点", () => {
+    const { background, backgroundButton, floatingHost, surface } =
+      setupBackground();
+    const [open, setOpen] = createSignal(false);
+    const dispose = createRoot((disposeRoot) => {
+      useFocusTrap(open, { inertBackground: true });
+      return disposeRoot;
+    });
+
+    setOpen(true);
+    flush();
+    expect(background).toHaveAttribute("inert");
+    expect(floatingHost).not.toHaveAttribute("inert");
+
+    // 焦点移入浮层后关闭：还原焦点时背景必须已经解除 inert，
+    // 否则真实浏览器会忽略 focus() 调用。
+    surface.focus();
+    let inertWhenFocused: boolean | undefined;
+    backgroundButton.addEventListener("focus", () => {
+      inertWhenFocused = background.hasAttribute("inert");
+    });
+
+    setOpen(false);
+    flush();
+
+    expect(inertWhenFocused).toBe(false);
+    expect(document.activeElement).toBe(backgroundButton);
+    expect(background).not.toHaveAttribute("inert");
+    dispose();
+  });
+
+  it("未开启 inertBackground 时不会改动背景，关闭仍还原焦点", () => {
+    const { background, backgroundButton } = setupBackground();
+    const [open, setOpen] = createSignal(false);
+    const dispose = createRoot((disposeRoot) => {
+      useFocusTrap(open);
+      return disposeRoot;
+    });
+
+    setOpen(true);
+    flush();
+    expect(background).not.toHaveAttribute("inert");
+
+    const other = document.createElement("button");
+    document.body.appendChild(other);
+    other.focus();
+
+    setOpen(false);
+    flush();
+
+    expect(background).not.toHaveAttribute("inert");
+    expect(document.activeElement).toBe(backgroundButton);
+    dispose();
+  });
+
+  it("inertBackground=true 且 restoreFocus=false 时关闭仍释放背景 inert", () => {
+    const { background, surface } = setupBackground();
+    const [open, setOpen] = createSignal(false);
+    const dispose = createRoot((disposeRoot) => {
+      useFocusTrap(open, { inertBackground: true, restoreFocus: false });
+      return disposeRoot;
+    });
+
+    setOpen(true);
+    flush();
+    expect(background).toHaveAttribute("inert");
+
+    surface.focus();
+    setOpen(false);
+    flush();
+
+    expect(background).not.toHaveAttribute("inert");
+    expect(document.activeElement).toBe(surface);
+    dispose();
+  });
+
+  it("打开期间卸载 owner 时会先解除背景 inert 再还原焦点", () => {
+    const { background, backgroundButton, surface } = setupBackground();
+    const [open, setOpen] = createSignal(false);
+    const dispose = createRoot((disposeRoot) => {
+      useFocusTrap(open, { inertBackground: true });
+      return disposeRoot;
+    });
+
+    setOpen(true);
+    flush();
+    surface.focus();
+    let inertWhenFocused: boolean | undefined;
+    backgroundButton.addEventListener("focus", () => {
+      inertWhenFocused = background.hasAttribute("inert");
+    });
+
+    dispose();
+    flush();
+
+    expect(inertWhenFocused).toBe(false);
+    expect(document.activeElement).toBe(backgroundButton);
+    expect(background).not.toHaveAttribute("inert");
+  });
+});

@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { For, flush } from "solid-js";
+import { For, createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TimePickerContext } from "~/components/time-picker/TimePicker/TimePicker.context";
 import type { TimePickerUnit } from "~/components/time-picker/TimePicker/TimePicker.types";
@@ -483,5 +483,44 @@ describe("useTimePickerColumn - 滚动入视与注册", () => {
     flush();
 
     expect(fake.ctx.getColumnElement("hour")).toBeUndefined();
+  });
+});
+
+describe("useTimePickerColumn - 响应式 unit（回归）", () => {
+  it("父级用 signal 传 reactive unit：初值生效，后续改 unit 不重注册且零诊断", () => {
+    const fake = createFakeTimePickerContext({
+      units: ["hour", "minute"],
+      options: smallOptions(),
+    });
+    const [unit, setUnit] = createSignal<TimePickerUnit>("hour");
+    const view = render(() => (
+      <TimePickerContext value={fake.ctx}>
+        <ColumnProbe unit={unit()} />
+      </TimePickerContext>
+    ));
+    flush();
+
+    const element = view.container.querySelector(
+      '[data-unit="hour"]',
+    ) as HTMLElement;
+    expect(fake.ctx.getColumnElement("hour")).toBe(element);
+    expect(fake.ctx.getColumnElement("minute")).toBeUndefined();
+
+    fireEvent.focus(element);
+    flush();
+    expect(fake.ctx.activeUnit()).toBe("hour");
+
+    setUnit("minute");
+    flush();
+
+    // 选项派生跟随响应式 props；列仍按挂载时的 unit 注册（现有生命周期语义）。
+    expect(
+      Array.from(
+        view.container.querySelectorAll<HTMLElement>("[data-value]"),
+      ).map((el) => el.getAttribute("data-value")),
+    ).toEqual(["0", "15"]);
+    expect(element).toHaveAttribute("data-unit", "minute");
+    expect(fake.ctx.getColumnElement("hour")).toBe(element);
+    expect(fake.ctx.getColumnElement("minute")).toBeUndefined();
   });
 });

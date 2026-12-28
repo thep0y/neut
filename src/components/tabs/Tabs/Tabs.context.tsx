@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  untrack,
   type Accessor,
   type ParentProps,
 } from "solid-js";
@@ -63,9 +64,10 @@ export function TabsProvider(
     loop: boolean;
   },
 ) {
-  // defaultValue 只读一次作为初始值，setter 覆盖成本地激活项。
+  // defaultValue 只读一次作为初始值：untrack 声明一次性快照，
+  // 父级后续改 default 不覆盖本地激活项（setter 覆盖成本地激活项）。
   const [internalValue, setInternalValue] = createSignal<TabsValue | undefined>(
-    props.defaultValue,
+    untrack(() => props.defaultValue),
   );
   // 高亮 = “用户最近一次 roving 导航到的 tab”覆盖，否则跟随激活值。
   // 不再用 effect 从 value 回写 highlightedValue（EFFECT_RELAY_TEAR / 晚一拍）。

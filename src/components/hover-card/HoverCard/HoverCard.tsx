@@ -1,4 +1,4 @@
-import { createMemo, createSignal, createUniqueId } from "solid-js";
+import { createMemo, createSignal, createUniqueId, untrack } from "solid-js";
 import { useEscapeLayer, useHoverIntent } from "~/hooks";
 import { HoverCardContext } from "../hover-card.context";
 import { createChangeEventDetails } from "~/utils";
@@ -17,8 +17,10 @@ const DEFAULT_CLOSE_DELAY = 300;
  * 打开延迟默认 700ms、关闭延迟 300ms;trigger 上的 delay/closeDelay 优先。
  */
 export function HoverCard(props: HoverCardProps): JSX.Element {
+  // defaultOpen 是初始种子：untrack 声明只读一次的一次性快照，
+  // 父级后续改 default 不覆盖本地开关状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

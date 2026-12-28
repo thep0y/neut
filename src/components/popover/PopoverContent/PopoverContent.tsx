@@ -1,10 +1,9 @@
 import { Show, omit, createSignal, createEffect } from "solid-js";
 import { Portal } from "@solidjs/web";
 import { callEventHandler, cn, createRefEffect } from "~/utils";
-import { usePresence } from "~/hooks";
+import { useFocusTrap, usePresence } from "~/hooks";
 import { getAlignment, getSide } from "~/lib";
 import { usePopoverContent } from "./usePopoverContent";
-import { useDialogFocus } from "~/components/dialog/DialogSurface/useDialogFocus";
 import { getPopoverTransformOrigin } from "./PopoverContent.utils";
 import type { PopoverContentProps } from "./PopoverContent.types";
 
@@ -22,7 +21,19 @@ export function PopoverContent(props: PopoverContentProps) {
     visible: () => ctx.open(),
     element: () => contentEl(),
   });
-  const { handleKeyDown } = useDialogFocus(() => ctx.open() && ctx.modal());
+  // 自定义 id 通过 context 覆盖自动 id，使 trigger 的 aria-controls 与内容 id
+  // 始终指向同一个元素；用 effect 延迟读取 props.id，避免组件体未跟踪读取，
+  // 并在 id 变化/卸载时同步更新/归还自动 id。
+  createEffect(
+    () => props.id,
+    (id) => {
+      ctx.setContentIdOverride(id || undefined);
+      return () => ctx.setContentIdOverride(undefined);
+    },
+  );
+  // 焦点边界复用共享 useFocusTrap：保持原有 Tab 循环与关闭还焦语义，
+  // 不开启背景 inert（普通 Popover 不是模态 Dialog，背景仍需可交互）。
+  const { handleKeyDown } = useFocusTrap(() => ctx.open() && ctx.modal());
 
   // modal Popover 打开后把焦点移进内容；与 Dialog 一致，已在内容内则不抢。
   createEffect(
@@ -51,6 +62,15 @@ export function PopoverContent(props: PopoverContentProps) {
     "children",
     "id",
     "onKeyDown",
+    // 内部语义属性：由组件按状态输出，不能被调用方 rest 覆盖；
+    // role / aria-label / aria-labelledby / aria-describedby 仍允许覆盖。
+    "data-slot",
+    "data-open",
+    "data-closed",
+    "data-side",
+    "data-align",
+    "aria-modal",
+    "tabindex",
   );
 
   return (
@@ -79,7 +99,13 @@ export function PopoverContent(props: PopoverContentProps) {
             aria-labelledby={ctx.titleId()}
             aria-describedby={ctx.descriptionId()}
             aria-modal={ctx.modal() ? "true" : undefined}
-            ref={(el) => setContentEl(el)}
+            // 普通 ref 回调在元素移除时不会再被调用，contentEl 会一直指向已
+            // detach 的节点；createRefEffect 在内容卸载（Show 分支销毁）时
+            // 通过 cleanup 清空引用。
+            ref={createRefEffect<HTMLDivElement>((el) => {
+              setContentEl(el);
+              return () => setContentEl(undefined);
+            })}
             role="dialog"
             tabindex={ctx.modal() ? -1 : undefined}
             onKeyDown={(event) => {

@@ -50,6 +50,29 @@ describe("ContextMenu - 打开状态", () => {
     expect(ctx.open()).toBe(true);
   });
 
+  it("父级用 signal 传 defaultOpen：初值生效，后续改 default 不覆盖本地开关状态", () => {
+    const [defaultOpen, setDefaultOpen] = createSignal(true);
+    let ctx!: ContextMenuContextValue;
+    render(() => (
+      <ContextMenu defaultOpen={defaultOpen()}>
+        <Probe
+          capture={(value) => {
+            ctx = value;
+          }}
+        />
+      </ContextMenu>
+    ));
+    flush();
+    flush();
+    expect(ctx.open()).toBe(true);
+
+    setDefaultOpen(false);
+    flush();
+    flush();
+
+    expect(ctx.open()).toBe(true);
+  });
+
   it("非受控下 openAt 写入内部状态并回调 onOpenChange", () => {
     const onOpenChange = vi.fn();
     const ctx = setup({ onOpenChange });

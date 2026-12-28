@@ -75,6 +75,27 @@ describe("Toggle - 结构与初始状态", () => {
     ).toBe("off");
   });
 
+  it("父级用 signal 传 defaultPressed：初值生效，后续改 default 不覆盖本地按下状态", () => {
+    const [defaultPressed, setDefaultPressed] = createSignal(true);
+    const { container } = render(() => (
+      <Toggle defaultPressed={defaultPressed()} />
+    ));
+    const toggle = toggleOf(container);
+    flush();
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(toggle);
+    flush();
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+    setDefaultPressed(false);
+    flush();
+    setDefaultPressed(true);
+    flush();
+
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+  });
+
   it("type 显式 undefined 时仍按 button", () => {
     const { toggle } = renderToggle({ type: undefined });
     flush();

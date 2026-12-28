@@ -295,3 +295,30 @@ describe("ContextMenuCheckboxItem - 字符导航与指针移动", () => {
     expect(items[0]).toHaveAttribute("data-highlighted", "");
   });
 });
+
+describe("ContextMenuCheckboxItem - 响应式默认值快照（回归）", () => {
+  it("父级用 signal 传 defaultChecked：初值生效，后续改 default 不覆盖本地勾选状态", async () => {
+    const [defaultChecked, setDefaultChecked] = createSignal(true);
+    renderOpenMenu(() => (
+      <ContextMenuCheckboxItem defaultChecked={defaultChecked()}>
+        书签栏
+      </ContextMenuCheckboxItem>
+    ));
+    await waitForMount();
+    flush();
+
+    expect(item()).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(item());
+    flush();
+    expect(item()).toHaveAttribute("aria-checked", "false");
+
+    setDefaultChecked(false);
+    flush();
+    setDefaultChecked(true);
+    flush();
+
+    expect(item()).toHaveAttribute("aria-checked", "false");
+    expect(item()).not.toHaveAttribute("data-checked");
+  });
+});

@@ -71,9 +71,10 @@ interface UseMenuCheckableItemOptions extends MenuEntryOptions {
 }
 
 export function useMenuCheckableItem(options: UseMenuCheckableItemOptions) {
-  // 默认勾选只读一次作为初始值，setter 覆盖成本地状态。
+  // 默认勾选只读一次作为初始值：untrack 声明一次性快照，
+  // 父级后续改 defaultChecked 不覆盖本地勾选状态（setter 覆盖成本地状态）。
   const [internalChecked, setInternalChecked] = createSignal(
-    options.defaultChecked(),
+    untrack(() => options.defaultChecked()),
   );
   const checked = () =>
     options.checked() !== undefined ? !!options.checked() : internalChecked();

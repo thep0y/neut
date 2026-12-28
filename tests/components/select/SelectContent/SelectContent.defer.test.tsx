@@ -4,7 +4,7 @@ import { Select } from "~/components/select/Select/Select";
 import { SelectContent } from "~/components/select/SelectContent/SelectContent";
 import { SelectItem } from "~/components/select/SelectItem/SelectItem";
 import { SelectTrigger } from "~/components/select/SelectTrigger/SelectTrigger";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * `SelectContent deferItems`：选项首次打开前不挂载，打开时才挂载，
@@ -88,6 +88,33 @@ describe("SelectContent - deferItems", () => {
 
     expect(options()).toHaveLength(1);
     expect(vi.getTimerCount()).toBe(0);
+
+    view.unmount();
+  });
+
+  it("父级用 signal 传 deferItems：初始快照生效，后续改 default 不覆盖已挂载选项", () => {
+    const [deferItems, setDeferItems] = createSignal(false);
+    const view = render(() => (
+      <Select
+        defaultOpen
+        defaultValue="apple"
+        items={[{ value: "apple", label: "苹果" }]}
+      >
+        <SelectTrigger>
+          <span data-slot="trigger-label">苹果</span>
+        </SelectTrigger>
+        <SelectContent deferItems={deferItems()}>
+          <SelectItem value="apple">苹果</SelectItem>
+          <SelectItem value="banana">香蕉</SelectItem>
+        </SelectContent>
+      </Select>
+    ));
+    flush();
+    expect(options()).toHaveLength(2);
+
+    setDeferItems(true);
+    flush();
+    expect(options()).toHaveLength(2);
 
     view.unmount();
   });

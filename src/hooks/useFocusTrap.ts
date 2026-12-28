@@ -1,4 +1,5 @@
 import { type Accessor, createEffect } from "solid-js";
+import { acquireModalInert } from "./modal-inert";
 
 /** 只在浮层内部参与 Tab 循环的可聚焦元素。 */
 const FOCUSABLE_SELECTOR = [
@@ -41,6 +42,14 @@ function isVisible(element: HTMLElement): boolean {
 export interface UseFocusTrapOptions {
   /** 关闭时是否把焦点还原到打开前元素；Drawer 自己管理退场后再还原，传 false */
   restoreFocus?: boolean;
+  /**
+   * 打开时是否把浮层之外的宿主节点设为 inert（模态 Dialog 用）。
+   *
+   * 顺序要求：先记录打开前的焦点，再 inert 背景；cleanup 时先解除背景 inert，
+   * 再还原焦点。否则真实浏览器里背景节点处于 inert，restoreFocus() 的 focus()
+   * 会被忽略（jsdom 不拦截 inert，所以这个顺序必须由实现与测试共同保证）。
+   */
+  inertBackground?: boolean;
 }
 
 /**
@@ -85,7 +94,18 @@ export function useFocusTrap(
         active !== null && active !== document.body
           ? (active as HTMLElement)
           : undefined;
-      return options.restoreFocus === false ? undefined : restoreFocus;
+      // 先记录 previousFocus 再 acquire inert：背景一旦 inert，后续读取的
+      // activeElement 可能已经被浏览器移走，且还焦也会被 inert 阻止。
+      const releaseInert = options.inertBackground
+        ? acquireModalInert()
+        : undefined;
+      // 是否还焦在打开时确定，保持与旧实现一致（cleanup 阶段不再读取选项）。
+      const shouldRestoreFocus = options.restoreFocus !== false;
+      return () => {
+        // 先释放背景 inert 再还原焦点，否则真实浏览器会拒绝聚焦 inert 内的元素。
+        releaseInert?.();
+        if (shouldRestoreFocus) restoreFocus();
+      };
     },
   );
 

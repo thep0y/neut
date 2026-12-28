@@ -1,4 +1,4 @@
-import { createMemo, createSignal, type Accessor } from "solid-js";
+import { createMemo, createSignal, untrack, type Accessor } from "solid-js";
 import { createChangeEventDetails } from "~/utils";
 import type {
   ComboboxProps,
@@ -26,8 +26,10 @@ export function useComboboxValue<T>(options: ComboboxValueOptions<T>) {
   const [filterValue, setFilterValue] = createSignal("");
   // 内部值按 unknown 存：createSignal 的泛型重载不接受含 undefined 的联合，
   // 而读取侧本来就要按受控/非受控收窄，没必要为此引入 any。
+  // defaultValue 只读一次作为初始值：untrack 声明一次性快照，
+  // 父级后续改 default 不覆盖本地选中值。
   const [internalValue, setInternalValue] = createSignal<unknown>(
-    options.props.defaultValue ?? null,
+    untrack(() => options.props.defaultValue ?? null),
   );
   const value = createMemo<T | T[] | null | undefined>(() =>
     options.props.value !== undefined

@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  untrack,
 } from "solid-js";
 import { useEscapeLayer, usePresence, useScrollLock } from "~/hooks";
 import { createChangeEventDetails, isInsideFloatingLayer } from "~/utils";
@@ -15,9 +16,10 @@ import type { JSX } from "@solidjs/web";
  * 通过 context 驱动 Trigger/Content 等子部件。
  */
 export function Drawer(props: DrawerProps): JSX.Element {
-  // defaultOpen 只读一次作为初始值，setter 覆盖成本地开关状态。
+  // defaultOpen 只读一次作为初始值：untrack 声明一次性快照，
+  // 父级后续改 default 不覆盖本地开关状态（setter 覆盖成本地开关状态）。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

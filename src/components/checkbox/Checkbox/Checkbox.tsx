@@ -6,6 +6,7 @@ import {
   omit,
   merge,
   onSettled,
+  untrack,
 } from "solid-js";
 import type { CheckboxProps } from "./Checkbox.types";
 import { callEventHandler, cn, createChangeEventDetails } from "~/utils";
@@ -39,9 +40,11 @@ export const Checkbox = (props: CheckboxProps) => {
     "aria-invalid",
   );
 
-  // defaultChecked 只作为初始种子读取一次（非受控模式的初始值）。
+  // defaultChecked 只作为初始种子读取一次（非受控模式的初始值）：untrack 声明
+  // 一次性快照，父级后续改 defaultChecked 不覆盖本地勾选状态。
+  const initialDefaultChecked = untrack(() => props.defaultChecked ?? false);
   const [internalChecked, setInternalChecked] = createSignal(
-    props.defaultChecked ?? false,
+    initialDefaultChecked,
   );
 
   const checked = createMemo(() => merged.checked ?? internalChecked());
@@ -126,7 +129,7 @@ export const Checkbox = (props: CheckboxProps) => {
     const onReset = () => {
       queueMicrotask(() => {
         if (merged.checked === undefined) {
-          setInternalChecked(!!props.defaultChecked);
+          setInternalChecked(initialDefaultChecked);
         }
         input.checked = checked();
       });

@@ -73,9 +73,10 @@ export function Calendar(props: CalendarProps): JSX.Element {
   const weekStartsOn = (): 0 | 1 | 2 | 3 | 4 | 5 | 6 =>
     merged.weekStartsOn ?? 0;
 
-  // defaultSelected 只读一次作为初始值，setter 覆盖成用户本地编辑值。
+  // defaultSelected 只读一次作为初始值：untrack 声明一次性快照，
+  // setter 覆盖成用户本地编辑值，父级后续改 default 不覆盖本地选中。
   const [internalSelected, setInternalSelected] =
-    createSignal<CalendarSelected>(props.defaultSelected);
+    createSignal<CalendarSelected>(untrack(() => props.defaultSelected));
   const selected = createMemo(() =>
     merged.selected !== undefined ? merged.selected : internalSelected(),
   );
@@ -85,11 +86,9 @@ export function Calendar(props: CalendarProps): JSX.Element {
     merged.onSelect?.(next);
   };
 
-  // 首屏月份只读一次：month 受控时由 currentMonth 接管，
-  // 非受控时由 setMonth 覆盖内部值。
-  // 初始展示月份是“随 month/selected 派生、可被翻月覆盖”的状态：
-  // 用函数形式声明依赖，外部选择变化时重新对齐。
-  // defaultMonth/selected 只用于初始化展示月份；之后由用户翻月或受控 month 接管。
+  // 首屏月份只读一次：month 受控时由 currentMonth 接管，非受控时由 setMonth
+  // 覆盖内部值。defaultMonth/selected 只用于初始化展示月份，之后父级改 default
+  // 不覆盖用户翻月结果；用 untrack 声明一次性快照，避免 STRICT_READ_UNTRACKED。
   const [internalMonth, setInternalMonth] = createSignal<Date>(
     untrack(() => startOfMonth(resolveInitialMonth(props))),
   );

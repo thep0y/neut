@@ -6,7 +6,7 @@ import type { SheetSide } from "../sheet.types";
  * onAnimationEnd 负责卸载。
  */
 export const contentBase =
-  "fixed z-50 flex flex-col gap-4 bg-white dark:bg-neutral-900 text-sm text-neutral-950 dark:text-neutral-50 shadow-lg outline-none select-none duration-200 data-[open=true]:animate-in data-[open=true]:fade-in-0 data-[open=false]:animate-out data-[open=false]:fade-out-0";
+  "fixed z-50 flex flex-col gap-4 bg-popover text-sm text-popover-foreground shadow-lg outline-none select-none duration-200 data-[open=true]:animate-in data-[open=true]:fade-in-0 data-[open=false]:animate-out data-[open=false]:fade-out-0";
 
 const sideStyles: Record<SheetSide, string> = {
   top: "inset-x-0 top-0 h-auto border-b pt-safe data-[open=true]:slide-in-from-top data-[open=false]:slide-out-to-top",

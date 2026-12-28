@@ -793,3 +793,25 @@ describe("Checkbox - 表单 reset、事件取消与焦点（回归）", () => {
     expect(document.activeElement).toBe(box());
   });
 });
+
+describe("Checkbox - 响应式默认值快照（回归）", () => {
+  it("父级用 signal 传 defaultChecked：初值生效，后续改 default 不覆盖本地勾选状态", () => {
+    const [defaultChecked, setDefaultChecked] = createSignal(true);
+    render(() => <Checkbox defaultChecked={defaultChecked()} />);
+    flush();
+
+    expect(box()).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(box());
+    flush();
+    expect(box()).toHaveAttribute("aria-checked", "false");
+
+    setDefaultChecked(false);
+    flush();
+    setDefaultChecked(true);
+    flush();
+
+    expect(box()).toHaveAttribute("aria-checked", "false");
+    expect(hiddenInput().checked).toBe(false);
+  });
+});

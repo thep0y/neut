@@ -146,6 +146,41 @@ describe("Dialog - 基础状态", () => {
     expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
+  it("父级响应式传入 defaultOpen 时只取初始快照，后续变化不覆盖本地状态", async () => {
+    const [defaultOpen, setDefaultOpen] = createSignal(false);
+    render(() => (
+      <Dialog defaultOpen={defaultOpen()}>
+        <DialogTrigger>打开</DialogTrigger>
+        <DialogContent>正文</DialogContent>
+      </Dialog>
+    ));
+    flush();
+    await Promise.resolve();
+
+    // defaultOpen 只是初始种子：父级把它改成 true 不应替用户打开。
+    setDefaultOpen(true);
+    flush();
+    await Promise.resolve();
+    expect(content()).toBeNull();
+
+    // 用户自己打开并关闭后，父级再改 defaultOpen 也不应重新打开或恢复状态。
+    fireEvent.click(trigger());
+    flush();
+    expect(content()).toBeInTheDocument();
+    fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
+    flush();
+    fireEvent.animationEnd(content()!);
+    flush();
+    expect(content()).toBeNull();
+
+    setDefaultOpen(false);
+    flush();
+    setDefaultOpen(true);
+    flush();
+    await Promise.resolve();
+    expect(content()).toBeNull();
+  });
+
   it("点击 trigger 打开", async () => {
     const onOpenChange = vi.fn();
     renderDialog({ onOpenChange });
@@ -1306,5 +1341,140 @@ describe("DialogSurface - onAnimationEnd 组合", () => {
 
     expect(onAnimationEnd).toHaveBeenCalledTimes(1);
     expect(content()).not.toBeNull();
+  });
+});
+
+/**
+ * 模态背景 inert：
+ * - 打开时把 body 下除浮层宿主/Toaster 之外的直接子节点设为 inert；
+ * - 关闭后要等退场动画结束（surface 真正卸载）才恢复，不能一置 open=false 就恢复；
+ * - 嵌套 Dialog 共享引用计数，内层关闭不提前解除外层。
+ */
+describe("dialog 集成 - 模态背景 inert", () => {
+  function renderWithBackground() {
+    return render(() => (
+      <div data-testid="app-host">
+        <button type="button" data-testid="background-button">
+          背景按钮
+        </button>
+        <Dialog>
+          <DialogTrigger>打开</DialogTrigger>
+          <DialogContent showCloseButton={false}>
+            <button type="button">浮层按钮</button>
+          </DialogContent>
+        </Dialog>
+      </div>
+    ));
+  }
+
+  function appHost(): HTMLElement {
+    return document.querySelector<HTMLElement>('[data-testid="app-host"]')!;
+  }
+
+  function hostContainer(): HTMLElement {
+    // Testing Library 把渲染结果放进 body 的直接子节点容器里，inert 落在该容器上。
+    return appHost().parentElement as HTMLElement;
+  }
+
+  it("打开时背景宿主设为 inert，关闭动画结束后解除 inert 并还焦", async () => {
+    renderWithBackground();
+    const host = hostContainer();
+    const triggerEl = trigger();
+
+    expect(host).not.toHaveAttribute("inert");
+
+    triggerEl.focus();
+    fireEvent.click(triggerEl);
+    flush();
+    // 等 DialogSurface 的 rAF 把焦点移入浮层。
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    flush();
+
+    expect(content()).toBeInTheDocument();
+    expect(host).toHaveAttribute("inert");
+    // 浮层自己的 Portal 宿主不能被 inert，否则对话框内的控件也无法交互。
+    expect(
+      document.querySelector('[data-slot="dialog-portal"]'),
+    ).not.toHaveAttribute("inert");
+
+    // 关闭进入退场动画：surface 仍在 DOM，背景必须保持 inert。
+    fireEvent.click(document.querySelector('[data-slot="dialog-overlay"]')!);
+    flush();
+    expect(content()).toBeInTheDocument();
+    expect(host).toHaveAttribute("inert");
+
+    // 还焦必须发生在解除 inert 之后：focus 监听器里读到背景已不 inert。
+    let inertWhenFocused: boolean | undefined;
+    triggerEl.addEventListener("focus", () => {
+      inertWhenFocused = host.hasAttribute("inert");
+    });
+
+    fireEvent.animationEnd(content()!);
+    flush();
+
+    expect(content()).toBeNull();
+    expect(host).not.toHaveAttribute("inert");
+    expect(inertWhenFocused).toBe(false);
+    expect(document.activeElement).toBe(triggerEl);
+  });
+
+  it("嵌套 Dialog 共享引用计数：内层关闭不解除外层背景 inert", () => {
+    render(() => (
+      <div data-testid="app-host">
+        <Dialog defaultOpen>
+          <DialogTrigger>打开外层</DialogTrigger>
+          <DialogContent showCloseButton={false}>
+            <DialogTitle>外层</DialogTitle>
+            <button type="button">外层按钮</button>
+            <Dialog defaultOpen>
+              <DialogTrigger>打开内层</DialogTrigger>
+              <DialogContent showCloseButton={false}>
+                <DialogTitle>内层</DialogTitle>
+                <button type="button">内层按钮</button>
+              </DialogContent>
+            </Dialog>
+          </DialogContent>
+        </Dialog>
+      </div>
+    ));
+    flush();
+
+    const host = hostContainer();
+    const outerContent = [
+      ...document.querySelectorAll<HTMLElement>('[data-slot="dialog-content"]'),
+    ].find((element) => element.textContent?.includes("外层按钮"))!;
+    const innerContent = [
+      ...document.querySelectorAll<HTMLElement>('[data-slot="dialog-content"]'),
+    ].find((element) => element.textContent?.includes("内层按钮"))!;
+    const portals = [
+      ...document.querySelectorAll<HTMLElement>('[data-slot="dialog-portal"]'),
+    ];
+
+    expect(outerContent).toBeInTheDocument();
+    expect(innerContent).toBeInTheDocument();
+    expect(host).toHaveAttribute("inert");
+    expect(portals).toHaveLength(2);
+    for (const portal of portals) {
+      expect(portal).not.toHaveAttribute("inert");
+    }
+
+    // 第一次 Escape 只关闭栈顶的内层 Dialog。
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+    fireEvent.animationEnd(innerContent);
+    flush();
+
+    expect(innerContent).not.toBeInTheDocument();
+    expect(outerContent).toBeInTheDocument();
+    // 外层仍打开：背景必须继续 inert。
+    expect(host).toHaveAttribute("inert");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+    fireEvent.animationEnd(outerContent);
+    flush();
+
+    expect(outerContent).not.toBeInTheDocument();
+    expect(host).not.toHaveAttribute("inert");
   });
 });

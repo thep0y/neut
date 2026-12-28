@@ -3,6 +3,7 @@ import {
   createMemo,
   createProjection,
   createSignal,
+  untrack,
   useContext,
 } from "solid-js";
 import { createChangeEventDetails } from "./create-change-event-details";
@@ -71,8 +72,10 @@ export function createToggleGroupState<
     return Array.isArray(v) ? [...(v as readonly TValue[])] : [v as TValue];
   };
 
+  // defaultValue 只读一次作为初始值：untrack 声明一次性快照，
+  // 父级后续改 default 不覆盖本地选中项。
   const [internalValue, setInternalValue] = createSignal<TValue[]>(
-    toArray(props.defaultValue),
+    untrack(() => toArray(props.defaultValue)),
   );
   const [highlightedValue, setHighlightedValue] = createSignal<
     TValue | undefined

@@ -1,4 +1,4 @@
-import { createMemo, createSignal } from "solid-js";
+import { createMemo, createSignal, untrack } from "solid-js";
 import type { SliderProps } from "./Slider.types";
 import { createChangeEventDetails } from "~/utils";
 import type { NonNullableProps } from "~/types";
@@ -28,8 +28,14 @@ export const useSlider = <T extends number | number[]>({
     "max" | "min" | "step" | "orientation" | "dir" | "disabled"
   >;
 }) => {
-  // 以下两项都由初始传入值一次性决定，运行时不再改变（后续变化由 values() 派生）。
-  const isArray = () => Array.isArray(local.value ?? local.defaultValue);
+  // 以下两项都由初始传入值一次性决定，运行时不再改变（后续变化由 values() 派生）：
+  // - isArray：输出形态（单值 / 多值）只看初始值；
+  // - internalValues 的默认种子：父级后续改 defaultValue 不应覆盖本地拖动结果。
+  // 顶层直接读 props/merge 视图会触发 STRICT_READ_UNTRACKED，用 untrack 声明一次性快照。
+  const isArrayValue = untrack(() =>
+    Array.isArray(local.value ?? local.defaultValue),
+  );
+  const isArray = () => isArrayValue;
 
   // 将外部的 T 统一转为内部 number[]
   const toArray = (v: T | undefined): number[] => {
@@ -41,7 +47,7 @@ export const useSlider = <T extends number | number[]>({
   const isControlled = () => local.value !== undefined;
 
   const [internalValues, setInternalValues] = createSignal<number[]>(
-    toArray(local.defaultValue),
+    untrack(() => toArray(local.defaultValue)),
   );
 
   const values = createMemo<number[]>(() =>

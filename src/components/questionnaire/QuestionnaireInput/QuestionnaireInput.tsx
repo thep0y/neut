@@ -21,7 +21,7 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
 
   const engine = useQuestionnaireInput({
     type: () => props.type ?? "text",
-    defaultValue: props.defaultValue,
+    defaultValue: () => props.defaultValue,
     value: () => props.value,
     disabled: () => props.disabled,
     onChange: (event, details) => props.onChange?.(event, details),
@@ -36,9 +36,11 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
         {...rest}
         ref={(el) => {
           engine.setInput(el);
-          // 非受控时把 defaultValue 写入 DOM(Solid 的 input 没有 defaultValue 绑定)
-          if (!engine.controlled() && props.defaultValue !== undefined) {
-            el.defaultValue = props.defaultValue;
+          // 非受控时把默认值写入 DOM(Solid 的 input 没有 defaultValue 绑定)；
+          // 用 engine 的一次性快照，避免 ref 回调里直接读 props.defaultValue。
+          const initialDefault = engine.defaultValue();
+          if (!engine.controlled() && initialDefault !== undefined) {
+            el.defaultValue = initialDefault;
           }
         }}
         id={props.id ?? engine.id}
@@ -46,7 +48,7 @@ export function QuestionnaireInput(props: QuestionnaireInputProps) {
         name={engine.name()}
         form={engine.formValue()}
         {...(engine.controlled() ? { value: props.value } : {})}
-        defaultValue={engine.controlled() ? undefined : props.defaultValue}
+        defaultValue={engine.controlled() ? undefined : engine.defaultValue()}
         disabled={engine.isDisabled()}
         aria-invalid={engine.invalid() ? "true" : undefined}
         aria-keyshortcuts={engine.ariaKeyShortcuts()}

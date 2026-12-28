@@ -121,6 +121,22 @@ describe("ContextMenuSub - 状态与默认值", () => {
     expect(harness.ctx().open()).toBe(true);
   });
 
+  it("父级用 signal 传 defaultOpen：初值生效，后续改 default 不覆盖本地开关状态", () => {
+    const [defaultOpen, setDefaultOpen] = createSignal(true);
+    const harness = setup({
+      get defaultOpen() {
+        return defaultOpen();
+      },
+    });
+    flush();
+    expect(harness.ctx().open()).toBe(true);
+
+    setDefaultOpen(false);
+    flush();
+
+    expect(harness.ctx().open()).toBe(true);
+  });
+
   it("loopFocus / orientation / highlightItemOnHover 回退到根组件", () => {
     const harness = setup(
       {},

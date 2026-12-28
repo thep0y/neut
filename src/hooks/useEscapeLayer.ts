@@ -37,6 +37,16 @@ export interface UseEscapeLayerOptions {
 }
 
 /**
+ * 当前是否有打开的 Escape 层。
+ *
+ * 供全局快捷键/自定义按键处理器查询：浮层打开时 Escape 已由层栈消费，
+ * 全局快捷键应据此让路，避免同一次按键同时触发关闭浮层与页面级操作。
+ */
+export function hasOpenEscapeLayer(): boolean {
+  return layers.length > 0;
+}
+
+/**
  * 共享 Escape 层栈：后打开的浮层压在先打开的上面，只有栈顶处理 Escape。
  *
  * 之前 Dialog/Popover/Drawer/Select 各自往 document 加 keydown，一次 Escape

@@ -6,6 +6,7 @@ import {
   omit,
   merge,
   onSettled,
+  untrack,
 } from "solid-js";
 import type { SwitchProps } from "./Switch.types";
 import {
@@ -43,10 +44,12 @@ export const Switch = (props: SwitchProps) => {
     "aria-invalid",
   );
 
-  // defaultChecked 只读一次作为初始值；不能写成 createSignal(() => ...)，
-  // 否则父组件改 default 会重新派生并覆盖用户已经切换过的状态。
+  // defaultChecked 只读一次作为初始种子：untrack 声明一次性快照，父组件后续
+  // 改 default 不覆盖用户已经切换过的状态；不能写成 createSignal(() => ...)，
+  // 否则父组件改 default 会重新派生并覆盖本地状态。
+  const initialDefaultChecked = untrack(() => props.defaultChecked ?? false);
   const [internalChecked, setInternalChecked] = createSignal(
-    props.defaultChecked ?? false,
+    initialDefaultChecked,
   );
 
   let boxRef: HTMLElement | undefined;
@@ -114,7 +117,7 @@ export const Switch = (props: SwitchProps) => {
     const onReset = () => {
       queueMicrotask(() => {
         if (merged.checked === undefined) {
-          setInternalChecked(!!props.defaultChecked);
+          setInternalChecked(initialDefaultChecked);
         }
         input.checked = checked();
       });

@@ -1,4 +1,5 @@
 import { render } from "@solidjs/testing-library";
+import userEvent from "@testing-library/user-event";
 import { Show, createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Combobox } from "~/components/combobox/Combobox/Combobox";
@@ -205,5 +206,49 @@ describe("Combobox - 受控 value", () => {
     expect(comboboxInput().value).toBe("");
     flush();
     expect(comboboxOptions()[0]).toHaveAttribute("aria-selected", "false");
+  });
+});
+
+describe("Combobox - 响应式默认值快照（回归）", () => {
+  it("父级用 signal 传 defaultValue/defaultOpen：初值生效，后续改 default 不覆盖本地状态", async () => {
+    const [defaultValue, setDefaultValue] = createSignal<string | undefined>(
+      "apple",
+    );
+    const [defaultOpen, setDefaultOpen] = createSignal(true);
+    render(() => (
+      <Combobox
+        items={["apple", "banana", "cherry"]}
+        defaultValue={defaultValue()}
+        defaultOpen={defaultOpen()}
+      >
+        <ComboboxInput />
+        <ComboboxContent>
+          <ComboboxList>
+            {(item: string) => <ComboboxItem value={item}>{item}</ComboboxItem>}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    ));
+    flush();
+    expect(comboboxInput().value).toBe("apple");
+    expect(bySlot("combobox-content")).not.toBeNull();
+
+    const user = userEvent.setup();
+    await user.click(comboboxOptions()[1]!);
+    flush();
+    expect(comboboxInput().value).toBe("banana");
+    expect(bySlot("combobox-content")).toHaveAttribute("data-closed", "");
+    expect(bySlot("combobox-content")).not.toHaveAttribute("data-open");
+
+    setDefaultValue("cherry");
+    flush();
+    expect(comboboxInput().value).toBe("banana");
+
+    setDefaultOpen(false);
+    flush();
+    setDefaultOpen(true);
+    flush();
+    expect(bySlot("combobox-content")).toHaveAttribute("data-closed", "");
+    expect(bySlot("combobox-content")).not.toHaveAttribute("data-open");
   });
 });

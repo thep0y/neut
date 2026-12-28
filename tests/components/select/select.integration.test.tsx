@@ -89,12 +89,13 @@ function items(): HTMLElement[] {
 /**
  * 当前高亮的选项。
  *
- * `isActive` 通过 `bg-neutral-100` 类表达（没有 data-* 属性），
- * 而 `aria-selected` 表达的是"已选中"，两者是不同概念（对齐 base-ui：
- * 高亮 = 焦点位置，选中 = 值）。这里用类名判断高亮。
+ * `isActive` 以 presence 形式输出 `data-highlighted`，样式再由
+ * `data-highlighted:` 变体施加；而 `aria-selected` 表达的是"已选中"，
+ * 两者是不同概念（对齐 base-ui：高亮 = 焦点位置，选中 = 值）。
+ * 这里用 data 属性判断高亮。
  */
 function highlightedItem(): HTMLElement | null {
-  return items().find((el) => el.className.includes("bg-neutral-100")) ?? null;
+  return items().find((el) => el.hasAttribute("data-highlighted")) ?? null;
 }
 
 /**
@@ -238,7 +239,7 @@ describe("Select - 基础状态", () => {
     flush();
 
     const active = items().find((item) =>
-      item.className.includes("bg-neutral-100"),
+      item.hasAttribute("data-highlighted"),
     );
     expect(active).toHaveTextContent("香蕉");
   });

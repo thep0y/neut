@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  untrack,
 } from "solid-js";
 import { useEscapeLayer, useHoverIntent } from "~/hooks";
 import { TooltipContext } from "./Tooltip.context";
@@ -42,8 +43,10 @@ export function Tooltip(props: TooltipProps): JSX.Element {
   const group = useTooltipGroupContext(); // undefined 是正常情况，代表没用 TooltipGroup
   const provider = useTooltipProviderContext();
 
+  // defaultOpen 是初始种子：untrack 声明只读一次的一次性快照，父组件后续改
+  // default 不应覆盖用户已经打开/关闭过的本地状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

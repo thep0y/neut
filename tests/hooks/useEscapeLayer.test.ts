@@ -130,3 +130,51 @@ describe("useEscapeLayer", () => {
     layer.cleanup();
   });
 });
+
+describe("hasOpenEscapeLayer", () => {
+  it("没有打开的层时返回 false，入栈后返回 true，全部出栈后恢复 false", async () => {
+    const { useEscapeLayer, hasOpenEscapeLayer } = await freshModule();
+    expect(hasOpenEscapeLayer()).toBe(false);
+
+    const outer = renderHook(() =>
+      useEscapeLayer({ enabled: () => true, onEscape: () => {} }),
+    );
+    flush();
+    expect(hasOpenEscapeLayer()).toBe(true);
+
+    const inner = renderHook(() =>
+      useEscapeLayer({ enabled: () => true, onEscape: () => {} }),
+    );
+    flush();
+    expect(hasOpenEscapeLayer()).toBe(true);
+
+    // 关掉内层后外层仍在，查询必须保持 true，直到最后一层也出栈。
+    outer.cleanup();
+    flush();
+    expect(hasOpenEscapeLayer()).toBe(true);
+
+    inner.cleanup();
+    flush();
+    expect(hasOpenEscapeLayer()).toBe(false);
+  });
+
+  it("enabled 为 false 的层不计入查询，切换为 true 后才返回 true", async () => {
+    const { useEscapeLayer, hasOpenEscapeLayer } = await freshModule();
+    const [enabled, setEnabled] = createSignal(false);
+    const layer = renderHook(() =>
+      useEscapeLayer({ enabled, onEscape: () => {} }),
+    );
+    flush();
+
+    expect(hasOpenEscapeLayer()).toBe(false);
+
+    setEnabled(true);
+    flush();
+    expect(hasOpenEscapeLayer()).toBe(true);
+
+    setEnabled(false);
+    flush();
+    expect(hasOpenEscapeLayer()).toBe(false);
+    layer.cleanup();
+  });
+});

@@ -43,9 +43,10 @@ export function Select<T extends SelectOptionValue = string>(
   props: SelectProps<T>,
 ): JSX.Element {
   // 与 Combobox 一致：内部值按 unknown 存，读取侧按受控/非受控收窄。
-  // defaultValue 只读一次作为初始值；父组件后续改 default 不应覆盖本地选择。
+  // defaultValue 是初始种子：untrack 声明只读一次的一次性快照，父组件后续改
+  // default 不应覆盖本地选择（直接读 props 会触发 STRICT_READ_UNTRACKED）。
   const [internalValue, setInternalValue] = createSignal<unknown>(
-    props.defaultValue,
+    untrack(() => props.defaultValue),
   );
   const currentValue = () =>
     props.value !== undefined
@@ -69,8 +70,9 @@ export function Select<T extends SelectOptionValue = string>(
     return true;
   };
 
+  // defaultOpen 同理：只读一次作为初始种子，父级后续改 default 不覆盖本地开关状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

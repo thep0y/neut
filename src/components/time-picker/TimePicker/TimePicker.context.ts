@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { createSignal, untrack } from "solid-js";
 import { createRequiredContext } from "~/utils/context";
 import { createChangeEventDetails } from "~/utils";
 import {
@@ -50,9 +50,10 @@ export interface TimePickerStateProps {
 export function createTimePickerState(
   props: TimePickerStateProps,
 ): TimePickerContextValue {
-  // defaultValue 只读一次作为初始值；父组件后续改 default 不应覆盖本地时间。
+  // defaultValue 只读一次作为初始值：untrack 声明一次性快照，
+  // 父组件后续改 default 不应覆盖本地时间。
   const [internalValue, setInternalValue] = createSignal<Date | undefined>(
-    props.defaultValue,
+    untrack(() => props.defaultValue),
   );
   const isControlled = () => props.value !== undefined;
   const value = () => (isControlled() ? props.value : internalValue());
