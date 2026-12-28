@@ -1,13 +1,15 @@
 import { fireEvent, render } from "@solidjs/testing-library";
-import { Show, createSignal, flush } from "solid-js";
+import { Show, createEffect, createSignal, flush } from "solid-js";
 import { describe, expect, it } from "vitest";
 import { Field } from "~/components/field/Field/Field";
+import { useOptionalFieldContext } from "~/components/field/Field/Field.context";
 import { FieldDescription } from "~/components/field/FieldDescription/FieldDescription";
 import { FieldError } from "~/components/field/FieldError/FieldError";
 import { FieldLabel } from "~/components/field/FieldLabel/FieldLabel";
 import { Input } from "~/components/input/Input";
 import { Checkbox } from "~/components/checkbox/Checkbox/Checkbox";
 import { Switch } from "~/components/switch/Switch";
+import { Textarea } from "~/components/textarea/Textarea";
 
 function control(): HTMLInputElement {
   return document.querySelector("input") as HTMLInputElement;
@@ -15,6 +17,10 @@ function control(): HTMLInputElement {
 
 function label(): HTMLLabelElement {
   return document.querySelector("label") as HTMLLabelElement;
+}
+
+function fieldRoot(): HTMLElement {
+  return document.querySelector('[data-slot="field"]') as HTMLElement;
 }
 
 describe("Field - 自动 ARIA 关联", () => {
@@ -242,5 +248,155 @@ describe("Field - 自动 ARIA 关联", () => {
       "aria-describedby",
       [descriptions[0]!.id, ...errors.map((el) => el.id)].join(" "),
     );
+  });
+});
+
+describe("Field - 禁用态自动聚合", () => {
+  it("Input disabled 时 Field 根输出 data-disabled，signal 切换后出现/消失，未禁用时无该属性", () => {
+    const [disabled, setDisabled] = createSignal(false);
+    render(() => (
+      <Field>
+        <FieldLabel>邮箱</FieldLabel>
+        <Input disabled={disabled()} />
+      </Field>
+    ));
+    const root = fieldRoot();
+
+    flush();
+    expect(root).not.toHaveAttribute("data-disabled");
+
+    setDisabled(true);
+    flush();
+    expect(root).toHaveAttribute("data-disabled", "true");
+
+    setDisabled(false);
+    flush();
+    expect(root).not.toHaveAttribute("data-disabled");
+  });
+
+  it("Checkbox disabled 时 Field 根输出 data-disabled", () => {
+    render(() => (
+      <Field>
+        <FieldLabel>接受条款</FieldLabel>
+        <Checkbox disabled />
+      </Field>
+    ));
+
+    flush();
+
+    expect(fieldRoot()).toHaveAttribute("data-disabled", "true");
+  });
+
+  it("Switch disabled 时 Field 根输出 data-disabled", () => {
+    render(() => (
+      <Field>
+        <FieldLabel>通知</FieldLabel>
+        <Switch disabled />
+      </Field>
+    ));
+
+    flush();
+
+    expect(fieldRoot()).toHaveAttribute("data-disabled", "true");
+  });
+
+  it("Textarea disabled 时 Field 根输出 data-disabled", () => {
+    render(() => (
+      <Field>
+        <FieldLabel>备注</FieldLabel>
+        <Textarea disabled />
+      </Field>
+    ));
+
+    flush();
+
+    expect(fieldRoot()).toHaveAttribute("data-disabled", "true");
+  });
+
+  it("多个控件任一 disabled 即输出，取消禁用或卸载后恢复", () => {
+    const [inputDisabled, setInputDisabled] = createSignal(false);
+    const [checkboxDisabled, setCheckboxDisabled] = createSignal(true);
+    const [showCheckbox, setShowCheckbox] = createSignal(true);
+    render(() => (
+      <Field>
+        <FieldLabel>设置</FieldLabel>
+        <Input disabled={inputDisabled()} />
+        <Show when={showCheckbox()}>
+          <Checkbox disabled={checkboxDisabled()} />
+        </Show>
+      </Field>
+    ));
+    const root = fieldRoot();
+
+    flush();
+    expect(root).toHaveAttribute("data-disabled", "true");
+
+    setCheckboxDisabled(false);
+    flush();
+    expect(root).not.toHaveAttribute("data-disabled");
+
+    setInputDisabled(true);
+    flush();
+    expect(root).toHaveAttribute("data-disabled", "true");
+
+    setInputDisabled(false);
+    setCheckboxDisabled(true);
+    flush();
+    expect(root).toHaveAttribute("data-disabled", "true");
+
+    setShowCheckbox(false);
+    flush();
+    expect(root).not.toHaveAttribute("data-disabled");
+  });
+
+  it("调用方显式 data-disabled=true 在无禁用控件时仍透传", () => {
+    render(() => (
+      <Field data-disabled="true">
+        <FieldLabel>邮箱</FieldLabel>
+        <Input />
+      </Field>
+    ));
+
+    flush();
+
+    expect(fieldRoot()).toHaveAttribute("data-disabled", "true");
+  });
+
+  it("调用方显式 data-disabled=false 可覆盖自动聚合的 true", () => {
+    render(() => (
+      <Field data-disabled="false">
+        <FieldLabel>邮箱</FieldLabel>
+        <Input disabled />
+      </Field>
+    ));
+
+    flush();
+
+    expect(fieldRoot()).toHaveAttribute("data-disabled", "false");
+  });
+
+  it("兼容只传 id 的旧 registerControl 调用：默认未禁用并参与 label 关联", () => {
+    function LegacyControl() {
+      const field = useOptionalFieldContext();
+      createEffect(
+        () => "legacy-control",
+        (next) => {
+          field?.registerControl(next);
+          return () => field?.unregisterControl(next);
+        },
+      );
+      return null;
+    }
+    render(() => (
+      <Field>
+        <FieldLabel>旧控件</FieldLabel>
+        <LegacyControl />
+      </Field>
+    ));
+
+    flush();
+
+    expect(label().htmlFor).toBe("legacy-control");
+    expect(fieldRoot()).not.toHaveAttribute("data-disabled");
   });
 });

@@ -678,3 +678,102 @@ describe("drawer 集成 - 拖拽关闭", () => {
     );
   });
 });
+
+/**
+ * 模态抽屉的背景 inert：锁由 Drawer 根组件在 open() && modal() 期间持有，
+ * 关闭走 open=false 即释放（与 Drawer 退场过渡仍在挂载的 show 不同）。
+ */
+describe("drawer 集成 - 模态背景 inert", () => {
+  function hostContainer(): HTMLElement {
+    return trigger().parentElement as HTMLElement;
+  }
+
+  it("modal 打开时背景宿主 inert、面板宿主不被 inert，关闭 open=false 后立即释放（退场仍挂载）", () => {
+    const [open, setOpen] = createSignal(true);
+    render(() => (
+      <div data-testid="app-host">
+        <Drawer open={open()}>
+          <DrawerTrigger>打开</DrawerTrigger>
+          <DrawerContent>
+            <p>正文</p>
+          </DrawerContent>
+        </Drawer>
+      </div>
+    ));
+    flush();
+
+    const host = document.querySelector<HTMLElement>(
+      '[data-testid="app-host"]',
+    )!.parentElement as HTMLElement;
+    const panel = popupEl();
+    const overlayEl = overlay();
+    const viewport = document.querySelector<HTMLElement>(
+      '[data-slot="drawer-viewport"]',
+    )!;
+
+    expect(panel).toBeInTheDocument();
+    expect(host).toHaveAttribute("inert");
+    // 遮罩是 body 的直接子节点，必须豁免 inert，否则真实浏览器里用户 onClick 收不到事件。
+    expect(overlayEl).not.toBeNull();
+    expect(overlayEl).not.toHaveAttribute("inert");
+    expect(viewport).not.toHaveAttribute("inert");
+    expect(panel).not.toHaveAttribute("inert");
+
+    setOpen(false);
+    flush();
+
+    // 退场过渡期间面板仍挂载，但 inert 锁跟随 open，关闭起点即释放。
+    expect(popup()).toBe(panel);
+    expect(panel).toHaveAttribute("data-state", "closed");
+    expect(host).not.toHaveAttribute("inert");
+
+    fireEvent.transitionEnd(panel);
+    flush();
+    expect(popup()).toBeNull();
+    expect(host).not.toHaveAttribute("inert");
+  });
+
+  it("modal=false 时打开抽屉不会给背景加 inert", () => {
+    render(() => <Composed drawer={{ defaultOpen: true, modal: false }} />);
+    flush();
+
+    expect(popup()).not.toBeNull();
+    expect(overlay()).toBeNull();
+    expect(hostContainer()).not.toHaveAttribute("inert");
+    expect(
+      document.querySelector('[data-slot="drawer-viewport"]'),
+    ).not.toHaveAttribute("inert");
+  });
+
+  it("Escape 关闭模态抽屉后，退场结束把焦点还给 trigger 时背景已解除 inert", async () => {
+    render(() => <Composed drawer={{ defaultOpen: true }} />);
+    flush();
+    await nextFrame();
+    flush();
+
+    const host = hostContainer();
+    const triggerEl = trigger();
+    const panel = popupEl();
+    expect(host).toHaveAttribute("inert");
+    expect(document.activeElement).toBe(panel);
+
+    let inertWhenFocused: boolean | undefined;
+    triggerEl.addEventListener("focus", () => {
+      inertWhenFocused = host.hasAttribute("inert");
+    });
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    flush();
+
+    // open=false 立即释放 inert；面板仍保留挂载等待 transitionend。
+    expect(host).not.toHaveAttribute("inert");
+    expect(popup()).toBe(panel);
+
+    fireEvent.transitionEnd(panel);
+    flush();
+
+    expect(popup()).toBeNull();
+    expect(inertWhenFocused).toBe(false);
+    expect(document.activeElement).toBe(triggerEl);
+  });
+});

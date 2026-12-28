@@ -1,3 +1,4 @@
+import { createRoot, createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -88,6 +89,32 @@ describe("modal-inert - SSR 与空 body", () => {
     expect(host).toHaveAttribute("inert");
     nextRelease();
     expect(host).not.toHaveAttribute("inert");
+  });
+});
+
+describe("modal-inert - Drawer 遮罩豁免", () => {
+  it("body 直接子节点上的 drawer-overlay 与包含它的宿主不被 inert", async () => {
+    const { acquireModalInert } = await freshModule();
+    const host = appendHost();
+    const overlay = document.createElement("div");
+    overlay.dataset.slot = "drawer-overlay";
+    document.body.appendChild(overlay);
+    const wrapper = document.createElement("div");
+    const nestedOverlay = document.createElement("div");
+    nestedOverlay.dataset.slot = "drawer-overlay";
+    wrapper.appendChild(nestedOverlay);
+    document.body.appendChild(wrapper);
+
+    const release = acquireModalInert();
+    flush();
+
+    expect(host).toHaveAttribute("inert");
+    expect(overlay).not.toHaveAttribute("inert");
+    expect(wrapper).not.toHaveAttribute("inert");
+
+    release();
+    overlay.remove();
+    wrapper.remove();
   });
 });
 
@@ -214,6 +241,63 @@ describe("modal-inert - 引用计数与幂等释放", () => {
     expect(host).toHaveAttribute("inert");
 
     releaseInner();
+    expect(host).not.toHaveAttribute("inert");
+  });
+});
+
+describe("modal-inert - useModalInert", () => {
+  it("active 为 false 时不 inert，切换 true 持锁，切回 false 或卸载 owner 时释放", async () => {
+    const { useModalInert } = await freshModule();
+    const host = appendHost();
+    const [active, setActive] = createSignal(false);
+    const dispose = createRoot((disposeRoot) => {
+      useModalInert(active);
+      return disposeRoot;
+    });
+
+    flush();
+    expect(host).not.toHaveAttribute("inert");
+
+    setActive(true);
+    flush();
+    expect(host).toHaveAttribute("inert");
+
+    setActive(false);
+    flush();
+    expect(host).not.toHaveAttribute("inert");
+
+    // 重新激活后不手动停用，直接卸载 owner：cleanup 必须释放 inert。
+    setActive(true);
+    flush();
+    expect(host).toHaveAttribute("inert");
+    dispose();
+    flush();
+    expect(host).not.toHaveAttribute("inert");
+  });
+
+  it("两个 useModalInert 同时持锁时按引用计数释放", async () => {
+    const { useModalInert } = await freshModule();
+    const host = appendHost();
+    const [firstActive] = createSignal(true);
+    const [secondActive] = createSignal(true);
+    const disposeFirst = createRoot((disposeRoot) => {
+      useModalInert(firstActive);
+      return disposeRoot;
+    });
+    const disposeSecond = createRoot((disposeRoot) => {
+      useModalInert(secondActive);
+      return disposeRoot;
+    });
+
+    flush();
+    expect(host).toHaveAttribute("inert");
+
+    disposeFirst();
+    flush();
+    expect(host).toHaveAttribute("inert");
+
+    disposeSecond();
+    flush();
     expect(host).not.toHaveAttribute("inert");
   });
 });
