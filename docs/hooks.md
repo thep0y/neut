@@ -158,5 +158,9 @@ const { handleKeyDown } = useFocusTrap(open, {
   SSR 与 `document.body` 尚未就绪时安全降级为 no-op。
 - 顺序约定：先记录打开前的焦点再 inert 背景，cleanup 时先解除背景 inert 再还原焦点；
   否则真实浏览器会忽略对 inert 区域内元素的 `focus()`。
-- 模态 Dialog 经 `DialogSurface` 默认开启（Dialog / AlertDialog / Sheet）；Drawer 与 Popover
-  不开启背景 inert（Drawer 自行管理退场后的还焦）。
+- `Dialog` / `AlertDialog` / `Sheet` 经 `DialogSurface` 默认开启（`inertBackground: true`），
+  跟随 `show` 在退场动画结束、surface 卸载时才释放。
+- `Drawer` 与 `modal` 的 `Popover` 由根组件在 `open()` 期间持锁（`modal=false` 不持锁），
+  在 `open=false` 关闭起点立即释放：退场动画期间面板/浮层仍可能挂载，但背景已恢复可交互。
+  它们不使用 `useFocusTrap` 的 `inertBackground`（`PopoverContent` 仍只用 `useFocusTrap`
+  做 Tab 循环与还焦），避免重复持锁与还焦时序冲突。

@@ -265,5 +265,4 @@ export function Demo() {
   清空历史用 `clearHistory()`（等价于导出的 `clearToastHistory()`）。SSR/多实例场景请用 `createToastStore()`。
 - **事件回调第二参**：Select / TimePicker / Dialog 等 `onXxxChange` 的第二参为 `ChangeEventDetails`（`reason` / `event` / `cancel()`）；
   JS 调用通常向后兼容，但 TypeScript 类型与文档需同步，详见[组件目录](./components.md)。
-- **模态背景 inert**：Dialog / AlertDialog / Sheet 模态打开期间会把浮层之外的宿主内容设为 `inert`，
-  关闭时恢复；嵌套模态用引用计数，浮层与 Toast 的 Portal 不受影响。详见 [Hooks](./hooks.md)。
+- **模态背景 inert**：Dialog / AlertDialog / Sheet（退场结束释放）以及模态的 Drawer / Popover（`open=false` 关闭起点释放）打开期间会把浮层之外的宿主内容设为 `inert`；嵌套模态用引用计数，浮层与 Toast 的 Portal 不受影响。详见 [Hooks](./hooks.md)。

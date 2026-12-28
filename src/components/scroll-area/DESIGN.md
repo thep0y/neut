@@ -37,7 +37,8 @@ scrollable  = scroll > client
 - 拖拽 thumb：pointerdown 捕获 → move 换算滚动位置 → up/cancel/lostpointercapture 统一收尾；
 - 点击 track：按点击比例平滑滚动；
 - 键盘：方向键/PageUp/PageDown/Home/End/Enter（`scrollFromKeyboard` 纯函数）；
-- 悬停或拖拽时滚动条可见（`data-hovering` / `data-dragging`），否则透明淡出。
+- 悬停或拖拽时滚动条可见（`data-hovering` / `data-dragging`），否则透明淡出；thumb 拖拽时输出 presence 属性 `data-active`（样式走 `data-active:bg-muted-foreground`）。
+- 滚动条/thumb 的颜色全部走语义 token（`border` / `ring` / `muted-foreground` / `foreground`），跟随主题切换。
 
 ## 5. 关键决策
 

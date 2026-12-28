@@ -13,16 +13,16 @@
 
 ## 2. SRP 分工
 
-| 关注点     | 归属文件                                                               | 职责                                                                                                                     |
-| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 类型契约   | `Popover/Popover.types.ts`、`PopoverContent/PopoverContent.types.ts`   | props/context 形状                                                                                                       |
-| 根状态     | `Popover/Popover.tsx` + `Popover.context.ts`                           | 受控/非受控 open、`defaultOpen` 快照、disabled、modal、滚动锁、关闭后焦点归还、`contentId`（getter，可被自定义 id 覆盖） |
-| 触发器     | `PopoverTrigger/usePopoverTrigger.ts`                                  | 点击/键盘开关；用 addEventListener 避免占用用户 `onClick`                                                                |
-| 内容状态机 | `PopoverContent/usePopoverContent.ts`                                  | positioner、`usePresence` 进出场、Escape 层、点击外部关闭                                                                |
-| 定位中间件 | `PopoverContent/PopoverContent.utils.ts`                               | offset → flip → shift → size → hide 的组装                                                                               |
-| 渲染       | `PopoverContent/PopoverContent.tsx`、`PopoverTitle/Description/Header` | DOM/ARIA/样式、内容 id 注册与 attr 保护、Title/Description id 响应式同步                                                 |
-| 焦点边界   | `PopoverContent/PopoverContent.tsx`                                    | modal 时复用 `useFocusTrap`（Tab 循环、关闭还焦；不开启背景 inert）                                                      |
-| 样式       | `PopoverContent.styles.ts` 等                                          | 与逻辑解耦                                                                                                               |
+| 关注点     | 归属文件                                                               | 职责                                                                                                                                          |
+| ---------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 类型契约   | `Popover/Popover.types.ts`、`PopoverContent/PopoverContent.types.ts`   | props/context 形状                                                                                                                            |
+| 根状态     | `Popover/Popover.tsx` + `Popover.context.ts`                           | 受控/非受控 open、`defaultOpen` 快照、disabled、modal、滚动锁、modal 背景 inert 锁、关闭后焦点归还、`contentId`（getter，可被自定义 id 覆盖） |
+| 触发器     | `PopoverTrigger/usePopoverTrigger.ts`                                  | 点击/键盘开关；用 addEventListener 避免占用用户 `onClick`                                                                                     |
+| 内容状态机 | `PopoverContent/usePopoverContent.ts`                                  | positioner、`usePresence` 进出场、Escape 层、点击外部关闭                                                                                     |
+| 定位中间件 | `PopoverContent/PopoverContent.utils.ts`                               | offset → flip → shift → size → hide 的组装                                                                                                    |
+| 渲染       | `PopoverContent/PopoverContent.tsx`、`PopoverTitle/Description/Header` | DOM/ARIA/样式、内容 id 注册与 attr 保护、Title/Description id 响应式同步                                                                      |
+| 焦点边界   | `PopoverContent/PopoverContent.tsx`                                    | modal 时复用 `useFocusTrap`（Tab 循环、关闭还焦）；背景 inert 由根组件的 `useModalInert` 持有，不重复开启                                     |
+| 样式       | `PopoverContent.styles.ts` 等                                          | 与逻辑解耦                                                                                                                                    |
 
 ## 3. 关闭路径
 
@@ -35,6 +35,9 @@
 
 非 modal Popover 关闭后若焦点掉到 `body`（Escape/程序化关闭造成），归还给触发器；
 若焦点仍在内容区或外部点击目标上，不抢焦点。
+
+modal Popover 打开期间由根组件持背景 inert 锁，`open=false` 关闭起点即释放（退场动画约 100ms，
+期间背景恢复可交互），随后根还焦 / 内容 `useFocusTrap` 还焦；释放发生在还焦之前。
 
 ## 4. 定位与无障碍
 
@@ -66,9 +69,13 @@
 8. **Title/Description id 响应式注册**：id 由 accessor 派生（`props.id || 自动 id`），
    effect 在 id 变化/卸载时同步 `titleId`/`descriptionId`，保证 `aria-labelledby` /
    `aria-describedby` 跟随更新且卸载后不悬空。
-9. **焦点边界复用共享 `useFocusTrap`**：不再深层引用 DialogSurface 内部实现；
-   保持 Tab 循环与关闭还焦语义，不开启背景 inert（普通 Popover 不应阻断背景交互）。
-10. **`contentEl` 用 `createRefEffect` 清理**：内容卸载时清空元素引用，避免继续指向已 detach 的节点。
+9. **焦点边界与背景 inert 分工**：`PopoverContent` 复用共享 `useFocusTrap`（Tab 循环 + 关闭还焦），
+   不传 `inertBackground`；`Popover` 根在 `open() && modal()` 期间通过内部 `useModalInert`
+   持背景 inert 锁，避免与内容焦点陷阱重复持锁或还焦时序冲突。根锁 effect 创建在根“关闭还焦”
+   effect 之前，`open=false` 时先释放 inert 再还焦；`modal=false` 不持锁。
+10. **背景 inert 释放时机**：与 Dialog 经 DialogSurface 随 `show`（退场结束）释放不同，Popover
+    根按 `open=false` 关闭起点释放；退场动画约 100ms，期间背景恢复可交互可接受。
+11. **`contentEl` 用 `createRefEffect` 清理**：内容卸载时清空元素引用，避免继续指向已 detach 的节点。
 
 ## 6. 测试
 
@@ -84,4 +91,7 @@
 - 公开 `usePopoverContext().contentId` 仍为 `string`，并在 effect 中随自定义 id 响应式更新；
 - 用户传入 `aria-modal`/`tabindex`/`data-*` 不能覆盖内部语义，而 `role`/`aria-label`/
   `aria-labelledby`/`aria-describedby` 仍可由调用方覆盖；
-- 关闭动画卸载后重新打开：旧内容节点失联、焦点落到新内容上。
+- 关闭动画卸载后重新打开：旧内容节点失联、焦点落到新内容上；
+- modal 打开时背景宿主 `inert`、popover portal 不被 `inert`，关闭 `open=false` 后立即移除；非 modal 不产生 `inert`；
+- modal 下 Escape / 触发器关闭仍把焦点还给 trigger，且 focus 事件里读到背景已解除 inert（含受控打开的 `previousFocus` 还焦场景）；
+- 模态 Popover 嵌套在 Dialog 内共享引用计数：关闭 Popover 不解除 Dialog 的 `inert`，Dialog 退场结束后才解除。
