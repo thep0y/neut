@@ -99,9 +99,17 @@ function getMeridiemFormatter(locale?: string): Intl.DateTimeFormat {
   const cached = meridiemFormatterCache.get(key);
   if (cached) return cached;
 
+  // 未知但语法合法的 tag（如 "xx"）若直接交给 DateTimeFormat，规范允许它回落到
+  // 运行环境的默认 locale（中文环境会得到“上午/下午”），导致同一输入随宿主语言
+  // 变化；这里显式把 Intl 不支持的 locale 回退到 en-US，保证默认文案稳定为 AM/PM。
+  // 语法非法的 tag 仍由 supportedLocalesOf 抛 RangeError，保持 Intl 的标准边界。
+  const resolvedLocale =
+    locale && Intl.DateTimeFormat.supportedLocalesOf(locale).length === 0
+      ? "en-US"
+      : locale;
   // DateTimeFormat 构造是主要成本（TimePicker 每键都会重算选项），
   // 按 locale 复用 formatter；formatToParts 仍每次取最新结果。
-  const formatter = new Intl.DateTimeFormat(locale, {
+  const formatter = new Intl.DateTimeFormat(resolvedLocale, {
     hour: "numeric",
     hour12: true,
   });
