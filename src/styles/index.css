@@ -175,7 +175,7 @@
     }
 
     ::selection {
-        @apply bg-neutral-950 text-white;
+        @apply bg-primary text-primary-foreground;
     }
 
     html {
@@ -186,7 +186,7 @@
         text-rendering: optimizeLegibility;
     }
     * {
-        @apply border-neutral-200;
+        @apply border-border;
     }
     @supports (font: -apple-system-body) and (-webkit-appearance: none) {
         [data-wrapper] {
@@ -197,15 +197,6 @@
     a:active,
     button:active {
         @apply opacity-60 md:opacity-100;
-    }
-
-    @variant dark {
-        ::selection {
-            @apply bg-neutral-200 text-neutral-900;
-        }
-        * {
-            @apply border-white/10;
-        }
     }
 }
 

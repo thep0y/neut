@@ -121,7 +121,7 @@ export const ScrollBar = (props: ScrollBarProps) => {
             ? "right-0 top-0 h-full w-2.5 border-l border-l-transparent p-px flex flex-col"
             : "bottom-0 left-0 w-full h-2.5 border-t border-t-transparent p-px flex flex-row",
           // Keyboard focus ring
-          "outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 dark:focus-visible:ring-neutral-500/70",
+          "outline-none focus-visible:ring-2 focus-visible:ring-ring/70",
           props.class,
         ),
       ]}
@@ -131,11 +131,11 @@ export const ScrollBar = (props: ScrollBarProps) => {
         data-slot="scroll-area-thumb"
         onPointerDown={interaction.onThumbPointerDown}
         data-orientation={orientation()}
+        data-active={active() ? "" : undefined}
         class={cn(
           "relative rounded-full bg-border",
           // Hover / active state
-          "hover:bg-neutral-400 dark:hover:bg-white/30",
-          active() ? "bg-neutral-500 dark:bg-white/40" : "",
+          "hover:bg-muted-foreground/50 data-active:bg-muted-foreground",
           "transition-colors duration-100",
           // Ensure thumb is always reachable
           isVerticalAxis() ? "min-h-5 w-full" : "min-w-5 h-full",
