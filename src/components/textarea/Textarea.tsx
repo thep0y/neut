@@ -6,10 +6,10 @@ import { useOptionalFieldContext } from "~/components/field/Field/Field.context"
 export const Textarea = (props: TextareaProps) => {
   const field = useOptionalFieldContext();
   const fallbackId = createUniqueId();
+  // 控件 id 只由自己决定（显式 id 或 fallback）：不能回读 field.controlId，
+  // 否则同组多个控件会互相收养 id，注册表与 FieldLabel 的 for 会指向错控件。
   const textareaId = () =>
-    (typeof props.id === "string" ? props.id : undefined) ??
-    field?.controlId() ??
-    fallbackId;
+    (typeof props.id === "string" ? props.id : undefined) ?? fallbackId;
 
   const others = omit(
     props,
@@ -26,7 +26,8 @@ export const Textarea = (props: TextareaProps) => {
   createEffect(
     () => textareaId(),
     (next) => {
-      field?.registerControl(next);
+      // 同时登记禁用状态 accessor，Field 根据此自动输出 data-disabled。
+      field?.registerControl(next, () => !!props.disabled);
       return () => field?.unregisterControl(next);
     },
   );

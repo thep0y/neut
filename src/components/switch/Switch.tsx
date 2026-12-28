@@ -98,7 +98,8 @@ export const Switch = (props: SwitchProps) => {
   createEffect(
     () => id(),
     (next) => {
-      field?.registerControl(next);
+      // 同时登记禁用状态 accessor，Field 根据此自动输出 data-disabled。
+      field?.registerControl(next, () => !!merged.disabled);
       return () => field?.unregisterControl(next);
     },
   );

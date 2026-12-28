@@ -16,7 +16,13 @@ export interface FieldContextValue {
   /** 供控件写入 aria-describedby 的组合 id。 */
   describedBy: Accessor<string | undefined>;
   invalid: Accessor<boolean>;
-  registerControl: (id: string) => void;
+  /** 任一已注册控件处于禁用态；用于 Field 根自动输出 data-disabled。 */
+  disabled: Accessor<boolean>;
+  /**
+   * 登记控件 id 与其禁用状态 accessor；disabled 缺省时视为未禁用，
+   * 兼容旧的 registerControl(id) 调用。
+   */
+  registerControl: (id: string, disabled?: Accessor<boolean>) => void;
   /** 只清理自己写入的 id，避免多个控件交替挂载时误清后挂载者。 */
   unregisterControl: (id: string) => void;
   registerLabel: (id: string | undefined) => void;
@@ -30,8 +36,14 @@ const { Context: FieldContext } =
 
 export function FieldProvider(props: ParentProps) {
   // 用一个栈保存已挂载控件，最后注册者生效；先卸载的控件不会清掉仍在的控件。
-  const [controlIds, setControlIds] = createSignal<string[]>([]);
-  const controlId = createMemo(() => controlIds().at(-1));
+  // 每项同时保存 disabled accessor，Field 根的 data-disabled 取"任一控件禁用"。
+  const [controls, setControls] = createSignal<
+    { id: string; disabled: Accessor<boolean> }[]
+  >([]);
+  const controlId = createMemo(() => controls().at(-1)?.id);
+  const disabled = createMemo(() =>
+    controls().some((control) => control.disabled()),
+  );
   const [labelId, setLabelId] = createSignal<string>();
   const [descriptionIds, setDescriptionIds] = createSignal<string[]>([]);
   const [errorIds, setErrorIds] = createSignal<string[]>([]);
@@ -56,13 +68,14 @@ export function FieldProvider(props: ParentProps) {
     errorId,
     describedBy,
     invalid,
-    registerControl: (id) =>
-      setControlIds((current) => [
-        ...current.filter((item) => item !== id),
-        id,
+    disabled,
+    registerControl: (id, controlDisabled = () => false) =>
+      setControls((current) => [
+        ...current.filter((control) => control.id !== id),
+        { id, disabled: controlDisabled },
       ]),
     unregisterControl: (id) =>
-      setControlIds((current) => current.filter((item) => item !== id)),
+      setControls((current) => current.filter((control) => control.id !== id)),
     registerLabel: setLabelId,
     registerDescription: (id) => registerId(setDescriptionIds, id),
     registerError: (id) => registerId(setErrorIds, id),
