@@ -44,19 +44,26 @@ hook（如 `Tabs/useTabsKeyboard.ts`、`MessageScroller` 的多个 `message-scro
 
 统一模式：**`props.value !== undefined` 即受控**。受控时只回调、不写内部状态；非受控时写内部信号并照常回调。
 
+`default*` 是**初始种子**，只在初始化时读一次：父级后续改 `default*` 不应覆盖用户已经产生的本地状态。
+因此用 `untrack(() => props.default*)` 声明一次性快照，**不要**写成
+`createSignal(() => props.default*)`——Solid 2 的函数初始化是可写派生信号，父级改 `default*`
+会让它重新派生并覆盖用户写入（Calendar 的 `defaultMonth` 就被 P1-06 点名过，见
+[AUDIT_REPORT.md](../AUDIT_REPORT.md) P1-06）。
+
 ```tsx
-// 默认值用 writable derived signal：源变化时可重新派生，setter 覆盖本地编辑。
-const [internal, setInternal] = createSignal(() => props.defaultValue);
+// 默认值用 untrack 一次性快照：父级后续改 default 不覆盖本地编辑。
+const [internal, setInternal] = createSignal(untrack(() => props.defaultValue));
 const value = () => props.value !== undefined ? props.value : internal();
 
 const setValue = (next: T) => {
-    if (props.value === undefined) setInternal(() => next);
+    if (props.value === undefined) setInternal(next);
     props.onValueChange?.(next);
 };
 ```
 
-不要写成 `createSignal(untrack(() => props.defaultValue))` 来消除
-`STRICT_READ_UNTRACKED`：`untrack` 应留给确实固定不变的一次性快照，默认值不是这种场景。
+`untrack` 只留给确实固定不变的一次性快照（默认值、挂载时注册的 ref 等）；其他响应式 props
+仍应放进跟踪作用域（JSX、memo、effect compute），不能拿 `untrack` 消 `STRICT_READ_UNTRACKED` 的告警。
+非受控状态的写入与 `form.reset()` 等路径都以这份初始快照为准。
 
 变体：
 

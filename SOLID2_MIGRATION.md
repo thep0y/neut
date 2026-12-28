@@ -42,9 +42,13 @@
 - check:solid-apis（solid-js/web、solid-js/store、splitProps、mergeProps、onMount、Dynamic、classList、createTrackedEffect）通过。
 - dev playground / Playwright 示例审计：2026-12-02 的历史快照，不作为当前门禁结论（见 E2E_EXAMPLE_AUDIT.md 文件头）。
 
+## 默认值语义（已统一）
+
+- 所有 `default*` 的初始化统一为 `untrack` 一次性快照（Calendar 的 `defaultMonth` / `defaultSelected` 也不再通过可写派生信号跟随）；`createSignal(() => props.default*)` 会让父级改 default 覆盖用户状态，已废弃该写法。策略见 [docs/architecture.md](./docs/architecture.md) §3，审计背景见 [AUDIT_REPORT.md](./AUDIT_REPORT.md) P1-06 与 §2 判据 11/12。
+- 默认值策略不再列为待办；signal/store 选型仍待排期，见 [SOLID2_FOLLOWUPS.md](./SOLID2_FOLLOWUPS.md)。
+
 ## 已知后续项（不在本次迁移范围）
 
-- 默认值语义：多数 default* 已改为 plain form 一次性初始化，但 Calendar 的 defaultMonth 仍通过可写派生信号跟随；细节见 [AUDIT_REPORT.md](./AUDIT_REPORT.md) P1-06 与 §2 判据 11/12。
 - SSR/hydration：**未闭合（明确暂缓）**；Tabs/Questionnaire 的首屏注册表问题见 AUDIT_REPORT.md P2-32，Toast 的模块级 store 见 P2-36。
 - signal/store 选型审计：见 [SOLID2_FOLLOWUPS.md](./SOLID2_FOLLOWUPS.md)。
 

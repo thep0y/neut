@@ -86,5 +86,6 @@ import {
 - `SelectContent` 关闭态：传入 `items` 且未传 `deferItems` 时会卸载 Portal（label 从 `items` 读取）；
   未传 `items` 时保留常驻以维持选项注册与初始 label；`deferItems` 时首次打开才挂载选项，
   之后常驻并用 `visibility` 隐藏。
+- 高亮项以 presence 形式输出 `data-highlighted`（样式使用 `data-highlighted:bg-accent` 等语义 token）；`aria-selected` 表示已选中，与高亮（焦点位置）是两个独立状态。
 - 键盘：`ArrowUp`/`ArrowDown` 移动高亮，`Enter`/`Space` 选择，`Escape` 关闭，`Tab` 关闭。
 - 点击外部在捕获阶段监听，但**不** `stopPropagation`：外部点击仍会到达真实目标；需要阻断的调用方自行处理。

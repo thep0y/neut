@@ -60,8 +60,9 @@ Sheet                # = Dialog(open/defaultOpen/onOpenChange/lockScroll)
 
 - 上游用 Base UI 的 `data-starting-style` / `data-ending-style` 做进出场;本仓库统一用
   既有 `animate-in` / `animate-out` 工具类 + `onAnimationEnd` 卸载。
-- 上游 `cn-sheet-*` 主题 token 未移植,颜色沿用本仓库 Dialog 的
-  `bg-white dark:bg-neutral-900` / `text-neutral-*` 与 `border`。
+- 上游 `cn-sheet-*` 主题 token 未移植,颜色使用本仓库语义 token:
+  `bg-popover` / `text-popover-foreground` / `text-muted-foreground` 与 `border`
+  (与 Dialog / AlertDialog 一致,随主题 token 切换)。
 - 上游把 `SheetOverlay`/`SheetPortal` 作为内部实现(未导出);本仓库由 `DialogSurface`
   内部承担,同样不单独导出。
 
@@ -72,17 +73,17 @@ Sheet                # = Dialog(open/defaultOpen/onOpenChange/lockScroll)
 **Base UI Dialog 提供、但本仓库 Dialog/Sheet 目前未实现**的能力,需要第三方或后续补齐
 (补齐时应同时惠及 Dialog / AlertDialog / Drawer):
 
-| 能力                                                           | 上游来源       | 现状                                                                   | 未来实现                                                |
-| -------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------- | ------------------------------------------------------- |
-| 焦点陷阱与最终焦点(`initialFocus`/`finalFocus`)                | Base UI Dialog | **已实现**：`DialogSurface` 复用 `useFocusTrap`（Tab 循环 + 关闭还焦） | 如需 `initialFocus`/`finalFocus` 自定义目标，再补 props |
-| Escape 关闭(`closeOnEscape`)                                   | Base UI Dialog | **已实现**：`Dialog` 的 `dismissOnEscape`（默认 true），Sheet 继承     | —                                                       |
-| 背景惰性化(其余内容 `inert` / `aria-hidden`)                   | Base UI Dialog | `aria-modal="true"` + 滚动锁定；**未把背景内容设为 inert**             | 打开时给根内容加 `inert`/`aria-hidden`,关闭时还原       |
-| `onOpenChangeComplete`、`disablePointerDismissal` 等细粒度 API | Base UI Dialog | 仅 `open`/`defaultOpen`/`onOpenChange`/`lockScroll`                    | 按需在 Dialog 上扩展                                    |
-| 嵌套 Dialog 栈、Portal 容器、`keepMounted`                     | Base UI Dialog | 未特殊处理                                                             | 引入 dialog 栈与可配置 portal 容器                      |
+| 能力                                                           | 上游来源       | 现状                                                                                                  | 未来实现                                                |
+| -------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 焦点陷阱与最终焦点(`initialFocus`/`finalFocus`)                | Base UI Dialog | **已实现**：`DialogSurface` 复用 `useFocusTrap`（Tab 循环 + 关闭还焦 + 背景 inert）                   | 如需 `initialFocus`/`finalFocus` 自定义目标，再补 props |
+| Escape 关闭(`closeOnEscape`)                                   | Base UI Dialog | **已实现**：`Dialog` 的 `dismissOnEscape`（默认 true），Sheet 继承                                    | —                                                       |
+| 背景惰性化(其余内容 `inert` / `aria-hidden`)                   | Base UI Dialog | **已实现**：打开时把浮层与 Toaster 之外的 body 宿主子节点设为 `inert`（嵌套引用计数），退场结束后释放 | —                                                       |
+| `onOpenChangeComplete`、`disablePointerDismissal` 等细粒度 API | Base UI Dialog | 仅 `open`/`defaultOpen`/`onOpenChange`/`lockScroll`                                                   | 按需在 Dialog 上扩展                                    |
+| 嵌套 Dialog 栈、Portal 容器、`keepMounted`                     | Base UI Dialog | 未特殊处理                                                                                            | 引入 dialog 栈与可配置 portal 容器                      |
 
-> 结论:Sheet 的贴边、关闭按钮、Escape 关闭、滚动锁定、进出场动画、ARIA 已在本仓库内实现,
-> **未新增任何运行时依赖**;上表剩余的焦点陷阱/焦点还原/背景惰性化属于本仓库 Dialog 的既有缺口,
-> 未来优先在 Dialog 层补齐。
+> 结论:Sheet 的贴边、关闭按钮、Escape 关闭、滚动锁定、进出场动画、ARIA、焦点陷阱与背景惰性化
+> 已在本仓库内实现,**未新增任何运行时依赖**;剩余缺口集中在 `initialFocus`/`finalFocus` 等细粒度
+> API,未来在 Dialog 层按需补齐。
 
 ## 6. 示例
 
