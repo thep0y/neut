@@ -1,4 +1,4 @@
-import { createMemo, createSignal, type Accessor } from "solid-js";
+import { createMemo, createSignal, untrack, type Accessor } from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { createChangeEventDetails } from "~/utils";
 import type { ComboboxOpenChangeReason, ComboboxProps } from "./Combobox.types";
@@ -15,8 +15,10 @@ export interface ComboboxOpenOptions<T> {
  * 面板自身仍可滚动。传 lockScroll={false} 可关闭该行为。
  */
 export function useComboboxOpen<T>(options: ComboboxOpenOptions<T>) {
+  // defaultOpen 只读一次作为初始值：untrack 声明一次性快照，
+  // 父级后续改 default 不覆盖本地开关状态。
   const [internalOpen, setInternalOpen] = createSignal(
-    options.props.defaultOpen ?? false,
+    untrack(() => options.props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     options.props.open !== undefined ? options.props.open : internalOpen(),

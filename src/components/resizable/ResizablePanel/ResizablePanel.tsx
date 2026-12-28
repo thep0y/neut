@@ -1,4 +1,4 @@
-import { createUniqueId, omit, merge } from "solid-js";
+import { createUniqueId, omit, merge, untrack } from "solid-js";
 import { cn, createRefEffect, forwardRef, mergeRefs } from "~/utils";
 import { useResizablePanelGroupContext } from "../resizable.context";
 import { buildPanelStyleText, roundPercent } from "../resizable.utils";
@@ -35,8 +35,10 @@ export function ResizablePanel(props: ResizablePanelProps) {
     "children",
   );
 
-  // 自动 id 只用于引擎/持久化，不回写到 DOM 的 id 属性（只有显式传入才透传）
-  const id = merged.id ?? createUniqueId();
+  // 自动 id 只用于引擎/持久化，不回写到 DOM 的 id 属性（只有显式传入才透传）。
+  // id 在面板生命周期内固定：untrack 声明一次性快照，父级后续改 id 不改变引擎身份，
+  // 也避免组件 body 顶层读响应式 props 触发 STRICT_READ_UNTRACKED。
+  const id = untrack(() => merged.id ?? createUniqueId());
   const { size, register } = useResizablePanel({ ctx, id, local: merged });
 
   return (

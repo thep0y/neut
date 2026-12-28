@@ -1,4 +1,11 @@
-import { createEffect, createMemo, createSignal, omit, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  omit,
+  Show,
+  untrack,
+} from "solid-js";
 import { Portal } from "@solidjs/web";
 import { useSelectContent } from "./useSelectContent";
 import { useSelectKeyboard } from "./useSelectKeyboard";
@@ -67,7 +74,11 @@ export function SelectContent(props: SelectContentProps) {
    * 直接触发浏览器的 "setTimeout handler took 100ms+" 告警。工作应等到用户
    * 真正打开下拉时再做。
    */
-  const [itemsMounted, setItemsMounted] = createSignal(!props.deferItems);
+  // deferItems 只读一次作为初始种子：它决定首次渲染是否挂载选项，父级后续
+  // 改 default 不应重置已挂载的选项树；用 untrack 声明一次性快照。
+  const [itemsMounted, setItemsMounted] = createSignal(
+    untrack(() => !props.deferItems),
+  );
 
   createEffect(
     () => ({
@@ -122,9 +133,10 @@ export function SelectContent(props: SelectContentProps) {
         的注释）。
 
         默认关闭态直接卸载 Portal（canUnmount）；deferItems 时保留常驻，
-        用 visibility/pointer-events 隐藏。SelectItem 通过 onSettled 向 ctx
-        注册 item 元数据，关闭卸载后 ctx.items 会清空，但 labelCache 仍保留
-        最近一次注册的 label，SelectValue 不会退回原始 value。
+        用 visibility/pointer-events 隐藏。SelectItem 在 useSelectItem 的
+        createEffect 里向 ctx 注册/更新 item 元数据（onSettled 只负责卸载时
+        注销），关闭卸载后 ctx.items 会清空，但 labelCache 仍保留最近一次
+        注册的 label，SelectValue 不会退回原始 value。
       */}
         <div
           data-slot="select-content"

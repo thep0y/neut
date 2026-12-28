@@ -1,4 +1,4 @@
-import { createMemo, createSignal, type Accessor } from "solid-js";
+import { createMemo, createSignal, untrack, type Accessor } from "solid-js";
 import {
   clamp,
   defaultFormatNumber,
@@ -61,8 +61,11 @@ export function useNumberInputModel(
     value === null ? "" : (props().format ?? defaultFormatNumber)(value);
 
   const isControlled = () => props().value !== undefined;
+  // defaultValue 是初始种子：untrack 声明只读一次的一次性快照，
+  // 父级后续改 default 不覆盖本地已输入值；reset 也回到这份初始快照。
+  const initialDefaultValue = untrack(() => props().defaultValue ?? null);
   const [internalValue, setInternalValue] = createSignal<number | null>(
-    props().defaultValue ?? null,
+    initialDefaultValue,
   );
   const value = (): number | null =>
     isControlled() ? (props().value ?? null) : internalValue();
@@ -139,7 +142,7 @@ export function useNumberInputModel(
 
   /** 响应原生 form reset：非受控值回到默认值，并丢弃正在编辑的临时状态。 */
   const reset = () => {
-    if (!isControlled()) setInternalValue(props().defaultValue ?? null);
+    if (!isControlled()) setInternalValue(initialDefaultValue);
     setDraft(undefined);
     setRejected(null);
   };

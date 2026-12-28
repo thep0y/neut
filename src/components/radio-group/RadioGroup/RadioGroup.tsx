@@ -1,4 +1,4 @@
-import { Show, createMemo, createSignal, omit } from "solid-js";
+import { Show, createMemo, createSignal, omit, untrack } from "solid-js";
 import { cn, createChangeEventDetails, createRefEffect } from "~/utils";
 import { RadioGroupContext } from "./RadioGroup.context";
 import type {
@@ -33,7 +33,10 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     "children",
   );
 
-  const [internalValue, setInternalValue] = createSignal(props.defaultValue);
+  // defaultValue 是初始种子：untrack 声明只读一次的一次性快照，
+  // 父级后续改 default 不覆盖本地选中项。
+  const initialDefaultValue = untrack(() => props.defaultValue);
+  const [internalValue, setInternalValue] = createSignal(initialDefaultValue);
   const value = createMemo(() =>
     props.value !== undefined ? props.value : internalValue(),
   );
@@ -123,7 +126,7 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     if (!form) return () => observer.disconnect();
     const onReset = () => {
       queueMicrotask(() => {
-        if (props.value === undefined) setInternalValue(props.defaultValue);
+        if (props.value === undefined) setInternalValue(initialDefaultValue);
       });
     };
     form.addEventListener("reset", onReset);

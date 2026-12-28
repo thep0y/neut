@@ -1,4 +1,10 @@
-import { createEffect, createMemo, createSignal, omit } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  omit,
+  untrack,
+} from "solid-js";
 import { ChevronDown } from "@lucide/solid";
 import { Calendar } from "~/components/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "~/components/popover";
@@ -77,9 +83,10 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
     "nextMonthLabel",
   );
 
-  // defaultValue 只读一次作为初始值；null 是受控空值，undefined 才是非受控。
+  // defaultValue 只读一次作为初始值：untrack 声明一次性快照，父级后续改
+  // default 不覆盖本地选择；null 是受控空值，undefined 才是非受控。
   const [internalValue, setInternalValue] = createSignal<Date | null>(
-    props.defaultValue ?? null,
+    untrack(() => props.defaultValue ?? null),
   );
   const [open, setOpen] = createSignal(false);
   const isControlled = () => props.value !== undefined;
@@ -99,8 +106,6 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
   );
   const navLabels = createMemo(() => navLabelsFor(localeCode()));
 
-  // 文档默认值：调用方原样透传可选 prop（`placeholder={props.placeholder}`）时
-  // 可能是显式 undefined，这里统一归一
   // month 由 DatePicker 自己维护：用户翻月只改 month，选值或外部 value 变化时
   // 再把 month 对齐到新日期；不再依赖 Calendar 的 defaultMonth 快照。
   // month 是“随 value 派生、可被用户翻月覆盖”的派生-写回状态：
@@ -113,6 +118,8 @@ export function DatePicker(props: DatePickerProps): JSX.Element {
     },
   );
 
+  // 文档默认值：调用方原样透传可选 prop（`placeholder={props.placeholder}`）时
+  // 可能是显式 undefined，这里统一归一
   const placeholder = () => props.placeholder ?? placeholderFor(localeCode());
 
   // 按 locale 缓存 formatter；不要每次 displayText 求值都新建 Intl 对象。

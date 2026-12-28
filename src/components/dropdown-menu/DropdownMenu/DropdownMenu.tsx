@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  untrack,
 } from "solid-js";
 import {
   useEscapeLayer,
@@ -31,9 +32,10 @@ const MENU_POPUP_SELECTOR =
  * 与 ContextMenu 的区别：锚点是触发器元素（不是鼠标坐标），通过点击/键盘打开。
  */
 export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
-  // 默认开关只读一次作为初始值，setter 覆盖成本地状态。
+  // 默认开关只读一次作为初始值：untrack 声明一次性快照，
+  // 父级后续改 defaultOpen 不覆盖本地开关状态（setter 覆盖成本地状态）。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

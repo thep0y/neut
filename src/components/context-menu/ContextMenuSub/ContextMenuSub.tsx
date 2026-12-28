@@ -29,9 +29,10 @@ export function ContextMenuSub(props: ContextMenuSubProps): JSX.Element {
   const root = useContextMenuContext("ContextMenuSub");
   const parentPopup = useContextMenuPopup("ContextMenuSub");
 
-  // 默认开关只读一次作为初始值，setter 覆盖本地状态。
+  // 默认开关只读一次作为初始值：untrack 声明一次性快照，
+  // 父级后续改 defaultOpen 不覆盖本地开关状态（setter 覆盖本地状态）。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),

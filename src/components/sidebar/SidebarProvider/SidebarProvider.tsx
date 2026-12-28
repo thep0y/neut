@@ -5,6 +5,7 @@ import {
   onSettled,
   omit,
   merge,
+  untrack,
 } from "solid-js";
 import type { SidebarProviderProps } from "./SidebarProvider.types";
 import {
@@ -43,8 +44,11 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
   );
 
   // 内部状态；是否受控只看 merged.open 是否存在（见 setOpen）。
-  // defaultOpen 只读一次作为初始值，setter 覆盖成本地开关状态。
-  const [_open, _setOpen] = createSignal(props.defaultOpen ?? true);
+  // defaultOpen 只读一次作为初始值：untrack 声明一次性快照，
+  // 父级后续改 default 不覆盖本地开关状态（setter 覆盖成本地开关状态）。
+  const [_open, _setOpen] = createSignal(
+    untrack(() => props.defaultOpen ?? true),
+  );
   const open = createMemo(() => merged.open ?? _open());
 
   const setOpen = (value: boolean | ((value: boolean) => boolean)) => {
@@ -111,7 +115,7 @@ export const SidebarProvider = (props: SidebarProviderProps) => {
           ...merged.style,
         }}
         class={cn(
-          "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-neutral-50 dark:has-data-[variant=inset]:bg-neutral-900",
+          "group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar",
           merged.class,
         )}
         {...others}

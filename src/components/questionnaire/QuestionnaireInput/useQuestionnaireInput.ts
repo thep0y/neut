@@ -15,7 +15,7 @@ import {
 
 interface Options {
   type: Accessor<string>;
-  defaultValue: string | undefined;
+  defaultValue: Accessor<string | undefined>;
   value: Accessor<string | undefined>;
   disabled: Accessor<boolean | undefined>;
   onChange?: (
@@ -32,9 +32,11 @@ export function useQuestionnaireInput(options: Options) {
   const item = useQuestionnaireItemContext("QuestionnaireInput");
   const id = createUniqueId();
   const [input, setInput] = createSignal<HTMLInputElement>();
-  // 默认填充值只读一次作为初始值，允许本地编辑覆盖。
+  // 默认填充值只读一次作为初始种子：untrack 声明一次性快照，允许本地编辑覆盖，
+  // 父级后续改 default 不覆盖本地编辑结果（accessor 避免组件 body 直接读 props）。
+  const initialDefaultValue = untrack(() => options.defaultValue());
   const [internalFilled, setInternalFilled] = createSignal(
-    hasText(options.defaultValue),
+    hasText(initialDefaultValue),
   );
   const [resetSeen, setResetSeen] = createSignal(0);
 
@@ -78,11 +80,10 @@ export function useQuestionnaireInput(options: Options) {
       if (state.version === state.seen) return;
       setResetSeen(state.version);
       if (!state.controlled) {
-        const defaultValue = options.defaultValue;
-        setInternalFilled(hasText(defaultValue));
+        setInternalFilled(hasText(initialDefaultValue));
         // 清空后的输入框已被 form="" 排除在表单外，浏览器原生 reset 不会
         // 重置它，必须手动把 DOM 值拉回 defaultValue 才能与内部状态一致。
-        if (state.element) state.element.value = defaultValue ?? "";
+        if (state.element) state.element.value = initialDefaultValue ?? "";
         return;
       }
       // 受控值在 reset 后通常没变，JSX 不会重新赋值；显式把 DOM 拉回
@@ -122,6 +123,7 @@ export function useQuestionnaireInput(options: Options) {
     isDisabled,
     invalid: item.invalid,
     controlled,
+    defaultValue: () => initialDefaultValue,
     name: () => (selected() ? item.name : undefined),
     formValue: () => (selected() ? undefined : ""),
     ariaKeyShortcuts: () =>
@@ -132,7 +134,7 @@ export function useQuestionnaireInput(options: Options) {
         null,
         !isDisabled() && filled() && selected(),
       ),
-      defaultValue: controlled() ? undefined : options.defaultValue,
+      defaultValue: controlled() ? undefined : initialDefaultValue,
       disabled: isDisabled(),
       form: selected() ? undefined : "",
       id,

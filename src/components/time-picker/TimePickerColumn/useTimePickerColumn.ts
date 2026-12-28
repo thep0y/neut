@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  untrack,
 } from "solid-js";
 import { useTimePickerContext } from "../TimePicker/TimePicker.context";
 import type {
@@ -100,8 +101,13 @@ export function useTimePickerColumn(props: () => TimePickerColumnProps) {
 
   const attachList = (element: HTMLElement) => {
     setListElement(element);
-    const unregister = ctx.registerColumn(props().unit, element);
-    const onFocus = () => ctx.setActiveUnit(props().unit);
+    // attachList 由 createRefEffect 在 effect apply 阶段调用，处于未跟踪作用域：
+    // 直接读 props().unit 会触发 STRICT_READ_UNTRACKED。列在挂载时按当时的 unit
+    // 注册、卸载时注销，unit 在列实例生命周期内视为固定，因此用 untrack 显式
+    // 声明一次性快照（options/selected 仍由响应式 props().unit 派生）。
+    const unit = untrack(() => props().unit);
+    const unregister = ctx.registerColumn(unit, element);
+    const onFocus = () => ctx.setActiveUnit(unit);
 
     element.addEventListener("keydown", onKeyDown);
     element.addEventListener("focus", onFocus);

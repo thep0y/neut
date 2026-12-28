@@ -1,4 +1,4 @@
-import { createMemo, createSignal, omit, merge } from "solid-js";
+import { createMemo, createSignal, omit, merge, untrack } from "solid-js";
 import {
   callEventHandler,
   cn,
@@ -25,8 +25,10 @@ export function Toggle(props: ToggleProps): JSX.Element {
     "children",
   );
 
+  // defaultPressed 是初始种子：untrack 声明只读一次的一次性快照，
+  // 父级后续改 default 不覆盖本地按下状态。
   const [internalPressed, setInternalPressed] = createSignal(
-    props.defaultPressed ?? false,
+    untrack(() => props.defaultPressed ?? false),
   );
   const pressed = createMemo(() =>
     merged.pressed !== undefined ? merged.pressed : internalPressed(),
