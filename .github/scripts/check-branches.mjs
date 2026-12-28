@@ -72,15 +72,15 @@ const UNREACHABLE = new Map([
     "ContextMenuContent 只在 trigger 存在并产生锚点后渲染；trigger()?.id 的 undefined 侧是防御性回退，正常路径不可达",
   ],
   [
-    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:58",
+    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:62",
     "SSR 守卫：typeof document === undefined 只在服务端成立，jsdom 恒有 document",
   ],
   [
-    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:60",
+    "src/components/sidebar/SidebarProvider/SidebarProvider.tsx:64",
     "https 分支只在 HTTPS 部署出现；jsdom 的 location.protocol 固定为 http:，测试环境不可达",
   ],
   [
-    "src/components/questionnaire/QuestionnaireInput/QuestionnaireInput.tsx:57",
+    "src/components/questionnaire/QuestionnaireInput/QuestionnaireInput.tsx:59",
     "Input 的 onChange 对文本/数字都回调值而非 Event；Event 分支是兼容旧签名的防御代码，当前组件内不可达",
   ],
   [
@@ -119,10 +119,10 @@ const UNREACHABLE = new Map([
     "import.meta.env.PROD 被 Vite 在转换期静态替换，测试环境恒为 DEV，生产侧在测试里不可达",
   ],
   [
-    "src/components/popover/Popover/Popover.tsx:84",
+    "src/components/popover/Popover/Popover.tsx:87",
     "纵深防御：Popover 作为状态所有者在 openPopover 上自守 disabled，不依赖调用方先检查；触发器侧同名守卫已被用例覆盖",
   ],
-  ["src/components/popover/Popover/Popover.tsx:93", "同上（togglePopover）"],
+  ["src/components/popover/Popover/Popover.tsx:96", "同上（togglePopover）"],
   [
     "src/components/popover/PopoverTrigger/usePopoverTrigger.ts:22",
     "默认 Button disabled 后原生 click 不派发；守卫只防御忽略 disabled 的自定义 component",

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Slider } from "~/components/slider/Slider";
 import { SliderControl } from "~/components/slider/SliderControl";
 import { SliderThumb } from "~/components/slider/SliderThumb";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /** 取根元素 */
 function root(container: HTMLElement): HTMLElement {
@@ -229,5 +229,29 @@ describe("Slider - 默认值与数值精度", () => {
     fireEvent.keyDown(thumb, { key: "ArrowRight" });
     flush();
     expect(thumb).toHaveAttribute("aria-valuenow", "0.75");
+  });
+});
+
+describe("Slider - 响应式默认值快照（回归）", () => {
+  it("父级用 signal 传 defaultValue：初值生效，后续改 default 不覆盖本地拖动结果", () => {
+    const [defaultValue, setDefaultValue] = createSignal<number[]>([20, 60]);
+    const { container } = render(() => (
+      <Slider defaultValue={defaultValue()} aria-label="价格区间" />
+    ));
+
+    flush();
+    expect(thumbs(container)).toHaveLength(2);
+    expect(thumbs(container)[0]).toHaveAttribute("aria-valuenow", "20");
+
+    fireEvent.keyDown(thumbs(container)[0]!, { key: "ArrowRight" });
+    flush();
+    expect(thumbs(container)[0]).toHaveAttribute("aria-valuenow", "21");
+
+    setDefaultValue([40, 80]);
+    flush();
+
+    expect(thumbs(container)).toHaveLength(2);
+    expect(thumbs(container)[0]).toHaveAttribute("aria-valuenow", "21");
+    expect(thumbs(container)[1]).toHaveAttribute("aria-valuenow", "60");
   });
 });

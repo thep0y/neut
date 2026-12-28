@@ -105,6 +105,25 @@ describe("Drawer - 基础状态", () => {
     expect(stateOf("show-state")).toBe("true");
   });
 
+  it("父级用 signal 传 defaultOpen：初值生效，后续改 default 不覆盖本地开关状态", () => {
+    const [defaultOpen, setDefaultOpen] = createSignal(true);
+    render(() => (
+      <Drawer defaultOpen={defaultOpen()}>
+        <Probe />
+      </Drawer>
+    ));
+    flush();
+    expect(stateOf("open-state")).toBe("true");
+    flush();
+    expect(stateOf("show-state")).toBe("true");
+
+    setDefaultOpen(false);
+    flush();
+
+    expect(stateOf("open-state")).toBe("true");
+    expect(stateOf("show-state")).toBe("true");
+  });
+
   it("contentId 带固定前缀，供 Trigger 的 aria-controls 引用", () => {
     renderDrawer();
 

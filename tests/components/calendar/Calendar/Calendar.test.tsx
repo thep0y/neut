@@ -229,6 +229,43 @@ describe("Calendar - single 模式", () => {
     );
   });
 
+  it("父级用 signal 传 defaultSelected：初值生效，后续改 default 不覆盖本地选中项", () => {
+    const [defaultSelected, setDefaultSelected] =
+      createSignal<CalendarSelected>(new Date(2024, 5, 10));
+    render(() => (
+      <Calendar
+        defaultMonth={JUNE_2024}
+        defaultSelected={defaultSelected()}
+        locale="en-US"
+      />
+    ));
+
+    flush();
+    expect(dayButton(new Date(2024, 5, 10))).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    fireEvent.click(dayButton(new Date(2024, 5, 12))!);
+    flush();
+    expect(dayButton(new Date(2024, 5, 12))).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    setDefaultSelected(new Date(2024, 5, 20));
+    flush();
+
+    expect(dayButton(new Date(2024, 5, 12))).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(dayButton(new Date(2024, 5, 20))).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+
   it("选中时带 data-selected-single（驱动主色样式）", () => {
     renderCalendar({ defaultSelected: new Date(2024, 5, 10) });
 

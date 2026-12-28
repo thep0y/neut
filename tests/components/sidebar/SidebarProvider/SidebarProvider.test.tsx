@@ -150,6 +150,26 @@ describe("SidebarProvider - 非受控状态", () => {
     );
   });
 
+  it("父级用 signal 传 defaultOpen：初值生效，后续改 default 不覆盖本地开关状态", () => {
+    const [defaultOpen, setDefaultOpen] = createSignal(false);
+    const Consumer = () => {
+      const ctx = useSidebar();
+      return <span data-testid="state">{ctx.state()}</span>;
+    };
+    render(() => (
+      <SidebarProvider defaultOpen={defaultOpen()}>
+        <Consumer />
+      </SidebarProvider>
+    ));
+    flush();
+    expect(probeValue()).toBe("collapsed");
+
+    setDefaultOpen(true);
+    flush();
+
+    expect(probeValue()).toBe("collapsed");
+  });
+
   it("点击 toggle 在 expanded 与 collapsed 之间切换内部状态", () => {
     renderProvider();
 

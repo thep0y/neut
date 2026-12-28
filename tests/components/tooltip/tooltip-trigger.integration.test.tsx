@@ -4,7 +4,7 @@ import { Tooltip } from "~/components/tooltip/Tooltip/Tooltip";
 import { TooltipContent } from "~/components/tooltip/TooltipContent/TooltipContent";
 import { TooltipTrigger } from "~/components/tooltip/TooltipTrigger/TooltipTrigger";
 import type { TooltipChangeEventDetails } from "~/components/tooltip/Tooltip/Tooltip.types";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * Tooltip 的开关时序测试。
@@ -92,6 +92,26 @@ describe("Tooltip - 初始状态与 ARIA", () => {
     expect(trigger()).toHaveAttribute("data-state", "open");
     flush();
     expect(trigger()).toHaveAttribute("aria-describedby", content()!.id);
+  });
+
+  it("父级用 signal 传 defaultOpen：初值生效，后续改 default 不覆盖本地开关状态", () => {
+    const [defaultOpen, setDefaultOpen] = createSignal(true);
+    render(() => (
+      <Tooltip defaultOpen={defaultOpen()}>
+        <TooltipTrigger>悬停我</TooltipTrigger>
+        <TooltipContent>提示内容</TooltipContent>
+      </Tooltip>
+    ));
+
+    flush();
+    expect(content()).toBeInTheDocument();
+    expect(trigger()).toHaveAttribute("data-state", "open");
+
+    setDefaultOpen(false);
+    flush();
+
+    expect(content()).toBeInTheDocument();
+    expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
   it("调用方已有的 aria-describedby 与 tooltip id 合并", () => {

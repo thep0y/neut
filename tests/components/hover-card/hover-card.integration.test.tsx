@@ -4,7 +4,7 @@ import { HoverCard } from "~/components/hover-card/HoverCard/HoverCard";
 import { HoverCardContent } from "~/components/hover-card/HoverCardContent/HoverCardContent";
 import { HoverCardTrigger } from "~/components/hover-card/HoverCardTrigger/HoverCardTrigger";
 import type { HoverCardChangeEventDetails } from "~/components/hover-card/hover-card.types";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * HoverCard 的开关时序测试。
@@ -171,6 +171,25 @@ describe("HoverCard - 初始状态与 ARIA", () => {
     expect(trigger()).toHaveAttribute("data-popup-open", "");
     flush();
     expect(trigger()).toHaveAttribute("aria-describedby", content()!.id);
+  });
+
+  it("父级用 signal 传 defaultOpen：初值生效，后续改 default 不覆盖本地开关状态", () => {
+    const [defaultOpen, setDefaultOpen] = createSignal(true);
+    render(() => (
+      <HoverCard defaultOpen={defaultOpen()}>
+        <HoverCardTrigger>悬停我</HoverCardTrigger>
+        <HoverCardContent>卡片内容</HoverCardContent>
+      </HoverCard>
+    ));
+    flush();
+    expect(content()).toBeInTheDocument();
+    expect(trigger()).toHaveAttribute("data-state", "open");
+
+    setDefaultOpen(false);
+    flush();
+
+    expect(content()).toBeInTheDocument();
+    expect(trigger()).toHaveAttribute("data-state", "open");
   });
 
   it("默认渲染 <a> 标签", () => {

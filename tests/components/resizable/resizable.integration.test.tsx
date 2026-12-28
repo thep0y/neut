@@ -287,6 +287,42 @@ describe("ResizablePanel", () => {
     expect(panel).not.toHaveAttribute("id");
   });
 
+  it("父级用 signal 传 id/defaultSize：初值生效，后续改 default 不覆盖本地布局，且不触发未跟踪读取", async () => {
+    const [id, setId] = createSignal("a");
+    const [defaultSize, setDefaultSize] = createSignal(30);
+    const { container } = render(() => (
+      <ResizablePanelGroup>
+        <ResizablePanel id={id()} defaultSize={defaultSize()}>
+          面板 A
+        </ResizablePanel>
+        <ResizableHandle aria-label="调整" />
+        <ResizablePanel id="b" defaultSize={70}>
+          面板 B
+        </ResizablePanel>
+      </ResizablePanelGroup>
+    ));
+    await flushInit();
+    const panel = container.querySelector(
+      '[data-slot="resizable-panel"]',
+    ) as HTMLElement;
+
+    flush();
+    expect(panel).toHaveAttribute("data-panel-id", "a");
+    flush();
+    expect(panel).toHaveAttribute("data-panel-size", "30");
+    flush();
+    expect(panel).toHaveAttribute("id", "a");
+
+    setId("renamed");
+    setDefaultSize(80);
+    flush();
+    flush();
+
+    // id / defaultSize 都是初始化时的快照：父级后续改 default 不改变引擎身份与本地布局。
+    expect(panel).toHaveAttribute("data-panel-id", "a");
+    expect(panel).toHaveAttribute("data-panel-size", "30");
+  });
+
   it("未指定 defaultSize 时 fallback 权重为 1", () => {
     const { container } = render(() => (
       <ResizablePanelGroup>

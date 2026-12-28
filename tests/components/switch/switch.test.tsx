@@ -714,3 +714,25 @@ describe("Switch - 表单 reset 与事件接线（回归）", () => {
     expect(hiddenInput().checked).toBe(true);
   });
 });
+
+describe("Switch - 响应式默认值快照（回归）", () => {
+  it("父级用 signal 传 defaultChecked：初值生效，后续改 default 不覆盖本地勾选状态", () => {
+    const [defaultChecked, setDefaultChecked] = createSignal(true);
+    render(() => <Switch defaultChecked={defaultChecked()} />);
+    flush();
+
+    expect(sw()).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.click(sw());
+    flush();
+    expect(sw()).toHaveAttribute("aria-checked", "false");
+
+    setDefaultChecked(false);
+    flush();
+    setDefaultChecked(true);
+    flush();
+
+    expect(sw()).toHaveAttribute("aria-checked", "false");
+    expect(hiddenInput().checked).toBe(false);
+  });
+});

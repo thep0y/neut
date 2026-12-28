@@ -5,7 +5,7 @@ import {
   type TimePickerStateProps,
   useTimePickerContext,
 } from "~/components/time-picker/TimePicker/TimePicker.context";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * `createTimePickerState` 是 TimePicker 的唯一状态源：受控/非受控值、派生配置、
@@ -508,5 +508,34 @@ describe("useTimePickerContext", () => {
     ).toThrow("<TimePickerColumn> 必须渲染在 <TimePicker> 内部");
 
     spy.mockRestore();
+  });
+});
+
+describe("createTimePickerState - 响应式默认值快照（回归）", () => {
+  it("父级用 signal 传 defaultValue：初值生效，后续改 default 不覆盖本地时间", () => {
+    const [defaultValue, setDefaultValue] = createSignal(
+      new Date(2024, 0, 1, 9, 5),
+    );
+    const props = {
+      get defaultValue() {
+        return defaultValue();
+      },
+    } as TimePickerStateProps;
+    const state = createTimePickerState(props);
+    flush();
+
+    expect(state.value()?.getHours()).toBe(9);
+    expect(state.value()?.getMinutes()).toBe(5);
+
+    state.setUnitValue("minute", 45, { reason: "option-press" });
+    flush();
+    expect(state.value()?.getMinutes()).toBe(45);
+
+    setDefaultValue(new Date(2024, 0, 2, 20, 30));
+    flush();
+
+    expect(state.value()?.getDate()).toBe(1);
+    expect(state.value()?.getHours()).toBe(9);
+    expect(state.value()?.getMinutes()).toBe(45);
   });
 });

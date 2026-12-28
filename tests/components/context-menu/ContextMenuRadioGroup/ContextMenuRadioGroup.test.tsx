@@ -68,6 +68,31 @@ describe("ContextMenuRadioGroup - 非受控与受控", () => {
     expect(items[1]).toHaveAttribute("data-checked", "");
   });
 
+  it("父级用 signal 传 defaultValue：初值生效，后续改 default 不覆盖本地选中项", async () => {
+    const [defaultValue, setDefaultValue] = createSignal("b");
+    renderOpenMenu(() => (
+      <ContextMenuRadioGroup defaultValue={defaultValue()}>
+        <ContextMenuRadioItem value="a">浅色</ContextMenuRadioItem>
+        <ContextMenuRadioItem value="b">深色</ContextMenuRadioItem>
+      </ContextMenuRadioGroup>
+    ));
+    flush();
+    expect(radioItems()[1]).toHaveAttribute("aria-checked", "true");
+
+    await waitForMount();
+    fireEvent.click(radioItems()[0]!);
+    flush();
+    expect(radioItems()[0]).toHaveAttribute("aria-checked", "true");
+
+    setDefaultValue("a");
+    flush();
+    setDefaultValue("b");
+    flush();
+
+    expect(radioItems()[0]).toHaveAttribute("aria-checked", "true");
+    expect(radioItems()[1]).toHaveAttribute("aria-checked", "false");
+  });
+
   it("非受控下点击另一项写内部状态并回调", async () => {
     const onValueChange = vi.fn();
     renderOpenMenu(() => (

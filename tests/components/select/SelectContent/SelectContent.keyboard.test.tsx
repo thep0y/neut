@@ -42,9 +42,9 @@ async function renderOpen(
 const items = () =>
   Array.from(document.querySelectorAll<HTMLElement>('[role="option"]'));
 
-/** 高亮用类名表达（与 select.integration.test.tsx 的判定一致） */
+/** 高亮以 presence 形式输出 data-highlighted（与 select.integration.test.tsx 的判定一致） */
 const highlighted = () =>
-  items().find((el) => el.className.includes("bg-neutral-100")) ?? null;
+  items().find((el) => el.hasAttribute("data-highlighted")) ?? null;
 
 afterEach(() => {
   vi.restoreAllMocks();

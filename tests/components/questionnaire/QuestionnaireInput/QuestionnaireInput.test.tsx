@@ -357,3 +357,37 @@ describe("QuestionnaireInput - 属性透传", () => {
     );
   });
 });
+
+describe("QuestionnaireInput - 响应式默认值快照（回归）", () => {
+  it("父级用 signal 传 defaultValue：初值生效，后续改 default 不覆盖本地编辑", () => {
+    const [defaultValue, setDefaultValue] = createSignal("初始答案");
+    render(() => (
+      <Questionnaire>
+        <QuestionnaireItem name="q1">
+          <QuestionnaireInput
+            aria-label="自由作答"
+            defaultValue={defaultValue()}
+          />
+        </QuestionnaireItem>
+      </Questionnaire>
+    ));
+    flush();
+
+    expect(input().value).toBe("初始答案");
+    expect(input()).toHaveAttribute("data-filled");
+    expect(input()).toHaveAttribute("name", "q1");
+
+    fireEvent.change(input(), { target: { value: "本地编辑" } });
+    flush();
+    expect(input().value).toBe("本地编辑");
+
+    setDefaultValue("新的默认值");
+    flush();
+    flush();
+
+    expect(input().value).toBe("本地编辑");
+    expect(input()).toHaveAttribute("data-filled");
+    expect(input()).toHaveAttribute("name", "q1");
+    expect(input().defaultValue).toBe("初始答案");
+  });
+});

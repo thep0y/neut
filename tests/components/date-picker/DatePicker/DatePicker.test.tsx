@@ -1,7 +1,7 @@
 import { render } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { DatePicker } from "~/components/date-picker/DatePicker/DatePicker";
-import { flush } from "solid-js";
+import { createSignal, flush } from "solid-js";
 
 /**
  * DatePicker 的渲染与展示文本：底层是 Popover + Calendar 的组合，
@@ -170,5 +170,26 @@ describe("DatePicker - style 透传（回归）", () => {
     expect(trigger.style.color).toBe("blue");
     flush();
     expect(trigger.className).toContain("w-53");
+  });
+});
+
+describe("DatePicker - 响应式默认值快照（回归）", () => {
+  it("父级用 signal 传 defaultValue：初值生效，后续改 default 不覆盖本地日期", () => {
+    const [defaultValue, setDefaultValue] = createSignal<Date | null>(
+      APRIL_29_2025,
+    );
+    const { container } = render(() => (
+      <DatePicker defaultValue={defaultValue()} locale="en-US" />
+    ));
+    const trigger = triggerOf(container);
+
+    flush();
+    expect(trigger.textContent).toContain("April 29, 2025");
+
+    setDefaultValue(new Date(2025, 5, 15));
+    flush();
+
+    expect(trigger.textContent).toContain("April 29, 2025");
+    expect(trigger.textContent).not.toContain("June");
   });
 });

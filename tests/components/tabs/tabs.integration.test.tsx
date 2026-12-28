@@ -382,6 +382,34 @@ describe("Tabs 键盘导航（集成）", () => {
       expect(getByText("password-panel")).toBeInTheDocument();
     });
 
+    it("非受控模式下父级改 defaultValue 不覆盖本地激活项", async () => {
+      const [defaultValue, setDefaultValue] = createSignal("account");
+      const { getAllByRole, getByText, queryByText } = render(() => (
+        <Tabs defaultValue={defaultValue()}>
+          <TabsList>
+            <TabsTrigger value="account">account</TabsTrigger>
+            <TabsTrigger value="password">password</TabsTrigger>
+            <TabsTrigger value="profile">profile</TabsTrigger>
+          </TabsList>
+          <TabsContent value="account">account-panel</TabsContent>
+          <TabsContent value="password">password-panel</TabsContent>
+          <TabsContent value="profile">profile-panel</TabsContent>
+        </Tabs>
+      ));
+      flush();
+      expect(getByText("account-panel")).toBeInTheDocument();
+
+      const user = userEvent.setup();
+      await user.click(getAllByRole("tab")[1]!);
+      flush();
+      expect(getByText("password-panel")).toBeInTheDocument();
+
+      setDefaultValue("profile");
+      flush();
+      expect(getByText("password-panel")).toBeInTheDocument();
+      expect(queryByText("profile-panel")).not.toBeInTheDocument();
+    });
+
     it("受控模式下点击只回调，内部状态不变（面板不切换）", async () => {
       const onValueChange = vi.fn();
       const { getAllByRole, getByText, queryByText } = renderTabs({

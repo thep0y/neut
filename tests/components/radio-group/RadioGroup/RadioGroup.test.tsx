@@ -141,6 +141,28 @@ describe("RadioGroup - 受控与非受控", () => {
     expect(getByTestId("value").textContent).toBe("b");
   });
 
+  it("父级用 signal 传 defaultValue：初值生效，后续改 default 不覆盖本地选中项", () => {
+    const [defaultValue, setDefaultValue] = createSignal("a");
+    const { getByTestId } = render(() => (
+      <RadioGroup defaultValue={defaultValue()}>
+        <Probe />
+      </RadioGroup>
+    ));
+    flush();
+    expect(getByTestId("value").textContent).toBe("a");
+
+    getByTestId("set").click();
+    flush();
+    expect(getByTestId("value").textContent).toBe("b");
+
+    setDefaultValue("b");
+    flush();
+    setDefaultValue("a");
+    flush();
+
+    expect(getByTestId("value").textContent).toBe("b");
+  });
+
   it("非受控：没有 defaultValue 时是 null", () => {
     const { getByTestId } = render(() => (
       <RadioGroup>
