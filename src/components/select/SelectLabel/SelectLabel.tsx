@@ -6,7 +6,7 @@ export function SelectLabel(props: LabelProps) {
     <Label
       {...props}
       class={cn(
-        "px-2 py-1.5 text-xs font-medium text-neutral-500",
+        "px-2 py-1.5 text-xs font-medium text-muted-foreground",
         props.class,
       )}
     />

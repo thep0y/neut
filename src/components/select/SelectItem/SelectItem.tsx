@@ -40,6 +40,7 @@ export function SelectItem(props: SelectItemProps) {
       role="option"
       tabindex={-1}
       data-value={String(props.value)}
+      data-highlighted={isActive() ? "" : undefined}
       aria-selected={dataBoolean(isSelected())}
       aria-disabled={
         props.disabled === undefined
@@ -49,8 +50,7 @@ export function SelectItem(props: SelectItemProps) {
             : "false"
       }
       class={cn(
-        "relative flex cursor-pointer select-none items-center rounded-sm py-1.5 pl-2 pr-6 text-sm outline-none",
-        isActive() && "bg-neutral-100 dark:bg-neutral-800",
+        "relative flex cursor-pointer select-none items-center rounded-sm py-1.5 pl-2 pr-6 text-sm outline-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
         props.disabled && "pointer-events-none opacity-50",
         props.class,
       )}
