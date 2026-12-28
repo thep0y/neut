@@ -3,6 +3,7 @@ import {
   createMemo,
   createSignal,
   createUniqueId,
+  untrack,
 } from "solid-js";
 import { useScrollLock } from "~/hooks";
 import { createChangeEventDetails } from "~/utils";
@@ -30,9 +31,11 @@ import type { JSX } from "@solidjs/web";
  * ```
  */
 export function Popover(props: PopoverProps): JSX.Element {
-  // 默认开关只读一次作为初始值，setter 覆盖成本地状态。
+  // defaultOpen 只是初始种子：父级后续变化不应覆盖本地状态。
+  // 组件 body 不是追踪域，直接读响应式 props 会触发 STRICT_READ_UNTRACKED；
+  // 这里显式 untrack 声明“只取一次”。
   const [internalOpen, setInternalOpen] = createSignal(
-    props.defaultOpen ?? false,
+    untrack(() => props.defaultOpen ?? false),
   );
   const open = createMemo(() =>
     props.open !== undefined ? props.open : internalOpen(),
@@ -94,7 +97,8 @@ export function Popover(props: PopoverProps): JSX.Element {
     commit(!open(), reason, event);
   };
 
-  const contentId = `popover-${createUniqueId()}`;
+  const autoContentId = `popover-${createUniqueId()}`;
+  const [contentIdOverride, setContentIdOverride] = createSignal<string>();
   const [titleId, setTitleId] = createSignal<string>();
   const [descriptionId, setDescriptionId] = createSignal<string>();
 
@@ -102,7 +106,12 @@ export function Popover(props: PopoverProps): JSX.Element {
     open,
     disabled,
     modal,
-    contentId,
+    // 对外保持 `contentId: string` 的既有形态：getter 在 JSX/外部读取时
+    // 追踪 override 信号，自定义内容 id 变化时 trigger/content 自动联动。
+    get contentId() {
+      return contentIdOverride() ?? autoContentId;
+    },
+    setContentIdOverride,
     titleId,
     setTitleId,
     descriptionId,

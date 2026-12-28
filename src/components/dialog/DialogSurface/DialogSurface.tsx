@@ -5,7 +5,7 @@ import { DialogOverlay } from "../DialogOverlay";
 import { DialogContentContext } from "../DialogContent/DialogContent.context";
 import { useDialogContext } from "../Dialog";
 import { callEventHandler, dataBoolean } from "~/utils";
-import { useDialogFocus } from "./useDialogFocus";
+import { useFocusTrap } from "~/hooks";
 
 export function DialogSurface(props: DialogSurfaceProps) {
   const { show, open, setSurface, hasExternalOverlay } = useDialogContext();
@@ -26,9 +26,10 @@ export function DialogSurface(props: DialogSurfaceProps) {
     "onAnimationEnd",
   );
 
-  // 焦点陷阱跟随“真正卸载”的 show，而不是 open：退场动画期间 surface 仍可见、
-  // aria-modal 仍成立，不能让焦点在 open=false 的瞬间就归还。
-  const { handleKeyDown } = useDialogFocus(show);
+  // 焦点陷阱与背景 inert 跟随“真正卸载”的 show，而不是 open：退场动画期间
+  // surface 仍可见、aria-modal 仍成立，不能让焦点在 open=false 的瞬间就归还、
+  // 背景提前恢复可交互（否则退场动画期间用户能点到遮罩下的按钮）。
+  const { handleKeyDown } = useFocusTrap(show, { inertBackground: true });
 
   const [titleID, setTitleID] = createSignal<string>();
   const [descriptionID, setDescriptionID] = createSignal<string>();
