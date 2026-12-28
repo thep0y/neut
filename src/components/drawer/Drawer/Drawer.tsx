@@ -6,6 +6,7 @@ import {
   untrack,
 } from "solid-js";
 import { useEscapeLayer, usePresence, useScrollLock } from "~/hooks";
+import { useModalInert } from "~/hooks/modal-inert";
 import { createChangeEventDetails, isInsideFloatingLayer } from "~/utils";
 import { DrawerContext } from "./Drawer.context";
 import type { DrawerChangeReason, DrawerProps } from "./Drawer.types";
@@ -34,6 +35,30 @@ export function Drawer(props: DrawerProps): JSX.Element {
   });
 
   const modal = createMemo(() => props.modal ?? true);
+
+  // 受控打开/外部置 false 时没有 trigger 可还；打开前焦点快照作为兜底。
+  // SSR 下组件体没有 document：这里只声明，赋值放到下面 effect apply（仅客户端）。
+  let previouslyFocused: HTMLElement | undefined;
+
+  // 打开前的焦点必须在 acquire inert 之前记录：真实浏览器把背景设为 inert 时
+  // 会把焦点移回 body，晚读只能读到 body，触发器已移除时就无法还原打开前元素。
+  // 这个 effect 创建在 useModalInert 之前；关闭时的兜底还焦仍由下面创建在其后的
+  // effect 执行，保证先释放 inert 再还焦。
+  createEffect(
+    () => open(),
+    (isOpen) => {
+      if (!isOpen) return;
+      previouslyFocused = document.activeElement as HTMLElement;
+    },
+  );
+
+  // 模态抽屉打开期间对背景持 inert 锁（modal=false 不持锁）。
+  // 放在下面"焦点恢复" effect 之前：open 变 false 时本 effect 的 cleanup 先释放
+  // inert，根组件的兜底还焦与 DrawerContent 的 transitionend 还焦才能落到背景上。
+  // 与 Dialog 按 show 释放不同，这里按 open=false 关闭起点立即释放；退场过渡期间
+  // 面板仍挂载但背景已恢复可交互（与 Popover 的取舍一致，DrawerContent 不变）。
+  useModalInert(() => open() && modal());
+
   const swipeDirection = createMemo(() => props.swipeDirection ?? "down");
   const showSwipeHandle = createMemo(() => props.showSwipeHandle === true);
   const disablePointerDismissal = createMemo(
@@ -45,9 +70,6 @@ export function Drawer(props: DrawerProps): JSX.Element {
   const [descriptionId, setDescriptionId] = createSignal<string>();
   const contentId = `drawer-content-${createUniqueId()}`;
 
-  // 受控打开/外部置 false 时没有 trigger 可还；记录打开前的焦点作为兜底。
-  // SSR 下组件体没有 document：这里只声明，赋值放到 effect apply（仅客户端）。
-  let previouslyFocused: HTMLElement | undefined;
   const restoreFocus = () => {
     const triggerEl = trigger();
     const el = triggerEl?.isConnected
@@ -64,12 +86,8 @@ export function Drawer(props: DrawerProps): JSX.Element {
     ({ open: isOpen, trigger: triggerEl }) => {
       const wasOpen = previousOpen;
       previousOpen = isOpen;
-      if (isOpen) {
-        // activeElement 在浏览器里是 Element（通常是 HTMLElement/body）；
-        // 这里只用于关闭时把焦点还回去，按 HTMLElement 处理即可。
-        previouslyFocused = document.activeElement as HTMLElement;
-        return;
-      }
+      // 打开时的 previousFocus 快照已在上面的 effect 里完成（inert 生效前）。
+      if (isOpen) return;
       if (wasOpen !== true) return;
       // 外部点击时焦点已经落在用户点击的目标上，不能抢回来；
       // 只有焦点掉到 body（受控关闭/程序化关闭）才执行兜底。

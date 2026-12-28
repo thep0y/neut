@@ -31,8 +31,8 @@ export function PopoverContent(props: PopoverContentProps) {
       return () => ctx.setContentIdOverride(undefined);
     },
   );
-  // 焦点边界复用共享 useFocusTrap：保持原有 Tab 循环与关闭还焦语义，
-  // 不开启背景 inert（普通 Popover 不是模态 Dialog，背景仍需可交互）。
+  // 焦点边界复用共享 useFocusTrap：保持原有 Tab 循环与关闭还焦语义；
+  // 背景 inert 由 Popover 根组件在 modal 时统一持有，这里不重复开启。
   const { handleKeyDown } = useFocusTrap(() => ctx.open() && ctx.modal());
 
   // modal Popover 打开后把焦点移进内容；与 Dialog 一致，已在内容内则不抢。
